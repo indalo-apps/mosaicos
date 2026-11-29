@@ -4,6 +4,7 @@
   const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
   const VERSION=(q('meta[name="app-version"]')||{}).content||'dev';
   const NOVEDADES=EN?[
+    ["2.24",["🖊️ Cricut pen drawing: in Export, the pattern lines to draw on watercolor paper and paint by hand"]],
     ["2.23",["🔖 Cricut bookmark: in Export, the pattern cut out at 4.5 × 15 cm, centered and ready to cut"]],
     ["2.22",["🎨 New icon: the 8-pointed star with its ruler-and-compass construction lines, on a light background"]],
     ["2.21",["📏 When you start tracing, “What paper will you draw on?”: choose paper, orientation and modules and you get the starting radius or side before the first step"]],
@@ -49,6 +50,7 @@
     ["1.2",["⬇️ Export: SVG, PNG and laser cutting files"]],
     ["1.1",["📲 Installs on your phone like an app","📶 Works offline","🔄 Updates itself"]],
   ]:[
+    ["2.24",["🖊️ Dibujo con rotulador para Cricut: en Exportar, las líneas del alicatado para dibujarlas en papel de acuarela y pintarlas a mano"]],
     ["2.23",["🔖 Marcapáginas para Cricut: en Exportar, el alicatado calado en 4,5 × 15 cm, centrado y listo para cortar"]],
     ["2.22",["🎨 Icono nuevo: la estrella de 8 con sus trazos de regla y compás, en fondo claro"]],
     ["2.21",["📏 Al empezar a trazar, «¿En qué papel vas a dibujar?»: elige papel, orientación y módulos y verás el radio o el lado de partida antes del primer paso"]],

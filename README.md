@@ -88,7 +88,7 @@ Después de cambiar algo en `src/`:
 ```
 node herramientas/construir.js        # junta las partes en index.html
 node pruebas/geometria.js             # más de 1.000 comprobaciones de los alicatados con las medidas del libro
-node pruebas/marcapaginas.js          # el marcapáginas para Cricut (desde 2.23): huecos dentro del marco, cortables y centrados
+node pruebas/marcapaginas.js          # marcapáginas (2.23) y dibujo con rotulador (2.24) para Cricut: dentro del marco, cortables, sin trazos repetidos y centrados
 node pruebas/con-servidor.js pruebas/navegador.js   # todas las pantallas, accesibilidad y errores (necesita Playwright y axe-core)
 node pruebas/con-servidor.js pruebas/cotas.js       # cotas de «En papel» (desde 2.16): ningún texto de medida pisa a otro ni se sale
 node pruebas/con-servidor.js pruebas/taller.js      # el taller (desde 2.17): progreso, pantalla encendida, comprobaciones, tinta, recorrido y hojas A4
@@ -113,6 +113,10 @@ Arranque: medido el 27-11-2026 con un procesador cuatro veces más lento, la app
 ## Marcapáginas para Cricut (2.23)
 
 En Exportar, «🔖 Marcapáginas (Cricut)» saca un SVG de 4,5 × 15 cm (el ancho que corta la Cricut Joy) con el alicatado calado: marco, cabecera maciza y agujero de 5 mm para la borla. Los huecos son las piezas encogidas media cinta, así que el papel que queda es la cinta, de una sola pieza. Se elige el tamaño del dibujo (½, 1 o 2 módulos a lo ancho) y el ancho de la cinta (1,2, 1,5 o 2 mm). Los huecos de menos de 4 mm² o más estrechos de 0,8 mm se dejan macizos, porque la cuchilla los rompe. El dibujo se centra solo: se prueban 16 × 16 desplazamientos del módulo y se elige el que deja el eje del marcapáginas sobre una rueda o estrella y el dibujo simétrico a izquierda y derecha (`marcaCentrada` en `src/js/app.js`).
+
+## Dibujo con rotulador para Cricut (2.24)
+
+En Exportar, «🖊️ Dibujo con rotulador (Cricut)» saca solo las líneas del alicatado para que la Cricut las dibuje con rotulador permanente sobre papel de acuarela y luego se pinte a mano. Papel: postal de acuarela A6 (10,5 × 14,8 cm, como las de Van Gogh), tarjeta de acuarela de Cricut (10,7 × 13,9 cm), tapete pequeño de la Joy (11,4 × 16,5 cm) o tapete largo (11,4 × 30,5 cm), con 6 mm de margen. En los mosaicos se dibuja el contorno de cada pieza; en los de cinta, los dos bordes de la cinta (las piezas encogidas media cinta), sin los cruces. Cada lado se dibuja una vez y el dibujo se centra con la misma búsqueda que el marcapáginas (`zonaCentrada` en `src/js/app.js`).
 
 ## Fuentes
 

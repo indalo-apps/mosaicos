@@ -207,7 +207,7 @@ $('reiniciar').onclick=()=>{const b=$('reiniciar');
 // Cada patrón se repite cada W × H (un módulo). Se exporta un rectángulo de c × r módulos que encaja sin costuras.
 const fx=n=>+(+n).toFixed(3);
 const EX_KEY='laceria-export-v1';
-let EX={modo:'svg',c:2,r:2,mm:60,px:4000,papel:'A4',ori:'v',linea:'gris',mpa:'1',mpc:'1.5'};
+let EX={modo:'svg',c:2,r:2,mm:60,px:4000,papel:'A4',ori:'v',linea:'gris',mpa:'1',mpc:'1.5',rp:'postal',rpa:'1'};
 try{EX=Object.assign(EX,JSON.parse(localStorage.getItem(EX_KEY)||'{}'));}catch(e){}
 function exGuardar(){try{localStorage.setItem(EX_KEY,JSON.stringify(EX))}catch(e){}}
 const interior=s=>s.slice(s.indexOf('>')+1,s.lastIndexOf('</svg>'));
@@ -294,25 +294,26 @@ if(typeof module!=='undefined')module.exports.ex={svgLaser,celda,encoger,piezas,
 const MP={W:45,H:150,marco:3.5,cab:20,radio:3,borla:2.5,minArea:4,minAncho:0.8};
 let MP_CACHE={};
 const centroP=Q=>[Q.reduce((s,p)=>s+p[0],0)/Q.length,Q.reduce((s,p)=>s+p[1],0)/Q.length];
-function marcaHuecos(dx,dy){ // dx, dy: desplazamiento del alicatado en unidades del patrón
-  const a=+EX.mpa||1,u=(MP.W-2*MP.marco)/(PAT.W*a),d=(+EX.mpc||1.5)/2/u;
-  const x0=MP.marco,y0=MP.cab,x1=MP.W-MP.marco,y1=MP.H-MP.marco,w=(x1-x0)/u,h=(y1-y0)/u,out=[];
+// Zona Z (en mm): {x0,y0,x1,y1, a: módulos a lo ancho, d: cuánto se encoge cada pieza (mm), filtro: quitar huecos que la cuchilla no corta}
+function marcaHuecos(dx,dy,Z){ // dx, dy: desplazamiento del alicatado en unidades del patrón
+  const {x0,y0,x1,y1}=Z,u=(x1-x0)/(PAT.W*Z.a),w=(x1-x0)/u,h=(y1-y0)/u,out=[];
   for(let i=Math.floor(-dx/PAT.W)-1;i<=Math.ceil((w-dx)/PAT.W)+1;i++)for(let j=Math.floor(-dy/PAT.H)-1;j<=Math.ceil((h-dy)/PAT.H)+1;j++)
     for(const P of celda()){
       const T=P.map(([x,y])=>[x0+(x+i*PAT.W+dx)*u,y0+(y+j*PAT.H+dy)*u]);
       if(T.every(p=>p[0]<=x0)||T.every(p=>p[0]>=x1)||T.every(p=>p[1]<=y0)||T.every(p=>p[1]>=y1))continue;
-      const I=encoger(T,d*u);if(!I)continue;
+      const I=Z.d>0?encoger(T,Z.d):T;if(!I)continue;
       const Q=recortar(I,x0,y0,x1,y1);if(Q.length<3)continue;
-      const A=Math.abs(area(Q));let per=0;for(let k=0;k<Q.length;k++){const p=Q[k],q=Q[(k+1)%Q.length];per+=Math.hypot(q[0]-p[0],q[1]-p[1]);}
-      if(A<MP.minArea||A/(per/2)<MP.minAncho)continue; // huecos que la cuchilla no corta bien
+      if(Z.filtro){const A=Math.abs(area(Q));let per=0;for(let k=0;k<Q.length;k++){const p=Q[k],q=Q[(k+1)%Q.length];per+=Math.hypot(q[0]-p[0],q[1]-p[1]);}
+        if(A<MP.minArea||A/(per/2)<MP.minAncho)continue;} // huecos que la cuchilla no corta bien
       out.push(Q);}
   return out;
 }
-// Centrado (v2.23): se prueban 16 × 16 desplazamientos del módulo y se elige el que deja el centro del marcapáginas
+const zonaMarca=()=>{const a=+EX.mpa||1,x0=MP.marco,x1=MP.W-MP.marco;return {x0,y0:MP.cab,x1,y1:MP.H-MP.marco,a,d:(+EX.mpc||1.5)/2,filtro:true,key:'m|'+EX.mpa+'|'+EX.mpc};};
+// Centrado (v2.23): se prueban 16 × 16 desplazamientos del módulo y se elige el que deja el centro de la zona
 // sobre el centro de una rueda o estrella, con el dibujo simétrico a izquierda y derecha. Se mide con los centros de las piezas.
-function marcaCentrada(){
-  const key=PAT.id+'|'+EX.mpa+'|'+EX.mpc;if(MP_CACHE[key])return MP_CACHE[key];
-  const a=+EX.mpa||1,u=(MP.W-2*MP.marco)/(PAT.W*a),ww=(MP.W-2*MP.marco)/u,hh=(MP.H-MP.marco-MP.cab)/u;
+function zonaCentrada(Z){
+  const key=PAT.id+'|'+Z.key;if(MP_CACHE[key])return MP_CACHE[key];
+  const u=(Z.x1-Z.x0)/(PAT.W*Z.a),ww=(Z.x1-Z.x0)/u,hh=(Z.y1-Z.y0)/u;
   const C=[],M=new Map(),q=0.05,kk=(x,y)=>Math.round(x/q)+','+Math.round(y/q);
   const nx=Math.ceil(ww/PAT.W)+2,ny=Math.ceil(hh/PAT.H)+2;
   for(let i=-2;i<=nx;i++)for(let j=-2;j<=ny;j++)for(const P of celda()){const c=centroP(P),pt=[c[0]+i*PAT.W,c[1]+j*PAT.H,Math.abs(area(P))];C.push(pt);M.set(kk(pt[0],pt[1]),pt[2]);}
@@ -327,8 +328,9 @@ function marcaCentrada(){
       if(t&&b>=0.9*t){rot=k;break;}}
     const nota=[esp/Math.max(1,n)>=0.9?1:0,rot,esp/Math.max(1,n),-Math.hypot(ix>8?16-ix:ix,iy>8?16-iy:iy)];
     if(!mejor||nota.some((v,i)=>v!==mejor.nota[i])&&(()=>{for(let i=0;i<nota.length;i++){if(nota[i]>mejor.nota[i]+1e-9)return true;if(nota[i]<mejor.nota[i]-1e-9)return false;}return false;})())mejor={nota,dx,dy};}
-  return MP_CACHE[key]=marcaHuecos(mejor.dx,mejor.dy);
+  return MP_CACHE[key]=marcaHuecos(mejor.dx,mejor.dy,Z);
 }
+const marcaCentrada=()=>zonaCentrada(zonaMarca());
 function svgMarca(vista){
   const H=marcaCentrada(),{W,radio:r}=MP,L=MP.H,cx=W/2,cy=MP.cab/2,b=MP.borla;
   let d=`M${r},0H${W-r}A${r},${r} 0 0 1 ${W},${r}V${L-r}A${r},${r} 0 0 1 ${W-r},${L}H${r}A${r},${r} 0 0 1 0,${L-r}V${r}A${r},${r} 0 0 1 ${r},0Z`;
@@ -338,6 +340,28 @@ function svgMarca(vista){
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${L}" ${tam}><title>${escXml(PAT.nombre)} · Mosaicos</title><path d="${d}" fill="#1f3a5f" fill-rule="evenodd"/></svg>`;
 }
 
+// ---------- Dibujo con rotulador para Cricut (v2.24) ----------
+// Solo líneas, para que la Cricut las dibuje con rotulador sobre papel de acuarela y se pinten a mano.
+// Mosaico: el contorno de cada pieza. Cinta: los dos bordes de la cinta (las piezas encogidas media cinta), sin cruces.
+// Cada lado se dibuja una vez; los que caen sobre el borde los dibuja el marco. El dibujo se centra como el marcapáginas.
+const RP={postal:[105,148],tarjeta:[107,139],joy:[114,165],largo:[114,305]},RP_MARGEN=6;
+function zonaRotulador(){const [pw,ph]=RP[EX.rp]||RP.postal,a=+EX.rpa||1,x1=pw-2*RP_MARGEN,y1=ph-2*RP_MARGEN,u=x1/(PAT.W*a),mos=PAT.tipo==='mosaico';
+  return {x0:0,y0:0,x1,y1,a,d:mos?0:(st.rw+2*st.ow)/2*u,filtro:false,key:'r|'+EX.rp+'|'+EX.rpa+'|'+(mos?0:st.rw+'/'+st.ow)};}
+function trazosRotulador(){
+  const Z=zonaRotulador(),H=zonaCentrada(Z),vistos=new Set(),pt=p=>fx(p[0])+','+fx(p[1]),e=1e-6,L=[];
+  const enBorde=(A,B)=>(Math.abs(A[0]-B[0])<e&&(Math.abs(A[0]-Z.x0)<e||Math.abs(A[0]-Z.x1)<e))||(Math.abs(A[1]-B[1])<e&&(Math.abs(A[1]-Z.y0)<e||Math.abs(A[1]-Z.y1)<e));
+  for(const Q of H){if(Math.abs(area(Q))<0.5)continue;
+    for(let k=0;k<Q.length;k++){const A=Q[k],B=Q[(k+1)%Q.length],a=pt(A),b=pt(B);if(a===b||enBorde(A,B))continue;
+      const key=a<b?a+' '+b:b+' '+a;if(vistos.has(key))continue;vistos.add(key);L.push([A,B]);}}
+  return {Z,L};
+}
+function svgRotulador(vista){
+  const {Z,L}=trazosRotulador(),w=fx(Z.x1),h=fx(Z.y1);
+  let d=L.map(([a,b])=>`M${fx(a[0])},${fx(a[1])}L${fx(b[0])},${fx(b[1])}`).join('')+`M0,0H${w}V${h}H0Z`;
+  const tam=vista?'style="max-height:240px;width:auto;background:#fff"':`width="${w}mm" height="${h}mm"`;
+  const trazo=vista?'stroke-width="1" vector-effect="non-scaling-stroke"':'stroke-width="0.3"';
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-0.5 -0.5 ${fx(Z.x1+1)} ${fx(Z.y1+1)}" ${tam}><title>${escXml(PAT.nombre)} · Mosaicos</title><path d="${d}" fill="none" stroke="#222222" ${trazo} stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+}
 
 // ---------- Lámina para pintar (v1.5): PDF A4 o A3 con el dibujo solo en línea ----------
 const PAPEL={A5:[148,210],A4:[210,297],A3:[297,420]};
@@ -406,6 +430,7 @@ const EX_AYUDA=EN?{
   piezas:'Red 0.1 mm cutting lines with the pieces fitted together like a mosaic (marquetry, tiling, stencils). Each line is cut only once.',
   celosia:'The holes of the pieces are cut out and the strap remains as a one-piece lattice, with a frame. It uses the strap width from the Color tab.',
   lamina:'A sheet ready to print with the drawing in line only, to paint in watercolor or colored pencils. The drawing fits the paper.',
+  rotulador:'Lines only, for the Cricut to draw with a pen on watercolor paper; then you paint it by hand. It fits the paper you choose, with a 6 mm margin, and the pattern centers itself.',
   marca:'A 4.5 × 15 cm bookmark with the pattern cut out, ready for Cricut Design Space (Upload › Upload image) or another cutting machine. Cut it in 200–250 g card and glue paper of another color behind it.'
 }:{
   svg:'Archivo vectorial tal como lo ves, para Inkscape, Illustrator, imprimir a cualquier tamaño o cortar vinilo de colores.',
@@ -413,28 +438,31 @@ const EX_AYUDA=EN?{
   piezas:'Líneas de corte rojas de 0,1 mm con las piezas encajadas como un mosaico (marquetería, alicatado, plantillas). Cada línea se corta una sola vez.',
   celosia:'Se cortan los huecos de las piezas y queda la cinta como una celosía de una sola pieza, con marco. Usa el ancho de la cinta de la pestaña Colorear.',
   lamina:'Una hoja lista para imprimir con el dibujo solo en línea, para pintarla a la acuarela o con lápices de colores. El dibujo se ajusta al papel.',
+  rotulador:'Solo las líneas, para que la Cricut las dibuje con rotulador sobre papel de acuarela y luego lo pintes a mano. Se ajusta al papel que elijas, con 6 mm de margen, y el dibujo se centra solo.',
   marca:'Un marcapáginas de 4,5 × 15 cm con el alicatado calado, listo para Cricut Design Space (Subir › Subir imagen) u otra cortadora. Córtalo en cartulina de 200–250 g y pega detrás un papel de otro color.'
 };
 function exDims(){const w=EX.c*PAT.W,h=EX.r*PAT.H,lado=EX.px;return w>=h?[lado,Math.round(lado*h/w)]:[Math.round(lado*w/h),lado];}
 function exSvg(vista){
   if(EX.modo==='piezas'||EX.modo==='celosia')return svgLaser(EX.modo,EX.c,EX.r,EX.mm,vista);
   if(EX.modo==='marca')return svgMarca(vista);
+  if(EX.modo==='rotulador')return svgRotulador(vista);
   if(EX.modo==='png'){const [W,H]=exDims();return svgColor(EX.c,EX.r,W,H);}
   return svgColor(EX.c,EX.r,fx(EX.c*EX.mm)+'mm',fx(EX.r*EX.mm)+'mm');
 }
-function exNombre(ext){const t={svg:'',png:'',piezas:'-laser-piezas',celosia:'-laser-celosia',lamina:'-lamina-'+EX.papel,marca:'-marcapaginas'}[EX.modo];return EX.modo==='marca'?`mosaicos-${PAT.id}${t}.${ext}`:`mosaicos-${PAT.id}${t}-${EX.c}x${EX.r}.${ext}`;}
+function exNombre(ext){const t={svg:'',png:'',piezas:'-laser-piezas',celosia:'-laser-celosia',lamina:'-lamina-'+EX.papel,marca:'-marcapaginas',rotulador:'-rotulador-'+EX.rp}[EX.modo];return EX.modo==='marca'||EX.modo==='rotulador'?`mosaicos-${PAT.id}${t}.${ext}`:`mosaicos-${PAT.id}${t}-${EX.c}x${EX.r}.${ext}`;}
 const mmTxt=n=>(Math.round(n*10)/10).toLocaleString(EN?'en-US':'es-ES');
 function exPintar(){
   document.querySelectorAll('[data-ex]').forEach(g=>g.querySelectorAll('button').forEach(b=>{const on=String(EX[g.dataset.ex])===b.dataset.val;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);}));
   $('ex-c').textContent=EX.c;$('ex-r').textContent=EX.r;
   if(document.activeElement!==$('ex-mm'))$('ex-mm').value=EX.mm;
-  const png=EX.modo==='png',lam=EX.modo==='lamina',mar=EX.modo==='marca';
-  $('ex-g-mm').hidden=png||lam||mar;$('ex-g-rep').hidden=mar;$('ex-g-marca').hidden=!mar;$('ex-g-px').hidden=!png;$('ex-g-lam').hidden=!lam;$('row-leyenda').hidden=!CARTA;$('ex-leyenda').checked=EX.leyenda!==false;$('ex-copiar').hidden=png||lam;
+  const png=EX.modo==='png',lam=EX.modo==='lamina',mar=EX.modo==='marca',rot=EX.modo==='rotulador';
+  $('ex-g-mm').hidden=png||lam||mar||rot;$('ex-g-rep').hidden=mar||rot;$('ex-g-marca').hidden=!mar;$('ex-g-rot').hidden=!rot;$('ex-rot-cinta').hidden=PAT.tipo==='mosaico';$('ex-g-px').hidden=!png;$('ex-g-lam').hidden=!lam;$('row-leyenda').hidden=!CARTA;$('ex-leyenda').checked=EX.leyenda!==false;$('ex-copiar').hidden=png||lam;
   $('ex-ayuda').textContent=EX_AYUDA[EX.modo];
   let info;
   if(png){const [W,H]=exDims();info=`${EX.c} × ${EX.r} ${tr('módulos','modules')} · ${W} × ${H} ${tr('píxeles','pixels')}`;}
   else if(lam){const L=lamina();info=`${EX.c} × ${EX.r} ${tr('módulos','modules')} · ${tr('cada módulo mide','each module is')} ${mmTxt(PAT.W*L.umm)} × ${mmTxt(PAT.H*L.umm)} mm · ${EX.papel} ${EX.ori==='h'?tr('horizontal','landscape'):tr('vertical','portrait')}`;}
   else if(mar){const n=marcaCentrada().length,m=(MP.W-2*MP.marco)/(+EX.mpa||1);info=(n<20?tr('⚠️ Con este tamaño las piezas salen demasiado pequeñas para cortarlas: elige «Grande». ','⚠️ At this size the pieces are too small to cut: choose “Large”. '):'')+`4,5 × 15 cm · ${n} ${tr('huecos','cut-outs')} · ${tr('cinta','strap')} ${mmTxt(+EX.mpc)} mm · ${tr('cada módulo mide','each module is')} ${mmTxt(m)} × ${mmTxt(m*PAT.H/PAT.W)} mm`;if(EN)info=info.replace('4,5','4.5');}
+  else if(rot){const {Z,L}=trazosRotulador(),cm=n=>mmTxt(n/10);info=`${tr('Dibujo de','Drawing')} ${cm(Z.x1)} × ${cm(Z.y1)} cm · ${L.length} ${tr('trazos','strokes')}`+(L.length>1500?tr(' · Son muchos trazos: la Cricut tardará. Con «Grande» salen menos.',' · That is a lot of strokes: the Cricut will take a while. “Large” gives fewer.'):'');}
   else info=`${EX.c} × ${EX.r} ${tr('módulos','modules')} · ${mmTxt(EX.c*EX.mm)} × ${mmTxt(EX.r*EX.mm*PAT.H/PAT.W)} mm`;
   if((EX.modo==='svg'||png)&&(EX.c>4||EX.r>3)&&Object.keys(st.over).length)info+=tr(' · Los retoques sueltos se repiten cada 4 × 3 módulos.',' · Single-piece touches repeat every 4 × 3 modules.');
   $('ex-info').textContent=info;

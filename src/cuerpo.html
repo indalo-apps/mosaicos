@@ -204,7 +204,7 @@
   <button class="x" id="ex-x" aria-label="Cerrar">✕</button>
   <h2 id="ex-tit">Exportar</h2>
   <div class="grupo"><h3>Qué quieres</h3>
-   <div class="ops" data-ex="modo" role="group" aria-label="Tipo de archivo"><button data-val="svg">🎨 Color (SVG)</button><button data-val="png">🖼️ Imagen (PNG)</button><button data-val="piezas">✂️ Láser: piezas</button><button data-val="celosia">✂️ Láser: celosía</button><button data-val="lamina">📄 Lámina para pintar (PDF)</button><button data-val="marca">🔖 Marcapáginas (Cricut)</button></div>
+   <div class="ops" data-ex="modo" role="group" aria-label="Tipo de archivo"><button data-val="svg">🎨 Color (SVG)</button><button data-val="png">🖼️ Imagen (PNG)</button><button data-val="piezas">✂️ Láser: piezas</button><button data-val="celosia">✂️ Láser: celosía</button><button data-val="lamina">📄 Lámina para pintar (PDF)</button><button data-val="marca">🔖 Marcapáginas (Cricut)</button><button data-val="rotulador">🖊️ Dibujo con rotulador (Cricut)</button></div>
    <p class="muted" id="ex-ayuda" style="margin-top:8px"></p></div>
   <div class="grupo" id="ex-g-rep"><h3>Repeticiones del módulo</h3>
    <div class="ex-rep">
@@ -224,6 +224,11 @@
    <p>Tamaño del dibujo</p><div class="ops" data-ex="mpa" role="group" aria-label="Tamaño del dibujo"><button data-val="0.5">Grande · ½ módulo</button><button data-val="1">Normal · 1 módulo</button><button data-val="2">Pequeño · 2 módulos</button></div>
    <p style="margin-top:10px">Ancho de la cinta de papel</p><div class="ops" data-ex="mpc" role="group" aria-label="Ancho de la cinta de papel"><button data-val="1.2">Fina · 1,2 mm</button><button data-val="1.5">Normal · 1,5 mm</button><button data-val="2">Gruesa · 2 mm</button></div>
    <p class="muted" style="margin-top:8px">Mide 4,5 × 15 cm, con marco y un agujero de 5 mm para la borla. El dibujo se centra solo. Con la cinta gruesa se rompe menos al despegarlo del tapete.</p></div>
+  <div class="grupo" id="ex-g-rot" hidden><h3>Dibujo con rotulador</h3>
+   <p>Papel</p><div class="ops" data-ex="rp" role="group" aria-label="Papel"><button data-val="postal">Postal de acuarela · 10,5 × 14,8 cm (A6)</button><button data-val="tarjeta">Tarjeta de acuarela Cricut · 10,7 × 13,9 cm</button><button data-val="joy">Tapete pequeño · 11,4 × 16,5 cm</button><button data-val="largo">Tapete largo · 11,4 × 30,5 cm</button></div>
+   <p style="margin-top:10px">Tamaño del dibujo</p><div class="ops" data-ex="rpa" role="group" aria-label="Tamaño del dibujo"><button data-val="0.5">Grande · ½ módulo</button><button data-val="1">Normal · 1 módulo</button><button data-val="2">Pequeño · 2 módulos</button></div>
+   <p class="muted" style="margin-top:8px">En Design Space, al subirlo, cambia la operación a «Dibujar» y elige el rotulador. En la vista del tapete, déjalo a 6 mm del borde de arriba y de la izquierda del papel. Usa rotulador permanente: el de agua se corre con la acuarela. En papel negro, un rotulador blanco o metalizado.</p>
+   <p class="muted" id="ex-rot-cinta">En los alicatados de cinta se dibujan los dos bordes de la cinta, sin los cruces: decides tú, al pintar, qué cinta pasa por encima.</p></div>
   <div class="grupo" id="ex-g-px" hidden><h3>Resolución</h3>
    <div class="ops" data-ex="px" role="group" aria-label="Resolución"><button data-val="2000">2000 px</button><button data-val="4000">4000 px</button></div></div>
   <div class="ex-vista" id="ex-vista" aria-hidden="true"></div>

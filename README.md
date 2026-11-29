@@ -88,6 +88,7 @@ Después de cambiar algo en `src/`:
 ```
 node herramientas/construir.js        # junta las partes en index.html
 node pruebas/geometria.js             # más de 1.000 comprobaciones de los alicatados con las medidas del libro
+node pruebas/marcapaginas.js          # el marcapáginas para Cricut (desde 2.23): huecos dentro del marco, cortables y centrados
 node pruebas/con-servidor.js pruebas/navegador.js   # todas las pantallas, accesibilidad y errores (necesita Playwright y axe-core)
 node pruebas/con-servidor.js pruebas/cotas.js       # cotas de «En papel» (desde 2.16): ningún texto de medida pisa a otro ni se sale
 node pruebas/con-servidor.js pruebas/taller.js      # el taller (desde 2.17): progreso, pantalla encendida, comprobaciones, tinta, recorrido y hojas A4
@@ -108,6 +109,10 @@ Lo que acompaña mientras se dibuja en papel:
 - **Plantilla en hojas A4** (`plantillaHojas`): la plantilla a tamaño real troceada para papeles mayores que la impresora, con 1 cm de solape.
 
 Arranque: medido el 27-11-2026 con un procesador cuatro veces más lento, la app abre en unos 0,4 s (1,1 s la primera vez, por calcular las portadas, que luego quedan guardadas). Cargar cada alicatado por separado ahorraría poco y obligaría a dejar el archivo único, así que no se ha hecho.
+
+## Marcapáginas para Cricut (2.23)
+
+En Exportar, «🔖 Marcapáginas (Cricut)» saca un SVG de 4,5 × 15 cm (el ancho que corta la Cricut Joy) con el alicatado calado: marco, cabecera maciza y agujero de 5 mm para la borla. Los huecos son las piezas encogidas media cinta, así que el papel que queda es la cinta, de una sola pieza. Se elige el tamaño del dibujo (½, 1 o 2 módulos a lo ancho) y el ancho de la cinta (1,2, 1,5 o 2 mm). Los huecos de menos de 4 mm² o más estrechos de 0,8 mm se dejan macizos, porque la cuchilla los rompe. El dibujo se centra solo: se prueban 16 × 16 desplazamientos del módulo y se elige el que deja el eje del marcapáginas sobre una rueda o estrella y el dibujo simétrico a izquierda y derecha (`marcaCentrada` en `src/js/app.js`).
 
 ## Fuentes
 

@@ -204,9 +204,9 @@
   <button class="x" id="ex-x" aria-label="Cerrar">✕</button>
   <h2 id="ex-tit">Exportar</h2>
   <div class="grupo"><h3>Qué quieres</h3>
-   <div class="ops" data-ex="modo" role="group" aria-label="Tipo de archivo"><button data-val="svg">🎨 Color (SVG)</button><button data-val="png">🖼️ Imagen (PNG)</button><button data-val="piezas">✂️ Láser: piezas</button><button data-val="celosia">✂️ Láser: celosía</button><button data-val="lamina">📄 Lámina para pintar (PDF)</button></div>
+   <div class="ops" data-ex="modo" role="group" aria-label="Tipo de archivo"><button data-val="svg">🎨 Color (SVG)</button><button data-val="png">🖼️ Imagen (PNG)</button><button data-val="piezas">✂️ Láser: piezas</button><button data-val="celosia">✂️ Láser: celosía</button><button data-val="lamina">📄 Lámina para pintar (PDF)</button><button data-val="marca">🔖 Marcapáginas (Cricut)</button></div>
    <p class="muted" id="ex-ayuda" style="margin-top:8px"></p></div>
-  <div class="grupo"><h3>Repeticiones del módulo</h3>
+  <div class="grupo" id="ex-g-rep"><h3>Repeticiones del módulo</h3>
    <div class="ex-rep">
     <div><span id="ex-cl">Columnas</span><div class="paso"><button data-rep="c" data-d="-1" aria-label="Una columna menos">−</button><output id="ex-c" aria-labelledby="ex-cl" aria-live="polite"></output><button data-rep="c" data-d="1" aria-label="Una columna más">+</button></div></div>
     <div><span id="ex-rl">Filas</span><div class="paso"><button data-rep="r" data-d="-1" aria-label="Una fila menos">−</button><output id="ex-r" aria-labelledby="ex-rl" aria-live="polite"></output><button data-rep="r" data-d="1" aria-label="Una fila más">+</button></div></div>
@@ -220,6 +220,10 @@
    <p style="margin-top:10px">Línea</p><div class="ops" data-ex="linea" role="group" aria-label="Línea"><button data-val="gris">Gris suave</button><button data-val="negra">Negra</button></div>
    <p class="muted" style="margin-top:8px">Con la línea gris suave, el trazo casi desaparece bajo la acuarela.</p>
    <div class="row" id="row-leyenda" hidden><label for="ex-leyenda">Añadir la lista de pinturas de la carta</label><input type="checkbox" id="ex-leyenda"></div></div>
+  <div class="grupo" id="ex-g-marca" hidden><h3>Marcapáginas</h3>
+   <p>Tamaño del dibujo</p><div class="ops" data-ex="mpa" role="group" aria-label="Tamaño del dibujo"><button data-val="0.5">Grande · ½ módulo</button><button data-val="1">Normal · 1 módulo</button><button data-val="2">Pequeño · 2 módulos</button></div>
+   <p style="margin-top:10px">Ancho de la cinta de papel</p><div class="ops" data-ex="mpc" role="group" aria-label="Ancho de la cinta de papel"><button data-val="1.2">Fina · 1,2 mm</button><button data-val="1.5">Normal · 1,5 mm</button><button data-val="2">Gruesa · 2 mm</button></div>
+   <p class="muted" style="margin-top:8px">Mide 4,5 × 15 cm, con marco y un agujero de 5 mm para la borla. El dibujo se centra solo. Con la cinta gruesa se rompe menos al despegarlo del tapete.</p></div>
   <div class="grupo" id="ex-g-px" hidden><h3>Resolución</h3>
    <div class="ops" data-ex="px" role="group" aria-label="Resolución"><button data-val="2000">2000 px</button><button data-val="4000">4000 px</button></div></div>
   <div class="ex-vista" id="ex-vista" aria-hidden="true"></div>

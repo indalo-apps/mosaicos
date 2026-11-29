@@ -1,0 +1,32 @@
+// Prueba en el navegador del marcapáginas para Cricut (v2.23): en Exportar, la opción sale, enseña su vista previa y sus ajustes,
+// oculta las repeticiones, descarga un SVG de 45 × 150 mm, avisa si las piezas salen demasiado pequeñas, pasa axe y no da errores.
+// Uso: node pruebas/con-servidor.js pruebas/marcapaginas-navegador.js
+const {chromium}=require('playwright'),fs=require('fs');
+const AX=fs.readFileSync(require.resolve('axe-core/axe.min.js'),'utf8'),U='http://127.0.0.1:8765/',CAP=process.env.CAPTURAS;
+(async()=>{const b=await chromium.launch({executablePath:process.env.CHROME||'/usr/bin/google-chrome'});let mal=0,bien=0;
+  const ok=(c,m)=>{if(c)bien++;else{mal++;console.log('  ✗ '+m);}};
+  for(const [loc,tema] of [['es-ES','light'],['en-US','dark']]){
+    const pg=await b.newPage({locale:loc,colorScheme:tema,viewport:{width:390,height:900},acceptDownloads:true});const errs=[];pg.on('pageerror',e=>errs.push(e.message));
+    await pg.goto(U+'#a/damas37/colorear');await pg.waitForTimeout(600);
+    await pg.click('#exportar');await pg.waitForTimeout(200);
+    await pg.click('[data-ex="modo"] [data-val="marca"]');await pg.waitForTimeout(600);
+    ok(await pg.isVisible('#ex-g-marca')&&!(await pg.isVisible('#ex-g-rep'))&&!(await pg.isVisible('#ex-g-mm')),`${tema}: se ven los ajustes del marcapáginas y no las repeticiones ni el ancho del módulo`);
+    ok(await pg.locator('#ex-vista svg path').count()===1,`${tema}: vista previa del marcapáginas`);
+    const info=await pg.textContent('#ex-info');ok(/15 cm/.test(info)&&!/⚠️/.test(info),`${tema}: información del marcapáginas (${info})`);
+    await pg.evaluate(AX);const v=await pg.evaluate(async()=>(await axe.run(document.querySelector('#dlg-exportar'),{runOnly:['wcag2a','wcag2aa','best-practice']})).violations.map(v=>v.id+'('+v.nodes.length+')'));
+    ok(!v.length,`${tema}: axe sin avisos en Exportar › Marcapáginas (${v.join(', ')})`);
+    if(CAP)await pg.locator('#dlg-exportar .hoja').screenshot({path:`${CAP}/marcapaginas-${tema}.png`});
+    const [dl]=await Promise.all([pg.waitForEvent('download'),pg.click('#ex-bajar')]);const txt=fs.readFileSync(await dl.path(),'utf8');
+    ok(dl.suggestedFilename()==='mosaicos-damas37-marcapaginas.svg',`${tema}: nombre del archivo (${dl.suggestedFilename()})`);
+    ok(/width="45mm" height="150mm"/.test(txt)&&/fill-rule="evenodd"/.test(txt),`${tema}: el SVG descargado mide 45 × 150 mm`);
+    await pg.click('[data-ex="mpc"] [data-val="2"]');await pg.waitForTimeout(400);
+    ok(/2 mm/.test(await pg.textContent('#ex-info')),`${tema}: cambia el ancho de la cinta`);
+    await pg.click('[data-ex="mpc"] [data-val="1.5"]');
+    await pg.goto(U+'#a/jambas31/colorear');await pg.waitForTimeout(600);await pg.click('#exportar');await pg.waitForTimeout(200);
+    await pg.click('[data-ex="mpa"] [data-val="1"]');await pg.waitForTimeout(600);
+    ok(/⚠️/.test(await pg.textContent('#ex-info')),`${tema}: avisa cuando las piezas salen demasiado pequeñas`);
+    await pg.click('[data-ex="mpa"] [data-val="0.5"]');await pg.waitForTimeout(600);
+    ok(!/⚠️/.test(await pg.textContent('#ex-info')),`${tema}: con «Grande» ya no avisa`);
+    ok(!errs.length,`${tema}: sin errores de JavaScript (${errs.join(' | ')})`);
+    await pg.close();}
+  await b.close();console.log(`${mal?'✗':'✓'} marcapáginas en el navegador: ${bien} bien, ${mal} mal`);process.exit(mal?1:0);})();

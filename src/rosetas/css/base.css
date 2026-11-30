@@ -161,3 +161,13 @@ label.fila{cursor:pointer}
 .ts-forma .fila{min-height:44px}
 .ts-forma input[type=radio]{width:24px;height:24px;flex:none;accent-color:var(--accent)}
 .a-col{text-decoration:none;display:inline-flex;align-items:center;gap:4px;min-height:44px}
+/* Motor común (3.1): enlace al mapa en la ficha */
+.ficha .mapa{display:flex;align-items:flex-start;gap:4px;min-height:44px;padding:2px 0;align-items:center;color:var(--muted);text-decoration:none}
+.ficha .mapa u{text-decoration-thickness:1px;text-underline-offset:3px}
+.ficha .mapa:hover u{text-decoration-thickness:2px}
+.ficha .mapa .pin{flex:none;font-size:.9em;line-height:1.5}
+.libros-sel{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:8px}
+.libros-sel button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;padding:10px 14px}
+.libros-sel .lb-n{font-weight:600}
+.libros-sel .lb-c{font-size:.9em;opacity:.85}
+.libros-sel button[aria-pressed="true"] .lb-n::after{content:" ✓"}

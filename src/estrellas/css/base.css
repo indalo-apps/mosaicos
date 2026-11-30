@@ -164,3 +164,27 @@ label.fila{cursor:pointer}
 .dib .ts-borde{fill:none;stroke:var(--d-marca);stroke-width:1.2;stroke-dasharray:.07 .05;vector-effect:non-scaling-stroke}
 .dib .ts-primera{fill:var(--d-act);fill-opacity:.08;stroke:var(--d-act);stroke-width:3;vector-effect:non-scaling-stroke}
 .a-col{text-decoration:none;display:inline-flex;align-items:center;gap:4px;min-height:44px}
+/* Motor común (3.1): lo de Rosetas que no tenía Estrellas (Teselar, medidas sobre el dibujo, borde de la pieza) */
+.dib .borde{fill:none;stroke:var(--d-marca);stroke-width:1.5;stroke-dasharray:5 4;vector-effect:non-scaling-stroke;opacity:.8}
+.ts-ley{display:flex;flex-wrap:wrap;gap:6px 16px;margin:8px 0 0;padding:0;list-style:none;font-size:calc(14px * var(--esc))}
+.ts-ley li{display:flex;align-items:center;gap:6px}
+.ts-ley svg{width:34px;height:16px;flex:none}
+.dib .ts-pieza{fill:var(--d-marca);fill-opacity:.12;stroke:var(--d-marca);stroke-width:3;vector-effect:non-scaling-stroke}
+.dib .ts-fina{fill:none;stroke:var(--d-marca);stroke-width:1;stroke-opacity:.55;vector-effect:non-scaling-stroke}
+.dib .med{fill:var(--ink);stroke:var(--card);paint-order:stroke;font-family:inherit;font-weight:700;stroke-linejoin:round}
+.dib .med-l{fill:none;stroke:var(--d-marca);stroke-width:2;stroke-dasharray:1 3;stroke-linecap:round;vector-effect:non-scaling-stroke}
+.dib .ts-sim{fill:none;stroke:var(--ink);stroke-width:2.5;stroke-dasharray:9 4 2 4;vector-effect:non-scaling-stroke;opacity:.85}
+.dib .ts-cgiro{fill:var(--d-marca);stroke:var(--card);stroke-width:1.5;vector-effect:non-scaling-stroke}
+.dib .ts-centro{fill:none;stroke:var(--ink);stroke-width:2.5;vector-effect:non-scaling-stroke}
+.dib .ts-espejo{fill:url(#ts-rayado);stroke:var(--d-marca);stroke-width:3;stroke-dasharray:2 3;vector-effect:non-scaling-stroke}
+.ex-rep{display:flex;flex-wrap:wrap;gap:12px 24px;margin-top:10px}
+.ex-rep .paso{display:flex;align-items:center;gap:6px;margin-top:4px}
+.ex-rep .paso button{min-width:44px;min-height:44px;font-size:calc(20px * var(--esc));font-weight:700}
+.ex-rep.giro output{min-width:4ch}
+.ex-rep .paso .g90,.ex-rep .paso [data-g="0"]{font-size:calc(15px * var(--esc));font-weight:600;padding:0 12px}
+.ex-rep output{min-width:2ch;text-align:center;font-weight:700;font-size:calc(18px * var(--esc))}
+.ts-forma{border:0;padding:0;margin:12px 0 4px}
+.ts-forma legend{font-weight:700;padding:0;margin-bottom:2px}
+.ts-forma .fila{min-height:44px}
+.ts-forma input[type=radio]{width:24px;height:24px;flex:none;accent-color:var(--accent)}
+.fila input[type=checkbox]{width:24px;height:24px}

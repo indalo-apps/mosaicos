@@ -11,15 +11,18 @@ Mosaicos es ahora la app unificada de patrones geométricos islámicos (plan «L
 | Página | Colección | Antes | Código |
 | --- | --- | --- | --- |
 | `index.html` | Real Alcázar de Sevilla y la Alhambra | Mosaicos 2.24 | `src/` (`src/js`, `src/css`, `src/cuerpo.html`) |
-| `estrellas.html` | Estrellas de Eric Broug (dos libros) | app Estrellas 2.5 (`indalo-apps/estrellas`) | `src/estrellas/` (su README antiguo en `src/estrellas/LEEME.md`) |
-| `rosetas.html` | Rosetas de Samira Mian (Tutorial Packs) | app Rosetas 1.16 (`indalo-apps/rosetas`) | `src/rosetas/` (su README antiguo en `src/rosetas/LEEME.md`) |
+| `estrellas.html` | Estrellas de Eric Broug (dos libros) | app Estrellas 2.5 (`indalo-apps/estrellas`) | `src/estrellas/` (datos) y `src/patrones/` (motor común); su README antiguo en `src/estrellas/LEEME.md` |
+| `rosetas.html` | Rosetas de Samira Mian (Tutorial Packs) | app Rosetas 1.16 (`indalo-apps/rosetas`) | `src/rosetas/` (datos) y `src/patrones/` (motor común); su README antiguo en `src/rosetas/LEEME.md` |
 
 - La portada de Mosaicos lleva a las cuatro colecciones; desde el inicio de Estrellas y de Rosetas, «‹ Mosaicos» vuelve a la portada.
 - Todo está en `indalo-apps.github.io`, así que los colores y el progreso guardados en las apps viejas siguen (mismas claves).
 - **Kit de dibujo** (`src/dibujo/`, versión 1.1, la de Rosetas 1.14 con `vecinas.js`): una sola copia para Estrellas y Rosetas; la fuente buena es esta. Ver `src/dibujo/LEEME.md`.
 - **Kit de instalar** (`src/js/kit.js`, `src/css/kit.css`): uno solo para las tres páginas.
 - Estrellas y Rosetas siguen en español; el inglés de Mosaicos aún no les llega.
-- Pendiente (siguientes pasos del plan): un formato común de patrón para que las mejoras de Rosetas (módulo, simetrías, girar, mosaicos rápidos, rosetas en rombo, medidas en Trazar) lleguen a todas las colecciones, y un solo «Mis dibujos» y «Seguir donde lo dejaste».
+- **Motor común (3.1)**: Estrellas y Rosetas usan el mismo código de pantallas, `src/patrones/` (salido de Rosetas 1.16): `app.js` (Trazar, Teselar, Colorear y En papel), `caras.js` (mosaico y piezas para colorear, con las figuras enteras), `caras-suelto.js` (piezas de un rosetón suelto), `modulos.js` (módulo mínimo, bloque, «Cómo se forma» y simetrías; las de las losetas de Broug se calculan solas) y `recorte.js` (rosetas en rombo). Cada página define antes su `COLECCION` (`src/estrellas/js/coleccion.js`, `src/rosetas/js/coleccion.js`): nombre, clave de guardado, patrones, libros y textos.
+- **Formato común de patrón**: `borde` (la pieza, `{t:'p', v, z}`), `rep` (red de repetición `v1`, `v2` y, si las hay, `copias` reflejadas), `pieza`, `vista` y `vistaRep`; opcionales `roseta`, `sinRombo` y `carasLoseta`. Los patrones sin `rep` son rosetones sueltos (las siete estrellas de Broug y Chella): tres etapas, sin Teselar. Las losetas de Broug se pasan a este formato al cargar (`ESTRELLAS_COL.convertir`), sin tocar sus datos.
+- Al abrir una loseta de Estrellas guardada con la 3.0 o antes, sus colores pasan a las figuras enteras (cada figura toma el color de la pieza vieja donde cae su centro; lo viejo queda en `coloresV1`) y columnas × filas de Teselar pasan a `tsC`/`tsF`.
+- Pendiente (siguientes pasos del plan): llevar los alicatados del Alcázar y la Alhambra al motor común, un solo «Mis dibujos» y «Seguir donde lo dejaste», e inglés en Estrellas y Rosetas.
 
 
 Desde la versión 2.0 se organiza así (rutas con `#` en el enlace):
@@ -117,8 +120,9 @@ Y para las colecciones de la 3.0:
 
 ```
 node pruebas/estrellas/geometria.js   # Estrellas: geometría de los dos libros de Eric Broug
+node pruebas/estrellas/formato.js     # las pruebas del motor común con las losetas de Broug (repetición, colorear, módulos, rombo, simetrías)
 node pruebas/rosetas/geometria.js     # Rosetas: geometría, módulos, recortes y colores de los packs de Samira Mian
-node pruebas/con-servidor.js pruebas/estrellas/navegador.js pruebas/estrellas/usabilidad.js
+node pruebas/con-servidor.js pruebas/estrellas/navegador.js pruebas/estrellas/motor.js pruebas/estrellas/usabilidad.js
 node pruebas/con-servidor.js pruebas/rosetas/navegador.js pruebas/rosetas/usabilidad.js
 node pruebas/con-servidor.js pruebas/colecciones.js  # la app unificada: misma versión, caché completa, ir y volver entre colecciones y cada página sin conexión
 ```

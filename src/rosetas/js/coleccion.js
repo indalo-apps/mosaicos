@@ -1,0 +1,18 @@
+/* ===== Rosetas · la colección para el motor común (src/patrones) · © 2026 Carlos Moreno Otto =====
+   Los «Tutorial Packs» de Samira Mian (PATRONES, en patrones.js), ya en el formato común de patrón. */
+window.COLECCION = {
+  nombre: 'Rosetas', global: 'ROSETAS', clave: 'rosetas-v1', web: 'indalo-apps.github.io/mosaicos/rosetas.html',
+  patrones: PATRONES, portada: (PATRONES[1] || PATRONES[0]).id,
+  h2: 'Los patrones',
+  texto: 'Ocho mosaicos islámicos, de Málaga y la Alhambra a Samarcanda y El Cairo, paso a paso y con regla y compás, a partir de los «Tutorial Packs» de Samira Mian. Se dibuja una pieza y se repite.',
+  piezaTxt: p => `Pieza: ${p.pieza}`,
+  fechaLista: p => `pack de ${p.fecha}`, fechaFicha: p => p.fecha,
+  credito: p => `Rosetas (Samira Mian, ${p.pack})`,
+  autor: 'Samira Mian', dePieza: 'del pack', otroColor: true, rotulosAntes: false,
+  consejos: () => `<li><b>Qué necesitas:</b> compás, regla, lápiz, goma y un rotulador o lápiz de color para el dibujo final.</li>
+        <li><b>Cada patrón tiene cuatro etapas:</b> trazar la pieza paso a paso, teselar (ver cómo se repite), colorear el mosaico en la pantalla y pasarlo al papel con las medidas de tu hoja.</li>
+        <li><b>Una pieza que se repite:</b> se dibuja una sola pieza (un hexágono, un cuadrado…) y se calca en papel vegetal para repetirla. Las líneas pasan de una pieza a la siguiente.</li>
+        <li><b>Líneas de lápiz y de rotulador:</b> primero se hacen las líneas de construcción, finas y a lápiz; luego se repasan con rotulador los tramos que forman el dibujo.</li>
+        <li><b>Todo se hace uniendo cruces:</b> ninguna línea va «a ojo»; siempre va de un cruce a otro. Los cuadraditos marcan los cruces importantes y el círculo con punto, dónde pinchar el compás.</li>
+        <li><b>Para el mosaico entero,</b> «En papel» te da una plantilla con la pieza repetida a la medida de tu hoja.</li>`
+};

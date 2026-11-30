@@ -1,7 +1,7 @@
 // Pruebas del contenido, sin navegador: geometría de las siete estrellas, piezas para colorear y simetrías.
 // Uso: node pruebas/estrellas/geometria.js
 global.GEO = require('../../src/dibujo/geometria.js'); global.TRAZOS = require('../../src/estrellas/js/trazos.js');
-const PAT = require('../../src/estrellas/js/patrones.js'), CARAS = require('../../src/estrellas/js/caras.js'), G = GEO;
+const PAT = require('../../src/estrellas/js/patrones.js'), CARAS = require('../../src/patrones/caras-suelto.js'), G = GEO;
 let ok = 0, mal = 0; const fallo = m => { mal++; console.log('✗ ' + m); }, bien = () => ok++;
 const comprobar = (c, m) => c ? bien() : fallo(m);
 const segsDe = e => e.t === 'l' ? [[e.a, e.b]] : e.t === 'p' ? e.v.slice(0, e.z ? e.v.length : e.v.length - 1).map((p, i) => [p, e.v[(i + 1) % e.v.length]]) : [];

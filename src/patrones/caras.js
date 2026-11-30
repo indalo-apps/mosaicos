@@ -1,4 +1,5 @@
-/* ===== Mosaico y piezas para colorear (Rosetas · © 2026 Carlos Moreno Otto) =====
+/* ===== Mosaico y piezas para colorear (motor común de Estrellas y Rosetas · © 2026 Carlos Moreno Otto) =====
+   Los patrones sueltos (rosetones, sin rep) se calculan con CARAS1 (caras-suelto.js).
    La pieza se repite con los desplazamientos rep.v1 y rep.v2. Para colorear se juntan las líneas de rotulador
    de la pieza y de sus vecinas, se parten en sus cruces, se hace un grafo plano y se recorren sus caras.
    De cada cara se guarda una sola copia: la que tiene el centro dentro de la pieza de referencia
@@ -6,8 +7,12 @@
    Las piezas iguales (misma área, perímetro y número de lados) se agrupan para pintarlas a la vez. */
 const CARAS = (function () {
   const G = GEO, cache = {};
+  // Los arcos de rotulador (la Alhambra de Broug) se parten en 24 tramos rectos
+  const arco = e => { const n = 24, q = i => G.add(e.c, G.pol(e.r, e.a1 + (e.a2 - e.a1) * i / n)); return [...Array(n)].map((_, i) => [q(i), q(i + 1)]); };
   const segsDe = e => e.t === 'l' ? [[e.a, e.b]] : e.t === 'p' ? e.v.slice(0, e.z ? e.v.length : e.v.length - 1).map((p, i) => [p, e.v[(i + 1) % e.v.length]]) : [];
-  const tintaDe = pat => pat.pasos.flatMap(p => (p.tinta || []).flatMap(segsDe));
+  // La tinta (para colorear y repetir), con los arcos de rotulador en tramos
+  const segsTinta = e => e.t === 'k' ? arco(e) : segsDe(e);
+  const tintaDe = pat => pat.pasos.flatMap(p => (p.tinta || []).flatMap(segsTinta));
   // Copias de la pieza dentro de cada repetición: [a, b, c, d, e, f] → (a·x + b·y + e, c·x + d·y + f). Sin copias, solo la pieza.
   const copias = pat => pat.rep.copias || [[1, 0, 0, 1, 0, 0]];
   const aplica = (m, q) => G.P(m[0] * q.x + m[1] * q.y + m[4], m[2] * q.x + m[3] * q.y + m[5]);
@@ -25,6 +30,8 @@ const CARAS = (function () {
     return [G.crs(q, v2) / d, G.crs(v1, q) / d];
   }
   function calcular(pat) {
+    // Rosetones sueltos y losetas que se colorean por loseta (la Alhambra de Broug: pajaritas en tres colores, que no caben en una sola pieza)
+    if (!pat.rep || pat.carasLoseta) return CARAS1.calcular(pat.viejo || pat);
     if (cache[pat.id]) return cache[pat.id];
     const base = motivo(pat), alcance = 2.2 * Math.max(G.len(pat.rep.v1), G.len(pat.rep.v2));
     const S = desplazamientos(pat, alcance).flatMap(d => base.map(([a, b]) => [G.add(a, d), G.add(b, d)]));
@@ -106,7 +113,10 @@ const CARAS = (function () {
     caras.forEach(c => { c.r = G.len(c.c); c.th = (Math.PI / 2 - Math.atan2(c.c.y, c.c.x) + 4 * Math.PI) % (2 * Math.PI); });
     caras.sort((a, b) => Math.round(a.r * 40) - Math.round(b.r * 40) || a.th - b.th);
     caras.forEach(x => { x.vec = [...x.vecS].map(y => caras.indexOf(y)).sort((p, q) => p - q); delete x.vecS; });
-    const res = { caras, ngrupos: grupos.size };
+    // Piezas todas iguales y colores por vueltas (la Alhambra de Broug: tres colores, como los alicatados nazaríes)
+    let ng = grupos.size;
+    if (pat.colores && ng === 1 && caras.length >= pat.colores) { caras.forEach((c, i) => c.g = i % pat.colores); ng = pat.colores; }
+    const res = { caras, ngrupos: ng };
     cache[pat.id] = res; return res;
   }
   // Área de la pieza de referencia (para las pruebas): |v1 × v2|

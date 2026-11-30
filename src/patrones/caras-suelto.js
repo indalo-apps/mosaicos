@@ -1,7 +1,7 @@
-/* ===== Piezas para colorear: las caras que forman las líneas de rotulador (y el borde) =====
+/* ===== Piezas para colorear de un patrón suelto (rosetón, sin repetir; antes CARAS de Estrellas): las caras que forman las líneas de rotulador (y el borde) =====
    Se parten todas las líneas en sus cruces, se hace un grafo plano y se recorren sus caras.
    Las piezas iguales (misma área, perímetro y número de lados) se agrupan para pintarlas a la vez. */
-const CARAS = (function () {
+const CARAS1 = (function () {
   const G = GEO, cache = {};
   function segmentos(pat) {
     const S = [], add = (a, b) => { if (G.dist(a, b) > 1e-9) S.push([a, b]); };
@@ -66,6 +66,7 @@ const CARAS = (function () {
     caras.forEach(c => {
       const v = c.v, lados = v.filter((p, i) => { const a = v[(i - 1 + v.length) % v.length], b = v[(i + 1) % v.length]; return Math.abs(G.crs(G.sub(p, a), G.sub(b, p))) > 1e-9; }).length;
       c.lados = lados; c.c = v.reduce((m, p) => G.add(m, G.mul(p, 1 / v.length)), G.P(0, 0));
+      const xs = v.map(p => p.x), ys = v.map(p => p.y); c.caja = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
       const k = c.A.toFixed(4) + '|' + c.per.toFixed(3) + '|' + Math.min(lados, 99);
       if (!grupos.has(k)) grupos.set(k, grupos.size); c.g = grupos.get(k);
     });
@@ -80,4 +81,4 @@ const CARAS = (function () {
   }
   return { calcular };
 })();
-if (typeof module !== 'undefined') module.exports = CARAS;
+if (typeof module !== 'undefined') module.exports = CARAS1;

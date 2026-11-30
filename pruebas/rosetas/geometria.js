@@ -1,8 +1,13 @@
 // Pruebas del contenido, sin navegador: geometría de los patrones, repetición de la pieza, piezas para colorear y simetrías.
 // Uso: node pruebas/rosetas/geometria.js
+// Con COLECCION=estrellas (pruebas/estrellas/formato.js) se pasan las mismas pruebas del motor común a las losetas de Eric Broug
+// (sin las que son de los packs de Samira Mian: número de pasos, paso de repetir, medidas conocidas, Thatta, Samarcanda…)
+const EST = process.env.COLECCION === 'estrellas';
 global.GEO = require('../../src/dibujo/geometria.js');
-const PAT = require('../../src/rosetas/js/patrones.js'), CARAS = require('../../src/rosetas/js/caras.js'), G = GEO;
-global.CARAS = CARAS; const RECORTE = require('../../src/rosetas/js/recorte.js'), MODULOS = require('../../src/rosetas/js/modulos.js');
+global.CARAS1 = require('../../src/patrones/caras-suelto.js');
+if (EST) { global.TRAZOS = require('../../src/estrellas/js/trazos.js'); global.PATRONES = require('../../src/estrellas/js/patrones.js'); global.TRAZOS2 = require('../../src/estrellas/js/trazos2.js'); global.LOSETAS = require('../../src/estrellas/js/losetas.js'); }
+const PAT = EST ? require('../../src/estrellas/js/coleccion.js').todos().filter(p => p.rep) : require('../../src/rosetas/js/patrones.js'), CARAS = require('../../src/patrones/caras.js'), G = GEO;
+global.CARAS = CARAS; const RECORTE = require('../../src/patrones/recorte.js'), MODULOS = require('../../src/patrones/modulos.js');
 let ok = 0, mal = 0; const fallo = m => { mal++; console.log('✗ ' + m); }, bien = () => ok++;
 const comprobar = (c, m) => c ? bien() : fallo(m);
 const segsDe = CARAS.segsDe;
@@ -15,12 +20,15 @@ const PASOS = { malaga: 12, 'alhambra-barca': 22, thatta: 25, karakhanid: 16, sa
 comprobar(PAT.length >= 3, 'Faltan patrones');
 for (const pat of PAT) {
   const n = pat.id;
-  comprobar(PASOS[n] === pat.pasos.length, `${n}: se esperaban ${PASOS[n]} pasos y hay ${pat.pasos.length}`);
   comprobar(pat.pasos[pat.pasos.length - 1].fin, `${n}: el último paso es «terminado»`);
+  comprobar(pat.borde && pat.rep && pat.vista > 0 && pat.vistaRep > 0 && pat.pieza, `${n}: faltan datos (borde, rep, vista o pieza)`);
+  if (!EST) {
+  comprobar(PASOS[n] === pat.pasos.length, `${n}: se esperaban ${PASOS[n]} pasos y hay ${pat.pasos.length}`);
   comprobar(pat.pasos.some(p => p.rep), `${n}: falta el paso de repetir la pieza`);
-  comprobar(pat.borde && pat.rep && pat.radio > 0 && pat.pack && pat.pieza, `${n}: faltan datos (borde, rep, radio, pack o pieza)`);
+  comprobar(pat.radio > 0 && pat.pack, `${n}: faltan datos (radio o pack)`);
+  }
   let lineas = [], circs = [], arcos = [];
-  pat.pasos.forEach((p, k) => {
+  if (!EST) pat.pasos.forEach((p, k) => {
     comprobar(p.txt && p.txt.length > 10, `${n} paso ${k + 1}: falta el texto`);
     const todo = [...(p.cons || []), ...(p.tinta || [])];
     comprobar(p.fin || p.rep || todo.length > 0 || (p.solo && (p.cuadros || []).length), `${n} paso ${k + 1}: no dibuja nada`);
@@ -76,18 +84,18 @@ for (const pat of PAT) {
   // Piezas para colorear: cubren justo una pieza de la repetición, y son bastantes
   const { caras, ngrupos } = CARAS.calcular(pat), A = caras.reduce((s, c) => s + c.A, 0);
   comprobar(Math.abs(A - CARAS.area(pat)) < 1e-6, `${n}: las piezas para colorear no cubren el mosaico (${A.toFixed(6)} frente a ${CARAS.area(pat).toFixed(6)})`);
-  comprobar(caras.length >= 5 && ngrupos >= 3, `${n}: pocas piezas para colorear (${caras.length}, ${ngrupos} tipos)`);
-  comprobar(caras.every(c => c.v.length >= 3 && c.A > 1e-4), `${n}: hay alguna pieza para colorear degenerada`);
+  comprobar(EST ? caras.length >= 2 && ngrupos >= 1 : caras.length >= 5 && ngrupos >= 3, `${n}: pocas piezas para colorear (${caras.length}, ${ngrupos} tipos)`);
+  comprobar(caras.every(c => c.v.length >= 3 && c.A > (EST ? 1e-6 : 1e-4)), `${n}: hay alguna pieza para colorear degenerada`);
 }
 // Medidas conocidas
 const P = id => PAT.find(p => p.id === id);
-{ // Alhambra: radio OC y las coincidencias exactas de la construcción
+if (!EST) { // Alhambra: radio OC y las coincidencias exactas de la construcción
   const p = P('alhambra-barca'), r = p.pasos[10].cons.find(e => e.t === 'c').r, a = r * Math.sin(22.5 * G.R), b = r * Math.cos(22.5 * G.R);
   comprobar(Math.abs(r - 0.341279) < 1e-6, `Alhambra: el radio OC debe ser 0,3413 del radio de partida (sale ${r})`);
   comprobar(Math.abs(2 * b - a - 0.5) < 1e-12, 'Alhambra: la paralela desde la pestaña debe pasar por el lado del cuadrado del centro');
   comprobar(Math.abs(a - (Math.SQRT2 - 1) * b) < 1e-12, 'Alhambra: la tapa de la pestaña cae en el lado del octógono');
 }
-{ // Málaga: las paralelas a los lados del hexágono se apartan de él lo mismo que las parejas del centro
+if (!EST) { // Málaga: las paralelas a los lados del hexágono se apartan de él lo mismo que las parejas del centro
   const p = P('malaga'), xs = p.pasos[6].cons.map(l => Math.abs(G.crs(G.sub(l.b, l.a), l.a)) / G.dist(l.a, l.b));
   comprobar(xs.every(x => Math.abs(x - (Math.sqrt(3) / 2 - Math.sqrt(3) / 12)) < 1e-9), 'Málaga: las paralelas del paso 7 están mal colocadas');
 }
@@ -98,7 +106,7 @@ for (const pat of PAT) {
     const R = RECORTE.calcular(pat, a, b, false), V = RECORTE.calcular(pat, a, b, true);
     comprobar(R.centros.length === a * b, `${n} ${a}×${b}: ${R.centros.length} rosetas`);
     // En cada centro hay una estrella central (la figura con más lados), y está dentro
-    comprobar(R.centros.every(c => R.lista.some(t => caras[t.i].lados === max && G.dist(t.c, c) < 1e-6)), `${n} ${a}×${b}: falta la estrella de alguna roseta`);
+    if (!EST) comprobar(R.centros.every(c => R.lista.some(t => caras[t.i].lados === max && G.dist(t.c, c) < 1e-6)), `${n} ${a}×${b}: falta la estrella de alguna roseta`);
     // Sin figuras repetidas
     const ks = new Set(R.lista.map(t => t.i + '|' + t.d.x.toFixed(6) + ',' + t.d.y.toFixed(6)));
     comprobar(ks.size === R.lista.length, `${n} ${a}×${b}: figuras repetidas`);
@@ -113,7 +121,7 @@ for (const pat of PAT) {
     comprobar(V.lista.length > R.lista.length && R.lista.every(t => V.lista.includes(t) || V.lista.some(u => u.i === t.i && G.dist(u.d, t.d) < 1e-6)), `${n} ${a}×${b}: «una vuelta más» no añade figuras alrededor`);
   }
 }
-{
+if (!EST) {
   // Thatta en 2 × 2: rombo con las rosetas arriba, abajo, a la izquierda y a la derecha (alto/ancho = tan 54°)
   const c = RECORTE.calcular(PAT.find(p => p.id === 'thatta'), 2, 2, false).centros, xs = c.map(p => p.x), ys = c.map(p => p.y);
   const an = Math.max(...xs) - Math.min(...xs), al = Math.max(...ys) - Math.min(...ys);
@@ -151,10 +159,10 @@ for (const pat of PAT) {
     }
   }
   comprobar(PAT.every(p => tieneMod[p.id] || tieneBloque[p.id]), 'Algún patrón no tiene otro módulo que elegir');
-  comprobar(!tieneMod.samarcanda && tieneBloque.samarcanda && tieneBloque.thatta && tieneBloque.magrebi && !tieneBloque.malaga, 'Módulos: Samarcanda, Thatta, el Magreb o Málaga no tienen lo esperado');
+  if (!EST) comprobar(!tieneMod.samarcanda && tieneBloque.samarcanda && tieneBloque.thatta && tieneBloque.magrebi && !tieneBloque.malaga, 'Módulos: Samarcanda, Thatta, el Magreb o Málaga no tienen lo esperado');
   // Samarcanda: ninguna simetría dentro de la pieza (por eso la pieza ya es el módulo mínimo)
-  const sam = PAT.find(p => p.id === 'samarcanda'), ts = CARAS.tintaDe(sam), ms = muestras(ts);
-  for (const o of [MODULOS.giro(180), MODULOS.espejo(0), MODULOS.espejo(90)]) comprobar(ms.some(p => !sobre(ts, CARAS.aplica(o, p))), 'Samarcanda: la pieza tiene una simetría y el módulo mínimo sería más pequeño');
+  const sam = PAT.find(p => p.id === 'samarcanda'), ts = sam ? CARAS.tintaDe(sam) : [], ms = muestras(ts);
+  if (sam) for (const o of [MODULOS.giro(180), MODULOS.espejo(0), MODULOS.espejo(90)]) comprobar(ms.some(p => !sobre(ts, CARAS.aplica(o, p))), 'Samarcanda: la pieza tiene una simetría y el módulo mínimo sería más pequeño');
 }
 // ---- Piezas vecinas y colores sin choques (kit 1.1) ----
 {
@@ -162,7 +170,7 @@ for (const pat of PAT) {
   new Function('ctx', fs.readFileSync(__dirname + '/../../src/dibujo/paletas.js', 'utf8') + ';ctx.PALETAS = PALETAS;')(ctx);
   new Function('ctx', fs.readFileSync(__dirname + '/../../src/dibujo/acuarela.js', 'utf8') + ';ctx.ACUARELA = ACUARELA;')(ctx);
   const par = (a, b) => a !== b && Math.abs(ctx.ACUARELA.claridad(a) - ctx.ACUARELA.claridad(b)) < 15;
-  for (const pat of PAT) {
+  for (const pat of PAT.filter(p => !p.carasLoseta)) {
     const n = pat.id, { caras } = CARAS.calcular(pat), pv = caras.map(c => c.vec);
     // Vecinas de ida y vuelta, y que de verdad comparten un lado (en alguna copia del mosaico)
     comprobar(pv.every((l, i) => l.length && l.every(j => pv[j].includes(i))), `${n}: las piezas vecinas no son de ida y vuelta o hay una pieza sin vecinas`);
@@ -171,7 +179,7 @@ for (const pat of PAT) {
     comprobar(pv.every((l, i) => l.every(j => comparte(i, j))), `${n}: dos piezas «vecinas» no comparten ningún lado`);
     for (const regla of ['familia', 'vecinas']) {
       const U = V.unidades(caras, pv, regla), m = V.minimo(U);
-      comprobar(m.exacto && m.k >= 2 && m.k <= 6, `${n}/${regla}: no se sabe cuántos colores hacen falta (${m.k})`);
+      comprobar(m.exacto && m.k >= (EST ? 1 : 2) && m.k <= 6, `${n}/${regla}: no se sabe cuántos colores hacen falta (${m.k})`);
       comprobar(!V.repartir(U, ['#000000', '#111111', '#222222', '#333333', '#444444', '#555555'].slice(0, m.k - 1)), `${n}/${regla}: se reparte con menos colores del mínimo`);
       // Cada paleta con colores suficientes: reparto sin ningún choque (salvo los que no se pueden evitar)
       for (const P of ctx.PALETAS) {
@@ -194,8 +202,8 @@ for (const pat of PAT) {
       comprobar(nu <= Math.max(2, 2 * toc.length), `${n}/${regla}: «Arreglar choques» cambia demasiadas familias (${nu}; se estropearon ${toc.length})`);
     }
   }
-  const sam = PAT.find(p => p.id === 'samarcanda'), Us = V.unidades(CARAS.calcular(sam).caras, CARAS.calcular(sam).caras.map(c => c.vec), 'familia');
-  comprobar(Us.juntas.length > 0 && Us.inevitables.length > 0, 'Samarcanda: deberían salir piezas iguales que se tocan');
+  if (!EST) { const sam = PAT.find(p => p.id === 'samarcanda'), Us = V.unidades(CARAS.calcular(sam).caras, CARAS.calcular(sam).caras.map(c => c.vec), 'familia');
+  comprobar(Us.juntas.length > 0 && Us.inevitables.length > 0, 'Samarcanda: deberían salir piezas iguales que se tocan'); }
 }
 // 1.15 · Simetrías, «Cómo se forma» y reflejos: cada espejo y cada centro de giro dejan el dibujo igual; las copias de
 // «Cómo se forma» son las del módulo, con la tinta dentro del módulo; las piezas reflejadas son las de una copia dada la vuelta
@@ -208,7 +216,8 @@ for (const pat of PAT) {
     const cerca = p => todo.filter(([a, b]) => Math.hypot(Math.min(a.x, b.x) - p.x, 0) < 9 && G.dist(a, p) + G.dist(b, p) < G.dist(a, b) + 0.2);
     const S = MODULOS.simetrias(pat, [-1.2, 1.2, -1.2, 1.2]), cen = muestras2(CARAS.tintaDe(pat));
     const dirs = new Set(S.espejos.map(e => Math.round(e.ang) % 180)).size, ords = [...new Set(S.centros.map(c => c.n))].sort((a, b) => a - b);
-    comprobar(dirs === esperado[n][0] && JSON.stringify(ords) === JSON.stringify(esperado[n][1]), `${n}: simetrías inesperadas (${dirs} direcciones de espejo, giros ${ords})`);
+    if (EST) comprobar((dirs >= 1 || n === 'alhambra') && ords.length >= 1, `${n}: sin simetrías (${dirs} direcciones de espejo, giros ${ords})`);
+    else comprobar(dirs === esperado[n][0] && JSON.stringify(ords) === JSON.stringify(esperado[n][1]), `${n}: simetrías inesperadas (${dirs} direcciones de espejo, giros ${ords})`);
     // Cada espejo (y cada centro, con su giro más pequeño) deja el dibujo igual
     let malas = 0;
     for (const e of S.espejos.slice(0, 6)) { const u = G.sub(e.b, e.a), L = G.len(u), uu = G.mul(u, 1 / L); for (const p of cen) { const w = G.sub(p, e.a), q = G.sub(G.mul(uu, 2 * G.dot(w, uu)), w), r = G.add(e.a, q); if (!sobre2(cerca(r), r)) { malas++; break; } } }

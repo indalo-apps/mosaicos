@@ -4,6 +4,7 @@
   const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
   const VERSION=(q('meta[name="app-version"]')||{}).content||'dev';
   const NOVEDADES=EN?[
+    ["3.1",["⭐ Eric Broug’s tiles now have everything Rosetas has: module, how it is formed, symmetries, rotating, quick mosaics and rosettes in a rhombus in Tessellate; whole figures in Color; piece size, mosaic template and tracing marks On paper","📐 Estrellas and Rosetas share one engine: measurements in cm on the drawing and a map link for every pattern","🎨 The colors you already had on the tiles move to the whole figures"]],
     ["3.0",["🏛️ One app with every collection: the Alcázar and the Alhambra, Eric Broug’s star patterns and Samira Mian’s rosettes (separate apps until now, in Spanish). Your colors and progress are kept","‹ Mosaicos, at the top left in Estrellas and Rosetas, takes you back to this home page"]],
     ["2.24",["🖊️ Cricut pen drawing: in Export, the pattern lines to draw on watercolor paper and paint by hand"]],
     ["2.23",["🔖 Cricut bookmark: in Export, the pattern cut out at 4.5 × 15 cm, centered and ready to cut"]],
@@ -51,6 +52,7 @@
     ["1.2",["⬇️ Export: SVG, PNG and laser cutting files"]],
     ["1.1",["📲 Installs on your phone like an app","📶 Works offline","🔄 Updates itself"]],
   ]:[
+    ["3.1",["⭐ Las losetas de Eric Broug ya tienen todo lo de Rosetas: en Teselar, el módulo mínimo y «Cómo se forma», las simetrías, girar el mosaico, mosaicos rápidos (1 × 1 a 4 × 4) y rosetas en rombo; en Colorear, el mosaico con las figuras enteras y las flechas a la pieza de al lado; en En papel, el tamaño de la pieza, la plantilla del mosaico, el módulo para calcar y las marcas para calcar","📐 Estrellas y Rosetas, con el mismo motor: medidas en cm sobre el dibujo en Trazar y enlace al mapa del lugar en todos los patrones","🎨 Los colores que ya tenías en las losetas pasan a las figuras enteras (cada figura toma el color que tenía)"]],
     ["3.0",["🏛️ Una sola app con todas las colecciones: el Alcázar y la Alhambra, las Estrellas de Eric Broug y las Rosetas de Samira Mian (antes apps aparte). Tus colores y tu progreso siguen","‹ Mosaicos, arriba a la izquierda en Estrellas y Rosetas, vuelve a esta portada"]],
     ["2.24",["🖊️ Dibujo con rotulador para Cricut: en Exportar, las líneas del alicatado para dibujarlas en papel de acuarela y pintarlas a mano"]],
     ["2.23",["🔖 Marcapáginas para Cricut: en Exportar, el alicatado calado en 4,5 × 15 cm, centrado y listo para cortar"]],

@@ -1,4 +1,5 @@
-/* ===== El módulo de cada patrón (Rosetas · © 2026 Carlos Moreno Otto) =====
+/* ===== El módulo de cada patrón (motor común de Estrellas y Rosetas · © 2026 Carlos Moreno Otto) =====
+   Las simetrías de las piezas de Rosetas están medidas a mano (SIM); las de las demás (las losetas de Eric Broug) se calculan solas (simAuto).
    Además de la pieza del pack, en Teselar se puede ver el mosaico por otras unidades:
    - «bloque»: lo más pequeño que se repite solo desplazándolo, sin girarlo ni darle la vuelta (por traslación).
      En las piezas reflejadas es la pieza y su reflejo juntos; en el Magreb, el cuadrado en punta (media pieza del pack),
@@ -47,12 +48,29 @@ const MODULOS = (function () {
     magrebi: { tipo: 'magreb' },
     'lisboa-rabat': { tipo: 'd', n: 4, a0: 0, a1: 0 }
   };
+  // Simetrías calculadas: el giro más pequeño alrededor del centro que deja igual la tinta y el borde de la pieza
+  // y, si lo hay, un espejo por el centro (se prueban direcciones cada 3,75°)
+  function simAuto(pat) {
+    const T = CARAS.tintaDe(pat), V = pat.borde.v, pts = [];
+    T.forEach(([a, b]) => [0.13, 0.5, 0.87].forEach(k => pts.push(G.add(a, G.mul(G.sub(b, a), k)))));
+    const caja = T.map(([a, b]) => [Math.min(a.x, b.x) - 1e-6, Math.max(a.x, b.x) + 1e-6, Math.min(a.y, b.y) - 1e-6, Math.max(a.y, b.y) + 1e-6]);
+    const enT = q => T.some(([a, b], i) => { const c = caja[i]; if (q.x < c[0] || q.x > c[1] || q.y < c[2] || q.y > c[3]) return false; const d = G.sub(b, a), L = G.len(d); if (Math.abs(G.crs(d, G.sub(q, a))) / L > 1e-6) return false; const u = G.dot(G.sub(q, a), d) / (L * L); return u > -1e-6 && u < 1 + 1e-6; });
+    const vale = m => V.every(q => V.some(w => G.dist(w, CARAS.aplica(m, q)) < 1e-6)) && pts.every(q => enT(CARAS.aplica(m, q)));
+    for (const n of [12, 8, 6, 4, 3, 2]) {
+      if (!vale(giro(360 / n))) continue;
+      for (let a = 0; a < 180 / n - 1e-9; a += 3.75) if (vale(espejo(a))) return { tipo: 'd', n, a0: a, a1: a };
+      return { tipo: 'c', n, a1: 0 };
+    }
+    for (let a = 0; a < 180 - 1e-9; a += 3.75) if (vale(espejo(a))) return { tipo: 'd', n: 1, a0: a, a1: a };
+    return null;
+  }
   function de(pat) {
     if (cache[pat.id]) return cache[pat.id];
-    const s = SIM[pat.id], v = pat.borde.v, refl = !!pat.rep.copias;
+    const s = pat.id in SIM ? SIM[pat.id] : simAuto(pat), v = pat.borde.v, refl = !!pat.rep.copias;
     let minimo = null, bloque = null;
-    if (s && s.tipo === 'd') minimo = { v: sector(v, s.a1, s.a1 + 180 / s.n), ops: diedrico(s.n, s.a0), frac: 2 * s.n, texto: txtDiedrico(s.n) };
-    else if (s && s.tipo === 'c') minimo = { v: sector(v, s.a1, s.a1 + 180), ops: ciclico(2), frac: 2, texto: 'Es media pieza. Girada media vuelta alrededor del centro de la pieza (sin darle la vuelta al papel), forma la otra mitad.' };
+    if (s && s.tipo === 'd') minimo = { v: sector(v, s.a1, s.a1 + 180 / s.n), ops: diedrico(s.n, s.a0), frac: 2 * s.n, texto: s.n === 1 ? 'Es media pieza. Dada la vuelta por el espejo que pasa por el centro de la pieza, forma la otra mitad.' : txtDiedrico(s.n) };
+    else if (s && s.tipo === 'c' && (s.n || 2) === 2) minimo = { v: sector(v, s.a1, s.a1 + 180), ops: ciclico(2), frac: 2, texto: 'Es media pieza. Girada media vuelta alrededor del centro de la pieza (sin darle la vuelta al papel), forma la otra mitad.' };
+    else if (s && s.tipo === 'c') minimo = { v: sector(v, s.a1, s.a1 + 360 / s.n), ops: ciclico(s.n), frac: s.n, texto: `Es ${frac(s.n)} de la pieza. Girado alrededor del centro de la pieza (sin darle la vuelta al papel), ${s.n} copias forman la pieza.` };
     else if (s && s.tipo === 'magreb') {
       // El dibujo se repite también en diagonal, (1, 1): el bloque es el cuadrado en punta |x| + |y| ≤ 1, media pieza.
       // El módulo, un octavo de ese cuadrado; las ocho copias de las esquinas salen del espejo x + y = 1.
@@ -172,6 +190,6 @@ const MODULOS = (function () {
     }
     return { espejos: lineas, centros: [...centros.values()] };
   }
-  return { de, comp, det, giro, espejo, ID, inv, reflejadas, recorta, formacion, describe, simetrias, unidades };
+  return { de, simAuto, comp, det, giro, espejo, ID, inv, reflejadas, recorta, formacion, describe, simetrias, unidades };
 })();
 if (typeof module !== 'undefined') module.exports = MODULOS;

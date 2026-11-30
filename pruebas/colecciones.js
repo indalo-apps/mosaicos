@@ -54,6 +54,16 @@ for (const f of precache.filter(f => f !== './')) comprobar(fs.existsSync(path.j
     await col.click(); await p.waitForTimeout(500);
     comprobar(new URL(p.url()).pathname === '/' && await p.locator('#v-inicio').isVisible(), `${pag}: «‹ Mosaicos» no vuelve a la portada (${p.url()})`);
   }
+  // 3.1 · Estrellas con el motor común: los colores guardados de una loseta (piezas partidas por el borde de la loseta)
+  // pasan a las figuras enteras, y lo viejo se guarda aparte; columnas × filas de Teselar también
+  await p.goto(URL0 + 'estrellas.html#inicio'); await p.waitForTimeout(300);
+  const nV = await p.evaluate(() => CARAS1.calcular(PATS.find(x => x.id === 'kairuan').viejo).caras.length);
+  await p.goto(URL0 + '#inicio'); await p.waitForTimeout(200);   // otra página: Estrellas no está abierta y no pisa lo guardado
+  await p.evaluate(n => { const col = {}; for (let i = 0; i < n; i++) col[i] = i % 2 ? '#123456' : '#abcdef'; localStorage.setItem('estrellas-v1', JSON.stringify({ p: { kairuan: { paso: 0, colores: col, lineas: 'tinta', tes: { c: 4, r: 2 } } } })); }, nV);
+  await p.goto(URL0 + 'estrellas.html#e/kairuan/colorear'); await p.waitForTimeout(500);
+  const mig = await p.evaluate(() => { const st = JSON.parse(localStorage.getItem('estrellas-v1')).p.kairuan, f = [...document.querySelectorAll('#dib path.cara')].map(x => x.getAttribute('fill')); return { v2: st.carasV2, viejos: Object.keys(st.coloresV1 || {}).length, nuevos: Object.keys(st.colores).length, n: CARAS.calcular(PATS.find(x => x.id === 'kairuan')).caras.length, pint: f.filter(x => x === '#123456' || x === '#abcdef').length, c: st.tsC, r: st.tsF }; });
+  comprobar(mig.v2 && mig.viejos > 0 && mig.nuevos === mig.n && mig.pint > 0 && mig.c === 4 && mig.r === 2, `Estrellas: los colores viejos de la loseta no pasan a las figuras (${JSON.stringify(mig)})`);
+  await p.evaluate(() => localStorage.removeItem('estrellas-v1'));
   // Sin conexión: el service worker guarda cada página con su nombre
   await p.goto(URL0); await p.waitForTimeout(300);
   await p.evaluate(() => navigator.serviceWorker.ready); await p.reload(); await p.waitForTimeout(300);

@@ -1,7 +1,7 @@
 /* ===== Rosetas · la colección para el motor común (src/patrones) · © 2026 Carlos Moreno Otto =====
    Los «Tutorial Packs» de Samira Mian (PATRONES, en patrones.js), ya en el formato común de patrón. */
 window.COLECCION = {
-  nombre: 'Rosetas', global: 'ROSETAS', clave: 'rosetas-v1', web: 'indalo-apps.github.io/mosaicos/rosetas.html',
+  nombre: 'Rosetas', pagina: 'rosetas.html', icono: 'rosetas-icono.svg', global: 'ROSETAS', clave: 'rosetas-v1', web: 'indalo-apps.github.io/mosaicos/rosetas.html',
   patrones: PATRONES, portada: (PATRONES[1] || PATRONES[0]).id,
   h2: 'Los patrones',
   texto: 'Ocho mosaicos islámicos, de Málaga y la Alhambra a Samarcanda y El Cairo, paso a paso y con regla y compás, a partir de los «Tutorial Packs» de Samira Mian. Se dibuja una pieza y se repite.',

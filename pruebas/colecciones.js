@@ -7,6 +7,8 @@
 const { chromium } = require('playwright'), fs = require('fs'), path = require('path');
 const RAIZ = path.join(__dirname, '..'), URL0 = 'http://localhost:8765/';
 const PAGINAS = { 'index.html': 'Mosaicos', 'estrellas.html': 'Estrellas', 'rosetas.html': 'Rosetas' };
+const AXE = fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
+async function axe0(p, donde) { await p.addScriptTag({ content: AXE }); const r = await p.evaluate(() => axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'] }).then(r => r.violations.map(v => v.id + ': ' + v.nodes.slice(0, 2).map(n => n.target.join(' ')).join(', ')))); comprobar(!r.length, `axe en ${donde}: ${r.join(' | ')}`); }
 let ok = 0, mal = 0; const fallo = m => { mal++; console.log('✗ ' + m); }, comprobar = (c, m) => c ? ok++ : fallo(m);
 const leer = f => fs.readFileSync(path.join(RAIZ, f), 'utf8');
 
@@ -64,6 +66,21 @@ for (const f of precache.filter(f => f !== './')) comprobar(fs.existsSync(path.j
   const mig = await p.evaluate(() => { const st = JSON.parse(localStorage.getItem('estrellas-v1')).p.kairuan, f = [...document.querySelectorAll('#dib path.cara')].map(x => x.getAttribute('fill')); return { v2: st.carasV2, viejos: Object.keys(st.coloresV1 || {}).length, nuevos: Object.keys(st.colores).length, n: CARAS.calcular(PATS.find(x => x.id === 'kairuan')).caras.length, pint: f.filter(x => x === '#123456' || x === '#abcdef').length, c: st.tsC, r: st.tsF }; });
   comprobar(mig.v2 && mig.viejos > 0 && mig.nuevos === mig.n && mig.pint > 0 && mig.c === 4 && mig.r === 2, `Estrellas: los colores viejos de la loseta no pasan a las figuras (${JSON.stringify(mig)})`);
   await p.evaluate(() => localStorage.removeItem('estrellas-v1'));
+  // 3.2 · Un solo «Seguir donde lo dejaste» y «Mis dibujos»: lo último de Estrellas o Rosetas sale en la portada de Mosaicos
+  await p.evaluate(() => localStorage.clear());
+  await p.goto(URL0 + 'rosetas.html#e/malaga/colorear'); await p.waitForTimeout(400);
+  await p.evaluate(() => document.querySelector('#dib path.cara').dispatchEvent(new MouseEvent('click', { bubbles: true }))); await p.waitForTimeout(100);
+  await p.goto(URL0 + '#inicio'); await p.waitForTimeout(400);
+  const sg = await p.evaluate(() => { const a = document.getElementById('seguir'); return { v: !a.hidden, h: a.getAttribute('href'), t: a.textContent }; });
+  comprobar(sg.v && sg.h === 'rosetas.html#e/malaga/colorear' && /Seis de la Alcazaba de Málaga/.test(sg.t) && /Rosetas/.test(sg.t), `Portada: «Seguir donde lo dejaste» no lleva a Rosetas (${JSON.stringify(sg)})`);
+  await p.goto(URL0 + '#mis'); await p.waitForTimeout(300);
+  const ms = await p.evaluate(() => [...document.querySelectorAll('#lista-mis a')].map(a => a.getAttribute('href')));
+  comprobar(ms.includes('rosetas.html#e/malaga/colorear'), `Mis dibujos no enseña lo coloreado en Rosetas (${ms})`);
+  await axe0(p, 'Mis dibujos con Rosetas');
+  // Al abrir después un alicatado, la portada vuelve a seguir con él
+  await p.goto(URL0 + '#a/lazo8/colorear'); await p.waitForTimeout(400); await p.goto(URL0 + '#inicio'); await p.waitForTimeout(300);
+  comprobar(/^#a\//.test(await p.getAttribute('#seguir', 'href')), 'Portada: después de un alicatado, «Seguir» no vuelve a él');
+  await p.evaluate(() => localStorage.clear());
   // Sin conexión: el service worker guarda cada página con su nombre
   await p.goto(URL0); await p.waitForTimeout(300);
   await p.evaluate(() => navigator.serviceWorker.ready); await p.reload(); await p.waitForTimeout(300);

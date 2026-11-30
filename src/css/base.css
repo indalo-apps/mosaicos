@@ -417,3 +417,6 @@ html{scroll-padding-top:var(--fijo,0px)}
 .reco-antes a{color:var(--accent);font-weight:600;display:inline-block;padding:6px 0}
 @media (pointer:coarse){.reco-antes a{padding:12px 0}}
 .reco-antes a{display:block}
+.seguir .seguir-ic{width:44px;height:44px;border-radius:8px;flex:none}
+.lista-c .mis-ic{width:48px;height:48px;flex:none;border-radius:6px}
+.lista-c .mis-col{color:var(--muted);font-size:.9em}

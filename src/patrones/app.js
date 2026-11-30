@@ -7,7 +7,17 @@
   const $ = id => document.getElementById(id), main = $('principal');
   const store = { get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } } };
   const EST = store.get(COL.clave, {}); EST.p = EST.p || {};
-  const guardar = () => store.set(COL.clave, EST);
+  // Resumen para la portada de Mosaicos (3.2): el último dibujo abierto y lo hecho en cada colección, con su nombre,
+  // para «Seguir donde lo dejaste» y «Mis dibujos» de todas las colecciones juntas
+  const RESUMEN = 'mosaicos-colecciones-v1';
+  const leerResumen = () => { try { const r = JSON.parse(localStorage.getItem(RESUMEN) || '{}'); return r && typeof r === 'object' ? r : {}; } catch (e) { return {}; } };
+  function resumir(ultimo) {
+    const R = leerResumen(); R.dib = R.dib || {};
+    R.dib[COL.pagina] = PATS.filter(p => EST.p[p.id]).map(p => { const s = EST.p[p.id]; return { id: p.id, nombre: p.nombre, col: !!(s.colores && Object.keys(s.colores).length), traz: !!s.trazada, pap: !!s.enPapel }; }).filter(x => x.col || x.traz || x.pap);
+    if (ultimo) R.ultimo = Object.assign({ pag: COL.pagina, coleccion: COL.nombre, t: Date.now() }, ultimo);
+    try { localStorage.setItem(RESUMEN, JSON.stringify(R)); } catch (e) { }
+  }
+  const guardar = () => { store.set(COL.clave, EST); resumir(); };
   const PATS = window.PATS = COL.patrones;
   const porId = id => PATS.find(p => p.id === id);
   const suelto = p => !p.rep;
@@ -135,6 +145,7 @@
   function verEstrella(pat, etapa) {
     cabecera({ t: 'Inicio', h: '#inicio' }); document.title = pat.nombre + ' · ' + COL.nombre;
     EST.ultimo = { id: pat.id, etapa }; if (COL.libros) EST.libro = pat.libro || 1; guardar();
+    resumir({ h: '#e/' + pat.id + '/' + etapa, nombre: pat.nombre, etapa });
     const ET = [['trazar', 'Trazar'], ...(suelto(pat) ? [] : [['teselar', 'Teselar']]), ['colorear', 'Colorear'], ['papel', 'En papel']];
     main.innerHTML = `
       <div class="ficha">${mini(pat)}<div><h1>${esc(pat.nombre)}</h1><a class="mapa" href="https://www.google.com/maps/search/?api=1&amp;query=${encodeURIComponent(pat.lugar + ', ' + pat.ciudad)}" target="_blank" rel="noopener"><span class="pin" aria-hidden="true">📍</span><span><u>${esc(pat.lugar)}, ${esc(pat.ciudad)}</u> · ${esc(COL.fechaFicha(pat))}<span class="sr-only"> (ver en Google Maps)</span></span></a></div></div>

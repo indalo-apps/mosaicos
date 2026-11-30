@@ -4,6 +4,7 @@
   const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
   const VERSION=(q('meta[name="app-version"]')||{}).content||'dev';
   const NOVEDADES=[
+    ["3.2",["🔁 «Seguir donde lo dejaste» en la portada también lleva a lo último que abriste en Estrellas o en Rosetas","🖼️ «Mis dibujos» junta lo de todas las colecciones: alicatados, construcciones, Estrellas y Rosetas"]],
     ["3.1",["⭐ Las losetas de Eric Broug ya tienen todo lo de Rosetas: en Teselar, el módulo mínimo y «Cómo se forma», las simetrías, girar el mosaico, mosaicos rápidos (1 × 1 a 4 × 4) y rosetas en rombo; en Colorear, el mosaico con las figuras enteras y las flechas a la pieza de al lado; en En papel, el tamaño de la pieza, la plantilla del mosaico, el módulo para calcar y las marcas para calcar","📐 Estrellas y Rosetas, con el mismo motor: medidas en cm sobre el dibujo en Trazar y enlace al mapa del lugar en todos los patrones","🎨 Los colores que ya tenías en las losetas pasan a las figuras enteras (cada figura toma el color que tenía)"]],
     ["3.0",["🏛️ Rosetas ya está dentro de Mosaicos: una sola app con todas las colecciones (Alcázar, Alhambra, Eric Broug y Samira Mian). Tus colores y tu progreso siguen aquí","‹ Mosaicos, arriba a la izquierda, vuelve a la portada con todas las colecciones"]],
     ["1.16",["🔷 Teselar › Rosetas en rombo ya sale bien en la Alcazaba de Málaga: la roseta es la estrella con su marco y se unen por las figuras de en medio"]],

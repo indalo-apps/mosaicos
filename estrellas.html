@@ -8,7 +8,7 @@
   © 2026 Carlos Moreno Otto. Todos los derechos reservados.
 -->
 <!-- Colección de la app Mosaicos (indalo-apps/mosaicos), antes app aparte (indalo-apps/estrellas). -->
-<meta name="app-version" content="3.1">
+<meta name="app-version" content="3.2">
 <meta name="theme-color" content="#24466e" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#13171d" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -2902,7 +2902,7 @@ const ESTRELLAS_COL = (function () {
 if (typeof module !== 'undefined') module.exports = ESTRELLAS_COL;
 // En la página: la colección para el motor común
 if (typeof window !== 'undefined') window.COLECCION = {
-  nombre: 'Estrellas', global: 'ESTRELLAS', clave: 'estrellas-v1', web: 'indalo-apps.github.io/mosaicos/estrellas.html',
+  nombre: 'Estrellas', pagina: 'estrellas.html', icono: 'estrellas-icono.svg', global: 'ESTRELLAS', clave: 'estrellas-v1', web: 'indalo-apps.github.io/mosaicos/estrellas.html',
   patrones: ESTRELLAS_COL.todos(),
   libros: {
     1: { boton: 'Estrellas', h2: 'Las siete estrellas', texto: 'Siete estrellas islámicas de Bagdad, El Cairo, Konya, Delhi, Damasco y Fez, paso a paso, con regla y compás. Del libro «Draw Islamic Geometric Star Patterns» de Eric Broug.' },
@@ -2929,7 +2929,17 @@ if (typeof window !== 'undefined') window.COLECCION = {
   const $ = id => document.getElementById(id), main = $('principal');
   const store = { get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } } };
   const EST = store.get(COL.clave, {}); EST.p = EST.p || {};
-  const guardar = () => store.set(COL.clave, EST);
+  // Resumen para la portada de Mosaicos (3.2): el último dibujo abierto y lo hecho en cada colección, con su nombre,
+  // para «Seguir donde lo dejaste» y «Mis dibujos» de todas las colecciones juntas
+  const RESUMEN = 'mosaicos-colecciones-v1';
+  const leerResumen = () => { try { const r = JSON.parse(localStorage.getItem(RESUMEN) || '{}'); return r && typeof r === 'object' ? r : {}; } catch (e) { return {}; } };
+  function resumir(ultimo) {
+    const R = leerResumen(); R.dib = R.dib || {};
+    R.dib[COL.pagina] = PATS.filter(p => EST.p[p.id]).map(p => { const s = EST.p[p.id]; return { id: p.id, nombre: p.nombre, col: !!(s.colores && Object.keys(s.colores).length), traz: !!s.trazada, pap: !!s.enPapel }; }).filter(x => x.col || x.traz || x.pap);
+    if (ultimo) R.ultimo = Object.assign({ pag: COL.pagina, coleccion: COL.nombre, t: Date.now() }, ultimo);
+    try { localStorage.setItem(RESUMEN, JSON.stringify(R)); } catch (e) { }
+  }
+  const guardar = () => { store.set(COL.clave, EST); resumir(); };
   const PATS = window.PATS = COL.patrones;
   const porId = id => PATS.find(p => p.id === id);
   const suelto = p => !p.rep;
@@ -3057,6 +3067,7 @@ if (typeof window !== 'undefined') window.COLECCION = {
   function verEstrella(pat, etapa) {
     cabecera({ t: 'Inicio', h: '#inicio' }); document.title = pat.nombre + ' · ' + COL.nombre;
     EST.ultimo = { id: pat.id, etapa }; if (COL.libros) EST.libro = pat.libro || 1; guardar();
+    resumir({ h: '#e/' + pat.id + '/' + etapa, nombre: pat.nombre, etapa });
     const ET = [['trazar', 'Trazar'], ...(suelto(pat) ? [] : [['teselar', 'Teselar']]), ['colorear', 'Colorear'], ['papel', 'En papel']];
     main.innerHTML = `
       <div class="ficha">${mini(pat)}<div><h1>${esc(pat.nombre)}</h1><a class="mapa" href="https://www.google.com/maps/search/?api=1&amp;query=${encodeURIComponent(pat.lugar + ', ' + pat.ciudad)}" target="_blank" rel="noopener"><span class="pin" aria-hidden="true">📍</span><span><u>${esc(pat.lugar)}, ${esc(pat.ciudad)}</u> · ${esc(COL.fechaFicha(pat))}<span class="sr-only"> (ver en Google Maps)</span></span></a></div></div>
@@ -3832,6 +3843,7 @@ if (typeof window !== 'undefined') window.COLECCION = {
   const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
   const VERSION=(q('meta[name="app-version"]')||{}).content||'dev';
   const NOVEDADES=[
+    ["3.2",["🔁 «Seguir donde lo dejaste» en la portada también lleva a lo último que abriste en Estrellas o en Rosetas","🖼️ «Mis dibujos» junta lo de todas las colecciones: alicatados, construcciones, Estrellas y Rosetas"]],
     ["3.1",["⭐ Las losetas de Eric Broug ya tienen todo lo de Rosetas: en Teselar, el módulo mínimo y «Cómo se forma», las simetrías, girar el mosaico, mosaicos rápidos (1 × 1 a 4 × 4) y rosetas en rombo; en Colorear, el mosaico con las figuras enteras y las flechas a la pieza de al lado; en En papel, el tamaño de la pieza, la plantilla del mosaico, el módulo para calcar y las marcas para calcar","📐 Estrellas y Rosetas, con el mismo motor: medidas en cm sobre el dibujo en Trazar y enlace al mapa del lugar en todos los patrones","🎨 Los colores que ya tenías en las losetas pasan a las figuras enteras (cada figura toma el color que tenía)"]],
     ["3.0",["🏛️ Estrellas ya está dentro de Mosaicos: una sola app con todas las colecciones (Alcázar, Alhambra, Eric Broug y Samira Mian). Tus colores y tu progreso siguen aquí","‹ Mosaicos, arriba a la izquierda, vuelve a la portada con todas las colecciones","🎨 Colorear con el kit de dibujo de Rosetas: cuántos colores hacen falta, paletas que cumplen la regla del alicatado, «Completar la paleta», «Ver choques» y «Arreglar choques»"]],
     ["2.5",["🎨 Colorear, igual que en Rosetas (kit de dibujo común): las paletas van en tres grupos con su tira de colores (históricas, de Mosaicos y sencillas); el primer color va a las piezas más grandes y dos piezas que se tocan no llevan el mismo color. Volver a tocar la paleta sigue cambiando los colores de sitio","🛒 «Con qué pintar»: lista de la compra de acuarelas, para compartir o copiar, con casillas para ir marcando","🔍 Zoom en Trazar, Teselar y Colorear: con dos dedos, con Ctrl y la rueda o con los botones + y −; «Tamaño normal» lo deja como estaba"]],

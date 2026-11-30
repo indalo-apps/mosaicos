@@ -161,6 +161,7 @@ button.peligro{border-color:#b5444b;color:#b5444b}
 .monu{display:flex;flex-direction:column;border-radius:16px;overflow:hidden;background:var(--card);border:1px solid var(--line);text-decoration:none;color:var(--ink)}
 .monu:hover{border-color:#bfb4a0}
 .monu-img svg{display:block;width:100%;height:110px}
+.monu-col{display:block;height:110px;background:var(--col) center/110px 110px repeat-x}
 .monu-txt{padding:12px 14px 14px;display:flex;flex-direction:column;gap:2px}
 .monu-txt h2{font:600 calc(24px * var(--esc,1))/1.1 "Cormorant Garamond",Georgia,serif;margin:0}
 .monu-txt small{color:var(--muted);font-size:calc(14px * var(--esc,1))}

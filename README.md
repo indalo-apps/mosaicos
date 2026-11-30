@@ -4,6 +4,24 @@
 
 App de dibujo geométrico con regla y compás basada en el libro *El Real Alcázar de Sevilla con regla y compás*. Hasta la versión 1.6 se llamó «Lacería · Alicatados del Alcázar».
 
+## Desde la 3.0: una sola app con todas las colecciones
+
+Mosaicos es ahora la app unificada de patrones geométricos islámicos (plan «Lacería · plan de la app unificada», paso 3). Una sola instalación (`https://indalo-apps.github.io/mosaicos/`), un solo service worker y una sola versión para tres páginas:
+
+| Página | Colección | Antes | Código |
+| --- | --- | --- | --- |
+| `index.html` | Real Alcázar de Sevilla y la Alhambra | Mosaicos 2.24 | `src/` (`src/js`, `src/css`, `src/cuerpo.html`) |
+| `estrellas.html` | Estrellas de Eric Broug (dos libros) | app Estrellas 2.5 (`indalo-apps/estrellas`) | `src/estrellas/` (su README antiguo en `src/estrellas/LEEME.md`) |
+| `rosetas.html` | Rosetas de Samira Mian (Tutorial Packs) | app Rosetas 1.16 (`indalo-apps/rosetas`) | `src/rosetas/` (su README antiguo en `src/rosetas/LEEME.md`) |
+
+- La portada de Mosaicos lleva a las cuatro colecciones; desde el inicio de Estrellas y de Rosetas, «‹ Mosaicos» vuelve a la portada.
+- Todo está en `indalo-apps.github.io`, así que los colores y el progreso guardados en las apps viejas siguen (mismas claves).
+- **Kit de dibujo** (`src/dibujo/`, versión 1.1, la de Rosetas 1.14 con `vecinas.js`): una sola copia para Estrellas y Rosetas; la fuente buena es esta. Ver `src/dibujo/LEEME.md`.
+- **Kit de instalar** (`src/js/kit.js`, `src/css/kit.css`): uno solo para las tres páginas.
+- Estrellas y Rosetas siguen en español; el inglés de Mosaicos aún no les llega.
+- Pendiente (siguientes pasos del plan): un formato común de patrón para que las mejoras de Rosetas (módulo, simetrías, girar, mosaicos rápidos, rosetas en rombo, medidas en Trazar) lleguen a todas las colecciones, y un solo «Mis dibujos» y «Seguir donde lo dejaste».
+
+
 Desde la versión 2.0 se organiza así (rutas con `#` en el enlace):
 
 - **Inicio** (`#inicio`): seguir donde se dejó, Aprender a trazar, Alicatados del Alcázar y Mis dibujos. El glosario y los ajustes están en la cabecera.
@@ -58,10 +76,10 @@ Sigue la «Guía común para nuestras apps» (proyecto APPS de Claude): se insta
 Desde la 2.19, en un paso:
 
 ```
-node herramientas/version.js 2.20 --es "✨ Novedad" "🔧 Otra" --en "✨ What’s new" "🔧 Another"
+node herramientas/version.js 3.1 --es "✨ Novedad" "🔧 Otra" --en "✨ What’s new" "🔧 Another"
 ```
 
-Cambia `<meta name="app-version">` (src/plantilla.html), `CACHE` (sw.js) y `NOVEDADES` (src/js/ajustes.js, en los dos idiomas) y reconstruye `index.html`. El mensaje del commit empieza por la versión: `v2.20: …`.
+Cambia `<meta name="app-version">` en las tres plantillas (src/plantilla.html, src/estrellas/plantilla.html, src/rosetas/plantilla.html), `CACHE` (sw.js) y `NOVEDADES` (src/js/ajustes.js en los dos idiomas; la de español también en Estrellas y Rosetas) y reconstruye las tres páginas. El mensaje del commit empieza por la versión: `v2.20: …`.
 
 Al subir a `main`, GitHub Actions (`.github/workflows/publicar.yml`) pasa todas las pruebas y solo publica si salen bien; si alguna falla, la web sigue con la versión anterior. En Settings › Pages la fuente debe ser «GitHub Actions».
 
@@ -74,7 +92,7 @@ Carlos Moreno Otto.
 Todos los derechos reservados. Se permite usar la app publicada con fines personales y educativos; no se permite copiar, modificar ni distribuir el código o los contenidos sin autorización de los autores. Texto completo en [LICENSE](LICENSE).
 
 ## Aviso
-Esta app es una ayuda para practicar el dibujo geométrico y puede contener errores. En caso de error o duda, la fuente fiable son los libros «El Real Alcázar de Sevilla con regla y compás» y «La Alhambra con regla y compás».
+Esta app es una ayuda para practicar el dibujo geométrico y puede contener errores. En caso de error o duda, la fuente fiable son los libros «El Real Alcázar de Sevilla con regla y compás» y «La Alhambra con regla y compás», los libros de Eric Broug y los Tutorial Packs de Samira Mian.
 
 ## Cómo está hecho el código (desde la 2.7)
 
@@ -95,7 +113,17 @@ node pruebas/con-servidor.js pruebas/taller.js      # el taller (desde 2.17): pr
 node pruebas/con-servidor.js pruebas/usabilidad.js  # usabilidad en el móvil (desde 2.15): lo fijo arriba, Siguiente, cabecera, 44 px, desbordes, Mis dibujos…
 ```
 
-`npm test` hace todo eso y además avisa si `index.html` no está al día con `src/`. En el móvil, `src/js/movil.js` mide lo que se queda fijo arriba y coloca los botones de Colorear (v2.15).
+Y para las colecciones de la 3.0:
+
+```
+node pruebas/estrellas/geometria.js   # Estrellas: geometría de los dos libros de Eric Broug
+node pruebas/rosetas/geometria.js     # Rosetas: geometría, módulos, recortes y colores de los packs de Samira Mian
+node pruebas/con-servidor.js pruebas/estrellas/navegador.js pruebas/estrellas/usabilidad.js
+node pruebas/con-servidor.js pruebas/rosetas/navegador.js pruebas/rosetas/usabilidad.js
+node pruebas/con-servidor.js pruebas/colecciones.js  # la app unificada: misma versión, caché completa, ir y volver entre colecciones y cada página sin conexión
+```
+
+`npm test` hace todo eso y además avisa si las páginas no están al día con `src/` y si el kit de dibujo se ha tocado sin sellar (`npm run test-mosaicos`, `test-estrellas` y `test-rosetas` prueban una sola colección). En el móvil, `src/js/movil.js` mide lo que se queda fijo arriba y coloca los botones de Colorear (v2.15).
 
 ## El taller (2.17 a 2.19)
 
@@ -126,5 +154,16 @@ Los pasos, las medidas y los colores siguen los libros de **Manuel Martínez Vel
 - *La Alhambra con regla y compás. El trazado paso a paso de alicatados y yeserías.* Editorial Almizate y Patronato de la Alhambra y Generalife, 2017.
 
 Los dibujos y los textos de la app están rehechos a partir de las construcciones de los libros.
+
+Colección Estrellas:
+
+- Eric Broug, *Draw Islamic Geometric Star Patterns*. Edición del autor, 2014 (edición revisada de 2015). School of Islamic Geometric Design: https://www.sigd.org
+- Eric Broug, *Islamic Geometric Patterns*. Thames & Hudson, Londres, 2019 (edición revisada y ampliada; primera edición de 2008).
+
+Colección Rosetas:
+
+- Samira Mian, «Tutorial Packs» de Islamic Geometry with Samira Mian (https://www.samiramian.uk).
+
+En las dos, los dibujos y textos están rehechos a partir de las construcciones; no se ha copiado ninguna imagen ni texto. Aún no se ha pedido permiso a los autores para la salida pública.
 
 Tipos de letra: Inter y Cormorant Garamond, incluidos en `fonts/` con licencia SIL Open Font License (`fonts/OFL.txt`).

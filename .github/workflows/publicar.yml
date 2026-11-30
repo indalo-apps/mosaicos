@@ -1,5 +1,5 @@
 # Cada vez que se sube algo a main: comprueba que index.html está al día con src/, pasa todas las pruebas
-# (geometría de los libros, navegador con axe, usabilidad en el móvil, cotas de «En papel» y taller)
+# (geometría de los libros, navegador con axe, usabilidad en el móvil, cotas de «En papel», taller y las colecciones Estrellas y Rosetas)
 # y, solo si todo sale bien, publica la app en GitHub Pages. Si algo falla, la web sigue con la versión anterior.
 name: Probar y publicar
 on:
@@ -26,7 +26,7 @@ jobs:
         run: |
           if [ -x /usr/bin/google-chrome ]; then echo "CHROME=/usr/bin/google-chrome" >> "$GITHUB_ENV"
           else npx playwright install --with-deps chromium && echo "CHROME=$(node -e "console.log(require('playwright').chromium.executablePath())")" >> "$GITHUB_ENV"; fi
-      - name: index.html al día con src/, geometría, navegador, usabilidad, cotas y taller
+      - name: páginas al día con src/, kit de dibujo, geometría, navegador, usabilidad, cotas, taller y colecciones
         run: npm test
   publicar:
     needs: probar

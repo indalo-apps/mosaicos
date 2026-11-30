@@ -1,0 +1,72 @@
+// Prueba de la app unificada (3.0): las tres páginas (Alcázar y Alhambra, Estrellas, Rosetas) son una sola app.
+// - misma versión en las tres páginas y en la caché del service worker
+// - todo lo que piden las páginas (letras, iconos) está en la caché de instalación
+// - la portada lleva a Estrellas y a Rosetas, y desde ellas «‹ Mosaicos» vuelve a la portada
+// - sin conexión, cada página sale con su propio contenido (una no pisa a otra en la caché)
+// Uso: node pruebas/con-servidor.js pruebas/colecciones.js
+const { chromium } = require('playwright'), fs = require('fs'), path = require('path');
+const RAIZ = path.join(__dirname, '..'), URL0 = 'http://localhost:8765/';
+const PAGINAS = { 'index.html': 'Mosaicos', 'estrellas.html': 'Estrellas', 'rosetas.html': 'Rosetas' };
+let ok = 0, mal = 0; const fallo = m => { mal++; console.log('✗ ' + m); }, comprobar = (c, m) => c ? ok++ : fallo(m);
+const leer = f => fs.readFileSync(path.join(RAIZ, f), 'utf8');
+
+// Sin navegador: versión, caché y archivos
+const sw = leer('sw.js'), cache = (sw.match(/const CACHE = "mosaicos-([^"]+)"/) || [])[1];
+comprobar(cache, 'sw.js sin CACHE');
+const precache = eval('[' + sw.match(/const PAGINAS = \[([^\]]*)\]/)[1] + ']').concat(eval('[' + sw.match(/const PRECACHE = \["\.\/", \.\.\.PAGINAS, ([^\]]*)\]/)[1] + ']'));
+for (const pag of Object.keys(PAGINAS)) {
+  const h = leer(pag), v = (h.match(/<meta name="app-version" content="([^"]+)">/) || [])[1];
+  comprobar(v === cache, `${pag}: versión ${v} y caché ${cache} distintas`);
+  comprobar(/<link rel="manifest" href="manifest\.webmanifest">/.test(h), `${pag}: no enlaza el manifiesto de Mosaicos`);
+  comprobar(/<meta name="apple-mobile-web-app-title" content="Mosaicos">/.test(h), `${pag}: el nombre en la pantalla de inicio no es Mosaicos`);
+  comprobar(precache.includes(pag), `${pag} no está en la caché de instalación`);
+  for (const f of new Set((h.match(/fonts\/[\w.-]+\.woff2/g) || []))) {
+    comprobar(fs.existsSync(path.join(RAIZ, f)), `${pag}: falta ${f}`);
+    comprobar(precache.includes(f), `${pag}: ${f} no está en la caché de instalación`);
+  }
+  for (const f of new Set((h.match(/url\(([\w-]+\.svg)\)/g) || []).map(x => x.slice(4, -1)))) {
+    comprobar(fs.existsSync(path.join(RAIZ, f)) && precache.includes(f), `${pag}: ${f} falta o no está en la caché`);
+  }
+}
+for (const f of precache.filter(f => f !== './')) comprobar(fs.existsSync(path.join(RAIZ, f)), `La caché pide ${f}, que no existe`);
+
+(async () => {
+  const b = await chromium.launch({ executablePath: process.env.CHROME || undefined, args: ['--no-sandbox'] });
+  const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+  const p = await ctx.newPage(); const errs = [];
+  p.on('pageerror', e => errs.push(e.message)); p.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });
+  // Portada → Estrellas → ‹ Mosaicos → Rosetas → ‹ Mosaicos
+  for (const [pag, nombre] of [['estrellas.html', 'Estrellas'], ['rosetas.html', 'Rosetas']]) {
+    await p.goto(URL0 + '#inicio'); await p.waitForTimeout(400);
+    const enl = p.locator(`#v-inicio a.monu[href="${pag}"]`);
+    comprobar(await enl.count() === 1 && await enl.isVisible(), `La portada no lleva a ${nombre}`);
+    await enl.click(); await p.waitForURL('**/' + pag + '**'); await p.waitForTimeout(400);
+    comprobar((await p.title()).startsWith(nombre), `${pag}: título ${await p.title()}`);
+    const col = p.locator('#a-col');
+    comprobar(await col.isVisible(), `${pag}: no se ve «‹ Mosaicos» en el inicio`);
+    const alto = await col.evaluate(e => e.getBoundingClientRect().height);
+    comprobar(alto >= 43.5, `${pag}: «‹ Mosaicos» mide ${alto} px de alto`);
+    // Dentro de un patrón se ve «‹ Inicio» de la colección y no «‹ Mosaicos»
+    const id = await p.evaluate(() => PATRONES[0].id);
+    await p.goto(URL0 + pag + `#e/${id}/trazar`); await p.waitForTimeout(300);
+    comprobar(!(await col.isVisible()) && await p.locator('#volver').isVisible(), `${pag}: dentro de un patrón sale «‹ Mosaicos» o falta «‹ Inicio»`);
+    await p.goto(URL0 + pag + '#inicio'); await p.waitForTimeout(300);
+    await col.click(); await p.waitForTimeout(500);
+    comprobar(new URL(p.url()).pathname === '/' && await p.locator('#v-inicio').isVisible(), `${pag}: «‹ Mosaicos» no vuelve a la portada (${p.url()})`);
+  }
+  // Sin conexión: el service worker guarda cada página con su nombre
+  await p.goto(URL0); await p.waitForTimeout(300);
+  await p.evaluate(() => navigator.serviceWorker.ready); await p.reload(); await p.waitForTimeout(300);
+  for (const pag of ['estrellas.html', 'rosetas.html', '']) { await p.goto(URL0 + pag); await p.waitForTimeout(500); }
+  const errsEnLinea = errs.slice();
+  await ctx.setOffline(true);
+  for (const [pag, nombre] of Object.entries(PAGINAS)) {
+    try { await p.goto(URL0 + (pag === 'index.html' ? '' : pag)); await p.waitForTimeout(500);
+      comprobar((await p.title()).startsWith(nombre), `Sin conexión, ${pag} sale como «${await p.title()}»`);
+    } catch (e) { fallo(`Sin conexión, ${pag} no abre: ${e.message.split('\n')[0]}`); }
+  }
+  await ctx.setOffline(false);
+  comprobar(!errsEnLinea.length, 'Errores en la consola: ' + errsEnLinea.slice(0, 3).join(' | '));
+  await b.close();
+  console.log(`Colecciones: ${ok} bien, ${mal} mal`); process.exit(mal ? 1 : 0);
+})();

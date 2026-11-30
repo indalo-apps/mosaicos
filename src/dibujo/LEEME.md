@@ -1,0 +1,27 @@
+# Kit de dibujo
+
+Código común de dibujo de Mosaicos: lo usan las colecciones Estrellas (Eric Broug) y Rosetas (Samira Mian) y, más adelante, el Alcázar y la Alhambra. Es el paso 2 del plan de la app unificada: un solo código para colorear, «En papel», la plantilla en PDF y en hojas A4, la pantalla encendida y el zoom.
+
+**La fuente buena es `mosaicos/src/dibujo`** (desde la 3.0; antes estaba en Estrellas y Rosetas llevaba una copia). Hay una sola copia: no se edita sin sellar (la prueba `node herramientas/kit-dibujo.js --ver` falla si se toca sin sellar).
+
+## Qué hay
+
+| Archivo | Qué hace |
+| --- | --- |
+| `geometria.js` | `GEO`: puntos, rectas, circunferencias y cortes con regla y compás (también en node, para las pruebas) |
+| `acuarela.js` | `CARTAS` (Van Gogh, Daniel Smith, Cotman) y `ACUARELA` (la pintura más parecida a un color) |
+| `pdf.js` | `PDFS`: PDF vectorial sin librerías, con varias páginas y recortes (hojas A4) |
+| `dibujo.js` | `DIBUJO`: SVG de los pasos, guardar imagen, compartir, dibujo fijo en el móvil, pantalla encendida, zoom, «Tu papel», vista del papel, plantilla en PDF y en hojas A4 |
+| `paletas.js` | `PALETAS` en grupos (históricas, de Mosaicos, sencillas) y `LINEAS` |
+| `vecinas.js` | `VECINAS` (1.1): piezas vecinas, cuántos colores hacen falta, reparto sin choques y «Arreglar choques» (también en node, para las pruebas) |
+| `colorear.js` | `DIBUJO.colorear(o)`: toda la etapa Colorear; «Otro color» solo si la app lo pide (`otroColor`) |
+| `dibujo.css` | estilos de todo lo anterior |
+| `dialogos.html` | la ventana «Otro color» (la incluyen las apps que la usan) |
+
+En `src/estrellas/plantilla.html` y `src/rosetas/plantilla.html` (con `../dibujo/…`): `dibujo.css` después de `base.css`; `geometria.js` antes de los patrones; `acuarela.js`, `pdf.js`, `dibujo.js`, `paletas.js`, `vecinas.js` y `colorear.js` antes de `app.js`. Para colorear un mosaico, la app pasa `vecinas` (las piezas que tocan cada una, también a través del borde de la pieza); si no, se calculan por lados iguales.
+
+## Cómo se cambia
+
+1. Cambiar `src/dibujo/…` y probar con `npm test` (pasan las pruebas de las tres colecciones).
+2. `node herramientas/kit-dibujo.js sellar 1.2` (con la versión nueva del kit).
+3. Sacar versión con `node herramientas/version.js`.

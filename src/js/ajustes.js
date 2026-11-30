@@ -4,6 +4,7 @@
   const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
   const VERSION=(q('meta[name="app-version"]')||{}).content||'dev';
   const NOVEDADES=EN?[
+    ["3.0",["🏛️ One app with every collection: the Alcázar and the Alhambra, Eric Broug’s star patterns and Samira Mian’s rosettes (separate apps until now, in Spanish). Your colors and progress are kept","‹ Mosaicos, at the top left in Estrellas and Rosetas, takes you back to this home page"]],
     ["2.24",["🖊️ Cricut pen drawing: in Export, the pattern lines to draw on watercolor paper and paint by hand"]],
     ["2.23",["🔖 Cricut bookmark: in Export, the pattern cut out at 4.5 × 15 cm, centered and ready to cut"]],
     ["2.22",["🎨 New icon: the 8-pointed star with its ruler-and-compass construction lines, on a light background"]],
@@ -50,6 +51,7 @@
     ["1.2",["⬇️ Export: SVG, PNG and laser cutting files"]],
     ["1.1",["📲 Installs on your phone like an app","📶 Works offline","🔄 Updates itself"]],
   ]:[
+    ["3.0",["🏛️ Una sola app con todas las colecciones: el Alcázar y la Alhambra, las Estrellas de Eric Broug y las Rosetas de Samira Mian (antes apps aparte). Tus colores y tu progreso siguen","‹ Mosaicos, arriba a la izquierda en Estrellas y Rosetas, vuelve a esta portada"]],
     ["2.24",["🖊️ Dibujo con rotulador para Cricut: en Exportar, las líneas del alicatado para dibujarlas en papel de acuarela y pintarlas a mano"]],
     ["2.23",["🔖 Marcapáginas para Cricut: en Exportar, el alicatado calado en 4,5 × 15 cm, centrado y listo para cortar"]],
     ["2.22",["🎨 Icono nuevo: la estrella de 8 con sus trazos de regla y compás, en fondo claro"]],

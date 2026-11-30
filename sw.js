@@ -1,10 +1,13 @@
 // © 2026 Carlos Moreno Otto. Todos los derechos reservados.
-// Service worker de Lacería: permite usarla sin conexión.
+// Service worker de Mosaicos (Alcázar y Alhambra, Estrellas de Eric Broug y Rosetas de Samira Mian): permite usarla sin conexión.
 // Al subir una versión nueva, cambia el nombre de la caché y se borra la anterior.
-const CACHE = "mosaicos-2.24";
-const PRECACHE = ["./", "index.html", "manifest.webmanifest", "icon.svg", "apple-touch-icon.png", "icon-192.png", "icon-512.png", "icon-152.png", "icon-167.png", "icon-maskable-512.png", "favicon-32.png",
+const CACHE = "mosaicos-3.0";
+const PAGINAS = ["index.html", "estrellas.html", "rosetas.html"];
+const PRECACHE = ["./", ...PAGINAS, "estrellas-icono.svg", "rosetas-icono.svg", "manifest.webmanifest", "icon.svg", "apple-touch-icon.png", "icon-192.png", "icon-512.png", "icon-152.png", "icon-167.png", "icon-maskable-512.png", "favicon-32.png",
   "fonts/inter-latin-400-normal.woff2", "fonts/inter-latin-500-normal.woff2", "fonts/inter-latin-600-normal.woff2", "fonts/inter-latin-700-normal.woff2",
-  "fonts/cormorant-garamond-latin-500-normal.woff2", "fonts/cormorant-garamond-latin-600-normal.woff2", "fonts/cormorant-garamond-latin-500-italic.woff2"];
+  "fonts/cormorant-garamond-latin-500-normal.woff2", "fonts/cormorant-garamond-latin-600-normal.woff2", "fonts/cormorant-garamond-latin-500-italic.woff2",
+  "fonts/inter-latin-ext-400-normal.woff2", "fonts/inter-latin-ext-500-normal.woff2", "fonts/inter-latin-ext-600-normal.woff2", "fonts/inter-latin-ext-700-normal.woff2",
+  "fonts/cormorant-garamond-latin-ext-500-normal.woff2", "fonts/cormorant-garamond-latin-ext-600-normal.woff2", "fonts/cormorant-garamond-latin-ext-500-italic.woff2"];
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => Promise.all(PRECACHE.map(u =>
     c.add(new Request(u, { mode: u.startsWith("http") ? "cors" : "same-origin" })).catch(() => {})))));
@@ -20,9 +23,11 @@ self.addEventListener("fetch", e => {
   // Comprobación de versión nueva: siempre a la red
   if (url.origin === location.origin && url.searchParams.has("v")) return;
   // La página: primero la red (lo último) y, sin conexión, la copia guardada
+  // Cada página se guarda con su nombre (index.html, estrellas.html, rosetas.html): una no pisa a otra
   if (req.mode === "navigate") {
-    e.respondWith(fetch(req, { cache: "no-store" }).then(r => { if (r.ok) { const cp = r.clone(); caches.open(CACHE).then(c => c.put("index.html", cp)); } return r; })
-      .catch(() => caches.match("index.html").then(r => r || caches.match("./"))));
+    const pag = PAGINAS.find(n => url.pathname.endsWith("/" + n)) || "index.html";
+    e.respondWith(fetch(req, { cache: "no-store" }).then(r => { if (r.ok) { const cp = r.clone(); caches.open(CACHE).then(c => c.put(pag, cp)); } return r; })
+      .catch(() => caches.match(pag).then(r => r || caches.match("./"))));
     return;
   }
   // Lo demás (letras, iconos): primero la copia guardada y, si no está, la red

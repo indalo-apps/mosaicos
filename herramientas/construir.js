@@ -1,11 +1,20 @@
-// Junta src/plantilla.html y las partes de src/ en un solo index.html (la app se publica en un archivo).
-// Uso: node herramientas/construir.js        → escribe index.html
-//      node herramientas/construir.js --ver  → solo comprueba que index.html está al día (sale con error si no)
+// Junta cada plantilla y las partes de src/ en un solo archivo por página (la app se publica así):
+//   src/plantilla.html           → index.html      (Alcázar y Alhambra)
+//   src/estrellas/plantilla.html → estrellas.html  (Eric Broug)
+//   src/rosetas/plantilla.html   → rosetas.html    (Samira Mian)
+// El kit de dibujo (src/dibujo) y el de instalar (src/js/kit.js, src/css/kit.css) son uno solo para todas.
+// Uso: node herramientas/construir.js        → escribe las páginas
+//      node herramientas/construir.js --ver  → solo comprueba que están al día (sale con error si no)
 const fs=require('fs'),path=require('path');
 const raiz=path.join(__dirname,'..'),src=path.join(raiz,'src');
-const tpl=fs.readFileSync(path.join(src,'plantilla.html'),'utf8');
-const html=tpl.split('\n').map(l=>{const m=l.match(/^(?:\/\*|<!--)@incluir (\S+?)(?:\*\/|-->)$/);
-  return m?fs.readFileSync(path.join(src,m[1]),'utf8').replace(/\n$/,''):l;}).join('\n');
-const dest=path.join(raiz,'index.html');
-if(process.argv.includes('--ver')){const ok=fs.readFileSync(dest,'utf8')===html;console.log(ok?'index.html al día':'index.html NO está al día: ejecuta node herramientas/construir.js');process.exit(ok?0:1);}
-fs.writeFileSync(dest,html);console.log('index.html construido:',(html.length/1024).toFixed(0),'KB');
+const PAGINAS=[['plantilla.html','index.html'],['estrellas/plantilla.html','estrellas.html'],['rosetas/plantilla.html','rosetas.html']];
+let mal=0;
+for(const [tplRel,destRel] of PAGINAS){
+  const tplF=path.join(src,tplRel),base=path.dirname(tplF);
+  const html=fs.readFileSync(tplF,'utf8').split('\n').map(l=>{const m=l.match(/^(?:\/\*|<!--)@incluir (\S+?)(?:\*\/|-->)$/);
+    return m?fs.readFileSync(path.join(base,m[1]),'utf8').replace(/\n$/,''):l;}).join('\n');
+  const dest=path.join(raiz,destRel);
+  if(process.argv.includes('--ver')){const ok=fs.existsSync(dest)&&fs.readFileSync(dest,'utf8')===html;if(!ok)mal++;console.log(ok?destRel+' al día':destRel+' NO está al día: ejecuta node herramientas/construir.js');}
+  else{fs.writeFileSync(dest,html);console.log(destRel+' construido:',(html.length/1024).toFixed(0),'KB');}
+}
+process.exit(mal?1:0);

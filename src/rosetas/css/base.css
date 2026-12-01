@@ -172,5 +172,9 @@ label.fila{cursor:pointer}
 .libros-sel .lb-c{font-size:.9em;opacity:.85}
 .libros-sel button[aria-pressed="true"] .lb-n::after{content:" ✓"}
 .porque summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600}
+.comprueba{padding:10px 12px;border:2px solid var(--ink);border-radius:10px}
+.comprueba[hidden]{display:none}
+.comprueba .ok-t{margin:0 0 4px}
+.comprueba ul{margin:0;padding-left:1.1em}.comprueba li{margin:3px 0}
 .repaso a{display:inline-flex;align-items:center;min-height:44px}
 .dib .cinta-g .t0{stroke-width:var(--cw);vector-effect:none;stroke-linecap:round;stroke-linejoin:round}

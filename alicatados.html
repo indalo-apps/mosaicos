@@ -8,7 +8,7 @@
   © 2026 Carlos Moreno Otto. Todos los derechos reservados.
 -->
 <!-- Colección de la app Mosaicos (indalo-apps/mosaicos), antes app aparte (indalo-apps/rosetas; adaptador de los alicatados, 3.3). -->
-<meta name="app-version" content="3.6">
+<meta name="app-version" content="3.7">
 <meta name="theme-color" content="#1e5a4f" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#13171d" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -209,6 +209,10 @@ label.fila{cursor:pointer}
 .libros-sel .lb-c{font-size:.9em;opacity:.85}
 .libros-sel button[aria-pressed="true"] .lb-n::after{content:" ✓"}
 .porque summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600}
+.comprueba{padding:10px 12px;border:2px solid var(--ink);border-radius:10px}
+.comprueba[hidden]{display:none}
+.comprueba .ok-t{margin:0 0 4px}
+.comprueba ul{margin:0;padding-left:1.1em}.comprueba li{margin:3px 0}
 .repaso a{display:inline-flex;align-items:center;min-height:44px}
 .dib .cinta-g .t0{stroke-width:var(--cw);vector-effect:none;stroke-linecap:round;stroke-linejoin:round}
 </style>
@@ -3389,6 +3393,81 @@ if (typeof window !== 'undefined') window.COLECCION = {
   const giroDe = pat => { const g = +PP(pat.id).giroMos || 0; return ((g % 360) + 540) % 360 - 180; };
   const girar = (p, g) => { if (!g) return p; const c = Math.cos(g * GEO.R), s = Math.sin(g * GEO.R); return GEO.P(c * p.x - s * p.y, s * p.x + c * p.y); };
   const gGiro = (g, x) => g ? `<g transform="rotate(${+(-g).toFixed(4)})">${x}</g>` : x;
+  // Otra forma con la que se repite el mosaico (3.7), de dos piezas: el rectángulo, si las filas van al tresbolillo
+  // (así se repite en filas y columnas rectas), o el cuadrado (o rombo) en punta, si la red es de filas y columnas
+  function formaDoble(pat) {
+    if (!pat.rep || pat.rep.copias) return null;
+    const { v1, v2 } = pat.rep, d = GEO.dot(v1, v2), k = GEO.crs(v1, v2);
+    const ij = t => [Math.round(GEO.crs(t, v2) / k), Math.round(GEO.crs(v1, t) / k)];
+    const rect = (a, w, par) => ({ tipo: 'rect', A: a, B: w, en: t => ij(t)[par] % 2 === 0, celda: c => [[1, 1], [-1, 1], [-1, -1], [1, -1]].map(([x, y]) => GEO.add(c, GEO.add(GEO.mul(a, x / 2), GEO.mul(w, y / 2)))),
+      nombre: 'El rectángulo (dos piezas)', uno: 'Un rectángulo', plural: 'rectángulos',
+      texto: 'Un rectángulo con una pieza entera en el centro y un cuarto de otras cuatro en las esquinas: cabe lo mismo que en dos piezas y se repite desplazándolo en filas y columnas rectas, sin tresbolillo. Es la forma más cómoda para encajar el mosaico en una hoja.' });
+    if (Math.abs(d) < 1e-9) {
+      const cu = Math.abs(GEO.len(v1) - GEO.len(v2)) < 1e-9, n = cu ? 'cuadrado en punta' : 'rombo';
+      return { tipo: 'punta', A: GEO.add(v1, v2), B: GEO.sub(v1, v2), en: t => { const [i, j] = ij(t); return (i + j) % 2 === 0; }, celda: c => [GEO.add(c, v1), GEO.add(c, v2), GEO.sub(c, v1), GEO.sub(c, v2)],
+        nombre: `El ${n} (dos piezas)`, uno: `Un ${n}`, plural: cu ? 'cuadrados en punta' : 'rombos',
+        texto: `${cu ? 'Un cuadrado girado 45°' : 'Un rombo'}, con una pieza entera en el centro y un cuarto de las cuatro vecinas en las puntas: cabe lo mismo que en dos piezas y se repite desplazándolo en diagonal, sin girarlo. Sirve para componer el mosaico en punta.` };
+    }
+    if (Math.abs(2 * d - GEO.dot(v1, v1)) < 1e-9) return rect(v1, GEO.sub(GEO.mul(v2, 2), v1), 1);
+    if (Math.abs(2 * d - GEO.dot(v2, v2)) < 1e-9) return rect(v2, GEO.sub(GEO.mul(v1, 2), v2), 0);
+    return null;
+  }
+  // «¿Por qué se hace así?» (3.7): el del paso, si lo tiene escrito; si no, la razón general de ese tipo de paso
+  function porqueDe(pat, i) {
+    const p = pat.pasos[i] || {};
+    if (p.porque) return p.porque;
+    if (p.rep) return '';
+    if (p.fin) return suelto(pat) ? '' : 'Las líneas llegan al borde de la pieza en puntos que casan con los de la pieza de al lado: por eso, al repetirla, el dibujo sigue de una a otra sin cortes.';
+    if (p.inicio || i === 0) return 'Todo el dibujo sale de esta primera figura y de sus divisiones: cada línea de después va de un cruce a otro. Si las partes no salen iguales, el error se arrastra hasta el final; por eso conviene hacer este paso con calma.';
+    if (p.tinta && p.tinta.length) return pat.pasos.slice(0, i).some(q => q.tinta && q.tinta.length)
+      ? 'Se repasa otro grupo de tramos, siempre de cruce a cruce: así las puntas acaban justo donde deben y no hay que borrar tinta.'
+      : 'Las líneas de lápiz son solo un andamio: el dibujo son los tramos que se repasan. Se repasa por grupos para no perderse entre tantas líneas.';
+    if (p.compas && p.compas.length) return 'El compás lleva una medida de un sitio a otro sin usar los números de la regla: la abertura se toma del propio dibujo, y así el trazado vale igual para cualquier tamaño de papel.';
+    if (p.cons && p.cons.length) return 'Cada línea pasa por dos cruces que ya están dibujados: no hay que medir ningún ángulo ni ninguna distancia. Los cruces nuevos que deja servirán para los pasos siguientes.';
+    return '';
+  }
+  // «Comprueba antes de seguir» (3.7): lo que se puede mirar con la regla o el compás antes de pasar de paso.
+  // La simetría se calcula: se dice solo si todo el lápiz trazado hasta ese paso queda igual al girarlo o reflejarlo.
+  function sobre(e, q) {
+    const seg = (a, b) => { const d = GEO.sub(b, a), L2 = GEO.dot(d, d) || 1, u = Math.max(0, Math.min(1, GEO.dot(GEO.sub(q, a), d) / L2)); return GEO.dist(q, GEO.add(a, GEO.mul(d, u))) < 1e-5; };
+    if (e.t === 'l') return seg(e.a, e.b);
+    if (e.t === 'p') return e.v.some((a, k) => (k < e.v.length - 1 || e.z) && seg(a, e.v[(k + 1) % e.v.length]));
+    if (e.t === 'c' || e.t === 'k') return Math.abs(GEO.dist(q, e.c) - e.r) < 1e-5;
+    return false;
+  }
+  function muestras(e) {
+    const en = (a, b) => [0.2, 0.5, 0.8].map(u => GEO.add(a, GEO.mul(GEO.sub(b, a), u)));
+    if (e.t === 'l') return en(e.a, e.b);
+    if (e.t === 'p') return e.v.flatMap((a, k) => k < e.v.length - 1 || e.z ? en(a, e.v[(k + 1) % e.v.length]) : []);
+    if (e.t === 'c') return [10, 130, 250].map(a => GEO.add(e.c, GEO.pol(e.r, a)));
+    if (e.t === 'k') return [0.2, 0.5, 0.8].map(u => GEO.add(e.c, GEO.pol(e.r, e.a1 + (e.a2 - e.a1) * u)));
+    return [];
+  }
+  function simetriaLapiz(pat, i) {
+    const E = pat.pasos.slice(0, i + 1).flatMap(p => p.cons || []).filter(e => 'lpc'.includes(e.t) || e.t === 'k');
+    if (E.some(e => e.t === 'k')) return null;                      // con arcos sueltos no se asegura
+    const pts = E.flatMap(muestras); if (pts.length < 6) return null;
+    const vale = m => pts.every(q => { const w = CARAS.aplica(m, q); return E.some(e => sobre(e, w)); });
+    const giro = [12, 8, 6, 4, 3, 2].find(n => vale(MODULOS.giro(360 / n)));
+    const esp = vale(MODULOS.espejo(90)) ? 'vertical' : vale(MODULOS.espejo(0)) ? 'horizontal' : null;
+    return giro || esp ? { giro, esp } : null;
+  }
+  function comprobarDe(pat, i) {
+    const p = pat.pasos[i] || {}, L = [];
+    if (p.fin || p.rep) return L;
+    const hayTinta = p.tinta && p.tinta.length, ultTinta = hayTinta && !pat.pasos.slice(i + 1).some(q => q.tinta && q.tinta.length);
+    if (p.inicio || i === 0) L.push('Con el compás, comprueba que las partes de la circunferencia son iguales: la misma abertura debe caber justa de una marca a la siguiente, todo alrededor.');
+    if (!hayTinta && i > 0 && p.cuadros && p.cuadros.length) L.push(`${p.compas && p.compas.length ? 'El arco o la circunferencia pasa' : 'Cada línea pasa'} justo por el centro de los cruces marcados (los cuadraditos). Si no, repasa el paso anterior antes de seguir.`);
+    if (p.compas && p.compas.length && !hayTinta) L.push('No cambies la abertura del compás hasta acabar el paso.');
+    if (!hayTinta && i > 0) {
+      const S = simetriaLapiz(pat, i), FR = { 12: 'un doceavo de vuelta', 8: 'un octavo de vuelta', 6: 'un sexto de vuelta', 4: 'un cuarto de vuelta', 3: 'un tercio de vuelta', 2: 'media vuelta' };
+      if (S && S.giro) L.push(`Gira el papel ${FR[S.giro]}: todo lo trazado a lápiz hasta aquí debe verse igual.`);
+      else if (S && S.esp) L.push(`Dobla el papel (o míralo) por la línea ${S.esp} del centro: las dos mitades de lo trazado deben casar.`);
+    }
+    if (hayTinta) L.push('Cada tramo de rotulador empieza y acaba en un cruce, nunca a mitad de una línea.');
+    if (ultTinta) L.push('Antes de borrar el lápiz, compara con el compás dos puntas iguales del dibujo: deben medir lo mismo.');
+    return L;
+  }
   const cajaPts = pts => { const xs = pts.map(p => p.x), ys = pts.map(p => p.y); return [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)]; };
   // Control «Girar el mosaico»: de 15° en 15° y un cuarto de vuelta de golpe
   const controlGiro = id => `<div class="ex-rep giro" id="${id}">
@@ -3512,6 +3591,7 @@ if (typeof window !== 'undefined') window.COLECCION = {
             <div class="puntos" id="puntos" aria-hidden="true">${'<i></i>'.repeat(N + 1)}</div>
             <p class="texto-paso" id="paso-txt" aria-live="polite"></p>
             <div class="nav"><button id="ant">‹ Anterior</button><button class="prim" id="sig">Siguiente ›</button></div>
+            <div class="comprueba mt" id="comprueba" hidden></div>
             <details class="porque mt" id="porque" hidden><summary>¿Por qué se hace así?</summary><p id="porque-txt" style="margin:6px 0 0"></p></details>
             <button id="como-div" class="mt" style="width:100%" hidden>📐 Cómo dividir la circunferencia${{ 8: ' en ocho partes', 10: ' en diez partes', 12: ' en doce partes' }[pat.div] || ''}</button>
             ${TACTIL ? '<p class="muted" style="margin:8px 0 0">También puedes deslizar el dibujo a un lado o al otro.</p>' : ''}
@@ -3547,7 +3627,7 @@ if (typeof window !== 'undefined') window.COLECCION = {
       dib.innerHTML = capasDe(DV, dv, { anim });
       dib.setAttribute('aria-label', `Cómo dividir la circunferencia, paso ${dv + 1} de ${DV.length}: ${p.txt}`);
       $('paso-t').textContent = `Dividir · ${dv + 1}`; $('paso-n').textContent = `${dv + 1} de ${DV.length}`;
-      $('paso-txt').textContent = p.txt; $('porque').hidden = true;
+      $('paso-txt').textContent = p.txt; $('porque').hidden = true; $('comprueba').hidden = true;
       $('puntos').innerHTML = '<i></i>'.repeat(DV.length); $('puntos').querySelectorAll('i').forEach((x, k) => x.className = k === dv ? 'a' : k < dv ? 'y' : '');
       $('ant').disabled = false; $('ant').textContent = dv === 0 ? '‹ Volver al paso 1' : '‹ Anterior';
       $('sig').textContent = dv === DV.length - 1 ? 'Volver al paso 1 ›' : 'Siguiente ›';
@@ -3568,7 +3648,9 @@ if (typeof window !== 'undefined') window.COLECCION = {
       $('paso-n').textContent = objetivo ? `${N} pasos` : `${pos} de ${N}`;
       $('paso-txt').textContent = objetivo && sl ? 'Así queda la estrella terminada. Ten a mano compás, regla, lápiz y un rotulador, y pulsa «Empezar».' : objetivo ? `Así queda el mosaico: ${nombrePieza(pat)} marcado a rayas es la pieza que vas a dibujar; luego se repite. Ten a mano compás, regla, lápiz, un rotulador y papel vegetal, y pulsa «Empezar».` : p.txt;
       $('puntos').querySelectorAll('i').forEach((x, k) => x.className = k === pos ? 'a' : k < pos ? 'y' : '');
-      $('porque').hidden = objetivo || !p.porque; $('porque').open = false; $('porque-txt').textContent = (!objetivo && p.porque) || '';
+      const pq = objetivo ? '' : porqueDe(pat, pos - 1), ck = objetivo ? [] : comprobarDe(pat, pos - 1);
+      $('porque').hidden = !pq; $('porque').open = false; $('porque-txt').textContent = pq;
+      $('comprueba').hidden = !ck.length; $('comprueba').innerHTML = ck.length ? '<p class="ok-t"><b>✓ Comprueba antes de seguir</b></p><ul>' + ck.map(t => `<li>${t}</li>`).join('') + '</ul>' : '';
       $('ant').disabled = pos === 0;
       $('sig').textContent = objetivo ? 'Empezar ›' : fin ? (sl ? 'Siguiente: colorear ›' : 'Siguiente: teselar ›') : 'Siguiente ›';
       $('fila-lapiz').hidden = !fin; $('fila-hecho').hidden = !fin;
@@ -3631,9 +3713,9 @@ if (typeof window !== 'undefined') window.COLECCION = {
     let forma = c0.forma, ra = c0.a, rb = c0.b, vuelta = c0.vuelta;
     const guardarCorte = () => { st.corte = { forma, a: ra, b: rb, vuelta }; guardar(); };
     // Módulo (1.11): la pieza del pack, el bloque (se repite sin girar ni reflejar) o el módulo mínimo
-    const MD = MODULOS.de(pat), opciones = ['pieza', ...(MD.bloque ? ['bloque'] : []), ...(MD.minimo ? ['minimo'] : [])];
+    const MD = MODULOS.de(pat), DB = MD.bloque ? null : formaDoble(pat), opciones = ['pieza', ...(MD.bloque ? ['bloque'] : []), ...(DB ? ['doble'] : []), ...(MD.minimo ? ['minimo'] : [])];
     let modulo = opciones.includes(st.modulo) ? st.modulo : 'pieza';
-    const NOMBRE_MOD = { pieza: 'La pieza ' + COL.dePieza, bloque: MD.bloque && !refl ? 'El cuadrado en punta (bloque)' : 'La pieza y su reflejo (bloque)', minimo: MD.minimo ? `El módulo mínimo (${MD.minimo.frac === 2 ? 'media pieza' : '1/' + MD.minimo.frac + ' de la pieza'})` : '' };
+    const NOMBRE_MOD = { pieza: 'La pieza ' + COL.dePieza, bloque: MD.bloque && !refl ? 'El cuadrado en punta (bloque)' : 'La pieza y su reflejo (bloque)', doble: DB ? DB.nombre : '', minimo: MD.minimo ? `El módulo mínimo (${MD.minimo.frac === 2 ? 'media pieza' : '1/' + MD.minimo.frac + ' de la pieza'})` : '' };
     const notaMod = !MD.minimo ? 'Esta pieza no tiene simetrías por dentro (ni espejos ni giros): ella misma es el módulo mínimo.' : !MD.bloque ? 'Aquí la pieza ya se repite sin girarla ni darle la vuelta: es también el bloque.' : '';
     // «Cómo se forma» (1.15): el módulo y sus copias, una a una, hasta llenar la pieza (o la pieza y su reflejo, en Samarcanda)
     const FM = MODULOS.formacion(pat), NF = FM.ops.length;
@@ -3696,8 +3778,10 @@ if (typeof window !== 'undefined') window.COLECCION = {
     const defsRayado = s => '<defs><pattern id="ts-rayado" patternUnits="userSpaceOnUse" width="' + f(s / 14) + '" height="' + f(s / 14) + '" patternTransform="rotate(45)"><rect width="' + f(s / 28) + '" height="' + f(s / 14) + '" fill="var(--d-marca)" fill-opacity=".22"/></pattern></defs>';
     const ponerVB = (pts, g) => { const [x0, x1, y0, y1] = cajaPts(pts.map(q => girar(q, g))), m = 0.08 * Math.max(x1 - x0, y1 - y0); dib.setAttribute('viewBox', `${f(x0 - m)} ${f(-y1 - m)} ${f(x1 - x0 + 2 * m)} ${f(y1 - y0 + 2 * m)}`); };
     // Las marcas de pieza, bloque o módulo de una lista de piezas {d, k, x, y}
-    function marcas(lista) {
+    function marcas(lista, sinCaja) {
       const B = CARAS.bordes(pat), M = CARAS.copias(pat);
+      const cenB0 = GEO.P(B[0].v.reduce((a, q) => a + q.x, 0) / B[0].v.length, B[0].v.reduce((a, q) => a + q.y, 0) / B[0].v.length);
+      const cajaL = sinCaja ? null : cajaPts(lista.flatMap(t => B[t.k].v.map(q => GEO.add(q, t.d))));
       let bordes = '', finas = '', nU = 0, nR = 0;
       const en0 = t => Math.abs(t.x) < 1e-6 && Math.abs(t.y) < 1e-6, hay0 = d => lista.some(u => u.k === 0 && GEO.dist(u.d, d) < 1e-6);
       lista.forEach(t => {
@@ -3709,6 +3793,14 @@ if (typeof window !== 'undefined') window.COLECCION = {
         }
         // Con bloque o módulo, la pieza del pack queda con línea fina
         finas += el(GEO.poli(bv, true), 'ts-fina');
+        if (modulo === 'doble') {
+          // Rectángulo o cuadrado en punta de dos piezas: uno sí y otro no, centrado en la pieza; solo los que caben enteros
+          if (!DB.en(t.d)) return;
+          const w = DB.celda(GEO.add(cenB0, t.d));
+          if (cajaL && w.some(q => q.x < cajaL[0] - 1e-6 || q.x > cajaL[1] + 1e-6 || q.y < cajaL[2] - 1e-6 || q.y > cajaL[3] + 1e-6)) return;
+          nU++; bordes += el(GEO.poli(w, true), nU === 1 ? 'ts-pieza' : 'borde');   // resaltado, el primero que cabe entero
+          return;
+        }
         if (modulo === 'minimo') MD.minimo.ops.forEach((op, j) => {
           const m = MODULOS.comp(M[t.k], op), w = MD.minimo.v.map(q => GEO.add(CARAS.aplica(m, q), t.d)), r = MODULOS.det(m) < 0;
           nU++; if (r) nR++;
@@ -3740,6 +3832,7 @@ if (typeof window !== 'undefined') window.COLECCION = {
       const rayas = '<rect x="3" y="2" width="28" height="12" fill="none" stroke="var(--d-marca)" stroke-width="1.5" stroke-dasharray="5 4"/>', fina = '<rect x="3" y="2" width="28" height="12" fill="none" stroke="var(--d-marca)" stroke-width="1" stroke-opacity=".55"/>';
       const ley = !marcar ? [] : modulo === 'pieza' ? [[lleno, 'La pieza que has dibujado'], ...(refl ? [[rayado, 'Su reflejo (rayado y a puntos)', defR]] : []), [rayas, 'Las demás piezas (a rayas)']]
         : modulo === 'minimo' ? [[lleno, 'El módulo'], [rayado, 'Sus copias reflejadas (rayado y a puntos)', defR], [rayas, 'Las demás copias (a rayas)'], [fina, 'Borde de la pieza ' + COL.dePieza + ' (línea fina)']]
+        : modulo === 'doble' ? [[lleno, DB.uno], [rayas, 'Los demás (a rayas)'], [fina, 'Borde de la pieza ' + COL.dePieza + ' (línea fina)']]
         : [[lleno, 'Un bloque'], [rayas, 'Los demás bloques (a rayas)'], [fina, 'Borde de la pieza ' + COL.dePieza + ' (línea fina)']];
       if (S) {
         if (S.espejos.length) ley.push(['<line x1="1" y1="8" x2="33" y2="8" stroke="var(--ink)" stroke-width="2.5" stroke-dasharray="7 3 2 3"/>', 'Espejo (raya y punto)']);
@@ -3760,11 +3853,11 @@ if (typeof window !== 'undefined') window.COLECCION = {
         if (x1 < k[0] || x0 > k[1] || y1 < k[2] || y0 > k[3]) return;
         const c = GEO.add(cen(B[kk]), d); lista.push({ d, k: kk, x: c.x - q0.x, y: c.y - q0.y });
       });
-      const mk = marcar ? marcas(lista) : { svg: '', nU: 0, nR: 0 }, s = 0.025 * Math.max(k[1] - k[0], k[3] - k[2]), sim = simet ? simetrias(k, s) : null;
+      const mk = marcar ? marcas(lista, true) : { svg: '', nU: 0, nR: 0 }, s = 0.025 * Math.max(k[1] - k[0], k[3] - k[2]), sim = simet ? simetrias(k, s) : null;
       const clip = `<clipPath id="ts-clip">${R.lista.map(t => `<path d="M${t.v.map(p => f(p.x) + ' ' + f(-p.y)).join('L')}Z"/>`).join('')}</clipPath>`;
       dib.innerHTML = defsRayado(red.sx).replace('</defs>', clip + '</defs>') + gGiro(g, R.lista.map(t => el(GEO.poli(t.v, true), 't0')).join('') + `<g clip-path="url(#ts-clip)">${mk.svg}${sim ? sim.svg : ''}</g>`);
-      const n = R.centros.length, modTxt = !marcar || modulo === 'pieza' ? '' : modulo === 'minimo' ? `${mk.nU} módulos (${mk.nR} reflejados)` : `${mk.nU} bloques`;
-      dib.setAttribute('aria-label', `${pat.nombre}: ${n === 1 ? 'una roseta' : `${n} rosetas en rombo, ${ra} por ${rb}`}, recortadas por el contorno de sus figuras${vuelta ? ', con una vuelta más alrededor' : ''}${marcar ? `; marcadas ${modulo === 'pieza' ? 'las piezas' : modulo === 'minimo' ? 'los módulos' : 'los bloques'}, recortadas` : ''}${sim ? '; con las simetrías: ' + textoSim(sim.S) : ''}${g ? `; girado ${textoGiro(g)}` : ''}.`);
+      const n = R.centros.length, modTxt = !marcar || modulo === 'pieza' ? '' : modulo === 'minimo' ? `${mk.nU} módulos (${mk.nR} reflejados)` : modulo === 'doble' ? `${mk.nU} ${DB.plural} enteros` : `${mk.nU} bloques`;
+      dib.setAttribute('aria-label', `${pat.nombre}: ${n === 1 ? 'una roseta' : `${n} rosetas en rombo, ${ra} por ${rb}`}, recortadas por el contorno de sus figuras${vuelta ? ', con una vuelta más alrededor' : ''}${marcar ? `; marcadas ${modulo === 'pieza' ? 'las piezas' : modulo === 'minimo' ? 'los módulos' : modulo === 'doble' ? 'los ' + DB.plural : 'los bloques'}, recortadas` : ''}${sim ? '; con las simetrías: ' + textoSim(sim.S) : ''}${g ? `; girado ${textoGiro(g)}` : ''}.`);
       $('ts-a').textContent = ra; $('ts-b').textContent = rb;
       $('ts-cuenta').textContent = `${n === 1 ? '1 roseta' : n + ' rosetas'} y ${R.lista.length} figuras.${modTxt ? ` Se ven trozos de ${modTxt.replace(/^\d+ /, '')}.` : ''}`;
       leyenda(sim && sim.S);
@@ -3795,7 +3888,7 @@ if (typeof window !== 'undefined') window.COLECCION = {
       $('ts-form').hidden = ver !== 'formar'; $('ts-mos').hidden = ver === 'formar';
       if (ver === 'formar') return pintarFormar();
       $('ts-piezas').hidden = forma !== 'piezas'; $('ts-rombo').hidden = forma !== 'rombo';
-      $('ts-mod-txt').textContent = modulo === 'pieza' ? notaMod : MD[modulo].texto;
+      $('ts-mod-txt').textContent = modulo === 'pieza' ? notaMod : modulo === 'doble' ? DB.texto : MD[modulo].texto;
       if (forma === 'rombo') return pintarRombo();
       const { lista } = piezasMosaico(pat, cols, filas), B = CARAS.bordes(pat), M = CARAS.copias(pat), base = CARAS.tintaDe(pat);
       let o = '', pts = [];
@@ -3808,7 +3901,7 @@ if (typeof window !== 'undefined') window.COLECCION = {
       const gi = giroDe(pat); ponerVB(pts, gi);
       dib.innerHTML = defsRayado(red.sx) + gGiro(gi, o + mk.svg + (sim ? sim.svg : ''));
       const piezasTxt = `${lista.length} piezas${refl ? ` (${lista.filter(t => t.k === 0).length} sin reflejar y ${lista.filter(t => t.k !== 0).length} reflejadas)` : ''}`;
-      const modTxt = !marcar || modulo === 'pieza' ? '' : modulo === 'minimo' ? `${mk.nU} módulos (${mk.nR} reflejados)` : `${mk.nU} bloques`;
+      const modTxt = !marcar || modulo === 'pieza' ? '' : modulo === 'minimo' ? `${mk.nU} módulos (${mk.nR} reflejados)` : modulo === 'doble' ? `${mk.nU} ${DB.plural} enteros` : `${mk.nU} bloques`;
       dib.setAttribute('aria-label', `${pat.nombre}: ${lista.length} piezas repetidas, ${cols} columnas por ${filas} filas${refl ? ', alternando la pieza y su reflejo' : ''}${modTxt ? `; marcados ${modTxt}` : ''}${sim ? '; con las simetrías: ' + textoSim(sim.S) : ''}${gi ? `; girado ${textoGiro(gi)}` : ''}.`);
       $('ts-c').textContent = cols; $('ts-r').textContent = filas;
       $('ts-rap').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.n === cols && filas === filasRap(pat, cols)));
@@ -4287,6 +4380,7 @@ if (typeof window !== 'undefined') window.COLECCION = {
   const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
   const VERSION=(q('meta[name="app-version"]')||{}).content||'dev';
   const NOVEDADES=[
+    ["3.7",["✔️ Estrellas y Rosetas: «Comprueba antes de seguir» en cada paso de Trazar, con lo que se puede mirar con la regla, el compás o girando el papel","💡 «¿Por qué se hace así?» en todos los pasos de Estrellas y en los que faltaban de Rosetas","▭ Teselar (Estrellas, Rosetas y alicatados): nueva forma de dos piezas, el rectángulo o el cuadrado en punta, según la red"]],
     ["3.6",["🏛️ Todos los alicatados del Alcázar y de la Alhambra tienen ya el Teselar, el Colorear y el En papel nuevos (enlace en Teselar): módulo mínimo, simetrías, mosaicos rápidos, plantilla del mosaico y los colores del zócalo, con la cinta y las juntas a su ancho","🖌️ Colorear › «Orden para pintar»: los colores de claro a oscuro, con la parte del dibujo que lleva cada uno. La imagen sale en grises si lo estás viendo en grises","📍 En papel, con la plantilla que llena la hoja: dónde va la pieza del centro y cuánto hay de una pieza a la siguiente","📖 Alicatados › Trazar: «Cómo leer el dibujo»"]],
     ["3.5",["◐ «Ver en claro y oscuro» en Colorear, en todas las colecciones: el dibujo en grises, para saber si las piezas se distinguen antes de pintar","🎨 Alicatados: «Consejo de color», que avisa si una pieza se confunde con la cinta o si dos colores tienen la misma claridad","📍 Estrellas y Rosetas › En papel: dónde pinchar el compás en cada pieza del mosaico, en cm desde los bordes; y un tamaño de partida que llena la hoja","📐 Alicatados de cuadrícula: en cada paso, cuánto mide el módulo. La pestaña «Imprimir» se llama ahora «En papel»","🔗 Estrellas y Rosetas › Trazar: enlaces a «Aprender a trazar» y al glosario","💡 «¿Por qué se hace así?» en cada paso (de prueba, en la Alcazaba de Málaga)"]],
     ["3.4",["◇ Teselar: más formas del módulo, solo las que admite cada alicatado. En red hexagonal: hexágono, triángulo, rombo de 60° y 120° y rectángulo de lados 1 : √3. En red cuadrada: cuadrado, rombo (el cuadrado girado 45°) y rectángulo de 2 × 1","📐 Cada forma dice cómo se repite, sale marcada en el mosaico y en «Imprimir» con sus medidas en cm"]],

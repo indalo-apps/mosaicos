@@ -112,6 +112,19 @@ for (const f of precache.filter(f => f !== './')) comprobar(fs.existsSync(path.j
   await p.goto(URL0); await p.waitForTimeout(300);
   await p.evaluate(() => navigator.serviceWorker.ready); await p.reload(); await p.waitForTimeout(300);
   for (const pag of ['estrellas.html', 'rosetas.html', '']) { await p.goto(URL0 + pag); await p.waitForTimeout(500); }
+  // 3.7: «Comprueba antes de seguir» y el porqué en todos los pasos de trazo, y la forma de dos piezas en Teselar
+  for (const [pag, id, giro, forma] of [['estrellas.html', 'kairuan', 'un cuarto de vuelta', 'cuadrados en punta'], ['estrellas.html', 'ibn-tulun', 'un sexto de vuelta', 'rectángulos'], ['rosetas.html', 'malaga', null, 'rectángulos']]) {
+    await p.goto(URL0 + pag + `#e/${id}/trazar`); await p.waitForTimeout(400);
+    const n = await p.evaluate(i => PATS.find(x => x.id === i).pasos.length, id); let ck = 0, pq = 0, gira = false;
+    for (let i = 1; i <= n; i++) { await p.click('#sig'); await p.waitForTimeout(40); if (await p.isVisible('#comprueba')) { ck++; if (giro && (await p.textContent('#comprueba')).includes(giro)) gira = true; } if (await p.isVisible('#porque')) pq++; }
+    comprobar(ck >= n - 4 && pq >= n - 1, `${id}: «Comprueba» en ${ck} y porqué en ${pq} de ${n} pasos`);
+    if (giro) comprobar(gira, `${id}: «Comprueba» no dice que gire el papel ${giro}`);
+    await p.goto(URL0 + pag + `#e/${id}/teselar`); await p.waitForTimeout(400);
+    await p.click('#ts-rap [data-n="4"]'); await p.check('[name="ts-mod"][value="doble"]'); await p.waitForTimeout(80);
+    const cu = await p.textContent('#ts-cuenta'), np = await p.$$eval('#dib .ts-pieza', x => x.length);
+    comprobar(new RegExp('^[1-9]\\d* ' + forma + ' enteros').test(cu) && np === 1, `${id}: forma de dos piezas: «${cu}», ${np} resaltadas`);
+    await p.check('[name="ts-mod"][value="pieza"]');
+  }
   const errsEnLinea = errs.slice();
   await ctx.setOffline(true);
   for (const [pag, nombre] of Object.entries(PAGINAS)) {

@@ -1,0 +1,81 @@
+/* ===== Aspecto común de las cuatro páginas (v3.8, © 2026 Carlos Moreno Otto) =====
+   Se incluye la última en index, estrellas, rosetas y alicatados: una sola cabecera, las mismas etapas,
+   las mismas tarjetas de lista y la misma portada. Nada depende solo del color: lo elegido lleva además
+   relleno, negrita o marca. */
+
+/* --- Cabecera: el mismo botón de volver (texto con flecha) y los mismos botones redondos --- */
+.btn-volver,.volver{border:0;background:none;color:var(--accent);font:600 calc(16px * var(--esc,1))/1.2 Inter,system-ui,sans-serif;padding:8px 6px;min-height:44px;border-radius:10px}
+.btn-volver:hover,.volver:hover{background:var(--suave,var(--tipbg))}
+.btn-redondo,.redondo{border:1px solid var(--line);background:var(--btn);color:var(--ink)}
+
+/* --- Etapas: una fila de partes iguales, siempre enteras a la vista; la elegida, rellena y en negrita --- */
+.etapas,.tabs.etapas{display:grid!important;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);grid-template-columns:none!important;gap:6px;max-width:600px;overflow:visible;padding-bottom:0}
+.etapas button{display:flex;flex-direction:row;align-items:center;justify-content:center;gap:6px;min-width:0;min-height:48px;padding:6px 8px;border-radius:14px;white-space:nowrap;font-weight:500;font-size:min(calc(14px * var(--esc,1)),19px)}
+.etapas button>span:first-child,.etapas .n{display:inline-grid;place-items:center;flex:none;width:22px;height:22px;border-radius:50%;margin:0;background:var(--suave,var(--line));color:var(--ink);font-size:12px;font-weight:700}
+.etapas button.on,.etapas button[aria-selected="true"],:root[data-monu] .etapas button.on{background:var(--accent);border-color:var(--accent);color:var(--accent-t);font-weight:700}
+.etapas button.on>span:first-child,.etapas button[aria-selected="true"] .n,:root[data-monu] .etapas button.on span{background:var(--accent-t);color:var(--accent)}
+@media (max-width:560px){
+  .etapas button{flex-direction:column;gap:1px;padding:3px 2px;min-height:44px;line-height:1.2;font-size:min(calc(13px * var(--esc,1)),16px)}
+  .etapas button>span:first-child,.etapas .n{width:18px;height:18px;font-size:11px}
+}
+
+/* --- Tarjetas de las listas: miniatura a la izquierda y texto a la derecha, igual en todas las colecciones --- */
+#v-alicatados .galeria,.galeria{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px;margin:0;padding:0;overflow:visible}
+#v-alicatados .pat,.tarjeta{display:grid;grid-template-columns:104px minmax(0,1fr);gap:12px;align-items:center;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px;min-height:0;height:100%;color:var(--ink)}
+#v-alicatados .pat>svg,#v-alicatados .pat>.mini-hueco,.tarjeta>svg{width:104px;height:104px;aspect-ratio:1;border-radius:10px;flex:none}
+.tarjeta>svg{background:var(--d-fondo,#fffdf8);border:1px solid var(--line)}
+#v-alicatados .pat>span{padding:0;min-width:0}
+#v-alicatados .pat b,.tarjeta b,.reco-txt>b{font:600 calc(20px * var(--esc,1))/1.15 "Cormorant Garamond",Georgia,serif;letter-spacing:.1px}
+#v-alicatados .pat:hover,.tarjeta:hover{border-color:var(--accent)}
+.tarjeta .num{vertical-align:2px}
+
+/* --- Miniaturas en claro y oscuro (Estrellas y Rosetas): las piezas se distinguen por la claridad, no por el color --- */
+.dib .mf0{fill:var(--card)}
+.dib .mf1{fill:color-mix(in srgb,var(--accent) 78%,var(--ink))}
+.dib .mf2{fill:color-mix(in srgb,var(--accent) 34%,var(--card))}
+.dib .mf3{fill:color-mix(in srgb,var(--ink) 52%,var(--card))}
+
+/* --- «Seguir donde lo dejaste»: igual en la portada y en cada colección --- */
+.seguir{display:flex;align-items:center;gap:12px;background:var(--accent);color:var(--accent-t);border:0;border-radius:14px;padding:10px 14px;margin:14px 0;text-decoration:none;min-height:60px}
+.seguir small{display:block;color:inherit;opacity:.88}
+.seguir b{font-size:calc(17px * var(--esc,1))}
+.seguir>svg,.seguir .seguir-ic{width:48px;height:48px;flex:none;border-radius:8px;background:#fffdf8;color:#1f1d1a;--d-tinta:#1f1d1a;--card:#fffdf8;--ink:#1f1d1a}
+
+/* --- Portada de cada colección: título y una línea; lo demás, abajo --- */
+.banda{padding:14px 18px;border-radius:16px}
+.banda p{margin:4px 0 0;font-weight:400;opacity:.95}
+.banda svg{width:84px;height:84px}
+.sobre-col{margin:0 0 8px;color:var(--muted)}
+
+/* --- Portada de Mosaicos: las cuatro colecciones en cuadrícula de 2 × 2 (cuatro en fila en pantallas anchas) --- */
+.portada-img svg{height:clamp(120px,26vw,240px)}
+.portada-txt{background:linear-gradient(rgba(10,10,10,.18) 0%,rgba(10,10,10,.62) 48%,rgba(10,10,10,.94))}
+.portada-t{text-shadow:0 2px 10px rgba(0,0,0,.85)}
+.portada-s{opacity:1;text-shadow:0 1px 6px rgba(0,0,0,.85)}
+.monus{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media (min-width:900px){.monus{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.monu-img svg,.monu-col{height:clamp(72px,17vw,110px)}
+.monu-col{background-size:auto 100%}
+.monu-txt{padding:10px 12px 12px}
+.monu-txt h2{font-size:min(calc(21px * var(--esc,1)),calc(15px + 2.4vw));hyphens:auto;-webkit-hyphens:auto;overflow-wrap:break-word}
+.monu-txt small{font-size:calc(13px * var(--esc,1))}
+
+/* --- Trazar en el móvil (Mosaicos): los números de paso, en una sola fila que se desliza --- */
+@media (max-width:760px){
+  .dots{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding:3px;margin:-3px;-webkit-overflow-scrolling:touch}
+  .dots::-webkit-scrollbar{display:none}
+  .dots button{flex:none}
+}
+.dots button.on{font-weight:700}
+
+/* --- Colorear (Mosaicos): cada paleta, una tira ancha con sus colores, como en Estrellas y Rosetas --- */
+.preset{align-items:stretch;gap:6px;padding:8px 10px}
+.preset i{display:flex;gap:0;width:100%;height:22px;border-radius:6px;overflow:hidden;border:1px solid rgba(0,0,0,.3)}
+.preset i b{flex:1;width:auto;height:auto;border:0;border-radius:0}
+.preset.on i{border-color:rgba(255,255,255,.7)}
+
+/* --- Selector de libro: el elegido, relleno con el tono de la colección (y con su marca ✓) --- */
+.libros-sel button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-t)}
+/* En Estrellas, Rosetas y Alicatados las etapas suben con la página: siguen siendo una fila con su propio desplazamiento (aunque caben enteras) */
+.etapas:not(.tabs){overflow-x:auto;scrollbar-width:none;padding:3px;margin:6px -3px 7px}
+.etapas:not(.tabs)::-webkit-scrollbar{display:none}

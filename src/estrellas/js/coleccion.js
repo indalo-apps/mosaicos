@@ -37,8 +37,8 @@ if (typeof window !== 'undefined') window.COLECCION = {
   nombre: 'Estrellas', pagina: 'estrellas.html', icono: 'estrellas-icono.svg', global: 'ESTRELLAS', clave: 'estrellas-v1', web: 'indalo-apps.github.io/mosaicos/estrellas.html',
   patrones: ESTRELLAS_COL.todos(),
   libros: {
-    1: { boton: 'Estrellas', h2: 'Las siete estrellas', texto: 'Siete estrellas islámicas de Bagdad, El Cairo, Konya, Delhi, Damasco y Fez, paso a paso, con regla y compás. Del libro «Draw Islamic Geometric Star Patterns» de Eric Broug.' },
-    2: { boton: 'Patrones en loseta', h2: 'Patrones en loseta', niveles: true, texto: 'Patrones de al-Ándalus, el Magreb, Egipto, Siria, Turquía, Irán, Irak, la India y Pakistán en losetas que se repiten, paso a paso, con regla y compás, en tres niveles. Del libro «Islamic Geometric Patterns» de Eric Broug.' }
+    1: { boton: 'Estrellas', h2: 'Las siete estrellas', corto: 'Siete estrellas, de Bagdad a Fez, con regla y compás.', texto: 'Siete estrellas islámicas de Bagdad, El Cairo, Konya, Delhi, Damasco y Fez, paso a paso, con regla y compás. Del libro «Draw Islamic Geometric Star Patterns» de Eric Broug.' },
+    2: { boton: 'Patrones en loseta', h2: 'Patrones en loseta', niveles: true, corto: 'Losetas que se repiten, en tres niveles, con regla y compás.', texto: 'Patrones de al-Ándalus, el Magreb, Egipto, Siria, Turquía, Irán, Irak, la India y Pakistán en losetas que se repiten, paso a paso, con regla y compás, en tres niveles. Del libro «Islamic Geometric Patterns» de Eric Broug.' }
   },
   notaLista: (libro, lista) => libro === 2 && lista.length < 23 ? `<p class="muted mt">Del nivel 3 (difícil) están ${lista.filter(p => p.nivel === 3).length} de los once patrones del libro. Los demás llegarán en las próximas versiones.</p>` : '',
   piezaTxt: p => `Loseta ${p.pieza === 'cuadrado' ? 'cuadrada' : 'hexagonal'}`,

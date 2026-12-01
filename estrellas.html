@@ -8,7 +8,7 @@
   © 2026 Carlos Moreno Otto. Todos los derechos reservados.
 -->
 <!-- Colección de la app Mosaicos (indalo-apps/mosaicos), antes app aparte (indalo-apps/estrellas). -->
-<meta name="app-version" content="3.8">
+<meta name="app-version" content="3.9">
 <meta name="theme-color" content="#24466e" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#13171d" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -335,6 +335,89 @@ details summary{min-height:44px;display:flex;align-items:center;cursor:pointer}
 @media (prefers-color-scheme:dark){:root:not([data-tema="claro"]) .ik-sheet{background:#1c2430;color:#e8edf3}:root:not([data-tema="claro"]) .ik-muted{color:#a9b4c2}:root:not([data-tema="claro"]) .ik-nota{background:#26313f}:root:not([data-tema="claro"]) .ik-steps li{border-color:#2d3846}:root:not([data-tema="claro"]) .ik-x{background:#2a3442;color:#e8edf3}:root:not([data-tema="claro"]) .ik-ghost{background:#26313f}:root:not([data-tema="claro"]) .ik-kbd{border-color:#4a5666}}
 :root[data-tema="oscuro"] .ik-sheet{background:#1c2430;color:#e8edf3}:root[data-tema="oscuro"] .ik-muted{color:#a9b4c2}:root[data-tema="oscuro"] .ik-nota{background:#26313f}:root[data-tema="oscuro"] .ik-steps li{border-color:#2d3846}:root[data-tema="oscuro"] .ik-x{background:#2a3442;color:#e8edf3}:root[data-tema="oscuro"] .ik-ghost{background:#26313f}:root[data-tema="oscuro"] .ik-kbd{border-color:#4a5666}
 @media (prefers-reduced-motion:no-preference){.ik-sheet{animation:ik-up .22s ease-out}@keyframes ik-up{from{transform:translateY(30px);opacity:0}}}
+</style>
+<style>
+/* ===== Aspecto común de las cuatro páginas (v3.8, © 2026 Carlos Moreno Otto) =====
+   Se incluye la última en index, estrellas, rosetas y alicatados: una sola cabecera, las mismas etapas,
+   las mismas tarjetas de lista y la misma portada. Nada depende solo del color: lo elegido lleva además
+   relleno, negrita o marca. */
+
+/* --- Cabecera: el mismo botón de volver (texto con flecha) y los mismos botones redondos --- */
+.btn-volver,.volver{border:0;background:none;color:var(--accent);font:600 calc(16px * var(--esc,1))/1.2 Inter,system-ui,sans-serif;padding:8px 6px;min-height:44px;border-radius:10px}
+.btn-volver:hover,.volver:hover{background:var(--suave,var(--tipbg))}
+.btn-redondo,.redondo{border:1px solid var(--line);background:var(--btn);color:var(--ink)}
+
+/* --- Etapas: una fila de partes iguales, siempre enteras a la vista; la elegida, rellena y en negrita --- */
+.etapas,.tabs.etapas{display:grid!important;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);grid-template-columns:none!important;gap:6px;max-width:600px;overflow:visible;padding-bottom:0}
+.etapas button{display:flex;flex-direction:row;align-items:center;justify-content:center;gap:6px;min-width:0;min-height:48px;padding:6px 8px;border-radius:14px;white-space:nowrap;font-weight:500;font-size:min(calc(14px * var(--esc,1)),19px)}
+.etapas button>span:first-child,.etapas .n{display:inline-grid;place-items:center;flex:none;width:22px;height:22px;border-radius:50%;margin:0;background:var(--suave,var(--line));color:var(--ink);font-size:12px;font-weight:700}
+.etapas button.on,.etapas button[aria-selected="true"],:root[data-monu] .etapas button.on{background:var(--accent);border-color:var(--accent);color:var(--accent-t);font-weight:700}
+.etapas button.on>span:first-child,.etapas button[aria-selected="true"] .n,:root[data-monu] .etapas button.on span{background:var(--accent-t);color:var(--accent)}
+@media (max-width:560px){
+  .etapas button{flex-direction:column;gap:1px;padding:3px 2px;min-height:44px;line-height:1.2;font-size:min(calc(13px * var(--esc,1)),16px)}
+  .etapas button>span:first-child,.etapas .n{width:18px;height:18px;font-size:11px}
+}
+
+/* --- Tarjetas de las listas: miniatura a la izquierda y texto a la derecha, igual en todas las colecciones --- */
+#v-alicatados .galeria,.galeria{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px;margin:0;padding:0;overflow:visible}
+#v-alicatados .pat,.tarjeta{display:grid;grid-template-columns:104px minmax(0,1fr);gap:12px;align-items:center;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px;min-height:0;height:100%;color:var(--ink)}
+#v-alicatados .pat>svg,#v-alicatados .pat>.mini-hueco,.tarjeta>svg{width:104px;height:104px;aspect-ratio:1;border-radius:10px;flex:none}
+.tarjeta>svg{background:var(--d-fondo,#fffdf8);border:1px solid var(--line)}
+#v-alicatados .pat>span{padding:0;min-width:0}
+#v-alicatados .pat b,.tarjeta b,.reco-txt>b{font:600 calc(20px * var(--esc,1))/1.15 "Cormorant Garamond",Georgia,serif;letter-spacing:.1px}
+#v-alicatados .pat:hover,.tarjeta:hover{border-color:var(--accent)}
+.tarjeta .num{vertical-align:2px}
+
+/* --- Miniaturas en claro y oscuro (Estrellas y Rosetas): las piezas se distinguen por la claridad, no por el color --- */
+.dib .mf0{fill:var(--card)}
+.dib .mf1{fill:color-mix(in srgb,var(--accent) 78%,var(--ink))}
+.dib .mf2{fill:color-mix(in srgb,var(--accent) 34%,var(--card))}
+.dib .mf3{fill:color-mix(in srgb,var(--ink) 52%,var(--card))}
+
+/* --- «Seguir donde lo dejaste»: igual en la portada y en cada colección --- */
+.seguir{display:flex;align-items:center;gap:12px;background:var(--accent);color:var(--accent-t);border:0;border-radius:14px;padding:10px 14px;margin:14px 0;text-decoration:none;min-height:60px}
+.seguir small{display:block;color:inherit;opacity:.88}
+.seguir b{font-size:calc(17px * var(--esc,1))}
+.seguir>svg,.seguir .seguir-ic{width:48px;height:48px;flex:none;border-radius:8px;background:#fffdf8;color:#1f1d1a;--d-tinta:#1f1d1a;--card:#fffdf8;--ink:#1f1d1a}
+
+/* --- Portada de cada colección: título y una línea; lo demás, abajo --- */
+.banda{padding:14px 18px;border-radius:16px}
+.banda p{margin:4px 0 0;font-weight:400;opacity:.95}
+.banda svg{width:84px;height:84px}
+.sobre-col{margin:0 0 8px;color:var(--muted)}
+
+/* --- Portada de Mosaicos: las cuatro colecciones en cuadrícula de 2 × 2 (cuatro en fila en pantallas anchas) --- */
+.portada-img svg{height:clamp(120px,26vw,240px)}
+.portada-txt{background:linear-gradient(rgba(10,10,10,.18) 0%,rgba(10,10,10,.62) 48%,rgba(10,10,10,.94))}
+.portada-t{text-shadow:0 2px 10px rgba(0,0,0,.85)}
+.portada-s{opacity:1;text-shadow:0 1px 6px rgba(0,0,0,.85)}
+.monus{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media (min-width:900px){.monus{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.monu-img svg,.monu-col{height:clamp(72px,17vw,110px)}
+.monu-col{background-size:auto 100%}
+.monu-txt{padding:10px 12px 12px}
+.monu-txt h2{font-size:min(calc(21px * var(--esc,1)),calc(15px + 2.4vw));hyphens:auto;-webkit-hyphens:auto;overflow-wrap:break-word}
+.monu-txt small{font-size:calc(13px * var(--esc,1))}
+
+/* --- Trazar en el móvil (Mosaicos): los números de paso, en una sola fila que se desliza --- */
+@media (max-width:760px){
+  .dots{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding:3px;margin:-3px;-webkit-overflow-scrolling:touch}
+  .dots::-webkit-scrollbar{display:none}
+  .dots button{flex:none}
+}
+.dots button.on{font-weight:700}
+
+/* --- Colorear (Mosaicos): cada paleta, una tira ancha con sus colores, como en Estrellas y Rosetas --- */
+.preset{align-items:stretch;gap:6px;padding:8px 10px}
+.preset i{display:flex;gap:0;width:100%;height:22px;border-radius:6px;overflow:hidden;border:1px solid rgba(0,0,0,.3)}
+.preset i b{flex:1;width:auto;height:auto;border:0;border-radius:0}
+.preset.on i{border-color:rgba(255,255,255,.7)}
+
+/* --- Selector de libro: el elegido, relleno con el tono de la colección (y con su marca ✓) --- */
+.libros-sel button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-t)}
+/* En Estrellas, Rosetas y Alicatados las etapas suben con la página: siguen siendo una fila con su propio desplazamiento (aunque caben enteras) */
+.etapas:not(.tabs){overflow-x:auto;scrollbar-width:none;padding:3px;margin:6px -3px 7px}
+.etapas:not(.tabs)::-webkit-scrollbar{display:none}
 </style>
 <script>
 /* ===== Idioma: por ahora la app está solo en español (el kit común usa tr() y EN) ===== */
@@ -2937,8 +3020,8 @@ if (typeof window !== 'undefined') window.COLECCION = {
   nombre: 'Estrellas', pagina: 'estrellas.html', icono: 'estrellas-icono.svg', global: 'ESTRELLAS', clave: 'estrellas-v1', web: 'indalo-apps.github.io/mosaicos/estrellas.html',
   patrones: ESTRELLAS_COL.todos(),
   libros: {
-    1: { boton: 'Estrellas', h2: 'Las siete estrellas', texto: 'Siete estrellas islámicas de Bagdad, El Cairo, Konya, Delhi, Damasco y Fez, paso a paso, con regla y compás. Del libro «Draw Islamic Geometric Star Patterns» de Eric Broug.' },
-    2: { boton: 'Patrones en loseta', h2: 'Patrones en loseta', niveles: true, texto: 'Patrones de al-Ándalus, el Magreb, Egipto, Siria, Turquía, Irán, Irak, la India y Pakistán en losetas que se repiten, paso a paso, con regla y compás, en tres niveles. Del libro «Islamic Geometric Patterns» de Eric Broug.' }
+    1: { boton: 'Estrellas', h2: 'Las siete estrellas', corto: 'Siete estrellas, de Bagdad a Fez, con regla y compás.', texto: 'Siete estrellas islámicas de Bagdad, El Cairo, Konya, Delhi, Damasco y Fez, paso a paso, con regla y compás. Del libro «Draw Islamic Geometric Star Patterns» de Eric Broug.' },
+    2: { boton: 'Patrones en loseta', h2: 'Patrones en loseta', niveles: true, corto: 'Losetas que se repiten, en tres niveles, con regla y compás.', texto: 'Patrones de al-Ándalus, el Magreb, Egipto, Siria, Turquía, Irán, Irak, la India y Pakistán en losetas que se repiten, paso a paso, con regla y compás, en tres niveles. Del libro «Islamic Geometric Patterns» de Eric Broug.' }
   },
   notaLista: (libro, lista) => libro === 2 && lista.length < 23 ? `<p class="muted mt">Del nivel 3 (difícil) están ${lista.filter(p => p.nivel === 3).length} de los once patrones del libro. Los demás llegarán en las próximas versiones.</p>` : '',
   piezaTxt: p => `Loseta ${p.pieza === 'cuadrado' ? 'cuadrada' : 'hexagonal'}`,
@@ -3104,23 +3187,65 @@ if (typeof window !== 'undefined') window.COLECCION = {
     o = o || {};
     const segs = CARAS.motivo(pat), bs = CARAS.bordes(pat), D = CARAS.desplazamientos(pat, h * 1.5 + 1.5), M = GEO.mapE;
     if (o.giro) h *= Math.SQRT2;
-    let t = '', b = '';
+    let t = '', b = ''; const lados = new Set();
     for (const d of D) {
       const mueve = q => GEO.add(q, d), ve = segs.filter(([a, c]) => cajaVe([Math.min(a.x, c.x) + d.x, Math.max(a.x, c.x) + d.x, Math.min(a.y, c.y) + d.y, Math.max(a.y, c.y) + d.y], h));
       if (!ve.length) continue;
       const cls = o.resaltar && (d.x || d.y) ? 't1' + (o.anim ? ' nuevo' : '') : 't0', ex = o.anim && cls !== 't0' && !REDUCIR.matches ? ' pathLength="1"' : '';
       t += ve.map(([a, c]) => el(GEO.seg(mueve(a), mueve(c)), cls, ex)).join('');
-      if (o.bordes) bs.forEach(x => b += el(M(x, mueve), 'borde'));
+      if (o.bordes) bs.forEach(x => x.v.forEach((p, k) => {
+        // cada lado, una sola vez y siempre en el mismo sentido: así dos losetas vecinas no pisan sus rayas (3.8)
+        let p1 = mueve(p), p2 = mueve(x.v[(k + 1) % x.v.length]); if (p1.x > p2.x + 1e-9 || (Math.abs(p1.x - p2.x) <= 1e-9 && p1.y > p2.y)) [p1, p2] = [p2, p1];
+        const kk = f(p1.x) + ',' + f(p1.y) + ',' + f(p2.x) + ',' + f(p2.y); if (!lados.has(kk)) { lados.add(kk); b += el(GEO.seg(p1, p2), 'borde'); }
+      }));
     }
     return b + t;
   }
   function capas(pat, i, o) { return capasDe(pat.pasos, i, o); }
   const nombrePieza = pat => ({ 'hexágono': 'el hexágono', cuadrado: 'el cuadrado', 'rectángulo': 'el rectángulo' }[pat.pieza] || 'la pieza');
   const miniCache = {};
-  function mini(pat) {
+  // Miniatura de líneas (se pinta al momento; la portada de color la usa siempre)
+  function miniLineas(pat) {
     if (!miniCache[pat.id] && suelto(pat)) miniCache[pat.id] = `<svg class="dib" viewBox="${VB}" aria-hidden="true" style="--d-tinta:currentColor">${bordeSVG(pat, 'fill="none" stroke="var(--line)" stroke-width="1" vector-effect="non-scaling-stroke"')}${tintaFinal(pat).replace(/class="t0"/g, 'class="t0" style="stroke-width:1.6"')}</svg>`;
     if (!miniCache[pat.id]) miniCache[pat.id] = `<svg class="dib" viewBox="${vb(1.6)}" aria-hidden="true" style="--d-tinta:currentColor">${mosaico(pat, 1.6).replace(/class="t0"/g, 'class="t0" style="stroke-width:1.4"')}</svg>`;
     return miniCache[pat.id];
+  }
+  // Miniatura rellena (3.8): las piezas se rellenan por familias en claro y oscuro (la familia de piezas más grandes, clara; las demás,
+  // cada vez más oscuras), para que el patrón se lea sin depender del color; los alicatados, con los colores de su zócalo y un solo módulo.
+  const llenaCache = {};
+  const areaCara = c => Math.abs(c.v.reduce((a, p, k) => { const q = c.v[(k + 1) % c.v.length]; return a + p.x * q.y - q.x * p.y; }, 0)) / 2;
+  function miniLlena(pat) {
+    if (llenaCache[pat.id]) return llenaCache[pat.id];
+    const { caras } = CARAS.calcular(pat), pal = pat.propias && pat.propias[0], PG = pal && pal.porGrupo;
+    const A = {}; caras.forEach(c => { const g = c.g || 0; A[g] = Math.max(A[g] || 0, areaCara(c)); });
+    const tono = {}; Object.keys(A).sort((a, b) => A[b] - A[a]).forEach((g, k) => tono[g] = k % 4);
+    const rell = c => PG ? `fill="${PG[c.g || 0] || PG[0]}"` : `class="mf${tono[c.g || 0]}"`;
+    const camino = (c, d) => `<path ${rell(c)} d="M${c.v.map(p => f(p.x + d.x) + ' ' + f(-(p.y + d.y))).join('L')}Z"/>`;
+    let r;
+    if (suelto(pat)) r = { vb: VB, cuerpo: caras.map(c => camino(c, { x: 0, y: 0 })).join('') + bordeSVG(pat, 'fill="none" stroke="var(--line)" stroke-width="1" vector-effect="non-scaling-stroke"') + tintaFinal(pat).replace(/class="t0"/g, 'class="t0" style="stroke-width:1.5"') };
+    else {
+      const h = pat.cinta ? 1 : 1.6, D = CARAS.desplazamientos(pat, h * 1.5 + 1.5); let o = '';
+      for (const d of D) for (const c of caras) if (cajaVe([c.caja[0] + d.x, c.caja[1] + d.x, c.caja[2] + d.y, c.caja[3] + d.y], h)) o += camino(c, d);
+      const m = mosaico(pat, h);
+      if (pat.cinta) o += (pat.cinta.o ? `<g class="cinta-g" style="--d-tinta:${pal ? pal.contorno : '#1f1d1a'};--cw:${f(pat.cinta.w + 2 * pat.cinta.o)}">${m}</g>` : '') + `<g class="cinta-g" style="--d-tinta:${pal ? pal.cinta : '#ffffff'};--cw:${f(pat.cinta.w)}">${m}</g>`;
+      else o += m.replace(/class="t0"/g, 'class="t0" style="stroke-width:1.2"');
+      r = { vb: vb(h), cuerpo: o };
+    }
+    return llenaCache[pat.id] = r;
+  }
+  function mini(pat) {
+    const m = llenaCache[pat.id];
+    return m ? `<svg class="dib" viewBox="${m.vb}" aria-hidden="true" style="--d-tinta:currentColor">${m.cuerpo}</svg>` : miniLineas(pat).replace('class="dib"', `class="dib" data-mini="${pat.id}"`);
+  }
+  // Las miniaturas salen primero en líneas y se rellenan después, de una en una, para no parar la lista
+  function llenarMinis() {
+    const cola = [...main.querySelectorAll('svg[data-mini]')];
+    const sig = () => {
+      const s = cola.shift(); if (!s) return;
+      if (s.isConnected) { try { const m = miniLlena(porId(s.dataset.mini)); s.setAttribute('viewBox', m.vb); s.innerHTML = m.cuerpo; } catch (e) { } s.removeAttribute('data-mini'); }
+      setTimeout(sig, 0);
+    };
+    setTimeout(sig, 30);
   }
 
   // ---------- Cabecera y rutas ----------
@@ -3159,14 +3284,15 @@ if (typeof window !== 'undefined') window.COLECCION = {
     const dif = p => p.nivel ? `<span><span aria-hidden="true">${PUN[p.nivel]}</span> Nivel ${p.nivel} · ${DIF[p.nivel]}</span>` : `<span><span aria-hidden="true">${PUN[p.dificultad]}</span> ${DIF[p.dificultad]}</span>`;
     const forma = p => suelto(p) ? (p.libro === 2 ? 'Rosetón suelto' : `Círculo en ${p.div} partes`) : COL.piezaTxt(p);
     main.innerHTML = `
-      <section class="banda"><div><h1>${esc(COL.nombre)}</h1><p>${esc(L.texto)}</p></div>${mini(portada).replace('class="dib"', 'class="dib" style="--d-tinta:var(--accent-t);color:var(--accent-t)"')}</section>
+      <section class="banda"><div><h1>${esc(COL.nombre)}</h1><p>${esc(L.corto || L.texto)}</p></div>${miniLineas(portada).replace('class="dib"', 'class="dib" style="--d-tinta:var(--accent-t);color:var(--accent-t)"')}</section>
       ${u ? `<a class="seguir" href="#e/${u.id}/${EST.ultimo.etapa}">${mini(u)}<span><small>Seguir donde lo dejaste</small><b>${esc(u.nombre)}</b> · ${ETAPA[EST.ultimo.etapa] || 'Trazar'}${EST.ultimo.etapa === 'trazar' && PP(u.id).paso ? `, paso ${PP(u.id).paso} de ${u.pasos.length}` : ''}</span></a>` : ''}
       ${LB ? `<div class="libros-sel mt" role="group" aria-label="Libro">${Object.keys(LB).map(Number).map(k => `<button data-libro="${k}" aria-pressed="${k === libro}"><span class="lb-n">${LB[k].boton}</span><span class="lb-c">${PATS.filter(p => (p.libro || 1) === k).length} dibujos</span></button>`).join('')}</div>` : ''}
       ${grupos.map(([tit, gr]) => `<h2>${tit}</h2>
       <ul class="galeria">${gr.map(p => `<li><a class="tarjeta" href="#e/${p.id}/${COL.trazarExterno ? 'teselar' : 'trazar'}">${mini(p)}<span><b><span class="num">${p.n}</span>${esc(p.nombre)}</b><span class="lugar">${esc(p.lugar)}, ${esc(p.ciudad)} · ${esc(COL.fechaLista(p))}</span>
         <span class="datos"><span>${p.pasos.length} pasos</span><span>${esc(forma(p))}</span>${dif(p)}</span>${hechos(p.id)}</span></a></li>`).join('')}</ul>`).join('')}
       ${COL.notaLista ? COL.notaLista(libro, lista) : ''}
-      <section class="consejos"><h2>Antes de empezar</h2><ul>${COL.consejos(libro)}</ul></section>`;
+      <section class="consejos"><h2>Antes de empezar</h2>${L.corto ? `<p class="sobre-col">${esc(L.texto)}</p>` : ''}<ul>${COL.consejos(libro)}</ul></section>`;
+    llenarMinis();
     main.querySelectorAll('[data-libro]').forEach(b => b.onclick = () => { EST.libro = +b.dataset.libro; guardar(); verInicio(); main.querySelector(`[data-libro="${EST.libro}"]`).focus(); });
   }
 
@@ -3191,7 +3317,7 @@ if (typeof window !== 'undefined') window.COLECCION = {
       <div id="etapa" role="tabpanel"></div>`;
     // Alicatados (adaptador): Trazar sigue en Mosaicos, con los pasos del libro
     main.querySelectorAll('[data-et]').forEach(b => b.onclick = () => { if (b.dataset.et === 'trazar' && COL.trazarExterno) { location.href = COL.trazarExterno(pat.id); return; } if (b.dataset.et !== etapa) { history.replaceState(null, '', '#e/' + pat.id + '/' + b.dataset.et); verEstrella(pat, b.dataset.et); main.querySelector('[aria-selected="true"]').focus(); } });
-    pantalla = etapa;
+    pantalla = etapa; llenarMinis();
     if (etapa === 'trazar') trazar(pat); else if (etapa === 'teselar') teselar(pat); else if (etapa === 'colorear') colorear(pat); else papel(pat);
   }
 
@@ -4027,6 +4153,7 @@ if (typeof window !== 'undefined') window.COLECCION = {
   const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
   const VERSION=(q('meta[name="app-version"]')||{}).content||'dev';
   const NOVEDADES=[
+    ["3.9",["🎨 Un solo aspecto en toda la app: la misma cabecera, las mismas etapas (siempre enteras a la vista) y las mismas tarjetas en el Alcázar, la Alhambra, Estrellas y Rosetas","🖼 Miniaturas rellenas en claro y oscuro en Estrellas y Rosetas, y con los colores de su zócalo en los alicatados: el patrón se reconoce por la claridad, no solo por el color","🏠 Portada: las cuatro colecciones en cuadrícula de 2 × 2 y el título más legible","✏️ Trazar en el móvil: los números de paso van en una sola fila que se desliza; el borde de la loseta sale siempre a rayas","🎨 Colorear: cada paleta se ve como una tira ancha con sus colores","📲 El aviso de instalar solo sale en la portada, no encima de un dibujo"]],
     ["3.8",["🪢 Alicatados nuevos: el entrelazado en Colorear y en la imagen (las cintas pasan por encima y por debajo, alternando)","∞ El lazo de 8 entra en los alicatados nuevos, con su módulo, sus simetrías y sus paletas","✒️ En papel › Mosaico repetido: SVG para rotulador (Cricut) en Estrellas, Rosetas y alicatados"]],
     ["3.7",["✔️ Estrellas y Rosetas: «Comprueba antes de seguir» en cada paso de Trazar, con lo que se puede mirar con la regla, el compás o girando el papel","💡 «¿Por qué se hace así?» en todos los pasos de Estrellas y en los que faltaban de Rosetas","▭ Teselar (Estrellas, Rosetas y alicatados): nueva forma de dos piezas, el rectángulo o el cuadrado en punta, según la red"]],
     ["3.6",["🏛️ Todos los alicatados del Alcázar y de la Alhambra tienen ya el Teselar, el Colorear y el En papel nuevos (enlace en Teselar): módulo mínimo, simetrías, mosaicos rápidos, plantilla del mosaico y los colores del zócalo, con la cinta y las juntas a su ancho","🖌️ Colorear › «Orden para pintar»: los colores de claro a oscuro, con la parte del dibujo que lleva cada uno. La imagen sale en grises si lo estás viendo en grises","📍 En papel, con la plantilla que llena la hoja: dónde va la pieza del centro y cuánto hay de una pieza a la siguiente","📖 Alicatados › Trazar: «Cómo leer el dibujo»"]],
@@ -4131,7 +4258,7 @@ if (typeof window !== 'undefined') window.COLECCION = {
   addEventListener('focus',buscarVersion);
   setInterval(buscarVersion,90*1000);
   setTimeout(buscarVersion,3000);
-  IK.init({nombre:'Mosaicos',clave:'laceria',version:VERSION,onNueva:()=>actualizar(),esInicio:()=>!document.querySelector('.dlg:not([hidden])')});
+  IK.init({nombre:'Mosaicos',clave:'laceria',version:VERSION,onNueva:()=>actualizar(),esInicio:()=>!document.querySelector('.dlg:not([hidden])')&&!/^#e\//.test(location.hash)});
   if(EN_WEB&&'serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').then(r=>r.update()).catch(()=>{}));
 })();
 </script>

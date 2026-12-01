@@ -136,6 +136,33 @@ for (const f of precache.filter(f => f !== './')) comprobar(fs.existsSync(path.j
     comprobar(/width="210.00mm" height="297.00mm"/.test(t) && tr.length > 100 && new Set(tr).size === tr.length, `SVG de rotulador: ${tr.length} trazos, ${new Set(tr).size} distintos`); }
   await p.goto(URL0 + 'index.html#a/lazo8/teselar'); await p.waitForTimeout(600);
   comprobar(await p.evaluate(() => { const a = document.getElementById('ts-nuevo'); return !!a && !a.hidden && a.getAttribute('href') === 'alicatados.html#e/lazo8/teselar'; }), 'Mosaicos › Teselar del lazo de 8: falta el enlace al motor común');
+  // 3.8: un solo aspecto. Las etapas caben enteras y miden lo mismo en las cuatro páginas; las miniaturas se rellenan;
+  // el borde de la loseta no se repite; el aviso de instalar no sale encima de un dibujo
+  const altoEt = [];
+  for (const u of ['#a/zaguan/trazado', 'estrellas.html#e/cordoba/trazar', 'rosetas.html#e/malaga/trazar', 'alicatados.html#e/zaguan/teselar']) {
+    await p.goto(URL0 + u); await p.waitForTimeout(500);
+    const e = await p.evaluate(() => { const t = document.querySelector('.etapas'), bs = [...t.querySelectorAll('button')].map(b => b.getBoundingClientRect()); return { cabe: t.scrollWidth <= t.clientWidth + 1 && bs.every(r => r.left >= 0 && r.right <= innerWidth + 1), alto: Math.round(bs[0].height), radio: getComputedStyle(t.querySelector('button')).borderRadius, aviso: !!document.getElementById('ik-banner') }; });
+    comprobar(e.cabe, `${u}: las etapas no caben enteras`); comprobar(!e.aviso, `${u}: el aviso de instalar sale encima del dibujo`); altoEt.push(e.alto + '/' + e.radio);
+  }
+  comprobar(new Set(altoEt).size === 1, 'Las etapas no son iguales en las cuatro páginas: ' + altoEt.join(', '));
+  for (const pag of ['estrellas.html', 'rosetas.html', 'alicatados.html']) {
+    await p.goto(URL0 + pag + '#inicio'); await p.waitForFunction(() => !document.querySelector('.tarjeta svg[data-mini]'), null, { timeout: 20000 }).catch(() => { });
+    const m = await p.evaluate(() => ({ pend: document.querySelectorAll('.tarjeta svg[data-mini]').length, vacias: [...document.querySelectorAll('.tarjeta svg')].filter(s => !s.querySelector('path[class^="mf"],path[fill]')).length, n: document.querySelectorAll('.tarjeta').length }));
+    comprobar(m.n > 0 && !m.pend && !m.vacias, `${pag}: ${m.vacias} de ${m.n} miniaturas sin rellenar (${m.pend} pendientes)`);
+  }
+  await p.goto(URL0 + 'estrellas.html#e/cordoba/trazar'); await p.waitForTimeout(400);
+  const lados = await p.$$eval('#dib .borde', L => { const k = L.map(l => ['x1', 'y1', 'x2', 'y2'].map(a => (+l.getAttribute(a)).toFixed(3)).join()); return { n: k.length, distintos: new Set(k).size }; });
+  comprobar(lados.n > 0 && lados.n === lados.distintos, `Córdoba: ${lados.n} lados de loseta dibujados y solo ${lados.distintos} distintos (se pisan)`);
+  {
+    const UA = 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1';
+    const c2 = await b.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, locale: 'es-ES', userAgent: UA, serviceWorkers: 'block' }), q = await c2.newPage();
+    const aviso = async u => { await q.goto(URL0 + u); await q.waitForTimeout(900); await q.evaluate(() => document.querySelectorAll('.dlg:not([hidden]) .listo').forEach(x => x.click())); await q.waitForTimeout(700); return q.evaluate(() => !!document.getElementById('ik-banner')); };
+    for (const [port, dib] of [['#inicio', '#a/zaguan/trazado'], ['estrellas.html#inicio', 'estrellas.html#e/cordoba/trazar']]) {
+      comprobar(await aviso(port), `${port}: en un iPhone sin instalar no sale el aviso de instalar en la portada`);
+      comprobar(!(await aviso(dib)), `${dib}: el aviso de instalar sale encima del dibujo`);
+    }
+    await c2.close();
+  }
   const errsEnLinea = errs.slice();
   await ctx.setOffline(true);
   for (const [pag, nombre] of Object.entries(PAGINAS)) {

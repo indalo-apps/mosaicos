@@ -730,6 +730,7 @@ function show(){
    else el.innerHTML=svg;}
   const foco=document.activeElement&&document.activeElement.id;
   document.getElementById('dots').innerHTML=`<button data-step="0" class="${step===0?'on':''}" title="${obj.h}" aria-label="${obj.h}"${step===0?' aria-current="step"':''}>★</button>`+PS.map((_,i)=>`<button data-step="${i+1}" class="${i+1===step?'on':''}" title="${PS[i].h}" aria-label="${tr('Paso','Step')} ${i+1}: ${PS[i].h}"${i+1===step?' aria-current="step"':''}>${i+1}</button>`).join('');
+  {const ds=document.getElementById('dots'),on=ds.querySelector('.on');if(on&&ds.scrollWidth>ds.clientWidth)ds.scrollLeft=on.offsetLeft-ds.offsetLeft-(ds.clientWidth-on.offsetWidth)/2;} // 3.8: en el móvil los pasos van en una fila; el actual queda a la vista
   {const m=document.getElementById('metodo'),hay=!MODO.c&&!!PAT.pasosB;m.hidden=!hay;if(hay)m.querySelectorAll('[data-met]').forEach(b=>{const on=(b.dataset.met==='B')===!!metB();b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);});}
   marcarPaso();
   document.getElementById('tzsvg').setAttribute('aria-label',step===0?obj.h:tr(`Dibujo del paso ${step}: ${s.h}`,`Drawing for step ${step}: ${s.h}`));

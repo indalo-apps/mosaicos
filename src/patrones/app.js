@@ -150,23 +150,65 @@
     o = o || {};
     const segs = CARAS.motivo(pat), bs = CARAS.bordes(pat), D = CARAS.desplazamientos(pat, h * 1.5 + 1.5), M = GEO.mapE;
     if (o.giro) h *= Math.SQRT2;
-    let t = '', b = '';
+    let t = '', b = ''; const lados = new Set();
     for (const d of D) {
       const mueve = q => GEO.add(q, d), ve = segs.filter(([a, c]) => cajaVe([Math.min(a.x, c.x) + d.x, Math.max(a.x, c.x) + d.x, Math.min(a.y, c.y) + d.y, Math.max(a.y, c.y) + d.y], h));
       if (!ve.length) continue;
       const cls = o.resaltar && (d.x || d.y) ? 't1' + (o.anim ? ' nuevo' : '') : 't0', ex = o.anim && cls !== 't0' && !REDUCIR.matches ? ' pathLength="1"' : '';
       t += ve.map(([a, c]) => el(GEO.seg(mueve(a), mueve(c)), cls, ex)).join('');
-      if (o.bordes) bs.forEach(x => b += el(M(x, mueve), 'borde'));
+      if (o.bordes) bs.forEach(x => x.v.forEach((p, k) => {
+        // cada lado, una sola vez y siempre en el mismo sentido: así dos losetas vecinas no pisan sus rayas (3.8)
+        let p1 = mueve(p), p2 = mueve(x.v[(k + 1) % x.v.length]); if (p1.x > p2.x + 1e-9 || (Math.abs(p1.x - p2.x) <= 1e-9 && p1.y > p2.y)) [p1, p2] = [p2, p1];
+        const kk = f(p1.x) + ',' + f(p1.y) + ',' + f(p2.x) + ',' + f(p2.y); if (!lados.has(kk)) { lados.add(kk); b += el(GEO.seg(p1, p2), 'borde'); }
+      }));
     }
     return b + t;
   }
   function capas(pat, i, o) { return capasDe(pat.pasos, i, o); }
   const nombrePieza = pat => ({ 'hexágono': 'el hexágono', cuadrado: 'el cuadrado', 'rectángulo': 'el rectángulo' }[pat.pieza] || 'la pieza');
   const miniCache = {};
-  function mini(pat) {
+  // Miniatura de líneas (se pinta al momento; la portada de color la usa siempre)
+  function miniLineas(pat) {
     if (!miniCache[pat.id] && suelto(pat)) miniCache[pat.id] = `<svg class="dib" viewBox="${VB}" aria-hidden="true" style="--d-tinta:currentColor">${bordeSVG(pat, 'fill="none" stroke="var(--line)" stroke-width="1" vector-effect="non-scaling-stroke"')}${tintaFinal(pat).replace(/class="t0"/g, 'class="t0" style="stroke-width:1.6"')}</svg>`;
     if (!miniCache[pat.id]) miniCache[pat.id] = `<svg class="dib" viewBox="${vb(1.6)}" aria-hidden="true" style="--d-tinta:currentColor">${mosaico(pat, 1.6).replace(/class="t0"/g, 'class="t0" style="stroke-width:1.4"')}</svg>`;
     return miniCache[pat.id];
+  }
+  // Miniatura rellena (3.8): las piezas se rellenan por familias en claro y oscuro (la familia de piezas más grandes, clara; las demás,
+  // cada vez más oscuras), para que el patrón se lea sin depender del color; los alicatados, con los colores de su zócalo y un solo módulo.
+  const llenaCache = {};
+  const areaCara = c => Math.abs(c.v.reduce((a, p, k) => { const q = c.v[(k + 1) % c.v.length]; return a + p.x * q.y - q.x * p.y; }, 0)) / 2;
+  function miniLlena(pat) {
+    if (llenaCache[pat.id]) return llenaCache[pat.id];
+    const { caras } = CARAS.calcular(pat), pal = pat.propias && pat.propias[0], PG = pal && pal.porGrupo;
+    const A = {}; caras.forEach(c => { const g = c.g || 0; A[g] = Math.max(A[g] || 0, areaCara(c)); });
+    const tono = {}; Object.keys(A).sort((a, b) => A[b] - A[a]).forEach((g, k) => tono[g] = k % 4);
+    const rell = c => PG ? `fill="${PG[c.g || 0] || PG[0]}"` : `class="mf${tono[c.g || 0]}"`;
+    const camino = (c, d) => `<path ${rell(c)} d="M${c.v.map(p => f(p.x + d.x) + ' ' + f(-(p.y + d.y))).join('L')}Z"/>`;
+    let r;
+    if (suelto(pat)) r = { vb: VB, cuerpo: caras.map(c => camino(c, { x: 0, y: 0 })).join('') + bordeSVG(pat, 'fill="none" stroke="var(--line)" stroke-width="1" vector-effect="non-scaling-stroke"') + tintaFinal(pat).replace(/class="t0"/g, 'class="t0" style="stroke-width:1.5"') };
+    else {
+      const h = pat.cinta ? 1 : 1.6, D = CARAS.desplazamientos(pat, h * 1.5 + 1.5); let o = '';
+      for (const d of D) for (const c of caras) if (cajaVe([c.caja[0] + d.x, c.caja[1] + d.x, c.caja[2] + d.y, c.caja[3] + d.y], h)) o += camino(c, d);
+      const m = mosaico(pat, h);
+      if (pat.cinta) o += (pat.cinta.o ? `<g class="cinta-g" style="--d-tinta:${pal ? pal.contorno : '#1f1d1a'};--cw:${f(pat.cinta.w + 2 * pat.cinta.o)}">${m}</g>` : '') + `<g class="cinta-g" style="--d-tinta:${pal ? pal.cinta : '#ffffff'};--cw:${f(pat.cinta.w)}">${m}</g>`;
+      else o += m.replace(/class="t0"/g, 'class="t0" style="stroke-width:1.2"');
+      r = { vb: vb(h), cuerpo: o };
+    }
+    return llenaCache[pat.id] = r;
+  }
+  function mini(pat) {
+    const m = llenaCache[pat.id];
+    return m ? `<svg class="dib" viewBox="${m.vb}" aria-hidden="true" style="--d-tinta:currentColor">${m.cuerpo}</svg>` : miniLineas(pat).replace('class="dib"', `class="dib" data-mini="${pat.id}"`);
+  }
+  // Las miniaturas salen primero en líneas y se rellenan después, de una en una, para no parar la lista
+  function llenarMinis() {
+    const cola = [...main.querySelectorAll('svg[data-mini]')];
+    const sig = () => {
+      const s = cola.shift(); if (!s) return;
+      if (s.isConnected) { try { const m = miniLlena(porId(s.dataset.mini)); s.setAttribute('viewBox', m.vb); s.innerHTML = m.cuerpo; } catch (e) { } s.removeAttribute('data-mini'); }
+      setTimeout(sig, 0);
+    };
+    setTimeout(sig, 30);
   }
 
   // ---------- Cabecera y rutas ----------
@@ -205,14 +247,15 @@
     const dif = p => p.nivel ? `<span><span aria-hidden="true">${PUN[p.nivel]}</span> Nivel ${p.nivel} · ${DIF[p.nivel]}</span>` : `<span><span aria-hidden="true">${PUN[p.dificultad]}</span> ${DIF[p.dificultad]}</span>`;
     const forma = p => suelto(p) ? (p.libro === 2 ? 'Rosetón suelto' : `Círculo en ${p.div} partes`) : COL.piezaTxt(p);
     main.innerHTML = `
-      <section class="banda"><div><h1>${esc(COL.nombre)}</h1><p>${esc(L.texto)}</p></div>${mini(portada).replace('class="dib"', 'class="dib" style="--d-tinta:var(--accent-t);color:var(--accent-t)"')}</section>
+      <section class="banda"><div><h1>${esc(COL.nombre)}</h1><p>${esc(L.corto || L.texto)}</p></div>${miniLineas(portada).replace('class="dib"', 'class="dib" style="--d-tinta:var(--accent-t);color:var(--accent-t)"')}</section>
       ${u ? `<a class="seguir" href="#e/${u.id}/${EST.ultimo.etapa}">${mini(u)}<span><small>Seguir donde lo dejaste</small><b>${esc(u.nombre)}</b> · ${ETAPA[EST.ultimo.etapa] || 'Trazar'}${EST.ultimo.etapa === 'trazar' && PP(u.id).paso ? `, paso ${PP(u.id).paso} de ${u.pasos.length}` : ''}</span></a>` : ''}
       ${LB ? `<div class="libros-sel mt" role="group" aria-label="Libro">${Object.keys(LB).map(Number).map(k => `<button data-libro="${k}" aria-pressed="${k === libro}"><span class="lb-n">${LB[k].boton}</span><span class="lb-c">${PATS.filter(p => (p.libro || 1) === k).length} dibujos</span></button>`).join('')}</div>` : ''}
       ${grupos.map(([tit, gr]) => `<h2>${tit}</h2>
       <ul class="galeria">${gr.map(p => `<li><a class="tarjeta" href="#e/${p.id}/${COL.trazarExterno ? 'teselar' : 'trazar'}">${mini(p)}<span><b><span class="num">${p.n}</span>${esc(p.nombre)}</b><span class="lugar">${esc(p.lugar)}, ${esc(p.ciudad)} · ${esc(COL.fechaLista(p))}</span>
         <span class="datos"><span>${p.pasos.length} pasos</span><span>${esc(forma(p))}</span>${dif(p)}</span>${hechos(p.id)}</span></a></li>`).join('')}</ul>`).join('')}
       ${COL.notaLista ? COL.notaLista(libro, lista) : ''}
-      <section class="consejos"><h2>Antes de empezar</h2><ul>${COL.consejos(libro)}</ul></section>`;
+      <section class="consejos"><h2>Antes de empezar</h2>${L.corto ? `<p class="sobre-col">${esc(L.texto)}</p>` : ''}<ul>${COL.consejos(libro)}</ul></section>`;
+    llenarMinis();
     main.querySelectorAll('[data-libro]').forEach(b => b.onclick = () => { EST.libro = +b.dataset.libro; guardar(); verInicio(); main.querySelector(`[data-libro="${EST.libro}"]`).focus(); });
   }
 
@@ -237,7 +280,7 @@
       <div id="etapa" role="tabpanel"></div>`;
     // Alicatados (adaptador): Trazar sigue en Mosaicos, con los pasos del libro
     main.querySelectorAll('[data-et]').forEach(b => b.onclick = () => { if (b.dataset.et === 'trazar' && COL.trazarExterno) { location.href = COL.trazarExterno(pat.id); return; } if (b.dataset.et !== etapa) { history.replaceState(null, '', '#e/' + pat.id + '/' + b.dataset.et); verEstrella(pat, b.dataset.et); main.querySelector('[aria-selected="true"]').focus(); } });
-    pantalla = etapa;
+    pantalla = etapa; llenarMinis();
     if (etapa === 'trazar') trazar(pat); else if (etapa === 'teselar') teselar(pat); else if (etapa === 'colorear') colorear(pat); else papel(pat);
   }
 

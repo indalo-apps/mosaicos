@@ -4,6 +4,7 @@ window.COLECCION = {
   nombre: 'Rosetas', pagina: 'rosetas.html', icono: 'rosetas-icono.svg', global: 'ROSETAS', clave: 'rosetas-v1', web: 'indalo-apps.github.io/mosaicos/rosetas.html',
   patrones: PATRONES, portada: (PATRONES[1] || PATRONES[0]).id,
   h2: 'Los patrones',
+  corto: 'Ocho mosaicos, de Málaga a Samarcanda: se dibuja una pieza y se repite.',
   texto: 'Ocho mosaicos islámicos, de Málaga y la Alhambra a Samarcanda y El Cairo, paso a paso y con regla y compás, a partir de los «Tutorial Packs» de Samira Mian. Se dibuja una pieza y se repite.',
   piezaTxt: p => `Pieza: ${p.pieza}`,
   fechaLista: p => `pack de ${p.fecha}`, fechaFicha: p => p.fecha,

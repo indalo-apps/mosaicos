@@ -8,7 +8,7 @@
   © 2026 Carlos Moreno Otto. Todos los derechos reservados.
 -->
 <!-- Colección de la app Mosaicos (indalo-apps/mosaicos), antes app aparte (indalo-apps/rosetas). -->
-<meta name="app-version" content="3.2">
+<meta name="app-version" content="3.3">
 <meta name="theme-color" content="#1e5a4f" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#13171d" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1696,12 +1696,17 @@ if (typeof module !== 'undefined') module.exports = VECINAS;
      vecinas              (opcional) vecinas[i]: piezas que tocan la i, también en otras copias del mosaico (si no, por lados iguales)
      otroColor, mini(cols) (opcional) el botón «Otro color» y la miniatura de cada opción
      masOpciones, alPintar (opcional) html al principio de «Más opciones» y lo que hacer cada vez que se repinta
+     propias, tituloPropias (opcional, kit 1.2) paletas del dibujo, { n, d, c, porGrupo }: cada grupo de piezas lleva su color
+                          tal cual (los colores del alicatado original); salen las primeras, en su propio grupo
    Piezas vecinas (kit 1.1): las paletas dicen si cumplen «dos piezas que se tocan no llevan el mismo color» y reparten
    sus colores sin choques; «Completar» añade los colores que faltan; al retocar, Permitir / Avisar / No dejar (prefs.vecinas),
    pincel con los colores que chocan tachados, «Ver choques» y «Arreglar choques». Ver vecinas.js.
    Devuelve { pintar, deseleccionar }. */
 DIBUJO.colorear = function (o) {
   const $ = id => document.getElementById(id), { esc, anunciar } = DIBUJO;
+  // Paletas propias del dibujo (kit 1.2): se quitan las del dibujo anterior y se ponen las de este, al final de PALETAS
+  for (let i = PALETAS.length - 1; i >= 0; i--) if (PALETAS[i].g === 'propias') PALETAS.splice(i, 1);
+  if (o.propias && o.propias.length) { PALETAS.push(...o.propias.map(p => Object.assign({ g: 'propias' }, p))); const t = o.tituloPropias || 'Colores del original', G0 = GRUPOS_PAL.findIndex(x => x[0] === 'propias'); if (G0 >= 0) GRUPOS_PAL[G0][1] = t; else GRUPOS_PAL.unshift(['propias', t]); }
   const st = o.st, prefs = o.prefs, caras = o.caras, ng = Math.max(1, o.ngrupos || 1), T = o.textos;
   st.colores = st.colores || {};
   let pal = PALETAS[st.paleta] ? st.paleta : 0, sel = -1, aqui = null, deshacer = [];
@@ -1924,6 +1929,7 @@ DIBUJO.colorear = function (o) {
   }
   const pulsada = () => Object.keys(st.colores).length > 0 && st.giro != null;
   function girar(n) {
+    if (PALETAS[pal].porGrupo) { const PG = PALETAS[pal].porGrupo; st.giro = 0; recordar(); st.colores = {}; caras.forEach((x, k) => st.colores[k] = aPintura(PG[x.g] || PG[0])); guardar(); muestras(); pintar(); $('girar').disabled = true; return 1; }
     const L = repartos(pal); st.giro = ((n % L.length) + L.length) % L.length;
     recordar(); st.colores = colores(L[st.giro]); guardar(); muestras(); pintar();
     $('girar').disabled = L.length < 2;
@@ -2230,6 +2236,8 @@ const CARAS = (function () {
     caras.forEach(x => { x.vec = [...x.vecS].map(y => caras.indexOf(y)).sort((p, q) => p - q); delete x.vecS; });
     // Piezas todas iguales y colores por vueltas (la Alhambra de Broug: tres colores, como los alicatados nazaríes)
     let ng = grupos.size;
+    // Alicatados de Mosaicos (adaptador): cada pieza con la clase del libro («Cuadrado negro», «Cinta»…)
+    if (pat.claseDe) { caras.forEach(c => c.g = pat.claseDe(c.c)); ng = pat.nombres.length; }
     if (pat.colores && ng === 1 && caras.length >= pat.colores) { caras.forEach((c, i) => c.g = i % pat.colores); ng = pat.colores; }
     const res = { caras, ngrupos: ng };
     cache[pat.id] = res; return res;
@@ -2277,7 +2285,7 @@ const MODULOS = (function () {
   const diedrico = (n, a0) => { const o = []; for (let k = 0; k < n; k++) o.push(giro(360 * k / n)); for (let k = 0; k < n; k++) o.push(comp(giro(360 * k / n), espejo(a0))); return o; };
   const ciclico = n => [...Array(n)].map((_, k) => giro(360 * k / n));
   const frac = n => ({ 2: 'la mitad', 3: 'un tercio', 4: 'un cuarto', 6: 'un sexto', 8: 'un octavo', 12: 'un doceavo', 16: 'un dieciseisavo' })[n] || `1/${n}`;
-  const txtDiedrico = n => `Es un triángulo, ${frac(2 * n)} de la pieza, entre dos espejos que pasan por el centro. Calcado y dado la vuelta por esos espejos, y girado alrededor del centro, ${2 * n} copias (${n} de ellas reflejadas) forman la pieza.`;
+  const txtDiedrico = (n, v) => `Es ${v && v.length !== 3 ? 'una parte' : 'un triángulo'}, ${frac(2 * n)} de la pieza, entre dos espejos que pasan por el centro. Calcado y dado la vuelta por esos espejos, y girado alrededor del centro, ${2 * n} copias (${n} de ellas reflejadas) forman la pieza.`;
   // Simetrías de cada pieza (medidas en su dibujo; las pruebas lo comprueban): n espejos o giros alrededor del centro
   const SIM = {
     malaga: { tipo: 'd', n: 3, a0: 90, a1: 90 },                 // tres espejos (a 30°, 90° y 150°)
@@ -2309,7 +2317,7 @@ const MODULOS = (function () {
     if (cache[pat.id]) return cache[pat.id];
     const s = pat.id in SIM ? SIM[pat.id] : simAuto(pat), v = pat.borde.v, refl = !!pat.rep.copias;
     let minimo = null, bloque = null;
-    if (s && s.tipo === 'd') minimo = { v: sector(v, s.a1, s.a1 + 180 / s.n), ops: diedrico(s.n, s.a0), frac: 2 * s.n, texto: s.n === 1 ? 'Es media pieza. Dada la vuelta por el espejo que pasa por el centro de la pieza, forma la otra mitad.' : txtDiedrico(s.n) };
+    if (s && s.tipo === 'd') minimo = { v: sector(v, s.a1, s.a1 + 180 / s.n), ops: diedrico(s.n, s.a0), frac: 2 * s.n, texto: s.n === 1 ? 'Es media pieza. Dada la vuelta por el espejo que pasa por el centro de la pieza, forma la otra mitad.' : txtDiedrico(s.n, sector(v, s.a1, s.a1 + 180 / s.n)) };
     else if (s && s.tipo === 'c' && (s.n || 2) === 2) minimo = { v: sector(v, s.a1, s.a1 + 180), ops: ciclico(2), frac: 2, texto: 'Es media pieza. Girada media vuelta alrededor del centro de la pieza (sin darle la vuelta al papel), forma la otra mitad.' };
     else if (s && s.tipo === 'c') minimo = { v: sector(v, s.a1, s.a1 + 360 / s.n), ops: ciclico(s.n), frac: s.n, texto: `Es ${frac(s.n)} de la pieza. Girado alrededor del centro de la pieza (sin darle la vuelta al papel), ${s.n} copias forman la pieza.` };
     else if (s && s.tipo === 'magreb') {
@@ -2647,6 +2655,7 @@ window.COLECCION = {
   }
   function ruta() {
     const h = location.hash.replace(/^#/, ''), m = h.match(/^e\/([\w-]+)(?:\/(trazar|teselar|colorear|papel))?$/);
+    if (m && porId(m[1]) && COL.trazarExterno && (m[2] || 'trazar') === 'trazar') { location.replace(COL.trazarExterno(m[1])); return; }
     if (m && porId(m[1])) verEstrella(porId(m[1]), m[2] === 'teselar' && suelto(porId(m[1])) ? 'trazar' : m[2] || 'trazar'); else verInicio();
     DIBUJO.encendida.aplicar();
     const h1 = main.querySelector('h1'); if (h1) { h1.tabIndex = -1; if (ruta.antes) h1.focus({ preventScroll: true }); }
@@ -2677,7 +2686,7 @@ window.COLECCION = {
       ${u ? `<a class="seguir" href="#e/${u.id}/${EST.ultimo.etapa}">${mini(u)}<span><small>Seguir donde lo dejaste</small><b>${esc(u.nombre)}</b> · ${ETAPA[EST.ultimo.etapa] || 'Trazar'}${EST.ultimo.etapa === 'trazar' && PP(u.id).paso ? `, paso ${PP(u.id).paso} de ${u.pasos.length}` : ''}</span></a>` : ''}
       ${LB ? `<div class="libros-sel mt" role="group" aria-label="Libro">${Object.keys(LB).map(Number).map(k => `<button data-libro="${k}" aria-pressed="${k === libro}"><span class="lb-n">${LB[k].boton}</span><span class="lb-c">${PATS.filter(p => (p.libro || 1) === k).length} dibujos</span></button>`).join('')}</div>` : ''}
       ${grupos.map(([tit, gr]) => `<h2>${tit}</h2>
-      <ul class="galeria">${gr.map(p => `<li><a class="tarjeta" href="#e/${p.id}/trazar">${mini(p)}<span><b><span class="num">${p.n}</span>${esc(p.nombre)}</b><span class="lugar">${esc(p.lugar)}, ${esc(p.ciudad)} · ${esc(COL.fechaLista(p))}</span>
+      <ul class="galeria">${gr.map(p => `<li><a class="tarjeta" href="#e/${p.id}/${COL.trazarExterno ? 'teselar' : 'trazar'}">${mini(p)}<span><b><span class="num">${p.n}</span>${esc(p.nombre)}</b><span class="lugar">${esc(p.lugar)}, ${esc(p.ciudad)} · ${esc(COL.fechaLista(p))}</span>
         <span class="datos"><span>${p.pasos.length} pasos</span><span>${esc(forma(p))}</span>${dif(p)}</span>${hechos(p.id)}</span></a></li>`).join('')}</ul>`).join('')}
       ${COL.notaLista ? COL.notaLista(libro, lista) : ''}
       <section class="consejos"><h2>Antes de empezar</h2><ul>${COL.consejos(libro)}</ul></section>`;
@@ -2696,7 +2705,8 @@ window.COLECCION = {
       ${etapa === 'trazar' ? `<p class="intro">${esc(pat.intro)}</p>` : ''}
       <div class="etapas" role="tablist" aria-label="Etapas">${ET.map(([k, t], i) => `<button role="tab" aria-selected="${k === etapa}" data-et="${k}"><span class="n">${i + 1}</span>${t}</button>`).join('')}</div>
       <div id="etapa" role="tabpanel"></div>`;
-    main.querySelectorAll('[data-et]').forEach(b => b.onclick = () => { if (b.dataset.et !== etapa) { history.replaceState(null, '', '#e/' + pat.id + '/' + b.dataset.et); verEstrella(pat, b.dataset.et); main.querySelector('[aria-selected="true"]').focus(); } });
+    // Alicatados (adaptador): Trazar sigue en Mosaicos, con los pasos del libro
+    main.querySelectorAll('[data-et]').forEach(b => b.onclick = () => { if (b.dataset.et === 'trazar' && COL.trazarExterno) { location.href = COL.trazarExterno(pat.id); return; } if (b.dataset.et !== etapa) { history.replaceState(null, '', '#e/' + pat.id + '/' + b.dataset.et); verEstrella(pat, b.dataset.et); main.querySelector('[aria-selected="true"]').focus(); } });
     pantalla = etapa;
     if (etapa === 'trazar') trazar(pat); else if (etapa === 'teselar') teselar(pat); else if (etapa === 'colorear') colorear(pat); else papel(pat);
   }
@@ -3037,7 +3047,7 @@ window.COLECCION = {
     $('ts-rap').onclick = e => { const b = e.target.closest('[data-n]'); if (!b) return; const n = +b.dataset.n; cols = st.tsC = n; filas = st.tsF = filasRap(pat, n); guardar(); pintar(); };
     $('ts-rombo').querySelector('.ex-rep').onclick = e => { const b = e.target.closest('[data-rb]'); if (!b) return; const v = Math.max(1, Math.min(6, (b.dataset.rb === 'a' ? ra : rb) + +b.dataset.d)); if (b.dataset.rb === 'a') ra = v; else rb = v; guardarCorte(); pintar(); };
     enlazarGiro('ts-giro', pat, () => pintar());
-    $('ts-ant').onclick = () => { parar(); location.hash = '#e/' + pat.id + '/trazar'; };
+    $('ts-ant').onclick = () => { parar(); if (COL.trazarExterno) location.href = COL.trazarExterno(pat.id); else location.hash = '#e/' + pat.id + '/trazar'; };
     $('ts-sig').onclick = () => { parar(); location.hash = '#e/' + pat.id + '/colorear'; };
     pintar();
   }
@@ -3120,7 +3130,7 @@ window.COLECCION = {
       vb: () => Rc ? vbCaja(cajaR) : vb(H),
       imagen: () => ({ cuerpo: svgColor(pat, st.colores, st.lineas, -1, H), vb: Rc ? vbCaja(cajaR) : vb(H), nombre: `mosaico-${pat.id}.png` }),
       papel: '#e/' + pat.id + '/papel',
-      nav, otroColor: !!COL.otroColor, vecinas: caras.every(c => c.vec) ? caras.map(c => c.vec) : undefined,
+      nav, otroColor: !!COL.otroColor, vecinas: caras.every(c => c.vec) ? caras.map(c => c.vec) : undefined, propias: pat.propias, tituloPropias: 'Colores del alicatado',
       mini: cols => `<svg viewBox="${Rc ? vbCaja(cajaR) : vb(H * 0.7)}" aria-hidden="true" focusable="false">${svgColor(pat, cols, st.lineas, -1, H * 0.7)}</svg>`
     });
     if (nRefl) { $('refl-osc').checked = !!st.reflOscuro; $('refl-osc').onchange = e => { st.reflOscuro = e.target.checked; guardar(); api.pintar(); }; }
@@ -3465,6 +3475,7 @@ window.COLECCION = {
   const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
   const VERSION=(q('meta[name="app-version"]')||{}).content||'dev';
   const NOVEDADES=[
+    ["3.3",["🧪 Prueba del motor común con los alicatados: en el Zaguán («Cuadrados y cintas»), Teselar tiene un enlace al Teselar, Colorear y En papel nuevos, con módulo mínimo, simetrías, mosaicos rápidos, la plantilla del mosaico y los colores del zócalo","📐 El módulo mínimo dice «una parte» y no «un triángulo» cuando no es un triángulo"]],
     ["3.2",["🔁 «Seguir donde lo dejaste» en la portada también lleva a lo último que abriste en Estrellas o en Rosetas","🖼️ «Mis dibujos» junta lo de todas las colecciones: alicatados, construcciones, Estrellas y Rosetas"]],
     ["3.1",["⭐ Las losetas de Eric Broug ya tienen todo lo de Rosetas: en Teselar, el módulo mínimo y «Cómo se forma», las simetrías, girar el mosaico, mosaicos rápidos (1 × 1 a 4 × 4) y rosetas en rombo; en Colorear, el mosaico con las figuras enteras y las flechas a la pieza de al lado; en En papel, el tamaño de la pieza, la plantilla del mosaico, el módulo para calcar y las marcas para calcar","📐 Estrellas y Rosetas, con el mismo motor: medidas en cm sobre el dibujo en Trazar y enlace al mapa del lugar en todos los patrones","🎨 Los colores que ya tenías en las losetas pasan a las figuras enteras (cada figura toma el color que tenía)"]],
     ["3.0",["🏛️ Rosetas ya está dentro de Mosaicos: una sola app con todas las colecciones (Alcázar, Alhambra, Eric Broug y Samira Mian). Tus colores y tu progreso siguen aquí","‹ Mosaicos, arriba a la izquierda, vuelve a la portada con todas las colecciones"]],

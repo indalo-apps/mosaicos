@@ -103,6 +103,7 @@
   }
   function ruta() {
     const h = location.hash.replace(/^#/, ''), m = h.match(/^e\/([\w-]+)(?:\/(trazar|teselar|colorear|papel))?$/);
+    if (m && porId(m[1]) && COL.trazarExterno && (m[2] || 'trazar') === 'trazar') { location.replace(COL.trazarExterno(m[1])); return; }
     if (m && porId(m[1])) verEstrella(porId(m[1]), m[2] === 'teselar' && suelto(porId(m[1])) ? 'trazar' : m[2] || 'trazar'); else verInicio();
     DIBUJO.encendida.aplicar();
     const h1 = main.querySelector('h1'); if (h1) { h1.tabIndex = -1; if (ruta.antes) h1.focus({ preventScroll: true }); }
@@ -133,7 +134,7 @@
       ${u ? `<a class="seguir" href="#e/${u.id}/${EST.ultimo.etapa}">${mini(u)}<span><small>Seguir donde lo dejaste</small><b>${esc(u.nombre)}</b> · ${ETAPA[EST.ultimo.etapa] || 'Trazar'}${EST.ultimo.etapa === 'trazar' && PP(u.id).paso ? `, paso ${PP(u.id).paso} de ${u.pasos.length}` : ''}</span></a>` : ''}
       ${LB ? `<div class="libros-sel mt" role="group" aria-label="Libro">${Object.keys(LB).map(Number).map(k => `<button data-libro="${k}" aria-pressed="${k === libro}"><span class="lb-n">${LB[k].boton}</span><span class="lb-c">${PATS.filter(p => (p.libro || 1) === k).length} dibujos</span></button>`).join('')}</div>` : ''}
       ${grupos.map(([tit, gr]) => `<h2>${tit}</h2>
-      <ul class="galeria">${gr.map(p => `<li><a class="tarjeta" href="#e/${p.id}/trazar">${mini(p)}<span><b><span class="num">${p.n}</span>${esc(p.nombre)}</b><span class="lugar">${esc(p.lugar)}, ${esc(p.ciudad)} · ${esc(COL.fechaLista(p))}</span>
+      <ul class="galeria">${gr.map(p => `<li><a class="tarjeta" href="#e/${p.id}/${COL.trazarExterno ? 'teselar' : 'trazar'}">${mini(p)}<span><b><span class="num">${p.n}</span>${esc(p.nombre)}</b><span class="lugar">${esc(p.lugar)}, ${esc(p.ciudad)} · ${esc(COL.fechaLista(p))}</span>
         <span class="datos"><span>${p.pasos.length} pasos</span><span>${esc(forma(p))}</span>${dif(p)}</span>${hechos(p.id)}</span></a></li>`).join('')}</ul>`).join('')}
       ${COL.notaLista ? COL.notaLista(libro, lista) : ''}
       <section class="consejos"><h2>Antes de empezar</h2><ul>${COL.consejos(libro)}</ul></section>`;
@@ -152,7 +153,8 @@
       ${etapa === 'trazar' ? `<p class="intro">${esc(pat.intro)}</p>` : ''}
       <div class="etapas" role="tablist" aria-label="Etapas">${ET.map(([k, t], i) => `<button role="tab" aria-selected="${k === etapa}" data-et="${k}"><span class="n">${i + 1}</span>${t}</button>`).join('')}</div>
       <div id="etapa" role="tabpanel"></div>`;
-    main.querySelectorAll('[data-et]').forEach(b => b.onclick = () => { if (b.dataset.et !== etapa) { history.replaceState(null, '', '#e/' + pat.id + '/' + b.dataset.et); verEstrella(pat, b.dataset.et); main.querySelector('[aria-selected="true"]').focus(); } });
+    // Alicatados (adaptador): Trazar sigue en Mosaicos, con los pasos del libro
+    main.querySelectorAll('[data-et]').forEach(b => b.onclick = () => { if (b.dataset.et === 'trazar' && COL.trazarExterno) { location.href = COL.trazarExterno(pat.id); return; } if (b.dataset.et !== etapa) { history.replaceState(null, '', '#e/' + pat.id + '/' + b.dataset.et); verEstrella(pat, b.dataset.et); main.querySelector('[aria-selected="true"]').focus(); } });
     pantalla = etapa;
     if (etapa === 'trazar') trazar(pat); else if (etapa === 'teselar') teselar(pat); else if (etapa === 'colorear') colorear(pat); else papel(pat);
   }
@@ -493,7 +495,7 @@
     $('ts-rap').onclick = e => { const b = e.target.closest('[data-n]'); if (!b) return; const n = +b.dataset.n; cols = st.tsC = n; filas = st.tsF = filasRap(pat, n); guardar(); pintar(); };
     $('ts-rombo').querySelector('.ex-rep').onclick = e => { const b = e.target.closest('[data-rb]'); if (!b) return; const v = Math.max(1, Math.min(6, (b.dataset.rb === 'a' ? ra : rb) + +b.dataset.d)); if (b.dataset.rb === 'a') ra = v; else rb = v; guardarCorte(); pintar(); };
     enlazarGiro('ts-giro', pat, () => pintar());
-    $('ts-ant').onclick = () => { parar(); location.hash = '#e/' + pat.id + '/trazar'; };
+    $('ts-ant').onclick = () => { parar(); if (COL.trazarExterno) location.href = COL.trazarExterno(pat.id); else location.hash = '#e/' + pat.id + '/trazar'; };
     $('ts-sig').onclick = () => { parar(); location.hash = '#e/' + pat.id + '/colorear'; };
     pintar();
   }
@@ -576,7 +578,7 @@
       vb: () => Rc ? vbCaja(cajaR) : vb(H),
       imagen: () => ({ cuerpo: svgColor(pat, st.colores, st.lineas, -1, H), vb: Rc ? vbCaja(cajaR) : vb(H), nombre: `mosaico-${pat.id}.png` }),
       papel: '#e/' + pat.id + '/papel',
-      nav, otroColor: !!COL.otroColor, vecinas: caras.every(c => c.vec) ? caras.map(c => c.vec) : undefined,
+      nav, otroColor: !!COL.otroColor, vecinas: caras.every(c => c.vec) ? caras.map(c => c.vec) : undefined, propias: pat.propias, tituloPropias: 'Colores del alicatado',
       mini: cols => `<svg viewBox="${Rc ? vbCaja(cajaR) : vb(H * 0.7)}" aria-hidden="true" focusable="false">${svgColor(pat, cols, st.lineas, -1, H * 0.7)}</svg>`
     });
     if (nRefl) { $('refl-osc').checked = !!st.reflOscuro; $('refl-osc').onchange = e => { st.reflOscuro = e.target.checked; guardar(); api.pintar(); }; }

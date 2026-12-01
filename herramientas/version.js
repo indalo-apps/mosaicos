@@ -20,9 +20,9 @@ const cambiar = (rel, re, por) => {
 const entrada = L => `    [${JSON.stringify(ver)},[${L.map(n => JSON.stringify(n)).join(",")}]],\n`;
 if (fs.readFileSync(path.join(raiz, "src/js/ajustes.js"), "utf8").includes(`[${JSON.stringify(ver)},[`)) { console.error("La versión " + ver + " ya está en NOVEDADES."); process.exit(1); }
 try { execFileSync("node", [path.join(__dirname, "kit-dibujo.js"), "--ver"], { stdio: "inherit" }); } catch (e) { process.exit(1); }
-for (const pl of ["src/plantilla.html", "src/estrellas/plantilla.html", "src/rosetas/plantilla.html"])
+for (const pl of ["src/plantilla.html", "src/estrellas/plantilla.html", "src/rosetas/plantilla.html", "src/alicatados/plantilla.html"])
   cambiar(pl, /<meta name="app-version" content="[^"]*">/, `<meta name="app-version" content="${ver}">`);
-for (const aj of ["src/estrellas/js/ajustes.js", "src/rosetas/js/ajustes.js"])
+for (const aj of ["src/estrellas/js/ajustes.js", "src/rosetas/js/ajustes.js", "src/alicatados/js/ajustes.js"])
   if (!fs.readFileSync(path.join(raiz, aj), "utf8").includes(`[${JSON.stringify(ver)},[`)) cambiar(aj, /(NOVEDADES=\[\n)/, (m, c) => c + entrada(es));
 cambiar("sw.js", /const CACHE = "mosaicos-[^"]*";/, `const CACHE = "mosaicos-${ver}";`);
 cambiar("src/js/ajustes.js", /(const NOVEDADES=EN\?\[\n)/, (m, c) => c + entrada(en));

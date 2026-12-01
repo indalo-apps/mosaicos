@@ -115,6 +115,8 @@ const CARAS = (function () {
     caras.forEach(x => { x.vec = [...x.vecS].map(y => caras.indexOf(y)).sort((p, q) => p - q); delete x.vecS; });
     // Piezas todas iguales y colores por vueltas (la Alhambra de Broug: tres colores, como los alicatados nazaríes)
     let ng = grupos.size;
+    // Alicatados de Mosaicos (adaptador): cada pieza con la clase del libro («Cuadrado negro», «Cinta»…)
+    if (pat.claseDe) { caras.forEach(c => c.g = pat.claseDe(c.c)); ng = pat.nombres.length; }
     if (pat.colores && ng === 1 && caras.length >= pat.colores) { caras.forEach((c, i) => c.g = i % pat.colores); ng = pat.colores; }
     const res = { caras, ngrupos: ng };
     cache[pat.id] = res; return res;

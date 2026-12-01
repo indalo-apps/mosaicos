@@ -36,7 +36,7 @@ const MODULOS = (function () {
   const diedrico = (n, a0) => { const o = []; for (let k = 0; k < n; k++) o.push(giro(360 * k / n)); for (let k = 0; k < n; k++) o.push(comp(giro(360 * k / n), espejo(a0))); return o; };
   const ciclico = n => [...Array(n)].map((_, k) => giro(360 * k / n));
   const frac = n => ({ 2: 'la mitad', 3: 'un tercio', 4: 'un cuarto', 6: 'un sexto', 8: 'un octavo', 12: 'un doceavo', 16: 'un dieciseisavo' })[n] || `1/${n}`;
-  const txtDiedrico = n => `Es un triángulo, ${frac(2 * n)} de la pieza, entre dos espejos que pasan por el centro. Calcado y dado la vuelta por esos espejos, y girado alrededor del centro, ${2 * n} copias (${n} de ellas reflejadas) forman la pieza.`;
+  const txtDiedrico = (n, v) => `Es ${v && v.length !== 3 ? 'una parte' : 'un triángulo'}, ${frac(2 * n)} de la pieza, entre dos espejos que pasan por el centro. Calcado y dado la vuelta por esos espejos, y girado alrededor del centro, ${2 * n} copias (${n} de ellas reflejadas) forman la pieza.`;
   // Simetrías de cada pieza (medidas en su dibujo; las pruebas lo comprueban): n espejos o giros alrededor del centro
   const SIM = {
     malaga: { tipo: 'd', n: 3, a0: 90, a1: 90 },                 // tres espejos (a 30°, 90° y 150°)
@@ -68,7 +68,7 @@ const MODULOS = (function () {
     if (cache[pat.id]) return cache[pat.id];
     const s = pat.id in SIM ? SIM[pat.id] : simAuto(pat), v = pat.borde.v, refl = !!pat.rep.copias;
     let minimo = null, bloque = null;
-    if (s && s.tipo === 'd') minimo = { v: sector(v, s.a1, s.a1 + 180 / s.n), ops: diedrico(s.n, s.a0), frac: 2 * s.n, texto: s.n === 1 ? 'Es media pieza. Dada la vuelta por el espejo que pasa por el centro de la pieza, forma la otra mitad.' : txtDiedrico(s.n) };
+    if (s && s.tipo === 'd') minimo = { v: sector(v, s.a1, s.a1 + 180 / s.n), ops: diedrico(s.n, s.a0), frac: 2 * s.n, texto: s.n === 1 ? 'Es media pieza. Dada la vuelta por el espejo que pasa por el centro de la pieza, forma la otra mitad.' : txtDiedrico(s.n, sector(v, s.a1, s.a1 + 180 / s.n)) };
     else if (s && s.tipo === 'c' && (s.n || 2) === 2) minimo = { v: sector(v, s.a1, s.a1 + 180), ops: ciclico(2), frac: 2, texto: 'Es media pieza. Girada media vuelta alrededor del centro de la pieza (sin darle la vuelta al papel), forma la otra mitad.' };
     else if (s && s.tipo === 'c') minimo = { v: sector(v, s.a1, s.a1 + 360 / s.n), ops: ciclico(s.n), frac: s.n, texto: `Es ${frac(s.n)} de la pieza. Girado alrededor del centro de la pieza (sin darle la vuelta al papel), ${s.n} copias forman la pieza.` };
     else if (s && s.tipo === 'magreb') {

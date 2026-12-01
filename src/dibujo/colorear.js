@@ -15,12 +15,17 @@
      vecinas              (opcional) vecinas[i]: piezas que tocan la i, también en otras copias del mosaico (si no, por lados iguales)
      otroColor, mini(cols) (opcional) el botón «Otro color» y la miniatura de cada opción
      masOpciones, alPintar (opcional) html al principio de «Más opciones» y lo que hacer cada vez que se repinta
+     propias, tituloPropias (opcional, kit 1.2) paletas del dibujo, { n, d, c, porGrupo }: cada grupo de piezas lleva su color
+                          tal cual (los colores del alicatado original); salen las primeras, en su propio grupo
    Piezas vecinas (kit 1.1): las paletas dicen si cumplen «dos piezas que se tocan no llevan el mismo color» y reparten
    sus colores sin choques; «Completar» añade los colores que faltan; al retocar, Permitir / Avisar / No dejar (prefs.vecinas),
    pincel con los colores que chocan tachados, «Ver choques» y «Arreglar choques». Ver vecinas.js.
    Devuelve { pintar, deseleccionar }. */
 DIBUJO.colorear = function (o) {
   const $ = id => document.getElementById(id), { esc, anunciar } = DIBUJO;
+  // Paletas propias del dibujo (kit 1.2): se quitan las del dibujo anterior y se ponen las de este, al final de PALETAS
+  for (let i = PALETAS.length - 1; i >= 0; i--) if (PALETAS[i].g === 'propias') PALETAS.splice(i, 1);
+  if (o.propias && o.propias.length) { PALETAS.push(...o.propias.map(p => Object.assign({ g: 'propias' }, p))); const t = o.tituloPropias || 'Colores del original', G0 = GRUPOS_PAL.findIndex(x => x[0] === 'propias'); if (G0 >= 0) GRUPOS_PAL[G0][1] = t; else GRUPOS_PAL.unshift(['propias', t]); }
   const st = o.st, prefs = o.prefs, caras = o.caras, ng = Math.max(1, o.ngrupos || 1), T = o.textos;
   st.colores = st.colores || {};
   let pal = PALETAS[st.paleta] ? st.paleta : 0, sel = -1, aqui = null, deshacer = [];
@@ -243,6 +248,7 @@ DIBUJO.colorear = function (o) {
   }
   const pulsada = () => Object.keys(st.colores).length > 0 && st.giro != null;
   function girar(n) {
+    if (PALETAS[pal].porGrupo) { const PG = PALETAS[pal].porGrupo; st.giro = 0; recordar(); st.colores = {}; caras.forEach((x, k) => st.colores[k] = aPintura(PG[x.g] || PG[0])); guardar(); muestras(); pintar(); $('girar').disabled = true; return 1; }
     const L = repartos(pal); st.giro = ((n % L.length) + L.length) % L.length;
     recordar(); st.colores = colores(L[st.giro]); guardar(); muestras(); pintar();
     $('girar').disabled = L.length < 2;

@@ -2,11 +2,12 @@
 // Uso: node pruebas/rosetas/geometria.js
 // Con COLECCION=estrellas (pruebas/estrellas/formato.js) se pasan las mismas pruebas del motor común a las losetas de Eric Broug
 // (sin las que son de los packs de Samira Mian: número de pasos, paso de repetir, medidas conocidas, Thatta, Samarcanda…)
-const EST = process.env.COLECCION === 'estrellas';
+const EST = process.env.COLECCION === 'estrellas' || process.env.COLECCION === 'alicatados', ALIC = process.env.COLECCION === 'alicatados';
 global.GEO = require('../../src/dibujo/geometria.js');
 global.CARAS1 = require('../../src/patrones/caras-suelto.js');
 if (EST) { global.TRAZOS = require('../../src/estrellas/js/trazos.js'); global.PATRONES = require('../../src/estrellas/js/patrones.js'); global.TRAZOS2 = require('../../src/estrellas/js/trazos2.js'); global.LOSETAS = require('../../src/estrellas/js/losetas.js'); }
-const PAT = EST ? require('../../src/estrellas/js/coleccion.js').todos().filter(p => p.rep) : require('../../src/rosetas/js/patrones.js'), CARAS = require('../../src/patrones/caras.js'), G = GEO;
+if (ALIC) { const vm = require('vm'), fs0 = require('fs'), S = require('path').join(__dirname, '../../src/'); for (const f of ['js/motor.js', 'js/patrones.js']) vm.runInThisContext(fs0.readFileSync(S + f, 'utf8') + '\n;globalThis.MOTOR = typeof MOTOR !== "undefined" ? MOTOR : globalThis.MOTOR; globalThis.PATRONES = typeof PATRONES !== "undefined" ? PATRONES : globalThis.PATRONES;'); }
+const PAT = ALIC ? require('../../src/alicatados/js/coleccion.js').todos() : EST ? require('../../src/estrellas/js/coleccion.js').todos().filter(p => p.rep) : require('../../src/rosetas/js/patrones.js'), CARAS = require('../../src/patrones/caras.js'), G = GEO;
 global.CARAS = CARAS; const RECORTE = require('../../src/patrones/recorte.js'), MODULOS = require('../../src/patrones/modulos.js');
 let ok = 0, mal = 0; const fallo = m => { mal++; console.log('✗ ' + m); }, bien = () => ok++;
 const comprobar = (c, m) => c ? bien() : fallo(m);
@@ -17,7 +18,7 @@ const enCirc = (c, p) => Math.abs(G.dist(c.c, p) - c.r) < 1e-6;
 const enArco = (k, p) => { if (Math.abs(G.dist(k.c, p) - k.r) > 1e-6) return false; let a = Math.atan2(p.y - k.c.y, p.x - k.c.x) / G.R; while (a < k.a1 - 1e-6) a += 360; return a <= k.a2 + 1e-6; };
 // Número de pasos de cada pack (sin la portada) y lo que se ha juntado en la app
 const PASOS = { malaga: 12, 'alhambra-barca': 22, thatta: 25, karakhanid: 16, samarcanda: 29, 'el-cairo': 30, magrebi: 28, 'lisboa-rabat': 30 };
-comprobar(PAT.length >= 3, 'Faltan patrones');
+comprobar(PAT.length >= (ALIC ? 1 : 3), 'Faltan patrones');
 for (const pat of PAT) {
   const n = pat.id;
   comprobar(pat.pasos[pat.pasos.length - 1].fin, `${n}: el último paso es «terminado»`);
@@ -80,7 +81,7 @@ for (const pat of PAT) {
   // Simetría de la pieza terminada: girada, cae sobre sí misma
   let fuera = 0;
   for (const [a, b] of tinta) for (const t of [0.13, 0.5, 0.87]) { const q = G.rotP(G.add(a, G.mul(G.sub(b, a), t)), pat.giro); if (!tinta.some(s => enSeg(s, q, 1e-5))) fuera++; }
-  comprobar(fuera === 0, `${n}: la pieza no se repite al girarla ${pat.giro}° (${fuera} puntos fuera)`);
+  if (!(ALIC && pat.giro == null)) comprobar(fuera === 0, `${n}: la pieza no se repite al girarla ${pat.giro}° (${fuera} puntos fuera)`);
   // Piezas para colorear: cubren justo una pieza de la repetición, y son bastantes
   const { caras, ngrupos } = CARAS.calcular(pat), A = caras.reduce((s, c) => s + c.A, 0);
   comprobar(Math.abs(A - CARAS.area(pat)) < 1e-6, `${n}: las piezas para colorear no cubren el mosaico (${A.toFixed(6)} frente a ${CARAS.area(pat).toFixed(6)})`);
@@ -216,7 +217,9 @@ if (!EST) {
     const cerca = p => todo.filter(([a, b]) => Math.hypot(Math.min(a.x, b.x) - p.x, 0) < 9 && G.dist(a, p) + G.dist(b, p) < G.dist(a, b) + 0.2);
     const S = MODULOS.simetrias(pat, [-1.2, 1.2, -1.2, 1.2]), cen = muestras2(CARAS.tintaDe(pat));
     const dirs = new Set(S.espejos.map(e => Math.round(e.ang) % 180)).size, ords = [...new Set(S.centros.map(c => c.n))].sort((a, b) => a - b);
-    if (EST) comprobar((dirs >= 1 || n === 'alhambra') && ords.length >= 1, `${n}: sin simetrías (${dirs} direcciones de espejo, giros ${ords})`);
+    if (ALIC) comprobar(dirs + ords.length >= 1,
+      `${n}: sin simetrías (${dirs} direcciones de espejo, giros ${ords})`);
+    else if (EST) comprobar((dirs >= 1 || n === 'alhambra') && ords.length >= 1, `${n}: sin simetrías (${dirs} direcciones de espejo, giros ${ords})`);
     else comprobar(dirs === esperado[n][0] && JSON.stringify(ords) === JSON.stringify(esperado[n][1]), `${n}: simetrías inesperadas (${dirs} direcciones de espejo, giros ${ords})`);
     // Cada espejo (y cada centro, con su giro más pequeño) deja el dibujo igual
     let malas = 0;

@@ -82,6 +82,8 @@ const ES_EN={
  ". Funciona sin conexión.":". Works offline.",
  ", los libros de Eric Broug y los Tutorial Packs de Samira Mian. Funciona sin conexión.":", Eric Broug’s books and Samira Mian’s Tutorial Packs. Works offline.",
  "Estrellas de Eric Broug":"Eric Broug’s star patterns",
+ "Prueba: Teselar, Colorear y En papel nuevos":"Preview: the new Tessellate, Color and On paper (in Spanish)",
+ "Módulo mínimo, simetrías, mosaicos rápidos y la plantilla del mosaico, como en Estrellas y Rosetas":"Minimal module, symmetries, quick mosaics and the mosaic template, as in Estrellas and Rosetas",
  "Dos libros: estrellas y losetas":"Two books: stars and tiles (in Spanish)",
  "Rosetas de Samira Mian":"Samira Mian’s rosettes",
  "Tutorial Packs: rosetas y mosaicos":"Tutorial Packs: rosettes and mosaics (in Spanish)",

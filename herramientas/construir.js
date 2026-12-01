@@ -2,12 +2,13 @@
 //   src/plantilla.html           → index.html      (Alcázar y Alhambra)
 //   src/estrellas/plantilla.html → estrellas.html  (Eric Broug)
 //   src/rosetas/plantilla.html   → rosetas.html    (Samira Mian)
+//   src/alicatados/plantilla.html → alicatados.html (alicatados con el motor común: prueba con el Zaguán, 3.3)
 // El kit de dibujo (src/dibujo) y el de instalar (src/js/kit.js, src/css/kit.css) son uno solo para todas.
 // Uso: node herramientas/construir.js        → escribe las páginas
 //      node herramientas/construir.js --ver  → solo comprueba que están al día (sale con error si no)
 const fs=require('fs'),path=require('path');
 const raiz=path.join(__dirname,'..'),src=path.join(raiz,'src');
-const PAGINAS=[['plantilla.html','index.html'],['estrellas/plantilla.html','estrellas.html'],['rosetas/plantilla.html','rosetas.html']];
+const PAGINAS=[['plantilla.html','index.html'],['estrellas/plantilla.html','estrellas.html'],['rosetas/plantilla.html','rosetas.html'],['alicatados/plantilla.html','alicatados.html']];
 let mal=0;
 for(const [tplRel,destRel] of PAGINAS){
   const tplF=path.join(src,tplRel),base=path.dirname(tplF);

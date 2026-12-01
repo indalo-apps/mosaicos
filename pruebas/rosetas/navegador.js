@@ -4,11 +4,12 @@
 // Con COLECCION=estrellas (pruebas/estrellas/motor.js), lo mismo con las losetas de Eric Broug en estrellas.html (motor común, 3.1)
 const { chromium } = require('playwright'), fs = require('fs'), path = require('path');
 const AXE = fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
-const EST = process.env.COLECCION === 'estrellas';
-const URL0 = `http://127.0.0.1:8765/${EST ? 'estrellas' : 'rosetas'}.html`;
+const ALIC = process.env.COLECCION === 'alicatados', EST = process.env.COLECCION === 'estrellas' || ALIC;
+const URL0 = `http://127.0.0.1:8765/${ALIC ? 'alicatados' : EST ? 'estrellas' : 'rosetas'}.html`;
 global.GEO = require('../../src/dibujo/geometria.js');
 if (EST) { global.TRAZOS = require('../../src/estrellas/js/trazos.js'); global.PATRONES = require('../../src/estrellas/js/patrones.js'); global.TRAZOS2 = require('../../src/estrellas/js/trazos2.js'); global.LOSETAS = require('../../src/estrellas/js/losetas.js'); }
-const IDS = (EST ? require('../../src/estrellas/js/coleccion.js').todos().filter(p => p.rep) : require('../../src/rosetas/js/patrones.js')).map(p => p.id);
+if (ALIC) { const vm = require('vm'), fs0 = require('fs'), S = require('path').join(__dirname, '../../src/'); for (const f of ['js/motor.js', 'js/patrones.js']) vm.runInThisContext(fs0.readFileSync(S + f, 'utf8') + '\n;globalThis.MOTOR = typeof MOTOR !== "undefined" ? MOTOR : globalThis.MOTOR; globalThis.PATRONES = typeof PATRONES !== "undefined" ? PATRONES : globalThis.PATRONES;'); }
+const IDS = (ALIC ? require('../../src/alicatados/js/coleccion.js').todos() : EST ? require('../../src/estrellas/js/coleccion.js').todos().filter(p => p.rep) : require('../../src/rosetas/js/patrones.js')).map(p => p.id);
 const alPrincipio = async p => { while (!(await p.isDisabled('#ant'))) await p.click('#ant'); };
 let ok = 0, mal = 0; const fallo = m => { mal++; console.log('✗ ' + m); };
 async function axe(p, donde) {
@@ -25,7 +26,7 @@ async function axe(p, donde) {
     await p.goto(URL0 + '#inicio'); await p.waitForTimeout(300);
     await axe(p, `inicio (${nombre}, ${tema})`);
     await p.click('#btn-ajustes'); await p.waitForTimeout(250); await axe(p, `ajustes (${nombre}, ${tema})`); await p.keyboard.press('Escape');
-    for (const id of IDS) for (const et of ['trazar', 'teselar', 'colorear', 'papel']) {
+    for (const id of IDS) for (const et of ALIC ? ['teselar', 'colorear', 'papel'] : ['trazar', 'teselar', 'colorear', 'papel']) {
       await p.goto(URL0 + `#e/${id}/${et}`); await p.waitForTimeout(150);
       if (tema === 'light' || id === 'alhambra-barca' || id === 'kairuan') await axe(p, `${id}/${et} (${nombre}, ${tema})`);
       if (et === 'trazar' && tema === 'light') {
@@ -126,7 +127,7 @@ async function axe(p, donde) {
       if (et === 'colorear' && tema === 'light') {
         // Las paletas de Estrellas y de Mosaicos, cada una con su tira de colores (1.5)
         const tiras = await p.$$eval('#paletas button', x => x.map(b => b.querySelectorAll('.pal-tira i').length));
-        if (!(tiras.length >= 23 && tiras.every(n => n >= 4) && (await p.$$('#paletas .grupo-pal')).length === 3)) fallo(`${id}: faltan paletas o su tira de colores (${tiras})`); else ok++;
+        if (!(tiras.length >= 23 && tiras.every(n => n >= 4) && (await p.$$('#paletas .grupo-pal')).length === (ALIC ? 4 : 3))) fallo(`${id}: faltan paletas o su tira de colores (${tiras})`); else ok++;
         // Al elegir una paleta de Mosaicos (Alhambra) se pinta todo el mosaico con sus colores
         await p.click(await p.evaluate(() => `#paletas button[data-p="${PALETAS.findIndex(x => x.n === 'Alhambra (Mosaicos)')}"]`));
         const pint = await p.evaluate(() => { const l = [...document.querySelectorAll('#dib path.cara')].map(x => x.getAttribute('fill')); return [l.length, l.filter(f => f !== '#fffdf8').length, new Set(l).size]; });
@@ -138,7 +139,7 @@ async function axe(p, donde) {
           if (!(ca[0] && ca[1] > 30 && ca[2] >= 2 && !ca[3])) fallo(`${id}: la carta de acuarela no pasa los colores o no da la lista (${ca})`); else ok++;
           await axe(p, `${id}/colorear con carta (${nombre})`);
           // Otro color: miniaturas (el tuyo, las paletas y 4 al azar); al elegir una se pinta el mosaico (no en Estrellas: descartado)
-          if (EST) { if (await p.$('#otro')) fallo(`${id}: sale «Otro color» en Estrellas`); else ok++; } else {
+          if (EST && !ALIC) { if (await p.$('#otro')) fallo(`${id}: sale «Otro color» en Estrellas`); else ok++; } else {
           await p.click('#otro'); await p.waitForTimeout(100);
           const nop = await p.$$eval('#cmp-grid .cmp-op', x => x.length); await axe(p, `${id}/otro color (${nombre})`);
           await p.click('#cmp-grid .cmp-op[data-i="1"]');
@@ -226,8 +227,9 @@ async function axe(p, donde) {
         await axe(p, `${id}/papel con aviso (${nombre})`);
         await p.click('#pt-max'); if (!(await p.isHidden('#pt-aviso')) || await p.isDisabled('#pdf')) fallo(`${id}: «la más grande que quepa» no arregla el aviso`); else ok++;
         // Las medidas de Trazar siguen el tamaño elegido
-        await p.click('#pt [data-v="radio"]'); await p.fill('#pv', '5'); await p.goto(URL0 + `#e/${id}/trazar`); await p.waitForTimeout(100); await alPrincipio(p); await p.click('#sig');
-        if (!/Radio de la circunferencia\s*5,0 cm/.test(await p.textContent('#med-paso'))) fallo(`${id}: Trazar no usa el tamaño elegido en «En papel»`); else ok++;
+        await p.click('#pt [data-v="radio"]'); await p.fill('#pv', '5');
+        if (!ALIC) { await p.goto(URL0 + `#e/${id}/trazar`); await p.waitForTimeout(100); await alPrincipio(p); await p.click('#sig');
+        if (!/Radio de la circunferencia\s*5,0 cm/.test(await p.textContent('#med-paso'))) fallo(`${id}: Trazar no usa el tamaño elegido en «En papel»`); else ok++; }
         await p.goto(URL0 + `#e/${id}/papel`); await p.waitForTimeout(100);
         // 1.9 · Kit de dibujo: en A3, la plantilla del mosaico también en hojas A4 (varias páginas); en A4, no
         if (id === IDS[0]) {

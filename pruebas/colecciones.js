@@ -6,7 +6,7 @@
 // Uso: node pruebas/con-servidor.js pruebas/colecciones.js
 const { chromium } = require('playwright'), fs = require('fs'), path = require('path');
 const RAIZ = path.join(__dirname, '..'), URL0 = 'http://localhost:8765/';
-const PAGINAS = { 'index.html': 'Mosaicos', 'estrellas.html': 'Estrellas', 'rosetas.html': 'Rosetas' };
+const PAGINAS = { 'index.html': 'Mosaicos', 'estrellas.html': 'Estrellas', 'rosetas.html': 'Rosetas', 'alicatados.html': 'Alicatados' };
 const AXE = fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
 async function axe0(p, donde) { await p.addScriptTag({ content: AXE }); const r = await p.evaluate(() => axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'] }).then(r => r.violations.map(v => v.id + ': ' + v.nodes.slice(0, 2).map(n => n.target.join(' ')).join(', ')))); comprobar(!r.length, `axe en ${donde}: ${r.join(' | ')}`); }
 let ok = 0, mal = 0; const fallo = m => { mal++; console.log('✗ ' + m); }, comprobar = (c, m) => c ? ok++ : fallo(m);

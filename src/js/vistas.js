@@ -420,7 +420,10 @@ window.pintarTeselar=function(){$('ts-c').textContent=EX.c;$('ts-r').textContent
   // v2.15: en el móvil el rótulo fijo encima del dibujo se queda en una línea y la nota del módulo baja al texto
   const P=R.chip.split(' · '),a=P.slice(0,2).join(' · '),n=P.slice(2).join(' · ');
   $('ts-chip').innerHTML='';$('ts-chip').append(a);if(n){const s=document.createElement('span');s.className='ch-nota';s.textContent=' · '+n;$('ts-chip').append(s);}
-  $('ts-nota').hidden=!n;$('ts-nota').textContent=n?n.charAt(0).toUpperCase()+n.slice(1)+'.':'';};
+  $('ts-nota').hidden=!n;$('ts-nota').textContent=n?n.charAt(0).toUpperCase()+n.slice(1)+'.':'';
+  // 3.3: los alicatados que ya pasan por el adaptador al motor común (alicatados.html) tienen el enlace a la prueba
+  const nv=$('ts-nuevo');if(nv){const si=ALIC_PRUEBA.includes(PAT.id)&&!MODO.c;nv.hidden=!si;if(si)nv.href='alicatados.html#e/'+PAT.id+'/teselar';}};
+const ALIC_PRUEBA=['zaguan'];
 
 document.querySelector('#tab-teselar .ex-rep').addEventListener('click',e=>{const b=e.target.closest('[data-ts]');if(!b)return;const k=b.dataset.ts;EX[k]=Math.max(1,Math.min(10,EX[k]+ +b.dataset.d));exGuardar();pintarTeselar();});
 $('ts-marcar').addEventListener('change',e=>{TS.marcar=e.target.checked;pintarTeselar();});

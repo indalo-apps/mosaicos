@@ -20,6 +20,10 @@ Código común de dibujo de Mosaicos: lo usan las colecciones Estrellas (Eric Br
 
 En `src/estrellas/plantilla.html` y `src/rosetas/plantilla.html` (con `../dibujo/…`): `dibujo.css` después de `base.css`; `geometria.js` antes de los patrones; `acuarela.js`, `pdf.js`, `dibujo.js`, `paletas.js`, `vecinas.js` y `colorear.js` antes de `app.js`. Para colorear un mosaico, la app pasa `vecinas` (las piezas que tocan cada una, también a través del borde de la pieza); si no, se calculan por lados iguales.
 
+## Versiones
+
+- 1.2 (Mosaicos 3.3): `propias` en Colorear, paletas del dibujo que se aplican tal cual (cada grupo de piezas con su color: los colores del alicatado original).
+
 ## Cómo se cambia
 
 1. Cambiar `src/dibujo/…` y probar con `npm test` (pasan las pruebas de las tres colecciones).

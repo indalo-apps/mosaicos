@@ -125,6 +125,17 @@ for (const f of precache.filter(f => f !== './')) comprobar(fs.existsSync(path.j
     comprobar(new RegExp('^[1-9]\\d* ' + forma + ' enteros').test(cu) && np === 1, `${id}: forma de dos piezas: «${cu}», ${np} resaltadas`);
     await p.check('[name="ts-mod"][value="pieza"]');
   }
+  // 3.8: el lazo de 8 por el adaptador, con entrelazado, y el SVG para rotulador
+  await p.goto(URL0 + 'alicatados.html#e/lazo8/colorear'); await p.waitForTimeout(600);
+  comprobar(await p.$$eval('#dib .puente', x => x.length) > 50, 'Lazo de 8: Colorear sin entrelazado');
+  await p.goto(URL0 + 'alicatados.html#e/zaguan/colorear'); await p.waitForTimeout(500);
+  comprobar(await p.$$eval('#dib .puente', x => x.length) === 0, 'Zaguán (juntas): sale con entrelazado');
+  await p.goto(URL0 + 'alicatados.html#e/lazo8/papel'); await p.waitForTimeout(500);
+  { const [dl] = await Promise.all([p.waitForEvent('download'), p.click('#svg-rot')]), f = require('path').join(require('os').tmpdir(), 'rot-prueba.svg'); await dl.saveAs(f);
+    const t = fs.readFileSync(f, 'utf8'), tr = t.match(/M[\d.,]+L[\d.,]+/g) || [];
+    comprobar(/width="210.00mm" height="297.00mm"/.test(t) && tr.length > 100 && new Set(tr).size === tr.length, `SVG de rotulador: ${tr.length} trazos, ${new Set(tr).size} distintos`); }
+  await p.goto(URL0 + 'index.html#a/lazo8/teselar'); await p.waitForTimeout(600);
+  comprobar(await p.evaluate(() => { const a = document.getElementById('ts-nuevo'); return !!a && !a.hidden && a.getAttribute('href') === 'alicatados.html#e/lazo8/teselar'; }), 'Mosaicos › Teselar del lazo de 8: falta el enlace al motor común');
   const errsEnLinea = errs.slice();
   await ctx.setOffline(true);
   for (const [pag, nombre] of Object.entries(PAGINAS)) {

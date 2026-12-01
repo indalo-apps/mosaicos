@@ -25,6 +25,50 @@ const ALICATADOS_COL = (function () {
     for (const [x, y] of cand) for (const n of [6, 4, 3, 2]) { if (n * 2 + 1 <= nota) break; if (gira(x, y, n)) { const v = n * 2 + (espejo(x, y) ? 1 : 0); if (v > nota) { nota = v; mejor = [x, y]; } break; } }
     return mejor;
   }
+  // El lazo de 8 (3.8): Mosaicos lo guarda ya dibujado (D_LAZO: piezas, cintas y cruces de una zona grande).
+  // Se pasa a un alicatado como los demás: las líneas de un periodo de 24 × 24 (los tramos de las cintas, llevados al periodo)
+  // y la clase de cada pieza, la de la pieza dibujada que cae en el mismo sitio.
+  function lazo8() {
+    if (typeof D_LAZO === 'undefined' || typeof NAMES === 'undefined') return null;
+    const W = 24, H = 24, mod = (v, n) => ((v % n) + n) % n, segs = [];
+    for (const [cl, p] of D_LAZO.S) { const n = p.length / 2, t = cl ? n : n - 1;
+      for (let i = 0; i < t; i++) { const j = (i + 1) % n, x0 = p[2 * i], y0 = p[2 * i + 1], x1 = p[2 * j], y1 = p[2 * j + 1], fx = Math.floor((x0 + x1) / 2 / W) * W, fy = Math.floor((y0 + y1) / 2 / H) * H; segs.push([x0 - fx, y0 - fy, x1 - fx, y1 - fy]); } }
+    const lineas = MOTOR.fundir(segs);
+    const cen = D_LAZO.F.map(([k, pts]) => { const c = MOTOR.centro(pts.reduce((a, v, i) => (i % 2 ? a[a.length - 1].push(v) : a.push([v]), a), [])); return [k, mod(c[0], W), mod(c[1], H)]; });
+    const toro = (a, n) => Math.min(mod(a, n), n - mod(a, n));
+    const clase = (P, c) => { let mejor = null, d0 = 0.2; for (const [k, x, y] of cen) { const d = Math.hypot(toro(x - c[0], W), toro(y - c[1], H)); if (d < d0) { d0 = d; mejor = k; } } return mejor; };
+    return { id: 'lazo8', nombre: 'Lazo de 8', lugar: 'Patio de las Muñecas', pags: '133 a 136', tipo: 'cinta', W, H, lineas: () => lineas, clase, nombres: NAMES, paletas: PRESETS, rw: 0.62, ow: 0.07 };
+  }
+  // Qué cinta pasa por encima en cada cruce de un periodo, de modo que el entrelazado se repita igual en todas las piezas.
+  // Cada cruce tiene dos cabos (por su dirección); a lo largo de una cinta, los cruces seguidos alternan encima y debajo,
+  // y en un cruce un cabo va encima y el otro debajo. Se resuelve sobre el periodo (los cruces iguales de otras piezas son el mismo);
+  // cada grupo de cintas enlazadas empieza como en Mosaicos (su cruce más cercano al centro). Si no hay solución que se repita
+  // con la pieza, devuelve [] y el alicatado sale sin entrelazar.
+  function entrelazado(m, prep, cx, cy) {
+    const W = m.W, H = m.H, Z = MOTOR.zona(m, prep, cx - 2.5 * W, cy - 2.5 * H, cx + 2.5 * W, cy + 2.5 * H);
+    const mod = (v, n) => ((v % n) + n) % n, toro = (v, n) => Math.min(mod(v, n), n - mod(v, n));
+    const esCruce = new Set(Z.O.map(c => c[0].toFixed(3) + ',' + c[1].toFixed(3)));
+    const nodos = [], nodo = (x, y, ang, ux, uy) => { let i = nodos.findIndex(n => n.ang === ang && toro(n.x - x, W) < 1e-3 && toro(n.y - y, H) < 1e-3); if (i < 0) { i = nodos.length; nodos.push({ x, y, ang, ux, uy, v: [] }); } else if (Math.hypot(x - cx, y - cy) < Math.hypot(nodos[i].x - cx, nodos[i].y - cy)) { nodos[i].x = x; nodos[i].y = y; } return i; };
+    const une = (i, j) => { if (i === j) return; nodos[i].v.push(j); nodos[j].v.push(i); };
+    for (const [cl, pts] of Z.S) {
+      const n = pts.length / 2, P = k => [pts[2 * mod(k, n)], pts[2 * mod(k, n) + 1]], occ = [];
+      for (let k = 0; k < n; k++) { if ((!cl && (k === 0 || k === n - 1)) || !esCruce.has(pts[2 * k].toFixed(3) + ',' + pts[2 * k + 1].toFixed(3))) continue;
+        const A = P(k - 1), B = P(k + 1), L = Math.hypot(B[0] - A[0], B[1] - A[1]), ang = Math.round(mod(Math.atan2(B[1] - A[1], B[0] - A[0]) * 180 / Math.PI, 180) * 4) % 720; occ.push(nodo(pts[2 * k], pts[2 * k + 1], ang, (B[0] - A[0]) / L, (B[1] - A[1]) / L)); }
+      for (let k = 0; k + 1 < occ.length; k++) une(occ[k], occ[k + 1]);
+      if (cl && occ.length > 1) une(occ[occ.length - 1], occ[0]);
+    }
+    // los dos cabos de cada cruce
+    const pareja = new Array(nodos.length).fill(-1);
+    nodos.forEach((a, i) => nodos.forEach((b, j) => { if (j > i && toro(a.x - b.x, W) < 1e-3 && toro(a.y - b.y, H) < 1e-3) { une(i, j); pareja[i] = j; pareja[j] = i; } }));
+    const val = new Array(nodos.length).fill(-1), orden = nodos.map((_, i) => i).sort((p, q) => Math.hypot(nodos[p].x - cx, nodos[p].y - cy) - Math.hypot(nodos[q].x - cx, nodos[q].y - cy));
+    const encimaM = n => { const o = Z.O.find(c => Math.hypot(c[0] - n.x, c[1] - n.y) < 1e-3); if (!o) return 0; return Math.abs(o[2] * n.uy - o[3] * n.ux) < 1e-2 ? 1 : 0; };
+    for (const s0 of orden) { if (val[s0] >= 0) continue; val[s0] = encimaM(nodos[s0]); const cola = [s0];
+      while (cola.length) { const x = cola.pop(); for (const y of nodos[x].v) { if (val[y] < 0) { val[y] = 1 - val[x]; cola.push(y); } else if (val[y] === val[x]) return []; } } }
+    const out = [];
+    nodos.forEach((n, i) => { if (val[i] !== 1 || pareja[i] < 0) return; const q = nodos[pareja[i]];
+      out.push({ x: cx - W / 2 + mod(n.x - (cx - W / 2), W), y: cy - H / 2 + mod(n.y - (cy - H / 2), H), dx: n.ux, dy: n.uy, sn: Math.abs(n.ux * q.uy - n.uy * q.ux) }); });
+    return out;
+  }
   function convertir(m) {
     const W = m.W, H = m.H, k = 2 / Math.max(W, H);
     const todas = MOTOR.cortar(MOTOR.fundir(MOTOR.teselar(m.lineas(), W, H, -2, 2, -2, 2)));
@@ -42,6 +86,9 @@ const ALICATADOS_COL = (function () {
     // La clase de una pieza: la de la pieza de Mosaicos que contiene su centro (llevado a la celda de partida)
     const claseDe = c => { for (const dx of [0, -w, w]) for (const dy of [0, -h, h]) { const q = G.P(c.x + dx, c.y + dy), p = piezas.find(x => dentro(x.v, q)); if (p) return p.cl; } return 0; };
     const nombres = m.nombres.slice();
+    // El entrelazado (3.8): en cada cruce, qué cinta pasa por encima (punto, dirección de la de encima y seno del ángulo del cruce).
+    // Lo decide el motor de Mosaicos, alternando a lo largo de cada cinta; aquí, los cruces de un periodo.
+    const cruces = m.tipo !== 'mosaico' && m.entrelazar !== false ? entrelazado(m, prep, cx, cy).map(c => ({ p: a(c.x, c.y), d: G.P(c.dx, -c.dy), sn: c.sn })) : [];
     const propias = Object.entries(m.paletas).filter(([n]) => n !== 'Para colorear').map(([n, p]) => ({ n: n === 'Alcázar' ? 'Como en el Alcázar' : n, d: n === 'Alcázar' ? 'Los colores del zócalo, cada pieza con el suyo.' : '', porGrupo: p.cols.slice(0, nombres.length), cinta: p.ribbon, contorno: p.outline || p.ribbon, c: [...new Set(p.cols.slice(0, nombres.length))].map(h => [nombres[p.cols.indexOf(h)].replace(/ \(.*\)$/, ''), h]) }));
     return {
       id: m.id, n: m.pags, nombre: m.nombre, lugar: m.lugar, ciudad: m.coleccion === 'alhambra' ? 'Granada' : 'Sevilla', fecha: 'págs. ' + m.pags, libro: m.coleccion === 'alhambra' ? 2 : 1,
@@ -49,11 +96,11 @@ const ALICATADOS_COL = (function () {
       borde: { t: 'p', v: [G.P(-w / 2, -h / 2), G.P(w / 2, -h / 2), G.P(w / 2, h / 2), G.P(-w / 2, h / 2)], z: true },
       rep: { v1: G.P(w, 0), v2: G.P(0, h) }, pieza: W === H ? 'cuadrado' : 'rectángulo', dificultad: 1,
       vista: +(Math.max(w, h) / 2 * 1.12).toFixed(3), vistaRep: +(Math.max(w, h) * 0.95).toFixed(3),
-      nombres, claseDe, propias, sinRombo: true, mosaicos: m, cinta: { w: m.rw * k, o: (m.ow || 0) * k }
+      nombres, claseDe, propias, sinRombo: true, mosaicos: m, cinta: { w: m.rw * k, o: (m.ow || 0) * k, k }, cruces, centroLibro: [cx, cy]
     };
   }
-  const todos = () => PRUEBA.map(id => convertir(PATRONES.P[id]));
-  return { convertir, todos, PRUEBA };
+  const todos = () => { const L = lazo8(); return (L ? [convertir(L)] : []).concat(PRUEBA.map(id => convertir(PATRONES.P[id]))); };
+  return { convertir, todos, PRUEBA, lazo8 };
 })();
 if (typeof module !== 'undefined') module.exports = ALICATADOS_COL;
 if (typeof window !== 'undefined') window.COLECCION = {

@@ -171,3 +171,5 @@ label.fila{cursor:pointer}
 .libros-sel .lb-n{font-weight:600}
 .libros-sel .lb-c{font-size:.9em;opacity:.85}
 .libros-sel button[aria-pressed="true"] .lb-n::after{content:" ✓"}
+.porque summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600}
+.repaso a{display:inline-flex;align-items:center;min-height:44px}

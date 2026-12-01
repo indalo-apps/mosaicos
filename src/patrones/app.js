@@ -141,6 +141,13 @@
     main.querySelectorAll('[data-libro]').forEach(b => b.onclick = () => { EST.libro = +b.dataset.libro; guardar(); verInicio(); main.querySelector(`[data-libro="${EST.libro}"]`).focus(); });
   }
 
+  // Construcciones de «Aprender a trazar» (Mosaicos) que conviene repasar para este patrón, según cómo se divide su circunferencia
+  const REPASO = { 'tri-hex': 'Triángulo y hexágono inscritos', 'cuad-oct-circ': 'Cuadrado y octógono a partir de la circunferencia', 'pent-dec': 'Pentágono y decágono a partir de la circunferencia' };
+  function repasoDe(pat) {
+    if (COL.trazarExterno) return '';
+    const d = pat.div, id = [5, 10].includes(d) ? 'pent-dec' : [4, 8, 16].includes(d) ? 'cuad-oct-circ' : [3, 6, 12].includes(d) ? 'tri-hex' : pat.pieza === 'cuadrado' ? 'cuad-oct-circ' : /hex|tri|rombo/.test(pat.pieza || '') ? 'tri-hex' : null;
+    return `<p class="repaso muted" style="margin:10px 0 0">Para repasar en «Aprender a trazar»: ${id ? `<a href="index.html#c/${id}">${REPASO[id]}</a> · ` : ''}<a href="index.html#c/estrellas">Polígonos estrellados y estrellas</a> · <a href="index.html#glosario">Glosario</a></p>`;
+  }
   // ---------- Un patrón ----------
   let pantalla = null;
   function verEstrella(pat, etapa) {
@@ -176,8 +183,10 @@
             <div class="puntos" id="puntos" aria-hidden="true">${'<i></i>'.repeat(N + 1)}</div>
             <p class="texto-paso" id="paso-txt" aria-live="polite"></p>
             <div class="nav"><button id="ant">‹ Anterior</button><button class="prim" id="sig">Siguiente ›</button></div>
+            <details class="porque mt" id="porque" hidden><summary>¿Por qué se hace así?</summary><p id="porque-txt" style="margin:6px 0 0"></p></details>
             <button id="como-div" class="mt" style="width:100%" hidden>📐 Cómo dividir la circunferencia${{ 8: ' en ocho partes', 10: ' en diez partes', 12: ' en doce partes' }[pat.div] || ''}</button>
             ${TACTIL ? '<p class="muted" style="margin:8px 0 0">También puedes deslizar el dibujo a un lado o al otro.</p>' : ''}
+            ${repasoDe(pat)}
           </section>
           <section class="tarj" id="ley-t"><h3 style="margin-top:0">Cómo leer el dibujo</h3>
             <ul class="leyenda">
@@ -209,7 +218,7 @@
       dib.innerHTML = capasDe(DV, dv, { anim });
       dib.setAttribute('aria-label', `Cómo dividir la circunferencia, paso ${dv + 1} de ${DV.length}: ${p.txt}`);
       $('paso-t').textContent = `Dividir · ${dv + 1}`; $('paso-n').textContent = `${dv + 1} de ${DV.length}`;
-      $('paso-txt').textContent = p.txt;
+      $('paso-txt').textContent = p.txt; $('porque').hidden = true;
       $('puntos').innerHTML = '<i></i>'.repeat(DV.length); $('puntos').querySelectorAll('i').forEach((x, k) => x.className = k === dv ? 'a' : k < dv ? 'y' : '');
       $('ant').disabled = false; $('ant').textContent = dv === 0 ? '‹ Volver al paso 1' : '‹ Anterior';
       $('sig').textContent = dv === DV.length - 1 ? 'Volver al paso 1 ›' : 'Siguiente ›';
@@ -230,6 +239,7 @@
       $('paso-n').textContent = objetivo ? `${N} pasos` : `${pos} de ${N}`;
       $('paso-txt').textContent = objetivo && sl ? 'Así queda la estrella terminada. Ten a mano compás, regla, lápiz y un rotulador, y pulsa «Empezar».' : objetivo ? `Así queda el mosaico: ${nombrePieza(pat)} marcado a rayas es la pieza que vas a dibujar; luego se repite. Ten a mano compás, regla, lápiz, un rotulador y papel vegetal, y pulsa «Empezar».` : p.txt;
       $('puntos').querySelectorAll('i').forEach((x, k) => x.className = k === pos ? 'a' : k < pos ? 'y' : '');
+      $('porque').hidden = objetivo || !p.porque; $('porque').open = false; $('porque-txt').textContent = (!objetivo && p.porque) || '';
       $('ant').disabled = pos === 0;
       $('sig').textContent = objetivo ? 'Empezar ›' : fin ? (sl ? 'Siguiente: colorear ›' : 'Siguiente: teselar ›') : 'Siguiente ›';
       $('fila-lapiz').hidden = !fin; $('fila-hecho').hidden = !fin;
@@ -601,7 +611,9 @@
     if (suelto(pat)) { const R = Math.max(0, Math.min(uw, uh) / 2 / 1.1); return { w, h, m, R, Rmax: R, t: { modo: 'radio', v: R }, cabe: true, cols: 0, filas: 0, ok: R > 0.5, cx: w / 2, cy: h / 2, P }; }
     const Rmax = Math.min(uw, uh) / 2 / pat.vista;
     // Sin elegir nada: el radio de Samira Mian, o menos si así no cabe la pieza en el papel
-    const t = PP(pat.id).tam || PP(pat.id).radioMos ? tamPieza(pat) : { modo: 'radio', v: Math.max(0.5, Math.min(radioDe(pat), Math.floor(Rmax * 2) / 2)), auto: true };
+    // … y si el autor no propone radio (Estrellas, alicatados), el mayor radio en medios centímetros con el que cabe un mosaico de 2 × 2
+    const R22 = pat.radio ? 0 : (c => Math.min(uw / (c[1] - c[0]), uh / (c[3] - c[2])))(bloqueNxN(pat, 2).caja);
+    const t = PP(pat.id).tam || PP(pat.id).radioMos ? tamPieza(pat) : { modo: 'radio', v: Math.max(0.5, pat.radio ? Math.min(radioDe(pat), Math.floor(Rmax * 2) / 2) : Math.floor(R22 * 2 + 1e-9) / 2), auto: true };
     const v = +t.v || 0, { sx, sy } = red(pat);
     let R = t.modo === 'lado' ? v / ladosPieza(pat)[0] : t.modo === 'columnas' ? uw / (Math.max(1, Math.round(v)) * sx) : t.modo === 'hoja' ? Rmax : t.modo === 'mos' ? (c => Math.min(uw / (c[1] - c[0]), uh / (c[3] - c[2])))(bloqueNxN(pat, nDe(t)).caja) : v;
     if (!(R > 0)) R = radioDe(pat);
@@ -630,7 +642,15 @@
       const bv = B[t.k].v.map(q => girar(GEO.add(q, t.d), g)); pts.push(...bv);
       bv.forEach((q, i) => bordes.push([q, bv[(i + 1) % bv.length]]));
     });
-    return (BLQ[k] = { tinta, bordes, caja: cajaPts(pts), piezas: lista.length });
+    const centros = lista.map(t => girar(GEO.add(GEO.mul(B[t.k].v.reduce((s, q) => GEO.add(s, q), GEO.P(0, 0)), 1 / B[t.k].v.length), t.d), g));
+    return (BLQ[k] = { tinta, bordes, caja: cajaPts(pts), piezas: lista.length, centros });
+  }
+  // Dónde pinchar el compás: el centro de cada pieza del mosaico de n × n, en cm desde los bordes del papel (por filas)
+  function centrosPapel(Bq, M) {
+    const [a0, a1, b0, b1] = Bq.caja, mx = (a0 + a1) / 2, my = (b0 + b1) / 2, filas = [];
+    for (const q of Bq.centros) { const x = M.w / 2 + (q.x - mx) * M.R, y = M.h / 2 - (q.y - my) * M.R; let f = filas.find(r => Math.abs(r.y - y) < 0.05); if (!f) filas.push(f = { y, xs: [] }); f.xs.push(x); }
+    filas.sort((a, b) => a.y - b.y);
+    return filas.map((f, i) => [`${i ? 'Centros' : 'Dónde pinchar el compás (centro de cada pieza)'}: a ${cm(f.y)} del borde de arriba`, f.xs.sort((a, b) => a - b).map(x => cm(x).replace(' cm', '')).join(' · ') + ' cm del borde izquierdo']);
   }
   const nDe = t => Math.max(1, Math.min(RAPIDO[RAPIDO.length - 1], Math.round(+t.v || 1)));
   function mosaicoPapel(pat, M, Rm) {
@@ -846,6 +866,7 @@
       $('lista').innerHTML = ok ? [
         ['Papel', `${cm(M.w).replace(' cm', '')} × ${cm(M.h)}`],
         ...(mos && nn ? [[`Mosaico de ${nn} × ${nn}`, `${cm(tamB[0]).replace(' cm', '')} × ${cm(tamB[1])}`], ['Mosaico: desde el borde izquierdo', cm((M.w - tamB[0]) / 2)], ['Mosaico: desde el borde de arriba', cm((M.h - tamB[1]) / 2)]] : []),
+        ...(mos && nn ? centrosPapel(Bq, M) : []),
         [mos ? 'Radio de la circunferencia de cada pieza' : 'Radio de la circunferencia de partida', cm(Rd)],
         ...(mos ? [] : [['Centro: desde el borde izquierdo', cm(M.cx)], ['Centro: desde el borde de arriba', cm(M.cy)]]),
         ...LADOS.map((l, i) => [nombreLado(pat, i, LADOS.length), cm(l * Rd)]),

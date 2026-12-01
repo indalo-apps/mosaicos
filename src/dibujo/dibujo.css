@@ -60,3 +60,4 @@ details summary{min-height:44px;display:flex;align-items:center;cursor:pointer}
 .medidas b.largo{white-space:normal}
 .aviso{margin:8px 0 0;padding:10px 12px;border-radius:10px;border:2px solid var(--line);border-left-width:6px;background:var(--suave);color:var(--ink)}
 .msg{min-height:1.4em;color:var(--muted)}
+.dib.grises{filter:grayscale(1)}

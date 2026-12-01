@@ -42,7 +42,7 @@
   <button role="tab" id="t-trazado" aria-controls="tab-trazado" data-tab="trazado"><span>1</span>Trazar</button>
   <button role="tab" id="t-teselar" aria-controls="tab-teselar" data-tab="teselar"><span>2</span>Teselar</button>
   <button role="tab" id="t-colorear" aria-controls="tab-colorear" data-tab="colorear"><span>3</span>Colorear</button>
-  <button role="tab" id="t-imprimir" aria-controls="tab-imprimir" data-tab="imprimir"><span>4</span>Imprimir</button></div></div>
+  <button role="tab" id="t-imprimir" aria-controls="tab-imprimir" data-tab="imprimir"><span>4</span>En papel</button></div></div>
 <section id="tab-trazado" class="tab" role="tabpanel" aria-labelledby="t-trazado">
   <div class="tz">
     <div class="stage"><p class="paso-chip" id="paso-chip" aria-hidden="true"></p><div id="tzsvg" role="img" aria-label="Dibujo del paso"></div><p class="leyenda-paso" id="leyenda-paso" hidden><span class="lp-prev" aria-hidden="true"></span>Lo ya trazado <span class="lp-act" aria-hidden="true"></span>Este paso</p></div>
@@ -88,6 +88,8 @@
     </div>
     <div class="card" id="card-pintar" hidden><h2>Con qué pintar</h2><ul class="lista-pint" id="lista-pint"></ul>
       <div class="ops" style="margin-top:10px"><button id="copiar-compra">🛒 Lista de la compra</button></div><p class="msg" id="msg-compra" role="status" aria-live="polite"></p></div>
+    <div class="card" id="card-consejo"><h2>Consejo de color</h2><ul class="consejo-lista" id="consejo-color" aria-live="polite"></ul>
+      <details style="margin-top:8px"><summary id="consejo-sum">Cómo elegir los colores</summary><ol class="consejo-ol" id="consejo-ol"></ol></details></div>
     <div class="card types"><h2>Tipos de pieza</h2><div id="types"></div>
       <button id="clearOver" style="margin-top:6px">Quitar retoques sueltos</button></div>
     <div class="card"><h2 id="h-cinta">Cinta</h2>
@@ -98,6 +100,7 @@
     </div>
     <div class="card"><h2>Ver</h2>
       <div class="row"><label for="wc">Simular acuarela</label><input type="checkbox" id="wc"></div>
+      <div class="row"><label for="gris">Ver en claro y oscuro (grises)</label><input type="checkbox" id="gris"></div>
       <div class="row" id="row-grid"><label for="grid">Cuadrícula</label><input type="checkbox" id="grid"></div>
       <div class="row" id="row-construct"><label for="construct">Trazado (5-7 y diagonales)</label><input type="checkbox" id="construct"></div>
       <div class="msg" id="msg"></div>

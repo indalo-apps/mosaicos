@@ -33,6 +33,26 @@ function conPanel(sv,F){const m=sv.match(/viewBox="([-\d.e]+) ([-\d.e]+) ([-\d.e
   const o=opts(),fr=frisoSvg(F,x0,y0,w,o),fh=fr.alto,bh=fr.cen;
   const pie=`<rect x="${x0}" y="${y0+h}" width="${w}" height="${bh}" fill="${o.cols.every(v=>/^#f{6}$/i.test(v))?'#ffffff':F.colores.cenefa}" stroke="${o.ribbon}" stroke-width="${Math.max(0.04,o.rw||0.1)}"/>`;
   return sv.replace(m[0],`viewBox="${x0} ${y0-fh} ${w} ${h+fh+bh}"`).replace(/<\/svg>\s*$/,`<g transform="translate(0 ${-fh})">${fr.svg}</g>${pie}</svg>`);}
+// 3.5 · Consejo de color: se mira la claridad (L*) de cada tipo de pieza y de la cinta, que es lo que se distingue en el papel
+// aunque no se distingan bien los colores. Avisos con texto y signo, no con color.
+function pintarConsejo(){const el=$('consejo-color');if(!el)return;
+  const mos=PAT.tipo==='mosaico',cin=mos?tr('las juntas','the joints'):tr('la cinta','the strap'),L=h=>labc(h)[0],Lc=L(st.ribbon),N=PAT.nombres,o=[];
+  const conf=N.map((n,i)=>[n,Math.abs(L(st.cols[i])-Lc)]).filter(x=>x[1]<15).map(x=>x[0]);
+  if(conf.length)o.push('⚠ '+tr(`Se confunden con ${cin} por claridad: ${conf.join(', ')}. Aclara u oscurece esas piezas, o cambia el color de ${cin}.`,`Too close in lightness to ${cin}: ${conf.join(', ')}. Make those pieces lighter or darker, or change ${cin}.`));
+  else o.push('✓ '+tr(`Todas las piezas se distinguen de ${cin} por claridad.`,`Every piece stands out from ${cin} in lightness.`));
+  const par=[],vistos=new Set();for(let i=0;i<N.length;i++)for(let j=i+1;j<N.length;j++){const a=st.cols[i].toLowerCase(),b=st.cols[j].toLowerCase(),k=[a,b].sort().join();if(a!==b&&!vistos.has(k)&&Math.abs(L(a)-L(b))<8){vistos.add(k);par.push(`${N[i]} / ${N[j]}`);}}
+  if(par.length)o.push('⚠ '+tr(`Colores distintos con la misma claridad (en grises no se distinguen): ${par.slice(0,3).join('; ')}${par.length>3?` y ${par.length-3} más`:''}.`,`Different colors with the same lightness (they look alike in gray): ${par.slice(0,3).join('; ')}${par.length>3?` and ${par.length-3} more`:''}.`));
+  const nc=new Set(st.cols.slice(0,N.length).map(c=>c.toLowerCase())).size;
+  o.push((nc>5?'⚠ ':'✓ ')+tr(`Usas ${nc} ${nc===1?'color':'colores'} en las piezas${nc>5?': con 3 a 5 el dibujo se lee mejor':''}.`,`You are using ${nc} ${nc===1?'color':'colors'} on the pieces${nc>5?': 3 to 5 read better':''}.`));
+  el.innerHTML=o.map(x=>`<li>${x}</li>`).join('');
+  $('consejo-sum').textContent=tr('Cómo elegir los colores','How to choose the colors');
+  $('consejo-ol').innerHTML=[tr('Empieza con un fondo claro, un color dominante y un acento.','Start with a light ground, a dominant color and an accent.'),
+    tr('Cada tipo de pieza, siempre del mismo color: así se lee el ritmo del alicatado.','Each kind of piece always in the same color: that is how the rhythm reads.'),
+    mos?tr('Las juntas, en un gris medio o en blanco: separan las piezas sin competir con ellas.','Joints in mid gray or white: they separate the pieces without competing.'):tr('Deja la cinta en blanco o muy clara, como en los zócalos.','Keep the strap white or very light, as in the dados.'),
+    tr('Mejor contraste de claro y oscuro que de color: marca «Ver en claro y oscuro»; si el dibujo se lee en grises, funciona.','Light–dark contrast matters more than hue: tick “See in light and dark”; if it reads in gray, it works.'),
+    tr('Con acuarela, pinta primero las piezas claras, deja secar y sigue con las oscuras; la cinta se reserva con el blanco del papel.','In watercolor, paint the light pieces first, let them dry, then the dark ones; the strap is the white of the paper.')].map(x=>`<li>${x}</li>`).join('');}
+document.addEventListener('change',e=>{if(e.target.id==='gris')$('svg').classList.toggle('gris',e.target.checked);});
+document.addEventListener('input',e=>{const t=e.target;if(t&&t.closest&&t.closest('#tab-colorear')&&(t.dataset.t||t.id==='ribbon'))setTimeout(()=>{try{pintarConsejo();}catch(x){}},0);});
 function draw(){
   guardar();
   if(st.view==='panel'&&!PAT.panel)st.view='2x2';
@@ -46,7 +66,7 @@ function draw(){
   $('rw').min=mos?0.04:+(PAT.rw*0.48).toFixed(2);$('rw').max=mos?0.5:+(PAT.rw*1.37).toFixed(2);
   $('types').innerHTML=PAT.nombres.map((n,i)=>`<div class="row"><label for="t${i}">${n}${CARTA?`<span class="pintura">${txtPintura(st.cols[i])}</span>`:''}</label><input type="color" id="t${i}" data-t="${i}" value="${st.cols[i]}"></div>`).join('');
   if(CARTA){$('l-ribbon').insertAdjacentHTML('beforeend',`<span class="pintura">${txtPintura(st.ribbon)}</span>`);}
-  pintarCarta();
+  pintarCarta();try{pintarConsejo();}catch(e){}
   $('ribbon').value=st.ribbon;$('outline').value=st.outline;$('rw').value=st.rw;
   ['interlace','wc','grid','construct','solo'].forEach(k=>$(k).checked=st[k]);
   const caja=document.querySelector('#brush .carta-caja'),sc=caja?caja.scrollTop:0;
@@ -673,7 +693,9 @@ function medPaso(){const el=document.getElementById('stepm');if(!el)return;
   const kl=PAT.k||1,cmv=v=>window.cmPapel(v*kl*P.G.k);
   const val=v=>{if(v==='rw')return window.cmPapel(PAT.rw*P.G.k);if(typeof v==='string'&&v.startsWith('G.')){const G=PAT.G||{},n=v.slice(2);return cmv(n==='s2'?2*G.s:G[n]);}return cmv(v);};
   let L=(!metB()&&step>0&&MEDPASO[PAT.id]&&MEDPASO[PAT.id][step])?MEDPASO[PAT.id][step].map(([a,b,v])=>[tr(a,b),val(v)]):null;
-  if(!L)L=step===0?P.med:P.med.slice(0,1);
+  if(!L){L=step===0?P.med:P.med.slice(0,1);
+    // 3.5: en los pasos sin medidas propias (los de cuadrícula), también cuánto mide el módulo entero
+    if(step>0&&P.R&&P.R.red){const a=Math.hypot(...P.R.red.A)*P.G.k,b=Math.hypot(...P.R.red.B)*P.G.k;L=L.concat([[tr('Cada módulo','Each module'),Math.abs(a-b)<0.05?tr(`${window.cmPapel(a)} de lado`,`${window.cmPapel(a)} per side`):`${window.cmPapel(a).replace(' cm','')} × ${window.cmPapel(b)}`]]);}}
   el.innerHTML=`<p class="mp-t">${icono('regla')}<b>${tr('En papel','On paper')}</b> <span>· ${P.desc}</span> <button type="button" class="enlace" id="mp-cambiar">${tr('Cambiar','Change')}</button></p><ul>`+L.map(([t,v])=>`<li>${t}: <b>${v}</b></li>`).join('')+'</ul>';
   el.hidden=false;
   document.getElementById('mp-cambiar').onclick=()=>{location.hash='#a/'+PAT.id+'/imprimir';setTimeout(()=>{const d=document.getElementById('ts-papel');if(d){d.scrollIntoView({block:'start',behavior:'smooth'});}},350);};}

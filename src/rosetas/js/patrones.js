@@ -485,6 +485,23 @@ const PATRONES = (function () {
     });
   })();
 
+  // El porqué de cada paso (3.5, prueba con Málaga): la razón de cada línea, además de dónde va
+  const PORQUE = {
+    malaga: [
+      'La circunferencia fija el tamaño de la pieza: su radio será también el lado del hexágono. El diámetro vertical da los dos primeros puntos.',
+      'El radio cabe exactamente seis veces en la circunferencia: por eso, sin cambiar la abertura, salen seis puntos iguales sin medir ningún ángulo.',
+      'El hexágono cubre el plano sin huecos, y por eso sirve de pieza. Los tres diámetros son la guía para que el dibujo salga igual en las seis direcciones.',
+      'La línea horizontal corta el diámetro vertical justo a media altura: la circunferencia pequeña tiene la mitad del radio y lleva esa medida a todas las direcciones a la vez.',
+      'Los diámetros cortan la circunferencia pequeña en seis puntos; uniéndolos uno sí y otro no salen dos triángulos cruzados: la estrella de seis.',
+      'Se apoyan en puntos ya construidos (las esquinas de dentro de la estrella), así que salen paralelas sin medir. Llegan hasta el borde para que continúen en la pieza de al lado.',
+      'Cada una une dos cruces ya hechos: por eso quedan paralelas a los lados y todas a la misma distancia del borde, sin medir.',
+      'A partir de aquí ya no se construye nada: se elige qué tramos de las líneas de lápiz se quedan.',
+      'El dibujo queda igual al girarlo un tercio de vuelta: por eso bastan tres U iguales.',
+      'La estrella del centro une las tres U.',
+      'Las líneas llegan al borde en los mismos puntos por todos los lados: al juntar las piezas, continúan solas de una a otra.'
+    ]
+  };
+  for (const p of L) (PORQUE[p.id] || []).forEach((t, i) => { if (p.pasos[i]) p.pasos[i].porque = t; });
   return L;
 })();
 if (typeof module !== 'undefined') module.exports = PATRONES;

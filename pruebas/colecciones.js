@@ -34,7 +34,7 @@ for (const f of precache.filter(f => f !== './')) comprobar(fs.existsSync(path.j
 
 (async () => {
   const b = await chromium.launch({ executablePath: process.env.CHROME || undefined, args: ['--no-sandbox'] });
-  const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+  const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, locale: 'es-ES' });
   const p = await ctx.newPage(); const errs = [];
   p.on('pageerror', e => errs.push(e.message)); p.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });
   // Portada → Estrellas → ‹ Mosaicos → Rosetas → ‹ Mosaicos
@@ -80,6 +80,33 @@ for (const f of precache.filter(f => f !== './')) comprobar(fs.existsSync(path.j
   // Al abrir después un alicatado, la portada vuelve a seguir con él
   await p.goto(URL0 + '#a/lazo8/colorear'); await p.waitForTimeout(400); await p.goto(URL0 + '#inicio'); await p.waitForTimeout(300);
   comprobar(/^#a\//.test(await p.getAttribute('#seguir', 'href')), 'Portada: después de un alicatado, «Seguir» no vuelve a él');
+  await p.evaluate(() => localStorage.clear());
+  // 3.5 · Auditoría: claro y oscuro, consejo de color, centros de cada pieza, tamaño por defecto, repaso y porqué
+  await p.goto(URL0 + '#a/felipe/colorear'); await p.waitForTimeout(600);
+  comprobar((await p.$$('#consejo-color li')).length >= 2 && /claridad/.test(await p.textContent('#consejo-color')), 'Mosaicos: falta el consejo de color');
+  await p.evaluate(() => { const r = document.getElementById('ribbon'), t = document.getElementById('t0'); t.value = r.value; t.dispatchEvent(new Event('input', { bubbles: true })); t.dispatchEvent(new Event('change', { bubbles: true })); }); await p.waitForTimeout(200);
+  comprobar(/⚠ Se confunden con/.test(await p.textContent('#consejo-color')), 'Mosaicos: una pieza del color de la cinta no avisa');
+  await p.check('#gris'); comprobar(await p.$eval('#svg', e => getComputedStyle(e).filter) === 'grayscale(1)', 'Mosaicos: «Ver en claro y oscuro» no pone el dibujo en grises');
+  await axe0(p, 'Mosaicos, Colorear con consejo');
+  comprobar((await p.textContent('#t-imprimir')).includes('En papel'), 'Mosaicos: la pestaña 4 no se llama «En papel»');
+  await p.evaluate(() => localStorage.clear());
+  await p.goto(URL0 + '#a/zaguan/trazado'); await p.waitForTimeout(500);
+  await p.goto(URL0 + 'estrellas.html#e/ben-yusuf/papel'); await p.waitForTimeout(600);
+  const def = await p.textContent('#pt-txt'); comprobar(/caben unas 2 columnas/.test(def) && /Radio \d+,[05] cm/.test(def), `Estrellas: el tamaño por defecto no llena la hoja con 2 columnas y radio redondo (${def.slice(0, 90)})`);
+  await p.click('#pn [data-n="2"]'); await p.waitForTimeout(300);
+  const cen = await p.$$eval('#lista li', x => x.map(l => l.textContent).filter(t => /del borde de arriba/.test(t) && /del borde izquierdo/.test(t)));
+  comprobar(cen.length === 2 && cen.every(t => (t.match(/·/g) || []).length === 1), `Estrellas: faltan los centros de las 4 piezas del mosaico de 2 × 2 (${cen})`);
+  await p.goto(URL0 + 'estrellas.html#e/ben-yusuf/colorear'); await p.waitForTimeout(500); await p.check('#grises');
+  comprobar(await p.$eval('#dib', e => getComputedStyle(e).filter) === 'grayscale(1)', 'Estrellas: «Ver en claro y oscuro» no pone el dibujo en grises');
+  await p.goto(URL0 + 'rosetas.html#e/malaga/trazar'); await p.waitForTimeout(500);
+  comprobar(await p.isHidden('#porque'), 'Rosetas: el objetivo enseña «¿Por qué?»');
+  await p.click('#sig'); await p.waitForTimeout(100);
+  comprobar(await p.isVisible('#porque') && (await p.textContent('#porque-txt')).length > 40, 'Rosetas: Málaga no explica el porqué del paso 1');
+  await axe0(p, 'Rosetas, Trazar con porqué y repaso');
+  const rep = await p.$$eval('.repaso a', x => x.map(a => a.getAttribute('href')));
+  comprobar(rep.join() === 'index.html#c/tri-hex,index.html#c/estrellas,index.html#glosario', `Rosetas: enlaces de repaso ${rep}`);
+  for (const h of rep.slice(0, 2)) { await p.goto(URL0 + h); await p.waitForTimeout(400); comprobar(/^(Triángulo|Polígonos)/.test(await p.textContent('#titulo')), `El enlace ${h} no abre la construcción`); }
+  await p.goto(URL0 + 'index.html#glosario'); await p.waitForTimeout(400); comprobar(await p.isVisible('#dlg-glosario'), '#glosario no abre el glosario');
   await p.evaluate(() => localStorage.clear());
   // Sin conexión: el service worker guarda cada página con su nombre
   await p.goto(URL0); await p.waitForTimeout(300);

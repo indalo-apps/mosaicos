@@ -188,3 +188,5 @@ label.fila{cursor:pointer}
 .ts-forma .fila{min-height:44px}
 .ts-forma input[type=radio]{width:24px;height:24px;flex:none;accent-color:var(--accent)}
 .fila input[type=checkbox]{width:24px;height:24px}
+.porque summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600}
+.repaso a{display:inline-flex;align-items:center;min-height:44px}

@@ -67,6 +67,8 @@ DIBUJO.colorear = function (o) {
               <li>Mejor contraste de claro y oscuro que de color: si se lee en blanco y negro, funciona.</li>
               <li>Con acuarela, pinta primero los huecos más oscuros y reserva la cinta con el blanco del papel (o con líquido de enmascarar si es muy fina). El oro, al final.</li></ol></details>
             <div class="ops mt"><button id="girar">🔄 Cambiar los colores de sitio</button><button id="probar">🎲 Otra combinación</button>${o.otroColor ? '<button id="otro">🎨 Otro color</button>' : ''}<button id="borrar">Borrar colores</button></div>
+            <label class="fila mt"><input type="checkbox" id="grises"> Ver en claro y oscuro (en grises)</label>
+            <p class="muted" style="margin:4px 0 0">Si dos piezas que se tocan se confunden en gris, también se confundirán en el papel: cambia una por un color más claro o más oscuro.</p>
           </section>
           <section class="tarj"><h3 style="margin-top:0">Retocar pieza a pieza</h3>
             <p class="muted" id="col-estado" aria-live="polite" style="margin:0 0 8px"></p>
@@ -93,6 +95,7 @@ DIBUJO.colorear = function (o) {
       </div>`;
   const guardar = () => o.guardar();
   const dib = $('dib'), lz = $('lz'); DIBUJO.fijar(lz); DIBUJO.zoomable(lz);
+  $('grises').onchange = e => dib.classList.toggle('grises', e.target.checked);   // kit 1.3: el dibujo en grises, para juzgar el claro y el oscuro
   $('igual').checked = igual(); $('igual').onchange = e => { st.igual = e.target.checked; guardar(); };
   const nombreDe = hex => {
     const r = ACUARELA.pintura(carta(), hex); if (r) return (r[1] ? '' : '≈ ') + ACUARELA.nombre(r[0]);

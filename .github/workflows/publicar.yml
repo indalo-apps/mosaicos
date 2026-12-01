@@ -1,4 +1,4 @@
-# Cada vez que se sube algo a main: comprueba que index.html está al día con src/, pasa todas las pruebas
+# Cada vez que se sube algo a main: comprueba que las páginas están al día con src/, pasa todas las pruebas (repartidas en trabajos paralelos)
 # (geometría de los libros, navegador con axe, usabilidad en el móvil, cotas de «En papel», taller y las colecciones Estrellas y Rosetas)
 # y, solo si todo sale bien, publica la app en GitHub Pages. Si algo falla, la web sigue con la versión anterior.
 name: Probar y publicar
@@ -15,19 +15,27 @@ concurrency:
   cancel-in-progress: false
 jobs:
   probar:
+    # Las pruebas se reparten en trabajos que corren a la vez (cada uno es un script «ci-*» de package.json).
+    # «herramientas/comprobar-reparto.js» (dentro de ci-rapido) falla si una prueba de «npm test» no está en ninguno.
+    name: probar · ${{ matrix.prueba }}
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: true
+      matrix:
+        prueba: [ci-rapido, ci-mosaicos-navegador, ci-mosaicos-resto, ci-colecciones, ci-estrellas, ci-rosetas]
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
-        with: { node-version: 22 }
+        with: { node-version: 22, cache: npm }
       - name: Instalar Playwright y axe
         run: npm ci
       - name: Chrome para las pruebas
+        if: matrix.prueba != 'ci-rapido'
         run: |
           if [ -x /usr/bin/google-chrome ]; then echo "CHROME=/usr/bin/google-chrome" >> "$GITHUB_ENV"
           else npx playwright install --with-deps chromium && echo "CHROME=$(node -e "console.log(require('playwright').chromium.executablePath())")" >> "$GITHUB_ENV"; fi
-      - name: páginas al día con src/, kit de dibujo, geometría, navegador, usabilidad, cotas, taller y colecciones
-        run: npm test
+      - name: ${{ matrix.prueba }}
+        run: npm run ${{ matrix.prueba }}
   publicar:
     needs: probar
     runs-on: ubuntu-latest

@@ -82,3 +82,8 @@
 /* 3.10 · Listas de consejos del trabajo en papel (Tu papel, Teselar con papel cebolla, Calcar, Pintar) */
 .consejos-l{padding-left:20px;margin:6px 0}
 .consejos-l li{margin:0 0 6px}
+/* 3.11 · Tandas de pintura: botones a lo ancho; en el dibujo, las piezas de otras tandas apagadas */
+.tandas{padding-left:0;list-style:none;margin:6px 0 0;display:grid;gap:6px}
+.tandas button{width:100%;text-align:left;min-height:44px}
+.tandas button[aria-pressed="true"]{border-width:3px;font-weight:600}
+.dib .cara.fuera-tanda{opacity:.18}

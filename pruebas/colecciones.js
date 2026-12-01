@@ -151,6 +151,27 @@ for (const f of precache.filter(f => f !== './')) comprobar(fs.existsSync(path.j
     comprobar(await p.isHidden('#a-papel') && await p.isVisible('#tarj-pintar'), `${pg} ${id}: Pintar sigue con «Siguiente: en papel» o sin consejos de acuarela`);
     if (id === 'kairuan') { await p.goto(URL0 + pg + '#e/' + id + '/teselar'); await p.waitForTimeout(400); comprobar(/papel cebolla/.test(await p.textContent('#etapa')), 'Teselar sin «con papel cebolla»'); }
   }
+  // 3.11: tandas de pintura en Pintar y plantilla numerada en Calcar (rosetón suelto y mosaico)
+  for (const [pg, id] of [['rosetas.html', 'malaga'], ['estrellas.html', 'fez']]) {
+    await p.goto(URL0 + pg + '#e/' + id + '/colorear'); await p.waitForTimeout(400);
+    await p.click('#paletas button'); await p.waitForTimeout(200);
+    const nt = await p.$$eval('#tandas button', x => x.length);
+    comprobar(nt >= 2 && await p.isVisible('#tarj-tandas'), `${id}: sin tandas de pintura (${nt})`);
+    await p.click('#tandas [data-t="0"]'); await p.waitForTimeout(100);
+    const fu = await p.$$eval('#dib .cara.fuera-tanda', x => x.length), to = await p.$$eval('#dib .cara[data-i]', x => x.length);
+    comprobar(fu > 0 && fu < to && /tanda 1/.test(await p.textContent('#tanda-msg')), `${id}: la tanda 1 no se ve sola en el dibujo (${fu} de ${to} apagadas)`);
+    // Dentro de una tanda no hay dos piezas vecinas
+    const mal = await p.evaluate(i => { const pat = PATS.find(x => x.id === i), { caras } = CARAS.calcular(pat), pv = caras.every(c => c.vec) ? caras.map(c => c.vec) : VECINAS.deLados(caras);
+      const T = [...new Set([...document.querySelectorAll('#dib .cara[data-i]:not(.fuera-tanda)')].map(x => +x.dataset.i))]; return T.filter(a => T.some(b => b !== a && (pv[a] || []).includes(b))).length; }, id);
+    comprobar(mal === 0, `${id}: tandas con piezas vecinas`);
+    await p.goto(URL0 + pg + '#e/' + id + '/papel'); await p.waitForTimeout(400);
+    await p.click('#pq [data-v="numerada"]'); await p.waitForTimeout(200);
+    const nl = await p.$$eval('#pnum-ley li', x => x.length), nv = await p.$$eval('#vista text', x => x.length);
+    comprobar(nl >= 2 && nv > 2, `${id}: la plantilla numerada no tiene leyenda o números (${nl} colores, ${nv} números)`);
+    const tam = await p.evaluate(() => new Promise(ok => { const o = URL.createObjectURL; URL.createObjectURL = b => { b.text().then(t => ok([b.size, (t.match(/\) Tj/g) || []).length])); URL.createObjectURL = o; return o.call(URL, b); }; document.getElementById('pdf').click(); }));
+    comprobar(tam[0] > 500 && tam[1] > nv, `${id}: el PDF numerado (${tam})`);
+    await axe0(p, `${id}, Calcar numerada`);
+  }
   // Un dibujo sin empezar se abre en «Tu papel»; uno empezado, en Trazar
   await p.evaluate(() => localStorage.clear()); await p.goto(URL0 + 'rosetas.html#inicio'); await p.waitForTimeout(400);
   comprobar(/\/proyecto$/.test(await p.getAttribute('.galeria a.tarjeta', 'href')), 'Un dibujo sin empezar no se abre en «Tu papel»');

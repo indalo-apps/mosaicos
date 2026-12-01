@@ -7,7 +7,7 @@
   Mosaicos · Lacería con regla y compás (Real Alcázar de Sevilla y la Alhambra)
   © 2026 Carlos Moreno Otto. Todos los derechos reservados.
 -->
-<meta name="app-version" content="3.10">
+<meta name="app-version" content="3.11">
 <meta name="theme-color" content="#1f5f5b" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#15191a" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -588,6 +588,11 @@ html{scroll-padding-top:var(--fijo,0px)}
 /* 3.10 · Listas de consejos del trabajo en papel (Tu papel, Teselar con papel cebolla, Calcar, Pintar) */
 .consejos-l{padding-left:20px;margin:6px 0}
 .consejos-l li{margin:0 0 6px}
+/* 3.11 · Tandas de pintura: botones a lo ancho; en el dibujo, las piezas de otras tandas apagadas */
+.tandas{padding-left:0;list-style:none;margin:6px 0 0;display:grid;gap:6px}
+.tandas button{width:100%;text-align:left;min-height:44px}
+.tandas button[aria-pressed="true"]{border-width:3px;font-weight:600}
+.dib .cara.fuera-tanda{opacity:.18}
 </style>
 <script>
 /* ===== Idioma (v1.5): español o inglés. «Automático» sigue al móvil (español, catalán, gallego y vasco → español) ===== */
@@ -896,6 +901,7 @@ const IK = (function(){
       <div class="row" id="row-construct"><label for="construct">Trazado (5-7 y diagonales)</label><input type="checkbox" id="construct"></div>
       <div class="msg" id="msg"></div>
     </div>
+    <div class="card"><h2>Al pintar con acuarela</h2><ul class="consejos-l"><li>Primero los colores claros y al final los oscuros.</li><li>No pintes a la vez dos piezas que se tocan: mientras están húmedas, el color pasa de una a otra. Pinta piezas separadas, deja secar y sigue con las de al lado.</li><li>Prepara de una vez la mezcla de cada color para toda su superficie: si se acaba a mitad, cuesta volver a acertar el mismo tono.</li><li>Prueba cada color en un trozo del mismo papel: al secar queda más claro.</li></ul></div>
   </aside>
 </div>
 <section id="tab-teselar" class="tab" role="tabpanel" aria-labelledby="t-teselar">
@@ -914,6 +920,7 @@ const IK = (function(){
       <p class="muted ts-como" id="ts-como"></p>
       <div class="row"><label for="ts-marcar">Marcar los módulos</label><input type="checkbox" id="ts-marcar" checked></div>
 
+      <p class="tip">Teselar con papel cebolla: traza un módulo en papel normal y repásalo con rotulador fino; pon encima el papel cebolla y cálcalo con una cruz en cada esquina. Para el de al lado, mueve el papel cebolla hasta que el módulo quede debajo de ese sitio, con las cruces sobre las ya calcadas, y calca otra vez. Empieza por el del centro y ve hacia fuera.</p>
       <p class="tip">En «Aprender a trazar», «Movimientos en el plano» enseña los cuatro movimientos con los que se generan todos los mosaicos.</p>
       <div class="row" style="justify-content:flex-start;gap:8px;margin-top:10px"><button id="ts-ant">← Trazar</button><button id="ts-sig" class="on">Siguiente: calcar →</button></div>
     </div></div>
@@ -943,6 +950,7 @@ const IK = (function(){
         <p class="msg" id="pp-msg" role="status" aria-live="polite"></p>
         <div class="row hecho-fila"><label for="pp-hecho">Ya lo he dibujado en papel</label><input type="checkbox" id="pp-hecho"></div>
       </section>
+      <section class="card"><h2>Pasar al papel de acuarela</h2><p>Lo que has trazado y teselado se pasa a la hoja buena calcándolo, de una de estas tres maneras:</p><ul class="consejos-l"><li>Grafito por detrás: ennegrece el revés del dibujo con un lápiz blando (2B a 4B), ponlo sobre la hoja y repasa las líneas con un lápiz duro.</li><li>Papel de transferencia de grafito entre el dibujo y la hoja. No uses papel carbón de oficina: su tinta no se borra.</li><li>A contraluz, en una ventana o una mesa de luz. Con papel de 300 g se ve poco: el dibujo tiene que estar repasado en negro.</li></ul><p>Aprieta poco (el surco recoge pigmento) y deja poco grafito: bajo la acuarela ya no se borra. Encinta la hoja a una tabla antes de calcar.</p></section>
     <div class="caminos">
       <button class="camino" data-imp="lamina"><h2>📄 Lámina para pintar</h2><p>PDF en A5, A4 o A3, solo en línea, para la acuarela o los lápices. Con la lista de pinturas si eliges una marca.</p></button>
       <button class="camino" data-imp="png"><h2>🖼️ Imagen</h2><p>PNG en alta resolución, para fondos de pantalla, redes o imprimir.</p></button>
@@ -1183,6 +1191,18 @@ const ES_EN={
  "← Trazar":"← Draw",
  "Siguiente: colorear →":"Next: color →",
  "← Colorear":"← Color",
+ "Al pintar con acuarela":"Painting in watercolour",
+ "Primero los colores claros y al final los oscuros.":"Light colours first, dark ones last.",
+ "No pintes a la vez dos piezas que se tocan: mientras están húmedas, el color pasa de una a otra. Pinta piezas separadas, deja secar y sigue con las de al lado.":"Do not paint two touching pieces at the same time: while wet, the colour bleeds from one to the other. Paint separate pieces, let them dry and then do the ones next to them.",
+ "Prepara de una vez la mezcla de cada color para toda su superficie: si se acaba a mitad, cuesta volver a acertar el mismo tono.":"Mix enough of each colour for its whole area at once: if it runs out halfway, it is hard to match the same shade again.",
+ "Prueba cada color en un trozo del mismo papel: al secar queda más claro.":"Test each colour on a scrap of the same paper: it dries lighter.",
+ "Teselar con papel cebolla: traza un módulo en papel normal y repásalo con rotulador fino; pon encima el papel cebolla y cálcalo con una cruz en cada esquina. Para el de al lado, mueve el papel cebolla hasta que el módulo quede debajo de ese sitio, con las cruces sobre las ya calcadas, y calca otra vez. Empieza por el del centro y ve hacia fuera.":"Tessellating with tracing paper: draw one module on ordinary paper and go over it with a fine marker; put the tracing paper on top and trace it with a cross at each corner. For the next one, move the tracing paper until the module sits under that spot, with the crosses over the ones already traced, and trace again. Start with the centre one and work outwards.",
+ "Pasar al papel de acuarela":"Transferring to watercolour paper",
+ "Lo que has trazado y teselado se pasa a la hoja buena calcándolo, de una de estas tres maneras:":"What you have drawn and tessellated is transferred to the good sheet by tracing, in one of these three ways:",
+ "Grafito por detrás: ennegrece el revés del dibujo con un lápiz blando (2B a 4B), ponlo sobre la hoja y repasa las líneas con un lápiz duro.":"Graphite on the back: darken the back of the drawing with a soft pencil (2B to 4B), place it on the sheet and go over the lines with a hard pencil.",
+ "Papel de transferencia de grafito entre el dibujo y la hoja. No uses papel carbón de oficina: su tinta no se borra.":"Graphite transfer paper between the drawing and the sheet. Do not use office carbon paper: its ink does not erase.",
+ "A contraluz, en una ventana o una mesa de luz. Con papel de 300 g se ve poco: el dibujo tiene que estar repasado en negro.":"Against the light, on a window or a light box. With 300 g paper you see little: the drawing must be gone over in black.",
+ "Aprieta poco (el surco recoge pigmento) y deja poco grafito: bajo la acuarela ya no se borra. Encinta la hoja a una tabla antes de calcar.":"Press lightly (the groove collects pigment) and leave little graphite: under watercolour it no longer erases. Tape the sheet to a board before tracing.",
  "Calcar":"Transfer",
  "Pintar":"Paint",
  "Siguiente: calcar →":"Next: transfer →",
@@ -4784,6 +4804,7 @@ velar();
   const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
   const VERSION=(q('meta[name="app-version"]')||{}).content||'dev';
   const NOVEDADES=EN?[
+    ["3.11",["🖌️ Paint: painting batches, colour by colour from light to dark, with no two touching pieces in the same batch (Stars, Rosettes and new tile patterns, in Spanish)","🔢 Transfer: a numbered template to paint by, with the colour legend","🏛️ Alcázar and Alhambra: tessellating with tracing paper, transferring to watercolour paper and painting tips"]],
     ["3.10",["📐 The stages now follow the work on paper: Your paper, Draw, Tessellate, Transfer and Paint (Stars, Rosettes and new tile patterns, in Spanish)","🧻 Tessellate: how to tessellate on paper by tracing with tracing paper, piece by piece from the centre","✏️ Transfer: measurements, templates and three ways to transfer the drawing to watercolour paper","🖌️ Paint (formerly Color): watercolour tips. In the Alcázar and the Alhambra, Transfer now comes before Paint"]],
     ["3.9",["🎨 One look across the app: the same header, the same stages (always fully visible) and the same cards in the Alcázar, the Alhambra, Stars and Rosettes","🖼 Thumbnails filled in light and dark in Stars and Rosettes, and in their own colours in the tilings: the pattern reads by lightness, not only by colour","🏠 Home: the four collections in a 2 × 2 grid and a more legible title","✏️ Tracing on the phone: step numbers sit in a single row that slides; the tile edge is always dashed","🎨 Colouring: each palette is shown as a wide strip of its colours","📲 The install notice only appears on the home screen, not over a drawing"]],
     ["3.8",["🪢 New tilings: interlacing in Colour and the image (straps go over and under, alternating)","∞ The eight-fold knot joins the new tilings, with its module, symmetries and palettes","✒️ On paper › Repeated mosaic: pen SVG (Cricut) in Stars, Rosettes and tilings"]],
@@ -4841,6 +4862,7 @@ velar();
     ["1.2",["⬇️ Export: SVG, PNG and laser cutting files"]],
     ["1.1",["📲 Installs on your phone like an app","📶 Works offline","🔄 Updates itself"]],
   ]:[
+    ["3.11",["🖌️ Pintar: tandas de pintura. Color a color, de claro a oscuro, y en cada tanda ninguna pieza toca a otra; al tocar una tanda, el dibujo enseña solo sus piezas","🔢 Calcar: plantilla «Numerada para pintar», con las líneas en gris claro, el número del color en cada pieza y la leyenda (con los nombres de las pinturas si eliges una marca de acuarela)","🏛️ Alcázar y Alhambra: teselar con papel cebolla, pasar al papel de acuarela y consejos para pintar"]],
     ["3.10",["📐 Las etapas van en el orden del trabajo en papel: Tu papel, Trazar, Teselar, Calcar y Pintar. Primero eliges la hoja de acuarela y el tamaño de la pieza; al final se pinta","🧻 Teselar: cómo teselar en el papel calcando con papel cebolla, pieza a pieza desde el centro","✏️ Calcar: las medidas y las plantillas, y tres maneras de pasar el dibujo al papel de acuarela (grafito por detrás, papel de transferencia o a contraluz)","🖌️ Pintar (antes Colorear): consejos para pintar con acuarela. En el Alcázar y la Alhambra, Calcar va ya antes que Pintar"]],
     ["3.9",["🎨 Un solo aspecto en toda la app: la misma cabecera, las mismas etapas (siempre enteras a la vista) y las mismas tarjetas en el Alcázar, la Alhambra, Estrellas y Rosetas","🖼 Miniaturas rellenas en claro y oscuro en Estrellas y Rosetas, y con los colores de su zócalo en los alicatados: el patrón se reconoce por la claridad, no solo por el color","🏠 Portada: las cuatro colecciones en cuadrícula de 2 × 2 y el título más legible","✏️ Trazar en el móvil: los números de paso van en una sola fila que se desliza; el borde de la loseta sale siempre a rayas","🎨 Colorear: cada paleta se ve como una tira ancha con sus colores","📲 El aviso de instalar solo sale en la portada, no encima de un dibujo"]],
     ["3.8",["🪢 Alicatados nuevos: el entrelazado en Colorear y en la imagen (las cintas pasan por encima y por debajo, alternando)","∞ El lazo de 8 entra en los alicatados nuevos, con su módulo, sus simetrías y sus paletas","✒️ En papel › Mosaico repetido: SVG para rotulador (Cricut) en Estrellas, Rosetas y alicatados"]],

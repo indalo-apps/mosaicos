@@ -36,11 +36,11 @@ function mostrar(v){tono(null);['inicio','aprender','alicatados','mis','recorrid
 function inicio(){mostrar('inicio');cab('Mosaicos',tr('Lacería con regla y compás','Strapwork with ruler and compass'),null,'');
   const u=store.get(ULT,null);let html='';
   if(u){const m=u.match(/^a\/([\w-]+)\/(\w+)$/),c=u.match(/^c\/([\w-]+)$/);
-    if(m&&PATS[m[1]]){const p=PATS[m[1]],e={trazado:tr('Trazar','Draw'),teselar:tr('Teselar','Tessellate'),colorear:tr('Colorear','Color'),imprimir:tr('En papel','On paper')}[m[2]]||'';
+    if(m&&PATS[m[1]]){const p=PATS[m[1]],e={trazado:tr('Trazar','Draw'),teselar:tr('Teselar','Tessellate'),colorear:tr('Pintar','Paint'),imprimir:tr('Calcar','Transfer')}[m[2]]||'';
       html=`${miniatura(p).replace('width="48" height="48"','width="44" height="44"')}<span><small>${tr('Seguir donde lo dejaste','Continue where you left off')}</small><b>${p.nombre} · ${e}</b></span>`;}
     else if(c){const k=CONS.L.find(x=>x.id===c[1]);if(k)html=`${mini(k)}<span><small>${tr('Seguir donde lo dejaste','Continue where you left off')}</small><b>${lt(k.nombre)}</b></span>`;}}
   // 3.2: si lo último que se abrió es de Estrellas o de Rosetas (con su resumen), se sigue allí
-  const R=resumenCol(),ICO={'estrellas.html':'estrellas-icono.svg','rosetas.html':'rosetas-icono.svg'},ETQ={trazar:tr('Trazar','Draw'),teselar:tr('Teselar','Tessellate'),colorear:tr('Colorear','Color'),papel:tr('En papel','On paper')};
+  const R=resumenCol(),ICO={'estrellas.html':'estrellas-icono.svg','rosetas.html':'rosetas-icono.svg'},ETQ={proyecto:tr('Tu papel','Your paper'),trazar:tr('Trazar','Draw'),teselar:tr('Teselar','Tessellate'),papel:tr('Calcar','Transfer'),colorear:tr('Pintar','Paint')};
   const otra=R.ultimo&&ICO[R.ultimo.pag]&&R.ultimo.t>(store.get(ULT+'-t',0)||0)?R.ultimo:null;
   if(otra)html=`<img src="${ICO[otra.pag]}" alt="" width="44" height="44" class="seguir-ic"><span><small>${tr('Seguir donde lo dejaste','Continue where you left off')} · ${otra.coleccion}</small><b>${otra.nombre} · ${ETQ[otra.etapa]||''}</b></span>`;
   $('seguir').hidden=!html;if(html){$('seguir').innerHTML=html;$('seguir').href=otra?otra.pag+otra.h:'#'+u;}
@@ -454,12 +454,12 @@ const ALIC_PRUEBA=['lazo8','zaguan','toledanos','cenador6','munecas17','cubos','
 document.querySelector('#tab-teselar .ex-rep').addEventListener('click',e=>{const b=e.target.closest('[data-ts]');if(!b)return;const k=b.dataset.ts;EX[k]=Math.max(1,Math.min(10,EX[k]+ +b.dataset.d));exGuardar();pintarTeselar();});
 $('ts-marcar').addEventListener('change',e=>{TS.marcar=e.target.checked;pintarTeselar();});
 $('ts-forma').addEventListener('click',e=>{const b=e.target.closest('[data-forma]');if(!b)return;TS.forma=b.dataset.forma;pintarTeselar();const n=$('ts-forma').querySelector(`[data-forma="${TS.forma}"]`);if(n)n.focus();});
-$('ts-ant').onclick=()=>window.tabEtapa('trazado');$('ts-sig').onclick=()=>window.tabEtapa('colorear');
+$('ts-ant').onclick=()=>window.tabEtapa('trazado');$('ts-sig').onclick=()=>window.tabEtapa('imprimir');
 // ---- Imprimir
 window.pintarImprimir=function(){$('imp-info').textContent=tr(`Se imprime el dibujo de ${EX.c} × ${EX.r} módulos que elegiste en Teselar, con tus colores de Colorear. Podrás cambiarlo en la ventana siguiente.`,`It prints the ${EX.c} × ${EX.r} module drawing you chose in Tessellate, with your colors from Color. You can change it in the next window.`);
   pintarPapel(tsConstruir(EX.c,EX.r,TS.marcar,TS.color));};
 document.querySelector('#tab-imprimir .caminos').addEventListener('click',e=>{const b=e.target.closest('[data-imp]');if(!b)return;EX.modo=b.dataset.imp;exGuardar();exPintar();window.abrirDlg('dlg-exportar');});
-$('imp-ant').onclick=()=>window.tabEtapa('colorear');
+$('imp-ant').onclick=()=>window.tabEtapa('teselar');$('imp-sig').onclick=()=>window.tabEtapa('colorear');
 // ---- Glosario
 // Dibujo de cada figura del glosario (v2.14): la pieza resaltada en oscuro sobre un alicatado de la app, con el resto en claro
 const GLO_IMG={'Alfardón':['alfardones',[0,1],1],'Almendrilla':['jambas31',[12,13],0.5],'Candilejo':['jambas31',[8,9,10,11],0.5],'Sino':['jambas31',[0,3],0.5],'Zafate (o azafate)':['jambas31',[1,2,4,5,6],0.5],'Rueda':['jambas31',null,0.5]},GLO_CACHE={};

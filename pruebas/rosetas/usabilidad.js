@@ -31,7 +31,7 @@ const desborda = p => p.evaluate(() => document.documentElement.scrollWidth > in
         comprobar(r.lz <= h * 0.36 + 2, `${pat.id} paso ${k + 1}: el dibujo fijo ocupa ${Math.round(r.lz / h * 100)} % de la pantalla`);
         comprobar(r.t >= r.lzb - 2 && r.xb <= h, `${pat.id} paso ${k + 1}: el texto del paso no queda a la vista tras «Siguiente»`);
       }
-      if (true) for (const et2 of ['trazar', 'colorear', 'papel']) {
+      if (true) for (const et2 of ['proyecto', 'trazar', 'colorear', 'papel']) {
         await p.goto(URL0 + `#e/${pat.id}/${et2}`); await p.waitForTimeout(150);
         const peq = await pequenos(p); comprobar(!peq.length, `${pat.id}/${et2}: botones de menos de 44 px: ${peq.join(', ')}`);
         comprobar(!(await desborda(p)), `${pat.id}/${et2}: algo se sale por la derecha`);
@@ -40,7 +40,7 @@ const desborda = p => p.evaluate(() => document.documentElement.scrollWidth > in
     }
     // Letra «Muy grande»: nada se sale
     await p.evaluate(() => { localStorage.setItem('rosetas-pref-v1', JSON.stringify({ letra: 'muy-grande' })); });
-    for (const r of ['#inicio', '#e/alhambra-barca/trazar', '#e/alhambra-barca/colorear', '#e/alhambra-barca/papel']) { await p.goto(URL0 + r); await p.reload(); await p.waitForTimeout(200); comprobar(!(await desborda(p)), `letra muy grande ${r}: algo se sale por la derecha`); }
+    for (const r of ['#inicio', '#e/alhambra-barca/trazar', '#e/alhambra-barca/colorear', '#e/alhambra-barca/papel', '#e/alhambra-barca/proyecto']) { await p.goto(URL0 + r); await p.reload(); await p.waitForTimeout(200); comprobar(!(await desborda(p)), `letra muy grande ${r}: algo se sale por la derecha`); }
     // La cabecera cabe en una fila
     const hc = await p.evaluate(() => document.getElementById('cab').offsetHeight); comprobar(hc < 70, `${w}: la cabecera no cabe en una fila (${hc} px)`);
     await ctx.close();

@@ -43,7 +43,7 @@ async function axe(p, donde) {
     await p.click('[data-libro="1"]'); await p.waitForTimeout(100);
     if (await p.evaluate(() => document.querySelectorAll('.galeria .tarjeta').length) !== 7) fallo('inicio: el primer libro no enseña las siete estrellas'); else ok++;
     await p.click('#btn-ajustes'); await p.waitForTimeout(250); await axe(p, `ajustes (${nombre}, ${tema})`); await p.keyboard.press('Escape');
-    for (const id of IDS) for (const et of LOS_IDS.includes(id) ? ['trazar', 'teselar'] : ['trazar', 'colorear', 'papel']) {
+    for (const id of IDS) for (const et of LOS_IDS.includes(id) ? ['proyecto', 'trazar', 'teselar'] : ['proyecto', 'trazar', 'colorear', 'papel']) {
       await p.goto(URL0 + `#e/${id}/${et}`); await p.waitForTimeout(150);
       if (tema === 'light' || id === 'fez') await axe(p, `${id}/${et} (${nombre}, ${tema})`);
       if (et === 'trazar' && tema === 'light') {
@@ -67,14 +67,14 @@ async function axe(p, donde) {
         const n = await p.evaluate(i => PATS.find(x => x.id === i).pasos.length, id);
         for (let k = 0; k < n; k++) await p.click('#sig');
         const t = await p.textContent('#paso-t'), s = await p.textContent('#sig');
-        if (!/Terminado/.test(t) || !(LOS_IDS.includes(id) ? /teselar/ : /colorear/).test(s)) fallo(`${id}: al final de Trazar no sale «Terminado» y el siguiente destino (${s})`); else ok++;
+        if (!/Terminado/.test(t) || !(LOS_IDS.includes(id) ? /teselar/ : /calcar/).test(s)) fallo(`${id}: al final de Trazar no sale «Terminado» y el siguiente destino (${s})`); else ok++;
       }
       if (et === 'trazar' && tema === 'light') {
         const h = await p.getAttribute('.ficha a.mapa', 'href');
         if (!h || !h.startsWith('https://www.google.com/maps/search/?api=1&query=') || !decodeURIComponent(h).includes(PATRONES_LUGAR[id])) fallo(`${id}: falta el enlace a Google Maps del lugar (${h})`); else ok++;
       }
       // 2.5 · Kit de dibujo: zoom en Trazar, Teselar y Colorear (botones +, − y «Tamaño normal»)
-      if (tema === 'light' && (id === IDS[0] || id === LOS_IDS[0]) && et !== 'papel') {
+      if (tema === 'light' && (id === IDS[0] || id === LOS_IDS[0]) && et !== 'papel' && et !== 'proyecto') {
         await p.click('#lz [data-z="mas"]'); await p.waitForTimeout(50);
         const z1 = await p.evaluate(() => ({ a: document.getElementById('lz').classList.contains('ampliado'), t: getComputedStyle(document.getElementById('dib')).transform, n: !document.querySelector('#lz [data-z="normal"]').hidden }));
         await p.click('#lz [data-z="normal"]'); await p.waitForTimeout(50);
@@ -113,11 +113,11 @@ async function axe(p, donde) {
       }
       if (et === 'papel' && tema === 'light' && nombre === 'ordenador' && id === 'fez') {
         // En A3 sale la plantilla en hojas A4, con varias páginas; en A4, no
-        await p.click('#pq button[data-v="lapiz"]'); await p.click('#pp button[data-v="A3"]');
+        await p.goto(URL0 + `#e/${id}/proyecto`); await p.waitForTimeout(100); await p.click('#pp button[data-v="A3"]'); await p.goto(URL0 + `#e/${id}/papel`); await p.waitForTimeout(100); await p.click('#pq button[data-v="lapiz"]');
         if (await p.isHidden('#pdf-a4')) fallo('fez: en A3 no sale «En hojas A4»'); else ok++;
         const pags = await p.evaluate(() => new Promise(ok => { const o = URL.createObjectURL; URL.createObjectURL = b => { b.text().then(t => ok((t.match(/\/Type \/Page /g) || []).length)); URL.createObjectURL = o; return o.call(URL, b); }; document.getElementById('pdf-a4').click(); }));
         if (pags < 2) fallo(`fez: la plantilla en hojas A4 tiene ${pags} páginas`); else ok++;
-        await p.click('#pp button[data-v="A4"]');
+        await p.goto(URL0 + `#e/${id}/proyecto`); await p.waitForTimeout(100); await p.click('#pp button[data-v="A4"]'); await p.goto(URL0 + `#e/${id}/papel`); await p.waitForTimeout(100); 
         if (!(await p.isHidden('#pdf-a4'))) fallo('fez: en A4 sale «En hojas A4»'); else ok++;
         const r = await p.textContent('#lista');
         if (!/Radio de la circunferencia de partida/.test(r) || !/Paso \d+: abertura del compás/.test(r)) fallo(`fez: faltan medidas en «En papel» (${r.slice(0, 80)})`); else ok++;

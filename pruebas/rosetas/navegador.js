@@ -27,7 +27,7 @@ async function axe(p, donde) {
     await p.goto(URL0 + '#inicio'); await p.waitForTimeout(300);
     await axe(p, `inicio (${nombre}, ${tema})`);
     await p.click('#btn-ajustes'); await p.waitForTimeout(250); await axe(p, `ajustes (${nombre}, ${tema})`); await p.keyboard.press('Escape');
-    for (const id of IDS) for (const et of ALIC ? ['teselar', 'colorear', 'papel'] : ['trazar', 'teselar', 'colorear', 'papel']) {
+    for (const id of IDS) for (const et of ALIC ? ['proyecto', 'teselar', 'colorear', 'papel'] : ['proyecto', 'trazar', 'teselar', 'colorear', 'papel']) {
       await p.goto(URL0 + `#e/${id}/${et}`); await p.waitForTimeout(150);
       if (tema === 'light' || id === 'alhambra-barca' || id === 'kairuan') await axe(p, `${id}/${et} (${nombre}, ${tema})`);
       if (et === 'trazar' && tema === 'light') {
@@ -79,7 +79,7 @@ async function axe(p, donde) {
         // 1.13 · Mosaicos rápidos: 2 × 2 en Teselar; en «En papel», que quepa justo un 2 × 2 (solo sus piezas, centradas)
         await p.click('#ts-rap [data-n="2"]'); await p.waitForTimeout(30);
         const rc = await p.textContent('#ts-c'), rr = await p.textContent('#ts-r'), rp = await p.getAttribute('#ts-rap [data-n="2"]', 'aria-pressed');
-        await p.goto(URL0 + `#e/${id}/papel`); await p.waitForTimeout(150);
+        await p.goto(URL0 + `#e/${id}/proyecto`); await p.waitForTimeout(150);
         await p.click('#pn [data-n="2"]'); await p.waitForTimeout(50);
         const pt = await p.textContent('#pt-txt'), pl = await p.textContent('#lista'), pp = await p.getAttribute('#pn [data-n="2"]', 'aria-pressed'), oc2 = await p.isHidden('#pv-f');
         const dentro = await p.evaluate(() => { const v = document.querySelector('#vista svg'); if (!v) return false; const ls = [...v.querySelectorAll('line[stroke-dasharray="2 2"]')]; return ls.length > 0; });
@@ -116,7 +116,7 @@ async function axe(p, donde) {
         await p.goto(URL0 + `#e/${id}/teselar`); await p.waitForTimeout(100); await p.check('[name="ts-forma"][value="piezas"]'); }
       }
       // 1.9 · Kit de dibujo: zoom en Trazar, Teselar y Colorear y «Mantener la pantalla encendida» en Trazar
-      if (tema === 'light' && id === IDS[0] && et !== 'papel') {
+      if (tema === 'light' && id === IDS[0] && et !== 'papel' && et !== 'proyecto') {
         await p.goto(URL0 + `#e/${id}/${et}`); await p.waitForTimeout(100);
         await p.click('#lz [data-z="mas"]'); await p.waitForTimeout(50);
         const z1 = await p.evaluate(() => ({ a: document.getElementById('lz').classList.contains('ampliado'), t: getComputedStyle(document.getElementById('dib')).transform }));
@@ -217,31 +217,32 @@ async function axe(p, donde) {
         if (['el-cairo', 'magrebi', 'lisboa-rabat', 'malaga'].includes(id) && !(marcas >= 2)) fallo(`${id}: faltan las marcas en los lados de las líneas guía (${marcas} pasos)`); else ok++;
       }
       if (et === 'papel' && tema === 'light' && nombre === 'ordenador') {
-        // 1.6: tamaño de la pieza por radio, lado, columnas o la más grande que quepa
+        // 1.6: tamaño de la pieza por radio, lado, columnas o la más grande que quepa (3.10: se elige en «Tu papel»)
+        await p.goto(URL0 + `#e/${id}/proyecto`); await p.waitForTimeout(100); 
         await p.click('#pt [data-v="lado"]'); await p.fill('#pv', '5'); await p.waitForTimeout(50);
         if (!/lado (corto )?5,0 cm/.test(await p.textContent('#pt-txt'))) fallo(`${id}: el tamaño por el lado no da 5 cm de lado`); else ok++;
         await p.click('#pt [data-v="columnas"]'); await p.fill('#pv', '3'); await p.waitForTimeout(50);
         if (!/caben unas 3 columnas/.test(await p.textContent('#pt-txt'))) fallo(`${id}: con 3 columnas no caben 3 columnas`); else ok++;
         await p.click(TAM); await p.fill('#pv', '40'); await p.waitForTimeout(50);
         if (await p.isHidden('#pt-aviso')) fallo(`${id}: una pieza enorme no avisa de que no cabe`); else ok++;
-        await p.click('#pq [data-v="lapiz"]'); if (!(await p.isDisabled('#pdf'))) fallo(`${id}: deja hacer la plantilla de una pieza que no cabe`); else ok++;
+        await p.goto(URL0 + `#e/${id}/papel`); await p.waitForTimeout(100); await p.click('#pq [data-v="lapiz"]'); if (!(await p.isDisabled('#pdf'))) fallo(`${id}: deja hacer la plantilla de una pieza que no cabe`); else ok++;
         await axe(p, `${id}/papel con aviso (${nombre})`);
-        await p.click('#pt-max'); if (!(await p.isHidden('#pt-aviso')) || await p.isDisabled('#pdf')) fallo(`${id}: «la más grande que quepa» no arregla el aviso`); else ok++;
+        await p.goto(URL0 + `#e/${id}/proyecto`); await p.waitForTimeout(100); await p.click('#pt-max'); if (!(await p.isHidden('#pt-aviso')) || await p.isDisabled('#pdf')) fallo(`${id}: «la más grande que quepa» no arregla el aviso`); else ok++;
         // Las medidas de Trazar siguen el tamaño elegido
         await p.click(TAM); await p.fill('#pv', '5');
         if (!ALIC) { await p.goto(URL0 + `#e/${id}/trazar`); await p.waitForTimeout(100); await alPrincipio(p); await p.click('#sig');
         if (!/Radio de la circunferencia\s*5,0 cm/.test(await p.textContent('#med-paso'))) fallo(`${id}: Trazar no usa el tamaño elegido en «En papel»`); else ok++; }
-        await p.goto(URL0 + `#e/${id}/papel`); await p.waitForTimeout(100);
         // 1.9 · Kit de dibujo: en A3, la plantilla del mosaico también en hojas A4 (varias páginas); en A4, no
         if (id === IDS[0]) {
-          await p.click('#pq [data-v="mosaico"]'); await p.click('#pp button[data-v="A3"]');
+          await p.goto(URL0 + `#e/${id}/proyecto`); await p.waitForTimeout(100); await p.click('#pp button[data-v="A3"]'); await p.goto(URL0 + `#e/${id}/papel`); await p.waitForTimeout(100); await p.click('#pq [data-v="mosaico"]');
           if (await p.isHidden('#pdf-a4')) fallo(`${id}: en A3 no sale «En hojas A4»`); else ok++;
           const pags = await p.evaluate(() => new Promise(ok => { const o = URL.createObjectURL; URL.createObjectURL = b => { b.text().then(t => ok((t.match(/\/Type \/Page /g) || []).length)); URL.createObjectURL = o; return o.call(URL, b); }; document.getElementById('pdf-a4').click(); }));
           if (pags < 2) fallo(`${id}: la plantilla en hojas A4 tiene ${pags} páginas`); else ok++;
-          await p.click('#pp button[data-v="A4"]');
+          await p.goto(URL0 + `#e/${id}/proyecto`); await p.waitForTimeout(100); await p.click('#pp button[data-v="A4"]'); await p.goto(URL0 + `#e/${id}/papel`); await p.waitForTimeout(100); 
           if (!(await p.isHidden('#pdf-a4'))) fallo(`${id}: en A4 sale «En hojas A4»`); else ok++;
         }
         // 1.15 · Módulo para calcar (si hay módulo mínimo) y marcas para calcar en el mosaico
+        await p.goto(URL0 + `#e/${id}/papel`); await p.waitForTimeout(100); 
         const hayMod = await p.evaluate(i => !!MODULOS.de(PATS.find(x => x.id === i)).minimo, id);
         if ((await p.$('#pq [data-v="modulo"]') !== null) !== hayMod) fallo(`${id}: «Módulo para calcar» ${hayMod ? 'no sale' : 'sale sin módulo'}`); else ok++;
         await p.click('#pq [data-v="mosaico"]'); const gu = await p.$$eval('#vista .guias circle', x => x.length);

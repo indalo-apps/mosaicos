@@ -7,7 +7,7 @@
   Mosaicos · Lacería con regla y compás (Real Alcázar de Sevilla y la Alhambra)
   © 2026 Carlos Moreno Otto. Todos los derechos reservados.
 -->
-<meta name="app-version" content="3.9">
+<meta name="app-version" content="3.10">
 <meta name="theme-color" content="#1f5f5b" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#15191a" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -585,6 +585,9 @@ html{scroll-padding-top:var(--fijo,0px)}
 /* En Estrellas, Rosetas y Alicatados las etapas suben con la página: siguen siendo una fila con su propio desplazamiento (aunque caben enteras) */
 .etapas:not(.tabs){overflow-x:auto;scrollbar-width:none;padding:3px;margin:6px -3px 7px}
 .etapas:not(.tabs)::-webkit-scrollbar{display:none}
+/* 3.10 · Listas de consejos del trabajo en papel (Tu papel, Teselar con papel cebolla, Calcar, Pintar) */
+.consejos-l{padding-left:20px;margin:6px 0}
+.consejos-l li{margin:0 0 6px}
 </style>
 <script>
 /* ===== Idioma (v1.5): español o inglés. «Automático» sigue al móvil (español, catalán, gallego y vasco → español) ===== */
@@ -824,8 +827,8 @@ const IK = (function(){
 <div class="barra-tabs" id="barra-etapas"><div class="tabs etapas" role="tablist" aria-label="Etapas">
   <button role="tab" id="t-trazado" aria-controls="tab-trazado" data-tab="trazado"><span>1</span>Trazar</button>
   <button role="tab" id="t-teselar" aria-controls="tab-teselar" data-tab="teselar"><span>2</span>Teselar</button>
-  <button role="tab" id="t-colorear" aria-controls="tab-colorear" data-tab="colorear"><span>3</span>Colorear</button>
-  <button role="tab" id="t-imprimir" aria-controls="tab-imprimir" data-tab="imprimir"><span>4</span>En papel</button></div></div>
+  <button role="tab" id="t-imprimir" aria-controls="tab-imprimir" data-tab="imprimir"><span>3</span>Calcar</button>
+  <button role="tab" id="t-colorear" aria-controls="tab-colorear" data-tab="colorear"><span>4</span>Pintar</button></div></div>
 <section id="tab-trazado" class="tab" role="tabpanel" aria-labelledby="t-trazado">
   <div class="tz">
     <div class="stage"><p class="paso-chip" id="paso-chip" aria-hidden="true"></p><div id="tzsvg" role="img" aria-label="Dibujo del paso"></div><p class="leyenda-paso" id="leyenda-paso" hidden><span class="lp-prev" aria-hidden="true"></span>Lo ya trazado <span class="lp-act" aria-hidden="true"></span>Este paso</p></div>
@@ -912,7 +915,7 @@ const IK = (function(){
       <div class="row"><label for="ts-marcar">Marcar los módulos</label><input type="checkbox" id="ts-marcar" checked></div>
 
       <p class="tip">En «Aprender a trazar», «Movimientos en el plano» enseña los cuatro movimientos con los que se generan todos los mosaicos.</p>
-      <div class="row" style="justify-content:flex-start;gap:8px;margin-top:10px"><button id="ts-ant">← Trazar</button><button id="ts-sig" class="on">Siguiente: colorear →</button></div>
+      <div class="row" style="justify-content:flex-start;gap:8px;margin-top:10px"><button id="ts-ant">← Trazar</button><button id="ts-sig" class="on">Siguiente: calcar →</button></div>
     </div></div>
   </div>
 </section>
@@ -947,7 +950,7 @@ const IK = (function(){
       <button class="camino" data-imp="piezas"><h2>✂️ Corte láser</h2><p>Las piezas del mosaico o la celosía de la cinta, en líneas de corte.</p></button>
     </div>
     <p class="hint" id="imp-info"></p>
-    <div class="row" style="justify-content:flex-start;gap:8px"><button id="imp-ant">← Colorear</button></div>
+    <div class="row" style="justify-content:flex-start;gap:8px"><button id="imp-ant">← Teselar</button><button id="imp-sig" class="on">Siguiente: pintar →</button></div>
   </div>
 </section>
 </main>
@@ -1180,6 +1183,11 @@ const ES_EN={
  "← Trazar":"← Draw",
  "Siguiente: colorear →":"Next: color →",
  "← Colorear":"← Color",
+ "Calcar":"Transfer",
+ "Pintar":"Paint",
+ "Siguiente: calcar →":"Next: transfer →",
+ "Siguiente: pintar →":"Next: paint →",
+ "← Teselar":"← Tessellate",
  "📄 Lámina para pintar":"📄 Coloring sheet",
  "PDF en A5, A4 o A3, solo en línea, para la acuarela o los lápices. Con la lista de pinturas si eliges una marca.":"A5, A4 or A3 PDF, line art only, for watercolor or pencils. With the paint list if you pick a brand.",
  "🖼️ Imagen":"🖼️ Image",
@@ -4088,7 +4096,7 @@ document.addEventListener('click',e=>{const t=e.target;
   else if(t.closest&&t.closest('[data-tab]')){tab(t.closest('[data-tab]').dataset.tab);}
 });
 document.querySelector('.tabs').addEventListener('keydown',e=>{if(e.key!=='ArrowRight'&&e.key!=='ArrowLeft')return;e.preventDefault();
-  const E=['trazado','teselar','colorear','imprimir'],i=E.findIndex(n=>document.getElementById('tab-'+n).classList.contains('show')),n=E[(i+(e.key==='ArrowRight'?1:3))%4];tab(n);document.querySelector(`[data-tab="${n}"]`).focus();});
+  const E=['trazado','teselar','imprimir','colorear'],i=E.findIndex(n=>document.getElementById('tab-'+n).classList.contains('show')),n=E[(i+(e.key==='ArrowRight'?1:3))%4];tab(n);document.querySelector(`[data-tab="${n}"]`).focus();});
 document.addEventListener('keydown',e=>{if(e.target.closest&&(e.target.closest('.tabs')||e.target.closest('#svg')||e.target.closest('input,textarea,select')))return;if(!document.getElementById('tab-trazado').classList.contains('show')||document.querySelector('.dlg:not([hidden])')||document.getElementById('ik-sheet'))return;
   if(e.key==='ArrowRight'&&step<pasos().length){step++;show();}else if(e.key==='ArrowLeft'&&step>0){step--;show();}});
 function tab(n,sinHash){document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('show',x.id==='tab-'+n));
@@ -4195,11 +4203,11 @@ function mostrar(v){tono(null);['inicio','aprender','alicatados','mis','recorrid
 function inicio(){mostrar('inicio');cab('Mosaicos',tr('Lacería con regla y compás','Strapwork with ruler and compass'),null,'');
   const u=store.get(ULT,null);let html='';
   if(u){const m=u.match(/^a\/([\w-]+)\/(\w+)$/),c=u.match(/^c\/([\w-]+)$/);
-    if(m&&PATS[m[1]]){const p=PATS[m[1]],e={trazado:tr('Trazar','Draw'),teselar:tr('Teselar','Tessellate'),colorear:tr('Colorear','Color'),imprimir:tr('En papel','On paper')}[m[2]]||'';
+    if(m&&PATS[m[1]]){const p=PATS[m[1]],e={trazado:tr('Trazar','Draw'),teselar:tr('Teselar','Tessellate'),colorear:tr('Pintar','Paint'),imprimir:tr('Calcar','Transfer')}[m[2]]||'';
       html=`${miniatura(p).replace('width="48" height="48"','width="44" height="44"')}<span><small>${tr('Seguir donde lo dejaste','Continue where you left off')}</small><b>${p.nombre} · ${e}</b></span>`;}
     else if(c){const k=CONS.L.find(x=>x.id===c[1]);if(k)html=`${mini(k)}<span><small>${tr('Seguir donde lo dejaste','Continue where you left off')}</small><b>${lt(k.nombre)}</b></span>`;}}
   // 3.2: si lo último que se abrió es de Estrellas o de Rosetas (con su resumen), se sigue allí
-  const R=resumenCol(),ICO={'estrellas.html':'estrellas-icono.svg','rosetas.html':'rosetas-icono.svg'},ETQ={trazar:tr('Trazar','Draw'),teselar:tr('Teselar','Tessellate'),colorear:tr('Colorear','Color'),papel:tr('En papel','On paper')};
+  const R=resumenCol(),ICO={'estrellas.html':'estrellas-icono.svg','rosetas.html':'rosetas-icono.svg'},ETQ={proyecto:tr('Tu papel','Your paper'),trazar:tr('Trazar','Draw'),teselar:tr('Teselar','Tessellate'),papel:tr('Calcar','Transfer'),colorear:tr('Pintar','Paint')};
   const otra=R.ultimo&&ICO[R.ultimo.pag]&&R.ultimo.t>(store.get(ULT+'-t',0)||0)?R.ultimo:null;
   if(otra)html=`<img src="${ICO[otra.pag]}" alt="" width="44" height="44" class="seguir-ic"><span><small>${tr('Seguir donde lo dejaste','Continue where you left off')} · ${otra.coleccion}</small><b>${otra.nombre} · ${ETQ[otra.etapa]||''}</b></span>`;
   $('seguir').hidden=!html;if(html){$('seguir').innerHTML=html;$('seguir').href=otra?otra.pag+otra.h:'#'+u;}
@@ -4613,12 +4621,12 @@ const ALIC_PRUEBA=['lazo8','zaguan','toledanos','cenador6','munecas17','cubos','
 document.querySelector('#tab-teselar .ex-rep').addEventListener('click',e=>{const b=e.target.closest('[data-ts]');if(!b)return;const k=b.dataset.ts;EX[k]=Math.max(1,Math.min(10,EX[k]+ +b.dataset.d));exGuardar();pintarTeselar();});
 $('ts-marcar').addEventListener('change',e=>{TS.marcar=e.target.checked;pintarTeselar();});
 $('ts-forma').addEventListener('click',e=>{const b=e.target.closest('[data-forma]');if(!b)return;TS.forma=b.dataset.forma;pintarTeselar();const n=$('ts-forma').querySelector(`[data-forma="${TS.forma}"]`);if(n)n.focus();});
-$('ts-ant').onclick=()=>window.tabEtapa('trazado');$('ts-sig').onclick=()=>window.tabEtapa('colorear');
+$('ts-ant').onclick=()=>window.tabEtapa('trazado');$('ts-sig').onclick=()=>window.tabEtapa('imprimir');
 // ---- Imprimir
 window.pintarImprimir=function(){$('imp-info').textContent=tr(`Se imprime el dibujo de ${EX.c} × ${EX.r} módulos que elegiste en Teselar, con tus colores de Colorear. Podrás cambiarlo en la ventana siguiente.`,`It prints the ${EX.c} × ${EX.r} module drawing you chose in Tessellate, with your colors from Color. You can change it in the next window.`);
   pintarPapel(tsConstruir(EX.c,EX.r,TS.marcar,TS.color));};
 document.querySelector('#tab-imprimir .caminos').addEventListener('click',e=>{const b=e.target.closest('[data-imp]');if(!b)return;EX.modo=b.dataset.imp;exGuardar();exPintar();window.abrirDlg('dlg-exportar');});
-$('imp-ant').onclick=()=>window.tabEtapa('colorear');
+$('imp-ant').onclick=()=>window.tabEtapa('teselar');$('imp-sig').onclick=()=>window.tabEtapa('colorear');
 // ---- Glosario
 // Dibujo de cada figura del glosario (v2.14): la pieza resaltada en oscuro sobre un alicatado de la app, con el resto en claro
 const GLO_IMG={'Alfardón':['alfardones',[0,1],1],'Almendrilla':['jambas31',[12,13],0.5],'Candilejo':['jambas31',[8,9,10,11],0.5],'Sino':['jambas31',[0,3],0.5],'Zafate (o azafate)':['jambas31',[1,2,4,5,6],0.5],'Rueda':['jambas31',null,0.5]},GLO_CACHE={};
@@ -4776,6 +4784,7 @@ velar();
   const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
   const VERSION=(q('meta[name="app-version"]')||{}).content||'dev';
   const NOVEDADES=EN?[
+    ["3.10",["📐 The stages now follow the work on paper: Your paper, Draw, Tessellate, Transfer and Paint (Stars, Rosettes and new tile patterns, in Spanish)","🧻 Tessellate: how to tessellate on paper by tracing with tracing paper, piece by piece from the centre","✏️ Transfer: measurements, templates and three ways to transfer the drawing to watercolour paper","🖌️ Paint (formerly Color): watercolour tips. In the Alcázar and the Alhambra, Transfer now comes before Paint"]],
     ["3.9",["🎨 One look across the app: the same header, the same stages (always fully visible) and the same cards in the Alcázar, the Alhambra, Stars and Rosettes","🖼 Thumbnails filled in light and dark in Stars and Rosettes, and in their own colours in the tilings: the pattern reads by lightness, not only by colour","🏠 Home: the four collections in a 2 × 2 grid and a more legible title","✏️ Tracing on the phone: step numbers sit in a single row that slides; the tile edge is always dashed","🎨 Colouring: each palette is shown as a wide strip of its colours","📲 The install notice only appears on the home screen, not over a drawing"]],
     ["3.8",["🪢 New tilings: interlacing in Colour and the image (straps go over and under, alternating)","∞ The eight-fold knot joins the new tilings, with its module, symmetries and palettes","✒️ On paper › Repeated mosaic: pen SVG (Cricut) in Stars, Rosettes and tilings"]],
     ["3.7",["✔️ Stars and Rosettes: “Check before you go on” at each drawing step","💡 “Why is it done this way?” on every step of Stars and the remaining ones of Rosettes","▭ Tessellate (Stars, Rosettes and tilings): new two-piece shape, rectangle or square on point, depending on the lattice"]],
@@ -4832,6 +4841,7 @@ velar();
     ["1.2",["⬇️ Export: SVG, PNG and laser cutting files"]],
     ["1.1",["📲 Installs on your phone like an app","📶 Works offline","🔄 Updates itself"]],
   ]:[
+    ["3.10",["📐 Las etapas van en el orden del trabajo en papel: Tu papel, Trazar, Teselar, Calcar y Pintar. Primero eliges la hoja de acuarela y el tamaño de la pieza; al final se pinta","🧻 Teselar: cómo teselar en el papel calcando con papel cebolla, pieza a pieza desde el centro","✏️ Calcar: las medidas y las plantillas, y tres maneras de pasar el dibujo al papel de acuarela (grafito por detrás, papel de transferencia o a contraluz)","🖌️ Pintar (antes Colorear): consejos para pintar con acuarela. En el Alcázar y la Alhambra, Calcar va ya antes que Pintar"]],
     ["3.9",["🎨 Un solo aspecto en toda la app: la misma cabecera, las mismas etapas (siempre enteras a la vista) y las mismas tarjetas en el Alcázar, la Alhambra, Estrellas y Rosetas","🖼 Miniaturas rellenas en claro y oscuro en Estrellas y Rosetas, y con los colores de su zócalo en los alicatados: el patrón se reconoce por la claridad, no solo por el color","🏠 Portada: las cuatro colecciones en cuadrícula de 2 × 2 y el título más legible","✏️ Trazar en el móvil: los números de paso van en una sola fila que se desliza; el borde de la loseta sale siempre a rayas","🎨 Colorear: cada paleta se ve como una tira ancha con sus colores","📲 El aviso de instalar solo sale en la portada, no encima de un dibujo"]],
     ["3.8",["🪢 Alicatados nuevos: el entrelazado en Colorear y en la imagen (las cintas pasan por encima y por debajo, alternando)","∞ El lazo de 8 entra en los alicatados nuevos, con su módulo, sus simetrías y sus paletas","✒️ En papel › Mosaico repetido: SVG para rotulador (Cricut) en Estrellas, Rosetas y alicatados"]],
     ["3.7",["✔️ Estrellas y Rosetas: «Comprueba antes de seguir» en cada paso de Trazar, con lo que se puede mirar con la regla, el compás o girando el papel","💡 «¿Por qué se hace así?» en todos los pasos de Estrellas y en los que faltaban de Rosetas","▭ Teselar (Estrellas, Rosetas y alicatados): nueva forma de dos piezas, el rectángulo o el cuadrado en punta, según la red"]],

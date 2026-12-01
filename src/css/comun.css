@@ -79,3 +79,6 @@
 /* En Estrellas, Rosetas y Alicatados las etapas suben con la página: siguen siendo una fila con su propio desplazamiento (aunque caben enteras) */
 .etapas:not(.tabs){overflow-x:auto;scrollbar-width:none;padding:3px;margin:6px -3px 7px}
 .etapas:not(.tabs)::-webkit-scrollbar{display:none}
+/* 3.10 · Listas de consejos del trabajo en papel (Tu papel, Teselar con papel cebolla, Calcar, Pintar) */
+.consejos-l{padding-left:20px;margin:6px 0}
+.consejos-l li{margin:0 0 6px}

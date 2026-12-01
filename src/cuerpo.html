@@ -41,8 +41,8 @@
 <div class="barra-tabs" id="barra-etapas"><div class="tabs etapas" role="tablist" aria-label="Etapas">
   <button role="tab" id="t-trazado" aria-controls="tab-trazado" data-tab="trazado"><span>1</span>Trazar</button>
   <button role="tab" id="t-teselar" aria-controls="tab-teselar" data-tab="teselar"><span>2</span>Teselar</button>
-  <button role="tab" id="t-colorear" aria-controls="tab-colorear" data-tab="colorear"><span>3</span>Colorear</button>
-  <button role="tab" id="t-imprimir" aria-controls="tab-imprimir" data-tab="imprimir"><span>4</span>En papel</button></div></div>
+  <button role="tab" id="t-imprimir" aria-controls="tab-imprimir" data-tab="imprimir"><span>3</span>Calcar</button>
+  <button role="tab" id="t-colorear" aria-controls="tab-colorear" data-tab="colorear"><span>4</span>Pintar</button></div></div>
 <section id="tab-trazado" class="tab" role="tabpanel" aria-labelledby="t-trazado">
   <div class="tz">
     <div class="stage"><p class="paso-chip" id="paso-chip" aria-hidden="true"></p><div id="tzsvg" role="img" aria-label="Dibujo del paso"></div><p class="leyenda-paso" id="leyenda-paso" hidden><span class="lp-prev" aria-hidden="true"></span>Lo ya trazado <span class="lp-act" aria-hidden="true"></span>Este paso</p></div>
@@ -129,7 +129,7 @@
       <div class="row"><label for="ts-marcar">Marcar los módulos</label><input type="checkbox" id="ts-marcar" checked></div>
 
       <p class="tip">En «Aprender a trazar», «Movimientos en el plano» enseña los cuatro movimientos con los que se generan todos los mosaicos.</p>
-      <div class="row" style="justify-content:flex-start;gap:8px;margin-top:10px"><button id="ts-ant">← Trazar</button><button id="ts-sig" class="on">Siguiente: colorear →</button></div>
+      <div class="row" style="justify-content:flex-start;gap:8px;margin-top:10px"><button id="ts-ant">← Trazar</button><button id="ts-sig" class="on">Siguiente: calcar →</button></div>
     </div></div>
   </div>
 </section>
@@ -164,7 +164,7 @@
       <button class="camino" data-imp="piezas"><h2>✂️ Corte láser</h2><p>Las piezas del mosaico o la celosía de la cinta, en líneas de corte.</p></button>
     </div>
     <p class="hint" id="imp-info"></p>
-    <div class="row" style="justify-content:flex-start;gap:8px"><button id="imp-ant">← Colorear</button></div>
+    <div class="row" style="justify-content:flex-start;gap:8px"><button id="imp-ant">← Teselar</button><button id="imp-sig" class="on">Siguiente: pintar →</button></div>
   </div>
 </section>
 </main>

@@ -8,7 +8,7 @@
   © 2026 Carlos Moreno Otto. Todos los derechos reservados.
 -->
 <!-- Colección de la app Mosaicos (indalo-apps/mosaicos), antes app aparte (indalo-apps/rosetas). -->
-<meta name="app-version" content="3.9">
+<meta name="app-version" content="3.10">
 <meta name="theme-color" content="#1e5a4f" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#13171d" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -401,6 +401,9 @@ details summary{min-height:44px;display:flex;align-items:center;cursor:pointer}
 /* En Estrellas, Rosetas y Alicatados las etapas suben con la página: siguen siendo una fila con su propio desplazamiento (aunque caben enteras) */
 .etapas:not(.tabs){overflow-x:auto;scrollbar-width:none;padding:3px;margin:6px -3px 7px}
 .etapas:not(.tabs)::-webkit-scrollbar{display:none}
+/* 3.10 · Listas de consejos del trabajo en papel (Tu papel, Teselar con papel cebolla, Calcar, Pintar) */
+.consejos-l{padding-left:20px;margin:6px 0}
+.consejos-l li{margin:0 0 6px}
 </style>
 <script>
 /* ===== Idioma: por ahora la app está solo en español (el kit común usa tr() y EN) ===== */
@@ -2690,11 +2693,11 @@ window.COLECCION = {
         <li><b>Una pieza que se repite:</b> se dibuja una sola pieza (un hexágono, un cuadrado…) y se calca en papel vegetal para repetirla. Las líneas pasan de una pieza a la siguiente.</li>
         <li><b>Líneas de lápiz y de rotulador:</b> primero se hacen las líneas de construcción, finas y a lápiz; luego se repasan con rotulador los tramos que forman el dibujo.</li>
         <li><b>Todo se hace uniendo cruces:</b> ninguna línea va «a ojo»; siempre va de un cruce a otro. Los cuadraditos marcan los cruces importantes y el círculo con punto, dónde pinchar el compás.</li>
-        <li><b>Para el mosaico entero,</b> «En papel» te da una plantilla con la pieza repetida a la medida de tu hoja.</li>`
+        <li><b>Para el mosaico entero,</b> «Calcar» te da una plantilla con la pieza repetida a la medida de tu hoja.</li>`
 };
 /* ===== Motor común de las colecciones Estrellas y Rosetas: pantallas (© 2026 Carlos Moreno Otto) =====
    Sale de Rosetas 1.16 (3.1). Cada página define antes COLECCION: nombre, clave de guardado, patrones y textos.
-   Los patrones con red de repetición (rep) tienen cuatro etapas (Trazar, Teselar, Colorear y En papel);
+   Los patrones con red de repetición (rep) tienen cinco etapas, en el orden del trabajo en papel (3.10): Tu papel, Trazar, Teselar (con papel cebolla), Calcar (al papel de acuarela) y Pintar;
    los sueltos (rosetones, sin rep), tres: se trazan en una circunferencia, se colorean y se pasan al papel. */
 (function () {
   const COL = window.COLECCION;
@@ -2913,7 +2916,7 @@ window.COLECCION = {
     if (volver) { $('volver-t').textContent = volver.t; $('volver-sr').textContent = ''; $('volver').setAttribute('aria-label', 'Volver a ' + volver.t); $('volver').onclick = () => { location.hash = volver.h; }; }
   }
   function ruta() {
-    const h = location.hash.replace(/^#/, ''), m = h.match(/^e\/([\w-]+)(?:\/(trazar|teselar|colorear|papel))?$/);
+    const h = location.hash.replace(/^#/, ''), m = h.match(/^e\/([\w-]+)(?:\/(proyecto|trazar|teselar|colorear|papel))?$/);
     if (m && porId(m[1]) && COL.trazarExterno && (m[2] || 'trazar') === 'trazar') { location.replace(COL.trazarExterno(m[1])); return; }
     if (m && porId(m[1])) verEstrella(porId(m[1]), m[2] === 'teselar' && suelto(porId(m[1])) ? 'trazar' : m[2] || 'trazar'); else verInicio();
     DIBUJO.encendida.aplicar();
@@ -2932,7 +2935,7 @@ window.COLECCION = {
   function verInicio() {
     cabecera(null); document.title = COL.nombre; pantalla = null;
     const u = EST.ultimo && porId(EST.ultimo.id);
-    const ETAPA = { trazar: 'Trazar', teselar: 'Teselar', colorear: 'Colorear', papel: 'En papel' };
+    const ETAPA = { proyecto: 'Tu papel', trazar: 'Trazar', teselar: 'Teselar', papel: 'Calcar', colorear: 'Pintar' };
     // Con libros (Estrellas): selector de libro y, en el segundo, los dibujos por niveles
     const LB = COL.libros, libro = LB ? (LB[EST.libro] ? +EST.libro : +Object.keys(LB)[0]) : 0;
     const lista = LB ? PATS.filter(p => (p.libro || 1) === libro) : PATS, L = LB ? LB[libro] : COL;
@@ -2945,7 +2948,7 @@ window.COLECCION = {
       ${u ? `<a class="seguir" href="#e/${u.id}/${EST.ultimo.etapa}">${mini(u)}<span><small>Seguir donde lo dejaste</small><b>${esc(u.nombre)}</b> · ${ETAPA[EST.ultimo.etapa] || 'Trazar'}${EST.ultimo.etapa === 'trazar' && PP(u.id).paso ? `, paso ${PP(u.id).paso} de ${u.pasos.length}` : ''}</span></a>` : ''}
       ${LB ? `<div class="libros-sel mt" role="group" aria-label="Libro">${Object.keys(LB).map(Number).map(k => `<button data-libro="${k}" aria-pressed="${k === libro}"><span class="lb-n">${LB[k].boton}</span><span class="lb-c">${PATS.filter(p => (p.libro || 1) === k).length} dibujos</span></button>`).join('')}</div>` : ''}
       ${grupos.map(([tit, gr]) => `<h2>${tit}</h2>
-      <ul class="galeria">${gr.map(p => `<li><a class="tarjeta" href="#e/${p.id}/${COL.trazarExterno ? 'teselar' : 'trazar'}">${mini(p)}<span><b><span class="num">${p.n}</span>${esc(p.nombre)}</b><span class="lugar">${esc(p.lugar)}, ${esc(p.ciudad)} · ${esc(COL.fechaLista(p))}</span>
+      <ul class="galeria">${gr.map(p => `<li><a class="tarjeta" href="#e/${p.id}/${entrada(p)}">${mini(p)}<span><b><span class="num">${p.n}</span>${esc(p.nombre)}</b><span class="lugar">${esc(p.lugar)}, ${esc(p.ciudad)} · ${esc(COL.fechaLista(p))}</span>
         <span class="datos"><span>${p.pasos.length} pasos</span><span>${esc(forma(p))}</span>${dif(p)}</span>${hechos(p.id)}</span></a></li>`).join('')}</ul>`).join('')}
       ${COL.notaLista ? COL.notaLista(libro, lista) : ''}
       <section class="consejos"><h2>Antes de empezar</h2>${L.corto ? `<p class="sobre-col">${esc(L.texto)}</p>` : ''}<ul>${COL.consejos(libro)}</ul></section>`;
@@ -2960,13 +2963,16 @@ window.COLECCION = {
     const d = pat.div, id = [5, 10].includes(d) ? 'pent-dec' : [4, 8, 16].includes(d) ? 'cuad-oct-circ' : [3, 6, 12].includes(d) ? 'tri-hex' : pat.pieza === 'cuadrado' ? 'cuad-oct-circ' : /hex|tri|rombo/.test(pat.pieza || '') ? 'tri-hex' : null;
     return `<p class="repaso muted" style="margin:10px 0 0">Para repasar en «Aprender a trazar»: ${id ? `<a href="index.html#c/${id}">${REPASO[id]}</a> · ` : ''}<a href="index.html#c/estrellas">Polígonos estrellados y estrellas</a> · <a href="index.html#glosario">Glosario</a></p>`;
   }
+  // Al abrir un dibujo desde la lista: «Tu papel» si aún no se ha empezado; si no, Trazar (o Teselar en los alicatados, que trazan en Mosaicos)
+  const entrada = p => { const q = EST.p[p.id]; return q && (q.paso || q.trazada || q.tam || q.radioMos) ? (COL.trazarExterno ? 'teselar' : 'trazar') : 'proyecto'; };
   // ---------- Un patrón ----------
   let pantalla = null;
   function verEstrella(pat, etapa) {
     cabecera({ t: 'Inicio', h: '#inicio' }); document.title = pat.nombre + ' · ' + COL.nombre;
     EST.ultimo = { id: pat.id, etapa }; if (COL.libros) EST.libro = pat.libro || 1; guardar();
     resumir({ h: '#e/' + pat.id + '/' + etapa, nombre: pat.nombre, etapa });
-    const ET = [['trazar', 'Trazar'], ...(suelto(pat) ? [] : [['teselar', 'Teselar']]), ['colorear', 'Colorear'], ['papel', 'En papel']];
+    // Orden del trabajo en papel (3.10): elegir la hoja, trazar, teselar con papel cebolla, calcar al papel de acuarela y pintar
+    const ET = [['proyecto', 'Tu papel'], ['trazar', 'Trazar'], ...(suelto(pat) ? [] : [['teselar', 'Teselar']]), ['papel', 'Calcar'], ['colorear', 'Pintar']];
     main.innerHTML = `
       <div class="ficha">${mini(pat)}<div><h1>${esc(pat.nombre)}</h1><a class="mapa" href="https://www.google.com/maps/search/?api=1&amp;query=${encodeURIComponent(pat.lugar + ', ' + pat.ciudad)}" target="_blank" rel="noopener"><span class="pin" aria-hidden="true">📍</span><span><u>${esc(pat.lugar)}, ${esc(pat.ciudad)}</u> · ${esc(COL.fechaFicha(pat))}<span class="sr-only"> (ver en Google Maps)</span></span></a></div></div>
       ${etapa === 'trazar' ? `<p class="intro">${esc(pat.intro)}</p>` : ''}
@@ -2975,7 +2981,7 @@ window.COLECCION = {
     // Alicatados (adaptador): Trazar sigue en Mosaicos, con los pasos del libro
     main.querySelectorAll('[data-et]').forEach(b => b.onclick = () => { if (b.dataset.et === 'trazar' && COL.trazarExterno) { location.href = COL.trazarExterno(pat.id); return; } if (b.dataset.et !== etapa) { history.replaceState(null, '', '#e/' + pat.id + '/' + b.dataset.et); verEstrella(pat, b.dataset.et); main.querySelector('[aria-selected="true"]').focus(); } });
     pantalla = etapa; llenarMinis();
-    if (etapa === 'trazar') trazar(pat); else if (etapa === 'teselar') teselar(pat); else if (etapa === 'colorear') colorear(pat); else papel(pat);
+    if (etapa === 'trazar') trazar(pat); else if (etapa === 'teselar') teselar(pat); else if (etapa === 'colorear') colorear(pat); else papel(pat, etapa === 'proyecto' ? 'proyecto' : 'calcar');
   }
 
   // Pantalla encendida mientras se traza (kit de dibujo), si se ha pedido
@@ -3056,9 +3062,9 @@ window.COLECCION = {
       $('porque').hidden = !pq; $('porque').open = false; $('porque-txt').textContent = pq;
       $('comprueba').hidden = !ck.length; $('comprueba').innerHTML = ck.length ? '<p class="ok-t"><b>✓ Comprueba antes de seguir</b></p><ul>' + ck.map(t => `<li>${t}</li>`).join('') + '</ul>' : '';
       $('ant').disabled = pos === 0;
-      $('sig').textContent = objetivo ? 'Empezar ›' : fin ? (sl ? 'Siguiente: colorear ›' : 'Siguiente: teselar ›') : 'Siguiente ›';
+      $('sig').textContent = objetivo ? 'Empezar ›' : fin ? (sl ? 'Siguiente: calcar ›' : 'Siguiente: teselar ›') : 'Siguiente ›';
       $('fila-lapiz').hidden = !fin; $('fila-hecho').hidden = !fin;
-      // Medidas en cm de este paso, para el papel y el tamaño de pieza elegidos en «En papel»
+      // Medidas en cm de este paso, para el papel y el tamaño de pieza elegidos en «Tu papel»
       const m = tarjetaMedidas(pat, pos - 1);
       $('med-paso').hidden = !m; $('med-paso').innerHTML = m;
       if (fin && !st.trazada) { st.trazada = true; }
@@ -3066,7 +3072,7 @@ window.COLECCION = {
     }
     const ir = (d, foco) => {
       if (dv >= 0) { dv += d; if (dv < 0 || dv >= DV.length) { dv = -1; pintar(false); } else pintar(d > 0); verTexto(foco); return; }
-      if (d > 0 && pos === N) { location.hash = '#e/' + pat.id + (suelto(pat) ? '/colorear' : '/teselar'); return; }
+      if (d > 0 && pos === N) { location.hash = '#e/' + pat.id + (suelto(pat) ? '/papel' : '/teselar'); return; }
       const n = Math.max(0, Math.min(N, pos + d)); if (n === pos) return; pos = n; pintar(d > 0);
       verTexto(foco);
     };
@@ -3135,7 +3141,7 @@ window.COLECCION = {
               <label class="fila"><input type="radio" name="ts-ver" value="formar"> Cómo se forma ${FM.que} con ${FM.unidad}</label>
             </fieldset>
             <div id="ts-form">
-              <p class="muted" style="margin:0 0 8px">${MD.minimo ? `El módulo es ${MD.minimo.frac === 2 ? 'media pieza' : `1/${MD.minimo.frac} de la pieza`}. Cálcalo en papel vegetal y, copia a copia, gíralo o dale la vuelta alrededor del centro de la pieza (la cruz) hasta llenarla. En «En papel» tienes su plantilla.` : `Esta pieza no tiene simetrías por dentro: ella misma es el módulo mínimo. Junto a su reflejo forma el bloque, que se repite desplazándolo.`}</p>
+              <p class="muted" style="margin:0 0 8px">${MD.minimo ? `El módulo es ${MD.minimo.frac === 2 ? 'media pieza' : `1/${MD.minimo.frac} de la pieza`}. Cálcalo en papel vegetal y, copia a copia, gíralo o dale la vuelta alrededor del centro de la pieza (la cruz) hasta llenarla. En «Calcar» tienes su plantilla.` : `Esta pieza no tiene simetrías por dentro: ella misma es el módulo mínimo. Junto a su reflejo forma el bloque, que se repite desplazándolo.`}</p>
               <div class="ex-rep"><div><span id="ts-nl">Copias</span><div class="paso"><button data-nf="-1" aria-label="Una copia menos">−</button><output id="ts-n" aria-labelledby="ts-nl" aria-live="polite"></output><button data-nf="1" aria-label="Una copia más">+</button></div></div></div>
               <div class="ops mt"><button id="ts-play">▶ Ver todas, una a una</button><button id="ts-otra">Empezar de nuevo</button></div>
               <p id="ts-paso" aria-live="polite" style="margin:8px 0 0"></p>
@@ -3174,7 +3180,18 @@ window.COLECCION = {
             ${controlGiro('ts-giro')}
             <p class="muted" style="margin:4px 0 0">El giro vale también para Colorear, la imagen y la plantilla del mosaico.</p>
             <p class="muted" id="ts-cuenta" aria-live="polite" style="margin:8px 0 0"></p>
-            <div class="ops mt"><button id="ts-ant">‹ Trazar</button><button class="prim" id="ts-sig">Siguiente: colorear ›</button></div>
+            <div class="ops mt"><button id="ts-ant">‹ Trazar</button><button class="prim" id="ts-sig">Siguiente: calcar ›</button></div>
+          </section>
+          <section class="tarj"><h2 style="margin-top:0">Teselar con papel cebolla</h2>
+            <p style="margin-top:0">En el papel se tesela calcando: no hace falta trazar cada pieza con el compás.</p>
+            <ol class="consejos-l">
+              <li>Traza una pieza en papel normal y repásala con rotulador fino.</li>
+              <li>Pon encima el papel cebolla, sujétalo con cinta y calca la pieza con sus marcas: una cruz en cada esquina y otra en el centro.</li>
+              <li>Para la pieza de al lado, mueve el papel cebolla hasta que tu pieza quede debajo de ese sitio, con las cruces de las esquinas sobre las ya calcadas, y calca otra vez.${refl ? ' Aquí la de al lado va reflejada: calca una vez la pieza y su reflejo, y repite ese par.' : ''}</li>
+              <li>Empieza por la pieza del centro y ve hacia fuera: así el error no se acumula en un lado.</li>
+              ${MD.minimo ? '<li>Con el módulo es igual, pero girando el papel cebolla alrededor de la cruz del centro (sujeto con un alfiler) o dándole la vuelta, como en «Cómo se forma».</li>' : ''}
+            </ol>
+            <p class="muted" style="margin-bottom:0">Las plantillas del módulo y del mosaico, con las marcas para calcar, están en «Calcar».</p>
           </section>
         </div>
       </div>`;
@@ -3332,7 +3349,7 @@ window.COLECCION = {
     $('ts-rombo').querySelector('.ex-rep').onclick = e => { const b = e.target.closest('[data-rb]'); if (!b) return; const v = Math.max(1, Math.min(6, (b.dataset.rb === 'a' ? ra : rb) + +b.dataset.d)); if (b.dataset.rb === 'a') ra = v; else rb = v; guardarCorte(); pintar(); };
     enlazarGiro('ts-giro', pat, () => pintar());
     $('ts-ant').onclick = () => { parar(); if (COL.trazarExterno) location.href = COL.trazarExterno(pat.id); else location.hash = '#e/' + pat.id + '/trazar'; };
-    $('ts-sig').onclick = () => { parar(); location.hash = '#e/' + pat.id + '/colorear'; };
+    $('ts-sig').onclick = () => { parar(); location.hash = '#e/' + pat.id + '/papel'; };
     pintar();
   }
   // El mosaico para colorear: cada pieza se dibuja en todas sus copias (todas llevan el mismo número y se pintan a la vez)
@@ -3373,7 +3390,23 @@ window.COLECCION = {
     }
     return fondo + gGiro(g, o + `<g style="--d-tinta:${L[1]}">${mosaico(pat, h, { giro: !!g })}</g>`);
   }
-  // ---------- 3 · Colorear (la etapa entera es del kit de dibujo; «Otro color» activado) ----------
+  // 5 · Pintar (3.10): lo de Colorear del kit y, debajo, cómo pintarlo en acuarela; ya no hay «Siguiente: en papel»
+  function consejosPintar() {
+    const ap = $('a-papel'); if (ap) ap.hidden = true;
+    const panel = $('etapa').querySelector('.panel') || $('etapa');
+    panel.insertAdjacentHTML('beforeend', `<section class="tarj" id="tarj-pintar"><h2 style="margin-top:0">Al pintar con acuarela</h2>
+            <ul class="consejos-l" style="margin-bottom:0">
+              <li>Primero los colores claros y al final los oscuros («Orden para pintar» te dice cuál va antes).</li>
+              <li>No pintes a la vez dos piezas que se tocan: mientras están húmedas, el color pasa de una a otra. Pinta piezas separadas, deja secar y sigue con las de al lado.</li>
+              <li>Prepara de una vez la mezcla de cada color para toda su superficie: si se acaba a mitad, cuesta volver a acertar el mismo tono.</li>
+              <li>Prueba cada color en un trozo del mismo papel: al secar queda más claro.</li>
+              <li>Quita la cinta cuando todo esté seco, despacio y tirando hacia fuera del dibujo.</li>
+            </ul>
+            <div class="ops mt"><button id="pn-ant">‹ Calcar</button></div>
+          </section>`);
+    $('pn-ant').onclick = () => { location.hash = location.hash.replace(/\/colorear$/, '/papel'); };
+  }
+  // ---------- 5 · Pintar (antes Colorear; la etapa entera es del kit de dibujo; «Otro color» activado) ----------
   // Colorear un rosetón suelto: sus piezas dentro de la circunferencia (como en Estrellas)
   function colorearSuelto(pat) {
     const st = PP(pat.id), { caras, ngrupos } = CARAS.calcular(pat);
@@ -3389,8 +3422,9 @@ window.COLECCION = {
       aria: `Dibujo para colorear: ${caras.length} piezas. Toca una pieza para pintarla con el color elegido. Con el teclado, flechas para elegir pieza e Intro para pintarla.`,
       svg, vb: () => VB,
       imagen: () => ({ cuerpo: svg(st.colores, st.lineas, -1), vb: VB, trazo: 0.012, nombre: `estrella-${pat.id}.png` }),
-      papel: '#e/' + pat.id + '/papel', otroColor: !!COL.otroColor
+      otroColor: !!COL.otroColor
     });
+    consejosPintar();
   }
   function colorear(pat) {
     if (suelto(pat)) return colorearSuelto(pat);
@@ -3430,11 +3464,11 @@ window.COLECCION = {
       svg: (cols, lin, sel, aqui) => svgColor(pat, cols, lin, sel, 0, aqui),
       vb: () => Rc ? vbCaja(cajaR) : vb(H),
       imagen: () => ({ cuerpo: svgColor(pat, st.colores, st.lineas, -1, H), vb: Rc ? vbCaja(cajaR) : vb(H), nombre: `mosaico-${pat.id}.png` }),
-      papel: '#e/' + pat.id + '/papel',
       nav, otroColor: !!COL.otroColor, vecinas: caras.every(c => c.vec) ? caras.map(c => c.vec) : undefined, propias: pat.propias, tituloPropias: 'Colores del alicatado',
       mini: cols => `<svg viewBox="${Rc ? vbCaja(cajaR) : vb(H * 0.7)}" aria-hidden="true" focusable="false">${svgColor(pat, cols, st.lineas, -1, H * 0.7)}</svg>`
     });
     if (nRefl) { $('refl-osc').checked = !!st.reflOscuro; $('refl-osc').onchange = e => { st.reflOscuro = e.target.checked; guardar(); api.pintar(); }; }
+    consejosPintar();
   }
 
   // ---------- 4 · En papel (el papel, la plantilla y las hojas A4 son del kit de dibujo) ----------
@@ -3607,7 +3641,7 @@ window.COLECCION = {
     return `<h3 style="margin-top:0">Medidas en tu papel</h3><p class="muted" style="margin:0">${nombrePapel(M)}, pieza de radio ${cm(M.R)}.</p>
       ${M.cabe ? '' : `<p class="aviso">⚠️ La pieza entera no cabe en este papel: como mucho, radio ${cm(M.Rmax)}.</p>`}
       <ul class="medidas">${L.map(([a, b]) => `<li><span>${a}</span><b${/·/.test(b) ? ' class="largo"' : ''}>${b}</b></li>`).join('')}</ul>${k === 0 ? figuraPartida(M) : ''}
-      <p style="margin:8px 0 0"><a href="#e/${pat.id}/papel">Cambiar el papel o el tamaño de la pieza ›</a></p>`;
+      <p style="margin:8px 0 0"><a href="#e/${pat.id}/proyecto">Cambiar el papel o el tamaño de la pieza ›</a></p>`;
   }
   // Aberturas del compás de cada paso de un rosetón suelto (las circunferencias y arcos, salvo la de partida)
   function compases(pat) {
@@ -3615,8 +3649,49 @@ window.COLECCION = {
     pat.pasos.forEach((p, k) => { if (k === 0) return; const rs = [...new Set((p.cons || []).concat(p.tinta || []).filter(e => e.t === 'c' || e.t === 'k').map(e => e.r.toFixed(6)))]; rs.forEach(r => o.push([k + 1, +r])); });
     return o;
   }
+  // ---------- 1 · Tu papel y 4 · Calcar (3.10) ----------
+  // Las dos salen de la misma pantalla de papel: «Tu papel» enseña la hoja y el tamaño de la pieza (se decide antes de trazar);
+  // «Calcar», las medidas, las plantillas y cómo pasar el dibujo al papel de acuarela.
+  const TXT_HOJA = `<section class="tarj" data-m="proyecto"><h2 style="margin-top:0">Tu hoja de acuarela</h2>
+            <p style="margin-top:0">Empieza por la hoja en la que vas a pintar. Con ella, la app calcula el tamaño de la pieza para que el mosaico quepa, y con esas medidas trazas, teselas y calcas.</p>
+            <ul class="consejos-l">
+              <li>Papel de acuarela de 300 g; el de grano fino (satinado) deja las líneas más limpias.</li>
+              <li>Deja al menos 2 cm de margen: la cinta de carrocero que sujeta la hoja tapa 1,5 o 2 cm de cada borde.</li>
+              <li>Para aprender, una pieza grande (5 cm de radio o más): los errores del compás se notan menos.</li>
+            </ul>
+            <div class="ops mt"><button class="prim" id="pp-sig">Siguiente: trazar ›</button></div>
+          </section>`;
+  const txtCalcar = pat => `<section class="tarj" data-m="calcar"><p id="cc-res" style="margin:0"></p><p style="margin:6px 0 0"><a href="#e/${pat.id}/proyecto">Cambiar el papel o el tamaño de la pieza ›</a></p></section>`;
+  const TXT_ACUARELA = `<section class="tarj" data-m="calcar"><h2 style="margin-top:0">Pasar al papel de acuarela</h2>
+            <p style="margin-top:0">Lo que has trazado y teselado en papel normal o cebolla se pasa a la hoja buena calcándolo. Tres maneras:</p>
+            <ul class="consejos-l">
+              <li><b>Grafito por detrás:</b> ennegrece el revés del dibujo con un lápiz blando (2B a 4B), ponlo sobre la hoja y repasa las líneas con un lápiz duro.</li>
+              <li><b>Papel de transferencia de grafito</b> entre el dibujo y la hoja. No uses papel carbón de oficina: su tinta no se borra.</li>
+              <li><b>A contraluz,</b> en una ventana o una mesa de luz. Con papel de 300 g se ve poco: el dibujo tiene que estar repasado en negro.</li>
+            </ul>
+            <p>Al calcar, aprieta poco (el surco recoge pigmento y queda una raya oscura) y deja poco grafito: bajo la acuarela ya no se borra. Aclara lo que sobre con goma moldeable antes de pintar. Encinta la hoja a una tabla antes de calcar, para que no se mueva.</p>
+            <p style="margin-bottom:0">Si no quieres teselar a mano, la plantilla «Mosaico repetido» trae el mosaico entero a tamaño real: imprímela y cálcala igual.</p>
+            <div class="ops mt"><button id="cc-ant"></button><button class="prim" id="cc-sig">Siguiente: pintar ›</button></div>
+          </section>`;
+  function etapaPapel(pat, modo) {
+    const e = $('etapa'), panel = e.querySelector('.panel');
+    // Las tarjetas del papel: cada una a su etapa
+    [['pp', 'proyecto'], ['pt', 'proyecto'], ['lista', 'calcar'], ['pq', 'calcar']].forEach(([id, m]) => { const x = $(id); if (x) x.closest('section').dataset.m = m; });
+    panel.insertAdjacentHTML('afterbegin', txtCalcar(pat)); panel.insertAdjacentHTML('beforeend', TXT_HOJA + TXT_ACUARELA);
+    panel.querySelectorAll('[data-m]').forEach(x => { x.hidden = x.dataset.m !== modo; });
+    $('pp-sig').onclick = () => { if (COL.trazarExterno) location.href = COL.trazarExterno(pat.id); else location.hash = '#e/' + pat.id + '/trazar'; };
+    const ant = suelto(pat) ? 'trazar' : 'teselar';
+    $('cc-ant').textContent = '‹ ' + (ant === 'trazar' ? 'Trazar' : 'Teselar');
+    $('cc-ant').onclick = () => { if (ant === 'trazar' && COL.trazarExterno) location.href = COL.trazarExterno(pat.id); else location.hash = '#e/' + pat.id + '/' + ant; };
+    $('cc-sig').onclick = () => { location.hash = '#e/' + pat.id + '/colorear'; };
+  }
+  // El resumen de arriba en «Calcar»: el papel y el tamaño elegidos en «Tu papel»
+  function resumenCalcar(pat, M) {
+    if (!$('cc-res')) return;
+    $('cc-res').innerHTML = M.ok ? `<b>${DIBUJO.nombrePapel(M.P, M.w, M.h).replace(/^./, c => c.toUpperCase())}</b>, margen ${cm(M.m)} · ${COL.sinRadio ? 'pieza de ' + cm(M.R * ladosPieza(pat)[0]) + ' de lado' : (suelto(pat) ? 'circunferencia de ' : 'pieza de ') + cm(M.R) + ' de radio'}` : 'El margen es demasiado grande para este papel.';
+  }
   // En papel de un rosetón suelto: la circunferencia de partida centrada, la más grande que cabe (como en Estrellas)
-  function papelSuelto(pat) {
+  function papelSuelto(pat, modo) {
     const st = PP(pat.id);
     $('etapa').innerHTML = `
       <div class="cz">
@@ -3627,13 +3702,14 @@ window.COLECCION = {
         </div>
         <div class="lienzo" style="order:1"><div class="papel-vista" id="vista"></div></div>
       </div>`;
+    etapaPapel(pat, modo);
     let que = ['inicio', 'lapiz', 'dibujo'].includes(st.plantilla) ? st.plantilla : 'inicio';
     $('hecho').checked = !!st.enPapel; $('hecho').onchange = e => { st.enPapel = e.target.checked; guardar(); };
     DIBUJO.enlazarPapel(EST, guardar, () => pintar());
     $('pq').onclick = e => { const b = e.target.closest('button'); if (b) { que = st.plantilla = b.dataset.v; guardar(); pintar(); } };
     function pintar() {
       const M = medidas(pat), Q = M.P, ok = M.ok;
-      DIBUJO.pintarPapel(Q);
+      DIBUJO.pintarPapel(Q); resumenCalcar(pat, M);
       $('pq').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === que));
       const filas = [['Papel', `${cm(M.w).replace(' cm', '')} × ${cm(M.h)}`], ['Radio de la circunferencia de partida', cm(M.R)], ['Centro: desde el borde izquierdo', cm(M.cx)], ['Centro: desde el borde de arriba', cm(M.cy)],
         ...(pat.marco === 'hexagono' ? [['Lado del hexágono del borde (igual al radio)', cm(M.R)]] : []), ...compases(pat).map(([k, r]) => [`Paso ${k}: abertura del compás`, cm(r * M.R)])];
@@ -3655,8 +3731,8 @@ window.COLECCION = {
     $('pdf-a4').onclick = async () => { const M = medidas(pat); $('pdf-msg').textContent = await DIBUJO.entregar(DIBUJO.pdfA4(M, doc => dibujar(doc, M), titulo(M)), `estrella-${pat.id}-${M.P.p}-hojas-A4.pdf`); };
     pintar();
   }
-  function papel(pat) {
-    if (suelto(pat)) return papelSuelto(pat);
+  function papel(pat, modo) {
+    if (suelto(pat)) return papelSuelto(pat, modo);
     const st = PP(pat.id), MDp = MODULOS.de(pat);
     $('etapa').innerHTML = `
       <div class="cz">
@@ -3676,6 +3752,7 @@ window.COLECCION = {
         </div>
         <div class="lienzo" style="order:1"><div class="papel-vista" id="vista"></div></div>
       </div>`;
+    etapaPapel(pat, modo);
     let que = ['lapiz', 'dibujo', 'mosaico', ...(MDp.minimo ? ['modulo'] : [])].includes(st.plantilla) ? st.plantilla : 'mosaico';
     // Tamaño de la pieza: al cambiar de modo, el valor nuevo da la misma pieza que había
     const LADOS = ladosPieza(pat);
@@ -3701,7 +3778,7 @@ window.COLECCION = {
     $('pt-guias').checked = st.guias !== false; $('pt-guias').onchange = e => { st.guias = e.target.checked; guardar(); pintar(); };
     function pintar() {
       const M = medidas(pat), Q = M.P;
-      DIBUJO.pintarPapel(Q);
+      DIBUJO.pintarPapel(Q); resumenCalcar(pat, M);
       $('pq').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === que));
       $('pmos').hidden = que !== 'mosaico'; $('pmod').hidden = que !== 'modulo';
       $('pmos-t').textContent = M.t.modo === 'mos' ? `La plantilla lleva solo ${(n => n === 1 ? 'la pieza' : `las ${n} piezas`)(bloqueNxN(pat, nDe(M.t)).piezas)} del mosaico de ${nDe(M.t)} × ${nDe(M.t)}, centradas en tu hoja; el borde de cada pieza va a rayas finas.` : 'La plantilla llena tu hoja con la pieza repetida, del tamaño elegido; el borde de cada pieza va a rayas finas.';
@@ -3810,6 +3887,7 @@ window.COLECCION = {
   const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
   const VERSION=(q('meta[name="app-version"]')||{}).content||'dev';
   const NOVEDADES=[
+    ["3.10",["📐 Las etapas van en el orden del trabajo en papel: Tu papel, Trazar, Teselar, Calcar y Pintar. Primero eliges la hoja de acuarela y el tamaño de la pieza; al final se pinta","🧻 Teselar: cómo teselar en el papel calcando con papel cebolla, pieza a pieza desde el centro","✏️ Calcar: las medidas y las plantillas, y tres maneras de pasar el dibujo al papel de acuarela (grafito por detrás, papel de transferencia o a contraluz)","🖌️ Pintar (antes Colorear): consejos para pintar con acuarela. En el Alcázar y la Alhambra, Calcar va ya antes que Pintar"]],
     ["3.9",["🎨 Un solo aspecto en toda la app: la misma cabecera, las mismas etapas (siempre enteras a la vista) y las mismas tarjetas en el Alcázar, la Alhambra, Estrellas y Rosetas","🖼 Miniaturas rellenas en claro y oscuro en Estrellas y Rosetas, y con los colores de su zócalo en los alicatados: el patrón se reconoce por la claridad, no solo por el color","🏠 Portada: las cuatro colecciones en cuadrícula de 2 × 2 y el título más legible","✏️ Trazar en el móvil: los números de paso van en una sola fila que se desliza; el borde de la loseta sale siempre a rayas","🎨 Colorear: cada paleta se ve como una tira ancha con sus colores","📲 El aviso de instalar solo sale en la portada, no encima de un dibujo"]],
     ["3.8",["🪢 Alicatados nuevos: el entrelazado en Colorear y en la imagen (las cintas pasan por encima y por debajo, alternando)","∞ El lazo de 8 entra en los alicatados nuevos, con su módulo, sus simetrías y sus paletas","✒️ En papel › Mosaico repetido: SVG para rotulador (Cricut) en Estrellas, Rosetas y alicatados"]],
     ["3.7",["✔️ Estrellas y Rosetas: «Comprueba antes de seguir» en cada paso de Trazar, con lo que se puede mirar con la regla, el compás o girando el papel","💡 «¿Por qué se hace así?» en todos los pasos de Estrellas y en los que faltaban de Rosetas","▭ Teselar (Estrellas, Rosetas y alicatados): nueva forma de dos piezas, el rectángulo o el cuadrado en punta, según la red"]],

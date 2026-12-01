@@ -88,10 +88,11 @@ for (const f of precache.filter(f => f !== './')) comprobar(fs.existsSync(path.j
   comprobar(/⚠ Se confunden con/.test(await p.textContent('#consejo-color')), 'Mosaicos: una pieza del color de la cinta no avisa');
   await p.check('#gris'); comprobar(await p.$eval('#svg', e => getComputedStyle(e).filter) === 'grayscale(1)', 'Mosaicos: «Ver en claro y oscuro» no pone el dibujo en grises');
   await axe0(p, 'Mosaicos, Colorear con consejo');
-  comprobar((await p.textContent('#t-imprimir')).includes('En papel'), 'Mosaicos: la pestaña 4 no se llama «En papel»');
+  // 3.10: orden del trabajo en papel; en Mosaicos, Calcar va antes que Pintar
+  comprobar(await p.$$eval('#barra-etapas [role=tab]', x => x.map(b => b.textContent.replace(/^\d/, '')).join(',')) === 'Trazar,Teselar,Calcar,Pintar', 'Mosaicos: las etapas no van en el orden Trazar, Teselar, Calcar, Pintar');
   await p.evaluate(() => localStorage.clear());
   await p.goto(URL0 + '#a/zaguan/trazado'); await p.waitForTimeout(500);
-  await p.goto(URL0 + 'estrellas.html#e/ben-yusuf/papel'); await p.waitForTimeout(600);
+  await p.goto(URL0 + 'estrellas.html#e/ben-yusuf/proyecto'); await p.waitForTimeout(600);
   const def = await p.textContent('#pt-txt'); comprobar(/caben unas 2 columnas/.test(def) && /Radio \d+,[05] cm/.test(def), `Estrellas: el tamaño por defecto no llena la hoja con 2 columnas y radio redondo (${def.slice(0, 90)})`);
   await p.click('#pn [data-n="2"]'); await p.waitForTimeout(300);
   const cen = await p.$$eval('#lista li', x => x.map(l => l.textContent).filter(t => /del borde de arriba/.test(t) && /del borde izquierdo/.test(t)));
@@ -136,6 +137,23 @@ for (const f of precache.filter(f => f !== './')) comprobar(fs.existsSync(path.j
     comprobar(/width="210.00mm" height="297.00mm"/.test(t) && tr.length > 100 && new Set(tr).size === tr.length, `SVG de rotulador: ${tr.length} trazos, ${new Set(tr).size} distintos`); }
   await p.goto(URL0 + 'index.html#a/lazo8/teselar'); await p.waitForTimeout(600);
   comprobar(await p.evaluate(() => { const a = document.getElementById('ts-nuevo'); return !!a && !a.hidden && a.getAttribute('href') === 'alicatados.html#e/lazo8/teselar'; }), 'Mosaicos › Teselar del lazo de 8: falta el enlace al motor común');
+  // 3.10: las etapas en el orden del trabajo en papel; «Tu papel» y «Calcar» se reparten las tarjetas; Pintar sin «Siguiente: en papel»
+  for (const [pg, id, ets] of [['estrellas.html', 'kairuan', 'Tu papel,Trazar,Teselar,Calcar,Pintar'], ['estrellas.html', 'fez', 'Tu papel,Trazar,Calcar,Pintar'], ['rosetas.html', 'malaga', 'Tu papel,Trazar,Teselar,Calcar,Pintar'], ['alicatados.html', 'zaguan', 'Tu papel,Trazar,Teselar,Calcar,Pintar']]) {
+    await p.goto(URL0 + pg + '#e/' + id + '/proyecto'); await p.waitForTimeout(400);
+    const et = await p.$$eval('.etapas [data-et]', x => x.map(b => b.textContent.replace(/^\d/, '')).join(','));
+    comprobar(et === ets, `${pg} ${id}: etapas «${et}»`);
+    const vis = () => p.evaluate(() => ['pp', 'pt', 'lista', 'pq', 'pp-sig', 'cc-sig'].filter(i => { const e = document.getElementById(i); return e && e.offsetParent !== null; }).join(','));
+    const v1 = await vis(); comprobar(v1 === (id === 'fez' ? 'pp,pp-sig' : 'pp,pt,pp-sig'), `${pg} ${id}: en «Tu papel» se ve ${v1}`);
+    await p.goto(URL0 + pg + '#e/' + id + '/papel'); await p.waitForTimeout(400);
+    const v2 = await vis(); comprobar(v2 === 'lista,pq,cc-sig', `${pg} ${id}: en «Calcar» se ve ${v2}`);
+    comprobar(/margen/.test(await p.textContent('#cc-res')), `${pg} ${id}: falta el resumen del papel en «Calcar»`);
+    await p.goto(URL0 + pg + '#e/' + id + '/colorear'); await p.waitForTimeout(400);
+    comprobar(await p.isHidden('#a-papel') && await p.isVisible('#tarj-pintar'), `${pg} ${id}: Pintar sigue con «Siguiente: en papel» o sin consejos de acuarela`);
+    if (id === 'kairuan') { await p.goto(URL0 + pg + '#e/' + id + '/teselar'); await p.waitForTimeout(400); comprobar(/papel cebolla/.test(await p.textContent('#etapa')), 'Teselar sin «con papel cebolla»'); }
+  }
+  // Un dibujo sin empezar se abre en «Tu papel»; uno empezado, en Trazar
+  await p.evaluate(() => localStorage.clear()); await p.goto(URL0 + 'rosetas.html#inicio'); await p.waitForTimeout(400);
+  comprobar(/\/proyecto$/.test(await p.getAttribute('.galeria a.tarjeta', 'href')), 'Un dibujo sin empezar no se abre en «Tu papel»');
   // 3.8: un solo aspecto. Las etapas caben enteras y miden lo mismo en las cuatro páginas; las miniaturas se rellenan;
   // el borde de la loseta no se repite; el aviso de instalar no sale encima de un dibujo
   const altoEt = [];

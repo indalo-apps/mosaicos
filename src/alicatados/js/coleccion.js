@@ -107,11 +107,11 @@ if (typeof window !== 'undefined') window.COLECCION = {
   nombre: 'Alicatados', pagina: 'alicatados.html', icono: 'icon.svg', global: 'ALICATADOS', clave: 'alicatados-v1', web: 'indalo-apps.github.io/mosaicos/alicatados.html',
   patrones: ALICATADOS_COL.todos(),
   libros: { 1: { boton: 'Real Alcázar', h2: 'Alicatados del Real Alcázar de Sevilla', corto: 'Teselar, colorear y pasar al papel los alicatados del Real Alcázar.', texto: 'Los alicatados del Real Alcázar con el Teselar, el Colorear y el En papel de Estrellas y Rosetas. El trazado sigue en Mosaicos, con los pasos del libro.' }, 2: { boton: 'Alhambra', h2: 'Alicatados de la Alhambra', corto: 'Teselar, colorear y pasar al papel los alicatados de la Alhambra.', texto: 'Los alicatados de la Alhambra con el Teselar, el Colorear y el En papel de Estrellas y Rosetas. El trazado sigue en Mosaicos, con los pasos del libro.' } },
-  texto: 'Prueba del Teselar, Colorear y En papel nuevos con los alicatados del Real Alcázar. El trazado sigue en Mosaicos, con los pasos del libro.',
+  texto: 'Prueba de las etapas nuevas (Tu papel, Teselar, Calcar y Pintar) con los alicatados del Real Alcázar. El trazado sigue en Mosaicos, con los pasos del libro.',
   trazarExterno: id => `index.html#a/${id}/trazado`,
   piezaTxt: p => `Pieza: ${p.pieza}`, fechaLista: p => p.fecha, fechaFicha: p => p.fecha,
   credito: p => `Mosaicos (${p.libro === 2 ? 'La Alhambra con regla y compás' : 'El Real Alcázar de Sevilla con regla y compás'}, págs. ${p.mosaicos.pags})`,
   autor: null, radioDef: 5, sinRadio: true, dePieza: 'del libro', otroColor: true, rotulosAntes: true,
-  consejos: () => `<li><b>Los mismos alicatados de Mosaicos,</b> con el Teselar, el Colorear y el En papel de Estrellas y Rosetas: módulo mínimo, simetrías, mosaicos rápidos y la plantilla del mosaico.</li>
+  consejos: () => `<li><b>Los mismos alicatados de Mosaicos,</b> con las etapas de Estrellas y Rosetas (Tu papel, Teselar, Calcar y Pintar): módulo mínimo, simetrías, mosaicos rápidos y la plantilla del mosaico.</li>
         <li><b>Trazar</b> te lleva a Mosaicos, con los pasos del libro.</li>`
 };

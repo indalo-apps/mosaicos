@@ -32,7 +32,7 @@ const desborda = p => p.evaluate(() => document.documentElement.scrollWidth > in
         comprobar(r.lz <= h * 0.36 + 2, `${pat.id} paso ${k + 1}: el dibujo fijo ocupa ${Math.round(r.lz / h * 100)} % de la pantalla`);
         comprobar(r.t >= r.lzb - 2 && r.xb <= h, `${pat.id} paso ${k + 1}: el texto del paso no queda a la vista tras «Siguiente»`);
       }
-      if (pat.id === 'fez' || pat.id === 'bagdad' || pat.id === 'kairuan' || pat.id === 'omeyas') for (const et2 of pat.libro === 2 ? ['trazar', 'teselar', 'colorear', 'papel'] : ['trazar', 'colorear', 'papel']) {
+      if (pat.id === 'fez' || pat.id === 'bagdad' || pat.id === 'kairuan' || pat.id === 'omeyas') for (const et2 of pat.libro === 2 ? ['proyecto', 'trazar', 'teselar', 'colorear', 'papel'] : ['proyecto', 'trazar', 'colorear', 'papel']) {
         await p.goto(URL0 + `#e/${pat.id}/${et2}`); await p.waitForTimeout(150);
         const peq = await pequenos(p); comprobar(!peq.length, `${pat.id}/${et2}: botones de menos de 44 px: ${peq.join(', ')}`);
         comprobar(!(await desborda(p)), `${pat.id}/${et2}: algo se sale por la derecha`);

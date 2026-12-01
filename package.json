@@ -7,8 +7,8 @@
     "kit": "node herramientas/kit-dibujo.js",
     "geometria": "node pruebas/geometria.js && node pruebas/estrellas/geometria.js && node pruebas/estrellas/formato.js && node pruebas/rosetas/geometria.js",
     "navegador": "node pruebas/con-servidor.js pruebas/navegador.js",
-    "test": "node herramientas/kit-dibujo.js --ver && node herramientas/construir.js --ver && node pruebas/geometria.js && node pruebas/marcapaginas.js && node pruebas/estrellas/geometria.js && node pruebas/estrellas/formato.js && node pruebas/rosetas/geometria.js && node pruebas/alicatados/formato.js && node pruebas/con-servidor.js pruebas/navegador.js pruebas/usabilidad.js pruebas/cotas.js pruebas/taller.js pruebas/marcapaginas-navegador.js pruebas/colecciones.js pruebas/estrellas/navegador.js pruebas/estrellas/motor.js pruebas/estrellas/usabilidad.js pruebas/rosetas/navegador.js pruebas/rosetas/usabilidad.js pruebas/alicatados/motor.js",
-    "test-mosaicos": "node pruebas/geometria.js && node pruebas/marcapaginas.js && node pruebas/con-servidor.js pruebas/navegador.js pruebas/usabilidad.js pruebas/cotas.js pruebas/taller.js pruebas/marcapaginas-navegador.js",
+    "test": "node herramientas/kit-dibujo.js --ver && node herramientas/construir.js --ver && node pruebas/geometria.js && node pruebas/marcapaginas.js && node pruebas/formas.js && node pruebas/estrellas/geometria.js && node pruebas/estrellas/formato.js && node pruebas/rosetas/geometria.js && node pruebas/alicatados/formato.js && node pruebas/con-servidor.js pruebas/navegador.js pruebas/usabilidad.js pruebas/cotas.js pruebas/taller.js pruebas/marcapaginas-navegador.js pruebas/formas-navegador.js pruebas/colecciones.js pruebas/estrellas/navegador.js pruebas/estrellas/motor.js pruebas/estrellas/usabilidad.js pruebas/rosetas/navegador.js pruebas/rosetas/usabilidad.js pruebas/alicatados/motor.js",
+    "test-mosaicos": "node pruebas/geometria.js && node pruebas/marcapaginas.js && node pruebas/formas.js && node pruebas/con-servidor.js pruebas/navegador.js pruebas/usabilidad.js pruebas/cotas.js pruebas/taller.js pruebas/marcapaginas-navegador.js pruebas/formas-navegador.js",
     "test-estrellas": "node pruebas/estrellas/geometria.js && node pruebas/estrellas/formato.js && node pruebas/con-servidor.js pruebas/estrellas/navegador.js pruebas/estrellas/motor.js pruebas/estrellas/usabilidad.js",
     "test-rosetas": "node pruebas/rosetas/geometria.js && node pruebas/con-servidor.js pruebas/rosetas/navegador.js pruebas/rosetas/usabilidad.js",
     "cotas": "node pruebas/con-servidor.js pruebas/cotas.js",
@@ -16,7 +16,8 @@
     "taller": "node pruebas/con-servidor.js pruebas/taller.js",
     "version": "node herramientas/version.js",
     "marcapaginas": "node pruebas/marcapaginas.js",
-    "test-alicatados": "node pruebas/alicatados/formato.js && node pruebas/con-servidor.js pruebas/alicatados/motor.js"
+    "test-alicatados": "node pruebas/alicatados/formato.js && node pruebas/con-servidor.js pruebas/alicatados/motor.js",
+    "formas": "node pruebas/formas.js"
   },
   "devDependencies": {
     "axe-core": "^4.10.0",

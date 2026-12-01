@@ -123,6 +123,18 @@ function mis(){mostrar('mis');cab(tr('Mis dibujos','My drawings'),tr('Guardados 
     :`<p>${tr('Todavía no has coloreado ni repasado ningún dibujo. Empieza por un alicatado o por «Aprender a trazar».','You have not colored or traced anything yet. Start with a tile pattern or with “Learn to draw”.')}</p>`;}
 // ---- Teselar
 const TS={marcar:true,color:false};
+// 3.4: marcas del rombo (cuadrado girado 45°, centrado en una esquina) o del rectángulo de 2 × 1 sobre una red de módulos mw × mh,
+// recortadas al dibujo; se resalta la primera forma entera
+function marcasForma(FO,x0,y0,w,h,mw,mh,c,r,sw){
+  const id='tsclip'+Math.round(Math.random()*1e9);let q=`<defs><clipPath id="${id}"><rect x="${x0}" y="${y0}" width="${w}" height="${h}"/></clipPath></defs><g clip-path="url(#${id})" fill="none" stroke="#e0a526" stroke-width="${sw}" stroke-dasharray="${sw*4} ${sw*3}">`;
+  const rombo=(x,y)=>`${x+mw},${y} ${x},${y+mh} ${x-mw},${y} ${x},${y-mh}`;let hi='';
+  if(FO==='rombo'){for(let i=0;i<=c;i++)for(let j=0;j<=r;j++)if((i+j)%2===0)q+=`<polygon points="${rombo(x0+i*mw,y0+j*mh)}"/>`;
+    const [i,j]=c>=2&&r>=2?[1,1]:[0,0];hi=`<polygon points="${rombo(x0+i*mw,y0+j*mh)}" fill="#e0a526" fill-opacity="0.12" stroke="#e0a526" stroke-width="${sw*2.2}"${i?'':` clip-path="url(#${id})"`}/>`;}
+  else{for(let i=2;i<c;i+=2)q+=`<line x1="${x0+i*mw}" y1="${y0}" x2="${x0+i*mw}" y2="${y0+h}"/>`;for(let j=1;j<r;j++)q+=`<line x1="${x0}" y1="${y0+j*mh}" x2="${x0+w}" y2="${y0+j*mh}"/>`;
+    hi=`<rect x="${x0}" y="${y0}" width="${Math.min(2*mw,w)}" height="${mh}" fill="#e0a526" fill-opacity="0.12" stroke="#e0a526" stroke-width="${sw*2.2}"/>`;}
+  return q+`<rect x="${x0}" y="${y0}" width="${w}" height="${h}"/></g>`+hi;}
+const chipForma=(FO,c,r,cuad=true)=>FO==='rombo'?(cuad?tr(`${c} × ${r} módulos · rombos (cuadrado girado 45°), uno resaltado`,`${c} × ${r} modules · rhombuses (square turned 45°), one highlighted`):tr(`${c} × ${r} módulos · rombos, uno resaltado`,`${c} × ${r} modules · rhombuses, one highlighted`)):tr(`${c} × ${r} módulos · rectángulos de 2 × 1, el primero resaltado`,`${c} × ${r} modules · 2 × 1 rectangles, the first one highlighted`);
+const modTxtForma=(FO,mw,mh)=>FO==='rombo'?k=>tr(`${cmPapel(Math.hypot(mw,mh)*k)} de lado (rombo; diagonales de ${cmPapel(2*mw*k).replace(' cm','')} y ${cmPapel(2*mh*k)})`,`${cmPapel(Math.hypot(mw,mh)*k)} per side (rhombus; diagonals ${cmPapel(2*mw*k).replace(' cm','')} and ${cmPapel(2*mh*k)})`):FO==='rect'?k=>tr(`${cmPapel(2*mw*k).replace(' cm','')} × ${cmPapel(mh*k)} (rectángulo de 2 × 1)`,`${cmPapel(2*mw*k).replace(' cm','')} × ${cmPapel(mh*k)} (2 × 1 rectangle)`):null;
 // Construye el teselado: c × r módulos. Devuelve el SVG, el texto del chip, la caja y la red de traslación (para repetir el dibujo a mano)
 function tsConstruir(c,r,marcar,conColor,fondo){
   const mos=PAT.tipo==='mosaico',blanco=Array(PAT.nombres.length).fill('#ffffff'),k=PAT.W/24;
@@ -130,16 +142,26 @@ function tsConstruir(c,r,marcar,conColor,fondo){
   if(conColor)o={cols:st.cols,over:st.over,ribbon:st.ribbon,outline:st.outline,ow:st.ow,wc:false,grid:false,construct:false,rwc:st.rw};
   const RW=v=>conColor?st.rw:v;
   const M=PAT.modulo;
-  if(M&&M.tipo==='hex'&&TS.forma==='tri'){ // módulo mínimo del libro: triángulo entre tres estrellas; reflejado forma un rombo, que se repite
+  const FO=FORMAS.elegida(PAT,TS.forma).id;
+  if(M&&M.tipo==='hex'&&FO==='rect'){ // 3.4: rectángulo de lados 1 : √3 (dos hexágonos), con estrellas en las esquinas y en el centro
+    const R=M.R,L=R*Math.sqrt(3),H3=3*R,O=[M.cx,M.cy],x0=O[0],y0=O[1],w=c*L,h=r*H3,caja=[[x0,y0],[x0+w,y0],[x0+w,y0+h],[x0,y0+h]];
+    datos(PAT);const key='r'+c+'x'+r;PAT.Dts=PAT.Dts||{};if(!PAT.Dts[key])PAT.Dts[key]=MOTOR.zona(PAT,PAT.prep,x0-2,y0-2,x0+w+2,y0+h+2);
+    let sv=renderLazo(PAT.Dts[key],Object.assign({},o,{x0:x0-0.3,y0:y0-0.3,w:w+0.6,h:h+0.6,rw:RW(PAT.rw),interlace:true,clip:fondo?null:caja}));
+    if(marcar){const sw=w/250;let q=`<g fill="none" stroke="#e0a526" stroke-width="${sw}" stroke-dasharray="${sw*4} ${sw*3}">`;
+      for(let i=1;i<c;i++)q+=`<line x1="${x0+i*L}" y1="${y0}" x2="${x0+i*L}" y2="${y0+h}"/>`;for(let j=1;j<r;j++)q+=`<line x1="${x0}" y1="${y0+j*H3}" x2="${x0+w}" y2="${y0+j*H3}"/>`;
+      q+=`<rect x="${x0}" y="${y0}" width="${w}" height="${h}"/></g><rect x="${x0}" y="${y0}" width="${L}" height="${H3}" fill="#e0a526" fill-opacity="0.12" stroke="#e0a526" stroke-width="${sw*2.2}"/>`;sv=sv.replace(/<\/svg>$/,q+'</svg>');}
+    return {sv,vb:[x0-0.3,y0-0.3,w+0.6,h+0.6],red:{O,A:[L,0],B:[0,H3],tam:L},modTxt:k=>tr(`${cmPapel(L*k).replace(' cm','')} × ${cmPapel(H3*k)} (rectángulo)`,`${cmPapel(L*k).replace(' cm','')} × ${cmPapel(H3*k)} (rectangle)`),chip:tr(`${c} × ${r} rectángulos · el primero, resaltado`,`${c} × ${r} rectangles · the first one highlighted`)};}
+  if(M&&M.tipo==='hex'&&(FO==='tri'||FO==='rombo')){ // módulo mínimo del libro: triángulo entre tres estrellas; reflejado forma un rombo, que se repite (3.4: o el rombo solo)
+    const tri=FO==='tri';
     const R=M.R,L=R*Math.sqrt(3),A=[L,0],B=[L/2,1.5*R],O=[M.cx,M.cy],pt=(i,j)=>[O[0]+i*A[0]+j*B[0],O[1]+i*A[1]+j*B[1]];
     const caja=[pt(0,0),pt(c,0),pt(c,r),pt(0,r)],xs=caja.map(p=>p[0]),ys=caja.map(p=>p[1]),x0=Math.min(...xs)-0.4,y0=Math.min(...ys)-0.4,w=Math.max(...xs)-x0+0.4,h=Math.max(...ys)-y0+0.4;
     datos(PAT);const key='t'+c+'x'+r;PAT.Dts=PAT.Dts||{};if(!PAT.Dts[key])PAT.Dts[key]=MOTOR.zona(PAT,PAT.prep,x0-2,y0-2,x0+w+2,y0+h+2);
     let sv=renderLazo(PAT.Dts[key],Object.assign({},o,{x0,y0,w,h,rw:RW(PAT.rw),interlace:true,clip:fondo?null:caja}));
     const P=a=>a.map(p=>p.map(v=>v.toFixed(3)).join(',')).join(' '),sw=w/250;
     if(marcar){let q=`<g fill="none" stroke="#e0a526" stroke-width="${sw}" stroke-dasharray="${sw*4} ${sw*3}">`;
-      for(let i=0;i<c;i++)for(let j=0;j<r;j++)q+=`<polygon points="${P([pt(i,j),pt(i+1,j),pt(i+1,j+1),pt(i,j+1)])}"/><line x1="${pt(i+1,j)[0]}" y1="${pt(i+1,j)[1]}" x2="${pt(i,j+1)[0]}" y2="${pt(i,j+1)[1]}"/>`;
-      q+=`</g><polygon points="${P([pt(0,0),pt(1,0),pt(0,1)])}" fill="#e0a526" fill-opacity="0.18" stroke="#e0a526" stroke-width="${sw*2.2}"/><polygon points="${P([pt(1,0),pt(1,1),pt(0,1)])}" fill="#2f4fa3" fill-opacity="0.12" stroke="#2f4fa3" stroke-width="${sw*1.8}"/>`;sv=sv.replace(/<\/svg>$/,q+'</svg>');}
-    return {sv,vb:[x0,y0,w,h],red:{O,A,B,tam:L},chip:tr(`${c} × ${r} rombos · el triángulo y su reflejo, resaltados`,`${c} × ${r} rhombuses · the triangle and its reflection highlighted`)};}
+      for(let i=0;i<c;i++)for(let j=0;j<r;j++)q+=`<polygon points="${P([pt(i,j),pt(i+1,j),pt(i+1,j+1),pt(i,j+1)])}"/>`+(tri?`<line x1="${pt(i+1,j)[0]}" y1="${pt(i+1,j)[1]}" x2="${pt(i,j+1)[0]}" y2="${pt(i,j+1)[1]}"/>`:'');
+      q+=tri?`</g><polygon points="${P([pt(0,0),pt(1,0),pt(0,1)])}" fill="#e0a526" fill-opacity="0.18" stroke="#e0a526" stroke-width="${sw*2.2}"/><polygon points="${P([pt(1,0),pt(1,1),pt(0,1)])}" fill="#2f4fa3" fill-opacity="0.12" stroke="#2f4fa3" stroke-width="${sw*1.8}"/>`:`</g><polygon points="${P([pt(0,0),pt(1,0),pt(1,1),pt(0,1)])}" fill="#e0a526" fill-opacity="0.12" stroke="#e0a526" stroke-width="${sw*2.2}"/>`;sv=sv.replace(/<\/svg>$/,q+'</svg>');}
+    return {sv,vb:[x0,y0,w,h],red:{O,A,B,tam:L},modTxt:tri?null:k=>tr(`${cmPapel(L*k)} de lado (rombo de 60° y 120°)`,`${cmPapel(L*k)} per side (60°/120° rhombus)`),chip:tri?tr(`${c} × ${r} rombos · el triángulo y su reflejo, resaltados`,`${c} × ${r} rhombuses · the triangle and its reflection highlighted`):tr(`${c} × ${r} rombos · el primero, resaltado`,`${c} × ${r} rhombuses · the first one highlighted`)};}
   if(M&&M.tipo==='hex'){ // módulo hexagonal: filas desplazadas medio hexágono
     const R=M.R,a=R*Math.sqrt(3)/2,cen=[];for(let j=0;j<r;j++)for(let i=0;i<c;i++)cen.push([M.cx+i*2*a+(j%2)*a,M.cy+j*1.5*R]);
     const x0=M.cx-a-0.3,y0=M.cy-R-0.3,w=(2*c+(r>1?1:0))*a+0.6,h=(1.5*(r-1)+2)*R+0.6;
@@ -154,16 +176,18 @@ function tsConstruir(c,r,marcar,conColor,fondo){
     const P=[M.cx+dx*Math.cos(-g)-dy*Math.sin(-g),M.cy+dx*Math.sin(-g)+dy*Math.cos(-g)],x0=P[0]-w/2,y0=P[1]-h/2,R=Math.hypot(w,h)/2+2;
     datos(PAT);const key=[c,r].join('x');PAT.Dts=PAT.Dts||{};if(!PAT.Dts[key])PAT.Dts[key]=MOTOR.zona(PAT,PAT.prep,P[0]-R,P[1]-R,P[0]+R,P[1]+R);
     let sv=renderLazo(PAT.Dts[key],Object.assign({},o,{x0,y0,w,h,rw:mos?(conColor?st.rw:o.rw):RW(PAT.rw),interlace:!mos,giro:M.giro?[M.giro,P[0],P[1]]:null}));
-    if(marcar){const sw=w/250;let q=`<g fill="none" stroke="#e0a526" stroke-width="${sw}" stroke-dasharray="${sw*4} ${sw*3}">`;
+    if(marcar&&FO!=='cuad')sv=sv.replace(/<\/svg>$/,marcasForma(FO,x0,y0,w,h,m,m,c,r,w/250)+'</svg>');
+    else if(marcar){const sw=w/250;let q=`<g fill="none" stroke="#e0a526" stroke-width="${sw}" stroke-dasharray="${sw*4} ${sw*3}">`;
       for(let i=1;i<c;i++)q+=`<line x1="${x0+i*m}" y1="${y0}" x2="${x0+i*m}" y2="${y0+h}"/>`;for(let j=1;j<r;j++)q+=`<line x1="${x0}" y1="${y0+j*m}" x2="${x0+w}" y2="${y0+j*m}"/>`;
       q+=`</g><rect x="${x0}" y="${y0}" width="${m}" height="${m}" fill="#e0a526" fill-opacity="0.12" stroke="#e0a526" stroke-width="${sw*2.2}"/>`;sv=sv.replace(/<\/svg>$/,q+'</svg>');}
-    return {sv,vb:[x0,y0,w,h],red:{O:[x0,y0],A:[m,0],B:[0,m],tam:m},chip:tr(`${c} × ${r} módulos · el primero, resaltado`,`${c} × ${r} modules · the first one highlighted`)+(M.nota?tr(...M.nota):M.giro?tr(' · derecho, como en el libro',' · upright, as in the book'):'')};}
+    return {sv,vb:[x0,y0,w,h],red:{O:[x0,y0],A:[m,0],B:[0,m],tam:m},modTxt:modTxtForma(FO,m,m),chip:(FO!=='cuad'?chipForma(FO,c,r):tr(`${c} × ${r} módulos · el primero, resaltado`,`${c} × ${r} modules · the first one highlighted`))+(M.nota?tr(...M.nota):M.giro?tr(' · derecho, como en el libro',' · upright, as in the book'):'')};}
   if(conColor)o.rw=st.rw;
   let sv=svgColor(c,r,'100%','100%',o).replace(/ width="100%" height="100%"/,' width="100%"');
-  if(marcar){const W=PAT.W,H=PAT.H,w=c*W,h=r*H,sw=w/250;let g=`<g fill="none" stroke="#e0a526" stroke-width="${sw}" stroke-dasharray="${sw*4} ${sw*3}">`;
+  if(marcar&&FO!=='cuad')sv=sv.replace(/<\/svg>$/,marcasForma(FO,0,0,c*PAT.W,r*PAT.H,PAT.W,PAT.H,c,r,c*PAT.W/250)+'</svg>');
+  else if(marcar){const W=PAT.W,H=PAT.H,w=c*W,h=r*H,sw=w/250;let g=`<g fill="none" stroke="#e0a526" stroke-width="${sw}" stroke-dasharray="${sw*4} ${sw*3}">`;
     for(let i=1;i<c;i++)g+=`<line x1="${i*W}" y1="0" x2="${i*W}" y2="${h}"/>`;for(let j=1;j<r;j++)g+=`<line x1="0" y1="${j*H}" x2="${w}" y2="${j*H}"/>`;
     g+=`</g><rect x="0" y="0" width="${W}" height="${H}" fill="#e0a526" fill-opacity="0.12" stroke="#e0a526" stroke-width="${sw*2.2}"/>`;sv=sv.replace(/<\/svg>$/,g+'</svg>');}
-  return {sv,vb:[0,0,c*PAT.W,r*PAT.H],red:{O:[0,0],A:[PAT.W,0],B:[0,PAT.H],tam:PAT.W},chip:tr(`${c} × ${r} módulos · el primero, resaltado`,`${c} × ${r} modules · the first one highlighted`)};}
+  return {sv,vb:[0,0,c*PAT.W,r*PAT.H],red:{O:[0,0],A:[PAT.W,0],B:[0,PAT.H],tam:PAT.W},modTxt:modTxtForma(FO,PAT.W,PAT.H),chip:FO!=='cuad'?chipForma(FO,c,r,PAT.W===PAT.H):tr(`${c} × ${r} módulos · el primero, resaltado`,`${c} × ${r} modules · the first one highlighted`)};}
 {const alto=()=>{const b=document.getElementById('barra-etapas');if(b&&!b.hidden)document.documentElement.style.setProperty('--alto-tabs',b.offsetHeight+'px');};addEventListener('resize',alto);addEventListener('hashchange',()=>setTimeout(alto,50));setTimeout(alto,300);}
 // ---- En papel (v2.8; v2.9 en cm, con la figura de partida, plantilla a tamaño real y medidas en Trazar)
 // Figura de partida de cada alicatado, en unidades del libro: [texto, texto en inglés, medida]. La primera es la principal.
@@ -211,7 +235,7 @@ function calcPapel(R){const [vx,vy,vw,vh]=R.vb,m=Math.max(0,+PP.m||0),a=+PP.w||0
   const dw=vw*k,dh=vh*k;return {ok:true,PW,PH,ori,m,k,paso,vb:R.vb,dw,dh,x0:(PW-dw)/2,y0:(PH-dh)/2};}
 // Centro del primer módulo, en coordenadas del dibujo del teselado (null si no hay figura de partida que dibujar)
 function centroFig(R){const M=PAT.modulo;if(!FIG[PAT.id]||!M)return null;
-  if(M.tipo==='hex')return TS.forma==='tri'?null:[M.cx,M.cy];
+  if(M.tipo==='hex')return FORMAS.elegida(PAT,TS.forma).id==='hex'?[M.cx,M.cy]:null;
   const f=M.fig||0.5;return [R.red.O[0]+M.m*f,R.red.O[1]+M.m*f];} // M.fig: dónde cae el cuadrado de partida dentro del módulo (n.º 28: el primer módulo de la baldosa)
 // Centros de todos los módulos del dibujo (v2.14): donde se pincha el compás en cada uno, en coordenadas del dibujo
 function centrosFig(R){const C=centroFig(R),M=PAT.modulo;if(!C)return [];const L=[];
@@ -383,13 +407,13 @@ function pintarPapel(R){if(!$('tab-imprimir').classList.contains('show'))return;
   const {PW,PH,dw,dh,x0,y0,k}=G,M=PAT.modulo;
   $('pp-vista').innerHTML=svgPapel(R,G);
   $('pp-vista').setAttribute('aria-label',tr(`Papel de ${num(PW/10)} × ${cm(PH)} con el dibujo de ${num(dw/10)} × ${cm(dh)} en el centro`,`A ${num(PW/10)} × ${cm(PH)} sheet with the ${num(dw/10)} × ${cm(dh)} drawing in the middle`));
-  const hex=M&&M.tipo==='hex'&&TS.forma!=='tri',tam=R.red.tam*k;
+  const hex=M&&M.tipo==='hex'&&FORMAS.elegida(PAT,TS.forma).id==='hex',tam=R.red.tam*k;
   const base=medidasPapel(G).map(([t,v],i)=>`<dt${i?'':' class="pp-main"'}>${t}</dt><dd${i?'':' class="pp-main"'}>${v}</dd>`).join('');
   const CS=centrosFig(R).map(([u,v])=>[x0+(u-G.vb[0])*k,y0+(v-G.vb[1])*k]);let centro='';
   if(CS.length){const filas=[];for(const [x,y] of CS){let f=filas.find(q=>Math.abs(q.y-y)<0.05);if(!f)filas.push(f={y,xs:[]});f.xs.push(x);}
     filas.sort((a,b)=>a.y-b.y);const lis=filas.map(f=>`<li>${tr(`A ${cm(f.y)} del borde de arriba:`,`${cm(f.y)} from the top edge:`)} <b>${f.xs.sort((a,b)=>a-b).map(x=>cm(x).replace(' cm','')).join(' · ')} cm</b> ${tr('del borde izquierdo','from the left edge')}</li>`).join('');
     centro=`<dt>${tr(CS.length>1?'Dónde pinchar el compás (las cruces rojas, una por módulo)':'Dónde pinchar el compás (la cruz roja)',CS.length>1?'Where to put the compass point (the red crosses, one per module)':'Where to put the compass point (the red cross)')}</dt><dd><ul class="pp-centros">${lis}</ul>${CS.length>1?`<span class="pp-nota">${tr('Mide las dos distancias desde las esquinas del papel; con la plantilla en PDF las cruces ya salen marcadas.','Measure both distances from the corners of the sheet; the PDF template already marks the crosses.')}</span>`:''}</dd>`;}
-  const modTxt=hex?tr(`${cm(M.R*k)} de lado (hexágono)`,`${cm(M.R*k)} per side (hexagon)`):tr(`${cm(tam)} de lado`,`${cm(tam)} per side`);
+  const modTxt=R.modTxt?R.modTxt(k):hex?tr(`${cm(M.R*k)} de lado (hexágono)`,`${cm(M.R*k)} per side (hexagon)`):tr(`${cm(tam)} de lado`,`${cm(tam)} per side`);
   $('pp-res').innerHTML=base+centro+`<dt>${tr('Cada módulo','Each module')}</dt><dd>${modTxt}</dd>`+
     `<dt>${tr('Dibujo entero','Whole drawing')}</dt><dd>${num(dw/10)} × ${cm(dh)} · ${EX.c} × ${EX.r} ${tr('módulos','modules')}</dd>`+
     `<dt>${tr('Márgenes','Margins')}</dt><dd>${tr('izquierda y derecha','left and right')} ${cm(x0)} · ${tr('arriba y abajo','top and bottom')} ${cm(y0)}</dd>`+
@@ -413,8 +437,10 @@ window.svgPapelActual=(opc)=>{const R=tsConstruir(EX.c,EX.r,TS.marcar,false),G=c
   for(const [id,k] of [['pp-w','w'],['pp-h','h'],['pp-m','m']])$(id).addEventListener('input',e=>{const v=parseFloat(String(e.target.value).replace(',','.'));if(!(v>=0))return;PP[k]=v*10;gp();window.pintarImprimir();});
   $('ts-papel').querySelector('.ex-rep').addEventListener('click',e=>{const b=e.target.closest('[data-pps]');if(!b)return;const k=b.dataset.pps;EX[k]=Math.max(1,Math.min(10,EX[k]+ +b.dataset.d));exGuardar();window.pintarImprimir();});}
 window.pintarTeselar=function(){$('ts-c').textContent=EX.c;$('ts-r').textContent=EX.r;
-  const M=PAT.modulo;$('ts-forma').hidden=!(M&&M.tipo==='hex');
-  if(M&&M.tipo==='hex')document.querySelectorAll('#ts-forma [data-forma]').forEach(b=>{const on=b.dataset.forma===(TS.forma||'hex');b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);});
+  // 3.4: las formas que admite este alicatado (formas.js); la elegida se recuerda mientras valga
+  const FS=FORMAS.de(PAT),FE=FORMAS.elegida(PAT,TS.forma);
+  $('ts-forma').innerHTML=FS.map(f=>`<button type="button" data-forma="${f.id}" class="${f.id===FE.id?'on':''}" aria-pressed="${f.id===FE.id}">${tr(...f.n)}</button>`).join('');
+  $('ts-como').textContent=tr(...FE.como);
   const R=tsConstruir(EX.c,EX.r,TS.marcar,TS.color);TS.red=R.red;TS.vb=R.vb;
   $('tssvg').innerHTML=R.sv;
   // v2.15: en el móvil el rótulo fijo encima del dibujo se queda en una línea y la nota del módulo baja al texto
@@ -427,7 +453,7 @@ const ALIC_PRUEBA=['zaguan'];
 
 document.querySelector('#tab-teselar .ex-rep').addEventListener('click',e=>{const b=e.target.closest('[data-ts]');if(!b)return;const k=b.dataset.ts;EX[k]=Math.max(1,Math.min(10,EX[k]+ +b.dataset.d));exGuardar();pintarTeselar();});
 $('ts-marcar').addEventListener('change',e=>{TS.marcar=e.target.checked;pintarTeselar();});
-$('ts-forma').addEventListener('click',e=>{const b=e.target.closest('[data-forma]');if(!b)return;TS.forma=b.dataset.forma;pintarTeselar();b.focus();});
+$('ts-forma').addEventListener('click',e=>{const b=e.target.closest('[data-forma]');if(!b)return;TS.forma=b.dataset.forma;pintarTeselar();const n=$('ts-forma').querySelector(`[data-forma="${TS.forma}"]`);if(n)n.focus();});
 $('ts-ant').onclick=()=>window.tabEtapa('trazado');$('ts-sig').onclick=()=>window.tabEtapa('colorear');
 // ---- Imprimir
 window.pintarImprimir=function(){$('imp-info').textContent=tr(`Se imprime el dibujo de ${EX.c} × ${EX.r} módulos que elegiste en Teselar, con tus colores de Colorear. Podrás cambiarlo en la ventana siguiente.`,`It prints the ${EX.c} × ${EX.r} module drawing you chose in Tessellate, with your colors from Color. You can change it in the next window.`);

@@ -4,6 +4,7 @@
   const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
   const VERSION=(q('meta[name="app-version"]')||{}).content||'dev';
   const NOVEDADES=[
+    ["3.4",["◇ Teselar: más formas del módulo, solo las que admite cada alicatado. En red hexagonal: hexágono, triángulo, rombo de 60° y 120° y rectángulo de lados 1 : √3. En red cuadrada: cuadrado, rombo (el cuadrado girado 45°) y rectángulo de 2 × 1","📐 Cada forma dice cómo se repite, sale marcada en el mosaico y en «Imprimir» con sus medidas en cm"]],
     ["3.3",["🧪 Prueba del motor común con los alicatados: en el Zaguán («Cuadrados y cintas»), Teselar tiene un enlace al Teselar, Colorear y En papel nuevos, con módulo mínimo, simetrías, mosaicos rápidos, la plantilla del mosaico y los colores del zócalo","📐 El módulo mínimo dice «una parte» y no «un triángulo» cuando no es un triángulo"]],
     ["3.2",["🔁 «Seguir donde lo dejaste» en la portada también lleva a lo último que abriste en Estrellas o en Rosetas","🖼️ «Mis dibujos» junta lo de todas las colecciones: alicatados, construcciones, Estrellas y Rosetas"]],
     ["3.0",["🏛️ Una sola app con todas las colecciones: el Alcázar y la Alhambra, las Estrellas de Eric Broug y las Rosetas de Samira Mian"]],

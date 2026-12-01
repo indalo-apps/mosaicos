@@ -8,7 +8,7 @@
 const ALICATADOS_COL = (function () {
   const G = GEO;
   // Los alicatados que ya pasan por el adaptador
-  const PRUEBA = ['zaguan'];
+  const PRUEBA = ['zaguan', 'toledanos', 'cenador6', 'munecas17', 'cubos', 'alargadas', 'alfardones', 'octogonos', 'zaguan2', 'felipe', 'barca', 'arrayanes', 'taca', 'reyes28', 'reyes29', 'jambas31', 'damas36', 'damas37'];
   // El centro de la pieza: un punto del periodo con la mayor simetría de las líneas (giro de 6, 4, 3 o 2 y, si puede ser, espejo),
   // para que el módulo mínimo y las simetrías salgan como en Estrellas y Rosetas (el periodo del libro empieza en una esquina)
   function centrar(m, todas) {
@@ -42,14 +42,14 @@ const ALICATADOS_COL = (function () {
     // La clase de una pieza: la de la pieza de Mosaicos que contiene su centro (llevado a la celda de partida)
     const claseDe = c => { for (const dx of [0, -w, w]) for (const dy of [0, -h, h]) { const q = G.P(c.x + dx, c.y + dy), p = piezas.find(x => dentro(x.v, q)); if (p) return p.cl; } return 0; };
     const nombres = m.nombres.slice();
-    const propias = Object.entries(m.paletas).filter(([n]) => n !== 'Para colorear').map(([n, p]) => ({ n: n === 'Alcázar' ? 'Como en el Alcázar' : n, d: n === 'Alcázar' ? 'Los colores del zócalo, cada pieza con el suyo.' : '', porGrupo: p.cols.slice(0, nombres.length), c: [...new Set(p.cols.slice(0, nombres.length))].map(h => [nombres[p.cols.indexOf(h)].replace(/ \(.*\)$/, ''), h]) }));
+    const propias = Object.entries(m.paletas).filter(([n]) => n !== 'Para colorear').map(([n, p]) => ({ n: n === 'Alcázar' ? 'Como en el Alcázar' : n, d: n === 'Alcázar' ? 'Los colores del zócalo, cada pieza con el suyo.' : '', porGrupo: p.cols.slice(0, nombres.length), cinta: p.ribbon, contorno: p.outline || p.ribbon, c: [...new Set(p.cols.slice(0, nombres.length))].map(h => [nombres[p.cols.indexOf(h)].replace(/ \(.*\)$/, ''), h]) }));
     return {
-      id: m.id, n: m.pags, nombre: m.nombre, lugar: m.lugar, ciudad: m.coleccion === 'alhambra' ? 'Granada' : 'Sevilla', fecha: 'págs. ' + m.pags,
+      id: m.id, n: m.pags, nombre: m.nombre, lugar: m.lugar, ciudad: m.coleccion === 'alhambra' ? 'Granada' : 'Sevilla', fecha: 'págs. ' + m.pags, libro: m.coleccion === 'alhambra' ? 2 : 1,
       pasos: [{ txt: 'El alicatado terminado', cons: [], tinta, fin: true }],
       borde: { t: 'p', v: [G.P(-w / 2, -h / 2), G.P(w / 2, -h / 2), G.P(w / 2, h / 2), G.P(-w / 2, h / 2)], z: true },
       rep: { v1: G.P(w, 0), v2: G.P(0, h) }, pieza: W === H ? 'cuadrado' : 'rectángulo', dificultad: 1,
       vista: +(Math.max(w, h) / 2 * 1.12).toFixed(3), vistaRep: +(Math.max(w, h) * 0.95).toFixed(3),
-      nombres, claseDe, propias, sinRombo: true, mosaicos: m
+      nombres, claseDe, propias, sinRombo: true, mosaicos: m, cinta: { w: m.rw * k, o: (m.ow || 0) * k }
     };
   }
   const todos = () => PRUEBA.map(id => convertir(PATRONES.P[id]));
@@ -58,12 +58,13 @@ const ALICATADOS_COL = (function () {
 if (typeof module !== 'undefined') module.exports = ALICATADOS_COL;
 if (typeof window !== 'undefined') window.COLECCION = {
   nombre: 'Alicatados', pagina: 'alicatados.html', icono: 'icon.svg', global: 'ALICATADOS', clave: 'alicatados-v1', web: 'indalo-apps.github.io/mosaicos/alicatados.html',
-  patrones: ALICATADOS_COL.todos(), h2: 'Alicatados (prueba)',
+  patrones: ALICATADOS_COL.todos(),
+  libros: { 1: { boton: 'Real Alcázar', h2: 'Alicatados del Real Alcázar de Sevilla', texto: 'Los alicatados del Real Alcázar con el Teselar, el Colorear y el En papel de Estrellas y Rosetas. El trazado sigue en Mosaicos, con los pasos del libro.' }, 2: { boton: 'Alhambra', h2: 'Alicatados de la Alhambra', texto: 'Los alicatados de la Alhambra con el Teselar, el Colorear y el En papel de Estrellas y Rosetas. El trazado sigue en Mosaicos, con los pasos del libro.' } },
   texto: 'Prueba del Teselar, Colorear y En papel nuevos con los alicatados del Real Alcázar. El trazado sigue en Mosaicos, con los pasos del libro.',
   trazarExterno: id => `index.html#a/${id}/trazado`,
   piezaTxt: p => `Pieza: ${p.pieza}`, fechaLista: p => p.fecha, fechaFicha: p => p.fecha,
-  credito: p => `Mosaicos (El Real Alcázar de Sevilla con regla y compás, págs. ${p.mosaicos.pags})`,
-  autor: null, radioDef: 5, dePieza: 'del libro', otroColor: true, rotulosAntes: true,
-  consejos: () => `<li><b>Esto es una prueba:</b> el mismo alicatado con el Teselar, el Colorear y el En papel de Estrellas y Rosetas. Si te gusta, pasarán aquí todos los alicatados.</li>
+  credito: p => `Mosaicos (${p.libro === 2 ? 'La Alhambra con regla y compás' : 'El Real Alcázar de Sevilla con regla y compás'}, págs. ${p.mosaicos.pags})`,
+  autor: null, radioDef: 5, sinRadio: true, dePieza: 'del libro', otroColor: true, rotulosAntes: true,
+  consejos: () => `<li><b>Los mismos alicatados de Mosaicos,</b> con el Teselar, el Colorear y el En papel de Estrellas y Rosetas: módulo mínimo, simetrías, mosaicos rápidos y la plantilla del mosaico.</li>
         <li><b>Trazar</b> te lleva a Mosaicos, con los pasos del libro.</li>`
 };

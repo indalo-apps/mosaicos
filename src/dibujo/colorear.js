@@ -85,6 +85,9 @@ DIBUJO.colorear = function (o) {
             <div id="con-que" hidden><h4 class="mt" style="margin-bottom:4px">Con qué pintar</h4><p class="muted" id="carta-marca" style="margin:0 0 6px"></p><ul class="pinturas" id="lista-pint"></ul>
               <div class="ops"><button id="compra">🛒 Lista de la compra</button></div></div>
           </section>
+          <section class="tarj" id="tarj-orden" hidden><h3 style="margin-top:0">Orden para pintar</h3>
+            <p class="muted" style="margin:0 0 6px">De claro a oscuro, con la parte del dibujo que lleva cada color. Con acuarela, deja secar cada color antes del siguiente.</p>
+            <ol class="orden-pintar" id="orden"></ol></section>
           <section class="tarj"><h3 style="margin-top:0">Más opciones</h3>
             ${o.masOpciones || ''}
             <p style="margin:0 0 4px">Líneas</p><div class="ops" role="group" aria-label="Color de las líneas" id="lineas">${Object.entries(LINEAS).map(([k, v]) => `<button data-l="${k}">${v[0]}</button>`).join('')}</div>
@@ -126,6 +129,14 @@ DIBUJO.colorear = function (o) {
   function pintar() {
     dib.setAttribute('viewBox', o.vb());
     dib.innerHTML = o.svg(st.colores, st.lineas, sel, aqui); const n = Object.keys(st.colores).length;
+    // Orden para pintar: los colores usados, de claro a oscuro, con su parte de la superficie y cuántas piezas distintas llevan
+    { const area = c => c.A != null ? c.A : Math.abs(c.v.reduce((s, p, i) => { const q = c.v[(i + 1) % c.v.length]; return s + p.x * q.y - q.x * p.y; }, 0) / 2);
+      const tot = caras.reduce((s, c) => s + area(c), 0), por = new Map();
+      caras.forEach((c, i) => { const h = st.colores[i]; if (!h) return; const k = h.toLowerCase(), e = por.get(k) || { h, a: 0, n: 0 }; e.a += area(c); e.n++; por.set(k, e); });
+      const L = [...por.values()].sort((a, b) => ACUARELA.claridad(b.h) - ACUARELA.claridad(a.h)), pct = a => Math.max(1, Math.round(100 * a / tot));
+      $('tarj-orden').hidden = !L.length;
+      $('orden').innerHTML = L.map(e => `<li><i style="background:${e.h}" aria-hidden="true"></i><span><b>${esc(nombreDe(e.h))}</b> · ${pct(e.a)} % del dibujo · ${e.n === 1 ? '1 pieza distinta' : e.n + ' piezas distintas'}</span></li>`).join('')
+        + (n < caras.length && L.length ? `<li class="sin"><i aria-hidden="true"></i><span>Sin pintar (el blanco del papel) · ${pct(tot - L.reduce((s, e) => s + e.a, 0))} % del dibujo</span></li>` : ''); }
     const todas = verChoques && modo() !== 'permitir' ? new Set(VECINAS.choques(st.colores, PV).flat()) : new Set();
     // Marcas encima de la pieza: un trazo blanco ancho y otro oscuro a rayas (choque) o a puntos (cambiada), que se ven sobre cualquier color
     const marcar = (x, c) => { for (const k of [c, 'm-claro']) { const a = x.cloneNode(); a.removeAttribute('data-i'); a.removeAttribute('style'); a.setAttribute('class', k); a.setAttribute('fill', 'none'); a.setAttribute('aria-hidden', 'true'); x.after(a); } };
@@ -351,7 +362,8 @@ DIBUJO.colorear = function (o) {
   $('borrar').onclick = () => { recordar(); st.giro = null; st.colores = {}; marca = new Set(); cambio = new Set(); guardar(); muestras(); pintar(); };
   $('bajar').onclick = async () => {
     $('col-msg').textContent = 'Preparando la imagen…';
-    try { const im = o.imagen(), b = await DIBUJO.imagen(im.cuerpo, im.vb, { trazo: im.trazo }); $('col-msg').textContent = await DIBUJO.entregar(b, im.nombre); } catch (e) { $('col-msg').textContent = 'No se ha podido crear la imagen.'; }
+    try { const im = o.imagen(); if ($('grises').checked) im.cuerpo = `<filter id="kit-gris"><feColorMatrix type="saturate" values="0"/></filter><g filter="url(#kit-gris)">${im.cuerpo}</g>`;   // en grises, si así se está viendo
+      const b = await DIBUJO.imagen(im.cuerpo, im.vb, { trazo: im.trazo }); $('col-msg').textContent = await DIBUJO.entregar(b, im.nombre); } catch (e) { $('col-msg').textContent = 'No se ha podido crear la imagen.'; }
   };
   $('a-papel').onclick = () => { location.hash = o.papel; };
   listaPaletas(); $('girar').disabled = U().n < 2; muestras(); pintar();

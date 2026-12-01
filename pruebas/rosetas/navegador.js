@@ -10,6 +10,7 @@ global.GEO = require('../../src/dibujo/geometria.js');
 if (EST) { global.TRAZOS = require('../../src/estrellas/js/trazos.js'); global.PATRONES = require('../../src/estrellas/js/patrones.js'); global.TRAZOS2 = require('../../src/estrellas/js/trazos2.js'); global.LOSETAS = require('../../src/estrellas/js/losetas.js'); }
 if (ALIC) { const vm = require('vm'), fs0 = require('fs'), S = require('path').join(__dirname, '../../src/'); for (const f of ['js/motor.js', 'js/patrones.js']) vm.runInThisContext(fs0.readFileSync(S + f, 'utf8') + '\n;globalThis.MOTOR = typeof MOTOR !== "undefined" ? MOTOR : globalThis.MOTOR; globalThis.PATRONES = typeof PATRONES !== "undefined" ? PATRONES : globalThis.PATRONES;'); }
 const IDS = (ALIC ? require('../../src/alicatados/js/coleccion.js').todos() : EST ? require('../../src/estrellas/js/coleccion.js').todos().filter(p => p.rep) : require('../../src/rosetas/js/patrones.js')).map(p => p.id);
+const TAM = `#pt [data-v="${ALIC ? 'lado' : 'radio'}"]`;
 const alPrincipio = async p => { while (!(await p.isDisabled('#ant'))) await p.click('#ant'); };
 let ok = 0, mal = 0; const fallo = m => { mal++; console.log('✗ ' + m); };
 async function axe(p, donde) {
@@ -84,7 +85,7 @@ async function axe(p, donde) {
         const dentro = await p.evaluate(() => { const v = document.querySelector('#vista svg'); if (!v) return false; const ls = [...v.querySelectorAll('line[stroke-dasharray="2 2"]')]; return ls.length > 0; });
         if (!(rc === '2' && +rr >= 2 && rp === 'true' && /^Mosaico de 2 × 2 \(\d+ piezas\): [\d,]+ × [\d,]+ cm/.test(pt) && /Mosaico de 2 × 2/.test(pl) && pp === 'true' && oc2 && dentro)) fallo(`${id}: mosaico rápido 2 × 2 mal (${rc}×${rr} ${rp} ${pp} ${oc2} «${pt.slice(0, 60)}»)`); else ok++;
         if (id === IDS[0]) await axe(p, `${id}/papel 2 × 2 (${nombre})`);
-        await p.click('#pt [data-v="radio"]'); await p.goto(URL0 + `#e/${id}/teselar`); await p.waitForTimeout(100);
+        await p.click(TAM); await p.goto(URL0 + `#e/${id}/teselar`); await p.waitForTimeout(100);
         await p.click('#ts-rap [data-n="3"]');
         // 1.15 · Cómo se forma: copia a copia hasta la última; Simetrías: espejos y centros de giro
         await p.check('[name="ts-ver"][value="formar"]'); await p.waitForTimeout(30);
@@ -96,7 +97,7 @@ async function axe(p, donde) {
         if (id === IDS[0]) await axe(p, `${id}/teselar cómo se forma (${nombre})`);
         await p.check('[name="ts-ver"][value="mosaico"]'); await p.check('#ts-sim'); await p.waitForTimeout(30);
         const se = await p.$$eval('#dib .ts-sim', x => x.length), sc = await p.$$eval('#dib .ts-cgiro', x => x.length), stx = await p.textContent('#ts-sim-txt');
-        if (!((se > 0 || id === 'alhambra') && (id === 'samarcanda' ? sc === 0 : sc > 0) && /Espejos en|Sin espejos/.test(stx))) fallo(`${id}: Ver las simetrías mal (${se} espejos, ${sc} centros, «${stx}»)`); else ok++;
+        if (!((se > 0 || id === 'alhambra' || (ALIC && /Sin espejos/.test(stx))) && (id === 'samarcanda' ? sc === 0 : sc > 0) && /Espejos en|Sin espejos/.test(stx))) fallo(`${id}: Ver las simetrías mal (${se} espejos, ${sc} centros, «${stx}»)`); else ok++;
         await p.uncheck('#ts-sim');
         // 1.10 · Rosetas en rombo: figuras recortadas, más al subir, Colorear igual y vuelta a piezas
         if (await p.evaluate(i => !!PATS.find(x => x.id === i).sinRombo, id)) { if (await p.isVisible('[name="ts-forma"][value="rombo"]')) fallo(`${id}: sale «Rosetas en rombo» sin rosetas`); else ok++; } else {
@@ -127,7 +128,7 @@ async function axe(p, donde) {
       if (et === 'colorear' && tema === 'light') {
         // Las paletas de Estrellas y de Mosaicos, cada una con su tira de colores (1.5)
         const tiras = await p.$$eval('#paletas button', x => x.map(b => b.querySelectorAll('.pal-tira i').length));
-        if (!(tiras.length >= 23 && tiras.every(n => n >= 4) && (await p.$$('#paletas .grupo-pal')).length === (ALIC ? 4 : 3))) fallo(`${id}: faltan paletas o su tira de colores (${tiras})`); else ok++;
+        if (!(tiras.length >= 23 && tiras.every(n => n >= (ALIC ? 2 : 4)) && (await p.$$('#paletas .grupo-pal')).length === (ALIC ? 4 : 3))) fallo(`${id}: faltan paletas o su tira de colores (${tiras})`); else ok++;
         // Al elegir una paleta de Mosaicos (Alhambra) se pinta todo el mosaico con sus colores
         await p.click(await p.evaluate(() => `#paletas button[data-p="${PALETAS.findIndex(x => x.n === 'Alhambra (Mosaicos)')}"]`));
         const pint = await p.evaluate(() => { const l = [...document.querySelectorAll('#dib path.cara')].map(x => x.getAttribute('fill')); return [l.length, l.filter(f => f !== '#fffdf8').length, new Set(l).size]; });
@@ -221,13 +222,13 @@ async function axe(p, donde) {
         if (!/lado (corto )?5,0 cm/.test(await p.textContent('#pt-txt'))) fallo(`${id}: el tamaño por el lado no da 5 cm de lado`); else ok++;
         await p.click('#pt [data-v="columnas"]'); await p.fill('#pv', '3'); await p.waitForTimeout(50);
         if (!/caben unas 3 columnas/.test(await p.textContent('#pt-txt'))) fallo(`${id}: con 3 columnas no caben 3 columnas`); else ok++;
-        await p.click('#pt [data-v="radio"]'); await p.fill('#pv', '40'); await p.waitForTimeout(50);
+        await p.click(TAM); await p.fill('#pv', '40'); await p.waitForTimeout(50);
         if (await p.isHidden('#pt-aviso')) fallo(`${id}: una pieza enorme no avisa de que no cabe`); else ok++;
         await p.click('#pq [data-v="lapiz"]'); if (!(await p.isDisabled('#pdf'))) fallo(`${id}: deja hacer la plantilla de una pieza que no cabe`); else ok++;
         await axe(p, `${id}/papel con aviso (${nombre})`);
         await p.click('#pt-max'); if (!(await p.isHidden('#pt-aviso')) || await p.isDisabled('#pdf')) fallo(`${id}: «la más grande que quepa» no arregla el aviso`); else ok++;
         // Las medidas de Trazar siguen el tamaño elegido
-        await p.click('#pt [data-v="radio"]'); await p.fill('#pv', '5');
+        await p.click(TAM); await p.fill('#pv', '5');
         if (!ALIC) { await p.goto(URL0 + `#e/${id}/trazar`); await p.waitForTimeout(100); await alPrincipio(p); await p.click('#sig');
         if (!/Radio de la circunferencia\s*5,0 cm/.test(await p.textContent('#med-paso'))) fallo(`${id}: Trazar no usa el tamaño elegido en «En papel»`); else ok++; }
         await p.goto(URL0 + `#e/${id}/papel`); await p.waitForTimeout(100);

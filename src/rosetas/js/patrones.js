@@ -501,6 +501,23 @@ const PATRONES = (function () {
       'Las líneas llegan al borde en los mismos puntos por todos los lados: al juntar las piezas, continúan solas de una a otra.'
     ]
   };
+  // 3.7: en los demás patrones, el porqué de las construcciones de base (por número de paso); los pasos de «une los puntos marcados» no lo llevan
+  const MED = 'Los dos cruces están a la misma distancia de los dos extremos del diámetro: la línea que los une es su mediatriz, que pasa por el centro y es perpendicular, sin usar escuadra.';
+  const SEIS = 'El radio cabe exactamente seis veces en la circunferencia: los dos extremos del diámetro y los cuatro cortes de los arcos son seis puntos iguales, sin medir ningún ángulo.';
+  const ESQ = 'Cada cruce queda a un radio de distancia de dos puntos vecinos de la circunferencia: por eso es una esquina del cuadrado que la rodea.';
+  const PORQUE_BASE = {
+    'alhambra-barca': { 1: 'La circunferencia fija el tamaño de todo el dibujo; el diámetro da los dos primeros puntos.', 2: MED, 3: 'Con los dos diámetros perpendiculares, la circunferencia queda dividida en cuatro partes iguales.', 4: ESQ,
+      6: 'El cuadrado en punta es el que une los cuatro puntos de la circunferencia: repetido punta con punta cubre el plano sin huecos.', 8: 'Los puntos marcados son los cortes de las diagonales con la circunferencia: con los cuatro del principio la dividen en ocho partes iguales, y de ahí sale el octógono.' },
+    thatta: { 1: 'La circunferencia fija el tamaño de todo el dibujo; el diámetro da los dos primeros puntos.', 2: 'Los dos cortes están a la misma distancia del centro y del punto de la derecha: la línea que los une es la mediatriz del radio y por eso lo corta justo por la mitad.', 3: MED,
+      4: 'Es la construcción clásica del pentágono: se lleva al diámetro la distancia de M al punto de arriba.', 5: 'La distancia del punto de arriba al corte del paso anterior es exactamente el lado del pentágono inscrito: por eso, llevada cinco veces, vuelve al punto de partida.',
+      7: 'Un pentágono empieza arriba y el otro, a la derecha (un cuarto de vuelta después): con los puntos de enfrente de cada uno salen veinte puntos, uno cada 18°.' },
+    karakhanid: { 1: 'La circunferencia fija el tamaño de todo el dibujo; el diámetro da los dos primeros puntos.', 2: SEIS, 3: 'Uniendo los seis puntos uno sí y otro no salen dos triángulos iguales cruzados: la estrella de seis.' },
+    samarcanda: { 1: SEIS, 2: 'Los cuatro cortes forman un rectángulo cuyos lados están en la proporción 1 : √3 (el lado corto mide lo mismo que el radio).' },
+    'el-cairo': { 1: 'La circunferencia fija el tamaño de la pieza: su radio será también el lado del hexágono.', 2: SEIS, 3: 'Uniendo los seis puntos uno sí y otro no salen dos triángulos iguales cruzados: la estrella de seis.', 5: 'El hexágono cubre el plano sin huecos, y por eso sirve de pieza.', 6: 'Es la circunferencia inscrita en el hexágono: su radio es la distancia del centro a la mitad de un lado, y por eso toca los seis.' },
+    magrebi: { 2: 'La circunferencia fija el tamaño de la pieza; la línea da los dos primeros puntos.', 4: 'Los dos puntos de arriba están a la misma altura, uno a cada lado: dos arcos iguales trazados desde ellos se cruzan justo encima del centro.', 5: 'Los dos cruces están encima y debajo del centro: la línea que los une es perpendicular a la primera.', 6: ESQ, 8: 'El cuadrado cubre el plano sin huecos, y por eso sirve de pieza.' },
+    'lisboa-rabat': { 1: 'La circunferencia fija el tamaño del dibujo; la línea da los dos primeros puntos.', 3: 'Los dos puntos de arriba están a la misma altura, uno a cada lado: dos arcos iguales trazados desde ellos se cruzan justo encima del centro.', 4: 'Los dos cruces están encima y debajo del centro: la línea que los une es perpendicular a la primera.', 5: ESQ, 6: 'Las diagonales pasan por el centro y parten cada cuarto por la mitad: con los dos diámetros, ocho direcciones iguales.' }
+  };
+  for (const p of L) for (const [k, t] of Object.entries(PORQUE_BASE[p.id] || {})) if (p.pasos[k - 1]) p.pasos[k - 1].porque = t;
   for (const p of L) (PORQUE[p.id] || []).forEach((t, i) => { if (p.pasos[i]) p.pasos[i].porque = t; });
   return L;
 })();

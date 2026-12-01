@@ -50,6 +50,11 @@
       <div class="ops metodo" id="metodo" role="group" aria-label="Método de trazado" hidden><button data-met="A">📐 Con compás</button><button data-met="B">▦ Con cuadrícula</button></div>
       <div class="dots" id="dots"></div>
       <div class="card"><div aria-live="polite" aria-atomic="true"><div class="stepn" id="stepn"></div><h2 class="steph" id="steph"></h2><p id="stept"></p><p class="tip" id="stepc"></p></div><div class="row" style="justify-content:flex-start;gap:8px;margin-top:14px"><button id="prev">← Anterior</button><button id="next" class="on">Siguiente →</button><button id="gocolor" class="on" hidden>Ir a colorear →</button><button id="replay" title="Repetir la animación" aria-label="Repetir la animación">↻</button></div><div class="comprueba" id="stepok" hidden></div><div class="medpapel" id="stepm" hidden></div>
+      <details class="ley-tz" id="ley-tz"><summary>Cómo leer el dibujo</summary><ul>
+       <li><svg viewBox="0 0 34 12" aria-hidden="true"><line x1="1" y1="6" x2="33" y2="6" stroke="#1f55d6" stroke-width="3.2"/></svg><span>Lo de este paso (en azul y más grueso)</span></li>
+       <li><svg viewBox="0 0 34 12" aria-hidden="true"><line x1="1" y1="6" x2="33" y2="6" stroke="#8d897f" stroke-width="1.2"/></svg><span>Líneas de pasos anteriores (finas y grises)</span></li>
+       <li><svg viewBox="0 0 34 12" aria-hidden="true"><line x1="1" y1="6" x2="33" y2="6" stroke="#8d897f" stroke-width="1.2" stroke-dasharray="4 3"/></svg><span>Circunferencias, arcos y líneas auxiliares (a rayas)</span></li>
+       <li><svg viewBox="0 0 34 12" aria-hidden="true"><line x1="1" y1="6" x2="33" y2="6" stroke="#1b1b1b" stroke-width="2.2"/></svg><span>Líneas definitivas del dibujo (negras)</span></li></ul></details>
         <div class="row hecho-fila" id="tz-hecho-fila" hidden><label for="tz-hecho">Ya lo he dibujado en papel</label><input type="checkbox" id="tz-hecho"></div>
         <div class="practica"><button id="tinta-on" aria-pressed="false" hidden>🖋 Entintar</button><button id="pr-on" aria-pressed="false">✏️ Repasar a mano</button><button id="pr-undo" hidden>↶ Deshacer</button><button id="pr-clear" hidden>Borrar mi dibujo</button></div>
         <div class="medpapel tinta-panel" id="tinta-panel" hidden></div>
@@ -113,7 +118,7 @@
     <div class="tzside"><div class="card">
       <h2 class="steph">Teselar</h2>
       <p class="tip ts-nota" id="ts-nota" hidden></p>
-      <a class="nuevo-motor" id="ts-nuevo" hidden href="#"><span aria-hidden="true">🧪</span> <span><b>Prueba: Teselar, Colorear y En papel nuevos</b><br><small>Módulo mínimo, simetrías, mosaicos rápidos y la plantilla del mosaico, como en Estrellas y Rosetas</small></span></a>
+      <a class="nuevo-motor" id="ts-nuevo" hidden href="#"><span aria-hidden="true">🧪</span> <span><b>Teselar, Colorear y En papel nuevos</b><br><small>Módulo mínimo, simetrías, mosaicos rápidos y la plantilla del mosaico, como en Estrellas y Rosetas</small></span></a>
       <p>El módulo es la pieza mínima del dibujo. Repitiéndolo, desplazado sin girarlo ni voltearlo (por traslación), cubre la pared sin dejar huecos: eso es teselar.</p>
       <div class="ex-rep">
         <div><span id="ts-cl">Columnas</span><div class="paso"><button data-ts="c" data-d="-1" aria-label="Una columna menos">−</button><output id="ts-c" aria-labelledby="ts-cl" aria-live="polite"></output><button data-ts="c" data-d="1" aria-label="Una columna más">+</button></div></div>

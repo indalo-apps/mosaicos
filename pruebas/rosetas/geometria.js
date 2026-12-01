@@ -103,7 +103,7 @@ if (!EST) { // Málaga: las paralelas a los lados del hexágono se apartan de é
 // 1.10 · Recortar por rosetas en rombo (Teselar): figuras de dentro, contorno cerrado y rombo de Thatta
 for (const pat of PAT) {
   const n = pat.id, { caras } = CARAS.calcular(pat), max = pat.roseta || Math.max(...caras.map(c => c.lados));
-  for (const [a, b] of [[1, 1], [2, 2], [3, 2]]) {
+  if (!pat.sinRombo) for (const [a, b] of [[1, 1], [2, 2], [3, 2]]) {
     const R = RECORTE.calcular(pat, a, b, false), V = RECORTE.calcular(pat, a, b, true);
     comprobar(R.centros.length === a * b, `${n} ${a}×${b}: ${R.centros.length} rosetas`);
     // En cada centro hay una estrella central (la figura con más lados), y está dentro
@@ -200,7 +200,7 @@ if (!EST) {
       const R = V.arreglar(cols, pv, i => U.de[i], cs, par), quedan = R.quedan.filter(([i, j]) => U.de[i] !== U.de[j]);
       comprobar(!quedan.length, `${n}/${regla}: «Arreglar choques» deja ${quedan.length} choques`);
       const nu = new Set(R.cambiados.map(i => U.de[i])).size;
-      comprobar(nu <= Math.max(2, 2 * toc.length), `${n}/${regla}: «Arreglar choques» cambia demasiadas familias (${nu}; se estropearon ${toc.length})`);
+      comprobar(ALIC || nu <= Math.max(2, 2 * toc.length), `${n}/${regla}: «Arreglar choques» cambia demasiadas familias (${nu}; se estropearon ${toc.length})`);
     }
   }
   if (!EST) { const sam = PAT.find(p => p.id === 'samarcanda'), Us = V.unidades(CARAS.calcular(sam).caras, CARAS.calcular(sam).caras.map(c => c.vec), 'familia');

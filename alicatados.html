@@ -8,7 +8,7 @@
   © 2026 Carlos Moreno Otto. Todos los derechos reservados.
 -->
 <!-- Colección de la app Mosaicos (indalo-apps/mosaicos), antes app aparte (indalo-apps/rosetas; adaptador de los alicatados, 3.3). -->
-<meta name="app-version" content="3.5">
+<meta name="app-version" content="3.6">
 <meta name="theme-color" content="#1e5a4f" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#13171d" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -210,6 +210,7 @@ label.fila{cursor:pointer}
 .libros-sel button[aria-pressed="true"] .lb-n::after{content:" ✓"}
 .porque summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600}
 .repaso a{display:inline-flex;align-items:center;min-height:44px}
+.dib .cinta-g .t0{stroke-width:var(--cw);vector-effect:none;stroke-linecap:round;stroke-linejoin:round}
 </style>
 <style>
 /* ===== Kit de dibujo · estilos comunes (© 2026 Carlos Moreno Otto) ===== */
@@ -275,6 +276,7 @@ details summary{min-height:44px;display:flex;align-items:center;cursor:pointer}
 .aviso{margin:8px 0 0;padding:10px 12px;border-radius:10px;border:2px solid var(--line);border-left-width:6px;background:var(--suave);color:var(--ink)}
 .msg{min-height:1.4em;color:var(--muted)}
 .dib.grises{filter:grayscale(1)}
+.orden-pintar{margin:0;padding-left:22px}.orden-pintar li{margin:0 0 6px}.orden-pintar li>i{display:inline-block;width:18px;height:18px;border-radius:4px;border:1px solid #8a8478;vertical-align:-4px;margin-right:8px}.orden-pintar li.sin>i{background:#fffdf8}
 </style>
 <style>:root{--ik-accent:#1e5a4f}</style>
 <style>
@@ -2474,6 +2476,9 @@ DIBUJO.colorear = function (o) {
             <div id="con-que" hidden><h4 class="mt" style="margin-bottom:4px">Con qué pintar</h4><p class="muted" id="carta-marca" style="margin:0 0 6px"></p><ul class="pinturas" id="lista-pint"></ul>
               <div class="ops"><button id="compra">🛒 Lista de la compra</button></div></div>
           </section>
+          <section class="tarj" id="tarj-orden" hidden><h3 style="margin-top:0">Orden para pintar</h3>
+            <p class="muted" style="margin:0 0 6px">De claro a oscuro, con la parte del dibujo que lleva cada color. Con acuarela, deja secar cada color antes del siguiente.</p>
+            <ol class="orden-pintar" id="orden"></ol></section>
           <section class="tarj"><h3 style="margin-top:0">Más opciones</h3>
             ${o.masOpciones || ''}
             <p style="margin:0 0 4px">Líneas</p><div class="ops" role="group" aria-label="Color de las líneas" id="lineas">${Object.entries(LINEAS).map(([k, v]) => `<button data-l="${k}">${v[0]}</button>`).join('')}</div>
@@ -2515,6 +2520,14 @@ DIBUJO.colorear = function (o) {
   function pintar() {
     dib.setAttribute('viewBox', o.vb());
     dib.innerHTML = o.svg(st.colores, st.lineas, sel, aqui); const n = Object.keys(st.colores).length;
+    // Orden para pintar: los colores usados, de claro a oscuro, con su parte de la superficie y cuántas piezas distintas llevan
+    { const area = c => c.A != null ? c.A : Math.abs(c.v.reduce((s, p, i) => { const q = c.v[(i + 1) % c.v.length]; return s + p.x * q.y - q.x * p.y; }, 0) / 2);
+      const tot = caras.reduce((s, c) => s + area(c), 0), por = new Map();
+      caras.forEach((c, i) => { const h = st.colores[i]; if (!h) return; const k = h.toLowerCase(), e = por.get(k) || { h, a: 0, n: 0 }; e.a += area(c); e.n++; por.set(k, e); });
+      const L = [...por.values()].sort((a, b) => ACUARELA.claridad(b.h) - ACUARELA.claridad(a.h)), pct = a => Math.max(1, Math.round(100 * a / tot));
+      $('tarj-orden').hidden = !L.length;
+      $('orden').innerHTML = L.map(e => `<li><i style="background:${e.h}" aria-hidden="true"></i><span><b>${esc(nombreDe(e.h))}</b> · ${pct(e.a)} % del dibujo · ${e.n === 1 ? '1 pieza distinta' : e.n + ' piezas distintas'}</span></li>`).join('')
+        + (n < caras.length && L.length ? `<li class="sin"><i aria-hidden="true"></i><span>Sin pintar (el blanco del papel) · ${pct(tot - L.reduce((s, e) => s + e.a, 0))} % del dibujo</span></li>` : ''); }
     const todas = verChoques && modo() !== 'permitir' ? new Set(VECINAS.choques(st.colores, PV).flat()) : new Set();
     // Marcas encima de la pieza: un trazo blanco ancho y otro oscuro a rayas (choque) o a puntos (cambiada), que se ven sobre cualquier color
     const marcar = (x, c) => { for (const k of [c, 'm-claro']) { const a = x.cloneNode(); a.removeAttribute('data-i'); a.removeAttribute('style'); a.setAttribute('class', k); a.setAttribute('fill', 'none'); a.setAttribute('aria-hidden', 'true'); x.after(a); } };
@@ -2740,7 +2753,8 @@ DIBUJO.colorear = function (o) {
   $('borrar').onclick = () => { recordar(); st.giro = null; st.colores = {}; marca = new Set(); cambio = new Set(); guardar(); muestras(); pintar(); };
   $('bajar').onclick = async () => {
     $('col-msg').textContent = 'Preparando la imagen…';
-    try { const im = o.imagen(), b = await DIBUJO.imagen(im.cuerpo, im.vb, { trazo: im.trazo }); $('col-msg').textContent = await DIBUJO.entregar(b, im.nombre); } catch (e) { $('col-msg').textContent = 'No se ha podido crear la imagen.'; }
+    try { const im = o.imagen(); if ($('grises').checked) im.cuerpo = `<filter id="kit-gris"><feColorMatrix type="saturate" values="0"/></filter><g filter="url(#kit-gris)">${im.cuerpo}</g>`;   // en grises, si así se está viendo
+      const b = await DIBUJO.imagen(im.cuerpo, im.vb, { trazo: im.trazo }); $('col-msg').textContent = await DIBUJO.entregar(b, im.nombre); } catch (e) { $('col-msg').textContent = 'No se ha podido crear la imagen.'; }
   };
   $('a-papel').onclick = () => { location.hash = o.papel; };
   listaPaletas(); $('girar').disabled = U().n < 2; muestras(); pintar();
@@ -3253,7 +3267,7 @@ if (typeof module !== 'undefined') module.exports = RECORTE;
 const ALICATADOS_COL = (function () {
   const G = GEO;
   // Los alicatados que ya pasan por el adaptador
-  const PRUEBA = ['zaguan'];
+  const PRUEBA = ['zaguan', 'toledanos', 'cenador6', 'munecas17', 'cubos', 'alargadas', 'alfardones', 'octogonos', 'zaguan2', 'felipe', 'barca', 'arrayanes', 'taca', 'reyes28', 'reyes29', 'jambas31', 'damas36', 'damas37'];
   // El centro de la pieza: un punto del periodo con la mayor simetría de las líneas (giro de 6, 4, 3 o 2 y, si puede ser, espejo),
   // para que el módulo mínimo y las simetrías salgan como en Estrellas y Rosetas (el periodo del libro empieza en una esquina)
   function centrar(m, todas) {
@@ -3287,14 +3301,14 @@ const ALICATADOS_COL = (function () {
     // La clase de una pieza: la de la pieza de Mosaicos que contiene su centro (llevado a la celda de partida)
     const claseDe = c => { for (const dx of [0, -w, w]) for (const dy of [0, -h, h]) { const q = G.P(c.x + dx, c.y + dy), p = piezas.find(x => dentro(x.v, q)); if (p) return p.cl; } return 0; };
     const nombres = m.nombres.slice();
-    const propias = Object.entries(m.paletas).filter(([n]) => n !== 'Para colorear').map(([n, p]) => ({ n: n === 'Alcázar' ? 'Como en el Alcázar' : n, d: n === 'Alcázar' ? 'Los colores del zócalo, cada pieza con el suyo.' : '', porGrupo: p.cols.slice(0, nombres.length), c: [...new Set(p.cols.slice(0, nombres.length))].map(h => [nombres[p.cols.indexOf(h)].replace(/ \(.*\)$/, ''), h]) }));
+    const propias = Object.entries(m.paletas).filter(([n]) => n !== 'Para colorear').map(([n, p]) => ({ n: n === 'Alcázar' ? 'Como en el Alcázar' : n, d: n === 'Alcázar' ? 'Los colores del zócalo, cada pieza con el suyo.' : '', porGrupo: p.cols.slice(0, nombres.length), cinta: p.ribbon, contorno: p.outline || p.ribbon, c: [...new Set(p.cols.slice(0, nombres.length))].map(h => [nombres[p.cols.indexOf(h)].replace(/ \(.*\)$/, ''), h]) }));
     return {
-      id: m.id, n: m.pags, nombre: m.nombre, lugar: m.lugar, ciudad: m.coleccion === 'alhambra' ? 'Granada' : 'Sevilla', fecha: 'págs. ' + m.pags,
+      id: m.id, n: m.pags, nombre: m.nombre, lugar: m.lugar, ciudad: m.coleccion === 'alhambra' ? 'Granada' : 'Sevilla', fecha: 'págs. ' + m.pags, libro: m.coleccion === 'alhambra' ? 2 : 1,
       pasos: [{ txt: 'El alicatado terminado', cons: [], tinta, fin: true }],
       borde: { t: 'p', v: [G.P(-w / 2, -h / 2), G.P(w / 2, -h / 2), G.P(w / 2, h / 2), G.P(-w / 2, h / 2)], z: true },
       rep: { v1: G.P(w, 0), v2: G.P(0, h) }, pieza: W === H ? 'cuadrado' : 'rectángulo', dificultad: 1,
       vista: +(Math.max(w, h) / 2 * 1.12).toFixed(3), vistaRep: +(Math.max(w, h) * 0.95).toFixed(3),
-      nombres, claseDe, propias, sinRombo: true, mosaicos: m
+      nombres, claseDe, propias, sinRombo: true, mosaicos: m, cinta: { w: m.rw * k, o: (m.ow || 0) * k }
     };
   }
   const todos = () => PRUEBA.map(id => convertir(PATRONES.P[id]));
@@ -3303,13 +3317,14 @@ const ALICATADOS_COL = (function () {
 if (typeof module !== 'undefined') module.exports = ALICATADOS_COL;
 if (typeof window !== 'undefined') window.COLECCION = {
   nombre: 'Alicatados', pagina: 'alicatados.html', icono: 'icon.svg', global: 'ALICATADOS', clave: 'alicatados-v1', web: 'indalo-apps.github.io/mosaicos/alicatados.html',
-  patrones: ALICATADOS_COL.todos(), h2: 'Alicatados (prueba)',
+  patrones: ALICATADOS_COL.todos(),
+  libros: { 1: { boton: 'Real Alcázar', h2: 'Alicatados del Real Alcázar de Sevilla', texto: 'Los alicatados del Real Alcázar con el Teselar, el Colorear y el En papel de Estrellas y Rosetas. El trazado sigue en Mosaicos, con los pasos del libro.' }, 2: { boton: 'Alhambra', h2: 'Alicatados de la Alhambra', texto: 'Los alicatados de la Alhambra con el Teselar, el Colorear y el En papel de Estrellas y Rosetas. El trazado sigue en Mosaicos, con los pasos del libro.' } },
   texto: 'Prueba del Teselar, Colorear y En papel nuevos con los alicatados del Real Alcázar. El trazado sigue en Mosaicos, con los pasos del libro.',
   trazarExterno: id => `index.html#a/${id}/trazado`,
   piezaTxt: p => `Pieza: ${p.pieza}`, fechaLista: p => p.fecha, fechaFicha: p => p.fecha,
-  credito: p => `Mosaicos (El Real Alcázar de Sevilla con regla y compás, págs. ${p.mosaicos.pags})`,
-  autor: null, radioDef: 5, dePieza: 'del libro', otroColor: true, rotulosAntes: true,
-  consejos: () => `<li><b>Esto es una prueba:</b> el mismo alicatado con el Teselar, el Colorear y el En papel de Estrellas y Rosetas. Si te gusta, pasarán aquí todos los alicatados.</li>
+  credito: p => `Mosaicos (${p.libro === 2 ? 'La Alhambra con regla y compás' : 'El Real Alcázar de Sevilla con regla y compás'}, págs. ${p.mosaicos.pags})`,
+  autor: null, radioDef: 5, sinRadio: true, dePieza: 'del libro', otroColor: true, rotulosAntes: true,
+  consejos: () => `<li><b>Los mismos alicatados de Mosaicos,</b> con el Teselar, el Colorear y el En papel de Estrellas y Rosetas: módulo mínimo, simetrías, mosaicos rápidos y la plantilla del mosaico.</li>
         <li><b>Trazar</b> te lleva a Mosaicos, con los pasos del libro.</li>`
 };
 /* ===== Motor común de las colecciones Estrellas y Rosetas: pantallas (© 2026 Carlos Moreno Otto) =====
@@ -3842,6 +3857,13 @@ if (typeof window !== 'undefined') window.COLECCION = {
       if (!cajaVe([c.caja[0] + d.x, c.caja[1] + d.x, c.caja[2] + d.y, c.caja[3] + d.y], hv)) return;
       o += `<path class="cara${i === sel ? (aqui && Math.abs(aqui.x - d.x) < 1e-6 && Math.abs(aqui.y - d.y) < 1e-6 ? ' sel aqui' : ' sel') : ''}" data-i="${i}" d="M${c.v.map(p => f(p.x + d.x) + ' ' + f(-(p.y + d.y))).join('L')}Z" fill="${colorDe(pat, cols, i)}"/>`;
     });
+    // Alicatados (adaptador): las líneas son el eje de la cinta (o de las juntas); se dibujan con su ancho, primero el contorno
+    // y encima la cinta. Los colores, los de la paleta del alicatado que esté puesta; si no, cinta blanca con el contorno de «Líneas».
+    if (pat.cinta) {
+      const pal = (pat.propias || []).find(p => caras.every((c, i) => String(cols[i] || '').toLowerCase() === String(p.porGrupo[c.g] || '').toLowerCase())), m = mosaico(pat, h, { giro: !!g });
+      const rib = pal ? pal.cinta : pat.cinta.o ? '#ffffff' : L[1], out = pal ? pal.contorno : L[1];
+      return fondo + gGiro(g, o + (pat.cinta.o ? `<g class="cinta-g" style="--d-tinta:${out};--cw:${f(pat.cinta.w + 2 * pat.cinta.o)}">${m}</g>` : '') + `<g class="cinta-g" style="--d-tinta:${rib};--cw:${f(pat.cinta.w)}">${m}</g>`);
+    }
     return fondo + gGiro(g, o + `<g style="--d-tinta:${L[1]}">${mosaico(pat, h, { giro: !!g })}</g>`);
   }
   // ---------- 3 · Colorear (la etapa entera es del kit de dibujo; «Otro color» activado) ----------
@@ -3929,6 +3951,12 @@ if (typeof window !== 'undefined') window.COLECCION = {
     const R22 = pat.radio ? 0 : (c => Math.min(uw / (c[1] - c[0]), uh / (c[3] - c[2])))(bloqueNxN(pat, 2).caja);
     const t = PP(pat.id).tam || PP(pat.id).radioMos ? tamPieza(pat) : { modo: 'radio', v: Math.max(0.5, pat.radio ? Math.min(radioDe(pat), Math.floor(Rmax * 2) / 2) : Math.floor(R22 * 2 + 1e-9) / 2), auto: true };
     const v = +t.v || 0, { sx, sy } = red(pat);
+    // Piezas sin circunferencia de partida (alicatados): se elige por el lado, no por el radio
+    if (COL.sinRadio && t.modo === 'radio') { t.modo = 'lado'; t.v = +(v * ladosPieza(pat)[0]).toFixed(2); return medidasCon(pat, t, w, h, m, uw, uh, Rmax, P, sx, sy); }
+    return medidasCon(pat, t, w, h, m, uw, uh, Rmax, P, sx, sy);
+  }
+  function medidasCon(pat, t, w, h, m, uw, uh, Rmax, P, sx, sy) {
+    const v = +t.v || 0;
     let R = t.modo === 'lado' ? v / ladosPieza(pat)[0] : t.modo === 'columnas' ? uw / (Math.max(1, Math.round(v)) * sx) : t.modo === 'hoja' ? Rmax : t.modo === 'mos' ? (c => Math.min(uw / (c[1] - c[0]), uh / (c[3] - c[2])))(bloqueNxN(pat, nDe(t)).caja) : v;
     if (!(R > 0)) R = radioDe(pat);
     R = Math.min(60, Math.max(0.3, R));
@@ -4128,7 +4156,7 @@ if (typeof window !== 'undefined') window.COLECCION = {
         <div class="panel" style="order:2">
           ${DIBUJO.tarjetaPapel()}
           <section class="tarj"><h2 style="margin-top:0">Tamaño de la pieza</h2>
-            <p style="margin:0 0 4px">Elegir por</p><div class="ops" role="group" aria-label="Elegir el tamaño de la pieza por" id="pt">${Object.entries(MODOS).map(([k, n]) => `<button data-v="${k}">${n}</button>`).join('')}</div>
+            <p style="margin:0 0 4px">Elegir por</p><div class="ops" role="group" aria-label="Elegir el tamaño de la pieza por" id="pt">${Object.entries(MODOS).filter(([k]) => !(COL.sinRadio && k === 'radio')).map(([k, n]) => `<button data-v="${k}">${n}</button>`).join('')}</div>
             <p style="margin:12px 0 4px" id="pn-l">O que quepa justo un mosaico de</p><div class="ops" role="group" aria-labelledby="pn-l" id="pn">${RAPIDO.map(n => `<button data-n="${n}" aria-label="${n} × ${n} piezas">${n} × ${n}</button>`).join('')}</div>
             <label class="campo mt" id="pv-f"><span id="pv-l"></span><input type="number" id="pv" inputmode="decimal"></label>
             <p id="pt-txt" style="margin:8px 0 0"></p>
@@ -4174,14 +4202,15 @@ if (typeof window !== 'undefined') window.COLECCION = {
       $('pt').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === M.t.modo));
       const nn = M.t.modo === 'mos' ? nDe(M.t) : 0, Bq = nn && bloqueNxN(pat, nn), tamB = Bq ? [(Bq.caja[1] - Bq.caja[0]) * M.R, (Bq.caja[3] - Bq.caja[2]) * M.R] : null;
       $('pn').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.n === nn));
-      $('pt-txt').textContent = ok ? `${nn ? `Mosaico de ${nn} × ${nn} (${Bq.piezas === 1 ? '1 pieza' : Bq.piezas + ' piezas'}): ${cm(tamB[0]).replace(' cm', '')} × ${cm(tamB[1])}. ` : ''}Radio ${cm(M.R)} · ${LADOS.map((l, i) => (LADOS.length > 1 ? (i ? 'lado largo ' : 'lado corto ') : 'lado ') + cm(l * M.R)).join(' · ')}. ${M.cols && M.filas ? `En tu papel caben unas ${M.cols} ${M.cols === 1 ? 'columna' : 'columnas'} y ${M.filas} ${M.filas === 1 ? 'fila' : 'filas'} de piezas.` : 'En tu papel no cabe ni una pieza entera.'}` : '';
+      $('pt-txt').textContent = ok ? `${nn ? `Mosaico de ${nn} × ${nn} (${Bq.piezas === 1 ? '1 pieza' : Bq.piezas + ' piezas'}): ${cm(tamB[0]).replace(' cm', '')} × ${cm(tamB[1])}. ` : ''}${COL.sinRadio ? 'Pieza de ' : `Radio ${cm(M.R)} · `}${LADOS.map((l, i) => (LADOS.length > 1 ? (i ? 'lado largo ' : 'lado corto ') : 'lado ') + cm(l * M.R)).join(' · ')}. ${M.cols && M.filas ? `En tu papel caben unas ${M.cols} ${M.cols === 1 ? 'columna' : 'columnas'} y ${M.filas} ${M.filas === 1 ? 'fila' : 'filas'} de piezas.` : 'En tu papel no cabe ni una pieza entera.'}` : '';
       $('pt-aviso').hidden = !ok || M.cabe;
       $('pt-aviso-t').textContent = `⚠️ La pieza entera no cabe en este papel: como mucho, radio ${cm(M.Rmax)}. La plantilla del mosaico sí se puede hacer.`;
       $('lista').innerHTML = ok ? [
         ['Papel', `${cm(M.w).replace(' cm', '')} × ${cm(M.h)}`],
         ...(mos && nn ? [[`Mosaico de ${nn} × ${nn}`, `${cm(tamB[0]).replace(' cm', '')} × ${cm(tamB[1])}`], ['Mosaico: desde el borde izquierdo', cm((M.w - tamB[0]) / 2)], ['Mosaico: desde el borde de arriba', cm((M.h - tamB[1]) / 2)]] : []),
         ...(mos && nn ? centrosPapel(Bq, M) : []),
-        [mos ? 'Radio de la circunferencia de cada pieza' : 'Radio de la circunferencia de partida', cm(Rd)],
+        ...(mos && !nn && !giroDe(pat) ? [[COL.sinRadio ? 'La pieza del centro, en el centro del papel' : 'Dónde pinchar el compás: la pieza del centro, en el centro del papel', `${cm(M.cx)} del borde izquierdo · ${cm(M.cy)} del de arriba`], ['De una pieza a la siguiente', `${cm(red(pat).sx * M.R)} a lo ancho · ${cm(red(pat).sy * M.R)} a lo alto${Math.abs(pat.rep.v2.x) > 1e-6 && Math.abs(pat.rep.v1.y) < 1e-6 ? ' (las filas alternas, corridas media pieza)' : ''}`]] : []),
+        ...(COL.sinRadio ? [] : [[mos ? 'Radio de la circunferencia de cada pieza' : 'Radio de la circunferencia de partida', cm(Rd)]]),
         ...(mos ? [] : [['Centro: desde el borde izquierdo', cm(M.cx)], ['Centro: desde el borde de arriba', cm(M.cy)]]),
         ...LADOS.map((l, i) => [nombreLado(pat, i, LADOS.length), cm(l * Rd)]),
         ...pat.pasos.flatMap((p, k) => k ? medidasDe(pat, k, M).filter(([a]) => !/^Lado/.test(a)).map(([a, b]) => [`Paso ${k + 1}: ${a.charAt(0).toLowerCase() + a.slice(1)}`, b]) : [])
@@ -4258,6 +4287,7 @@ if (typeof window !== 'undefined') window.COLECCION = {
   const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
   const VERSION=(q('meta[name="app-version"]')||{}).content||'dev';
   const NOVEDADES=[
+    ["3.6",["🏛️ Todos los alicatados del Alcázar y de la Alhambra tienen ya el Teselar, el Colorear y el En papel nuevos (enlace en Teselar): módulo mínimo, simetrías, mosaicos rápidos, plantilla del mosaico y los colores del zócalo, con la cinta y las juntas a su ancho","🖌️ Colorear › «Orden para pintar»: los colores de claro a oscuro, con la parte del dibujo que lleva cada uno. La imagen sale en grises si lo estás viendo en grises","📍 En papel, con la plantilla que llena la hoja: dónde va la pieza del centro y cuánto hay de una pieza a la siguiente","📖 Alicatados › Trazar: «Cómo leer el dibujo»"]],
     ["3.5",["◐ «Ver en claro y oscuro» en Colorear, en todas las colecciones: el dibujo en grises, para saber si las piezas se distinguen antes de pintar","🎨 Alicatados: «Consejo de color», que avisa si una pieza se confunde con la cinta o si dos colores tienen la misma claridad","📍 Estrellas y Rosetas › En papel: dónde pinchar el compás en cada pieza del mosaico, en cm desde los bordes; y un tamaño de partida que llena la hoja","📐 Alicatados de cuadrícula: en cada paso, cuánto mide el módulo. La pestaña «Imprimir» se llama ahora «En papel»","🔗 Estrellas y Rosetas › Trazar: enlaces a «Aprender a trazar» y al glosario","💡 «¿Por qué se hace así?» en cada paso (de prueba, en la Alcazaba de Málaga)"]],
     ["3.4",["◇ Teselar: más formas del módulo, solo las que admite cada alicatado. En red hexagonal: hexágono, triángulo, rombo de 60° y 120° y rectángulo de lados 1 : √3. En red cuadrada: cuadrado, rombo (el cuadrado girado 45°) y rectángulo de 2 × 1","📐 Cada forma dice cómo se repite, sale marcada en el mosaico y en «Imprimir» con sus medidas en cm"]],
     ["3.3",["🧪 Prueba del motor común con los alicatados: en el Zaguán («Cuadrados y cintas»), Teselar tiene un enlace al Teselar, Colorear y En papel nuevos, con módulo mínimo, simetrías, mosaicos rápidos, la plantilla del mosaico y los colores del zócalo","📐 El módulo mínimo dice «una parte» y no «un triángulo» cuando no es un triángulo"]],

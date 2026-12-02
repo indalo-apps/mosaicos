@@ -538,7 +538,7 @@ Object.assign(P.zaguan,{vt:[0,0,24,24],
      guia(p,vt){const L=[],b=caja(vt,1),k=p.k;for(let c=-40;c<=40;c++){for(const s of [recta([c*s2*k,0],[1,-1],b),recta([c*s2*k,0],[1,1],b)])if(s)L.push(s);}return guia(L,AZ,0.05);}},
     {h:'El ritmo 1-2',t:'Remarca las líneas siguiendo el ritmo 1-2-1-2…: una calle de un cuadro y un hueco de dos, en las dos direcciones. Las calles serán las cintas; los huecos, los cuadrados grandes.',c:'Cuenta en voz baja: remarca, remarca, salta dos.',tipo:'remarcar'},
     {h:'Las piezas',t:'Salen tres piezas: cuadrados de 2 × 2 en los huecos, cuadraditos de 1 × 1 donde se cruzan las calles y rectángulos de 1 × 2 que forman las cintas.',c:'En el zócalo las cintas son blancas y los cuadrados, negros, verdes y melados.',tipo:'piezas'},
-    {h:'Colorear',t:'Los cuadrados negros y los melados se agrupan de cuatro en cuatro alrededor de un cuadradito del mismo color, en filas que se alternan. Todo lo demás es verde y las cintas, blancas.',c:'Prueba otras combinaciones en la pestaña Colorear.',tipo:'color'}]});
+    {h:'Los colores del original',t:'Los cuadrados negros y los melados se agrupan de cuatro en cuatro alrededor de un cuadradito del mismo color, en filas que se alternan. Todo lo demás es verde y las cintas, blancas.',c:'Prueba otras combinaciones en «5 · Pintar».',tipo:'color'}]});
 
 Object.assign(P.munecas17,{vt:[0,0,24,24],
   resumen:'Octógonos de lados desiguales partidos en tres franjas, que giran 90° de uno a otro, y cuadrados verdes entre ellos.',
@@ -550,7 +550,7 @@ Object.assign(P.munecas17,{vt:[0,0,24,24],
      guia(p,vt){return animar(p.baldosa(0,0,false).map(s=>s.map(v=>v*p.k)),RO,0.12);}},
     {h:'Girar 90°',t:'Repite la baldosa girándola 90° alrededor de una de sus esquinas. Las franjas quedan alternadas, horizontales y verticales, y con cuatro baldosas tienes el módulo que se repite.',c:'Fíjate en que entre cuatro octógonos queda un cuadrado de pico.',tipo:'remarcar'},
     {h:'Las piezas',t:'Hay tres piezas: el rectángulo de la franja central, dos trapecios a sus lados y el cuadrado que queda entre cuatro octógonos.',c:'Todas tienen lados de 1 cuadro o diagonales de un cuadro.',tipo:'piezas'},
-    {h:'Colorear',t:'En el zócalo los rectángulos son negros, los trapecios blancos y los cuadrados verdes. El dibujo parece un tejido de cintas que se cruzan.',c:'Prueba otras combinaciones en la pestaña Colorear.',tipo:'color'}]});
+    {h:'Los colores del original',t:'En el zócalo los rectángulos son negros, los trapecios blancos y los cuadrados verdes. El dibujo parece un tejido de cintas que se cruzan.',c:'Prueba otras combinaciones en «5 · Pintar».',tipo:'color'}]});
 
 Object.assign(P.toledanos,{vt:[0,0,24,P.toledanos.H],
   resumen:'Hexágonos que se tocan por los vértices y triángulos blancos entre ellos; el color se agrupa en rombos.',
@@ -560,7 +560,7 @@ Object.assign(P.toledanos,{vt:[0,0,24,P.toledanos.H],
      guia(p,vt){return guia(redTri(caja(vt,2),p.k,90),AZ,0.05);}},
     {h:'Hexágonos',t:'Remarca hexágonos de seis triángulos que se toquen por los vértices. Entre cada tres hexágonos queda libre un triángulo.',c:'Si empiezas por una fila, la siguiente va desplazada medio hexágono.',tipo:'remarcar'},
     {h:'Las piezas',t:'Solo hay dos piezas: el hexágono y el triángulo, los dos con el mismo lado.',c:'Es uno de los alicatados más sencillos del Alcázar.',tipo:'piezas'},
-    {h:'Colorear',t:'El color se organiza en rombos de 3 × 3 hexágonos: uno melado en el centro rodeado de seis negros, y verdes en los ángulos agudos. Los triángulos son blancos.',c:'Prueba otras combinaciones en la pestaña Colorear.',tipo:'color'}]});
+    {h:'Los colores del original',t:'El color se organiza en rombos de 3 × 3 hexágonos: uno melado en el centro rodeado de seis negros, y verdes en los ángulos agudos. Los triángulos son blancos.',c:'Prueba otras combinaciones en «5 · Pintar».',tipo:'color'}]});
 
 Object.assign(P.cenador6,{vt:[0,0,24,P.cenador6.H],
   resumen:'Estrellas de seis puntas de colores, punta con punta, con rombos y alfardones blancos entre ellas.',
@@ -570,7 +570,7 @@ Object.assign(P.cenador6,{vt:[0,0,24,P.cenador6.H],
      guia(p,vt){return guia(redTri(caja(vt,2),p.k,0),AZ,0.05);}},
     {h:'Estrellas de seis',t:'Remarca estrellas de doce triángulos: un hexágono y una punta en cada lado. Colócalas en filas, tocándose punta con punta, y pon cada fila justo debajo de la anterior para que también se toquen de arriba abajo.',c:'Entre el centro de dos estrellas vecinas de una fila hay tres lados de triángulo.',tipo:'remarcar'},
     {h:'Las piezas',t:'Entre dos estrellas de una fila queda un rombo, y entre dos filas, un alfardón: un hexágono alargado de diez triángulos.',c:'Las tres piezas salen solas al dibujar las estrellas: no hace falta ninguna línea más.',tipo:'piezas'},
-    {h:'Colorear',t:'Las estrellas van en negro, melado, verde y azul, y los rombos y alfardones en blanco.',c:'En el libro verás una variante de la Sala de Audiencias del Cuarto Real Alto con triángulos en lugar de rombos.',tipo:'color'}]});
+    {h:'Los colores del original',t:'Las estrellas van en negro, melado, verde y azul, y los rombos y alfardones en blanco.',c:'En el libro verás una variante de la Sala de Audiencias del Cuarto Real Alto con triángulos en lugar de rombos.',tipo:'color'}]});
 
 
 const circulos=(C,r,c,w)=>`<g fill="none" stroke="${c}" stroke-width="${w}" stroke-dasharray="0.3 0.2">`+C.map(([x,y])=>`<circle cx="${+x.toFixed(3)}" cy="${+y.toFixed(3)}" r="${+r.toFixed(3)}"/>`).join('')+'</g>';
@@ -589,7 +589,7 @@ Object.assign(P.cubos,{vt:[0,0,24,24],
      guia(p,vt){const L=[],D=[],b=caja(vt,1),k=p.k;for(let n=-2;n<=12;n++)L.push([n*k,b[1],n*k,b[3]],[b[0],n*k,b[2],n*k]);for(let n=-12;n<=12;n++){const s=recta([n*k,0],[1,1],b);if(s)D.push(s);}return guia(D,RO,0.05,'0.3 0.2')+guia(L,AZ,0.05);}},
     {h:'Cuadros enteros y caras',t:'En cada fila deja entero uno de cada tres cuadros, corriéndolo un cuadro a la izquierda en la fila de abajo. Remarca las diagonales de los demás y borra las líneas que unen dos triángulos de una misma cara: arriba de cada cuadro queda un paralelogramo tumbado y a su izquierda, otro de pie.',c:'Cada cubo es un cuadro entero, la cara de arriba y la del lado.',tipo:'remarcar'},
     {h:'Las piezas',t:'Salen tres piezas: el cuadrado (la cara de delante), el paralelogramo tumbado (la de arriba) y el paralelogramo de pie (la del lado).',c:'Los dos paralelogramos son iguales, solo cambia su posición.',tipo:'piezas'},
-    {h:'Colorear',t:'Las caras de arriba son blancas y las del lado, azules. Los cuadrados cambian de color en cada escalera: verde, melado y negro.',c:'Prueba otras combinaciones en la pestaña Colorear.',tipo:'color'}]});
+    {h:'Los colores del original',t:'Las caras de arriba son blancas y las del lado, azules. Los cuadrados cambian de color en cada escalera: verde, melado y negro.',c:'Prueba otras combinaciones en «5 · Pintar».',tipo:'color'}]});
 
 Object.assign(P.alargadas,{vt:[0,0,24,24],
   resumen:'Estrellas de ocho alargadas de colores, tumbadas, y blancas de pie, con cuadraditos partidos en aspa entre ellas.',
@@ -601,7 +601,7 @@ Object.assign(P.alargadas,{vt:[0,0,24,24],
      guia(p,vt){const L=[],k=p.k,s=Math.SQRT1_2;for(let a=-1;a<=7;a++)for(let b=-1;b<=7;b++){const x=2*a,y=2*b;L.push(...contorno([[x-s,y-s],[x+s,y-s],[x+s,y+s],[x-s,y+s]]),...contorno([[x,y-1],[x+1,y],[x,y+1],[x-1,y]]));}return animar(L.map(q=>q.map(v=>v*k)),RO,0.08);},anim:'draw'},
     {h:'Remarcar',t:'Remarca las estrellas alargadas: alrededor de una circunferencia, tumbada (con una punta arriba y otra abajo); alrededor de las vecinas, de pie. Entre cuatro estrellas queda un cuadradito; traza sus diagonales.',c:'Cada estrella alargada encaja con sus vecinas sin dejar huecos: la punta de una entra en la muesca de la otra.',tipo:'remarcar'},
     {h:'Las piezas',t:'Hay dos piezas: la estrella alargada, igual tumbada que de pie, y el triángulo del cuadradito partido en aspa.',c:'En los bordes del panel las estrellas se recortan.',tipo:'piezas'},
-    {h:'Colorear',t:'Las estrellas de pie son blancas. Las tumbadas van en filas: una de estrellas meladas y otra alternando azul y negro. En los cuadraditos, los triángulos de arriba y abajo son oscuros.',c:'Prueba otras combinaciones en la pestaña Colorear.',tipo:'color'}]});
+    {h:'Los colores del original',t:'Las estrellas de pie son blancas. Las tumbadas van en filas: una de estrellas meladas y otra alternando azul y negro. En los cuadraditos, los triángulos de arriba y abajo son oscuros.',c:'Prueba otras combinaciones en «5 · Pintar».',tipo:'color'}]});
 
 Object.assign(P.alfardones,{vt:[0,0,24,24],
   resumen:'Alfardones (hexágonos alargados) tumbados y de pie que se entrecruzan como un tejido, con estrellas de cuatro blancas entre ellos.',
@@ -615,7 +615,7 @@ Object.assign(P.alfardones,{vt:[0,0,24,24],
        for(let i=0;i<8;i++){const A=pt[i],B=pt[(i+3)%8];L.push([A[0]*k,A[1]*k,B[0]*k,B[1]*k]);}}return animar(L,RO,0.08);}},
     {h:'Remarcar',t:'De cada estrella remarca solo los trazos que forman los alfardones: hexágonos alargados con las puntas a 45°, tumbados y de pie alternando. La punta de cada alfardón toca el lado largo del vecino. Lo que queda entre ellos son las estrellas de cuatro.',c:'Una estrella es simétrica de la de al lado: si una gira a la derecha, la vecina gira a la izquierda.',tipo:'remarcar'},
     {h:'Las piezas',t:'Solo hay dos piezas: el alfardón, igual tumbado que de pie, y la estrella de cuatro puntas.',c:'Es el mismo motivo del vestíbulo del palacio, entre los alicatados del zaguán.',tipo:'piezas'},
-    {h:'Colorear',t:'En las jambas casi todos los alfardones son negros, con algunas filas verdes o meladas que dibujan una cruz en el centro del panel. Las estrellas son blancas.',c:'Prueba otras combinaciones en la pestaña Colorear.',tipo:'color'}]});
+    {h:'Los colores del original',t:'En las jambas casi todos los alfardones son negros, con algunas filas verdes o meladas que dibujan una cruz en el centro del panel. Las estrellas son blancas.',c:'Prueba otras combinaciones en «5 · Pintar».',tipo:'color'}]});
 
 Object.assign(P.octogonos,{vt:[0,0,72,72],
   resumen:'Octógonos regulares que se tocan por los vértices, en filas oscuras y verdes, con estrellas de cuatro blancas en los huecos.',
@@ -625,7 +625,7 @@ Object.assign(P.octogonos,{vt:[0,0,72,72],
      guia(p,vt){const C=[];for(let a=-1;a<=7;a++)for(let b=-1;b<=7;b++)C.push([(2*a+1)*p.k,(2*b+1)*p.k]);return cuadricula(p,vt,2,true)+circulos(C,p.k,RO,0.06);}},
     {h:'Octógonos',t:'Une en orden los ocho puntos donde los ejes y las diagonales cortan cada circunferencia: sale un octógono regular, con una punta arriba. Los octógonos vecinos se tocan por las puntas.',c:'Los huecos que quedan entre cuatro octógonos son estrellas de cuatro.',tipo:'remarcar'},
     {h:'Las piezas',t:'Dos piezas: el octógono y la estrella de cuatro puntas.',c:'En los bordes del panel se usan medias estrellas y cuartos de estrella.',tipo:'piezas'},
-    {h:'Colorear',t:'Las filas de octógonos se alternan en verde y negro, y las estrellas siempre son blancas.',c:'Prueba otras combinaciones en la pestaña Colorear.',tipo:'color'}]});
+    {h:'Los colores del original',t:'Las filas de octógonos se alternan en verde y negro, y las estrellas siempre son blancas.',c:'Prueba otras combinaciones en «5 · Pintar».',tipo:'color'}]});
 
 Object.assign(P.zaguan2,{vt:[0,0,12,12],
   resumen:'Estrellas de ocho en las esquinas del módulo, de seis en el centro de sus lados y de cuatro en el centro, unidas por una cinta blanca que se entrelaza.',
@@ -643,7 +643,7 @@ Object.assign(P.zaguan2,{vt:[0,0,12,12],
      guia(p,vt){const k=p.k,r=Math.SQRT2,C=[[0,0],[8,0],[0,8],[8,8]];const L=C.map(([x,y])=>[x*k,(y?y-r:y+r)*k,(x?x-r:x+r)*k,y*k]);return circulos(C.map(([x,y])=>[x*k,y*k]),r*k,RO,0.05)+animar(L,RO,0.08);}},
     {h:'Remarcar',t:'Remarca solo los trazos del dibujo: una estrella de ocho puntas alrededor de cada esquina, una de seis en el centro de cada lado y una de cuatro en el centro. Las líneas se enlazan en una red continua.',c:'Las puntas de la estrella de cuatro tocan la circunferencia del centro.',tipo:'remarcar'},
     {h:'Las piezas',t:'Salen seis piezas distintas: las estrellas de ocho, de seis y de cuatro puntas, la pieza grande, la pieza en V y una pieza pequeña de cuatro lados.',c:'El módulo se repite por traslación. Al repetirlo, las estrellas de ocho y de cuatro alternan sus colores.',tipo:'piezas'},
-    {h:'La cinta y el color',t:'Da ancho a la cinta con dos paralelas a cada línea y alterna los cruces por encima y por debajo. En el zaguán, las estrellas de seis y las piezas pequeñas son azules y las piezas grandes, negras. Las estrellas de ocho alternan negro y melado, y las de cuatro, melado y verde.',c:'Prueba otras combinaciones en la pestaña Colorear.',tipo:'color'}]});
+    {h:'La cinta y el color',t:'Da ancho a la cinta con dos paralelas a cada línea y alterna los cruces por encima y por debajo. En el zaguán, las estrellas de seis y las piezas pequeñas son azules y las piezas grandes, negras. Las estrellas de ocho alternan negro y melado, y las de cuatro, melado y verde.',c:'Prueba otras combinaciones en «5 · Pintar».',tipo:'color'}]});
 
 (function(){const p=P.felipe,G=p.G,k=p.k,C=[6,6],R=G.R*k,X=v=>C[0]+v*k,Y=v=>C[1]+v*k;
   const lin=(a,d,box)=>recta([X(a[0]),Y(a[1])],d,box);
@@ -723,7 +723,7 @@ Object.assign(P.zaguan2,{vt:[0,0,12,12],
      guia(){return `<g stroke="#2b4f73" stroke-width="0.06" fill="#2b4f73">${[[X(-a),Y(-a)-0.25,X(a),Y(-a)-0.25]].map(s=>ln_(s)).join('')}<text x="${X(0)}" y="${Y(-a)-0.45}" font-size="0.55" text-anchor="middle" font-family="Inter,sans-serif" stroke="none">A</text></g>`;}},
     {h:'Las cintas se cruzan',t:'Una vez obtenido el contorno, solo queda prolongar algunos de sus lados para generar el efecto de lazo: unas cintas parecen pasar sobre otras en un ritmo alterno.',c:'Cada cinta pasa por encima en un cruce y por debajo en el siguiente.',tipo:'cinta',entrelazar:true},
     {h:'Repetir el módulo',t:'La repetición por traslación del módulo permite cubrir el plano.',c:'Si se mira solo el contorno, el módulo se puede dividir en ocho partes iguales y simétricas.',tipo:'piezas',vt:vtG},
-    {h:'Girar 45°',t:'Para colocar el diseño en la posición en que aparece en el muro hay que girarlo 45°. En el zócalo los sinos son azules, negros y melados, los alfardones verdes y las piezas en Y, negras.',c:'Prueba otras combinaciones en la pestaña Colorear.',tipo:'color',vt:vtG,sinGiro:true}]});
+    {h:'Girar 45°',t:'Para colocar el diseño en la posición en que aparece en el muro hay que girarlo 45°. En el zócalo los sinos son azules, negros y melados, los alfardones verdes y las piezas en Y, negras.',c:'Prueba otras combinaciones en «5 · Pintar».',tipo:'color',vt:vtG,sinGiro:true}]});
   function ln_(s0){return `<line x1="${s0[0]}" y1="${s0[1]}" x2="${s0[2]}" y2="${s0[3]}"/>`;}
 })();
 
@@ -753,7 +753,7 @@ Object.assign(P.zaguan2,{vt:[0,0,12,12],
     {h:'La estrella de doce',t:'Remarcando los trazos convenientes obtienes la estrella de doce puntas inscrita en el hexágono. Este es el módulo que hay que repetir por traslación para cubrir el plano.',c:'Cada lado de las dos estrellas de seis se remarca desde donde se cruza con otro lado de su misma estrella hasta el lado del hexágono.',anim:'draw',
      guia(){return animar(p.modBase().map(t=>[X(t[0]),Y(t[1]),X(t[2]),Y(t[3])]),'#1b1b1b',0.16)+cerrado(hexV,'#1b1b1b',0.12,true);}},
     {h:'Repetir el módulo',t:'El módulo se repite por traslación hasta cubrir el plano. Es posible porque el hexágono regular es uno de los polígonos que teselan el plano.',c:'Si unes los centros de las estrellas aparece una red de triángulos equiláteros.',tipo:'piezas',vt:[C[0]-2.6*k,C[1]-2.2*k,5.2*k,4.4*k]},
-    {h:'Las cintas',t:'Da ancho a las líneas con dos paralelas y alterna los cruces por encima y por debajo. En el zaguán es yesería: todo es del color del yeso y el dibujo se lee por el relieve.',c:'Prueba otras combinaciones en la pestaña Colorear.',tipo:'color',vt:[C[0]-2.6*k,C[1]-2.2*k,5.2*k,4.4*k]}]});
+    {h:'Las cintas',t:'Da ancho a las líneas con dos paralelas y alterna los cruces por encima y por debajo. En el zaguán es yesería: todo es del color del yeso y el dibujo se lee por el relieve.',c:'Prueba otras combinaciones en «5 · Pintar».',tipo:'color',vt:[C[0]-2.6*k,C[1]-2.2*k,5.2*k,4.4*k]}]});
 })();
 
 (function(){const p=P.taca,{a1,d2,d3,c}=p.Gt,k=p.k,C=[k,k],X=v=>C[0]+v*k,Y=v=>C[1]+v*k;
@@ -780,7 +780,7 @@ Object.assign(P.zaguan2,{vt:[0,0,12,12],
     {h:'El módulo básico',t:'De las líneas obtenidas en los pasos anteriores, remarca los trazos adecuados para obtener el módulo básico.',c:'Si divides el cuadrado por sus ejes, las cuatro partes son iguales, aunque giradas 90° alrededor del centro: es la unidad básica mínima.',tipo:'remarcar'},
     {h:'Simetría',t:'Una vez obtenido el módulo, replícalo por simetría tomando como ejes dos de sus lados perpendiculares.',c:'Sale una baldosa de 2 × 2 módulos.',tipo:'piezas',vt:vtB},
     {h:'Repetir la baldosa',t:'Repite por traslación, en sentido vertical y horizontal, la baldosa obtenida en el paso anterior.',c:'En Teselar verás que basta un cuadrado más pequeño, girado 45°, para cubrir el plano.',tipo:'piezas',vt:vtG},
-    {h:'Color',t:'En el alicatado, los sinos son azules; los zafates, verdes, melados y negros, y el resto de las piezas, blancas. En el panel los bordes se rematan y se corona con un friso de almenillas blancas y negras, que aquí no se dibujan.',c:'Prueba otras combinaciones en la pestaña Colorear.',tipo:'color',vt:vtG}]});
+    {h:'Color',t:'En el alicatado, los sinos son azules; los zafates, verdes, melados y negros, y el resto de las piezas, blancas. En el panel los bordes se rematan y se corona con un friso de almenillas blancas y negras, que aquí no se dibujan.',c:'Prueba otras combinaciones en «5 · Pintar».',tipo:'color',vt:vtG}]});
 })();
 
 (function(){const p=P.reyes28,{a,e,t}=p.Gr,k=p.k;
@@ -986,7 +986,7 @@ Object.assign(P.zaguan2,{vt:[0,0,12,12],
     {h:'La cinta',t:'También aquí la proporción entre el ancho de la cinta y el espacio entre cintas es de 1/3. Como en el alicatado anterior, traza paralelas a ambos lados de los ejes a una distancia igual a 1/8 de A.',c:'A es la distancia entre dos brazos paralelos de la estrella de doce: la cinta mide A/4.',tipo:'cinta',vt:vtM},
     {h:'El entrelazado',t:'Remarca los trazos adecuados para conseguir el efecto de entrelazado, de modo que cada cinta pase por encima o por debajo al cruzarse con otra.',c:'En el pilar, un marco exterior completa los sinos de las esquinas; aquí se dibuja solo el módulo que se repite.',tipo:'cinta',entrelazar:true,vt:vtM},
     {h:'Repetir el módulo',t:'El panel que reviste cada pilar está compuesto por cuatro ruedas enlazadas entre sí. El módulo se repite por traslación.',c:'Donde se juntan cuatro módulos aparece la estrella de ocho completa.',tipo:'color',vt:vtG},
-    {h:'Color',t:'El sino y los zafates están esmaltados en negro; las almendrillas y los candilejos, en verde turquesa. La lacería es una cinta blanca.',c:'Prueba otras combinaciones en la pestaña Colorear.',tipo:'color',vt:vtM}]});
+    {h:'Color',t:'El sino y los zafates están esmaltados en negro; las almendrillas y los candilejos, en verde turquesa. La lacería es una cinta blanca.',c:'Prueba otras combinaciones en «5 · Pintar».',tipo:'color',vt:vtM}]});
 })();
 
 // Dibuja un paso del trazado de un patrón nuevo

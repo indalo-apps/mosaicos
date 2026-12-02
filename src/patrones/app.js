@@ -13,7 +13,7 @@
   const leerResumen = () => { try { const r = JSON.parse(localStorage.getItem(RESUMEN) || '{}'); return r && typeof r === 'object' ? r : {}; } catch (e) { return {}; } };
   function resumir(ultimo) {
     const R = leerResumen(); R.dib = R.dib || {};
-    R.dib[COL.pagina] = PATS.filter(p => EST.p[p.id]).map(p => { const s = EST.p[p.id]; return { id: p.id, nombre: p.nombre, col: !!(s.colores && Object.keys(s.colores).length), traz: !!s.trazada, pap: !!s.enPapel }; }).filter(x => x.col || x.traz || x.pap);
+    R.dib[COL.pagina] = PATS.filter(p => EST.p[p.id]).map(p => { const s = EST.p[p.id]; return { id: p.id, nombre: p.nombre, col: !!(s.colores && Object.keys(s.colores).length) && JSON.stringify(s.colores) !== s.colorAuto /* 3.17: los colores de partida no cuentan como dibujo tuyo */, traz: !!s.trazada, pap: !!s.enPapel }; }).filter(x => x.col || x.traz || x.pap);
     if (ultimo) R.ultimo = Object.assign({ pag: COL.pagina, coleccion: COL.nombre, t: Date.now() }, ultimo);
     try { localStorage.setItem(RESUMEN, JSON.stringify(R)); } catch (e) { }
   }
@@ -305,10 +305,25 @@
     if (etapa === 'trazar') trazar(pat); else if (etapa === 'teselar') teselar(pat); else if (etapa === 'colorear') colorear(pat); else papel(pat, etapa === 'proyecto' ? 'proyecto' : 'calcar');
     // 3.14 · Fotos de tu papel, por etapas (también en «Mis dibujos» de la portada)
     if (typeof FOTOS !== 'undefined') { const fo = { pag: COL.pagina, id: pat.id, nombre: pat.nombre, etapa }, pf = $('etapa').querySelector('.panel') || $('etapa'); pf.insertAdjacentHTML('beforeend', FOTOS.tarjeta(fo)); FOTOS.enlazar(fo, pf); }
+    plegar(etapa);
+  }
+  // 3.17 · Tarjetas que se pliegan (Calcar y Pintar eran de 6 a 8 pantallas): se abren al tocar el título y se recuerda
+  const PLEGAR = { papel: ['Marcapáginas calado', 'Compara tu dibujo', 'Pasar al papel de acuarela'], colorear: ['Al pintar con acuarela', 'Cuánta mezcla preparar'], '*': ['Tu dibujo en fotos'] };
+  function plegar(etapa) {
+    const tit = [...(PLEGAR[etapa] || []), ...PLEGAR['*']], ab = EST.abiertas || (EST.abiertas = {});
+    $('etapa').querySelectorAll('section.tarj').forEach(sec => {
+      const h = sec.querySelector(':scope > h2, :scope > h3'); if (!h || sec.querySelector(':scope > details.plegable')) return;
+      const t = h.textContent.replace(/^[^\p{L}]+/u, '').trim(), k = tit.find(x => t.startsWith(x)); if (!k) return;
+      const d = document.createElement('details'), sm = document.createElement('summary');
+      d.className = 'plegable'; h.style.margin = '0'; sm.appendChild(h); d.appendChild(sm);
+      while (sec.firstChild) d.appendChild(sec.firstChild);
+      d.insertBefore(sm, d.firstChild); sec.appendChild(d); d.open = !!ab[k];
+      d.addEventListener('toggle', () => { ab[k] = d.open; guardar(); });
+    });
   }
 
   // Pantalla encendida mientras se traza (kit de dibujo), si se ha pedido
-  DIBUJO.encendida.iniciar({ quiere: () => pantalla === 'trazar' && !!EST.encendida && location.hash.indexOf('#e/') === 0 });
+  DIBUJO.encendida.iniciar({ quiere: () => pantalla === 'trazar' && EST.encendida !== false && location.hash.indexOf('#e/') === 0 });
 
   // ---------- 1 · Trazar ----------
   function trazar(pat) {
@@ -352,7 +367,7 @@
     const dib = $('dib'), lz = $('lz'); fijar(lz); DIBUJO.zoomable(lz);
     $('ver-lapiz').checked = lapiz;
     let verMed = st.medDib !== false; $('ver-med').checked = verMed; $('ver-med').onchange = e => { verMed = st.medDib = e.target.checked; guardar(); pintar(false); };
-    DIBUJO.encendida.casilla($('encendida'), { valor: () => EST.encendida, poner: v => { EST.encendida = v; guardar(); } });
+    DIBUJO.encendida.casilla($('encendida'), { valor: () => EST.encendida !== false, poner: v => { EST.encendida = v; guardar(); } });
     $('ver-lapiz').onchange = e => { lapiz = st.lapiz = e.target.checked; guardar(); pintar(false); };
     $('hecho-papel').checked = !!st.enPapel; $('hecho-papel').onchange = e => { st.enPapel = e.target.checked; guardar(); };
     function pintarDivision(anim) {
@@ -446,7 +461,7 @@
     const st = PP(pat.id), refl = !!pat.rep.copias, FAM = FAMILIAS.de(pat);
     // Si las filas van al tresbolillo (medio paso), se empieza con las filas que hacen el dibujo más o menos cuadrado
     const red = piezasMosaico(pat, 1, 1);
-    let cols = st.tsC || 3, filas = st.tsF || Math.max(3, Math.min(10, Math.round(3 * red.sx / red.sy))), marcar = st.tsM !== false, simet = !!st.tsSim;
+    let cols = st.tsC || (red.sy > red.sx * 1.3 ? Math.min(8, Math.round(3 * red.sy / red.sx)) : 3) /* 3.17: piezas altas → más columnas, que el mosaico salga cuadrado y no una tira estrecha */, filas = st.tsF || Math.max(3, Math.min(10, Math.round(3 * red.sx / red.sy))), marcar = st.tsM !== false, simet = !!st.tsSim;
     const c0 = corte(pat) || { forma: 'piezas', a: 2, b: 2, vuelta: false };
     let forma = c0.forma, ra = c0.a, rb = c0.b, vuelta = c0.vuelta;
     const guardarCorte = () => { st.corte = { forma, a: ra, b: rb, vuelta }; guardar(); };
@@ -505,7 +520,7 @@
               <p class="muted" id="ts-mod-txt" style="margin:0 0 8px"></p>
               <label class="fila"><input type="checkbox" id="ts-marcar"> Marcar las piezas</label>
               <label class="fila"><input type="checkbox" id="ts-sim"> Ver las simetrías (espejos y centros de giro)</label>
-              <label class="fila"><input type="checkbox" id="ts-red"> Ver la red (${FAM.red}): rayas por los centros de las rosetas</label>
+              <label class="fila"><input type="checkbox" id="ts-red"> Ver la red (${FAM.red}): ${FAM.rayas}</label>
               <ul class="ts-ley" id="ts-ley"></ul>
               <p class="muted" id="ts-sim-txt" style="margin:8px 0 0" hidden></p>
               <div class="ops mt"><button id="ts-juego" aria-pressed="false">🎯 Juego: encuentra los espejos y los giros</button></div>
@@ -514,11 +529,11 @@
                 <div class="ops mt"><button id="ts-juego-ver">Ver lo que me falta</button><button id="ts-juego-otra">Empezar otra vez</button></div></div>
             </div>
             ${controlGiro('ts-giro')}
-            <p class="muted" style="margin:4px 0 0">El giro vale también para Colorear, la imagen y la plantilla del mosaico.</p>
+            <p class="muted" style="margin:4px 0 0">El giro vale también para Calcar, Pintar y la imagen.</p>
             <p class="muted" id="ts-cuenta" aria-live="polite" style="margin:8px 0 0"></p>
             <div class="ops mt"><button id="ts-ant">‹ Trazar</button><button class="prim" id="ts-sig">Siguiente: calcar ›</button></div>
           </section>
-          <section class="tarj" id="tarj-porque"><h2 style="margin-top:0">¿Por qué así? · ${FAM.nombre}</h2>
+          <section class="tarj" id="tarj-porque"><h2 style="margin-top:0">¿Por qué así? · ${FAM.titulo}</h2>
             <p class="muted" style="margin-top:0">${FAM.red.charAt(0).toUpperCase() + FAM.red.slice(1)}</p>
             <p style="margin-bottom:0">${FAM.porque}</p>
           </section>
@@ -851,7 +866,7 @@
     const ol = $('tandas'); if (!ol) return;
     const T = tandasDe(st.colores, pv); if (tandaVer >= T.length) tandaVer = -1;
     $('tarj-tandas').hidden = !T.length;
-    ol.innerHTML = T.map((t, k) => `<li><button data-t="${k}" aria-pressed="${k === tandaVer}"><b>Tanda ${k + 1}</b> · ${t.n}. ${esc(t.nombre)}${t.parte ? ` (parte ${t.parte})` : ''} · ${t.piezas.length === 1 ? '1 pieza distinta' : t.piezas.length + ' piezas distintas'}${t.propia ? ' · sus copias se tocan: píntalas alternas' : ''}</button></li>`).join('');
+    ol.innerHTML = T.map((t, k) => `<li><button data-t="${k}" aria-pressed="${k === tandaVer}"><b>Tanda ${k + 1}</b> · ${t.n}. ${esc(t.nombre)}${t.parte ? ` (parte ${t.parte})` : ''} · ${/^cintas?\b/i.test(t.nombre) ? 'la cinta' : t.piezas.length === 1 ? '1 pieza distinta' : t.piezas.length + ' piezas distintas'}${t.propia ? ' · sus copias se tocan: píntalas alternas' : ''}</button></li>`).join('');
     ol.onclick = e => { const b = e.target.closest('[data-t]'); if (!b) return; const k = +b.dataset.t; tandaVer = tandaVer === k ? -1 : k; pintarTandas(st, pv); const f = ol.querySelector(`[data-t="${k}"]`); if (f) f.focus(); };
     // En el dibujo: las piezas de la tanda elegida, enteras; las demás, apagadas (no depende del color)
     const S = tandaVer >= 0 ? new Set(T[tandaVer].piezas) : null;
@@ -967,7 +982,7 @@
       imagen: () => ({ cuerpo: svg(st.colores, st.lineas, -1), vb: VB, trazo: 0.012, nombre: `estrella-${pat.id}.png` }),
       otroColor: !!COL.otroColor, alPintar: () => pintarTandas(st, PVs)
     });
-    consejosPintar(st, PVs, pat);
+    consejosPintar(st, PVs, pat); empezarConColor(st); botonGrises();
   }
   function colorear(pat) {
     if (suelto(pat)) return colorearSuelto(pat);
@@ -1012,7 +1027,24 @@
     });
     cintaEnlazar(pat, st, () => api.pintar());
     if (nRefl) { $('refl-osc').checked = !!st.reflOscuro; $('refl-osc').onchange = e => { st.reflOscuro = e.target.checked; guardar(); api.pintar(); }; }
-    consejosPintar(st, PVm || VECINAS.deLados(caras), pat);
+    consejosPintar(st, PVm || VECINAS.deLados(caras), pat); empezarConColor(st); botonGrises();
+  }
+  // 3.17 · «En grises» como botón junto al dibujo (además de la casilla), y se recuerda: el claro y el oscuro mandan al pintar
+  function botonGrises() {
+    const c = $('grises'), d = $('desh'); if (!c || !d || $('ver-gris')) return;
+    d.insertAdjacentHTML('afterend', '<button class="redondo" id="ver-gris" aria-pressed="false" aria-label="En grises: ver el claro y el oscuro"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16Z" fill="currentColor"/></svg></button>');
+    const b = $('ver-gris'), poner = v => { c.checked = v; c.dispatchEvent(new Event('change')); b.setAttribute('aria-pressed', v); EST.verGris = v; guardar(); };
+    b.onclick = () => poner(!c.checked);
+    c.addEventListener('change', () => { b.setAttribute('aria-pressed', c.checked); if (EST.verGris !== c.checked) { EST.verGris = c.checked; guardar(); } });
+    if (EST.verGris) poner(true);
+  }
+  // 3.17 · La primera vez, Pintar no empieza en blanco: con la primera paleta (la del original o la histórica), como consejo de partida
+  function empezarConColor(st) {
+    if (st.colorInicial || Object.keys(st.colores || {}).length) return;
+    const b = document.querySelector('#paletas button[data-p]'); if (!b) return;
+    st.colorInicial = true; b.click(); st.colorAuto = JSON.stringify(st.colores); guardar();
+    const n = (b.querySelector('.pal-n, b, strong') || b).textContent.trim().split('\n')[0], m = $('col-msg');
+    if (m) m.textContent = `Empieza con los colores de «${n}». Toca otra paleta, o una pieza, para cambiarlos.`;
   }
 
   // ---------- 4 · En papel (el papel, la plantilla y las hojas A4 son del kit de dibujo) ----------
@@ -1230,7 +1262,7 @@
   function etapaPapel(pat, modo) {
     const e = $('etapa'), panel = e.querySelector('.panel');
     // Las tarjetas del papel: cada una a su etapa
-    [['pp', 'proyecto'], ['pt', 'proyecto'], ['lista', 'calcar'], ['pq', 'calcar']].forEach(([id, m]) => { const x = $(id); if (x) x.closest('section').dataset.m = m; });
+    [['pp', 'proyecto'], ['pt', 'proyecto'], ['mp-a', 'calcar'], ['pq', 'calcar']] /* 3.17: las medidas (y dónde va la pieza en la hoja) también en «Tu papel», antes de trazar; el marcapáginas, solo en Calcar */.forEach(([id, m]) => { const x = $(id); if (x) x.closest('section').dataset.m = m; });
     panel.insertAdjacentHTML('afterbegin', txtCalcar(pat)); panel.insertAdjacentHTML('beforeend', TXT_HOJA + TXT_ACUARELA);
     panel.querySelectorAll('[data-m]').forEach(x => { x.hidden = x.dataset.m !== modo; });
     $('pp-sig').onclick = () => { if (COL.trazarExterno) location.href = COL.trazarExterno(pat.id); else location.hash = '#e/' + pat.id + '/trazar'; };
@@ -1352,7 +1384,7 @@
       $('pt').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === M.t.modo));
       const nn = M.t.modo === 'mos' ? nDe(M.t) : 0, Bq = nn && bloqueNxN(pat, nn), tamB = Bq ? [(Bq.caja[1] - Bq.caja[0]) * M.R, (Bq.caja[3] - Bq.caja[2]) * M.R] : null;
       $('pn').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.n === nn));
-      $('pt-txt').textContent = ok ? `${nn ? `Mosaico de ${nn} × ${nn} (${Bq.piezas === 1 ? '1 pieza' : Bq.piezas + ' piezas'}): ${cm(tamB[0]).replace(' cm', '')} × ${cm(tamB[1])}. ` : ''}${COL.sinRadio ? 'Pieza de ' : `Radio ${cm(M.R)} · `}${LADOS.map((l, i) => (LADOS.length > 1 ? (i ? 'lado largo ' : 'lado corto ') : 'lado ') + cm(l * M.R)).join(' · ')}. ${M.cols && M.filas ? `En tu papel caben unas ${M.cols} ${M.cols === 1 ? 'columna' : 'columnas'} y ${M.filas} ${M.filas === 1 ? 'fila' : 'filas'} de piezas.` : 'En tu papel no cabe ni una pieza entera.'}` : '';
+      $('pt-txt').textContent = ok ? `${nn ? `Mosaico de ${nn} × ${nn} (${Bq.piezas === 1 ? '1 pieza' : Bq.piezas + ' piezas'}): ${cm(tamB[0]).replace(' cm', '')} × ${cm(tamB[1])}. ` : ''}${COL.sinRadio ? 'Pieza de ' : `Radio ${cm(M.R)} · `}${LADOS.map((l, i) => (LADOS.length > 1 ? (i ? 'lado largo ' : 'lado corto ') : 'lado ') + cm(l * M.R)).join(' · ')}. ${M.cols && M.filas ? `En tu papel caben unas ${M.cols} ${M.cols === 1 ? 'columna' : 'columnas'} y ${M.filas} ${M.filas === 1 ? 'fila' : 'filas'} de piezas.${que === 'mosaico' ? ' En la vista, el borde de cada pieza va a rayas gruesas.' : ''}` : 'En tu papel no cabe ni una pieza entera.'}` : '';
       $('pt-aviso').hidden = !ok || M.cabe;
       $('pt-aviso-t').textContent = `⚠️ La pieza entera no cabe en este papel: como mucho, ${tamTxt(pat, M.Rmax, 'radio ')}. La plantilla del mosaico sí se puede hacer.`;
       $('lista').innerHTML = ok ? [
@@ -1375,7 +1407,8 @@
           const T = mosaicoPapel(pat, M, Rd), ln = (r, a) => `<line x1="${f(r[0].x * s)}" y1="${f(r[0].y * s)}" x2="${f(r[1].x * s)}" y2="${f(r[1].y * s)}" ${a}/>`;
           let gu = ''; if (st.guias !== false) pintarGuias(T, (a, b, c, d) => { gu += `<line x1="${f(a * s)}" y1="${f(b * s)}" x2="${f(c * s)}" y2="${f(d * s)}"/>`; }, (x, y, r) => { gu += `<circle cx="${f(x * s)}" cy="${f(y * s)}" r="${f(r * s)}"/>`; });
           if (que === 'numerada') { const N0 = numerosPapel(pat, M); return rellenosVista(N0, s) + T.tinta.map(r => ln(r, 'stroke="#1f1d1a" stroke-width=".8" stroke-linecap="round"')).join('') + `<g font-family="sans-serif" text-anchor="middle" dominant-baseline="central" fill="#1f1d1a">${N0.nums.map(q => numVista(q, s)).join('')}</g>`; }
-          return T.bordes.map(r => ln(r, 'stroke="#c9c2b6" stroke-width=".6" stroke-dasharray="2 2"')).join('') + T.tinta.map(r => ln(r, 'stroke="#1f1d1a" stroke-width="1.1" stroke-linecap="round"')).join('') + (gu ? `<g class="guias" fill="none" stroke="#b3261e" stroke-width=".9">${gu}</g>` : '');
+          // 3.17: el borde de cada pieza, grueso y a trazos (se distingue por grosor, no por color); las cruces, finas y por debajo
+          return (gu ? `<g class="guias" fill="none" stroke="#b3261e" stroke-width=".6" opacity=".55">${gu}</g>` : '') + T.tinta.map(r => ln(r, 'stroke="#1f1d1a" stroke-width=".8" stroke-linecap="round"')).join('') + T.bordes.map(r => ln(r, 'class="borde-pieza" stroke="#57514a" stroke-width="2.2" stroke-dasharray="6 3.5" stroke-linecap="butt"')).join('');
         }
         if (!ok) return '';
         return `<g transform="translate(${cx} ${cy}) scale(${R})" style="--d-cons:#a39d91;--d-tinta:#1f1d1a" class="dib">${g}</g>

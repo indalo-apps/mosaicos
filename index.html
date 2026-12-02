@@ -7,7 +7,7 @@
   Mosaicos · Lacería con regla y compás (Real Alcázar de Sevilla y la Alhambra)
   © 2026 Carlos Moreno Otto. Todos los derechos reservados.
 -->
-<meta name="app-version" content="3.16">
+<meta name="app-version" content="3.17">
 <meta name="theme-color" content="#1f5f5b" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#15191a" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -681,6 +681,17 @@ h3>svg.ic,legend>svg.ic{width:1.05em;height:1.05em}
 .fotos button{min-height:44px;width:100%;margin-top:4px}
 .fotos-mis{display:flex;gap:8px;overflow-x:auto;padding:6px 10px 10px}.fotos-mis figure{margin:0;flex:0 0 84px}
 .cmp-caja{margin-top:8px}.cmp-caja canvas{width:100%;height:auto;border-radius:10px;display:block;cursor:crosshair;touch-action:manipulation}
+
+/* 3.17: «Girar el mosaico» baja a dos líneas en pantallas estrechas (a 320 px se salía) */
+.giro .paso{flex-wrap:wrap;row-gap:6px}
+/* 3.17: tarjetas plegables (Calcar, Pintar, fotos) */
+details.plegable>summary{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer;list-style:none}
+details.plegable>summary::-webkit-details-marker{display:none}
+details.plegable>summary::after{content:"";flex:none;margin-left:auto;width:10px;height:10px;border-right:2.5px solid currentColor;border-bottom:2.5px solid currentColor;transform:rotate(45deg) translate(-2px,-2px);transition:transform .2s}
+details.plegable[open]>summary::after{transform:rotate(225deg) translate(-2px,-2px)}
+details.plegable[open]>summary{margin-bottom:8px}
+details.plegable>summary:focus-visible{outline:3px solid var(--accent);outline-offset:3px;border-radius:6px}
+@media (prefers-reduced-motion:reduce){details.plegable>summary::after{transition:none}}
 </style>
 <script>
 /* ===== Idioma (v1.5): español o inglés. «Automático» sigue al móvil (español, catalán, gallego y vasco → español) ===== */
@@ -1005,7 +1016,7 @@ const IK = (function(){
     <div class="tzside">
       <div class="ops metodo" id="metodo" role="group" aria-label="Método de trazado" hidden><button data-met="A">📐 Con compás</button><button data-met="B">▦ Con cuadrícula</button></div>
       <p class="dots-tit" id="dots-tit">Pasos del trazado</p><div class="dots" id="dots" role="group" aria-labelledby="dots-tit"></div>
-      <div class="card"><div aria-live="polite" aria-atomic="true"><div class="stepn" id="stepn"></div><h2 class="steph" id="steph"></h2><p id="stept"></p><p class="tip" id="stepc"></p></div><div class="row" style="justify-content:flex-start;gap:8px;margin-top:14px"><button id="prev">← Anterior</button><button id="next" class="on">Siguiente →</button><button id="gocolor" class="on" hidden>Ir a colorear →</button><button id="replay" title="Repetir la animación" aria-label="Repetir la animación">↻</button></div><div class="comprueba" id="stepok" hidden></div><div class="medpapel" id="stepm" hidden></div>
+      <div class="card"><div aria-live="polite" aria-atomic="true"><div class="stepn" id="stepn"></div><h2 class="steph" id="steph"></h2><p id="stept"></p><p class="tip" id="stepc"></p></div><div class="row" style="justify-content:flex-start;gap:8px;margin-top:14px"><button id="prev">‹ Anterior</button><button id="next" class="prim">Siguiente ›</button><button id="gocolor" class="prim" hidden>Siguiente: teselar ›</button><button id="replay" title="Repetir la animación" aria-label="Repetir la animación">↻</button></div><div class="comprueba" id="stepok" hidden></div><div class="medpapel" id="stepm" hidden></div>
       <details class="ley-tz" id="ley-tz"><summary>Cómo leer el dibujo</summary><ul>
        <li><svg viewBox="0 0 34 12" aria-hidden="true"><line x1="1" y1="6" x2="33" y2="6" stroke="#1f55d6" stroke-width="3.2"/></svg><span>Lo de este paso (en azul y más grueso)</span></li>
        <li><svg viewBox="0 0 34 12" aria-hidden="true"><line x1="1" y1="6" x2="33" y2="6" stroke="#8d897f" stroke-width="1.2"/></svg><span>Líneas de pasos anteriores (finas y grises)</span></li>
@@ -1389,7 +1400,7 @@ const ES_EN={
  "Listo":"Done",
  'Ajustes':'Settings','Lazo de 8':'Eight-fold knot','Patio de las Muñecas · Real Alcázar de Sevilla':'Patio de las Muñecas · Royal Alcázar of Seville',
  'Elige el alicatado':'Choose the tile pattern','Modo':'Mode','Trazado paso a paso':'Step-by-step drawing','Colorear':'Color',
- 'Dibujo del paso':'Step drawing','← Anterior':'← Back','Siguiente →':'Next →','Ir a colorear →':'Go to coloring →','Repetir la animación':'Replay the animation',
+ 'Dibujo del paso':'Step drawing','‹ Anterior':'‹ Back','Siguiente ›':'Next ›','Siguiente: teselar ›':'Next: tessellate ›','← Anterior':'← Back','Siguiente →':'Next →','Ir a colorear →':'Go to coloring →','Repetir la animación':'Replay the animation',
  '✏️ Repasar a mano':'✏️ Trace by hand','↶ Deshacer':'↶ Undo','Borrar mi dibujo':'Clear my drawing',
  'Repasa el dibujo con el dedo, el lápiz o el ratón. Tu trazo se guarda y sigue ahí al cambiar de paso. Si usas un lápiz, el dedo no pinta.':'Trace over the drawing with your finger, a stylus or the mouse. Your lines are saved and stay there when you change step. If you use a stylus, your finger won’t draw.',
  'También puedes avanzar con las flechas del teclado.':'You can also move through the steps with the arrow keys.',
@@ -2647,7 +2658,7 @@ Object.assign(P.zaguan,{vt:[0,0,24,24],
      guia(p,vt){const L=[],b=caja(vt,1),k=p.k;for(let c=-40;c<=40;c++){for(const s of [recta([c*s2*k,0],[1,-1],b),recta([c*s2*k,0],[1,1],b)])if(s)L.push(s);}return guia(L,AZ,0.05);}},
     {h:'El ritmo 1-2',t:'Remarca las líneas siguiendo el ritmo 1-2-1-2…: una calle de un cuadro y un hueco de dos, en las dos direcciones. Las calles serán las cintas; los huecos, los cuadrados grandes.',c:'Cuenta en voz baja: remarca, remarca, salta dos.',tipo:'remarcar'},
     {h:'Las piezas',t:'Salen tres piezas: cuadrados de 2 × 2 en los huecos, cuadraditos de 1 × 1 donde se cruzan las calles y rectángulos de 1 × 2 que forman las cintas.',c:'En el zócalo las cintas son blancas y los cuadrados, negros, verdes y melados.',tipo:'piezas'},
-    {h:'Colorear',t:'Los cuadrados negros y los melados se agrupan de cuatro en cuatro alrededor de un cuadradito del mismo color, en filas que se alternan. Todo lo demás es verde y las cintas, blancas.',c:'Prueba otras combinaciones en la pestaña Colorear.',tipo:'color'}]});
+    {h:'Los colores del original',t:'Los cuadrados negros y los melados se agrupan de cuatro en cuatro alrededor de un cuadradito del mismo color, en filas que se alternan. Todo lo demás es verde y las cintas, blancas.',c:'Prueba otras combinaciones en «5 · Pintar».',tipo:'color'}]});
 
 Object.assign(P.munecas17,{vt:[0,0,24,24],
   resumen:'Octógonos de lados desiguales partidos en tres franjas, que giran 90° de uno a otro, y cuadrados verdes entre ellos.',
@@ -2659,7 +2670,7 @@ Object.assign(P.munecas17,{vt:[0,0,24,24],
      guia(p,vt){return animar(p.baldosa(0,0,false).map(s=>s.map(v=>v*p.k)),RO,0.12);}},
     {h:'Girar 90°',t:'Repite la baldosa girándola 90° alrededor de una de sus esquinas. Las franjas quedan alternadas, horizontales y verticales, y con cuatro baldosas tienes el módulo que se repite.',c:'Fíjate en que entre cuatro octógonos queda un cuadrado de pico.',tipo:'remarcar'},
     {h:'Las piezas',t:'Hay tres piezas: el rectángulo de la franja central, dos trapecios a sus lados y el cuadrado que queda entre cuatro octógonos.',c:'Todas tienen lados de 1 cuadro o diagonales de un cuadro.',tipo:'piezas'},
-    {h:'Colorear',t:'En el zócalo los rectángulos son negros, los trapecios blancos y los cuadrados verdes. El dibujo parece un tejido de cintas que se cruzan.',c:'Prueba otras combinaciones en la pestaña Colorear.',tipo:'color'}]});
+    {h:'Los colores del original',t:'En el zócalo los rectángulos son negros, los trapecios blancos y los cuadrados verdes. El dibujo parece un tejido de cintas que se cruzan.',c:'Prueba otras combinaciones en «5 · Pintar».',tipo:'color'}]});
 
 Object.assign(P.toledanos,{vt:[0,0,24,P.toledanos.H],
   resumen:'Hexágonos que se tocan por los vértices y triángulos blancos entre ellos; el color se agrupa en rombos.',
@@ -2669,7 +2680,7 @@ Object.assign(P.toledanos,{vt:[0,0,24,P.toledanos.H],
      guia(p,vt){return guia(redTri(caja(vt,2),p.k,90),AZ,0.05);}},
     {h:'Hexágonos',t:'Remarca hexágonos de seis triángulos que se toquen por los vértices. Entre cada tres hexágonos queda libre un triángulo.',c:'Si empiezas por una fila, la siguiente va desplazada medio hexágono.',tipo:'remarcar'},
     {h:'Las piezas',t:'Solo hay dos piezas: el hexágono y el triángulo, los dos con el mismo lado.',c:'Es uno de los alicatados más sencillos del Alcázar.',tipo:'piezas'},
-    {h:'Colorear',t:'El color se organiza en rombos de 3 × 3 hexágonos: uno melado en el centro rodeado de seis negros, y verdes en los ángulos agudos. Los triángulos son blancos.',c:'Prueba otras combinaciones en la pestaña Colorear.',tipo:'color'}]});
+    {h:'Los colores del original',t:'El color se organiza en rombos de 3 × 3 hexágonos: uno melado en el centro rodeado de seis negros, y verdes en los ángulos agudos. Los triángulos son blancos.',c:'Prueba otras combinaciones en «5 · Pintar».',tipo:'color'}]});
 
 Object.assign(P.cenador6,{vt:[0,0,24,P.cenador6.H],
   resumen:'Estrellas de seis puntas de colores, punta con punta, con rombos y alfardones blancos entre ellas.',
@@ -2679,7 +2690,7 @@ Object.assign(P.cenador6,{vt:[0,0,24,P.cenador6.H],
      guia(p,vt){return guia(redTri(caja(vt,2),p.k,0),AZ,0.05);}},
     {h:'Estrellas de seis',t:'Remarca estrellas de doce triángulos: un hexágono y una punta en cada lado. Colócalas en filas, tocándose punta con punta, y pon cada fila justo debajo de la anterior para que también se toquen de arriba abajo.',c:'Entre el centro de dos estrellas vecinas de una fila hay tres lados de triángulo.',tipo:'remarcar'},
     {h:'Las piezas',t:'Entre dos estrellas de una fila queda un rombo, y entre dos filas, un alfardón: un hexágono alargado de diez triángulos.',c:'Las tres piezas salen solas al dibujar las estrellas: no hace falta ninguna línea más.',tipo:'piezas'},
-    {h:'Colorear',t:'Las estrellas van en negro, melado, verde y azul, y los rombos y alfardones en blanco.',c:'En el libro verás una variante de la Sala de Audiencias del Cuarto Real Alto con triángulos en lugar de rombos.',tipo:'color'}]});
+    {h:'Los colores del original',t:'Las estrellas van en negro, melado, verde y azul, y los rombos y alfardones en blanco.',c:'En el libro verás una variante de la Sala de Audiencias del Cuarto Real Alto con triángulos en lugar de rombos.',tipo:'color'}]});
 
 
 const circulos=(C,r,c,w)=>`<g fill="none" stroke="${c}" stroke-width="${w}" stroke-dasharray="0.3 0.2">`+C.map(([x,y])=>`<circle cx="${+x.toFixed(3)}" cy="${+y.toFixed(3)}" r="${+r.toFixed(3)}"/>`).join('')+'</g>';
@@ -2698,7 +2709,7 @@ Object.assign(P.cubos,{vt:[0,0,24,24],
      guia(p,vt){const L=[],D=[],b=caja(vt,1),k=p.k;for(let n=-2;n<=12;n++)L.push([n*k,b[1],n*k,b[3]],[b[0],n*k,b[2],n*k]);for(let n=-12;n<=12;n++){const s=recta([n*k,0],[1,1],b);if(s)D.push(s);}return guia(D,RO,0.05,'0.3 0.2')+guia(L,AZ,0.05);}},
     {h:'Cuadros enteros y caras',t:'En cada fila deja entero uno de cada tres cuadros, corriéndolo un cuadro a la izquierda en la fila de abajo. Remarca las diagonales de los demás y borra las líneas que unen dos triángulos de una misma cara: arriba de cada cuadro queda un paralelogramo tumbado y a su izquierda, otro de pie.',c:'Cada cubo es un cuadro entero, la cara de arriba y la del lado.',tipo:'remarcar'},
     {h:'Las piezas',t:'Salen tres piezas: el cuadrado (la cara de delante), el paralelogramo tumbado (la de arriba) y el paralelogramo de pie (la del lado).',c:'Los dos paralelogramos son iguales, solo cambia su posición.',tipo:'piezas'},
-    {h:'Colorear',t:'Las caras de arriba son blancas y las del lado, azules. Los cuadrados cambian de color en cada escalera: verde, melado y negro.',c:'Prueba otras combinaciones en la pestaña Colorear.',tipo:'color'}]});
+    {h:'Los colores del original',t:'Las caras de arriba son blancas y las del lado, azules. Los cuadrados cambian de color en cada escalera: verde, melado y negro.',c:'Prueba otras combinaciones en «5 · Pintar».',tipo:'color'}]});
 
 Object.assign(P.alargadas,{vt:[0,0,24,24],
   resumen:'Estrellas de ocho alargadas de colores, tumbadas, y blancas de pie, con cuadraditos partidos en aspa entre ellas.',
@@ -2710,7 +2721,7 @@ Object.assign(P.alargadas,{vt:[0,0,24,24],
      guia(p,vt){const L=[],k=p.k,s=Math.SQRT1_2;for(let a=-1;a<=7;a++)for(let b=-1;b<=7;b++){const x=2*a,y=2*b;L.push(...contorno([[x-s,y-s],[x+s,y-s],[x+s,y+s],[x-s,y+s]]),...contorno([[x,y-1],[x+1,y],[x,y+1],[x-1,y]]));}return animar(L.map(q=>q.map(v=>v*k)),RO,0.08);},anim:'draw'},
     {h:'Remarcar',t:'Remarca las estrellas alargadas: alrededor de una circunferencia, tumbada (con una punta arriba y otra abajo); alrededor de las vecinas, de pie. Entre cuatro estrellas queda un cuadradito; traza sus diagonales.',c:'Cada estrella alargada encaja con sus vecinas sin dejar huecos: la punta de una entra en la muesca de la otra.',tipo:'remarcar'},
     {h:'Las piezas',t:'Hay dos piezas: la estrella alargada, igual tumbada que de pie, y el triángulo del cuadradito partido en aspa.',c:'En los bordes del panel las estrellas se recortan.',tipo:'piezas'},
-    {h:'Colorear',t:'Las estrellas de pie son blancas. Las tumbadas van en filas: una de estrellas meladas y otra alternando azul y negro. En los cuadraditos, los triángulos de arriba y abajo son oscuros.',c:'Prueba otras combinaciones en la pestaña Colorear.',tipo:'color'}]});
+    {h:'Los colores del original',t:'Las estrellas de pie son blancas. Las tumbadas van en filas: una de estrellas meladas y otra alternando azul y negro. En los cuadraditos, los triángulos de arriba y abajo son oscuros.',c:'Prueba otras combinaciones en «5 · Pintar».',tipo:'color'}]});
 
 Object.assign(P.alfardones,{vt:[0,0,24,24],
   resumen:'Alfardones (hexágonos alargados) tumbados y de pie que se entrecruzan como un tejido, con estrellas de cuatro blancas entre ellos.',
@@ -2724,7 +2735,7 @@ Object.assign(P.alfardones,{vt:[0,0,24,24],
        for(let i=0;i<8;i++){const A=pt[i],B=pt[(i+3)%8];L.push([A[0]*k,A[1]*k,B[0]*k,B[1]*k]);}}return animar(L,RO,0.08);}},
     {h:'Remarcar',t:'De cada estrella remarca solo los trazos que forman los alfardones: hexágonos alargados con las puntas a 45°, tumbados y de pie alternando. La punta de cada alfardón toca el lado largo del vecino. Lo que queda entre ellos son las estrellas de cuatro.',c:'Una estrella es simétrica de la de al lado: si una gira a la derecha, la vecina gira a la izquierda.',tipo:'remarcar'},
     {h:'Las piezas',t:'Solo hay dos piezas: el alfardón, igual tumbado que de pie, y la estrella de cuatro puntas.',c:'Es el mismo motivo del vestíbulo del palacio, entre los alicatados del zaguán.',tipo:'piezas'},
-    {h:'Colorear',t:'En las jambas casi todos los alfardones son negros, con algunas filas verdes o meladas que dibujan una cruz en el centro del panel. Las estrellas son blancas.',c:'Prueba otras combinaciones en la pestaña Colorear.',tipo:'color'}]});
+    {h:'Los colores del original',t:'En las jambas casi todos los alfardones son negros, con algunas filas verdes o meladas que dibujan una cruz en el centro del panel. Las estrellas son blancas.',c:'Prueba otras combinaciones en «5 · Pintar».',tipo:'color'}]});
 
 Object.assign(P.octogonos,{vt:[0,0,72,72],
   resumen:'Octógonos regulares que se tocan por los vértices, en filas oscuras y verdes, con estrellas de cuatro blancas en los huecos.',
@@ -2734,7 +2745,7 @@ Object.assign(P.octogonos,{vt:[0,0,72,72],
      guia(p,vt){const C=[];for(let a=-1;a<=7;a++)for(let b=-1;b<=7;b++)C.push([(2*a+1)*p.k,(2*b+1)*p.k]);return cuadricula(p,vt,2,true)+circulos(C,p.k,RO,0.06);}},
     {h:'Octógonos',t:'Une en orden los ocho puntos donde los ejes y las diagonales cortan cada circunferencia: sale un octógono regular, con una punta arriba. Los octógonos vecinos se tocan por las puntas.',c:'Los huecos que quedan entre cuatro octógonos son estrellas de cuatro.',tipo:'remarcar'},
     {h:'Las piezas',t:'Dos piezas: el octógono y la estrella de cuatro puntas.',c:'En los bordes del panel se usan medias estrellas y cuartos de estrella.',tipo:'piezas'},
-    {h:'Colorear',t:'Las filas de octógonos se alternan en verde y negro, y las estrellas siempre son blancas.',c:'Prueba otras combinaciones en la pestaña Colorear.',tipo:'color'}]});
+    {h:'Los colores del original',t:'Las filas de octógonos se alternan en verde y negro, y las estrellas siempre son blancas.',c:'Prueba otras combinaciones en «5 · Pintar».',tipo:'color'}]});
 
 Object.assign(P.zaguan2,{vt:[0,0,12,12],
   resumen:'Estrellas de ocho en las esquinas del módulo, de seis en el centro de sus lados y de cuatro en el centro, unidas por una cinta blanca que se entrelaza.',
@@ -2752,7 +2763,7 @@ Object.assign(P.zaguan2,{vt:[0,0,12,12],
      guia(p,vt){const k=p.k,r=Math.SQRT2,C=[[0,0],[8,0],[0,8],[8,8]];const L=C.map(([x,y])=>[x*k,(y?y-r:y+r)*k,(x?x-r:x+r)*k,y*k]);return circulos(C.map(([x,y])=>[x*k,y*k]),r*k,RO,0.05)+animar(L,RO,0.08);}},
     {h:'Remarcar',t:'Remarca solo los trazos del dibujo: una estrella de ocho puntas alrededor de cada esquina, una de seis en el centro de cada lado y una de cuatro en el centro. Las líneas se enlazan en una red continua.',c:'Las puntas de la estrella de cuatro tocan la circunferencia del centro.',tipo:'remarcar'},
     {h:'Las piezas',t:'Salen seis piezas distintas: las estrellas de ocho, de seis y de cuatro puntas, la pieza grande, la pieza en V y una pieza pequeña de cuatro lados.',c:'El módulo se repite por traslación. Al repetirlo, las estrellas de ocho y de cuatro alternan sus colores.',tipo:'piezas'},
-    {h:'La cinta y el color',t:'Da ancho a la cinta con dos paralelas a cada línea y alterna los cruces por encima y por debajo. En el zaguán, las estrellas de seis y las piezas pequeñas son azules y las piezas grandes, negras. Las estrellas de ocho alternan negro y melado, y las de cuatro, melado y verde.',c:'Prueba otras combinaciones en la pestaña Colorear.',tipo:'color'}]});
+    {h:'La cinta y el color',t:'Da ancho a la cinta con dos paralelas a cada línea y alterna los cruces por encima y por debajo. En el zaguán, las estrellas de seis y las piezas pequeñas son azules y las piezas grandes, negras. Las estrellas de ocho alternan negro y melado, y las de cuatro, melado y verde.',c:'Prueba otras combinaciones en «5 · Pintar».',tipo:'color'}]});
 
 (function(){const p=P.felipe,G=p.G,k=p.k,C=[6,6],R=G.R*k,X=v=>C[0]+v*k,Y=v=>C[1]+v*k;
   const lin=(a,d,box)=>recta([X(a[0]),Y(a[1])],d,box);
@@ -2832,7 +2843,7 @@ Object.assign(P.zaguan2,{vt:[0,0,12,12],
      guia(){return `<g stroke="#2b4f73" stroke-width="0.06" fill="#2b4f73">${[[X(-a),Y(-a)-0.25,X(a),Y(-a)-0.25]].map(s=>ln_(s)).join('')}<text x="${X(0)}" y="${Y(-a)-0.45}" font-size="0.55" text-anchor="middle" font-family="Inter,sans-serif" stroke="none">A</text></g>`;}},
     {h:'Las cintas se cruzan',t:'Una vez obtenido el contorno, solo queda prolongar algunos de sus lados para generar el efecto de lazo: unas cintas parecen pasar sobre otras en un ritmo alterno.',c:'Cada cinta pasa por encima en un cruce y por debajo en el siguiente.',tipo:'cinta',entrelazar:true},
     {h:'Repetir el módulo',t:'La repetición por traslación del módulo permite cubrir el plano.',c:'Si se mira solo el contorno, el módulo se puede dividir en ocho partes iguales y simétricas.',tipo:'piezas',vt:vtG},
-    {h:'Girar 45°',t:'Para colocar el diseño en la posición en que aparece en el muro hay que girarlo 45°. En el zócalo los sinos son azules, negros y melados, los alfardones verdes y las piezas en Y, negras.',c:'Prueba otras combinaciones en la pestaña Colorear.',tipo:'color',vt:vtG,sinGiro:true}]});
+    {h:'Girar 45°',t:'Para colocar el diseño en la posición en que aparece en el muro hay que girarlo 45°. En el zócalo los sinos son azules, negros y melados, los alfardones verdes y las piezas en Y, negras.',c:'Prueba otras combinaciones en «5 · Pintar».',tipo:'color',vt:vtG,sinGiro:true}]});
   function ln_(s0){return `<line x1="${s0[0]}" y1="${s0[1]}" x2="${s0[2]}" y2="${s0[3]}"/>`;}
 })();
 
@@ -2862,7 +2873,7 @@ Object.assign(P.zaguan2,{vt:[0,0,12,12],
     {h:'La estrella de doce',t:'Remarcando los trazos convenientes obtienes la estrella de doce puntas inscrita en el hexágono. Este es el módulo que hay que repetir por traslación para cubrir el plano.',c:'Cada lado de las dos estrellas de seis se remarca desde donde se cruza con otro lado de su misma estrella hasta el lado del hexágono.',anim:'draw',
      guia(){return animar(p.modBase().map(t=>[X(t[0]),Y(t[1]),X(t[2]),Y(t[3])]),'#1b1b1b',0.16)+cerrado(hexV,'#1b1b1b',0.12,true);}},
     {h:'Repetir el módulo',t:'El módulo se repite por traslación hasta cubrir el plano. Es posible porque el hexágono regular es uno de los polígonos que teselan el plano.',c:'Si unes los centros de las estrellas aparece una red de triángulos equiláteros.',tipo:'piezas',vt:[C[0]-2.6*k,C[1]-2.2*k,5.2*k,4.4*k]},
-    {h:'Las cintas',t:'Da ancho a las líneas con dos paralelas y alterna los cruces por encima y por debajo. En el zaguán es yesería: todo es del color del yeso y el dibujo se lee por el relieve.',c:'Prueba otras combinaciones en la pestaña Colorear.',tipo:'color',vt:[C[0]-2.6*k,C[1]-2.2*k,5.2*k,4.4*k]}]});
+    {h:'Las cintas',t:'Da ancho a las líneas con dos paralelas y alterna los cruces por encima y por debajo. En el zaguán es yesería: todo es del color del yeso y el dibujo se lee por el relieve.',c:'Prueba otras combinaciones en «5 · Pintar».',tipo:'color',vt:[C[0]-2.6*k,C[1]-2.2*k,5.2*k,4.4*k]}]});
 })();
 
 (function(){const p=P.taca,{a1,d2,d3,c}=p.Gt,k=p.k,C=[k,k],X=v=>C[0]+v*k,Y=v=>C[1]+v*k;
@@ -2889,7 +2900,7 @@ Object.assign(P.zaguan2,{vt:[0,0,12,12],
     {h:'El módulo básico',t:'De las líneas obtenidas en los pasos anteriores, remarca los trazos adecuados para obtener el módulo básico.',c:'Si divides el cuadrado por sus ejes, las cuatro partes son iguales, aunque giradas 90° alrededor del centro: es la unidad básica mínima.',tipo:'remarcar'},
     {h:'Simetría',t:'Una vez obtenido el módulo, replícalo por simetría tomando como ejes dos de sus lados perpendiculares.',c:'Sale una baldosa de 2 × 2 módulos.',tipo:'piezas',vt:vtB},
     {h:'Repetir la baldosa',t:'Repite por traslación, en sentido vertical y horizontal, la baldosa obtenida en el paso anterior.',c:'En Teselar verás que basta un cuadrado más pequeño, girado 45°, para cubrir el plano.',tipo:'piezas',vt:vtG},
-    {h:'Color',t:'En el alicatado, los sinos son azules; los zafates, verdes, melados y negros, y el resto de las piezas, blancas. En el panel los bordes se rematan y se corona con un friso de almenillas blancas y negras, que aquí no se dibujan.',c:'Prueba otras combinaciones en la pestaña Colorear.',tipo:'color',vt:vtG}]});
+    {h:'Color',t:'En el alicatado, los sinos son azules; los zafates, verdes, melados y negros, y el resto de las piezas, blancas. En el panel los bordes se rematan y se corona con un friso de almenillas blancas y negras, que aquí no se dibujan.',c:'Prueba otras combinaciones en «5 · Pintar».',tipo:'color',vt:vtG}]});
 })();
 
 (function(){const p=P.reyes28,{a,e,t}=p.Gr,k=p.k;
@@ -3095,7 +3106,7 @@ Object.assign(P.zaguan2,{vt:[0,0,12,12],
     {h:'La cinta',t:'También aquí la proporción entre el ancho de la cinta y el espacio entre cintas es de 1/3. Como en el alicatado anterior, traza paralelas a ambos lados de los ejes a una distancia igual a 1/8 de A.',c:'A es la distancia entre dos brazos paralelos de la estrella de doce: la cinta mide A/4.',tipo:'cinta',vt:vtM},
     {h:'El entrelazado',t:'Remarca los trazos adecuados para conseguir el efecto de entrelazado, de modo que cada cinta pase por encima o por debajo al cruzarse con otra.',c:'En el pilar, un marco exterior completa los sinos de las esquinas; aquí se dibuja solo el módulo que se repite.',tipo:'cinta',entrelazar:true,vt:vtM},
     {h:'Repetir el módulo',t:'El panel que reviste cada pilar está compuesto por cuatro ruedas enlazadas entre sí. El módulo se repite por traslación.',c:'Donde se juntan cuatro módulos aparece la estrella de ocho completa.',tipo:'color',vt:vtG},
-    {h:'Color',t:'El sino y los zafates están esmaltados en negro; las almendrillas y los candilejos, en verde turquesa. La lacería es una cinta blanca.',c:'Prueba otras combinaciones en la pestaña Colorear.',tipo:'color',vt:vtM}]});
+    {h:'Color',t:'El sino y los zafates están esmaltados en negro; las almendrillas y los candilejos, en verde turquesa. La lacería es una cinta blanca.',c:'Prueba otras combinaciones en «5 · Pintar».',tipo:'color',vt:vtM}]});
 })();
 
 // Dibuja un paso del trazado de un patrón nuevo
@@ -3222,7 +3233,7 @@ const PAT_EN={
    {h:'Ink: short joins',t:'Add the short joins at 45°. They link the straight lines with the diagonals and draw the V points of the stars. Now the knot forms continuous, closed straps.',c:'If a line is left loose, a join is missing: every strap must run without breaks.'},
    {h:'Give the strap its width',t:'Turn each line into a strap: draw a parallel on each side of the line, at the same distance. Then erase the center line and the construction lines.',c:'A strap a little over half a square wide matches the tilework. Work out the width with the box on page 134.'},
    {h:'Interlace',t:'At each crossing one strap goes over and the other under. Follow each strap alternating: over, under, over… and erase the parts of the strap that goes under.',c:'If you alternate correctly along one strap, the others fall into place.'},
-   {h:'Color',t:'Now you can paint. Stars and alfardones in black and the V pieces in green reproduce the dado of the patio.',c:'Try out combinations first in the Color tab.'}]},
+   {h:'The original colors',t:'Now you can paint. Stars and alfardones in black and the V pieces in green reproduce the dado of the patio.',c:'Try out combinations first in «5 · Paint».'}]},
  zaguan:{nombre:'Squares and straps',lugar:'Zaguán (entrance hall)',
   nombres:['Black square','Green square','Honey square','Small black square','Small green square','Small honey square','Strap (rectangle)'],
   resumen:'White straps crossing at right angles, large squares in the gaps and small squares at the crossings.',
@@ -3231,7 +3242,7 @@ const PAT_EN={
    {h:'A turned grid',t:'Draw a grid of equal squares turned 45°, like a board standing on a corner. The side of each square will be the width of the white straps.',c:'If it is easier, turn the paper and work with the grid straight: it is the same drawing.'},
    {h:'The 1-2 rhythm',t:'Ink the lines with the rhythm 1-2-1-2…: a one-square lane and a two-square gap, in both directions. The lanes will be the straps; the gaps, the large squares.',c:'Count under your breath: ink, ink, skip two.'},
    {h:'The pieces',t:'Three pieces appear: 2 × 2 squares in the gaps, 1 × 1 squares where the lanes cross and 1 × 2 rectangles that make the straps.',c:'On the dado the straps are white and the squares black, green and honey.'},
-   {h:'Color',t:'The black and honey squares are grouped in fours around a small square of the same color, in alternating rows. Everything else is green and the straps, white.',c:'Try other combinations in the Color tab.'}]},
+   {h:'The original colors',t:'The black and honey squares are grouped in fours around a small square of the same color, in alternating rows. Everything else is green and the straps, white.',c:'Try other combinations in «5 · Paint».'}]},
  munecas17:{nombre:'Octagons and squares',lugar:'Patio de las Muñecas',
   nombres:['Central band rectangle','Trapezium','Square between octagons'],
   resumen:'Octagons with unequal sides split into three bands, turning 90° from one to the next, with green squares between them.',
@@ -3241,7 +3252,7 @@ const PAT_EN={
    {h:'The octagon',t:'Join the points that divide each side into three: you get an octagon with four long sides and four short ones, which are diagonals of the corner squares. Also ink the two lines that split it into three equal bands.',c:'The leftover corners of the square are triangles: four of them together make a square.'},
    {h:'Turn 90°',t:'Repeat the tile turning it 90° around one of its corners. The bands alternate, horizontal and vertical, and four tiles make the repeating module.',c:'Notice that a square standing on its corner is left between four octagons.'},
    {h:'The pieces',t:'There are three pieces: the rectangle of the central band, two trapeziums beside it and the square left between four octagons.',c:'All of them have sides of one square or one square’s diagonal.'},
-   {h:'Color',t:'On the dado the rectangles are black, the trapeziums white and the squares green. The drawing looks like a weave of crossing straps.',c:'Try other combinations in the Color tab.'}]},
+   {h:'The original colors',t:'On the dado the rectangles are black, the trapeziums white and the squares green. The drawing looks like a weave of crossing straps.',c:'Try other combinations in «5 · Paint».'}]},
  toledanos:{nombre:'Hexagons and triangles',lugar:'Toledanos and Sevillanos rooms',
   nombres:['Black hexagon','Green hexagon','Honey hexagon','Triangle'],
   resumen:'Hexagons touching at their corners with white triangles between them; the colors are grouped in rhombuses.',
@@ -3250,7 +3261,7 @@ const PAT_EN={
    {h:'Triangle network',t:'Draw a network of equilateral triangles. You can build it with circles of the same radius, each centered on a crossing of the previous one, or with set squares.',c:'Here the lines of the network are vertical and at 30°, so the hexagons stand on a corner.'},
    {h:'Hexagons',t:'Ink hexagons of six triangles touching at their corners. One triangle is left free between every three hexagons.',c:'If you start with a row, the next one is shifted half a hexagon.'},
    {h:'The pieces',t:'There are only two pieces: the hexagon and the triangle, both with the same side.',c:'It is one of the simplest tile patterns in the Alcázar.'},
-   {h:'Color',t:'The color is arranged in rhombuses of 3 × 3 hexagons: a honey one in the middle surrounded by six black ones, and green ones in the acute corners. The triangles are white.',c:'Try other combinations in the Color tab.'}]},
+   {h:'The original colors',t:'The color is arranged in rhombuses of 3 × 3 hexagons: a honey one in the middle surrounded by six black ones, and green ones in the acute corners. The triangles are white.',c:'Try other combinations in «5 · Paint».'}]},
  cenador6:{nombre:'Six-pointed stars',lugar:'Pavilion of Charles V',
   nombres:['Black star','Honey star','Green star','Blue star','Rhombus','Alfardón (long hexagon)'],
   resumen:'Colored six-pointed stars point to point, with white rhombuses and alfardones between them.',
@@ -3259,7 +3270,7 @@ const PAT_EN={
    {h:'Triangle network',t:'Draw a network of equilateral triangles with one family of lines horizontal.',c:'Use a hard pencil and a very light line: the network is only a guide.'},
    {h:'Six-pointed stars',t:'Ink stars of twelve triangles: a hexagon and a point on each side. Place them in rows, point to point, and put each row right under the previous one so they also touch top to bottom.',c:'Between the centers of two neighboring stars in a row there are three triangle sides.'},
    {h:'The pieces',t:'A rhombus is left between two stars in a row, and an alfardón between two rows: a long hexagon of ten triangles.',c:'The three pieces appear by themselves when you draw the stars: no extra line is needed.'},
-   {h:'Color',t:'The stars are black, honey, green and blue, and the rhombuses and alfardones white.',c:'In the book there is a variant from the Audience Hall of the Upper Royal Quarters with triangles instead of rhombuses.'}]},
+   {h:'The original colors',t:'The stars are black, honey, green and blue, and the rhombuses and alfardones white.',c:'In the book there is a variant from the Audience Hall of the Upper Royal Quarters with triangles instead of rhombuses.'}]},
  cubos:{nombre:'Cubes',lugar:'Pavilion of Charles V',
   nombres:['Green square','Honey square','Black square','Top face (white)','Side face (blue)'],
   resumen:'Colored squares with two parallelogram faces, white and blue: they look like cubes seen in perspective.',
@@ -3268,7 +3279,7 @@ const PAT_EN={
    {h:'Grid and diagonals',t:'Draw a grid and in each square draw the diagonal that goes down from left to right.',c:'With 1.5 cm squares, the 3 × 3 module is 4.5 cm.'},
    {h:'Whole squares and faces',t:'In each row leave one square in three whole, moving it one square to the left in the row below. Ink the diagonals of the others and erase the lines joining two triangles of the same face: above each square there is a lying parallelogram and to its left, a standing one.',c:'Each cube is a whole square, the top face and the side face.'},
    {h:'The pieces',t:'Three pieces appear: the square (the front face), the lying parallelogram (the top) and the standing parallelogram (the side).',c:'The two parallelograms are equal; only their position changes.'},
-   {h:'Color',t:'The top faces are white and the side faces blue. The squares change color on each staircase: green, honey and black.',c:'Try other combinations in the Color tab.'}]},
+   {h:'The original colors',t:'The top faces are white and the side faces blue. The squares change color on each staircase: green, honey and black.',c:'Try other combinations in «5 · Paint».'}]},
  alargadas:{nombre:'Long eight-pointed stars',lugar:'Pavilion of Charles V',
   nombres:['Blue long star','Black long star','Honey long star','White long star (standing)','Dark triangle','Light triangle'],
   resumen:'Colored long eight-pointed stars lying down, and white standing ones, with small squares split in a cross between them.',
@@ -3278,7 +3289,7 @@ const PAT_EN={
    {h:'Eight-pointed stars',t:'In each circle inscribe an eight-pointed star made of two squares: one with horizontal and vertical sides, and another turned 45°. Extend the horizontal and vertical sides.',c:'The extended sides form a network of lanes; small squares will appear at their crossings.'},
    {h:'Ink',t:'Ink the long stars: around one circle, lying down (with one point up and one down); around its neighbors, standing. A small square is left between four stars; draw its diagonals.',c:'Each long star fits its neighbors with no gaps: the point of one goes into the notch of the other.'},
    {h:'The pieces',t:'There are two pieces: the long star, the same lying down or standing, and the triangle of the small square split in a cross.',c:'At the edges of the panel the stars are cut.'},
-   {h:'Color',t:'The standing stars are white. The lying ones go in rows: one of honey stars and another alternating blue and black. In the small squares, the top and bottom triangles are dark.',c:'Try other combinations in the Color tab.'}]},
+   {h:'The original colors',t:'The standing stars are white. The lying ones go in rows: one of honey stars and another alternating blue and black. In the small squares, the top and bottom triangles are dark.',c:'Try other combinations in «5 · Paint».'}]},
  alfardones:{nombre:'Four-pointed stars and alfardones',lugar:'Patio de las Muñecas',
   nombres:['Lying alfardón','Standing alfardón','Four-pointed star'],
   resumen:'Alfardones (long hexagons) lying and standing that interweave like a fabric, with white four-pointed stars between them.',
@@ -3288,7 +3299,7 @@ const PAT_EN={
    {h:'Eight-pointed stars',t:'In each 12-square draw a second-crossing eight-pointed star: the horizontal and vertical sides run along the inked lines and the slanted ones, at 45°, join the points two by two. Neighboring stars touch at their points.',c:'Each point is 6 squares from the center of its star.'},
    {h:'Ink',t:'From each star ink only the strokes forming the alfardones: long hexagons with 45° ends, lying and standing alternately. The end of each alfardón touches the long side of its neighbor. What is left between them are the four-pointed stars.',c:'Each star mirrors the next: if one turns right, its neighbor turns left.'},
    {h:'The pieces',t:'There are only two pieces: the alfardón, the same lying or standing, and the four-pointed star.',c:'It is the same motif as in the palace entrance, among the tiles of the zaguán.'},
-   {h:'Color',t:'On the door jambs almost all the alfardones are black, with some green or honey rows drawing a cross in the middle of the panel. The stars are white.',c:'Try other combinations in the Color tab.'}]},
+   {h:'The original colors',t:'On the door jambs almost all the alfardones are black, with some green or honey rows drawing a cross in the middle of the panel. The stars are white.',c:'Try other combinations in «5 · Paint».'}]},
  octogonos:{nombre:'Octagons and four-pointed stars',lugar:'Skirting of the dados',
   nombres:['Octagon of the dark rows','Octagon of the green rows','Four-pointed star'],
   resumen:'Regular octagons touching at their corners, in dark and green rows, with white four-pointed stars in the gaps.',
@@ -3297,7 +3308,7 @@ const PAT_EN={
    {h:'Grid and circles',t:'Draw a grid with its diagonals and, in each square, the inscribed circle.',c:'The axes and diagonals divide each circle into eight equal parts.'},
    {h:'Octagons',t:'Join in order the eight points where the axes and diagonals cut each circle: you get a regular octagon with one point up. Neighboring octagons touch at their points.',c:'The gaps left between four octagons are four-pointed stars.'},
    {h:'The pieces',t:'Two pieces: the octagon and the four-pointed star.',c:'At the edges of the panel half stars and quarter stars are used.'},
-   {h:'Color',t:'The rows of octagons alternate green and black, and the stars are always white.',c:'Try other combinations in the Color tab.'}]},
+   {h:'The original colors',t:'The rows of octagons alternate green and black, and the stars are always white.',c:'Try other combinations in «5 · Paint».'}]},
  arrayanes:{nombre:'Twelve-pointed stars',lugar:'Entrance to the Court of the Myrtles · plasterwork of the hall',
   nombres:['Twelve-pointed star','Zafate (pentagon)','Four-sided piece','Triangle'],
   resumen:'Twelve-pointed stars inscribed in circles that touch one another, ringed by zafates, on a network of hexagons and another of equilateral triangles.',
@@ -3310,7 +3321,7 @@ const PAT_EN={
    {h:'Second six-pointed star',t:'Now join the ends of the diameters of the inner circle that pass through the corners of the hexagon. You get two new equilateral triangles. Extend their sides until they meet the hexagon’s sides.',c:'Together, the two six-pointed stars give twelve points.'},
    {h:'The twelve-pointed star',t:'Inking the right strokes you get the twelve-pointed star inscribed in the hexagon. This is the module to repeat by translation to cover the plane.',c:'Each side of the two six-pointed stars is inked from where it crosses another side of the same star to the side of the hexagon.'},
    {h:'Repeat the module',t:'The module repeats by translation until it covers the plane. This works because the regular hexagon is one of the polygons that tile the plane.',c:'If you join the centers of the stars, a network of equilateral triangles appears.'},
-   {h:'The straps',t:'Give the lines their width with two parallels and alternate the crossings over and under. In the hall it is plasterwork: everything is plaster-colored and the design reads through the relief.',c:'Try other combinations in the Color tab.'}]},
+   {h:'The straps',t:'Give the lines their width with two parallels and alternate the crossings over and under. In the hall it is plasterwork: everything is plaster-colored and the design reads through the relief.',c:'Try other combinations in «5 · Paint».'}]},
  jambas31:{nombre:'Wheels of sixteen and eight',lugar:'Door jambs · Palace of the Lions',
   nombres:['Sixteen-pointed star (sino)','Black zafate of the sixteen wheel','Black harp zafate','Sino (eight-pointed star)','Green zafate','Honey zafate','Violet zafate','Black small square','Large candilejo','Side candilejo','Candilejo by the star','Candilejo between wheels','Almendrilla of the sixteen wheel','Almendrilla of the eight wheel'],
   resumen:'A great wheel of sixteen black zafates around a blue sino, ringed by eight wheels of eight with green or honey zafates. It covers the jambs of the arches between the side rooms and the central hall; the design went on into the floor.',
@@ -3328,7 +3339,7 @@ const PAT_EN={
    {h:'The design',t:'With the lines of the two previous steps the pattern is ready: you only have to ink the strokes that form the wheels of eight and sixteen and the links between them.',c:'Each stroke is a stretch of one of the extended lines, between two crossings.'},
    {h:'The harp zafates',t:'In the middle of each side the candilejos and zafates change: the zafates become harp-shaped to fit an eight-pointed star.',c:'On each side four zafates meet around the star: the one going to the center, the one on the other side and two along the edge.'},
    {h:'The side star',t:'The star is made of two squares turned 45°, with sides equal to the width of the zafates. From it the other lines of the harp zafates are drawn.',c:'The side star is the same as the sino of the wheels of eight.'},
-   {h:'Color',t:'Blue for the sinos, black for the zafates of the large wheel and green and honey for those of the small ones. The harp zafates and the small squares are black; the other zafates in between, violet. The candilejos and almendrillas, white.',c:'The wheels of eight alternate green and honey around the central one.'}]},
+   {h:'The original colors',t:'Blue for the sinos, black for the zafates of the large wheel and green and honey for those of the small ones. The harp zafates and the small squares are black; the other zafates in between, violet. The candilejos and almendrillas, white.',c:'The wheels of eight alternate green and honey around the central one.'}]},
  reyes29:{nombre:'Wheels of twelve zafates',lugar:'Dadoes · Hall of the Kings · Palace of the Lions',
   nombres:['Sino (twelve-pointed star)','Honey notched zafate','Green notched zafate','Blue round zafate','Black round zafate','Hexagon','Almendrilla (kite)','White piece'],
   resumen:'Wheels of twelve zafates, round and notched, centered on a black sino and with white almendrillas. They decorate the lower part of the other walls of the Hall of the Kings, in dadoes lower than the adjoining ones.',
@@ -3344,7 +3355,7 @@ const PAT_EN={
    {h:'Another hexagon',t:'We draw a new regular hexagon whose vertices are the midpoints of the sides of the hexagon from step 2.',c:'Its vertices give the point of the round zafates.'},
    {h:'The hexagonal module',t:'Finally we ink the right strokes to get the hexagonal module. With this method AB = BC and DE = EF.',c:'AB and BC are sides of the notch of a notched zafate; DE and EF, of the point of a round zafate.'},
    {h:'Repeat the module',t:'The module is repeated by translation until the surface is filled with hexagons.',c:'We can divide the hexagon into six equal triangles. These can in turn be divided into two right triangles, which are symmetrical. One of these triangles is the smallest basic unit.'},
-   {h:'Color',t:'The tiles that make up the pattern are white, black, green, honey and blue.',c:'The sino is black. The notched zafates go in threes around a white hexagon, honey or green by rows; the round ones are blue when lying down and black otherwise.'}]},
+   {h:'The original colors',t:'The tiles that make up the pattern are white, black, green, honey and blue.',c:'The sino is black. The notched zafates go in threes around a white hexagon, honey or green by rows; the round ones are blue when lying down and black otherwise.'}]},
  reyes28:{nombre:'Wheels of zafates and honey stars',lugar:'West wall · Hall of the Kings · Palace of the Lions',
   nombres:['Black zafate','Green zafate','Blue zafate','Honey eight-pointed star','White eight-pointed star','White four-pointed star','Almendrilla (kite)'],
   resumen:'Wheels of four black, green or blue zafates around white eight- or four-pointed stars, with honey eight-pointed stars where four wheels meet. It decorates the dadoes of the pilasters and polygonal shafts on the side of the Hall of the Kings next to the gallery.',
@@ -3357,7 +3368,7 @@ const PAT_EN={
    {h:'The module with an eight-pointed star',t:'To get one of the modules we ink the octagon and the necessary segments of the previous lines, so that they form the eight-pointed star in the center.',c:'The points of the star lie on the axes and on the diagonals, where the arcs from step 2 cut the diagonals.'},
    {h:'The module with a four-pointed star',t:'The other module is obtained in a similar way but inking the central four-pointed star.',c:'The points of this star lie on the diagonals, at the same points as those of the eight-pointed star.'},
    {h:'The tile',t:'The tile that covers the plane is made of four of the previous modules (two of each type) placed in alternating order.',c:'Between four modules a stouter eight-pointed star forms: in the cut pieces it is a single piece, which is why the extensions of the octagon are not shown here.'},
-   {h:'Color',t:'The colors used are black, blue, green, honey and white. In the developed pattern we can see how the colors are distributed according to the shape of the pieces.',c:'The wheels with an eight-pointed star are black; those with a four-pointed star, green in one row and blue in the next. The stars between wheels are honey and the rest is white.'}]},
+   {h:'The original colors',t:'The colors used are black, blue, green, honey and white. In the developed pattern we can see how the colors are distributed according to the shape of the pieces.',c:'The wheels with an eight-pointed star are black; those with a four-pointed star, green in one row and blue in the next. The stars between wheels are honey and the rest is white.'}]},
  taca:{nombre:'Eight-pointed stars and zafates',lugar:'Niches of the Comares Tower · Court of the Myrtles',
   nombres:['Sino (eight-pointed star)','Cross','Zafate (honey groups)','Zafate (green groups)','Black zafate','Four-pointed star','Small piece'],
   resumen:'Blue eight-pointed stars surrounded by green, honey and black zafates on a background of white pieces. It lines the walls of the tacas, the small niches in the entrance arch of the Comares Tower.',
@@ -3370,7 +3381,7 @@ const PAT_EN={
    {h:'The basic module',t:'From the lines obtained in the previous steps, ink the right strokes to get the basic module.',c:'If you divide the square by its axes, the four parts are equal but turned 90° around the center: it is the smallest basic unit.'},
    {h:'Symmetry',t:'Once you have the module, mirror it using two of its perpendicular sides as axes.',c:'You get a tile of 2 × 2 modules.'},
    {h:'Repeat the tile',t:'Repeat the tile from the previous step by translation, vertically and horizontally.',c:'In Tessellate you will see that a smaller square, turned 45°, is enough to cover the plane.'},
-   {h:'Color',t:'In the tilework the sinos are blue; the zafates, green, honey and black, and the rest of the pieces, white. On the panel the edges are finished off and it is crowned with a frieze of white and black merlons, not drawn here.',c:'Try other combinations in the Color tab.'}]},
+   {h:'The original colors',t:'In the tilework the sinos are blue; the zafates, green, honey and black, and the rest of the pieces, white. On the panel the edges are finished off and it is crowned with a frieze of white and black merlons, not drawn here.',c:'Try other combinations in «5 · Paint».'}]},
  barca:{nombre:'Eight-pointed stars and Y pieces',lugar:'Hall of the Boat · Comares Palace',
   nombres:['Blue sino','Honey sino','Black sino','Alfardón (long four-pointed star)','Y piece','Square piece'],
   resumen:'White straps interlace into overlapping octagons, with blue, black and honey eight-pointed stars at their centers, green alfardones and black Y-shaped pieces.',
@@ -3386,7 +3397,7 @@ const PAT_EN={
    {h:'The strap',t:'To draw the strap, whose width is 2B, draw parallels on both sides of the axis at a distance B = A/10, A being the distance between the two lines of step 4. The ratio between strap and gap is 1/4.',c:'The blue mark shows A.'},
    {h:'The straps cross',t:'Once the outline is drawn, just extend some of its sides to create the interlace effect: some straps seem to pass over others in turn.',c:'Each strap goes over at one crossing and under at the next.'},
    {h:'Repeat the module',t:'Repeating the module by translation covers the plane.',c:'Looking only at the outline, the module can be divided into eight equal, symmetrical parts.'},
-   {h:'Turn 45°',t:'To place the design as it appears on the wall, turn it 45°. On the dado the sinos are blue, black and honey, the alfardones green and the Y pieces black.',c:'Try other combinations in the Color tab.'}]},
+   {h:'Turn 45°',t:'To place the design as it appears on the wall, turn it 45°. On the dado the sinos are blue, black and honey, the alfardones green and the Y pieces black.',c:'Try other combinations in «5 · Paint».'}]},
  felipe:{nombre:'Skewed eight-fold rosette',lugar:'Hall of the Philip II Ceiling',
   nombres:['Black sino (central star)','Green sino (central star)','Blue zafate','Green zafate','Arrow','Small corner star','Piece between two rosettes','Small piece'],
   resumen:'An eight-fold rosette whose central star is “skewed”: its points cross as they turn, ringed by eight zafates, with small stars and arrows between the rosettes.',
@@ -3419,7 +3430,7 @@ const PAT_EN={
    {h:'The corners',t:'Centered on each corner draw a quarter circle with a radius equal to the diagonal of one square. Join the ends of each arc with a 45° line.',c:'These lines close the points of the eight-pointed stars at the corners.'},
    {h:'Ink',t:'Ink only the strokes of the design: an eight-pointed star around each corner, a six-pointed one at the middle of each side and a four-pointed one in the center. The lines link into one continuous network.',c:'The points of the four-pointed star touch the central circle.'},
    {h:'The pieces',t:'Six different pieces appear: the eight-, six- and four-pointed stars, the large piece, the V piece and a small four-sided piece.',c:'The module repeats by translation. When it repeats, the eight- and four-pointed stars alternate their colors.'},
-   {h:'Strap and color',t:'Give the strap its width with two parallels to each line and alternate the crossings over and under. In the zaguán the six-pointed stars and the small pieces are blue and the large pieces, black. The eight-pointed stars alternate black and honey, and the four-pointed ones, honey and green.',c:'Try other combinations in the Color tab.'}]},
+   {h:'Strap and color',t:'Give the strap its width with two parallels to each line and alternate the crossings over and under. In the zaguán the six-pointed stars and the small pieces are blue and the large pieces, black. The eight-pointed stars alternate black and honey, and the four-pointed ones, honey and green.',c:'Try other combinations in «5 · Paint».'}]},
  damas36:{nombre:'Green and blue straps',lugar:'Ladies’ Tower · Tile pattern A · El Partal',
   nombres:['Large edge piece','Large piece by the wheel','Alfardón (long hexagon)','Central eight-pointed star','Edge piece','Corner octagon','Notched point','Arrowhead','Triangle','Almendrilla','Small triangle','Green strap','Blue strap'],
   resumen:'Narrow green and blue straps that interlace on a white ground, forming octagons and eight-pointed stars. It fills two corners of the Ladies’ Tower, to the left and right of the entrance arch.',
@@ -3437,7 +3448,7 @@ const PAT_EN={
    {h:'The line scheme',t:'Ink the right strokes to finish the line scheme. These lines are the axes of the green and blue straps.',c:'In the center, eight long lines make a star; around it, the large octagon and, at the corners, squares.'},
    {h:'The strap',t:'The ratio between chord (the width of the strap) and street (the space between straps) is 1/3. To get it, divide the distance A into eight equal parts and draw parallels to the axis at 1/8 of A on each side.',c:'A is the width of the bars of step 4: the strap measures A/4.'},
    {h:'The knot effect',t:'Ink the stretches that finish the design and extend some sides so that some straps seem to pass over others, in an alternating rhythm.',c:'Each strap goes over at one crossing and under at the next.'},
-   {h:'Color',t:'Apply the color: green and blue for the straps and white for the pieces that make the ground.',c:'The large octagon, the star around the wheel and the corner diagonals are green; the rest of the straps, blue.'},
+   {h:'The original colors',t:'Apply the color: green and blue for the straps and white for the pieces that make the ground.',c:'The large octagon, the star around the wheel and the corner diagonals are green; the rest of the straps, blue.'},
    {h:'Repeat the module',t:'The module repeats by translation horizontally and vertically.',c:'On the wall the ends of the panel have variants (turned stars, squares linked in eights and rectangles) that are not drawn here.'}]},
  damas37:{nombre:'Wheel of twelve',lugar:'Ladies’ Tower · Tile pattern B · El Partal',
   nombres:['Sino (twelve-pointed star)','Zafate','Corner piece','Notched edge piece','Corner eight-pointed star','Edge hexagon','Candilejo','Almendrilla'],
@@ -3454,7 +3465,7 @@ const PAT_EN={
    {h:'The strap',t:'Here too the ratio between the width of the strap and the space between straps is 1/3. As in the previous pattern, draw parallels on both sides of the axes at a distance equal to 1/8 of A.',c:'A is the distance between two parallel arms of the twelve-pointed star: the strap measures A/4.'},
    {h:'The interlacing',t:'Ink the right strokes to get the interlacing effect, so that each strap goes over or under when it crosses another.',c:'On the pier, an outer frame completes the sinos at the corners; here only the repeating module is drawn.'},
    {h:'Repeat the module',t:'The panel on each pier is made of four wheels linked together. The module repeats by translation.',c:'Where four modules meet, the full eight-pointed star appears.'},
-   {h:'Color',t:'The sino and the zafates are glazed black; the almendrillas and candilejos, turquoise green. The strapwork is a white strap.',c:'Try other combinations in the Color tab.'}]},
+   {h:'The original colors',t:'The sino and the zafates are glazed black; the almendrillas and candilejos, turquoise green. The strapwork is a white strap.',c:'Try other combinations in «5 · Paint».'}]},
 };
 if(EN){
   for(const [id,e] of Object.entries(PAT_EN)){const p=PATS[id];if(!p)continue;
@@ -3993,7 +4004,7 @@ const EX_AYUDA=EN?{
   svg:'Vector file just as you see it, for Inkscape or Illustrator, printing at any size or cutting colored vinyl.',
   png:'High-resolution image for wallpapers, social media or printing.',
   piezas:'Red 0.1 mm cutting lines with the pieces fitted together like a mosaic (marquetry, tiling, stencils). Each line is cut only once.',
-  celosia:'The holes of the pieces are cut out and the strap remains as a one-piece lattice, with a frame. It uses the strap width from the Color tab.',
+  celosia:'The holes of the pieces are cut out and the strap remains as a one-piece lattice, with a frame. It uses the strap width from «5 · Paint».',
   lamina:'A sheet ready to print with the drawing in line only, to paint in watercolor or colored pencils. The drawing fits the paper.',
   rotulador:'Lines only, for the Cricut to draw with a pen on watercolor paper; then you paint it by hand. It fits the paper you choose, with a 6 mm margin, and the pattern centers itself.',
   marca:'A 4.5 × 15 cm bookmark with the pattern cut out, ready for Cricut Design Space (Upload › Upload image) or another cutting machine. Cut it in 200–250 g card and glue paper of another color behind it.'
@@ -4001,7 +4012,7 @@ const EX_AYUDA=EN?{
   svg:'Archivo vectorial tal como lo ves, para Inkscape, Illustrator, imprimir a cualquier tamaño o cortar vinilo de colores.',
   png:'Imagen en alta resolución para fondos de pantalla, redes o imprimir.',
   piezas:'Líneas de corte rojas de 0,1 mm con las piezas encajadas como un mosaico (marquetería, alicatado, plantillas). Cada línea se corta una sola vez.',
-  celosia:'Se cortan los huecos de las piezas y queda la cinta como una celosía de una sola pieza, con marco. Usa el ancho de la cinta de la pestaña Colorear.',
+  celosia:'Se cortan los huecos de las piezas y queda la cinta como una celosía de una sola pieza, con marco. Usa el ancho de la cinta de «5 · Pintar».',
   lamina:'Una hoja lista para imprimir con el dibujo solo en línea, para pintarla a la acuarela o con lápices de colores. El dibujo se ajusta al papel.',
   rotulador:'Solo las líneas, para que la Cricut las dibuje con rotulador sobre papel de acuarela y luego lo pintes a mano. Se ajusta al papel que elijas, con 6 mm de margen, y el dibujo se centra solo.',
   marca:'Un marcapáginas de 4,5 × 15 cm con el alicatado calado, listo para Cricut Design Space (Subir › Subir imagen) u otra cortadora. Córtalo en cartulina de 200–250 g y pega detrás un papel de otro color.'
@@ -4158,7 +4169,7 @@ const STEPS=[
  {h:'Remarcar: remates',t:'Añade los remates cortos a 45°. Unen las rectas con las diagonales y dibujan las puntas en V de las estrellas. Con esto el lazo forma cintas continuas y cerradas.',c:'Si una línea se queda suelta, falta algún remate: cada cinta tiene que seguir sin cortes.'},
  {h:'Dar ancho a la cinta',t:'Convierte cada línea en una cinta: dibuja una paralela a cada lado del trazo, a la misma distancia. Después borra la línea central y las de construcción.',c:'Una cinta de algo más de medio cuadro de ancho es la proporción del alicatado. Calcula el ancho con el recuadro de la página 134.'},
  {h:'Entrelazar',t:'En cada cruce, una cinta pasa por encima y la otra por debajo. Recorre cada cinta alternando: encima, debajo, encima… y borra los trozos de la que queda debajo.',c:'Si alternas bien en una cinta, las demás encajan solas.'},
- {h:'Colorear',t:'Ya puedes pintar. Las estrellas y los alfardones en negro y las piezas en V en verde reproducen el zócalo del patio.',c:'Prueba antes las combinaciones en la pestaña Colorear.'}
+ {h:'Los colores del original',t:'Ya puedes pintar. Las estrellas y los alfardones en negro y las piezas en V en verde reproducen el zócalo del patio.',c:'Prueba antes las combinaciones en «5 · Pintar».'}
 ];
 window.LAZO_PASOS=STEPS.length;
 if(EN&&PAT_EN.lazo8)STEPS.forEach((q,i)=>Object.assign(q,PAT_EN.lazo8.pasos[i]||{}));
@@ -4236,10 +4247,14 @@ function medPaso(){const el=document.getElementById('stepm');if(!el)return;
   if(MODO.c||!window.papelActual){el.hidden=true;return;}
   if(step===0&&window.papelRapido&&viejasEt()){window.papelRapido(el);el.hidden=false;return;}
   const P=window.papelActual();if(!P){el.hidden=true;return;}
+  // 3.17: sin papel elegido no se dan medidas (las de antes no coincidían con las de «1 · Tu papel»)
+  if(!P.ext&&!viejasEt()){el.innerHTML=`<p class="mp-t">${icono('regla')}<b>${tr('Tu papel','Your paper')}</b> <span>· ${tr('aún sin elegir','not chosen yet')}</span></p><p>${tr('Elige el papel y el tamaño de la pieza y aquí verás cuánto mide cada cosa en centímetros y dónde va en la hoja.','Choose the paper and the size of the piece and you will see here how long each thing is in centimetres and where it goes on the sheet.')}</p><p><a class="mp-ir" href="alicatados.html#e/${PAT.id}/proyecto">${tr('Elegir el papel en «1 · Tu papel»','Choose the paper in «1 · Your paper»')}</a></p>`;el.hidden=false;return;}
   const kl=PAT.k||1,cmv=v=>window.cmPapel(v*kl*P.G.k);
   const val=v=>{if(v==='rw')return window.cmPapel(PAT.rw*P.G.k);if(typeof v==='string'&&v.startsWith('G.')){const G=PAT.G||{},n=v.slice(2);return cmv(n==='s2'?2*G.s:G[n]);}return cmv(v);};
   let L=(!metB()&&step>0&&MEDPASO[PAT.id]&&MEDPASO[PAT.id][step])?MEDPASO[PAT.id][step].map(([a,b,v])=>[tr(a,b),val(v)]):null;
   if(!L){L=step===0?P.med:P.med.slice(0,1);
+    // 3.17: en el primer paso, dónde va la pieza del centro en la hoja (como en «Tu papel»)
+    if(step===0&&P.ext){let X=null;try{X=(JSON.parse(localStorage.getItem('mosaicos-papel-trazar')||'{}'))[PAT.id];}catch(e){}if(X&&X.w&&X.h)L=[[tr('La pieza del centro, en el centro de tu hoja','The middle piece, in the middle of your sheet'),tr(`${window.cmPapel(+(X.w/2).toFixed(1)*10)} del borde izquierdo · ${window.cmPapel(+(X.h/2).toFixed(1)*10)} del de arriba`,`${window.cmPapel(+(X.w/2).toFixed(1)*10)} from the left edge · ${window.cmPapel(+(X.h/2).toFixed(1)*10)} from the top`)]].concat(L);}
     // 3.5: en los pasos sin medidas propias (los de cuadrícula), también cuánto mide el módulo entero
     if(step>0&&P.R&&P.R.red){const a=Math.hypot(...P.R.red.A)*P.G.k,b=Math.hypot(...P.R.red.B)*P.G.k;L=L.concat([[tr('Cada módulo','Each module'),Math.abs(a-b)<0.05?tr(`${window.cmPapel(a)} de lado`,`${window.cmPapel(a)} per side`):`${window.cmPapel(a).replace(' cm','')} × ${window.cmPapel(b)}`]]);}}
   // 3.16: el papel se elige en «1 · Tu papel»; aquí solo se resume, con un enlace para cambiarlo allí
@@ -4283,9 +4298,9 @@ function show(){
   marcarPaso();
   document.getElementById('tzsvg').setAttribute('aria-label',step===0?obj.h:tr(`Dibujo del paso ${step}: ${s.h}`,`Drawing for step ${step}: ${s.h}`));
   document.getElementById('prev').disabled=step===0;
-  document.getElementById('next').textContent=step===0?tr('Empezar →','Start →'):tr('Siguiente →','Next →');
+  document.getElementById('next').textContent=step===0?tr('Empezar ›','Start ›'):tr('Siguiente ›','Next ›');
   const sigC=MODO.c?CONS.L[CONS.L.indexOf(MODO.c)+1]:null;
-  document.getElementById('gocolor').textContent=MODO.c?(sigC?tr('Siguiente construcción →','Next construction →'):tr('Volver a la lista','Back to the list')):tr('Siguiente: teselar →','Next: tessellate →');
+  document.getElementById('gocolor').textContent=MODO.c?(sigC?tr('Siguiente construcción ›','Next construction ›'):tr('Volver a la lista','Back to the list')):tr('Siguiente: teselar ›','Next: tessellate ›');
   const ult=step===N;document.getElementById('next').hidden=ult;document.getElementById('gocolor').hidden=!ult;
   if(ult&&foco==='next')document.getElementById('gocolor').focus();
   if(typeof pintarTrazos==='function')pintarTrazos();
@@ -4293,7 +4308,7 @@ function show(){
 // «Comprueba antes de seguir» (v2.18): lo que se puede mirar con la regla o el compás antes de pasar de paso
 function pintarComprobar(PS){const el=document.getElementById('stepok');if(!el)return;
   if(MODO.c||step===0){el.hidden=true;return;}
-  let ancho=null;try{const P=window.papelActual&&window.papelActual();if(P&&PAT.tipo==='cinta')ancho=window.cmPapel(PAT.rw*P.G.k);}catch(e){}
+  let ancho=null;try{const P=window.papelActual&&window.papelActual();if(P&&(P.ext||viejasEt())&&PAT.tipo==='cinta')ancho=window.cmPapel(PAT.rw*P.G.k);}catch(e){}
   const L=comprobaciones(PAT,step,PS,!!metB(),ancho);if(!L.length){el.hidden=true;return;}
   el.innerHTML=`<p class="ok-t">${icono('hecho')}<b>${tr('Comprueba antes de seguir','Check before you go on')}</b></p><ul>`+L.map(t=>`<li>${t}</li>`).join('')+'</ul>';el.hidden=false;}
 // «Entintar» (v2.18)
@@ -4306,7 +4321,7 @@ function pintarTintaUI(){const b=document.getElementById('tinta-on'),p=document.
   b.hidden=!!MODO.c;b.setAttribute('aria-pressed',tinta);b.classList.toggle('on',tinta);p.hidden=!tinta;
   document.querySelector('#tab-trazado .tzside').classList.toggle('entintando',tinta);}
 function verTinta(){tinta=true;pintarTintaUI();const cinta=PAT.tipo==='cinta';
-  let ancho=null;try{const P=window.papelActual&&window.papelActual();if(P&&cinta)ancho=window.cmPapel(PAT.rw*P.G.k);}catch(e){}
+  let ancho=null;try{const P=window.papelActual&&window.papelActual();if(P&&(P.ext||viejasEt())&&cinta)ancho=window.cmPapel(PAT.rw*P.G.k);}catch(e){}
   const el=document.getElementById('tzsvg');el.innerHTML=`<div class="fade">${svgTinta()}</div>`;
   el.setAttribute('aria-label',tr('Qué se repasa con tinta: el dibujo final, en trazo grueso; el lápiz de la construcción, fino y a rayas','What to ink: the final drawing in a thick line; the construction pencil, thin and dashed'));
   document.getElementById('paso-chip').textContent=tr('Entintar','Inking');document.getElementById('leyenda-paso').hidden=true;
@@ -4430,6 +4445,13 @@ const FAMILIAS = (function () {
     f10: 'Ninguna red que llene el plano admite giros de 5, 10 o 7 (solo de 2, 3, 4 y 6: es la «restricción cristalográfica»). Por eso las estrellas de 10 no forman una red por sí solas: se combinan con otras figuras o se colocan en celdas rectangulares o en rombo, y la estrella se adapta un poco.',
     otras: 'Este patrón se repite en una red rectangular o en rombo: al girarlo, solo vuelve a coincidir con media vuelta (o con ninguna). Lo que manda aquí son las filas y columnas, no un giro de la estrella.'
   };
+  // 3.17: los alicatados no siempre tienen estrellas ni rosetas: textos propios
+  const PORQUE_ALIC = {
+    f8: 'La red cuadrada vuelve a coincidir consigo misma al girarla un cuarto de vuelta (90°). Por eso este alicatado se repite en filas y columnas iguales, y sus piezas se ordenan alrededor de centros de giro de cuarto de vuelta: cuadrados, cruces u octógonos, y estrellas de 8 cuando las hay.',
+    f6: 'La red hexagonal (o triangular) vuelve a coincidir consigo misma al girarla un sexto de vuelta (60°): las filas van desplazadas medio paso. Las piezas se ordenan alrededor de centros de giro de tercio o de sexto de vuelta: triángulos y hexágonos, y estrellas de 6 o de 12 cuando las hay.',
+    f10: 'Ninguna red que llene el plano admite giros de 5, 10 o 7 (solo de 2, 3, 4 y 6: es la «restricción cristalográfica»). Las figuras de 5 o de 10 se combinan con otras piezas para poder repetirse.',
+    otras: 'Este alicatado se repite en una red rectangular o en rombo: al girarlo, solo vuelve a coincidir con media vuelta (o con ninguna). Lo que manda aquí son las filas y las columnas, no un giro.'
+  };
   // En inglés, para la portada de Mosaicos
   const NOMBRES_EN = { f8: ['Stars of 4, 8 and 16', 'square grid'], f6: ['Stars of 6 and 12', 'hexagonal grid'], f10: ['Stars of 5 and 10', 'no grid of their own'], otras: ['Other grids', 'rectangular or rhombic grid'] };
   const PORQUE_EN = {
@@ -4467,11 +4489,15 @@ const FAMILIAS = (function () {
     const giro = o ? { 2: 'media vuelta', 3: 'un tercio de vuelta', 4: 'un cuarto de vuelta', 6: 'un sexto de vuelta' }[o] : '';
     const tipica = { f8: 'cuadrada', f6: 'hexagonal' }[clave];
     let propio = '';
-    if (pat.rep) {
+    const alic = !div && !!pat.rep;
+    if (alic) {
+      propio = ` Aquí los centros de las piezas mayores forman una ${red}.`;
+      propio += giro ? ` El mayor giro que deja el dibujo igual es de ${giro}.` : ' Ningún giro deja el dibujo igual (salvo la vuelta entera).';
+    } else if (pat.rep) {
       propio = ` Aquí las rosetas forman una ${red}` + (tipica && tipica !== tr ? `, no la ${RED_TXT[tipica]} de siempre: la estrella se adapta a esa red.` : '.');
       propio += giro ? ` El mayor giro que deja el dibujo igual es de ${giro}.` : ' Ningún giro deja el dibujo igual (salvo la vuelta entera).';
     } else if (div) propio = ` Este rosetón parte de la circunferencia dividida en ${div} partes.`;
-    return (cache[pat.id] = { clave, nombre, corto: nombre.replace('Estrellas de ', 'de '), red, tipoRed: tr, orden: o, porque: PORQUE[clave] + propio + (pat.porqueRed ? ' ' + pat.porqueRed : '') });
+    return (cache[pat.id] = { clave, nombre, corto: nombre.replace('Estrellas de ', 'de '), red, tipoRed: tr, orden: o, alic, titulo: alic ? 'Alicatado en ' + red : nombre, rayas: alic ? 'rayas por los centros de las piezas mayores' : 'rayas por los centros de las rosetas', porque: (alic ? PORQUE_ALIC : PORQUE)[clave] + propio + (pat.porqueRed ? ' ' + pat.porqueRed : '') });
   }
   // Gauss-Wantzel: n partes exactas si n = 2^k · (primos de Fermat distintos: 3, 5, 17, 257, 65537)
   function division(n) {
@@ -5378,7 +5404,7 @@ document.querySelectorAll('.viewbar').forEach(el=>{el.addEventListener('scroll',
   // con el teclado, si la fila está escondida bajo las pestañas, la pantalla sube hasta ella
   el.addEventListener('focusin',()=>{const r=el.getBoundingClientRect(),t=parseFloat(getComputedStyle(raiz).getPropertyValue('--alto-tabs'))||0;if(MQ.matches&&r.top<t){const st=el.closest('.stage');scrollTo(0,Math.max(0,scrollY+st.parentElement.getBoundingClientRect().top-t-12));}});});
 // Trazar: que se vea el texto del paso nuevo
-window.verPaso=()=>{if(!MQ.matches)return;requestAnimationFrame(()=>{const st=document.querySelector('#tab-trazado .stage'),c=$('stepn')&&$('stepn').closest('.card');if(!st||!c||!c.offsetParent)return;
+window.verPaso=()=>{if(!MQ.matches)return;requestAnimationFrame(()=>{const st=document.querySelector('#tab-trazado .stage'),c=$('dots-tit')||$('stepn')&&$('stepn').closest('.card');if(!st||!c||!c.offsetParent)return; /* 3.17: desde el rótulo de los pasos, que no queden bajo el dibujo */
   const a=st.getBoundingClientRect().bottom+8,r=c.getBoundingClientRect();if(r.top<a||r.top>innerHeight-120)scrollBy(0,r.top-a);});};
 const todo=()=>{medir();document.querySelectorAll('.viewbar').forEach(pista);};
 const ro=new ResizeObserver(todo);
@@ -5419,6 +5445,7 @@ velar();
    herramientas/version.js añade aquí cada versión (en español y en inglés). */
 const NOV=(function(){
   const NOVEDADES_EN=[
+    ["3.17",["📍 “Your paper” now says where the piece goes on the sheet (and so does Draw, in its first step), before you start drawing","🔲 In the sheet preview, the edge of each piece is drawn with thick dashes; the crosses are lighter","🎨 Paint starts with the original colours or the historical palette, and has an “In greys” button next to the drawing","📂 Shorter Transfer and Paint: the bookmark, Compare your drawing, photos and tips fold away","🔆 The screen stays on while you draw, from the start","🧩 Tessellate: texts of their own for the tile patterns, and patterns with tall pieces come out square","🛠 Fixes: Transfer no longer overflows on narrow phones, Draw’s steps no longer hide under the drawing and the old stage names are gone"]],
     ["3.16",["🧭 The first time you open a tile pattern you start at “1 · Your paper”; Draw uses that same paper and size (no more choosing twice)","🏠 The same header on every page: arrow back to the collection (Alcázar, Alhambra, Stars or Rosettes), Home and Glossary","🎨 Shorter Paint: four palettes in view and the rest under “More palettes”","🗂 By families: each pattern with its own thumbnail, and nothing spills off the screen","✨ Details: the install banner no longer covers the home page, “More to know”, labelled steps, stage buttons that fit, and lighter Tessellate borders"]],
     ["3.15",["🇬🇧 Stars, Rosettes and the tile patterns are now also in English (same language setting as the home page, now also in their Settings)","🧭 Mosaicos tile patterns use the common stages: Your paper, Draw, Tessellate, Transfer and Paint (with painting batches, numbered template, laser and everything new)","⚠️ Paint warns when a piece blends with the strap by lightness"]],
     ["3.14",["🗺 Home: “Map of places”, “By families” and “Learn more” (tilings, girih tiles, timeline, quizzes and printable worksheets)","🧩 Tessellate: “Show the grid”, “Why this way?”, the mirrors-and-turns game and new shapes cut along the figures: border, medallion and hexagon","✏️ Create your own star and download it; in Draw, whether the circle divides exactly","🎨 New tile patterns: they take your Mosaicos colours, choosable strap colour and Damas 36 with its two strap colours","✂️ Transfer: laser cutting (pieces and lattice), painting sheet in soft grey or black with paint list, numbered sheet in greys and “Compare your drawing” with a photo","📷 Photos of your paper by stage (also in “My drawings”) and, in Paint, how much mix to prepare"]],
@@ -5483,6 +5510,7 @@ const NOV=(function(){
     ["1.1",["📲 Installs on your phone like an app","📶 Works offline","🔄 Updates itself"]],
   ];
   const NOVEDADES_ES=[
+    ["3.17",["📍 «Tu papel» dice ya dónde va la pieza en la hoja (y Trazar, en su primer paso), antes de empezar a dibujar","🔲 En la vista de tu hoja, el borde de cada pieza va a rayas gruesas; las cruces, más discretas","🎨 Pintar empieza con los colores del original o la paleta histórica, y tiene un botón «En grises» junto al dibujo","📂 Calcar y Pintar más cortos: el marcapáginas, Compara tu dibujo, las fotos y los consejos se pliegan","🔆 La pantalla se queda encendida mientras trazas, de entrada","🧩 Teselar: textos propios para los alicatados y el mosaico de piezas altas sale cuadrado","🛠 Arreglos: Calcar ya no se sale en móviles estrechos, los pasos de Trazar no quedan bajo el dibujo y fuera los nombres viejos de las etapas"]],
     ["3.16",["🧭 Al abrir un alicatado por primera vez, empiezas por «1 · Tu papel»; Trazar usa ese mismo papel y tamaño (ya no se elige dos veces)","🏠 La misma cabecera en todas las páginas: flecha a la colección (Alcázar, Alhambra, Estrellas o Rosetas), Inicio y Glosario","🎨 Pintar más corto: cuatro paletas a la vista y las demás en «Ver más paletas»","🗂 Por familias: cada patrón con su miniatura y sin salirse de la pantalla","✨ Detalles: el aviso de instalar ya no tapa la portada, «Saber más», pasos con su rótulo, botones de etapa que no tocan el borde y bordes de Teselar más claros"]],
     ["3.15",["🇬🇧 Estrellas, Rosetas y los alicatados, también en inglés (con el mismo ajuste de idioma que la portada, que ahora también está en sus Ajustes)","🧭 Los alicatados de Mosaicos van por las etapas comunes: Tu papel, Trazar, Teselar, Calcar y Pintar (con tandas de pintura, plantilla numerada, láser y todo lo nuevo)","⚠️ Pintar avisa si una pieza se confunde con la cinta por su claridad"]],
     ["3.14",["🗺 Portada: «Mapa de lugares» (de Lisboa a Uzgen, con la ficha de cada ciudad), «Por familias» (estrellas de 8, de 6 y 12, de 10) y «Aprender más» (teselaciones, teselas girih, línea del tiempo, retos y fichas para clase en PDF)","🧩 Teselar: «Ver la red», tarjeta «¿Por qué así?», juego «Encuentra los espejos y los giros» y formas nuevas recortadas por las figuras: cenefa, medallón y hexágono","✏️ Crea tu estrella (puntas y ángulo) y descárgala; en Trazar, si la circunferencia se divide de forma exacta","🎨 Alicatados nuevos: toman tus colores de Mosaicos, color de la cinta elegible y Damas 36 con sus dos cintas de colores","✂️ Calcar: corte láser (piezas y celosía), lámina en gris suave o negra con lista de pinturas, numerada en grises y «Compara tu dibujo» con una foto de tu papel","📷 Fotos de tu papel por etapas (también en «Mis dibujos») y, en Pintar, cuánta mezcla preparar de cada color"]],

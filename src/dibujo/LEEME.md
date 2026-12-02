@@ -22,6 +22,7 @@ En `src/estrellas/plantilla.html` y `src/rosetas/plantilla.html` (con `../dibujo
 
 ## Versiones
 
+- 1.8 (Mosaicos 3.17): en «Orden para pintar», la cinta no se cuenta por piezas (si es del color del papel, se deja en blanco).
 - 1.2 (Mosaicos 3.3): `propias` en Colorear, paletas del dibujo que se aplican tal cual (cada grupo de piezas con su color: los colores del alicatado original).
 
 ## Cómo se cambia

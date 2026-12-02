@@ -8,7 +8,7 @@
   © 2026 Carlos Moreno Otto. Todos los derechos reservados.
 -->
 <!-- Colección de la app Mosaicos (indalo-apps/mosaicos), antes app aparte (indalo-apps/estrellas). -->
-<meta name="app-version" content="3.16">
+<meta name="app-version" content="3.17">
 <meta name="theme-color" content="#24466e" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#13171d" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -499,6 +499,17 @@ h3>svg.ic,legend>svg.ic{width:1.05em;height:1.05em}
 .fotos button{min-height:44px;width:100%;margin-top:4px}
 .fotos-mis{display:flex;gap:8px;overflow-x:auto;padding:6px 10px 10px}.fotos-mis figure{margin:0;flex:0 0 84px}
 .cmp-caja{margin-top:8px}.cmp-caja canvas{width:100%;height:auto;border-radius:10px;display:block;cursor:crosshair;touch-action:manipulation}
+
+/* 3.17: «Girar el mosaico» baja a dos líneas en pantallas estrechas (a 320 px se salía) */
+.giro .paso{flex-wrap:wrap;row-gap:6px}
+/* 3.17: tarjetas plegables (Calcar, Pintar, fotos) */
+details.plegable>summary{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer;list-style:none}
+details.plegable>summary::-webkit-details-marker{display:none}
+details.plegable>summary::after{content:"";flex:none;margin-left:auto;width:10px;height:10px;border-right:2.5px solid currentColor;border-bottom:2.5px solid currentColor;transform:rotate(45deg) translate(-2px,-2px);transition:transform .2s}
+details.plegable[open]>summary::after{transform:rotate(225deg) translate(-2px,-2px)}
+details.plegable[open]>summary{margin-bottom:8px}
+details.plegable>summary:focus-visible{outline:3px solid var(--accent);outline-offset:3px;border-radius:6px}
+@media (prefers-reduced-motion:reduce){details.plegable>summary::after{transition:none}}
 </style>
 <script>
 /* ===== Idioma (3.15): español o inglés, el mismo ajuste que en la portada de Mosaicos (laceria-pref-v1).
@@ -1432,7 +1443,7 @@ const TEXTOS_EN = {"⚠️ Se confunden con la cinta (casi la misma claridad): %
 "(un punto alrededor del que puedes girarlo y queda igual).":"(a point around which you can turn it and it stays the same).",
 "Ver lo que me falta":"Show what I'm missing",
 "Empezar otra vez":"Start again",
-"El giro vale también para Colorear, la imagen y la plantilla del mosaico.":"The rotation also applies to Colour, the image and the mosaic template.",
+"El giro vale también para Calcar, Pintar y la imagen.":"The rotation also applies to Transfer, Paint and the image.",
 "# piezas.":"# pieces.",
 "Red cuadrada":"Square grid",
 "Teselar con papel cebolla":"Tessellating with tracing paper",
@@ -1691,7 +1702,7 @@ const TEXTOS_EN = {"⚠️ Se confunden con la cinta (casi la misma claridad): %
 "Del nivel # (difícil) están # de los once patrones del libro. Los demás llegarán en las próximas versiones.":"Of level # (hard), # of the eleven patterns in the book are here. The rest will come in future versions.",
 "Patrones de al-Ándalus, el Magreb, Egipto, Siria, Turquía, Irán, Irak, la India y Pakistán en losetas que se repiten, paso a paso, con regla y compás, en tres niveles. Del libro «Islamic Geometric Patterns» de Eric Broug.":"Patterns from al-Andalus, the Maghreb, Egypt, Syria, Turkey, Iran, Iraq, India and Pakistan on repeating tiles, step by step, with ruler and compass, on three levels. From Eric Broug's book “Islamic Geometric Patterns”.",
 "Las losetas se repiten:":"The tiles repeat:",
-"cada patrón se dibuja en un cuadrado o un hexágono que, repetido, cubre una pared entera (salvo el rosetón de Chella, que va solo). En «Teselar» ves cómo se repite, su módulo y sus simetrías, y «En papel» te da la plantilla del mosaico a la medida de tu hoja.":"each pattern is drawn in a square or a hexagon that, repeated, covers a whole wall (except the Chellah rosette, which stands alone). In “Tessellate” you see how it repeats, its module and its symmetries, and “On paper” gives you the mosaic template sized to your sheet.",
+"cada patrón se dibuja en un cuadrado o un hexágono que, repetido, cubre una pared entera (salvo el rosetón de Chella, que va solo). En «Teselar» ves cómo se repite, su módulo y sus simetrías, y «Calcar» te da la plantilla del mosaico a la medida de tu hoja.":"each pattern is drawn in a square or a hexagon that, repeated, covers a whole wall (except the Chellah rosette, which stands alone). In “Tessellate” you see how it repeats, its module and its symmetries, and “Transfer” gives you the mosaic template sized to your sheet.",
 "El ángulo de las estrellas · crea tu estrella":"The angle of stars · create your star",
 "Método de Hankin (#): sobre una red de polígonos, del centro de cada lado salen dos líneas con el mismo ángulo, una hacia cada esquina, hasta cortarse con las del lado de al lado. Cambia el ángulo y mira cómo las estrellas se abren o se afilan. Fino y a rayas, la red; grueso, el dibujo.":"Hankin's method (#): on a grid of polygons, two lines leave the midpoint of each side with the same angle, one towards each corner, until they meet those of the next side. Change the angle and watch the stars open up or sharpen. Thin and dashed, the grid; thick, the drawing.",
 "Cuadrados":"Squares",
@@ -2282,6 +2293,130 @@ const TEXTOS_EN = {"⚠️ Se confunden con la cinta (casi la misma claridad): %
 "Instalar":"Install",
 "Instalar la app":"Install the app",
 "Ahora no":"Not now",
+"La red cuadrada vuelve a coincidir consigo misma al girarla un cuarto de vuelta (90°).":"A square grid matches itself when turned a quarter turn (90°).",
+"Por eso este alicatado se repite en filas y columnas iguales, y sus piezas se ordenan alrededor de centros de giro de cuarto de vuelta: cuadrados, cruces u octógonos, y estrellas de 8 cuando las hay.":"That is why this tilework repeats in equal rows and columns, and its pieces gather around quarter-turn centres: squares, crosses or octagons, and 8-pointed stars when there are any.",
+"La red hexagonal (o triangular) vuelve a coincidir consigo misma al girarla un sexto de vuelta (60°): las filas van desplazadas medio paso.":"A hexagonal (or triangular) grid matches itself when turned a sixth of a turn (60°): the rows are shifted half a step.",
+"Las piezas se ordenan alrededor de centros de giro de tercio o de sexto de vuelta: triángulos y hexágonos, y estrellas de 6 o de 12 cuando las hay.":"The pieces gather around third-turn or sixth-turn centres: triangles and hexagons, and 6- or 12-pointed stars when there are any.",
+"Las figuras de 5 o de 10 se combinan con otras piezas para poder repetirse.":"Shapes of 5 or 10 are combined with other pieces so that they can repeat.",
+"Este alicatado se repite en una red rectangular o en rombo: al girarlo, solo vuelve a coincidir con media vuelta (o con ninguna).":"This tilework repeats on a rectangular or rhombic grid: when turned, it only matches itself with a half turn (or not at all).",
+"Lo que manda aquí son las filas y las columnas, no un giro.":"Rows and columns rule here, not a turn.",
+"Aquí los centros de las piezas mayores forman una red cuadrada.":"Here the centres of the largest pieces form a square grid.",
+"Aquí los centros de las piezas mayores forman una red hexagonal.":"Here the centres of the largest pieces form a hexagonal grid.",
+"Aquí los centros de las piezas mayores forman una red rectangular o en rombo.":"Here the centres of the largest pieces form a rectangular or rhombic grid.",
+"Ver la red (red cuadrada): rayas por los centros de las piezas mayores":"Show the grid (square grid): dashes through the centres of the largest pieces",
+"Ver la red (red hexagonal): rayas por los centros de las piezas mayores":"Show the grid (hexagonal grid): dashes through the centres of the largest pieces",
+"Ver la red (red rectangular o en rombo): rayas por los centros de las piezas mayores":"Show the grid (rectangular or rhombic grid): dashes through the centres of the largest pieces",
+"Alicatado en red cuadrada":"Tilework on a square grid",
+"Alicatado en red hexagonal":"Tilework on a hexagonal grid",
+"Alicatado en red rectangular o en rombo":"Tilework on a rectangular or rhombic grid",
+"En la vista, el borde de cada pieza va a rayas gruesas.":"In the preview, the edge of each piece is drawn with thick dashes.",
+"Empieza con los colores de «%s». Toca otra paleta, o una pieza, para cambiarlos.":"It starts with the colours of «%s». Tap another palette, or a piece, to change them.",
+"En grises: ver el claro y el oscuro":"In greys: see light and dark",
+"la cinta entera (si es del color del papel, no se pinta: se deja en blanco)":"the whole strap (if it is the colour of the paper, it is not painted: leave it white)",
+"la cinta":"the strap",
+"Cuadrado negro":"Black square",
+"Cuadrado verde":"Green square",
+"Cuadrado melado":"Honey square",
+"Cuadradito negro":"Small black square",
+"Cuadradito verde":"Small green square",
+"Cuadradito melado":"Small honey square",
+"Cinta (rectángulo)":"Strap (rectangle)",
+"Hexágono negro":"Black hexagon",
+"Hexágono verde":"Green hexagon",
+"Hexágono melado":"Honey hexagon",
+"Triángulo":"Triangle",
+"Estrella negra":"Black star",
+"Estrella melada":"Honey star",
+"Estrella verde":"Green star",
+"Estrella azul":"Blue star",
+"Rombo":"Rhombus",
+"Alfardón (hexágono alargado)":"Alfardón (long hexagon)",
+"Rectángulo de la franja central":"Central band rectangle",
+"Trapecio":"Trapezium",
+"Cuadrado entre octógonos":"Square between octagons",
+"Cara de arriba (blanca)":"Top face (white)",
+"Cara del lado (azul)":"Side face (blue)",
+"Estrella alargada azul":"Blue long star",
+"Estrella alargada negra":"Black long star",
+"Estrella alargada melada":"Honey long star",
+"Estrella alargada blanca (de pie)":"White long star (standing)",
+"Triángulo oscuro":"Dark triangle",
+"Triángulo claro":"Light triangle",
+"Alfardón tumbado":"Lying alfardón",
+"Alfardón de pie":"Standing alfardón",
+"Estrella de cuatro":"Four-pointed star",
+"Octógono de las filas oscuras":"Octagon of the dark rows",
+"Octógono de las filas verdes":"Octagon of the green rows",
+"Estrella de seis":"Six-pointed star",
+"Pieza grande":"Large piece",
+"Estrella de cuatro melada":"Honey four-pointed star",
+"Estrella de cuatro verde":"Green four-pointed star",
+"Estrella de ocho negra":"Black eight-pointed star",
+"Estrella de ocho melada":"Honey eight-pointed star",
+"Pieza en V":"V piece",
+"Pieza pequeña":"Small piece",
+"Sino negro (estrella central)":"Black sino (central star)",
+"Sino verde (estrella central)":"Green sino (central star)",
+"Zafate azul":"Blue zafate",
+"Zafate verde":"Green zafate",
+"Flecha":"Arrow",
+"Estrella pequeña de las esquinas":"Small corner star",
+"Pieza entre dos ruedas":"Piece between two rosettes",
+"Sino azul":"Blue sino",
+"Sino melado":"Honey sino",
+"Sino negro":"Black sino",
+"Alfardón (estrella de cuatro alargada)":"Alfardón (long four-pointed star)",
+"Pieza en Y":"Y piece",
+"Pieza cuadrada":"Square piece",
+"Estrella de doce puntas":"Twelve-pointed star",
+"Zafate (pentágono)":"Zafate (pentagon)",
+"Pieza de cuatro lados":"Four-sided piece",
+"Sino (estrella de ocho)":"Sino (eight-pointed star)",
+"Cruz":"Cross",
+"Zafate (grupos melados)":"Zafate (honey groups)",
+"Zafate (grupos verdes)":"Zafate (green groups)",
+"Zafate negro":"Black zafate",
+"Estrella de ocho blanca":"White eight-pointed star",
+"Estrella de cuatro blanca":"White four-pointed star",
+"Almendrilla":"Almendrilla (kite)",
+"Sino (estrella de doce)":"Sino (twelve-pointed star)",
+"Zafate escotado melado":"Honey notched zafate",
+"Zafate escotado verde":"Green notched zafate",
+"Zafate redondo azul":"Blue round zafate",
+"Zafate redondo negro":"Black round zafate",
+"Hexágono":"Hexagon",
+"Pieza blanca":"White piece",
+"Estrella de dieciséis (sino)":"Sixteen-pointed star (sino)",
+"Zafate negro de la rueda de dieciséis":"Black zafate of the sixteen wheel",
+"Zafate arpado negro":"Black harp zafate",
+"Zafate melado":"Honey zafate",
+"Zafate violáceo":"Violet zafate",
+"Candilejo grande":"Large candilejo",
+"Candilejo del lado":"Side candilejo",
+"Candilejo junto a la estrella":"Candilejo by the star",
+"Candilejo entre ruedas":"Candilejo between wheels",
+"Almendrilla de la rueda de dieciséis":"Almendrilla of the sixteen wheel",
+"Almendrilla de la rueda de ocho":"Almendrilla of the eight wheel",
+"Pieza grande del borde":"Large edge piece",
+"Pieza grande junto a la rueda":"Large piece by the wheel",
+"Estrella de ocho del centro":"Central eight-pointed star",
+"Pieza del borde":"Edge piece",
+"Octógono de la esquina":"Corner octagon",
+"Punta con muesca":"Notched point",
+"Punta de flecha":"Arrowhead",
+"Triángulo pequeño":"Small triangle",
+"Zafate":"Zafate",
+"Pieza de la esquina":"Corner piece",
+"Pieza del borde con muesca":"Notched edge piece",
+"Estrella de ocho de la esquina":"Corner eight-pointed star",
+"Hexágono del borde":"Edge hexagon",
+"Candilejo":"Candilejo",
+"Mosaico pintado con la paleta %s.":"Mosaic painted with the %s palette.",
+"Estrella pintada con la paleta %s.":"Star painted with the %s palette.",
+"Cumple.":"It works.",
+"No cumple.":"It does not work.",
+"Puedes deshacerlo.":"You can undo it.",
+"El Partal, Granada":"El Partal, Granada",
 "Cómo instalarla":"How to install it"};
 if (typeof module !== "undefined") module.exports = TEXTOS_EN;
 /* ===== 3.15 · Inglés en Estrellas, Rosetas y los alicatados (motor común) =====
@@ -4069,7 +4204,7 @@ DIBUJO.colorear = function (o) {
       caras.forEach((c, i) => { const h = st.colores[i]; if (!h) return; const k = h.toLowerCase(), e = por.get(k) || { h, a: 0, n: 0 }; e.a += area(c); e.n++; por.set(k, e); });
       const L = [...por.values()].sort((a, b) => ACUARELA.claridad(b.h) - ACUARELA.claridad(a.h)), pct = a => Math.max(1, Math.round(100 * a / tot));
       $('tarj-orden').hidden = !L.length;
-      $('orden').innerHTML = L.map(e => `<li><i style="background:${e.h}" aria-hidden="true"></i><span><b>${esc(nombreDe(e.h))}</b> · ${pct(e.a)} % del dibujo · ${e.n === 1 ? '1 pieza distinta' : e.n + ' piezas distintas'}</span></li>`).join('')
+      $('orden').innerHTML = L.map(e => `<li><i style="background:${e.h}" aria-hidden="true"></i><span><b>${esc(nombreDe(e.h))}</b> · ${pct(e.a)} % del dibujo · ${/^cintas?\b/i.test(nombreDe(e.h)) ? 'la cinta entera (si es del color del papel, no se pinta: se deja en blanco)' : e.n === 1 ? '1 pieza distinta' : e.n + ' piezas distintas'}</span></li>`).join('')
         + (n < caras.length && L.length ? `<li class="sin"><i aria-hidden="true"></i><span>Sin pintar (el blanco del papel) · ${pct(tot - L.reduce((s, e) => s + e.a, 0))} % del dibujo</span></li>` : ''); }
     const todas = verChoques && modo() !== 'permitir' ? new Set(VECINAS.choques(st.colores, PV).flat()) : new Set();
     // Marcas encima de la pieza: un trazo blanco ancho y otro oscuro a rayas (choque) o a puntos (cambiada), que se ven sobre cualquier color
@@ -4852,6 +4987,13 @@ const FAMILIAS = (function () {
     f10: 'Ninguna red que llene el plano admite giros de 5, 10 o 7 (solo de 2, 3, 4 y 6: es la «restricción cristalográfica»). Por eso las estrellas de 10 no forman una red por sí solas: se combinan con otras figuras o se colocan en celdas rectangulares o en rombo, y la estrella se adapta un poco.',
     otras: 'Este patrón se repite en una red rectangular o en rombo: al girarlo, solo vuelve a coincidir con media vuelta (o con ninguna). Lo que manda aquí son las filas y columnas, no un giro de la estrella.'
   };
+  // 3.17: los alicatados no siempre tienen estrellas ni rosetas: textos propios
+  const PORQUE_ALIC = {
+    f8: 'La red cuadrada vuelve a coincidir consigo misma al girarla un cuarto de vuelta (90°). Por eso este alicatado se repite en filas y columnas iguales, y sus piezas se ordenan alrededor de centros de giro de cuarto de vuelta: cuadrados, cruces u octógonos, y estrellas de 8 cuando las hay.',
+    f6: 'La red hexagonal (o triangular) vuelve a coincidir consigo misma al girarla un sexto de vuelta (60°): las filas van desplazadas medio paso. Las piezas se ordenan alrededor de centros de giro de tercio o de sexto de vuelta: triángulos y hexágonos, y estrellas de 6 o de 12 cuando las hay.',
+    f10: 'Ninguna red que llene el plano admite giros de 5, 10 o 7 (solo de 2, 3, 4 y 6: es la «restricción cristalográfica»). Las figuras de 5 o de 10 se combinan con otras piezas para poder repetirse.',
+    otras: 'Este alicatado se repite en una red rectangular o en rombo: al girarlo, solo vuelve a coincidir con media vuelta (o con ninguna). Lo que manda aquí son las filas y las columnas, no un giro.'
+  };
   // En inglés, para la portada de Mosaicos
   const NOMBRES_EN = { f8: ['Stars of 4, 8 and 16', 'square grid'], f6: ['Stars of 6 and 12', 'hexagonal grid'], f10: ['Stars of 5 and 10', 'no grid of their own'], otras: ['Other grids', 'rectangular or rhombic grid'] };
   const PORQUE_EN = {
@@ -4889,11 +5031,15 @@ const FAMILIAS = (function () {
     const giro = o ? { 2: 'media vuelta', 3: 'un tercio de vuelta', 4: 'un cuarto de vuelta', 6: 'un sexto de vuelta' }[o] : '';
     const tipica = { f8: 'cuadrada', f6: 'hexagonal' }[clave];
     let propio = '';
-    if (pat.rep) {
+    const alic = !div && !!pat.rep;
+    if (alic) {
+      propio = ` Aquí los centros de las piezas mayores forman una ${red}.`;
+      propio += giro ? ` El mayor giro que deja el dibujo igual es de ${giro}.` : ' Ningún giro deja el dibujo igual (salvo la vuelta entera).';
+    } else if (pat.rep) {
       propio = ` Aquí las rosetas forman una ${red}` + (tipica && tipica !== tr ? `, no la ${RED_TXT[tipica]} de siempre: la estrella se adapta a esa red.` : '.');
       propio += giro ? ` El mayor giro que deja el dibujo igual es de ${giro}.` : ' Ningún giro deja el dibujo igual (salvo la vuelta entera).';
     } else if (div) propio = ` Este rosetón parte de la circunferencia dividida en ${div} partes.`;
-    return (cache[pat.id] = { clave, nombre, corto: nombre.replace('Estrellas de ', 'de '), red, tipoRed: tr, orden: o, porque: PORQUE[clave] + propio + (pat.porqueRed ? ' ' + pat.porqueRed : '') });
+    return (cache[pat.id] = { clave, nombre, corto: nombre.replace('Estrellas de ', 'de '), red, tipoRed: tr, orden: o, alic, titulo: alic ? 'Alicatado en ' + red : nombre, rayas: alic ? 'rayas por los centros de las piezas mayores' : 'rayas por los centros de las rosetas', porque: (alic ? PORQUE_ALIC : PORQUE)[clave] + propio + (pat.porqueRed ? ' ' + pat.porqueRed : '') });
   }
   // Gauss-Wantzel: n partes exactas si n = 2^k · (primos de Fermat distintos: 3, 5, 17, 257, 65537)
   function division(n) {
@@ -5091,7 +5237,7 @@ if (typeof window !== 'undefined') window.COLECCION = {
         <li><b>Líneas de lápiz y de rotulador:</b> primero se hacen las líneas de construcción, finas y a lápiz; luego se repasan con rotulador los tramos que forman el dibujo.</li>
         <li><b>Todo se hace uniendo cruces:</b> ninguna línea va «a ojo»; siempre va de un cruce a otro. Los cuadraditos marcan los cruces importantes y el círculo con punto, dónde pinchar el compás.</li>
         <li><b>Si no quieres dividir la circunferencia a mano,</b> imprime la plantilla del paso 1 desde «Calcar».</li>
-        ${libro === 2 ? '<li><b>Las losetas se repiten:</b> cada patrón se dibuja en un cuadrado o un hexágono que, repetido, cubre una pared entera (salvo el rosetón de Chella, que va solo). En «Teselar» ves cómo se repite, su módulo y sus simetrías, y «En papel» te da la plantilla del mosaico a la medida de tu hoja.</li>' : ''}`
+        ${libro === 2 ? '<li><b>Las losetas se repiten:</b> cada patrón se dibuja en un cuadrado o un hexágono que, repetido, cubre una pared entera (salvo el rosetón de Chella, que va solo). En «Teselar» ves cómo se repite, su módulo y sus simetrías, y «Calcar» te da la plantilla del mosaico a la medida de tu hoja.</li>' : ''}`
 };
 /* ===== Explorar el ángulo de las estrellas: el método de Hankin (3.10) · © 2026 Carlos Moreno Otto =====
    E. H. Hankin (1925): sobre una red de polígonos, del punto medio de cada lado salen dos líneas que forman con el lado
@@ -5213,7 +5359,7 @@ if (typeof module !== 'undefined') module.exports = HANKIN;
   const leerResumen = () => { try { const r = JSON.parse(localStorage.getItem(RESUMEN) || '{}'); return r && typeof r === 'object' ? r : {}; } catch (e) { return {}; } };
   function resumir(ultimo) {
     const R = leerResumen(); R.dib = R.dib || {};
-    R.dib[COL.pagina] = PATS.filter(p => EST.p[p.id]).map(p => { const s = EST.p[p.id]; return { id: p.id, nombre: p.nombre, col: !!(s.colores && Object.keys(s.colores).length), traz: !!s.trazada, pap: !!s.enPapel }; }).filter(x => x.col || x.traz || x.pap);
+    R.dib[COL.pagina] = PATS.filter(p => EST.p[p.id]).map(p => { const s = EST.p[p.id]; return { id: p.id, nombre: p.nombre, col: !!(s.colores && Object.keys(s.colores).length) && JSON.stringify(s.colores) !== s.colorAuto /* 3.17: los colores de partida no cuentan como dibujo tuyo */, traz: !!s.trazada, pap: !!s.enPapel }; }).filter(x => x.col || x.traz || x.pap);
     if (ultimo) R.ultimo = Object.assign({ pag: COL.pagina, coleccion: COL.nombre, t: Date.now() }, ultimo);
     try { localStorage.setItem(RESUMEN, JSON.stringify(R)); } catch (e) { }
   }
@@ -5505,10 +5651,25 @@ if (typeof module !== 'undefined') module.exports = HANKIN;
     if (etapa === 'trazar') trazar(pat); else if (etapa === 'teselar') teselar(pat); else if (etapa === 'colorear') colorear(pat); else papel(pat, etapa === 'proyecto' ? 'proyecto' : 'calcar');
     // 3.14 · Fotos de tu papel, por etapas (también en «Mis dibujos» de la portada)
     if (typeof FOTOS !== 'undefined') { const fo = { pag: COL.pagina, id: pat.id, nombre: pat.nombre, etapa }, pf = $('etapa').querySelector('.panel') || $('etapa'); pf.insertAdjacentHTML('beforeend', FOTOS.tarjeta(fo)); FOTOS.enlazar(fo, pf); }
+    plegar(etapa);
+  }
+  // 3.17 · Tarjetas que se pliegan (Calcar y Pintar eran de 6 a 8 pantallas): se abren al tocar el título y se recuerda
+  const PLEGAR = { papel: ['Marcapáginas calado', 'Compara tu dibujo', 'Pasar al papel de acuarela'], colorear: ['Al pintar con acuarela', 'Cuánta mezcla preparar'], '*': ['Tu dibujo en fotos'] };
+  function plegar(etapa) {
+    const tit = [...(PLEGAR[etapa] || []), ...PLEGAR['*']], ab = EST.abiertas || (EST.abiertas = {});
+    $('etapa').querySelectorAll('section.tarj').forEach(sec => {
+      const h = sec.querySelector(':scope > h2, :scope > h3'); if (!h || sec.querySelector(':scope > details.plegable')) return;
+      const t = h.textContent.replace(/^[^\p{L}]+/u, '').trim(), k = tit.find(x => t.startsWith(x)); if (!k) return;
+      const d = document.createElement('details'), sm = document.createElement('summary');
+      d.className = 'plegable'; h.style.margin = '0'; sm.appendChild(h); d.appendChild(sm);
+      while (sec.firstChild) d.appendChild(sec.firstChild);
+      d.insertBefore(sm, d.firstChild); sec.appendChild(d); d.open = !!ab[k];
+      d.addEventListener('toggle', () => { ab[k] = d.open; guardar(); });
+    });
   }
 
   // Pantalla encendida mientras se traza (kit de dibujo), si se ha pedido
-  DIBUJO.encendida.iniciar({ quiere: () => pantalla === 'trazar' && !!EST.encendida && location.hash.indexOf('#e/') === 0 });
+  DIBUJO.encendida.iniciar({ quiere: () => pantalla === 'trazar' && EST.encendida !== false && location.hash.indexOf('#e/') === 0 });
 
   // ---------- 1 · Trazar ----------
   function trazar(pat) {
@@ -5552,7 +5713,7 @@ if (typeof module !== 'undefined') module.exports = HANKIN;
     const dib = $('dib'), lz = $('lz'); fijar(lz); DIBUJO.zoomable(lz);
     $('ver-lapiz').checked = lapiz;
     let verMed = st.medDib !== false; $('ver-med').checked = verMed; $('ver-med').onchange = e => { verMed = st.medDib = e.target.checked; guardar(); pintar(false); };
-    DIBUJO.encendida.casilla($('encendida'), { valor: () => EST.encendida, poner: v => { EST.encendida = v; guardar(); } });
+    DIBUJO.encendida.casilla($('encendida'), { valor: () => EST.encendida !== false, poner: v => { EST.encendida = v; guardar(); } });
     $('ver-lapiz').onchange = e => { lapiz = st.lapiz = e.target.checked; guardar(); pintar(false); };
     $('hecho-papel').checked = !!st.enPapel; $('hecho-papel').onchange = e => { st.enPapel = e.target.checked; guardar(); };
     function pintarDivision(anim) {
@@ -5646,7 +5807,7 @@ if (typeof module !== 'undefined') module.exports = HANKIN;
     const st = PP(pat.id), refl = !!pat.rep.copias, FAM = FAMILIAS.de(pat);
     // Si las filas van al tresbolillo (medio paso), se empieza con las filas que hacen el dibujo más o menos cuadrado
     const red = piezasMosaico(pat, 1, 1);
-    let cols = st.tsC || 3, filas = st.tsF || Math.max(3, Math.min(10, Math.round(3 * red.sx / red.sy))), marcar = st.tsM !== false, simet = !!st.tsSim;
+    let cols = st.tsC || (red.sy > red.sx * 1.3 ? Math.min(8, Math.round(3 * red.sy / red.sx)) : 3) /* 3.17: piezas altas → más columnas, que el mosaico salga cuadrado y no una tira estrecha */, filas = st.tsF || Math.max(3, Math.min(10, Math.round(3 * red.sx / red.sy))), marcar = st.tsM !== false, simet = !!st.tsSim;
     const c0 = corte(pat) || { forma: 'piezas', a: 2, b: 2, vuelta: false };
     let forma = c0.forma, ra = c0.a, rb = c0.b, vuelta = c0.vuelta;
     const guardarCorte = () => { st.corte = { forma, a: ra, b: rb, vuelta }; guardar(); };
@@ -5705,7 +5866,7 @@ if (typeof module !== 'undefined') module.exports = HANKIN;
               <p class="muted" id="ts-mod-txt" style="margin:0 0 8px"></p>
               <label class="fila"><input type="checkbox" id="ts-marcar"> Marcar las piezas</label>
               <label class="fila"><input type="checkbox" id="ts-sim"> Ver las simetrías (espejos y centros de giro)</label>
-              <label class="fila"><input type="checkbox" id="ts-red"> Ver la red (${FAM.red}): rayas por los centros de las rosetas</label>
+              <label class="fila"><input type="checkbox" id="ts-red"> Ver la red (${FAM.red}): ${FAM.rayas}</label>
               <ul class="ts-ley" id="ts-ley"></ul>
               <p class="muted" id="ts-sim-txt" style="margin:8px 0 0" hidden></p>
               <div class="ops mt"><button id="ts-juego" aria-pressed="false">🎯 Juego: encuentra los espejos y los giros</button></div>
@@ -5714,11 +5875,11 @@ if (typeof module !== 'undefined') module.exports = HANKIN;
                 <div class="ops mt"><button id="ts-juego-ver">Ver lo que me falta</button><button id="ts-juego-otra">Empezar otra vez</button></div></div>
             </div>
             ${controlGiro('ts-giro')}
-            <p class="muted" style="margin:4px 0 0">El giro vale también para Colorear, la imagen y la plantilla del mosaico.</p>
+            <p class="muted" style="margin:4px 0 0">El giro vale también para Calcar, Pintar y la imagen.</p>
             <p class="muted" id="ts-cuenta" aria-live="polite" style="margin:8px 0 0"></p>
             <div class="ops mt"><button id="ts-ant">‹ Trazar</button><button class="prim" id="ts-sig">Siguiente: calcar ›</button></div>
           </section>
-          <section class="tarj" id="tarj-porque"><h2 style="margin-top:0">¿Por qué así? · ${FAM.nombre}</h2>
+          <section class="tarj" id="tarj-porque"><h2 style="margin-top:0">¿Por qué así? · ${FAM.titulo}</h2>
             <p class="muted" style="margin-top:0">${FAM.red.charAt(0).toUpperCase() + FAM.red.slice(1)}</p>
             <p style="margin-bottom:0">${FAM.porque}</p>
           </section>
@@ -6051,7 +6212,7 @@ if (typeof module !== 'undefined') module.exports = HANKIN;
     const ol = $('tandas'); if (!ol) return;
     const T = tandasDe(st.colores, pv); if (tandaVer >= T.length) tandaVer = -1;
     $('tarj-tandas').hidden = !T.length;
-    ol.innerHTML = T.map((t, k) => `<li><button data-t="${k}" aria-pressed="${k === tandaVer}"><b>Tanda ${k + 1}</b> · ${t.n}. ${esc(t.nombre)}${t.parte ? ` (parte ${t.parte})` : ''} · ${t.piezas.length === 1 ? '1 pieza distinta' : t.piezas.length + ' piezas distintas'}${t.propia ? ' · sus copias se tocan: píntalas alternas' : ''}</button></li>`).join('');
+    ol.innerHTML = T.map((t, k) => `<li><button data-t="${k}" aria-pressed="${k === tandaVer}"><b>Tanda ${k + 1}</b> · ${t.n}. ${esc(t.nombre)}${t.parte ? ` (parte ${t.parte})` : ''} · ${/^cintas?\b/i.test(t.nombre) ? 'la cinta' : t.piezas.length === 1 ? '1 pieza distinta' : t.piezas.length + ' piezas distintas'}${t.propia ? ' · sus copias se tocan: píntalas alternas' : ''}</button></li>`).join('');
     ol.onclick = e => { const b = e.target.closest('[data-t]'); if (!b) return; const k = +b.dataset.t; tandaVer = tandaVer === k ? -1 : k; pintarTandas(st, pv); const f = ol.querySelector(`[data-t="${k}"]`); if (f) f.focus(); };
     // En el dibujo: las piezas de la tanda elegida, enteras; las demás, apagadas (no depende del color)
     const S = tandaVer >= 0 ? new Set(T[tandaVer].piezas) : null;
@@ -6167,7 +6328,7 @@ if (typeof module !== 'undefined') module.exports = HANKIN;
       imagen: () => ({ cuerpo: svg(st.colores, st.lineas, -1), vb: VB, trazo: 0.012, nombre: `estrella-${pat.id}.png` }),
       otroColor: !!COL.otroColor, alPintar: () => pintarTandas(st, PVs)
     });
-    consejosPintar(st, PVs, pat);
+    consejosPintar(st, PVs, pat); empezarConColor(st); botonGrises();
   }
   function colorear(pat) {
     if (suelto(pat)) return colorearSuelto(pat);
@@ -6212,7 +6373,24 @@ if (typeof module !== 'undefined') module.exports = HANKIN;
     });
     cintaEnlazar(pat, st, () => api.pintar());
     if (nRefl) { $('refl-osc').checked = !!st.reflOscuro; $('refl-osc').onchange = e => { st.reflOscuro = e.target.checked; guardar(); api.pintar(); }; }
-    consejosPintar(st, PVm || VECINAS.deLados(caras), pat);
+    consejosPintar(st, PVm || VECINAS.deLados(caras), pat); empezarConColor(st); botonGrises();
+  }
+  // 3.17 · «En grises» como botón junto al dibujo (además de la casilla), y se recuerda: el claro y el oscuro mandan al pintar
+  function botonGrises() {
+    const c = $('grises'), d = $('desh'); if (!c || !d || $('ver-gris')) return;
+    d.insertAdjacentHTML('afterend', '<button class="redondo" id="ver-gris" aria-pressed="false" aria-label="En grises: ver el claro y el oscuro"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16Z" fill="currentColor"/></svg></button>');
+    const b = $('ver-gris'), poner = v => { c.checked = v; c.dispatchEvent(new Event('change')); b.setAttribute('aria-pressed', v); EST.verGris = v; guardar(); };
+    b.onclick = () => poner(!c.checked);
+    c.addEventListener('change', () => { b.setAttribute('aria-pressed', c.checked); if (EST.verGris !== c.checked) { EST.verGris = c.checked; guardar(); } });
+    if (EST.verGris) poner(true);
+  }
+  // 3.17 · La primera vez, Pintar no empieza en blanco: con la primera paleta (la del original o la histórica), como consejo de partida
+  function empezarConColor(st) {
+    if (st.colorInicial || Object.keys(st.colores || {}).length) return;
+    const b = document.querySelector('#paletas button[data-p]'); if (!b) return;
+    st.colorInicial = true; b.click(); st.colorAuto = JSON.stringify(st.colores); guardar();
+    const n = (b.querySelector('.pal-n, b, strong') || b).textContent.trim().split('\n')[0], m = $('col-msg');
+    if (m) m.textContent = `Empieza con los colores de «${n}». Toca otra paleta, o una pieza, para cambiarlos.`;
   }
 
   // ---------- 4 · En papel (el papel, la plantilla y las hojas A4 son del kit de dibujo) ----------
@@ -6430,7 +6608,7 @@ if (typeof module !== 'undefined') module.exports = HANKIN;
   function etapaPapel(pat, modo) {
     const e = $('etapa'), panel = e.querySelector('.panel');
     // Las tarjetas del papel: cada una a su etapa
-    [['pp', 'proyecto'], ['pt', 'proyecto'], ['lista', 'calcar'], ['pq', 'calcar']].forEach(([id, m]) => { const x = $(id); if (x) x.closest('section').dataset.m = m; });
+    [['pp', 'proyecto'], ['pt', 'proyecto'], ['mp-a', 'calcar'], ['pq', 'calcar']] /* 3.17: las medidas (y dónde va la pieza en la hoja) también en «Tu papel», antes de trazar; el marcapáginas, solo en Calcar */.forEach(([id, m]) => { const x = $(id); if (x) x.closest('section').dataset.m = m; });
     panel.insertAdjacentHTML('afterbegin', txtCalcar(pat)); panel.insertAdjacentHTML('beforeend', TXT_HOJA + TXT_ACUARELA);
     panel.querySelectorAll('[data-m]').forEach(x => { x.hidden = x.dataset.m !== modo; });
     $('pp-sig').onclick = () => { if (COL.trazarExterno) location.href = COL.trazarExterno(pat.id); else location.hash = '#e/' + pat.id + '/trazar'; };
@@ -6552,7 +6730,7 @@ if (typeof module !== 'undefined') module.exports = HANKIN;
       $('pt').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === M.t.modo));
       const nn = M.t.modo === 'mos' ? nDe(M.t) : 0, Bq = nn && bloqueNxN(pat, nn), tamB = Bq ? [(Bq.caja[1] - Bq.caja[0]) * M.R, (Bq.caja[3] - Bq.caja[2]) * M.R] : null;
       $('pn').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.n === nn));
-      $('pt-txt').textContent = ok ? `${nn ? `Mosaico de ${nn} × ${nn} (${Bq.piezas === 1 ? '1 pieza' : Bq.piezas + ' piezas'}): ${cm(tamB[0]).replace(' cm', '')} × ${cm(tamB[1])}. ` : ''}${COL.sinRadio ? 'Pieza de ' : `Radio ${cm(M.R)} · `}${LADOS.map((l, i) => (LADOS.length > 1 ? (i ? 'lado largo ' : 'lado corto ') : 'lado ') + cm(l * M.R)).join(' · ')}. ${M.cols && M.filas ? `En tu papel caben unas ${M.cols} ${M.cols === 1 ? 'columna' : 'columnas'} y ${M.filas} ${M.filas === 1 ? 'fila' : 'filas'} de piezas.` : 'En tu papel no cabe ni una pieza entera.'}` : '';
+      $('pt-txt').textContent = ok ? `${nn ? `Mosaico de ${nn} × ${nn} (${Bq.piezas === 1 ? '1 pieza' : Bq.piezas + ' piezas'}): ${cm(tamB[0]).replace(' cm', '')} × ${cm(tamB[1])}. ` : ''}${COL.sinRadio ? 'Pieza de ' : `Radio ${cm(M.R)} · `}${LADOS.map((l, i) => (LADOS.length > 1 ? (i ? 'lado largo ' : 'lado corto ') : 'lado ') + cm(l * M.R)).join(' · ')}. ${M.cols && M.filas ? `En tu papel caben unas ${M.cols} ${M.cols === 1 ? 'columna' : 'columnas'} y ${M.filas} ${M.filas === 1 ? 'fila' : 'filas'} de piezas.${que === 'mosaico' ? ' En la vista, el borde de cada pieza va a rayas gruesas.' : ''}` : 'En tu papel no cabe ni una pieza entera.'}` : '';
       $('pt-aviso').hidden = !ok || M.cabe;
       $('pt-aviso-t').textContent = `⚠️ La pieza entera no cabe en este papel: como mucho, ${tamTxt(pat, M.Rmax, 'radio ')}. La plantilla del mosaico sí se puede hacer.`;
       $('lista').innerHTML = ok ? [
@@ -6575,7 +6753,8 @@ if (typeof module !== 'undefined') module.exports = HANKIN;
           const T = mosaicoPapel(pat, M, Rd), ln = (r, a) => `<line x1="${f(r[0].x * s)}" y1="${f(r[0].y * s)}" x2="${f(r[1].x * s)}" y2="${f(r[1].y * s)}" ${a}/>`;
           let gu = ''; if (st.guias !== false) pintarGuias(T, (a, b, c, d) => { gu += `<line x1="${f(a * s)}" y1="${f(b * s)}" x2="${f(c * s)}" y2="${f(d * s)}"/>`; }, (x, y, r) => { gu += `<circle cx="${f(x * s)}" cy="${f(y * s)}" r="${f(r * s)}"/>`; });
           if (que === 'numerada') { const N0 = numerosPapel(pat, M); return rellenosVista(N0, s) + T.tinta.map(r => ln(r, 'stroke="#1f1d1a" stroke-width=".8" stroke-linecap="round"')).join('') + `<g font-family="sans-serif" text-anchor="middle" dominant-baseline="central" fill="#1f1d1a">${N0.nums.map(q => numVista(q, s)).join('')}</g>`; }
-          return T.bordes.map(r => ln(r, 'stroke="#c9c2b6" stroke-width=".6" stroke-dasharray="2 2"')).join('') + T.tinta.map(r => ln(r, 'stroke="#1f1d1a" stroke-width="1.1" stroke-linecap="round"')).join('') + (gu ? `<g class="guias" fill="none" stroke="#b3261e" stroke-width=".9">${gu}</g>` : '');
+          // 3.17: el borde de cada pieza, grueso y a trazos (se distingue por grosor, no por color); las cruces, finas y por debajo
+          return (gu ? `<g class="guias" fill="none" stroke="#b3261e" stroke-width=".6" opacity=".55">${gu}</g>` : '') + T.tinta.map(r => ln(r, 'stroke="#1f1d1a" stroke-width=".8" stroke-linecap="round"')).join('') + T.bordes.map(r => ln(r, 'class="borde-pieza" stroke="#57514a" stroke-width="2.2" stroke-dasharray="6 3.5" stroke-linecap="butt"')).join('');
         }
         if (!ok) return '';
         return `<g transform="translate(${cx} ${cy}) scale(${R})" style="--d-cons:#a39d91;--d-tinta:#1f1d1a" class="dib">${g}</g>
@@ -6793,6 +6972,7 @@ if (typeof module !== 'undefined') module.exports = HANKIN;
    herramientas/version.js añade aquí cada versión (en español y en inglés). */
 const NOV=(function(){
   const NOVEDADES_EN=[
+    ["3.17",["📍 “Your paper” now says where the piece goes on the sheet (and so does Draw, in its first step), before you start drawing","🔲 In the sheet preview, the edge of each piece is drawn with thick dashes; the crosses are lighter","🎨 Paint starts with the original colours or the historical palette, and has an “In greys” button next to the drawing","📂 Shorter Transfer and Paint: the bookmark, Compare your drawing, photos and tips fold away","🔆 The screen stays on while you draw, from the start","🧩 Tessellate: texts of their own for the tile patterns, and patterns with tall pieces come out square","🛠 Fixes: Transfer no longer overflows on narrow phones, Draw’s steps no longer hide under the drawing and the old stage names are gone"]],
     ["3.16",["🧭 The first time you open a tile pattern you start at “1 · Your paper”; Draw uses that same paper and size (no more choosing twice)","🏠 The same header on every page: arrow back to the collection (Alcázar, Alhambra, Stars or Rosettes), Home and Glossary","🎨 Shorter Paint: four palettes in view and the rest under “More palettes”","🗂 By families: each pattern with its own thumbnail, and nothing spills off the screen","✨ Details: the install banner no longer covers the home page, “More to know”, labelled steps, stage buttons that fit, and lighter Tessellate borders"]],
     ["3.15",["🇬🇧 Stars, Rosettes and the tile patterns are now also in English (same language setting as the home page, now also in their Settings)","🧭 Mosaicos tile patterns use the common stages: Your paper, Draw, Tessellate, Transfer and Paint (with painting batches, numbered template, laser and everything new)","⚠️ Paint warns when a piece blends with the strap by lightness"]],
     ["3.14",["🗺 Home: “Map of places”, “By families” and “Learn more” (tilings, girih tiles, timeline, quizzes and printable worksheets)","🧩 Tessellate: “Show the grid”, “Why this way?”, the mirrors-and-turns game and new shapes cut along the figures: border, medallion and hexagon","✏️ Create your own star and download it; in Draw, whether the circle divides exactly","🎨 New tile patterns: they take your Mosaicos colours, choosable strap colour and Damas 36 with its two strap colours","✂️ Transfer: laser cutting (pieces and lattice), painting sheet in soft grey or black with paint list, numbered sheet in greys and “Compare your drawing” with a photo","📷 Photos of your paper by stage (also in “My drawings”) and, in Paint, how much mix to prepare"]],
@@ -6857,6 +7037,7 @@ const NOV=(function(){
     ["1.1",["📲 Installs on your phone like an app","📶 Works offline","🔄 Updates itself"]],
   ];
   const NOVEDADES_ES=[
+    ["3.17",["📍 «Tu papel» dice ya dónde va la pieza en la hoja (y Trazar, en su primer paso), antes de empezar a dibujar","🔲 En la vista de tu hoja, el borde de cada pieza va a rayas gruesas; las cruces, más discretas","🎨 Pintar empieza con los colores del original o la paleta histórica, y tiene un botón «En grises» junto al dibujo","📂 Calcar y Pintar más cortos: el marcapáginas, Compara tu dibujo, las fotos y los consejos se pliegan","🔆 La pantalla se queda encendida mientras trazas, de entrada","🧩 Teselar: textos propios para los alicatados y el mosaico de piezas altas sale cuadrado","🛠 Arreglos: Calcar ya no se sale en móviles estrechos, los pasos de Trazar no quedan bajo el dibujo y fuera los nombres viejos de las etapas"]],
     ["3.16",["🧭 Al abrir un alicatado por primera vez, empiezas por «1 · Tu papel»; Trazar usa ese mismo papel y tamaño (ya no se elige dos veces)","🏠 La misma cabecera en todas las páginas: flecha a la colección (Alcázar, Alhambra, Estrellas o Rosetas), Inicio y Glosario","🎨 Pintar más corto: cuatro paletas a la vista y las demás en «Ver más paletas»","🗂 Por familias: cada patrón con su miniatura y sin salirse de la pantalla","✨ Detalles: el aviso de instalar ya no tapa la portada, «Saber más», pasos con su rótulo, botones de etapa que no tocan el borde y bordes de Teselar más claros"]],
     ["3.15",["🇬🇧 Estrellas, Rosetas y los alicatados, también en inglés (con el mismo ajuste de idioma que la portada, que ahora también está en sus Ajustes)","🧭 Los alicatados de Mosaicos van por las etapas comunes: Tu papel, Trazar, Teselar, Calcar y Pintar (con tandas de pintura, plantilla numerada, láser y todo lo nuevo)","⚠️ Pintar avisa si una pieza se confunde con la cinta por su claridad"]],
     ["3.14",["🗺 Portada: «Mapa de lugares» (de Lisboa a Uzgen, con la ficha de cada ciudad), «Por familias» (estrellas de 8, de 6 y 12, de 10) y «Aprender más» (teselaciones, teselas girih, línea del tiempo, retos y fichas para clase en PDF)","🧩 Teselar: «Ver la red», tarjeta «¿Por qué así?», juego «Encuentra los espejos y los giros» y formas nuevas recortadas por las figuras: cenefa, medallón y hexágono","✏️ Crea tu estrella (puntas y ángulo) y descárgala; en Trazar, si la circunferencia se divide de forma exacta","🎨 Alicatados nuevos: toman tus colores de Mosaicos, color de la cinta elegible y Damas 36 con sus dos cintas de colores","✂️ Calcar: corte láser (piezas y celosía), lámina en gris suave o negra con lista de pinturas, numerada en grises y «Compara tu dibujo» con una foto de tu papel","📷 Fotos de tu papel por etapas (también en «Mis dibujos») y, en Pintar, cuánta mezcla preparar de cada color"]],

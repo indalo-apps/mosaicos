@@ -19,6 +19,13 @@ const FAMILIAS = (function () {
     f10: 'Ninguna red que llene el plano admite giros de 5, 10 o 7 (solo de 2, 3, 4 y 6: es la «restricción cristalográfica»). Por eso las estrellas de 10 no forman una red por sí solas: se combinan con otras figuras o se colocan en celdas rectangulares o en rombo, y la estrella se adapta un poco.',
     otras: 'Este patrón se repite en una red rectangular o en rombo: al girarlo, solo vuelve a coincidir con media vuelta (o con ninguna). Lo que manda aquí son las filas y columnas, no un giro de la estrella.'
   };
+  // 3.17: los alicatados no siempre tienen estrellas ni rosetas: textos propios
+  const PORQUE_ALIC = {
+    f8: 'La red cuadrada vuelve a coincidir consigo misma al girarla un cuarto de vuelta (90°). Por eso este alicatado se repite en filas y columnas iguales, y sus piezas se ordenan alrededor de centros de giro de cuarto de vuelta: cuadrados, cruces u octógonos, y estrellas de 8 cuando las hay.',
+    f6: 'La red hexagonal (o triangular) vuelve a coincidir consigo misma al girarla un sexto de vuelta (60°): las filas van desplazadas medio paso. Las piezas se ordenan alrededor de centros de giro de tercio o de sexto de vuelta: triángulos y hexágonos, y estrellas de 6 o de 12 cuando las hay.',
+    f10: 'Ninguna red que llene el plano admite giros de 5, 10 o 7 (solo de 2, 3, 4 y 6: es la «restricción cristalográfica»). Las figuras de 5 o de 10 se combinan con otras piezas para poder repetirse.',
+    otras: 'Este alicatado se repite en una red rectangular o en rombo: al girarlo, solo vuelve a coincidir con media vuelta (o con ninguna). Lo que manda aquí son las filas y las columnas, no un giro.'
+  };
   // En inglés, para la portada de Mosaicos
   const NOMBRES_EN = { f8: ['Stars of 4, 8 and 16', 'square grid'], f6: ['Stars of 6 and 12', 'hexagonal grid'], f10: ['Stars of 5 and 10', 'no grid of their own'], otras: ['Other grids', 'rectangular or rhombic grid'] };
   const PORQUE_EN = {
@@ -56,11 +63,15 @@ const FAMILIAS = (function () {
     const giro = o ? { 2: 'media vuelta', 3: 'un tercio de vuelta', 4: 'un cuarto de vuelta', 6: 'un sexto de vuelta' }[o] : '';
     const tipica = { f8: 'cuadrada', f6: 'hexagonal' }[clave];
     let propio = '';
-    if (pat.rep) {
+    const alic = !div && !!pat.rep;
+    if (alic) {
+      propio = ` Aquí los centros de las piezas mayores forman una ${red}.`;
+      propio += giro ? ` El mayor giro que deja el dibujo igual es de ${giro}.` : ' Ningún giro deja el dibujo igual (salvo la vuelta entera).';
+    } else if (pat.rep) {
       propio = ` Aquí las rosetas forman una ${red}` + (tipica && tipica !== tr ? `, no la ${RED_TXT[tipica]} de siempre: la estrella se adapta a esa red.` : '.');
       propio += giro ? ` El mayor giro que deja el dibujo igual es de ${giro}.` : ' Ningún giro deja el dibujo igual (salvo la vuelta entera).';
     } else if (div) propio = ` Este rosetón parte de la circunferencia dividida en ${div} partes.`;
-    return (cache[pat.id] = { clave, nombre, corto: nombre.replace('Estrellas de ', 'de '), red, tipoRed: tr, orden: o, porque: PORQUE[clave] + propio + (pat.porqueRed ? ' ' + pat.porqueRed : '') });
+    return (cache[pat.id] = { clave, nombre, corto: nombre.replace('Estrellas de ', 'de '), red, tipoRed: tr, orden: o, alic, titulo: alic ? 'Alicatado en ' + red : nombre, rayas: alic ? 'rayas por los centros de las piezas mayores' : 'rayas por los centros de las rosetas', porque: (alic ? PORQUE_ALIC : PORQUE)[clave] + propio + (pat.porqueRed ? ' ' + pat.porqueRed : '') });
   }
   // Gauss-Wantzel: n partes exactas si n = 2^k · (primos de Fermat distintos: 3, 5, 17, 257, 65537)
   function division(n) {

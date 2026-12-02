@@ -201,6 +201,7 @@ for (const f of precache.filter(f => f !== './')) comprobar(fs.existsSync(path.j
     await p.evaluate(() => new Promise(ok => { const r = indexedDB.deleteDatabase('mosaicos-fotos'); r.onsuccess = r.onerror = r.onblocked = () => ok(); }));
     // Compara tu dibujo: una foto sintética con las líneas de la plantilla da el 100 %
     await p.goto(URL0 + 'rosetas.html#e/malaga/papel'); await p.waitForTimeout(1000);
+    await p.evaluate(() => document.querySelectorAll('details.plegable').forEach(d => { d.open = true; })); // 3.17: tarjetas plegadas
     const url = await p.evaluate(() => { const s = 20, o = COMPARAR.ultimo, c = document.createElement('canvas'); c.width = o.w * s + 80; c.height = o.h * s + 80; const x = c.getContext('2d');
       x.fillStyle = '#556'; x.fillRect(0, 0, c.width, c.height); x.fillStyle = '#fbfaf3'; x.fillRect(40, 40, o.w * s, o.h * s); x.strokeStyle = '#222'; x.lineWidth = 3;
       o.segs().forEach(([a, b]) => { x.beginPath(); x.moveTo(40 + a.x * s, 40 + a.y * s); x.lineTo(40 + b.x * s, 40 + b.y * s); x.stroke(); }); return [c.toDataURL('image/png'), o.w * s, o.h * s]; });
@@ -294,7 +295,7 @@ for (const f of precache.filter(f => f !== './')) comprobar(fs.existsSync(path.j
     const et = await p.$$eval('.etapas [data-et]', x => x.map(b => b.textContent.replace(/^\d/, '')).join(','));
     comprobar(et === ets, `${pg} ${id}: etapas «${et}»`);
     const vis = () => p.evaluate(() => ['pp', 'pt', 'lista', 'pq', 'pp-sig', 'cc-sig'].filter(i => { const e = document.getElementById(i); return e && e.offsetParent !== null; }).join(','));
-    const v1 = await vis(); comprobar(v1 === (id === 'fez' ? 'pp,pp-sig' : 'pp,pt,pp-sig'), `${pg} ${id}: en «Tu papel» se ve ${v1}`);
+    const v1 = await vis(); comprobar(v1 === (id === 'fez' ? 'pp,lista,pp-sig' : 'pp,pt,lista,pp-sig'), `${pg} ${id}: en «Tu papel» se ve ${v1}`); // 3.17: las medidas también en Tu papel
     await p.goto(URL0 + pg + '#e/' + id + '/papel'); await p.waitForTimeout(400);
     const v2 = await vis(); comprobar(v2 === 'lista,pq,cc-sig', `${pg} ${id}: en «Calcar» se ve ${v2}`);
     comprobar(/margen/.test(await p.textContent('#cc-res')), `${pg} ${id}: falta el resumen del papel en «Calcar»`);

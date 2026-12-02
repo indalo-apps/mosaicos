@@ -82,7 +82,7 @@ async function axe(p, donde) {
         await p.goto(URL0 + `#e/${id}/proyecto`); await p.waitForTimeout(150);
         await p.click('#pn [data-n="2"]'); await p.waitForTimeout(50);
         const pt = await p.textContent('#pt-txt'), pl = await p.textContent('#lista'), pp = await p.getAttribute('#pn [data-n="2"]', 'aria-pressed'), oc2 = await p.isHidden('#pv-f');
-        const dentro = await p.evaluate(() => { const v = document.querySelector('#vista svg'); if (!v) return false; const ls = [...v.querySelectorAll('line[stroke-dasharray="2 2"]')]; return ls.length > 0; });
+        const dentro = await p.evaluate(() => { const v = document.querySelector('#vista svg'); if (!v) return false; const ls = [...v.querySelectorAll('line.borde-pieza')]; return ls.length > 0; /* 3.17: el borde de las piezas, a rayas gruesas */ });
         if (!(rc === '2' && +rr >= 2 && rp === 'true' && /^Mosaico de 2 × 2 \(\d+ piezas\): [\d,]+ × [\d,]+ cm/.test(pt) && /Mosaico de 2 × 2/.test(pl) && pp === 'true' && oc2 && dentro)) fallo(`${id}: mosaico rápido 2 × 2 mal (${rc}×${rr} ${rp} ${pp} ${oc2} «${pt.slice(0, 60)}»)`); else ok++;
         if (id === IDS[0]) await axe(p, `${id}/papel 2 × 2 (${nombre})`);
         await p.click(TAM); await p.goto(URL0 + `#e/${id}/teselar`); await p.waitForTimeout(100);

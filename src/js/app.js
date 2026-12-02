@@ -448,7 +448,7 @@ const EX_AYUDA=EN?{
   svg:'Vector file just as you see it, for Inkscape or Illustrator, printing at any size or cutting colored vinyl.',
   png:'High-resolution image for wallpapers, social media or printing.',
   piezas:'Red 0.1 mm cutting lines with the pieces fitted together like a mosaic (marquetry, tiling, stencils). Each line is cut only once.',
-  celosia:'The holes of the pieces are cut out and the strap remains as a one-piece lattice, with a frame. It uses the strap width from the Color tab.',
+  celosia:'The holes of the pieces are cut out and the strap remains as a one-piece lattice, with a frame. It uses the strap width from «5 · Paint».',
   lamina:'A sheet ready to print with the drawing in line only, to paint in watercolor or colored pencils. The drawing fits the paper.',
   rotulador:'Lines only, for the Cricut to draw with a pen on watercolor paper; then you paint it by hand. It fits the paper you choose, with a 6 mm margin, and the pattern centers itself.',
   marca:'A 4.5 × 15 cm bookmark with the pattern cut out, ready for Cricut Design Space (Upload › Upload image) or another cutting machine. Cut it in 200–250 g card and glue paper of another color behind it.'
@@ -456,7 +456,7 @@ const EX_AYUDA=EN?{
   svg:'Archivo vectorial tal como lo ves, para Inkscape, Illustrator, imprimir a cualquier tamaño o cortar vinilo de colores.',
   png:'Imagen en alta resolución para fondos de pantalla, redes o imprimir.',
   piezas:'Líneas de corte rojas de 0,1 mm con las piezas encajadas como un mosaico (marquetería, alicatado, plantillas). Cada línea se corta una sola vez.',
-  celosia:'Se cortan los huecos de las piezas y queda la cinta como una celosía de una sola pieza, con marco. Usa el ancho de la cinta de la pestaña Colorear.',
+  celosia:'Se cortan los huecos de las piezas y queda la cinta como una celosía de una sola pieza, con marco. Usa el ancho de la cinta de «5 · Pintar».',
   lamina:'Una hoja lista para imprimir con el dibujo solo en línea, para pintarla a la acuarela o con lápices de colores. El dibujo se ajusta al papel.',
   rotulador:'Solo las líneas, para que la Cricut las dibuje con rotulador sobre papel de acuarela y luego lo pintes a mano. Se ajusta al papel que elijas, con 6 mm de margen, y el dibujo se centra solo.',
   marca:'Un marcapáginas de 4,5 × 15 cm con el alicatado calado, listo para Cricut Design Space (Subir › Subir imagen) u otra cortadora. Córtalo en cartulina de 200–250 g y pega detrás un papel de otro color.'
@@ -613,7 +613,7 @@ const STEPS=[
  {h:'Remarcar: remates',t:'Añade los remates cortos a 45°. Unen las rectas con las diagonales y dibujan las puntas en V de las estrellas. Con esto el lazo forma cintas continuas y cerradas.',c:'Si una línea se queda suelta, falta algún remate: cada cinta tiene que seguir sin cortes.'},
  {h:'Dar ancho a la cinta',t:'Convierte cada línea en una cinta: dibuja una paralela a cada lado del trazo, a la misma distancia. Después borra la línea central y las de construcción.',c:'Una cinta de algo más de medio cuadro de ancho es la proporción del alicatado. Calcula el ancho con el recuadro de la página 134.'},
  {h:'Entrelazar',t:'En cada cruce, una cinta pasa por encima y la otra por debajo. Recorre cada cinta alternando: encima, debajo, encima… y borra los trozos de la que queda debajo.',c:'Si alternas bien en una cinta, las demás encajan solas.'},
- {h:'Colorear',t:'Ya puedes pintar. Las estrellas y los alfardones en negro y las piezas en V en verde reproducen el zócalo del patio.',c:'Prueba antes las combinaciones en la pestaña Colorear.'}
+ {h:'Los colores del original',t:'Ya puedes pintar. Las estrellas y los alfardones en negro y las piezas en V en verde reproducen el zócalo del patio.',c:'Prueba antes las combinaciones en «5 · Pintar».'}
 ];
 window.LAZO_PASOS=STEPS.length;
 if(EN&&PAT_EN.lazo8)STEPS.forEach((q,i)=>Object.assign(q,PAT_EN.lazo8.pasos[i]||{}));
@@ -691,10 +691,14 @@ function medPaso(){const el=document.getElementById('stepm');if(!el)return;
   if(MODO.c||!window.papelActual){el.hidden=true;return;}
   if(step===0&&window.papelRapido&&viejasEt()){window.papelRapido(el);el.hidden=false;return;}
   const P=window.papelActual();if(!P){el.hidden=true;return;}
+  // 3.17: sin papel elegido no se dan medidas (las de antes no coincidían con las de «1 · Tu papel»)
+  if(!P.ext&&!viejasEt()){el.innerHTML=`<p class="mp-t">${icono('regla')}<b>${tr('Tu papel','Your paper')}</b> <span>· ${tr('aún sin elegir','not chosen yet')}</span></p><p>${tr('Elige el papel y el tamaño de la pieza y aquí verás cuánto mide cada cosa en centímetros y dónde va en la hoja.','Choose the paper and the size of the piece and you will see here how long each thing is in centimetres and where it goes on the sheet.')}</p><p><a class="mp-ir" href="alicatados.html#e/${PAT.id}/proyecto">${tr('Elegir el papel en «1 · Tu papel»','Choose the paper in «1 · Your paper»')}</a></p>`;el.hidden=false;return;}
   const kl=PAT.k||1,cmv=v=>window.cmPapel(v*kl*P.G.k);
   const val=v=>{if(v==='rw')return window.cmPapel(PAT.rw*P.G.k);if(typeof v==='string'&&v.startsWith('G.')){const G=PAT.G||{},n=v.slice(2);return cmv(n==='s2'?2*G.s:G[n]);}return cmv(v);};
   let L=(!metB()&&step>0&&MEDPASO[PAT.id]&&MEDPASO[PAT.id][step])?MEDPASO[PAT.id][step].map(([a,b,v])=>[tr(a,b),val(v)]):null;
   if(!L){L=step===0?P.med:P.med.slice(0,1);
+    // 3.17: en el primer paso, dónde va la pieza del centro en la hoja (como en «Tu papel»)
+    if(step===0&&P.ext){let X=null;try{X=(JSON.parse(localStorage.getItem('mosaicos-papel-trazar')||'{}'))[PAT.id];}catch(e){}if(X&&X.w&&X.h)L=[[tr('La pieza del centro, en el centro de tu hoja','The middle piece, in the middle of your sheet'),tr(`${window.cmPapel(+(X.w/2).toFixed(1)*10)} del borde izquierdo · ${window.cmPapel(+(X.h/2).toFixed(1)*10)} del de arriba`,`${window.cmPapel(+(X.w/2).toFixed(1)*10)} from the left edge · ${window.cmPapel(+(X.h/2).toFixed(1)*10)} from the top`)]].concat(L);}
     // 3.5: en los pasos sin medidas propias (los de cuadrícula), también cuánto mide el módulo entero
     if(step>0&&P.R&&P.R.red){const a=Math.hypot(...P.R.red.A)*P.G.k,b=Math.hypot(...P.R.red.B)*P.G.k;L=L.concat([[tr('Cada módulo','Each module'),Math.abs(a-b)<0.05?tr(`${window.cmPapel(a)} de lado`,`${window.cmPapel(a)} per side`):`${window.cmPapel(a).replace(' cm','')} × ${window.cmPapel(b)}`]]);}}
   // 3.16: el papel se elige en «1 · Tu papel»; aquí solo se resume, con un enlace para cambiarlo allí
@@ -738,9 +742,9 @@ function show(){
   marcarPaso();
   document.getElementById('tzsvg').setAttribute('aria-label',step===0?obj.h:tr(`Dibujo del paso ${step}: ${s.h}`,`Drawing for step ${step}: ${s.h}`));
   document.getElementById('prev').disabled=step===0;
-  document.getElementById('next').textContent=step===0?tr('Empezar →','Start →'):tr('Siguiente →','Next →');
+  document.getElementById('next').textContent=step===0?tr('Empezar ›','Start ›'):tr('Siguiente ›','Next ›');
   const sigC=MODO.c?CONS.L[CONS.L.indexOf(MODO.c)+1]:null;
-  document.getElementById('gocolor').textContent=MODO.c?(sigC?tr('Siguiente construcción →','Next construction →'):tr('Volver a la lista','Back to the list')):tr('Siguiente: teselar →','Next: tessellate →');
+  document.getElementById('gocolor').textContent=MODO.c?(sigC?tr('Siguiente construcción ›','Next construction ›'):tr('Volver a la lista','Back to the list')):tr('Siguiente: teselar ›','Next: tessellate ›');
   const ult=step===N;document.getElementById('next').hidden=ult;document.getElementById('gocolor').hidden=!ult;
   if(ult&&foco==='next')document.getElementById('gocolor').focus();
   if(typeof pintarTrazos==='function')pintarTrazos();
@@ -748,7 +752,7 @@ function show(){
 // «Comprueba antes de seguir» (v2.18): lo que se puede mirar con la regla o el compás antes de pasar de paso
 function pintarComprobar(PS){const el=document.getElementById('stepok');if(!el)return;
   if(MODO.c||step===0){el.hidden=true;return;}
-  let ancho=null;try{const P=window.papelActual&&window.papelActual();if(P&&PAT.tipo==='cinta')ancho=window.cmPapel(PAT.rw*P.G.k);}catch(e){}
+  let ancho=null;try{const P=window.papelActual&&window.papelActual();if(P&&(P.ext||viejasEt())&&PAT.tipo==='cinta')ancho=window.cmPapel(PAT.rw*P.G.k);}catch(e){}
   const L=comprobaciones(PAT,step,PS,!!metB(),ancho);if(!L.length){el.hidden=true;return;}
   el.innerHTML=`<p class="ok-t">${icono('hecho')}<b>${tr('Comprueba antes de seguir','Check before you go on')}</b></p><ul>`+L.map(t=>`<li>${t}</li>`).join('')+'</ul>';el.hidden=false;}
 // «Entintar» (v2.18)
@@ -761,7 +765,7 @@ function pintarTintaUI(){const b=document.getElementById('tinta-on'),p=document.
   b.hidden=!!MODO.c;b.setAttribute('aria-pressed',tinta);b.classList.toggle('on',tinta);p.hidden=!tinta;
   document.querySelector('#tab-trazado .tzside').classList.toggle('entintando',tinta);}
 function verTinta(){tinta=true;pintarTintaUI();const cinta=PAT.tipo==='cinta';
-  let ancho=null;try{const P=window.papelActual&&window.papelActual();if(P&&cinta)ancho=window.cmPapel(PAT.rw*P.G.k);}catch(e){}
+  let ancho=null;try{const P=window.papelActual&&window.papelActual();if(P&&(P.ext||viejasEt())&&cinta)ancho=window.cmPapel(PAT.rw*P.G.k);}catch(e){}
   const el=document.getElementById('tzsvg');el.innerHTML=`<div class="fade">${svgTinta()}</div>`;
   el.setAttribute('aria-label',tr('Qué se repasa con tinta: el dibujo final, en trazo grueso; el lápiz de la construcción, fino y a rayas','What to ink: the final drawing in a thick line; the construction pencil, thin and dashed'));
   document.getElementById('paso-chip').textContent=tr('Entintar','Inking');document.getElementById('leyenda-paso').hidden=true;

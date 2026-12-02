@@ -1,10 +1,10 @@
 {
- "version": "1.7",
+ "version": "1.8",
  "fuente": "mosaicos",
  "archivos": {
-  "LEEME.md": "1175cbf5fce5e1bb",
+  "LEEME.md": "33db454216aa70b0",
   "acuarela.js": "817050c69e87d50b",
-  "colorear.js": "64b1874eb55ed0c1",
+  "colorear.js": "2c1645d5deb8258b",
   "dialogos.html": "623f433c100d180f",
   "dibujo.css": "9dfc0ebe41ec8ea2",
   "dibujo.js": "38c50579d654431c",

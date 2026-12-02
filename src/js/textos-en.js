@@ -146,7 +146,7 @@ const ES_EN={
  "Listo":"Done",
  'Ajustes':'Settings','Lazo de 8':'Eight-fold knot','Patio de las Muñecas · Real Alcázar de Sevilla':'Patio de las Muñecas · Royal Alcázar of Seville',
  'Elige el alicatado':'Choose the tile pattern','Modo':'Mode','Trazado paso a paso':'Step-by-step drawing','Colorear':'Color',
- 'Dibujo del paso':'Step drawing','← Anterior':'← Back','Siguiente →':'Next →','Ir a colorear →':'Go to coloring →','Repetir la animación':'Replay the animation',
+ 'Dibujo del paso':'Step drawing','‹ Anterior':'‹ Back','Siguiente ›':'Next ›','Siguiente: teselar ›':'Next: tessellate ›','← Anterior':'← Back','Siguiente →':'Next →','Ir a colorear →':'Go to coloring →','Repetir la animación':'Replay the animation',
  '✏️ Repasar a mano':'✏️ Trace by hand','↶ Deshacer':'↶ Undo','Borrar mi dibujo':'Clear my drawing',
  'Repasa el dibujo con el dedo, el lápiz o el ratón. Tu trazo se guarda y sigue ahí al cambiar de paso. Si usas un lápiz, el dedo no pinta.':'Trace over the drawing with your finger, a stylus or the mouse. Your lines are saved and stay there when you change step. If you use a stylus, your finger won’t draw.',
  'También puedes avanzar con las flechas del teclado.':'You can also move through the steps with the arrow keys.',

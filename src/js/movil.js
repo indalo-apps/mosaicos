@@ -31,7 +31,7 @@ document.querySelectorAll('.viewbar').forEach(el=>{el.addEventListener('scroll',
   // con el teclado, si la fila está escondida bajo las pestañas, la pantalla sube hasta ella
   el.addEventListener('focusin',()=>{const r=el.getBoundingClientRect(),t=parseFloat(getComputedStyle(raiz).getPropertyValue('--alto-tabs'))||0;if(MQ.matches&&r.top<t){const st=el.closest('.stage');scrollTo(0,Math.max(0,scrollY+st.parentElement.getBoundingClientRect().top-t-12));}});});
 // Trazar: que se vea el texto del paso nuevo
-window.verPaso=()=>{if(!MQ.matches)return;requestAnimationFrame(()=>{const st=document.querySelector('#tab-trazado .stage'),c=$('stepn')&&$('stepn').closest('.card');if(!st||!c||!c.offsetParent)return;
+window.verPaso=()=>{if(!MQ.matches)return;requestAnimationFrame(()=>{const st=document.querySelector('#tab-trazado .stage'),c=$('dots-tit')||$('stepn')&&$('stepn').closest('.card');if(!st||!c||!c.offsetParent)return; /* 3.17: desde el rótulo de los pasos, que no queden bajo el dibujo */
   const a=st.getBoundingClientRect().bottom+8,r=c.getBoundingClientRect();if(r.top<a||r.top>innerHeight-120)scrollBy(0,r.top-a);});};
 const todo=()=>{medir();document.querySelectorAll('.viewbar').forEach(pista);};
 const ro=new ResizeObserver(todo);

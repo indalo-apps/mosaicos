@@ -83,6 +83,7 @@ async function axe(p, donde) {
         if (et === 'trazar' && (await p.$$('#fila-enc')).length !== 1) fallo(`${id}: falta «Mantener la pantalla encendida»`); else if (et === 'trazar') ok++;
       }
       if (et === 'colorear' && tema === 'light') {
+        await p.click('#borrar'); await p.waitForTimeout(50); /* 3.17: Pintar empieza con colores; se borran para ver que el toque pinta */
         const antes = await p.getAttribute('#dib path.cara', 'fill');
         await p.evaluate(() => document.querySelector('#dib path.cara').dispatchEvent(new MouseEvent('click', { bubbles: true })));
         const despues = await p.getAttribute('#dib path.cara', 'fill');

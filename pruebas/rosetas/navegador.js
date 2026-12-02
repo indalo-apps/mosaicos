@@ -128,9 +128,9 @@ async function axe(p, donde) {
       if (et === 'colorear' && tema === 'light') {
         // Las paletas de Estrellas y de Mosaicos, cada una con su tira de colores (1.5)
         const tiras = await p.$$eval('#paletas button', x => x.map(b => b.querySelectorAll('.pal-tira i').length));
-        if (!(tiras.length >= 23 && tiras.every(n => n >= (ALIC ? 2 : 4)) && (await p.$$('#paletas .grupo-pal')).length === (ALIC ? 4 : 3))) fallo(`${id}: faltan paletas o su tira de colores (${tiras})`); else ok++;
+        if (!(tiras.length >= 23 && tiras.every(n => n >= (ALIC ? 2 : 4)) && new Set(await p.$$eval('#paletas .grupo-pal', x => x.map(g => g.textContent))).size === (ALIC ? 4 : 3))) fallo(`${id}: faltan paletas o su tira de colores (${tiras})`); else ok++;
         // Al elegir una paleta de Mosaicos (Alhambra) se pinta todo el mosaico con sus colores
-        await p.click(await p.evaluate(() => `#paletas button[data-p="${PALETAS.findIndex(x => x.n === 'Alhambra (Mosaicos)')}"]`));
+        await p.evaluate(() => { const d = document.getElementById('mas-pal'); if (d) d.open = true; }); await p.click(await p.evaluate(() => `#paletas button[data-p="${PALETAS.findIndex(x => x.n === 'Alhambra (Mosaicos)')}"]`));
         const pint = await p.evaluate(() => { const l = [...document.querySelectorAll('#dib path.cara')].map(x => x.getAttribute('fill')); return [l.length, l.filter(f => f !== '#fffdf8').length, new Set(l).size]; });
         if (!(pint[0] > 0 && pint[1] === pint[0] && pint[2] >= 2)) fallo(`${id}: al elegir la paleta Alhambra no se pinta el mosaico (${pint})`); else ok++;
         if (id === IDS[0] || id === 'samarcanda') {

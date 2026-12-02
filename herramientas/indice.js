@@ -20,9 +20,9 @@ const CIUDAD = {
 const ciudadDe = c => { const n = String(c || '').split(/[,·]| y /)[0].trim(); return CIUDAD[n] ? n : null; };
 const L = [];
 const poner = (col, pag, h, p) => { const c = ciudadDe(p.ciudad), F = FAMILIAS.de(p); L.push({ col, h: pag + h, id: p.id, nombre: p.nombre, lugar: p.lugar, ciudad: c || p.ciudad, fam: F.clave, ...(c ? { ll: CIUDAD[c] } : {}), ...(col === 'Estrellas' && p.fecha ? { fecha: String(p.fecha) } : {}) }); };
-EST.forEach(p => poner('Estrellas', 'estrellas.html', '#e/' + p.id + '/trazar', p));
-ROS.forEach(p => poner('Rosetas', 'rosetas.html', '#e/' + p.id + '/trazar', p));
-ALI.forEach(p => poner(p.libro === 2 ? 'Alhambra' : 'Alcázar', '', '#a/' + p.id + '/trazado', p));
+EST.forEach(p => poner('Estrellas', 'estrellas.html', '#e/' + p.id, p));
+ROS.forEach(p => poner('Rosetas', 'rosetas.html', '#e/' + p.id, p));
+ALI.forEach(p => poner(p.libro === 2 ? 'Alhambra' : 'Alcázar', '', '#a/' + p.id, p));
 const out = `/* Índice de los patrones para la portada (familias y mapa). Generado por herramientas/indice.js: no tocar a mano. */
 const INDICE = ${JSON.stringify(L)};
 if (typeof module !== 'undefined') module.exports = INDICE;

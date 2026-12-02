@@ -229,8 +229,8 @@
   const cab = $('cab');
   try { new ResizeObserver(() => document.documentElement.style.setProperty('--cab', cab.offsetHeight + 'px')).observe(cab); } catch (e) { }
   function cabecera(volver) {
-    $('volver').hidden = !volver; $('marca').hidden = !!volver; $('a-col').hidden = !!volver;
-    if (volver) { $('volver-t').textContent = volver.t; $('volver-sr').textContent = ''; $('volver').setAttribute('aria-label', 'Volver a ' + volver.t); $('volver').onclick = () => { location.hash = volver.h; }; }
+    $('volver').hidden = !volver; $('marca').hidden = !!volver; $('a-col').hidden = !!volver; if ($('btn-casa')) $('btn-casa').hidden = !volver;
+    if (volver) { $('volver-t').textContent = volver.t; $('volver-sr').textContent = ''; $('volver').setAttribute('aria-label', 'Volver a ' + volver.t); $('volver').onclick = () => { if (volver.url) location.href = volver.url; else location.hash = volver.h; }; }
   }
   function ruta() {
     const h = location.hash.replace(/^#/, ''), m = h.match(/^e\/([\w-]+)(?:\/(proyecto|trazar|teselar|colorear|papel))?$/);
@@ -288,7 +288,8 @@
   // ---------- Un patrón ----------
   let pantalla = null;
   function verEstrella(pat, etapa) {
-    cabecera({ t: 'Inicio', h: '#inicio' }); document.title = pat.nombre + ' · ' + COL.nombre;
+    // 3.16: la flecha lleva a la colección del dibujo (en los alicatados, a la de Mosaicos: Alcázar o Alhambra), como en Trazar
+    cabecera(COL.volverA ? COL.volverA(pat) : { t: COL.nombre, h: '#inicio' }); document.title = pat.nombre + ' · ' + COL.nombre;
     EST.ultimo = { id: pat.id, etapa }; if (COL.libros) EST.libro = pat.libro || 1; guardar();
     resumir({ h: '#e/' + pat.id + '/' + etapa, nombre: pat.nombre, etapa });
     // Orden del trabajo en papel (3.10): elegir la hoja, trazar, teselar con papel cebolla, calcar al papel de acuarela y pintar
@@ -572,7 +573,9 @@
           else if (!hay0(t.d)) bordes += el(GEO.poli(bv, true), 'borde');
         } else { nU++; bordes += el(GEO.poli(MD.bloque.v.map(q => GEO.add(q, t.d)), true), en0(t) ? 'ts-pieza' : 'borde'); }
       });
-      return { svg: finas + bordes, nU, nR };
+      // 3.16: bajo cada borde, una banda clara: la red se distingue de las líneas negras por la claridad, no solo por el rojo
+      const halo = bordes.replace(/class="(?:borde|ts-pieza|ts-espejo)"/g, 'class="ts-halo"');
+      return { svg: finas + halo + bordes, nU, nR };
     }
     // Simetrías (1.15): espejos (raya y punto) y centros de giro (óvalo, triángulo, cuadrado o hexágono según el giro)
     const FORMA_C = { 2: 'óvalo: media vuelta', 3: 'triángulo: un tercio de vuelta', 4: 'cuadrado: un cuarto de vuelta', 6: 'hexágono: un sexto de vuelta' };
@@ -1047,6 +1050,14 @@
     return { w, h, m, R, Rmax, t, cabe: R <= Rmax + 1e-9, cols: Math.floor(uw / (R * sx) + 1e-9), filas: Math.floor(uh / (R * sy) + 1e-9), ok: Rmax > 0.3 && uw > 1 && uh > 1, cx: w / 2, cy: h / 2, P };
   }
   const nombrePapel = M => DIBUJO.nombrePapel(M.P, M.w, M.h);
+  // 3.16 · Los alicatados se trazan en Mosaicos (index.html): se le pasa la escala elegida aquí en «Tu papel»
+  // (k: cm por unidad del alicatado de Mosaicos; el adaptador pasa el periodo a lado mayor 2, factor pat.cinta.k)
+  function enviarTrazar(pat, M) {
+    if (!COL.trazarExterno || !pat.cinta || !M || !M.ok) return;
+    try { const K = 'mosaicos-papel-trazar', o = JSON.parse(localStorage.getItem(K) || '{}'), L = ladosPieza(pat).map(l => +(l * M.R).toFixed(2));
+      const v = { k: +(M.R * pat.cinta.k).toFixed(5), p: M.P.p, o: M.P.o, w: +M.w.toFixed(1), h: +M.h.toFixed(1), l: [L[0], L[L.length - 1]] };
+      if (JSON.stringify(o[pat.id]) !== JSON.stringify(v)) { o[pat.id] = v; localStorage.setItem(K, JSON.stringify(o)); } } catch (e) { }
+  }
   // Recorta el tramo a-b al rectángulo [x0,x1]×[y0,y1] (Liang-Barsky); null si queda fuera
   function recortar(a, b, x0, x1, y0, y1) {
     let t0 = 0, t1 = 1; const dx = b.x - a.x, dy = b.y - a.y;
@@ -1333,7 +1344,7 @@
     $('pt-guias').checked = st.guias !== false; $('pt-guias').onchange = e => { st.guias = e.target.checked; guardar(); pintar(); };
     function pintar() {
       const M = medidas(pat), Q = M.P;
-      DIBUJO.pintarPapel(Q); resumenCalcar(pat, M);
+      DIBUJO.pintarPapel(Q); resumenCalcar(pat, M); enviarTrazar(pat, M);
       $('pq').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === que));
       $('pmos').hidden = que !== 'mosaico'; $('pmod').hidden = que !== 'modulo'; numeradaUI(pat, M, que);
       $('pmos-t').textContent = M.t.modo === 'mos' ? `La plantilla lleva solo ${(n => n === 1 ? 'la pieza' : `las ${n} piezas`)(bloqueNxN(pat, nDe(M.t)).piezas)} del mosaico de ${nDe(M.t)} × ${nDe(M.t)}, centradas en tu hoja; el borde de cada pieza va a rayas finas.` : 'La plantilla llena tu hoja con la pieza repetida, del tamaño elegido; el borde de cada pieza va a rayas finas.';

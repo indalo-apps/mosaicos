@@ -8,7 +8,7 @@
   © 2026 Carlos Moreno Otto. Todos los derechos reservados.
 -->
 <!-- Colección de la app Mosaicos (indalo-apps/mosaicos), antes app aparte (indalo-apps/rosetas). -->
-<meta name="app-version" content="3.15">
+<meta name="app-version" content="3.16">
 <meta name="theme-color" content="#1e5a4f" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#13171d" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -74,7 +74,7 @@ button:disabled{opacity:.45;cursor:default}
 .volver{flex:0 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:none;border:0;color:var(--accent);font-weight:600;padding:8px 6px}
 .marca{display:flex;align-items:center;gap:8px;color:var(--ink);text-decoration:none;font:600 calc(22px * var(--esc))/1 "Cormorant Garamond",Georgia,serif;min-height:44px}
 .marca svg{width:26px;height:26px;color:var(--accent)}
-.redondo{border-radius:50%;width:44px;height:44px;padding:0;display:grid;place-items:center}
+.redondo{flex:none;border-radius:50%;width:44px;height:44px;padding:0;display:grid;place-items:center}
 .redondo svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
 main{max-width:1180px;margin:0 auto;padding:14px 16px 30px}
 .pie{text-align:center;padding:8px 0 24px}
@@ -160,7 +160,7 @@ label.fila{cursor:pointer}
 .ts-ley{display:flex;flex-wrap:wrap;gap:6px 16px;margin:8px 0 0;padding:0;list-style:none;font-size:calc(14px * var(--esc))}
 .ts-ley li{display:flex;align-items:center;gap:6px}
 .ts-ley svg{width:34px;height:16px;flex:none}
-.dib .ts-pieza{fill:var(--d-marca);fill-opacity:.12;stroke:var(--d-marca);stroke-width:3;vector-effect:non-scaling-stroke}
+.dib .ts-pieza{fill:var(--d-fondo,#fffdf8);fill-opacity:.55;stroke:var(--d-marca);stroke-width:3;vector-effect:non-scaling-stroke}
 .dib .ts-fina{fill:none;stroke:var(--d-marca);stroke-width:1;stroke-opacity:.55;vector-effect:non-scaling-stroke}
 .dib .med{fill:var(--ink);stroke:var(--card);paint-order:stroke;font-family:inherit;font-weight:700;stroke-linejoin:round}
 .dib .med-l{fill:none;stroke:var(--d-marca);stroke-width:2;stroke-dasharray:1 3;stroke-linecap:round;vector-effect:non-scaling-stroke}
@@ -215,6 +215,9 @@ label.fila{cursor:pointer}
 .comprueba ul{margin:0;padding-left:1.1em}.comprueba li{margin:3px 0}
 .repaso a{display:inline-flex;align-items:center;min-height:44px}
 .dib .cinta-g .t0{stroke-width:var(--cw);vector-effect:none;stroke-linecap:round;stroke-linejoin:round}
+
+/* 3.16: banda clara bajo los bordes de Teselar (se distinguen por claridad y grosor, no solo por el color) */
+.dib .ts-halo{fill:none;stroke:var(--d-fondo,#fffdf8);stroke-width:5;stroke-linejoin:round;vector-effect:non-scaling-stroke;opacity:.9}
 </style>
 <style>
 /* ===== Kit de dibujo · estilos comunes (© 2026 Carlos Moreno Otto) ===== */
@@ -281,6 +284,10 @@ details summary{min-height:44px;display:flex;align-items:center;cursor:pointer}
 .msg{min-height:1.4em;color:var(--muted)}
 .dib.grises{filter:grayscale(1)}
 .orden-pintar{margin:0;padding-left:22px}.orden-pintar li{margin:0 0 6px}.orden-pintar li>i{display:inline-block;width:18px;height:18px;border-radius:4px;border:1px solid #8a8478;vertical-align:-4px;margin-right:8px}.orden-pintar li.sin>i{background:#fffdf8}
+
+/* kit 1.7: más paletas plegadas; casillas y filas de 44 px */
+.mas-pal{margin-top:8px}.mas-pal>summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:600}
+label.fila{min-height:44px}label.fila input[type=checkbox]{width:28px;height:28px;flex:none}
 </style>
 <style>:root{--ik-accent:#1e5a4f}</style>
 <style>
@@ -326,6 +333,8 @@ details summary{min-height:44px;display:flex;align-items:center;cursor:pointer}
 .ik-nueva-si{background:var(--paper,#f6f2ea);color:var(--ink,#22201c);border:0}
 .ik-nueva-no{background:transparent;color:var(--paper,#f6f2ea);border:1px solid currentColor}
 @media (prefers-reduced-motion:no-preference){.ik-nueva{animation:ik-sube .25s ease-out}@keyframes ik-sube{from{transform:translate(-50%,20px);opacity:0}}}
+
+.ik-banner.ik-en-linea{position:static;transform:none;width:auto;max-width:none;margin:0 0 14px;box-shadow:none}
 </style>
 <style>
 /* ===== Aspecto común de las cuatro páginas (v3.8, © 2026 Carlos Moreno Otto) =====
@@ -345,9 +354,13 @@ details summary{min-height:44px;display:flex;align-items:center;cursor:pointer}
 .etapas button.on,.etapas button[aria-selected="true"],:root[data-monu] .etapas button.on{background:var(--accent);border-color:var(--accent);color:var(--accent-t);font-weight:700}
 .etapas button.on>span:first-child,.etapas button[aria-selected="true"] .n,:root[data-monu] .etapas button.on span{background:var(--accent-t);color:var(--accent)}
 @media (max-width:560px){
-  .etapas button{flex-direction:column;gap:1px;padding:3px 2px;min-height:44px;line-height:1.2;font-size:min(calc(13px * var(--esc,1)),16px)}
+  .etapas button{flex-direction:column;gap:1px;padding:3px 2px;min-height:44px;line-height:1.15;font-size:min(calc(13px * var(--esc,1)),16px);white-space:nowrap;text-align:center;letter-spacing:-.015em}
+  .etapas,.tabs.etapas{gap:4px}
   .etapas button>span:first-child,.etapas .n{width:18px;height:18px;font-size:11px}
+  /* 3.16: con letra grande o pantalla muy estrecha, «Tu papel» en dos líneas antes que salirse */
+  :root[data-letra="grande"] .etapas button,:root[data-letra="muy-grande"] .etapas button{white-space:normal}
 }
+@media (max-width:359px){.etapas button{white-space:normal}}
 
 /* --- Tarjetas de las listas: miniatura a la izquierda y texto a la derecha, igual en todas las colecciones --- */
 #v-alicatados .galeria,.galeria{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px;margin:0;padding:0;overflow:visible}
@@ -387,7 +400,7 @@ details summary{min-height:44px;display:flex;align-items:center;cursor:pointer}
 .monu-img svg,.monu-col{height:clamp(72px,17vw,110px)}
 .monu-col{background-size:auto 100%}
 .monu-txt{padding:10px 12px 12px}
-.monu-txt h2{font-size:min(calc(21px * var(--esc,1)),calc(15px + 2.4vw));hyphens:auto;-webkit-hyphens:auto;overflow-wrap:break-word}
+.monu-txt h2{font-size:min(calc(21px * var(--esc,1)),calc(15px + 2.4vw));hyphens:manual;-webkit-hyphens:manual;overflow-wrap:break-word} /* 3.16: sin guiones a mitad de nombre (Sa-mira) */
 .monu-txt small{font-size:calc(13px * var(--esc,1))}
 
 /* --- Trazar en el móvil (Mosaicos): los números de paso, en una sola fila que se desliza --- */
@@ -622,6 +635,9 @@ const IK = (function(){
       if (t.dataset.b === "ver") abrirInstalar();
       else { st.set(cfg.clave + "-install-hide", 1); b.remove(); sitioAviso(null); }
     });
+    // 3.16 (Mosaicos): si la página tiene un hueco para el aviso (#ik-sitio), va ahí, dentro de la página, y no tapa nada
+    const hueco = document.getElementById("ik-sitio");
+    if (hueco && hueco.offsetParent !== null){ b.classList.add("ik-en-linea"); hueco.appendChild(b); sitioAviso(null); return; }
     document.body.appendChild(b); sitioAviso(b);
   }
 
@@ -713,6 +729,8 @@ const IK = (function(){
  <a class="volver a-col" id="a-col" href="./" aria-label="Mosaicos: todas las colecciones"><span aria-hidden="true">‹</span> Mosaicos</a>
  <a class="marca" id="marca" href="#inicio" aria-label="Rosetas, inicio"><svg viewBox="-12 -12 24 24" aria-hidden="true"><use href="#ic-roseta"/></svg><span>Rosetas</span></a>
  <span class="hueco"></span>
+ <a class="redondo" id="btn-casa" href="./" aria-label="Inicio de Mosaicos" title="Inicio"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 11.5L12 4l8.5 7.5"/><path d="M6 9.8V20h4.5v-5.5h3V20H18V9.8"/></svg></a>
+ <a class="redondo" id="btn-glo" href="./#glosario" aria-label="Glosario" title="Glosario"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5c2.5-1 5.5-1 8 .5 2.5-1.5 5.5-1.5 8-.5V19c-2.5-1-5.5-1-8 .5-2.5-1.5-5.5-1.5-8-.5z"/><path d="M12 6v13.5"/></svg></a>
  <button class="redondo" id="btn-ajustes" aria-label="Ajustes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 12h4M12 12h8M4 17h12M20 17h0"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="17" r="2"/></svg></button>
 </header>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -2052,6 +2070,15 @@ const TEXTOS_EN = {"⚠️ Se confunden con la cinta (casi la misma claridad): %
 "te lleva a Mosaicos, con los pasos del libro.":"takes you to Mosaicos, with the book's steps.",
 "Mosaicos · Alicatados":"Mosaicos · Tile patterns",
 "Prueba del motor común con los alicatados":"Test of the common engine with the tile patterns",
+"Alicatados del Real Alcázar y la Alhambra: Tu papel, Teselar, Calcar y Pintar":"Tile patterns of the Royal Alcázar and the Alhambra: Your paper, Tessellate, Transfer and Paint",
+"Las etapas Tu papel, Teselar, Calcar y Pintar de los alicatados del Real Alcázar y la Alhambra. El trazado sigue en Mosaicos, con los pasos del libro.":"The Your paper, Tessellate, Transfer and Paint stages for the tile patterns of the Royal Alcázar and the Alhambra. Drawing stays in Mosaicos, with the steps from the book.",
+"Inicio de Mosaicos":"Mosaicos home",
+"Alcázar":"Alcázar",
+"Alhambra":"Alhambra",
+"Ver más paletas (#)":"More palettes (#)",
+"Los alicatados y los pasos de su trazado siguen los libros":"The tile patterns and the steps of their construction follow the books",
+"La Alhambra con regla y compás":"La Alhambra con regla y compás",
+"Esta app es una ayuda para practicar el dibujo geométrico y puede contener errores. En caso de error o duda, la fuente fiable son los libros «El Real Alcázar de Sevilla con regla y compás» y «La Alhambra con regla y compás».":"This app is an aid to practise geometric drawing and may contain mistakes. If in doubt, the reliable sources are the books “El Real Alcázar de Sevilla con regla y compás” and “La Alhambra con regla y compás”.",
 "Los alicatados y los pasos de su trazado siguen el libro":"The tile patterns and the steps of their construction follow the book",
 "El Real Alcázar de Sevilla con regla y compás":"El Real Alcázar de Sevilla con regla y compás",
 ". El trazado está en Mosaicos; aquí, el mismo alicatado se tesela, se colorea y se pasa al papel con el motor de Estrellas y Rosetas.":". Drawing is in Mosaicos; here the same pattern is tessellated, coloured and transferred to paper with the engine of Stars and Rosettes.",
@@ -3827,11 +3854,18 @@ DIBUJO.colorear = function (o) {
   const rango = e => ({ cumple: 0, parecidos: 1 }[e.t] ?? 2);
   function listaPaletas() {
     const solo = prefs.soloCumplen && PALETAS.some((x, i) => estado(i).t === 'faltan');
-    $('paletas').innerHTML = grupos.map(([g, t], k) => {
+    // kit 1.7 (Mosaicos 3.16): a la vista, solo las cuatro primeras paletas; las demás, en «Ver más paletas», para que Pintar no sea tan largo
+    const VISTAS = 4, abierto = $('mas-pal') ? $('mas-pal').open : false; let vistas = 0, resto = 0;
+    const bloques = grupos.map(([g, t], k) => {
       const l = PALETAS.map((x, i) => i).filter(i => PALETAS[i].g === g && !(solo && estado(i).t === 'faltan'))
         .sort((a, b) => rango(estado(a)) - rango(estado(b)) || estado(a).sobran - estado(b).sobran || a - b);
-      return l.length ? `<p class="grupo-pal" id="gp-${k}">${t}</p><div class="paletas" role="group" aria-labelledby="gp-${k}">${l.map(i => { const e = estado(i); return `<button data-p="${i}"${e.t === 'faltan' ? ' class="corta"' : ''}><span class="pal-n">${esc(PALETAS[i].n)}</span>${tira(colsPal(i))}<span class="pal-est">${textoEstado(e)}</span></button>`; }).join('')}</div>` : '';
-    }).join('');
+      const boton = i => { const e = estado(i); return `<button data-p="${i}"${e.t === 'faltan' ? ' class="corta"' : ''}><span class="pal-n">${esc(PALETAS[i].n)}</span>${tira(colsPal(i))}<span class="pal-est">${textoEstado(e)}</span></button>`; };
+      const grupo = (L, id, suf) => L.length ? `<p class="grupo-pal" id="gp-${k}${suf}">${t}</p><div class="paletas" role="group" aria-labelledby="gp-${k}${suf}">${L.map(boton).join('')}</div>` : '';
+      const n = Math.max(0, Math.min(l.length, VISTAS - vistas)); vistas += n; resto += l.length - n;
+      return [grupo(l.slice(0, n), k, ''), grupo(l.slice(n), k, 'm')];
+    });
+    const abrir = abierto;
+    $('paletas').innerHTML = bloques.map(b => b[0]).join('') + (resto ? `<details class="mas-pal" id="mas-pal"${abrir ? ' open' : ''}><summary>Ver más paletas (${resto})</summary>${bloques.map(b => b[1]).join('')}</details>` : '');
     const hay = PALETAS.some((x, i) => estado(i).t === 'faltan');
     $('fila-solo').hidden = !hay; $('solo').checked = !!prefs.soloCumplen;
     const m = minimo(), u = U(), fam = UC.familia || VECINAS.unidades(caras, PV, 'familia');
@@ -4992,8 +5026,8 @@ if (typeof module !== 'undefined') module.exports = HANKIN;
   const cab = $('cab');
   try { new ResizeObserver(() => document.documentElement.style.setProperty('--cab', cab.offsetHeight + 'px')).observe(cab); } catch (e) { }
   function cabecera(volver) {
-    $('volver').hidden = !volver; $('marca').hidden = !!volver; $('a-col').hidden = !!volver;
-    if (volver) { $('volver-t').textContent = volver.t; $('volver-sr').textContent = ''; $('volver').setAttribute('aria-label', 'Volver a ' + volver.t); $('volver').onclick = () => { location.hash = volver.h; }; }
+    $('volver').hidden = !volver; $('marca').hidden = !!volver; $('a-col').hidden = !!volver; if ($('btn-casa')) $('btn-casa').hidden = !volver;
+    if (volver) { $('volver-t').textContent = volver.t; $('volver-sr').textContent = ''; $('volver').setAttribute('aria-label', 'Volver a ' + volver.t); $('volver').onclick = () => { if (volver.url) location.href = volver.url; else location.hash = volver.h; }; }
   }
   function ruta() {
     const h = location.hash.replace(/^#/, ''), m = h.match(/^e\/([\w-]+)(?:\/(proyecto|trazar|teselar|colorear|papel))?$/);
@@ -5051,7 +5085,8 @@ if (typeof module !== 'undefined') module.exports = HANKIN;
   // ---------- Un patrón ----------
   let pantalla = null;
   function verEstrella(pat, etapa) {
-    cabecera({ t: 'Inicio', h: '#inicio' }); document.title = pat.nombre + ' · ' + COL.nombre;
+    // 3.16: la flecha lleva a la colección del dibujo (en los alicatados, a la de Mosaicos: Alcázar o Alhambra), como en Trazar
+    cabecera(COL.volverA ? COL.volverA(pat) : { t: COL.nombre, h: '#inicio' }); document.title = pat.nombre + ' · ' + COL.nombre;
     EST.ultimo = { id: pat.id, etapa }; if (COL.libros) EST.libro = pat.libro || 1; guardar();
     resumir({ h: '#e/' + pat.id + '/' + etapa, nombre: pat.nombre, etapa });
     // Orden del trabajo en papel (3.10): elegir la hoja, trazar, teselar con papel cebolla, calcar al papel de acuarela y pintar
@@ -5335,7 +5370,9 @@ if (typeof module !== 'undefined') module.exports = HANKIN;
           else if (!hay0(t.d)) bordes += el(GEO.poli(bv, true), 'borde');
         } else { nU++; bordes += el(GEO.poli(MD.bloque.v.map(q => GEO.add(q, t.d)), true), en0(t) ? 'ts-pieza' : 'borde'); }
       });
-      return { svg: finas + bordes, nU, nR };
+      // 3.16: bajo cada borde, una banda clara: la red se distingue de las líneas negras por la claridad, no solo por el rojo
+      const halo = bordes.replace(/class="(?:borde|ts-pieza|ts-espejo)"/g, 'class="ts-halo"');
+      return { svg: finas + halo + bordes, nU, nR };
     }
     // Simetrías (1.15): espejos (raya y punto) y centros de giro (óvalo, triángulo, cuadrado o hexágono según el giro)
     const FORMA_C = { 2: 'óvalo: media vuelta', 3: 'triángulo: un tercio de vuelta', 4: 'cuadrado: un cuarto de vuelta', 6: 'hexágono: un sexto de vuelta' };
@@ -5810,6 +5847,14 @@ if (typeof module !== 'undefined') module.exports = HANKIN;
     return { w, h, m, R, Rmax, t, cabe: R <= Rmax + 1e-9, cols: Math.floor(uw / (R * sx) + 1e-9), filas: Math.floor(uh / (R * sy) + 1e-9), ok: Rmax > 0.3 && uw > 1 && uh > 1, cx: w / 2, cy: h / 2, P };
   }
   const nombrePapel = M => DIBUJO.nombrePapel(M.P, M.w, M.h);
+  // 3.16 · Los alicatados se trazan en Mosaicos (index.html): se le pasa la escala elegida aquí en «Tu papel»
+  // (k: cm por unidad del alicatado de Mosaicos; el adaptador pasa el periodo a lado mayor 2, factor pat.cinta.k)
+  function enviarTrazar(pat, M) {
+    if (!COL.trazarExterno || !pat.cinta || !M || !M.ok) return;
+    try { const K = 'mosaicos-papel-trazar', o = JSON.parse(localStorage.getItem(K) || '{}'), L = ladosPieza(pat).map(l => +(l * M.R).toFixed(2));
+      const v = { k: +(M.R * pat.cinta.k).toFixed(5), p: M.P.p, o: M.P.o, w: +M.w.toFixed(1), h: +M.h.toFixed(1), l: [L[0], L[L.length - 1]] };
+      if (JSON.stringify(o[pat.id]) !== JSON.stringify(v)) { o[pat.id] = v; localStorage.setItem(K, JSON.stringify(o)); } } catch (e) { }
+  }
   // Recorta el tramo a-b al rectángulo [x0,x1]×[y0,y1] (Liang-Barsky); null si queda fuera
   function recortar(a, b, x0, x1, y0, y1) {
     let t0 = 0, t1 = 1; const dx = b.x - a.x, dy = b.y - a.y;
@@ -6096,7 +6141,7 @@ if (typeof module !== 'undefined') module.exports = HANKIN;
     $('pt-guias').checked = st.guias !== false; $('pt-guias').onchange = e => { st.guias = e.target.checked; guardar(); pintar(); };
     function pintar() {
       const M = medidas(pat), Q = M.P;
-      DIBUJO.pintarPapel(Q); resumenCalcar(pat, M);
+      DIBUJO.pintarPapel(Q); resumenCalcar(pat, M); enviarTrazar(pat, M);
       $('pq').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === que));
       $('pmos').hidden = que !== 'mosaico'; $('pmod').hidden = que !== 'modulo'; numeradaUI(pat, M, que);
       $('pmos-t').textContent = M.t.modo === 'mos' ? `La plantilla lleva solo ${(n => n === 1 ? 'la pieza' : `las ${n} piezas`)(bloqueNxN(pat, nDe(M.t)).piezas)} del mosaico de ${nDe(M.t)} × ${nDe(M.t)}, centradas en tu hoja; el borde de cada pieza va a rayas finas.` : 'La plantilla llena tu hoja con la pieza repetida, del tamaño elegido; el borde de cada pieza va a rayas finas.';
@@ -6345,6 +6390,7 @@ if (typeof module !== 'undefined') module.exports = HANKIN;
    herramientas/version.js añade aquí cada versión (en español y en inglés). */
 const NOV=(function(){
   const NOVEDADES_EN=[
+    ["3.16",["🧭 The first time you open a tile pattern you start at “1 · Your paper”; Draw uses that same paper and size (no more choosing twice)","🏠 The same header on every page: arrow back to the collection (Alcázar, Alhambra, Stars or Rosettes), Home and Glossary","🎨 Shorter Paint: four palettes in view and the rest under “More palettes”","🗂 By families: each pattern with its own thumbnail, and nothing spills off the screen","✨ Details: the install banner no longer covers the home page, “More to know”, labelled steps, stage buttons that fit, and lighter Tessellate borders"]],
     ["3.15",["🇬🇧 Stars, Rosettes and the tile patterns are now also in English (same language setting as the home page, now also in their Settings)","🧭 Mosaicos tile patterns use the common stages: Your paper, Draw, Tessellate, Transfer and Paint (with painting batches, numbered template, laser and everything new)","⚠️ Paint warns when a piece blends with the strap by lightness"]],
     ["3.14",["🗺 Home: “Map of places”, “By families” and “Learn more” (tilings, girih tiles, timeline, quizzes and printable worksheets)","🧩 Tessellate: “Show the grid”, “Why this way?”, the mirrors-and-turns game and new shapes cut along the figures: border, medallion and hexagon","✏️ Create your own star and download it; in Draw, whether the circle divides exactly","🎨 New tile patterns: they take your Mosaicos colours, choosable strap colour and Damas 36 with its two strap colours","✂️ Transfer: laser cutting (pieces and lattice), painting sheet in soft grey or black with paint list, numbered sheet in greys and “Compare your drawing” with a photo","📷 Photos of your paper by stage (also in “My drawings”) and, in Paint, how much mix to prepare"]],
     ["3.13",["🔔 The what’s new notice shows only once per version, also when you open Stars, Rosettes or the tile patterns","🗂 What you paint in the new tile patterns shows in “My drawings” and “Continue where you left off”","✉️ “Contact” always goes to Mosaicos"]],
@@ -6408,6 +6454,7 @@ const NOV=(function(){
     ["1.1",["📲 Installs on your phone like an app","📶 Works offline","🔄 Updates itself"]],
   ];
   const NOVEDADES_ES=[
+    ["3.16",["🧭 Al abrir un alicatado por primera vez, empiezas por «1 · Tu papel»; Trazar usa ese mismo papel y tamaño (ya no se elige dos veces)","🏠 La misma cabecera en todas las páginas: flecha a la colección (Alcázar, Alhambra, Estrellas o Rosetas), Inicio y Glosario","🎨 Pintar más corto: cuatro paletas a la vista y las demás en «Ver más paletas»","🗂 Por familias: cada patrón con su miniatura y sin salirse de la pantalla","✨ Detalles: el aviso de instalar ya no tapa la portada, «Saber más», pasos con su rótulo, botones de etapa que no tocan el borde y bordes de Teselar más claros"]],
     ["3.15",["🇬🇧 Estrellas, Rosetas y los alicatados, también en inglés (con el mismo ajuste de idioma que la portada, que ahora también está en sus Ajustes)","🧭 Los alicatados de Mosaicos van por las etapas comunes: Tu papel, Trazar, Teselar, Calcar y Pintar (con tandas de pintura, plantilla numerada, láser y todo lo nuevo)","⚠️ Pintar avisa si una pieza se confunde con la cinta por su claridad"]],
     ["3.14",["🗺 Portada: «Mapa de lugares» (de Lisboa a Uzgen, con la ficha de cada ciudad), «Por familias» (estrellas de 8, de 6 y 12, de 10) y «Aprender más» (teselaciones, teselas girih, línea del tiempo, retos y fichas para clase en PDF)","🧩 Teselar: «Ver la red», tarjeta «¿Por qué así?», juego «Encuentra los espejos y los giros» y formas nuevas recortadas por las figuras: cenefa, medallón y hexágono","✏️ Crea tu estrella (puntas y ángulo) y descárgala; en Trazar, si la circunferencia se divide de forma exacta","🎨 Alicatados nuevos: toman tus colores de Mosaicos, color de la cinta elegible y Damas 36 con sus dos cintas de colores","✂️ Calcar: corte láser (piezas y celosía), lámina en gris suave o negra con lista de pinturas, numerada en grises y «Compara tu dibujo» con una foto de tu papel","📷 Fotos de tu papel por etapas (también en «Mis dibujos») y, en Pintar, cuánta mezcla preparar de cada color"]],
     ["3.13",["🔔 El aviso de novedades sale una sola vez por versión, también al entrar en Estrellas, Rosetas o los alicatados","🗂 Lo que pintas en los alicatados nuevos sale en «Mis dibujos» y en «Seguir donde lo dejaste»","✉️ «Contacto» lleva siempre a Mosaicos"]],

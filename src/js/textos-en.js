@@ -1,5 +1,8 @@
 // ---------- Inglés (v1.5): textos fijos de la página ----------
 const ES_EN={
+ "Saber más":"More to know",
+ "Por familias":"By families",
+ "Mapa de lugares":"Map of places",
  "Ancho (cm)":"Width (cm)",
  "Alto (cm)":"Height (cm)",
  "Margen (cm)":"Margin (cm)",
@@ -172,7 +175,7 @@ const ES_EN={
  'Elige tu caja de acuarelas: el pincel mostrará sus colores con su nombre y verás con qué pintura va cada pieza. Los colores en pantalla son aproximados.':'Choose your watercolor set: the brush will show its colors with their names and you will see which paint goes on each piece. On-screen colors are approximate.',
  '🎨 Pasar mis colores a la carta':'🎨 Switch my colors to the chart','Añadir la lista de pinturas de la carta':'Add the list of paints from the chart','⬇️ Descargar':'⬇️ Download','Copiar SVG':'Copy SVG','Actualizando a la versión nueva…':'Updating to the new version…',
  'Recorrido para empezar':'A path to get started','🖋 Entintar':'🖋 Inking',
- 'Ya lo he dibujado en papel':'I have drawn it on paper','Mantener la pantalla encendida mientras trazo':'Keep the screen on while I draw'
+ 'Ya lo he dibujado en papel':'I have drawn it on paper','Pasos del trazado':'Drawing steps','Mantener la pantalla encendida mientras trazo':'Keep the screen on while I draw'
 };
 function traducirPagina(){
   const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);const L=[];while(w.nextNode())L.push(w.currentNode);

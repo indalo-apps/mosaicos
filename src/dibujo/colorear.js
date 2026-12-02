@@ -228,11 +228,18 @@ DIBUJO.colorear = function (o) {
   const rango = e => ({ cumple: 0, parecidos: 1 }[e.t] ?? 2);
   function listaPaletas() {
     const solo = prefs.soloCumplen && PALETAS.some((x, i) => estado(i).t === 'faltan');
-    $('paletas').innerHTML = grupos.map(([g, t], k) => {
+    // kit 1.7 (Mosaicos 3.16): a la vista, solo las cuatro primeras paletas; las demás, en «Ver más paletas», para que Pintar no sea tan largo
+    const VISTAS = 4, abierto = $('mas-pal') ? $('mas-pal').open : false; let vistas = 0, resto = 0;
+    const bloques = grupos.map(([g, t], k) => {
       const l = PALETAS.map((x, i) => i).filter(i => PALETAS[i].g === g && !(solo && estado(i).t === 'faltan'))
         .sort((a, b) => rango(estado(a)) - rango(estado(b)) || estado(a).sobran - estado(b).sobran || a - b);
-      return l.length ? `<p class="grupo-pal" id="gp-${k}">${t}</p><div class="paletas" role="group" aria-labelledby="gp-${k}">${l.map(i => { const e = estado(i); return `<button data-p="${i}"${e.t === 'faltan' ? ' class="corta"' : ''}><span class="pal-n">${esc(PALETAS[i].n)}</span>${tira(colsPal(i))}<span class="pal-est">${textoEstado(e)}</span></button>`; }).join('')}</div>` : '';
-    }).join('');
+      const boton = i => { const e = estado(i); return `<button data-p="${i}"${e.t === 'faltan' ? ' class="corta"' : ''}><span class="pal-n">${esc(PALETAS[i].n)}</span>${tira(colsPal(i))}<span class="pal-est">${textoEstado(e)}</span></button>`; };
+      const grupo = (L, id, suf) => L.length ? `<p class="grupo-pal" id="gp-${k}${suf}">${t}</p><div class="paletas" role="group" aria-labelledby="gp-${k}${suf}">${L.map(boton).join('')}</div>` : '';
+      const n = Math.max(0, Math.min(l.length, VISTAS - vistas)); vistas += n; resto += l.length - n;
+      return [grupo(l.slice(0, n), k, ''), grupo(l.slice(n), k, 'm')];
+    });
+    const abrir = abierto;
+    $('paletas').innerHTML = bloques.map(b => b[0]).join('') + (resto ? `<details class="mas-pal" id="mas-pal"${abrir ? ' open' : ''}><summary>Ver más paletas (${resto})</summary>${bloques.map(b => b[1]).join('')}</details>` : '');
     const hay = PALETAS.some((x, i) => estado(i).t === 'faltan');
     $('fila-solo').hidden = !hay; $('solo').checked = !!prefs.soloCumplen;
     const m = minimo(), u = U(), fam = UC.familia || VECINAS.unidades(caras, PV, 'familia');

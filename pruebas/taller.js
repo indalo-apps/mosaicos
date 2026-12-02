@@ -31,7 +31,7 @@ let mal=0,bien=0;const ok=(c,msg)=>{if(c)bien++;else{mal++;console.log('  ✗',m
     await pg.locator('[data-mpp="A4"]').click();
     await pg.locator('#next').click();await pg.waitForTimeout(150);
     const m1=await pg.locator('#stepm').innerText();
-    ok(await pg.locator('#mpr-papel').count()===0&&m1.includes(EN?'On paper':'En papel'),`${loc}: en el primer paso vuelve el recuadro corto «En papel»`);
+    ok(await pg.locator('#mpr-papel').count()===0&&(m1.includes(EN?'On paper':'En papel')||m1.includes(EN?'Your paper':'Tu papel')),`${loc}: en el primer paso vuelve el recuadro corto «Tu papel»`);
     await ir('#a/arrayanes/imprimir');
     ok(await pg.locator('#pp-papel [data-pp="A4"]').getAttribute('aria-pressed')==='true',`${loc}: Imprimir recoge el papel elegido en Trazar`);
     await pg.evaluate(()=>{localStorage.removeItem('laceria-papel-v1');});
@@ -99,7 +99,7 @@ let mal=0,bien=0;const ok=(c,msg)=>{if(c)bien++;else{mal++;console.log('  ✗',m
     ok(await pg.locator('a[href="#recorrido"]').isVisible(),`${loc}: Inicio lleva al recorrido`);
     await ir('#recorrido');
     const reco=await pg.evaluate(()=>({n:document.querySelectorAll('#lista-recorrido>li').length,sig:[...document.querySelectorAll('#lista-recorrido>li')].findIndex(l=>l.classList.contains('sig')),
-      rotos:[...document.querySelectorAll('#lista-recorrido a')].map(a=>a.getAttribute('href')).filter(h=>{const m=h.match(/^#a\/([\w-]+)\//),c=h.match(/^#c\/([\w-]+)$/);return !(m&&PATS[m[1]])&&!(c&&CONS.L.some(x=>x.id===c[1]));})}));
+      rotos:[...document.querySelectorAll('#lista-recorrido a')].map(a=>a.getAttribute('href')).filter(h=>{const m=h.match(/^#a\/([\w-]+)(?:\/|$)/),c=h.match(/^#c\/([\w-]+)$/);return !(m&&PATS[m[1]])&&!(c&&CONS.L.some(x=>x.id===c[1]));})}));
     ok(reco.n===7&&reco.sig===0&&!reco.rotos.length,`${loc}: el recorrido tiene 7 paradas, marca la primera como siguiente y no tiene enlaces rotos (${JSON.stringify(reco)})`);
     ok((await pg.locator('#lista-recorrido>li.sig').innerText()).includes(EN?'Next':'Siguiente'),`${loc}: la parada siguiente lo dice con texto`);
     if(CAP)await pg.screenshot({path:`${CAP}/taller_${loc}_recorrido.png`,fullPage:true});

@@ -141,6 +141,9 @@ const IK = (function(){
       if (t.dataset.b === "ver") abrirInstalar();
       else { st.set(cfg.clave + "-install-hide", 1); b.remove(); sitioAviso(null); }
     });
+    // 3.16 (Mosaicos): si la página tiene un hueco para el aviso (#ik-sitio), va ahí, dentro de la página, y no tapa nada
+    const hueco = document.getElementById("ik-sitio");
+    if (hueco && hueco.offsetParent !== null){ b.classList.add("ik-en-linea"); hueco.appendChild(b); sitioAviso(null); return; }
     document.body.appendChild(b); sitioAviso(b);
   }
 

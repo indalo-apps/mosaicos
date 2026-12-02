@@ -15,6 +15,7 @@
 <section id="v-inicio" class="vista" aria-labelledby="titulo" hidden>
   <div class="portada" aria-hidden="true"><div class="portada-img" id="portada-img"></div><div class="portada-txt"><span class="portada-t">Mosaicos</span><span class="portada-s">Lacería con regla y compás</span></div></div>
   <a class="seguir" id="seguir" href="#inicio" hidden></a>
+  <div id="ik-sitio"></div>
   <div class="monus">
     <a class="monu" href="#alicatados"><span class="monu-img" id="im-alcazar" aria-hidden="true"></span><span class="monu-txt"><h2>Real Alcázar de Sevilla</h2><small id="n-alcazar"></small></span></a>
     <a class="monu" href="#alhambra"><span class="monu-img" id="im-alhambra" aria-hidden="true"></span><span class="monu-txt"><h2>La Alhambra de Granada</h2><small id="n-alhambra"></small></span></a>
@@ -26,7 +27,7 @@
     <a class="acceso" href="#aprender"><span class="acc-ic" id="ic-aprender" aria-hidden="true"></span><span><b>Aprender a trazar</b><small id="n-aprender"></small></span></a>
     <a class="acceso" href="#mis"><span class="acc-ic" id="ic-mis" aria-hidden="true"></span><span><b>Mis dibujos</b><small id="n-mis"></small></span></a>
     <a class="acceso" href="#familias"><span class="acc-ic" id="ic-familias" aria-hidden="true"></span><span><b>Por familias</b><small id="n-familias"></small></span></a>
-    <a class="acceso acceso-ancho" href="#saber"><span class="acc-ic" id="ic-saber" aria-hidden="true"></span><span><b>Aprender más</b><small id="n-saber"></small></span></a>
+    <a class="acceso acceso-ancho" href="#saber"><span class="acc-ic" id="ic-saber" aria-hidden="true"></span><span><b>Saber más</b><small id="n-saber"></small></span></a>
     <a class="acceso" href="#lugares"><span class="acc-ic" id="ic-lugares" aria-hidden="true"></span><span><b>Mapa de lugares</b><small id="n-lugares"></small></span></a>
   </div>
   <p class="hint" id="hint-inicio">Basado en <i>El Real Alcázar de Sevilla con regla y compás</i>, <i>La Alhambra con regla y compás</i>, los libros de Eric Broug y los Tutorial Packs de Samira Mian. Funciona sin conexión.</p>
@@ -80,7 +81,7 @@
     <div class="stage"><p class="paso-chip" id="paso-chip" aria-hidden="true"></p><div id="tzsvg" role="img" aria-label="Dibujo del paso"></div><p class="leyenda-paso" id="leyenda-paso" hidden><span class="lp-prev" aria-hidden="true"></span>Lo ya trazado <span class="lp-act" aria-hidden="true"></span>Este paso</p></div>
     <div class="tzside">
       <div class="ops metodo" id="metodo" role="group" aria-label="Método de trazado" hidden><button data-met="A">📐 Con compás</button><button data-met="B">▦ Con cuadrícula</button></div>
-      <div class="dots" id="dots"></div>
+      <p class="dots-tit" id="dots-tit">Pasos del trazado</p><div class="dots" id="dots" role="group" aria-labelledby="dots-tit"></div>
       <div class="card"><div aria-live="polite" aria-atomic="true"><div class="stepn" id="stepn"></div><h2 class="steph" id="steph"></h2><p id="stept"></p><p class="tip" id="stepc"></p></div><div class="row" style="justify-content:flex-start;gap:8px;margin-top:14px"><button id="prev">← Anterior</button><button id="next" class="on">Siguiente →</button><button id="gocolor" class="on" hidden>Ir a colorear →</button><button id="replay" title="Repetir la animación" aria-label="Repetir la animación">↻</button></div><div class="comprueba" id="stepok" hidden></div><div class="medpapel" id="stepm" hidden></div>
       <details class="ley-tz" id="ley-tz"><summary>Cómo leer el dibujo</summary><ul>
        <li><svg viewBox="0 0 34 12" aria-hidden="true"><line x1="1" y1="6" x2="33" y2="6" stroke="#1f55d6" stroke-width="3.2"/></svg><span>Lo de este paso (en azul y más grueso)</span></li>

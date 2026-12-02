@@ -549,7 +549,7 @@ function pintarGaleria(col){contarGaleria();$('galeria').innerHTML=Object.values
 function cabecera(){$('titulo').innerHTML=PAT.nombre+`<span class="sub">${PAT.lugar} · ${monu(PAT)}</span>`;document.title=PAT.nombre+' · Lacería';$('intro').innerHTML=PAT.intro;$('pie').textContent=PAT.pie;
   document.querySelectorAll('[data-pat]').forEach(b=>{const on=b.dataset.pat===PAT.id;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);});}
 function cambiarPatron(id){if(id===PAT.id)return;guardar();cargar(id);HIST=[];$('deshacer').disabled=true;SEL=-1;guardar();pintarPaletas();cabecera();draw();if(window.trazadoCambio)window.trazadoCambio();}
-$('galeria').addEventListener('click',e=>{const b=e.target.closest('[data-pat]');if(b)location.hash='#a/'+b.dataset.pat+'/trazado';});
+$('galeria').addEventListener('click',e=>{const b=e.target.closest('[data-pat]');if(b)location.hash='#a/'+b.dataset.pat;});
 cargar(new URLSearchParams(location.search).get('patron')||ESTADO.pat);pintarPaletas();cabecera(); // la galería se pinta al abrirla
 draw();
 // ---------- Trazado paso a paso ----------
@@ -686,9 +686,10 @@ const MEDPASO={
     8:[['Ancho de la cinta','Strap width','rw']]},
   zaguan2:{1:[['Lado del cuadrado de 8 × 8','Side of the 8 × 8 square',8],['Lado de cada cuadro','Side of each square',1],['Radio de las circunferencias (2 cuadros)','Radius of the circles (2 squares)',2]],
     4:[['Radio de los cuartos de circunferencia','Radius of the quarter circles',Math.SQRT2]]}};
+const viejasEt=()=>{try{return localStorage.getItem('mosaicos-etapas-viejas')==='1';}catch(e){return false;}};
 function medPaso(){const el=document.getElementById('stepm');if(!el)return;
   if(MODO.c||!window.papelActual){el.hidden=true;return;}
-  if(step===0&&window.papelRapido){window.papelRapido(el);el.hidden=false;return;}
+  if(step===0&&window.papelRapido&&viejasEt()){window.papelRapido(el);el.hidden=false;return;}
   const P=window.papelActual();if(!P){el.hidden=true;return;}
   const kl=PAT.k||1,cmv=v=>window.cmPapel(v*kl*P.G.k);
   const val=v=>{if(v==='rw')return window.cmPapel(PAT.rw*P.G.k);if(typeof v==='string'&&v.startsWith('G.')){const G=PAT.G||{},n=v.slice(2);return cmv(n==='s2'?2*G.s:G[n]);}return cmv(v);};
@@ -696,9 +697,11 @@ function medPaso(){const el=document.getElementById('stepm');if(!el)return;
   if(!L){L=step===0?P.med:P.med.slice(0,1);
     // 3.5: en los pasos sin medidas propias (los de cuadrícula), también cuánto mide el módulo entero
     if(step>0&&P.R&&P.R.red){const a=Math.hypot(...P.R.red.A)*P.G.k,b=Math.hypot(...P.R.red.B)*P.G.k;L=L.concat([[tr('Cada módulo','Each module'),Math.abs(a-b)<0.05?tr(`${window.cmPapel(a)} de lado`,`${window.cmPapel(a)} per side`):`${window.cmPapel(a).replace(' cm','')} × ${window.cmPapel(b)}`]]);}}
-  el.innerHTML=`<p class="mp-t">${icono('regla')}<b>${tr('En papel','On paper')}</b> <span>· ${P.desc}</span> <button type="button" class="enlace" id="mp-cambiar">${tr('Cambiar','Change')}</button></p><ul>`+L.map(([t,v])=>`<li>${t}: <b>${v}</b></li>`).join('')+'</ul>';
+  // 3.16: el papel se elige en «1 · Tu papel»; aquí solo se resume, con un enlace para cambiarlo allí
+  const sinElegir=!P.ext&&!viejasEt();
+  el.innerHTML=`<p class="mp-t">${icono('regla')}<b>${tr('Tu papel','Your paper')}</b> <span>· ${sinElegir?tr('aún sin elegir; de momento, ','not chosen yet; for now, '):''}${P.desc}</span></p><ul>`+L.map(([t,v])=>`<li>${t}: <b>${v}</b></li>`).join('')+'</ul>'+`<p class="mp-mas"><button type="button" class="enlace" id="mp-cambiar">${sinElegir?tr('Elegir el papel en «1 · Tu papel»','Choose the paper in «1 · Your paper»'):tr('Cambiar en «1 · Tu papel»','Change it in «1 · Your paper»')}</button></p>`;
   el.hidden=false;
-  document.getElementById('mp-cambiar').onclick=()=>{location.hash='#a/'+PAT.id+'/imprimir';setTimeout(()=>{const d=document.getElementById('ts-papel');if(d){d.scrollIntoView({block:'start',behavior:'smooth'});}},350);};}
+  document.getElementById('mp-cambiar').onclick=()=>{if(!viejasEt()){location.href='alicatados.html#e/'+PAT.id+'/proyecto';return;}location.hash='#a/'+PAT.id+'/imprimir';setTimeout(()=>{const d=document.getElementById('ts-papel');if(d){d.scrollIntoView({block:'start',behavior:'smooth'});}},350);};}
 let tinta=false; // v2.18: «Entintar» enseña qué se repasa con tinta; cualquier cambio de paso vuelve al trazado
 function show(){
   tinta=false;pintarTintaUI();

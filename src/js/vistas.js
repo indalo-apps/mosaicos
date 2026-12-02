@@ -92,6 +92,9 @@ function alicatados(col){col=col||'alcazar';mostrar('alicatados');tono(col);cons
 const ETAPA_NUEVA={proyecto:'proyecto',teselar:'teselar',imprimir:'papel',colorear:'colorear'};
 const viejas=()=>{try{return localStorage.getItem('mosaicos-etapas-viejas')==='1';}catch(e){return false;}};
 window.etapaNueva=(id,etapa)=>{if(viejas()||!ETAPA_NUEVA[etapa])return false;location.href='alicatados.html#e/'+id+'/'+ETAPA_NUEVA[etapa];return true;};
+// 3.16: abrir un alicatado sin etapa lleva la primera vez a «1 · Tu papel» (el orden del trabajo en papel); después, a Trazar
+const papelTrazar=id=>{try{return (JSON.parse(localStorage.getItem('mosaicos-papel-trazar')||'{}'))[id]||null;}catch(e){return null;}};
+function entradaAlic(id){if(viejas()||papelTrazar(id))return 'trazado';const h=PATS[id]&&hechoDe(PATS[id]);return h&&(h.t||h.c||h.p)?'trazado':'proyecto';}
 function alicatado(id,etapa){if(!PATS[id]){location.hash='#alicatados';return;}if(window.etapaNueva(id,etapa))return;if(!ETAPAS.includes(etapa))etapa='trazado';
   const antes=MODO.c;MODO.c=null;mostrar('a');tono(PATS[id].coleccion||'alcazar');
   if(PAT.id!==id)cambiarPatron(id);else if(antes||!$('dots').children.length)window.trazadoCambio();
@@ -112,12 +115,13 @@ const recoHechos=()=>RECORRIDO.filter(([id])=>PATS[id]&&hechoDe(PATS[id]).t).len
 function recorrido(){mostrar('recorrido');cab(tr('Recorrido para empezar','A path to get started'),tr('Siete alicatados, del más fácil al más difícil','Seven tile patterns, from easiest to hardest'),'#inicio',tr('Si no sabes por dónde empezar, sigue este orden. Cada alicatado enseña algo que usarás en el siguiente.','If you do not know where to start, follow this order. Each tile pattern teaches something you will use in the next one.'));
   const L=RECORRIDO.filter(([id])=>PATS[id]);let sig=L.findIndex(([id])=>!hechoDe(PATS[id]).t);
   $('lista-recorrido').innerHTML=L.map(([id,que,cons],i)=>{const p=PATS[id],C=cons.map(c=>CONS.L.find(x=>x.id===c)).filter(Boolean);
-    return `<li class="reco${i===sig?' sig':''}"><a class="reco-a" href="#a/${id}/trazado">${miniatura(p).replace('width="48" height="48"','width="104" height="104"')}<span class="reco-txt"><small>${i===sig?`<b class="reco-sig">${tr('Siguiente','Next')} · </b>`:''}${tr('Parada','Stop')} ${i+1} · ${monu(p)}</small><b>${p.nombre}</b><span class="reco-que">${lt(que)}</span>${datosPat(p)}${chipsHecho(p)}</span></a>`
+    return `<li class="reco${i===sig?' sig':''}"><a class="reco-a" href="#a/${id}">${miniatura(p).replace('width="48" height="48"','width="104" height="104"')}<span class="reco-txt"><small>${i===sig?`<b class="reco-sig">${tr('Siguiente','Next')} · </b>`:''}${tr('Parada','Stop')} ${i+1} · ${monu(p)}</small><b>${p.nombre}</b><span class="reco-que">${lt(que)}</span>${datosPat(p)}${chipsHecho(p)}</span></a>`
       +(C.length?`<p class="reco-antes">${tr('Antes, practica en Aprender:','First, practice in Learn:')} `+C.map(c=>`<a href="#c/${c.id}">${lt(c.nombre)}</a>`).join('')+'</p>':'')+'</li>';}).join('');}
 // ---- 3.14 · Por familias y mapa de lugares (todas las colecciones; datos de herramientas/indice.js)
 const ICO_IDX=x=>x.h.startsWith('estrellas')?'estrellas-icono.svg':x.h.startsWith('rosetas')?'rosetas-icono.svg':null;
 const COL_IDX=x=>x.col==='Estrellas'?tr('Estrellas','Stars'):x.col==='Rosetas'?tr('Rosetas','Rosettes'):x.col;
-const imgIdx=(x,t)=>{const ic=ICO_IDX(x);if(ic)return `<img src="${ic}" alt="" width="${t}" height="${t}" class="mis-ic">`;const p=PATS[x.id];return p?miniatura(p).replace('width="48" height="48"',`width="${t}" height="${t}"`):'';};
+// 3.16: cada patrón con su miniatura (herramientas/miniaturas.js), no el mismo icono para todos
+const imgIdx=(x,t)=>{const ic=ICO_IDX(x);if(ic)return `<img src="miniaturas/${x.h.startsWith('estrellas')?'estrellas':'rosetas'}-${x.id}.webp" alt="" width="${t}" height="${t}" class="mis-ic" loading="lazy" onerror="this.onerror=null;this.src='${ic}'">`;const p=PATS[x.id];return p?miniatura(p).replace('width="48" height="48"',`width="${t}" height="${t}"`):'';};
 const itemIdx=x=>`<li><a href="${x.h}">${imgIdx(x,48)}<span>${esc0(x.nombre)} <span class="mis-col">· ${COL_IDX(x)}</span><small class="idx-l">${esc0(x.lugar||'')}${x.ciudad?' · '+esc0(x.ciudad):''}</small></span></a></li>`;
 function familias(){mostrar('familias');const T=FAMILIAS.textos(EN);
   cab(tr('Por familias','By families'),tr('Las estrellas según sus puntas y su red','Stars by their points and their grid'),'#inicio',tr('Cada familia de estrellas va en su red: las de 8 en la cuadrada, las de 6 y 12 en la hexagonal, y las de 10 se las arreglan como pueden. Toca un patrón para abrirlo.','Each family of stars goes on its own grid: 8-pointed ones on the square grid, 6 and 12 on the hexagonal one, and 10-pointed ones manage as best they can. Tap a pattern to open it.'));
@@ -182,7 +186,7 @@ function fichaPDF(nivel){const doc=PDFS.pagina(21,29.7),t=(x,y,s,pt,g)=>doc.text
   t(2,28.6,'Mosaicos · indalo-apps.github.io/mosaicos · Uso educativo gratuito.',8,0.4);
   return doc.blob();}
 function saber(){mostrar('saber');
-  cab(tr('Aprender más','Learn more'),tr('La geometría que hay debajo','The geometry underneath'),'#inicio','');
+  cab(tr('Saber más','More to know'),tr('La geometría que hay debajo','The geometry underneath'),'#inicio','');
   $('saber-teselas').innerHTML=TESEL.map(([k,v,n])=>`<figure><div class="sab-svg">${HANKIN.svg(k,HANKIN.REDES[k].def,true)}</div><figcaption><b>${v}</b> · ${n}</figcaption></figure>`).join('');
   $('saber-girih').innerHTML=girihSvg();$('saber-tiempo').innerHTML=lineaTiempo();pintarReto();
   ['primaria','eso'].forEach(n=>{$('ficha-'+n).onclick=async()=>{const b=fichaPDF(n),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=`mosaicos-ficha-${n}.pdf`;document.body.appendChild(a);a.click();a.remove();$('ficha-msg').textContent=tr('Ficha descargada.','Worksheet downloaded.');};});
@@ -455,7 +459,10 @@ async function plantillaHojas(){const R=tsConstruir(EX.c,EX.r,true,false),G=calc
 // Medidas de la figura de partida para el papel elegido (para «En papel» y para Trazar)
 function medidasPapel(G){const kl=PAT.k||1;return (BASE[PAT.id]||[]).map(([t,te,v])=>[tr(t,te),cm(v*kl*G.k)]);}
 let PAC=null;
-window.papelActual=()=>{const key=JSON.stringify([PAT.id,EX.c,EX.r,TS.forma,PP]);if(PAC&&PAC.key===key)return PAC.v;const R=tsConstruir(EX.c,EX.r,false,false),G=calcPapel(R);PAC={key,v:null};return PAC.v=G.ok?{R,G,med:medidasPapel(G),desc:`${PP.p==='med'?tr('papel a medida','custom paper'):PP.p} ${G.ori==='h'?tr('horizontal','landscape'):tr('vertical','portrait')} · ${EX.c} × ${EX.r} ${tr('módulos','modules')}`}:null;};
+// 3.16: si en «Tu papel» (alicatados.html) ya se eligió papel y tamaño, Trazar usa esa escala (k: cm por unidad del alicatado)
+const descTuPapel=X=>(X.p==='medida'?tr(`papel de ${num(X.w)} × ${num(X.h)} cm`,`${num(X.w)} × ${num(X.h)} cm paper`):`${X.p} ${X.o==='h'?tr('horizontal','landscape'):tr('vertical','portrait')}`)+' · '+(Math.abs(X.l[0]-X.l[1])<0.01?tr(`pieza de ${num(X.l[0],1)} cm de lado`,`${num(X.l[0],1)} cm tile`):tr(`pieza de ${num(X.l[0],1)} × ${num(X.l[1],1)} cm`,`${num(X.l[0],1)} × ${num(X.l[1],1)} cm tile`));
+window.papelActual=()=>{const X=viejas()?null:papelTrazar(PAT.id);if(X&&X.k>0){const key=JSON.stringify([PAT.id,EX.c,EX.r,TS.forma,X]);if(PAC&&PAC.key===key)return PAC.v;const R=tsConstruir(EX.c,EX.r,false,false),G={ok:true,k:X.k*10};PAC={key,v:null};return PAC.v={R,G,med:medidasPapel(G),desc:descTuPapel(X),ext:true};}
+  const key=JSON.stringify([PAT.id,EX.c,EX.r,TS.forma,PP]);if(PAC&&PAC.key===key)return PAC.v;const R=tsConstruir(EX.c,EX.r,false,false),G=calcPapel(R);PAC={key,v:null};return PAC.v=G.ok?{R,G,med:medidasPapel(G),desc:`${PP.p==='med'?tr('papel a medida','custom paper'):PP.p} ${G.ori==='h'?tr('horizontal','landscape'):tr('vertical','portrait')} · ${EX.c} × ${EX.r} ${tr('módulos','modules')}`}:null;};
 window.cmPapel=cm;
 // v2.20: «¿En qué papel vas a dibujar?» en el objetivo de Trazar, para saber la medida de partida antes del primer paso
 window.papelRapido=function(el){
@@ -580,7 +587,7 @@ function ruta(){let h=decodeURIComponent(location.hash.slice(1));
   if(h==='glosario'){inicio();setTimeout(abrirGlo,60);return;} // 3.5: enlace al glosario desde Estrellas y Rosetas
   if(h==='aprender')return aprender();if(h==='alicatados')return alicatados('alcazar');if(h==='alhambra')return alicatados('alhambra');if(h==='mis')return mis();if(h==='recorrido')return recorrido();if(h==='familias')return familias();if(h==='saber')return saber();if(h==='lugares')return lugares();
   let m=h.match(/^c\/([\w-]+)$/);if(m)return construccion(m[1]);
-  m=h.match(/^a\/([\w-]+)(?:\/(\w+))?$/);if(m)return alicatado(m[1],m[2]||'trazado');
+  m=h.match(/^a\/([\w-]+)(?:\/(\w+))?$/);if(m)return alicatado(m[1],m[2]||entradaAlic(m[1]));
   inicio();}
 const pantalla=()=>decodeURIComponent(location.hash.slice(1)).replace(/^(a\/[\w-]+)\/\w+$/,'$1')||'inicio';let PANT=pantalla();
 addEventListener('hashchange',()=>{document.querySelectorAll('.dlg:not([hidden])').forEach(d=>window.cerrarDlg&&window.cerrarDlg(d.id));ruta();scrollTo(0,0);

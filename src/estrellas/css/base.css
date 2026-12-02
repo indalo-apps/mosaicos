@@ -44,7 +44,7 @@ button:disabled{opacity:.45;cursor:default}
 .volver{flex:0 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:none;border:0;color:var(--accent);font-weight:600;padding:8px 6px}
 .marca{display:flex;align-items:center;gap:8px;color:var(--ink);text-decoration:none;font:600 calc(22px * var(--esc))/1 "Cormorant Garamond",Georgia,serif;min-height:44px}
 .marca svg{width:26px;height:26px;color:var(--accent)}
-.redondo{border-radius:50%;width:44px;height:44px;padding:0;display:grid;place-items:center}
+.redondo{flex:none;border-radius:50%;width:44px;height:44px;padding:0;display:grid;place-items:center}
 .redondo svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
 main{max-width:1180px;margin:0 auto;padding:14px 16px 30px}
 .pie{text-align:center;padding:8px 0 24px}
@@ -169,7 +169,7 @@ label.fila{cursor:pointer}
 .ts-ley{display:flex;flex-wrap:wrap;gap:6px 16px;margin:8px 0 0;padding:0;list-style:none;font-size:calc(14px * var(--esc))}
 .ts-ley li{display:flex;align-items:center;gap:6px}
 .ts-ley svg{width:34px;height:16px;flex:none}
-.dib .ts-pieza{fill:var(--d-marca);fill-opacity:.12;stroke:var(--d-marca);stroke-width:3;vector-effect:non-scaling-stroke}
+.dib .ts-pieza{fill:var(--d-fondo,#fffdf8);fill-opacity:.55;stroke:var(--d-marca);stroke-width:3;vector-effect:non-scaling-stroke}
 .dib .ts-fina{fill:none;stroke:var(--d-marca);stroke-width:1;stroke-opacity:.55;vector-effect:non-scaling-stroke}
 .dib .med{fill:var(--ink);stroke:var(--card);paint-order:stroke;font-family:inherit;font-weight:700;stroke-linejoin:round}
 .dib .med-l{fill:none;stroke:var(--d-marca);stroke-width:2;stroke-dasharray:1 3;stroke-linecap:round;vector-effect:non-scaling-stroke}
@@ -195,3 +195,6 @@ label.fila{cursor:pointer}
 .comprueba ul{margin:0;padding-left:1.1em}.comprueba li{margin:3px 0}
 .repaso a{display:inline-flex;align-items:center;min-height:44px}
 .dib .cinta-g .t0{stroke-width:var(--cw);vector-effect:none;stroke-linecap:round;stroke-linejoin:round}
+
+/* 3.16: banda clara bajo los bordes de Teselar (se distinguen por claridad y grosor, no solo por el color) */
+.dib .ts-halo{fill:none;stroke:var(--d-fondo,#fffdf8);stroke-width:5;stroke-linejoin:round;vector-effect:non-scaling-stroke;opacity:.9}

@@ -49,7 +49,7 @@ let mal=0,bien=0;const ok=(c,msg)=>{if(c)bien++;else{mal++;console.log('  ✗',m
       const x=await p.evaluate(()=>{const fila=[...document.querySelectorAll('.cab-top>a,.cab-top>button')].filter(e=>!e.hidden&&e.offsetParent).map(e=>Math.round(e.getBoundingClientRect().top));
         const peq=[...document.querySelectorAll('button,a[href],input,select,summary')].filter(e=>{if(!e.offsetParent||e.closest('.dlg'))return false;let r=e.getBoundingClientRect();const l=e.closest('.row');if(/checkbox|color|range/.test(e.type)&&l)r=l.getBoundingClientRect();return r.width>0&&(r.width<43.5||r.height<43.5);}).map(e=>(e.id||e.className||e.tagName)+' '+(e.innerText||'').trim().slice(0,15));
         scrollTo(0,1e6);const pie=document.querySelector('footer').getBoundingClientRect().bottom,ban=document.getElementById('ik-banner');
-        return {filas:new Set(fila).size,peq,ancho:document.documentElement.scrollWidth,tapa:ban?pie>ban.getBoundingClientRect().top+1:false};});
+        return {filas:new Set(fila).size,peq,ancho:document.documentElement.scrollWidth,tapa:ban&&getComputedStyle(ban).position==='fixed'?pie>ban.getBoundingClientRect().top+1:false};});
       ok(x.filas===1,`${r}: los botones de la cabecera ocupan ${x.filas} filas`);
       ok(!x.peq.length,`${r}: toques de menos de 44 px: ${x.peq.join(', ')}`);
       ok(x.ancho<=w,`${r}: la página mide ${x.ancho} px de ancho`);

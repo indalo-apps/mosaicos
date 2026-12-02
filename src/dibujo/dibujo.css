@@ -62,3 +62,7 @@ details summary{min-height:44px;display:flex;align-items:center;cursor:pointer}
 .msg{min-height:1.4em;color:var(--muted)}
 .dib.grises{filter:grayscale(1)}
 .orden-pintar{margin:0;padding-left:22px}.orden-pintar li{margin:0 0 6px}.orden-pintar li>i{display:inline-block;width:18px;height:18px;border-radius:4px;border:1px solid #8a8478;vertical-align:-4px;margin-right:8px}.orden-pintar li.sin>i{background:#fffdf8}
+
+/* kit 1.7: más paletas plegadas; casillas y filas de 44 px */
+.mas-pal{margin-top:8px}.mas-pal>summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:600}
+label.fila{min-height:44px}label.fila input[type=checkbox]{width:28px;height:28px;flex:none}

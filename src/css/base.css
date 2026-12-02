@@ -74,11 +74,12 @@ input[type=range]{width:130px;accent-color:var(--accent)}
 .seguir small{display:block;opacity:.85}
 .seguir b{font-size:calc(17px * var(--esc))}
 .grupo-t{font:600 calc(13px * var(--esc)) Inter;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:20px 0 8px}
-.lista-c{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:8px}
+.lista-c{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:8px}
 .lista-c a{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 12px;text-decoration:none;color:var(--ink);min-height:56px}
 .lista-c a:hover{border-color:#bfb4a0}
 .lista-c svg{width:48px;height:48px;flex:none;border-radius:6px}
-.lista-c span{flex:1}
+.lista-c span{flex:1;min-width:0;overflow-wrap:break-word}
+.lista-c small.idx-l{white-space:normal;display:block} /* 3.16: los lugares largos ya no ensanchan la página */
 .lista-c small{color:var(--muted);white-space:nowrap}
 .lista-c small.hecha{color:var(--accent);font-weight:600}
 #v-alicatados .galeria{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px;margin:0;padding:0;overflow:visible}
@@ -105,7 +106,7 @@ input[type=range]{width:130px;accent-color:var(--accent)}
 .acciones .msg{margin:0;min-height:0}
 .paso-chip{font-size:calc(12px * var(--esc));color:var(--muted);margin:0 0 8px;letter-spacing:.04em}
 .gal-n{margin:12px 0 0;color:var(--muted);font-size:calc(12.5px * var(--esc))}
-@media (pointer:coarse){.solo-teclado{display:none}}
+@media (pointer:coarse),(hover:none){.solo-teclado{display:none}}
 .tabs button{padding:8px 14px}
 .tab{display:none}.tab.show{display:grid}
 section.tab.show{display:block}
@@ -113,6 +114,7 @@ section.tab.show{display:block}
 @media (max-width:760px){.tz{grid-template-columns:1fr}}
 .tzside{display:flex;flex-direction:column;gap:12px}
 .dots{display:flex;gap:4px;flex-wrap:wrap}
+.dots-tit{margin:0 0 6px;font-size:.82rem;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)} /* 3.16: que no se confundan con las etapas 1 a 5 */
 .dots button{width:30px;height:30px;padding:0;border-radius:50%;font-size:12px}
 .stepn{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
 .card h3,.card h2.steph{font:600 calc(23px * var(--esc))/1.15 "Cormorant Garamond",Georgia,serif;margin:4px 0 8px;text-transform:none;letter-spacing:0;color:var(--ink)}
@@ -447,5 +449,5 @@ html[data-tema="oscuro"] .lug-mar{fill:#22313a}html[data-tema="oscuro"] .lug-tie
 .sab-grid figcaption,.girih figcaption{font-size:.9rem;margin-top:4px}
 .girih svg{width:100%;height:110px;display:block}.gi-p{fill:#f1e4c4;stroke:#8a7a55;stroke-width:.03}.gi-l{fill:none;stroke:#1f5f5b;stroke-width:.07;stroke-linecap:round}
 .tiempo{list-style:none;padding:0;margin:8px 0;border-left:3px solid var(--line);padding-left:14px}
-.tiempo li{margin:0 0 10px;display:flex;flex-direction:column}.tiempo b{font-size:.95rem}.tiempo a{min-height:32px;display:inline-flex;align-items:center}
+.tiempo li{margin:0 0 10px;display:flex;flex-direction:column}.tiempo b{font-size:.95rem}.tiempo a{min-height:44px;display:inline-flex;align-items:center}
 .reto-q{font-weight:600}.reto-ops button{min-height:44px}.reto-bien{outline:3px solid #1f8c50}

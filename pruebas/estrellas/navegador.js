@@ -89,7 +89,7 @@ async function axe(p, donde) {
         if (antes === despues) fallo(`${id}: al tocar una pieza no se pinta`); else ok++;
         await p.click('#desh'); if (await p.getAttribute('#dib path.cara', 'fill') !== antes) fallo(`${id}: Deshacer no devuelve el color`); else ok++;
         // 1.3: tocar una paleta pinta toda la estrella; con una carta, todo pasa a sus pinturas
-        await p.click('#paletas button[data-p="1"]');
+        await p.evaluate(() => { const d = document.getElementById('mas-pal'); if (d) d.open = true; }); await p.click('#paletas button[data-p="1"]');
         const r = await p.evaluate(() => { const f = [...document.querySelectorAll('#dib path.cara')].map(x => x.getAttribute('fill')); return { sin: f.filter(x => x === '#fffdf8').length, n: new Set(f).size }; });
         if (r.sin || r.n < 2) fallo(`${id}: la paleta no pinta toda la estrella (${r.sin} sin pintar, ${r.n} colores)`); else ok++;
         // 2.1: volver a tocar la paleta (o «Cambiar los colores de sitio») cambia de sitio los mismos colores
@@ -106,7 +106,7 @@ async function axe(p, donde) {
         if (c.fuera || !c.lista || c.pincel !== 60) fallo(`${id}: la carta Van Gogh no se aplica (${c.fuera} colores fuera, ${c.lista} en la lista, ${c.pincel} en el pincel)`); else ok++;
         if (id === IDS[0]) await axe(p, `${id}/colorear con la carta (${nombre})`);
         // 2.5 · Kit de dibujo: paletas en tres grupos, «Lista de la compra» y sin «Otro color» (descartado en Estrellas)
-        const kd = await p.evaluate(() => ({ g: document.querySelectorAll('#paletas .grupo-pal').length, t: [...document.querySelectorAll('#paletas button')].every(b => b.querySelectorAll('.pal-tira i').length >= 4), compra: !!document.getElementById('compra') && !document.getElementById('compra').disabled, otro: !!document.getElementById('otro') }));
+        const kd = await p.evaluate(() => ({ g: new Set([...document.querySelectorAll('#paletas .grupo-pal')].map(x => x.textContent)).size, t: [...document.querySelectorAll('#paletas button')].every(b => b.querySelectorAll('.pal-tira i').length >= 4), compra: !!document.getElementById('compra') && !document.getElementById('compra').disabled, otro: !!document.getElementById('otro') }));
         if (kd.g !== 3 || !kd.t || !kd.compra || kd.otro) fallo(`${id}: colorear del kit (${JSON.stringify(kd)})`); else ok++;
         await p.click('#cartas button[data-cv=""]');
         await p.click('#borrar');

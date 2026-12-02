@@ -40,3 +40,5 @@
 .ik-nueva-si{background:var(--paper,#f6f2ea);color:var(--ink,#22201c);border:0}
 .ik-nueva-no{background:transparent;color:var(--paper,#f6f2ea);border:1px solid currentColor}
 @media (prefers-reduced-motion:no-preference){.ik-nueva{animation:ik-sube .25s ease-out}@keyframes ik-sube{from{transform:translate(-50%,20px);opacity:0}}}
+
+.ik-banner.ik-en-linea{position:static;transform:none;width:auto;max-width:none;margin:0 0 14px;box-shadow:none}

@@ -8,6 +8,7 @@
   const EN_WEB=/\.github\.io$/.test(location.hostname)||location.hostname==='localhost';
   // ---- Preferencias: letra y tema ----
   const PREF=Object.assign({letra:'normal',tema:'auto'},store.get('rosetas-pref-v1',{}));
+  PREF.idioma=(store.get('laceria-pref-v1',{})||{}).idioma||'auto';   // 3.15: el idioma es el mismo en toda la app
   function aplicarPref(){
     const r=document.documentElement;
     if(PREF.letra==='normal')r.removeAttribute('data-letra');else r.setAttribute('data-letra',PREF.letra);
@@ -19,6 +20,7 @@
     document.querySelectorAll('[data-op]').forEach(g=>g.querySelectorAll('button').forEach(b=>{const on=b.dataset.val===PREF[g.dataset.op];b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)}));
   }
   document.querySelectorAll('[data-op]').forEach(g=>g.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const antes=PREF[g.dataset.op];PREF[g.dataset.op]=b.dataset.val;store.set('rosetas-pref-v1',PREF);aplicarPref();
+    if(g.dataset.op==='idioma'&&antes!==b.dataset.val){const L=store.get('laceria-pref-v1',{})||{};L.idioma=b.dataset.val;store.set('laceria-pref-v1',L);setTimeout(()=>location.reload(),150);}
     void antes;}));
   aplicarPref();
   // ---- Ventanas ----

@@ -11,7 +11,7 @@ const CASOS = {
 };
 (async () => {
   const b = await chromium.launch({ executablePath: process.env.CHROME || undefined, args: ['--no-sandbox'] });
-  const p = await (await b.newContext({ viewport: { width: 1100, height: 850 }, locale: 'es-ES' })).newPage(); const errs = [];
+  const p = await (await b.newContext({ viewport: { width: 1100, height: 850 }, locale: 'es-ES' })).newPage(); const errs = []; await p.addInitScript(() => { try { localStorage.setItem('mosaicos-etapas-viejas', '1'); } catch (e) { } });
   p.on('pageerror', e => errs.push(e.message)); p.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });
   for (const [id, C] of Object.entries(CASOS)) {
     await p.goto(URL0 + `#a/${id}/teselar`); await p.waitForTimeout(600);

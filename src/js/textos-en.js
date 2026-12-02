@@ -127,6 +127,7 @@ const ES_EN={
  "Aprieta poco (el surco recoge pigmento) y deja poco grafito: bajo la acuarela ya no se borra. Encinta la hoja a una tabla antes de calcar.":"Press lightly (the groove collects pigment) and leave little graphite: under watercolour it no longer erases. Tape the sheet to a board before tracing.",
  "Calcar":"Transfer",
  "Pintar":"Paint",
+ "Tu papel":"Your paper",
  "Siguiente: calcar →":"Next: transfer →",
  "Siguiente: pintar →":"Next: paint →",
  "← Teselar":"← Tessellate",

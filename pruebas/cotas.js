@@ -6,7 +6,7 @@ const {chromium}=require('playwright');
 const U='http://localhost:8765/index.html';
 const PAPELES=[['A4','v',30,1,3],['A4','v',15,2,2],['A4','h',15,3,2],['A5','v',15,1,1],['A3','v',20,2,4],['A4','v',30,1,1],['A5','h',10,4,1],['A4','v',50,2,3]];
 (async()=>{const b=await chromium.launch({executablePath:process.env.CHROME||'/usr/bin/google-chrome'});let mal=0,bien=0;
-  const pg=await b.newPage({viewport:{width:390,height:844},locale:'es-ES'});pg.on('pageerror',e=>{mal++;console.log('  ✗ error de JavaScript:',e.message);});
+  const pg=await b.newPage({viewport:{width:390,height:844},locale:'es-ES'});await pg.addInitScript(()=>{try{localStorage.setItem('mosaicos-etapas-viejas','1')}catch(e){}});pg.on('pageerror',e=>{mal++;console.log('  ✗ error de JavaScript:',e.message);});
   await pg.goto(U+'#inicio');const pats=await pg.evaluate(()=>Object.keys(PATS));
   for(const [p,ori,m,c,r] of PAPELES){
     await pg.evaluate(([p,ori,m,c,r])=>{localStorage.setItem('laceria-papel-v1',JSON.stringify({p,ori,m}));const e=JSON.parse(localStorage.getItem('laceria-export-v1')||'{}');e.c=c;e.r=r;localStorage.setItem('laceria-export-v1',JSON.stringify(e));},[p,ori,m,c,r]);

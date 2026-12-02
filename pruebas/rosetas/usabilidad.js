@@ -12,7 +12,7 @@ const desborda = p => p.evaluate(() => document.documentElement.scrollWidth > in
 (async () => {
   const b = await chromium.launch({ executablePath: process.env.CHROME || undefined, args: ['--no-sandbox'] });
   for (const [w, h] of [[375, 667], [390, 844]]) {
-    const ctx = await b.newContext({ viewport: { width: w, height: h }, hasTouch: true, isMobile: true, userAgent: UA });
+    const ctx = await b.newContext({ locale: 'es-ES', viewport: { width: w, height: h }, hasTouch: true, isMobile: true, userAgent: UA });
     const p = await ctx.newPage();
     await p.goto(URL0 + '#inicio'); await p.waitForTimeout(1700);
     comprobar(await p.$('#ik-banner'), `${w}×${h}: no sale el aviso de instalar`);

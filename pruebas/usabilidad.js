@@ -13,7 +13,7 @@ const TAM=[[375,667],[390,844]];
 let mal=0,bien=0;const ok=(c,msg)=>{if(c)bien++;else{mal++;console.log('  ✗',msg);}};
 (async()=>{const b=await chromium.launch({executablePath:process.env.CHROME||'/usr/bin/google-chrome'});
   const nuevo=async(w,h,o={})=>{const c=await b.newContext({viewport:{width:w,height:h},isMobile:true,hasTouch:true,deviceScaleFactor:2,locale:'es-ES',userAgent:UA,...o});
-    const p=await c.newPage();p.on('pageerror',e=>{mal++;console.log('  ✗ error de JavaScript:',e.message);});return [c,p];};
+    const p=await c.newPage();await p.addInitScript(()=>{try{localStorage.setItem('mosaicos-etapas-viejas','1')}catch(e){}});p.on('pageerror',e=>{mal++;console.log('  ✗ error de JavaScript:',e.message);});return [c,p];};
   for(const [w,h] of TAM){console.log(`· ${w}×${h}`);
     const [c,p]=await nuevo(w,h);await p.goto(U+'#inicio');await p.waitForSelector('#ik-banner',{timeout:6000}).catch(()=>{});
     ok(await p.locator('#ik-banner').count()===1,`${w}: debería salir el aviso de instalar (la prueba lo necesita)`);

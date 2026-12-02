@@ -7,7 +7,7 @@
   Mosaicos · Lacería con regla y compás (Real Alcázar de Sevilla y la Alhambra)
   © 2026 Carlos Moreno Otto. Todos los derechos reservados.
 -->
-<meta name="app-version" content="3.14">
+<meta name="app-version" content="3.15">
 <meta name="theme-color" content="#1f5f5b" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#15191a" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -982,10 +982,11 @@ const IK = (function(){
   <div id="lista-mis"></div>
 </section>
 <div class="barra-tabs" id="barra-etapas"><div class="tabs etapas" role="tablist" aria-label="Etapas">
-  <button role="tab" id="t-trazado" aria-controls="tab-trazado" data-tab="trazado"><span>1</span>Trazar</button>
-  <button role="tab" id="t-teselar" aria-controls="tab-teselar" data-tab="teselar"><span>2</span>Teselar</button>
-  <button role="tab" id="t-imprimir" aria-controls="tab-imprimir" data-tab="imprimir"><span>3</span>Calcar</button>
-  <button role="tab" id="t-colorear" aria-controls="tab-colorear" data-tab="colorear"><span>4</span>Pintar</button></div></div>
+  <button role="tab" id="t-proyecto" data-tab="proyecto"><span>1</span>Tu papel</button>
+  <button role="tab" id="t-trazado" aria-controls="tab-trazado" data-tab="trazado"><span>2</span>Trazar</button>
+  <button role="tab" id="t-teselar" aria-controls="tab-teselar" data-tab="teselar"><span>3</span>Teselar</button>
+  <button role="tab" id="t-imprimir" aria-controls="tab-imprimir" data-tab="imprimir"><span>4</span>Calcar</button>
+  <button role="tab" id="t-colorear" aria-controls="tab-colorear" data-tab="colorear"><span>5</span>Pintar</button></div></div>
 <section id="tab-trazado" class="tab" role="tabpanel" aria-labelledby="t-trazado">
   <div class="tz">
     <div class="stage"><p class="paso-chip" id="paso-chip" aria-hidden="true"></p><div id="tzsvg" role="img" aria-label="Dibujo del paso"></div><p class="leyenda-paso" id="leyenda-paso" hidden><span class="lp-prev" aria-hidden="true"></span>Lo ya trazado <span class="lp-act" aria-hidden="true"></span>Este paso</p></div>
@@ -1357,6 +1358,7 @@ const ES_EN={
  "Aprieta poco (el surco recoge pigmento) y deja poco grafito: bajo la acuarela ya no se borra. Encinta la hoja a una tabla antes de calcar.":"Press lightly (the groove collects pigment) and leave little graphite: under watercolour it no longer erases. Tape the sheet to a board before tracing.",
  "Calcar":"Transfer",
  "Pintar":"Paint",
+ "Tu papel":"Your paper",
  "Siguiente: calcar →":"Next: transfer →",
  "Siguiente: pintar →":"Next: paint →",
  "← Teselar":"← Tessellate",
@@ -4355,7 +4357,7 @@ document.querySelector('.tabs').addEventListener('keydown',e=>{if(e.key!=='Arrow
   const E=['trazado','teselar','imprimir','colorear'],i=E.findIndex(n=>document.getElementById('tab-'+n).classList.contains('show')),n=E[(i+(e.key==='ArrowRight'?1:3))%4];tab(n);document.querySelector(`[data-tab="${n}"]`).focus();});
 document.addEventListener('keydown',e=>{if(e.target.closest&&(e.target.closest('.tabs')||e.target.closest('#svg')||e.target.closest('input,textarea,select')))return;if(!document.getElementById('tab-trazado').classList.contains('show')||document.querySelector('.dlg:not([hidden])')||document.getElementById('ik-sheet'))return;
   if(e.key==='ArrowRight'&&step<pasos().length){step++;show();}else if(e.key==='ArrowLeft'&&step>0){step--;show();}});
-function tab(n,sinHash){document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('show',x.id==='tab-'+n));
+function tab(n,sinHash){if(!MODO.c&&window.etapaNueva&&window.etapaNueva(PAT.id,n))return;document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('show',x.id==='tab-'+n));
   document.querySelectorAll('[data-tab]').forEach(b=>{const on=b.dataset.tab===n;b.classList.toggle('on',on);b.setAttribute('aria-selected',on);b.tabIndex=on?0:-1;});
   if(!sinHash&&!MODO.c){const h='#a/'+PAT.id+'/'+n;if(location.hash!==h)location.hash=h;}
   if(n==='teselar'&&window.pintarTeselar)window.pintarTeselar();if(n==='imprimir'&&window.pintarImprimir)window.pintarImprimir();}
@@ -4615,7 +4617,9 @@ const PDFS = (function () {
       relleno(pts, g) { if (pts.length < 3) return; ops.push(`${g} g ` + pts.map((q, i) => `${X(q.x)} ${Y(q.y)} ${i ? 'l' : 'm'}`).join(' ') + ' h f'); },
       // Texto en Helvetica (WinAnsi: vale para las letras del español)
       texto(x, y, t, pt = 9, g = 0.25) {
-        const s = Array.from(t).map(ch => { const c = ch.charCodeAt(0); if (ch === '(' || ch === ')' || ch === '\\') return '\\' + ch; if (c < 128) return ch; if (c < 256) return '\\' + c.toString(8).padStart(3, '0'); return ch === '·' ? '\\267' : '?'; }).join('');
+        if (typeof INGLES !== 'undefined' && INGLES) t = INGLES.t(t);   // kit 1.6: en inglés, también el texto de los PDF
+        const W = { '‘': '\\221', '’': '\\222', '“': '\\223', '”': '\\224', '–': '\\226', '—': '\\227', '…': '\\205', '€': '\\200' };
+        const s = Array.from(t).map(ch => { const c = ch.charCodeAt(0); if (ch === '(' || ch === ')' || ch === '\\') return '\\' + ch; if (c < 128) return ch; if (c < 256) return '\\' + c.toString(8).padStart(3, '0'); return ch === '·' ? '\\267' : W[ch] || '?'; }).join('');
         ops.push(`BT /F1 ${pt} Tf ${g} g ${X(x)} ${Y(y)} Td (${s}) Tj ET`);
       },
       blob() {
@@ -4762,7 +4766,13 @@ function alicatados(col){col=col||'alcazar';mostrar('alicatados');tono(col);cons
   else cab(tr('Real Alcázar de Sevilla','Royal Alcázar of Seville'),tr(`${n} alicatados del libro`,`${n} tile patterns from the book`),'#inicio','');
   pintarGaleria(col);}
 // ---- Alicatado en 4 etapas
-function alicatado(id,etapa){if(!PATS[id]){location.hash='#alicatados';return;}if(!ETAPAS.includes(etapa))etapa='trazado';
+// 3.15: Tu papel, Teselar, Calcar y Pintar de los alicatados son ya los del motor común (alicatados.html), como en Estrellas y Rosetas.
+// Aquí queda Trazar (con los pasos del libro, comprobar, entintar y el taller). Las etapas viejas siguen para las pruebas
+// (localStorage «mosaicos-etapas-viejas»), sin enlaces desde la app.
+const ETAPA_NUEVA={proyecto:'proyecto',teselar:'teselar',imprimir:'papel',colorear:'colorear'};
+const viejas=()=>{try{return localStorage.getItem('mosaicos-etapas-viejas')==='1';}catch(e){return false;}};
+window.etapaNueva=(id,etapa)=>{if(viejas()||!ETAPA_NUEVA[etapa])return false;location.href='alicatados.html#e/'+id+'/'+ETAPA_NUEVA[etapa];return true;};
+function alicatado(id,etapa){if(!PATS[id]){location.hash='#alicatados';return;}if(window.etapaNueva(id,etapa))return;if(!ETAPAS.includes(etapa))etapa='trazado';
   const antes=MODO.c;MODO.c=null;mostrar('a');tono(PATS[id].coleccion||'alcazar');
   if(PAT.id!==id)cambiarPatron(id);else if(antes||!$('dots').children.length)window.trazadoCambio();
   cab(PAT.nombre,`${PAT.lugar} · ${monu(PAT)}`,PAT.coleccion==='alhambra'?'#alhambra':'#alicatados',etapa==='trazado'?PAT.intro:''); // el texto largo, solo al empezar: en las demás etapas el dibujo queda más arriba
@@ -5384,6 +5394,7 @@ velar();
    herramientas/version.js añade aquí cada versión (en español y en inglés). */
 const NOV=(function(){
   const NOVEDADES_EN=[
+    ["3.15",["🇬🇧 Stars, Rosettes and the tile patterns are now also in English (same language setting as the home page, now also in their Settings)","🧭 Mosaicos tile patterns use the common stages: Your paper, Draw, Tessellate, Transfer and Paint (with painting batches, numbered template, laser and everything new)","⚠️ Paint warns when a piece blends with the strap by lightness"]],
     ["3.14",["🗺 Home: “Map of places”, “By families” and “Learn more” (tilings, girih tiles, timeline, quizzes and printable worksheets)","🧩 Tessellate: “Show the grid”, “Why this way?”, the mirrors-and-turns game and new shapes cut along the figures: border, medallion and hexagon","✏️ Create your own star and download it; in Draw, whether the circle divides exactly","🎨 New tile patterns: they take your Mosaicos colours, choosable strap colour and Damas 36 with its two strap colours","✂️ Transfer: laser cutting (pieces and lattice), painting sheet in soft grey or black with paint list, numbered sheet in greys and “Compare your drawing” with a photo","📷 Photos of your paper by stage (also in “My drawings”) and, in Paint, how much mix to prepare"]],
     ["3.13",["🔔 The what’s new notice shows only once per version, also when you open Stars, Rosettes or the tile patterns","🗂 What you paint in the new tile patterns shows in “My drawings” and “Continue where you left off”","✉️ “Contact” always goes to Mosaicos"]],
     ["3.12",["🧭 The Mosaicos header now stays at the top, as in Stars, Rosettes and the tilings","🖼 Large thumbnails in “Learn to draw” and “A path to get started”; Octagons shows 2 × 2 modules so the pattern is recognisable","✏ Drawn icons instead of emojis on all four pages: they look the same on every phone","🔄 If a new version comes out while you are drawing, the app tells you and does not reload halfway: “Update” or “Later” (it updates when you leave the drawing)","⚡ The tilings (Tessellate, Color and On paper) open much faster: their geometry comes precomputed","🔖 Cut-out bookmark for Cricut also in “On paper” in Stars, Rosettes and the tilings; and the pen file draws both edges of each strap","🪢 Arrayanes and Damas 36 are now interlaced in the new Color stage","💡 Stars: every step explains why it is done that way","⭐ New in Stars and Rosettes: “Explore the angle of the stars”, Hankin’s method with a slider"]],
@@ -5446,6 +5457,7 @@ const NOV=(function(){
     ["1.1",["📲 Installs on your phone like an app","📶 Works offline","🔄 Updates itself"]],
   ];
   const NOVEDADES_ES=[
+    ["3.15",["🇬🇧 Estrellas, Rosetas y los alicatados, también en inglés (con el mismo ajuste de idioma que la portada, que ahora también está en sus Ajustes)","🧭 Los alicatados de Mosaicos van por las etapas comunes: Tu papel, Trazar, Teselar, Calcar y Pintar (con tandas de pintura, plantilla numerada, láser y todo lo nuevo)","⚠️ Pintar avisa si una pieza se confunde con la cinta por su claridad"]],
     ["3.14",["🗺 Portada: «Mapa de lugares» (de Lisboa a Uzgen, con la ficha de cada ciudad), «Por familias» (estrellas de 8, de 6 y 12, de 10) y «Aprender más» (teselaciones, teselas girih, línea del tiempo, retos y fichas para clase en PDF)","🧩 Teselar: «Ver la red», tarjeta «¿Por qué así?», juego «Encuentra los espejos y los giros» y formas nuevas recortadas por las figuras: cenefa, medallón y hexágono","✏️ Crea tu estrella (puntas y ángulo) y descárgala; en Trazar, si la circunferencia se divide de forma exacta","🎨 Alicatados nuevos: toman tus colores de Mosaicos, color de la cinta elegible y Damas 36 con sus dos cintas de colores","✂️ Calcar: corte láser (piezas y celosía), lámina en gris suave o negra con lista de pinturas, numerada en grises y «Compara tu dibujo» con una foto de tu papel","📷 Fotos de tu papel por etapas (también en «Mis dibujos») y, en Pintar, cuánta mezcla preparar de cada color"]],
     ["3.13",["🔔 El aviso de novedades sale una sola vez por versión, también al entrar en Estrellas, Rosetas o los alicatados","🗂 Lo que pintas en los alicatados nuevos sale en «Mis dibujos» y en «Seguir donde lo dejaste»","✉️ «Contacto» lleva siempre a Mosaicos"]],
     ["3.12",["🧭 La cabecera de Mosaicos se queda fija arriba, como en Estrellas, Rosetas y los alicatados","🖼 Miniaturas grandes en «Aprender a trazar» y «Recorrido para empezar»; en Octógonos se ven 2 × 2 módulos para que se reconozca el mosaico","✏ Iconos dibujados en lugar de emojis en las cuatro páginas: se ven igual en todos los móviles","🔄 Si sale una versión nueva mientras dibujas, la app te avisa y no se recarga a medias: «Actualizar» o «Más tarde» (se actualiza al salir del dibujo)","⚡ Los alicatados (Teselar, Colorear y En papel) abren mucho más rápido: su geometría viene ya calculada","🔖 Marcapáginas calado para Cricut también en «En papel» de Estrellas, Rosetas y los alicatados; y el rotulador dibuja los dos bordes de cada cinta","🪢 Arrayanes y Damas 36 salen ya entrelazados en el Colorear nuevo","💡 Estrellas: cada paso explica su porqué (dividir, estrella, polígono, paralelas, compás, repasar…)","⭐ Nuevo en Estrellas y Rosetas: «Explorar el ángulo de las estrellas», el método de Hankin con un deslizador"]],

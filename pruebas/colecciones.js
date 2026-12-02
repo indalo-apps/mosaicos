@@ -78,7 +78,7 @@ for (const f of precache.filter(f => f !== './')) comprobar(fs.existsSync(path.j
   comprobar(ms.includes('rosetas.html#e/malaga/colorear'), `Mis dibujos no enseña lo coloreado en Rosetas (${ms})`);
   await axe0(p, 'Mis dibujos con Rosetas');
   // Al abrir después un alicatado, la portada vuelve a seguir con él
-  await p.goto(URL0 + '#a/lazo8/colorear'); await p.waitForTimeout(400); await p.goto(URL0 + '#inicio'); await p.waitForTimeout(300);
+  await p.goto(URL0 + '#a/lazo8/trazado'); await p.waitForTimeout(400); await p.goto(URL0 + '#inicio'); await p.waitForTimeout(300);
   comprobar(/^#a\//.test(await p.getAttribute('#seguir', 'href')), 'Portada: después de un alicatado, «Seguir» no vuelve a él');
   await p.evaluate(() => localStorage.clear());
   // 3.13 · El aviso de novedades sale una sola vez por versión en toda la app (antes salía en cada página)
@@ -210,7 +210,29 @@ for (const f of precache.filter(f => f !== './')) comprobar(fs.existsSync(path.j
     comprobar(/El (9\d|100) %/.test(await p.textContent('#cmp-res')), 'Compara tu dibujo: la plantilla exacta no sale bien: ' + await p.textContent('#cmp-res'));
     await p.evaluate(() => localStorage.clear());
   }
+  // 3.15 · Mosaicos lleva a las etapas del motor común (Tu papel, Teselar, Calcar, Pintar), y el inglés en Estrellas, Rosetas y alicatados
+  {
+    await p.goto(URL0 + '#a/zaguan/trazado'); await p.waitForTimeout(600);
+    await p.click('[data-tab="teselar"]'); await p.waitForTimeout(800);
+    comprobar(/alicatados\.html#e\/zaguan\/teselar$/.test(p.url()), 'Mosaicos: Teselar no lleva al motor común: ' + p.url());
+    await p.goto(URL0 + '#a/zaguan/colorear'); await p.waitForTimeout(800);
+    comprobar(/alicatados\.html#e\/zaguan\/colorear$/.test(p.url()), 'Mosaicos: #a/…/colorear no lleva a Pintar del motor común: ' + p.url());
+    await p.goto(URL0 + '#a/zaguan/trazado'); await p.waitForTimeout(500);
+    await p.click('[data-tab="proyecto"]'); await p.waitForTimeout(800);
+    comprobar(/alicatados\.html#e\/zaguan\/proyecto$/.test(p.url()), 'Mosaicos: «Tu papel» no lleva al motor común');
+    // Inglés: el mismo ajuste que en la portada
+    await p.evaluate(() => localStorage.setItem('laceria-pref-v1', JSON.stringify({ idioma: 'en' })));
+    for (const [pag, h, txt] of [['estrellas.html', '#e/bagdad/trazar', /The goal/], ['rosetas.html', '#e/malaga/teselar', /Tessellating with tracing paper/], ['alicatados.html', '#e/damas36/colorear', /Palettes/], ['estrellas.html', '#e/cordoba/papel', /Actual-size template|Transfer to watercolour paper/]]) {
+      await p.goto(URL0 + pag + h); await p.waitForTimeout(900);
+      const r = await p.evaluate(() => ({ t: document.body.innerText, f: INGLES ? [...INGLES.faltan] : ['sin INGLES'], lang: document.documentElement.lang }));
+      comprobar(r.lang === 'en' && txt.test(r.t), `Inglés: ${pag}${h} no sale en inglés`);
+      comprobar(!r.f.filter(x => !/El Partal/.test(x)).length, `Inglés: ${pag}${h}, textos sin traducir: ${r.f.slice(0, 3).join(' | ')}`);
+    }
+    await p.evaluate(() => localStorage.clear());
+  }
   // 3.5 · Auditoría: claro y oscuro, consejo de color, centros de cada pieza, tamaño por defecto, repaso y porqué
+  // (las etapas viejas de Mosaicos siguen en el código, sin enlaces: se prueban con «mosaicos-etapas-viejas»)
+  await p.evaluate(() => localStorage.setItem('mosaicos-etapas-viejas', '1'));
   await p.goto(URL0 + '#a/felipe/colorear'); await p.waitForTimeout(600);
   comprobar((await p.$$('#consejo-color li')).length >= 2 && /claridad/.test(await p.textContent('#consejo-color')), 'Mosaicos: falta el consejo de color');
   await p.evaluate(() => { const r = document.getElementById('ribbon'), t = document.getElementById('t0'); t.value = r.value; t.dispatchEvent(new Event('input', { bubbles: true })); t.dispatchEvent(new Event('change', { bubbles: true })); }); await p.waitForTimeout(200);
@@ -218,7 +240,7 @@ for (const f of precache.filter(f => f !== './')) comprobar(fs.existsSync(path.j
   await p.check('#gris'); comprobar(await p.$eval('#svg', e => getComputedStyle(e).filter) === 'grayscale(1)', 'Mosaicos: «Ver en claro y oscuro» no pone el dibujo en grises');
   await axe0(p, 'Mosaicos, Colorear con consejo');
   // 3.10: orden del trabajo en papel; en Mosaicos, Calcar va antes que Pintar
-  comprobar(await p.$$eval('#barra-etapas [role=tab]', x => x.map(b => b.textContent.replace(/^\d/, '')).join(',')) === 'Trazar,Teselar,Calcar,Pintar', 'Mosaicos: las etapas no van en el orden Trazar, Teselar, Calcar, Pintar');
+  comprobar(await p.$$eval('#barra-etapas [role=tab]', x => x.map(b => b.textContent.replace(/^\d/, '')).join(',')) === 'Tu papel,Trazar,Teselar,Calcar,Pintar', 'Mosaicos: las etapas no van en el orden Tu papel, Trazar, Teselar, Calcar, Pintar');
   await p.evaluate(() => localStorage.clear());
   await p.goto(URL0 + '#a/zaguan/trazado'); await p.waitForTimeout(500);
   await p.goto(URL0 + 'estrellas.html#e/ben-yusuf/proyecto'); await p.waitForTimeout(600);
@@ -265,7 +287,7 @@ for (const f of precache.filter(f => f !== './')) comprobar(fs.existsSync(path.j
     const t = fs.readFileSync(f, 'utf8'), tr = t.match(/M[\d.,]+L[\d.,]+/g) || [];
     comprobar(/width="210.00mm" height="297.00mm"/.test(t) && tr.length > 100 && new Set(tr).size === tr.length, `SVG de rotulador: ${tr.length} trazos, ${new Set(tr).size} distintos`); }
   await p.goto(URL0 + 'index.html#a/lazo8/teselar'); await p.waitForTimeout(600);
-  comprobar(await p.evaluate(() => { const a = document.getElementById('ts-nuevo'); return !!a && !a.hidden && a.getAttribute('href') === 'alicatados.html#e/lazo8/teselar'; }), 'Mosaicos › Teselar del lazo de 8: falta el enlace al motor común');
+  comprobar(/alicatados\.html#e\/lazo8\/teselar$/.test(p.url()), 'Mosaicos › Teselar del lazo de 8: no lleva al motor común (3.15)');
   // 3.10: las etapas en el orden del trabajo en papel; «Tu papel» y «Calcar» se reparten las tarjetas; Pintar sin «Siguiente: en papel»
   for (const [pg, id, ets] of [['estrellas.html', 'kairuan', 'Tu papel,Trazar,Teselar,Calcar,Pintar'], ['estrellas.html', 'fez', 'Tu papel,Trazar,Calcar,Pintar'], ['rosetas.html', 'malaga', 'Tu papel,Trazar,Teselar,Calcar,Pintar'], ['alicatados.html', 'zaguan', 'Tu papel,Trazar,Teselar,Calcar,Pintar']]) {
     await p.goto(URL0 + pg + '#e/' + id + '/proyecto'); await p.waitForTimeout(400);

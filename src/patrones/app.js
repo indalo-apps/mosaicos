@@ -765,11 +765,15 @@
       ${fila('cc-rib', jun ? 'Color de las juntas' : (pat.cintas ? 'Color de todas las cintas' : 'Color de la cinta'))}
       ${pat.cinta.o ? fila('cc-out', 'Color del contorno') : ''}
       ${(pat.cintas || []).map((n, k) => fila('cc-t' + k, esc(n))).join('')}
-      <div class="ops"><button id="cc-pal">Como la paleta</button></div></fieldset>`;
+      <div class="ops"><button id="cc-pal">Como la paleta</button></div><p class="muted" id="cc-aviso" role="status" aria-live="polite" style="margin:6px 0 0"></p></fieldset>`;
   }
   function cintaEnlazar(pat, st, repintar) {
     if (!pat.cinta || !$('cc-rib')) return;
-    const poner = () => { const C = cintaColores(pat, st.colores); $('cc-rib').value = C.rib; if ($('cc-out')) $('cc-out').value = C.out; C.tipos.forEach((t, k) => { if ($('cc-t' + k)) $('cc-t' + k).value = t; }); };
+    const poner = () => { const C = cintaColores(pat, st.colores); $('cc-rib').value = C.rib; if ($('cc-out')) $('cc-out').value = C.out; C.tipos.forEach((t, k) => { if ($('cc-t' + k)) $('cc-t' + k).value = t; });
+      // 3.15 · El consejo de color de Mosaicos (3.5): las piezas que se confunden con la cinta por claridad (L* a menos de 15)
+      const { caras } = CARAS.calcular(pat), Lc = ACUARELA.claridad(C.rib), N = new Set();
+      caras.forEach((c, i) => { const h = st.colores[i]; if (h && Math.abs(ACUARELA.claridad(h) - Lc) < 15) N.add((pat.nombres && pat.nombres[c.g] || 'pieza').replace(/ \(.*\)$/, '')); });
+      $('cc-aviso').textContent = N.size ? `⚠️ Se confunden con ${pat.tipoLibro === 'mosaico' ? 'las juntas' : 'la cinta'} (casi la misma claridad): ${[...N].join(', ')}. Cambia una de las dos por un color más claro o más oscuro.` : ''; };
     const cambia = () => { guardar(); repintar(); poner(); };
     $('cc-rib').oninput = e => { st.cintaUsr = Object.assign({}, st.cintaUsr, { rib: e.target.value, tipos: null }); cambia(); };
     if ($('cc-out')) $('cc-out').oninput = e => { st.cintaUsr = Object.assign({}, st.cintaUsr, { out: e.target.value }); cambia(); };

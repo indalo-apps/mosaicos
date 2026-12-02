@@ -6,7 +6,7 @@ const AX=fs.readFileSync(require.resolve('axe-core/axe.min.js'),'utf8'),U='http:
 (async()=>{const b=await chromium.launch({executablePath:process.env.CHROME||'/usr/bin/google-chrome'});let mal=0,bien=0;
   const ok=(c,m)=>{if(c)bien++;else{mal++;console.log('  ✗ '+m);}};
   for(const [loc,tema] of [['es-ES','light'],['en-US','dark']]){
-    const pg=await b.newPage({locale:loc,colorScheme:tema,viewport:{width:390,height:900},acceptDownloads:true});const errs=[];pg.on('pageerror',e=>errs.push(e.message));
+    const pg=await b.newPage({locale:loc,colorScheme:tema,viewport:{width:390,height:900},acceptDownloads:true});await pg.addInitScript(()=>{try{localStorage.setItem('mosaicos-etapas-viejas','1')}catch(e){}});const errs=[];pg.on('pageerror',e=>errs.push(e.message));
     await pg.goto(U+'#a/damas37/colorear');await pg.waitForTimeout(600);
     await pg.click('#exportar');await pg.waitForTimeout(200);
     await pg.click('[data-ex="modo"] [data-val="marca"]');await pg.waitForTimeout(600);

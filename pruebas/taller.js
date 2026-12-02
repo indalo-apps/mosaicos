@@ -12,7 +12,7 @@ const U='http://localhost:8765/index.html',CAP=process.env.CAPTURAS;
 let mal=0,bien=0;const ok=(c,msg)=>{if(c)bien++;else{mal++;console.log('  ✗',msg);}};
 (async()=>{const b=await chromium.launch({executablePath:process.env.CHROME||'/usr/bin/google-chrome'});
   for(const loc of ['es-ES','en-US']){const EN=loc==='en-US';
-    const pg=await b.newPage({viewport:{width:390,height:844},locale:loc});pg.on('pageerror',e=>{mal++;console.log('  ✗ error de JavaScript:',e.message);});
+    const pg=await b.newPage({viewport:{width:390,height:844},locale:loc});await pg.addInitScript(()=>{try{localStorage.setItem('mosaicos-etapas-viejas','1')}catch(e){}});pg.on('pageerror',e=>{mal++;console.log('  ✗ error de JavaScript:',e.message);});
     const ir=async h=>{await pg.goto(U+h);await pg.waitForTimeout(300);};
     // ---- «¿En qué papel vas a dibujar?» (v2.20): en el objetivo de Trazar, con la medida de partida antes del primer paso
     await ir('#a/arrayanes/trazado');

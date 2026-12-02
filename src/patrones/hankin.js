@@ -1,0 +1,91 @@
+/* ===== Explorar el ángulo de las estrellas: el método de Hankin (3.10) · © 2026 Carlos Moreno Otto =====
+   E. H. Hankin (1925): sobre una red de polígonos, del punto medio de cada lado salen dos líneas que forman con el lado
+   el mismo ángulo (el «ángulo de contacto»), una hacia cada esquina; cada línea se corta con la del lado vecino.
+   Con ángulos pequeños salen estrellas abiertas; con grandes, puntas afiladas. La red va fina y a rayas; el dibujo, grueso. */
+const HANKIN = (function () {
+  const R3 = Math.sqrt(3), S2 = Math.SQRT2;
+  const reg = (n, cx, cy, R, a0) => Array.from({ length: n }, (_, k) => { const a = (a0 + 360 * k / n) * Math.PI / 180; return [cx + R * Math.cos(a), cy + R * Math.sin(a)]; });
+  // Redes: celda que se repite (v1, v2) y sus polígonos regulares (lado 1, en sentido antihorario)
+  const REDES = {
+    cuad: { n: 'Cuadrados', v1: [1, 0], v2: [0, 1], pol: () => [reg(4, 0.5, 0.5, 1 / S2, 45)], def: 45 },
+    hex: { n: 'Hexágonos', v1: [R3, 0], v2: [R3 / 2, 1.5], pol: () => [reg(6, 0, 0, 1, 30)], def: 60 },
+    tri: { n: 'Triángulos', v1: [1, 0], v2: [0.5, R3 / 2], pol: () => [[[0, 0], [1, 0], [0.5, R3 / 2]], [[1, 0], [1.5, R3 / 2], [0.5, R3 / 2]]], def: 60 },
+    oct: { n: 'Octógonos y cuadrados', v1: [1 + S2, 0], v2: [0, 1 + S2], pol: () => [reg(8, 0, 0, 1 / (2 * Math.sin(Math.PI / 8)), 22.5), reg(4, (1 + S2) / 2, (1 + S2) / 2, 1 / S2, 0)], def: 67.5 },
+    trihex: { n: 'Hexágonos y triángulos', v1: [2, 0], v2: [1, R3], pol: () => [reg(6, 0, 0, 1, 0), [[1, 0], [1.5, R3 / 2], [0.5, R3 / 2]], [[-0.5, R3 / 2], [0.5, R3 / 2], [0, R3]]], def: 60 }
+  };
+  const area = P => P.reduce((s, p, i) => { const q = P[(i + 1) % P.length]; return s + p[0] * q[1] - q[0] * p[1]; }, 0) / 2;
+  // Las líneas de Hankin de un polígono con ángulo de contacto th (grados)
+  function lineas(P, th) {
+    if (area(P) < 0) P = P.slice().reverse();
+    const n = P.length, t = th * Math.PI / 180, c = P.reduce((a, p) => [a[0] + p[0] / n, a[1] + p[1] / n], [0, 0]), out = [];
+    const lado = i => { const A = P[i], B = P[(i + 1) % n], L = Math.hypot(B[0] - A[0], B[1] - A[1]), u = [(B[0] - A[0]) / L, (B[1] - A[1]) / L], nr = [-u[1], u[0]];
+      return { M: [(A[0] + B[0]) / 2, (A[1] + B[1]) / 2], haciaB: [u[0] * Math.cos(t) + nr[0] * Math.sin(t), u[1] * Math.cos(t) + nr[1] * Math.sin(t)], haciaA: [-u[0] * Math.cos(t) + nr[0] * Math.sin(t), -u[1] * Math.cos(t) + nr[1] * Math.sin(t)] }; };
+    for (let i = 0; i < n; i++) {
+      const a = lado(i), b = lado((i + 1) % n), d1 = a.haciaB, d2 = b.haciaA, cr = d1[0] * d2[1] - d1[1] * d2[0];
+      if (Math.abs(cr) < 1e-9) continue;
+      const w = [b.M[0] - a.M[0], b.M[1] - a.M[1]], s = (w[0] * d2[1] - w[1] * d2[0]) / cr;
+      let X = [a.M[0] + d1[0] * s, a.M[1] + d1[1] * s];
+      // si las líneas se cortan más allá del centro (ángulos muy grandes), se paran en el centro
+      const V = P[(i + 1) % n], hacia = [V[0] - c[0], V[1] - c[1]], k = ((X[0] - c[0]) * hacia[0] + (X[1] - c[1]) * hacia[1]) / (hacia[0] ** 2 + hacia[1] ** 2);
+      if (s < 0 || k < 0) X = c;
+      out.push([a.M, X], [X, b.M]);
+    }
+    return out;
+  }
+  function svg(red, th, verRed) {
+    const R = REDES[red], W = 8, H = 6, polis = [], f = v => v.toFixed(3);
+    const base = R.pol();
+    for (let i = -8; i <= 8; i++) for (let j = -8; j <= 8; j++) {
+      const dx = i * R.v1[0] + j * R.v2[0], dy = i * R.v1[1] + j * R.v2[1];
+      for (const P of base) { const Q = P.map(p => [p[0] + dx, p[1] + dy]); if (Q.some(p => p[0] > -W / 2 - 1 && p[0] < W / 2 + 1 && p[1] > -H / 2 - 1 && p[1] < H / 2 + 1)) polis.push(Q); }
+    }
+    const Y = y => -y;
+    let rd = '', dib = '';
+    if (verRed) for (const P of polis) rd += 'M' + P.map(p => f(p[0]) + ',' + f(Y(p[1]))).join('L') + 'Z';
+    for (const P of polis) for (const [a, b] of lineas(P, th)) dib += `M${f(a[0])},${f(Y(a[1]))}L${f(b[0])},${f(Y(b[1]))}`;
+    return `<svg class="hk-svg" viewBox="${-W / 2} ${-H / 2} ${W} ${H}" role="img" aria-label="${R.n} con un ángulo de contacto de ${th}°" preserveAspectRatio="xMidYMid slice">`
+      + (verRed ? `<path d="${rd}" fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1" stroke-dasharray="3 3" vector-effect="non-scaling-stroke"/>` : '')
+      + `<path d="${dib}" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>`;
+  }
+  let st = { red: 'hex', th: 60, ver: true };
+  try { st = Object.assign(st, JSON.parse(localStorage.getItem('mosaicos-hankin') || '{}')); } catch (e) { }
+  const guardar = () => { try { localStorage.setItem('mosaicos-hankin', JSON.stringify(st)); } catch (e) { } };
+  function crear() {
+    if (document.getElementById('dlg-hankin')) return;
+    const d = document.createElement('div'); d.className = 'dlg'; d.id = 'dlg-hankin'; d.hidden = true;
+    d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-labelledby', 'hk-tit');
+    d.innerHTML = `<div class="hoja hoja-ancha"><button class="x" id="hk-x" aria-label="Cerrar">✕</button>
+      <h2 id="hk-tit">El ángulo de las estrellas</h2>
+      <p class="muted" style="margin:0 0 10px">Método de Hankin (1925): sobre una red de polígonos, del centro de cada lado salen dos líneas con el mismo ángulo, una hacia cada esquina, hasta cortarse con las del lado de al lado. Cambia el ángulo y mira cómo las estrellas se abren o se afilan. Fino y a rayas, la red; grueso, el dibujo.</p>
+      <div class="ops" id="hk-red" role="group" aria-label="Red de polígonos">${Object.entries(REDES).map(([k, r]) => `<button data-r="${k}">${r.n}</button>`).join('')}</div>
+      <label class="hk-fila" for="hk-th"><span>Ángulo de contacto</span><b id="hk-v"></b></label>
+      <input type="range" id="hk-th" min="10" max="85" step="1">
+      <div class="ops" style="margin-top:6px"><button id="hk-def">Ángulo clásico de esta red</button><label class="fila"><input type="checkbox" id="hk-ver"> Ver la red de polígonos</label></div>
+      <div class="hk-caja" id="hk-dib"></div>
+      <p class="muted" id="hk-nota" style="margin:8px 0 0"></p>
+      <button class="listo" id="hk-cerrar">Listo</button></div>`;
+    document.body.appendChild(d);
+    const $ = id => document.getElementById(id);
+    const pintar = () => {
+      const R = REDES[st.red];
+      $('hk-red').querySelectorAll('button').forEach(b => { const on = b.dataset.r === st.red; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+      $('hk-th').value = st.th; $('hk-v').textContent = st.th + '°'; $('hk-th').setAttribute('aria-valuetext', st.th + ' grados'); $('hk-ver').checked = st.ver;
+      $('hk-dib').innerHTML = svg(st.red, st.th, st.ver);
+      $('hk-nota').textContent = st.th < 35 ? 'Ángulo pequeño: las líneas apenas se separan del lado y salen figuras anchas, casi la propia red.'
+        : st.th > 70 ? 'Ángulo grande: las líneas se cruzan cerca del centro de cada polígono y las puntas salen muy afiladas.'
+          : Math.abs(st.th - R.def) < 0.6 ? `${st.th}° es el ángulo más usado con ${R.n.toLowerCase()}: compáralo con uno más pequeño y con uno más grande.` : 'Prueba a dibujarlo: en el papel basta con marcar el centro de cada lado y trazar las dos líneas con el transportador o la escuadra.';
+      guardar();
+    };
+    $('hk-red').onclick = e => { const b = e.target.closest('[data-r]'); if (!b) return; st.red = b.dataset.r; st.th = Math.round(REDES[st.red].def); pintar(); };
+    $('hk-th').oninput = e => { st.th = +e.target.value; pintar(); };
+    $('hk-def').onclick = () => { st.th = Math.round(REDES[st.red].def); pintar(); };
+    $('hk-ver').onchange = e => { st.ver = e.target.checked; pintar(); };
+    const cerrar = () => window.cerrarDlg ? window.cerrarDlg('dlg-hankin') : (d.hidden = true);
+    $('hk-x').onclick = cerrar; $('hk-cerrar').onclick = cerrar;
+    d.addEventListener('keydown', e => { if (e.key === 'Escape') cerrar(); });
+    pintar();
+  }
+  function abrir() { crear(); if (window.abrirDlg) window.abrirDlg('dlg-hankin'); else { document.getElementById('dlg-hankin').hidden = false; document.getElementById('hk-x').focus(); } }
+  return { abrir, lineas, svg, REDES };
+})();
+if (typeof module !== 'undefined') module.exports = HANKIN;

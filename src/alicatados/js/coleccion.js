@@ -43,7 +43,7 @@ const ALICATADOS_COL = (function () {
   // Cada cruce tiene dos cabos (por su dirección); a lo largo de una cinta, los cruces seguidos alternan encima y debajo,
   // y en un cruce un cabo va encima y el otro debajo. Se resuelve sobre el periodo (los cruces iguales de otras piezas son el mismo);
   // cada grupo de cintas enlazadas empieza como en Mosaicos (su cruce más cercano al centro). Si no hay solución que se repita
-  // con la pieza, devuelve [] y el alicatado sale sin entrelazar.
+  // con la pieza (3.10), se copia lo que hace Mosaicos en el periodo central.
   function entrelazado(m, prep, cx, cy) {
     const W = m.W, H = m.H, Z = MOTOR.zona(m, prep, cx - 2.5 * W, cy - 2.5 * H, cx + 2.5 * W, cy + 2.5 * H);
     const mod = (v, n) => ((v % n) + n) % n, toro = (v, n) => Math.min(mod(v, n), n - mod(v, n));
@@ -62,12 +62,22 @@ const ALICATADOS_COL = (function () {
     nodos.forEach((a, i) => nodos.forEach((b, j) => { if (j > i && toro(a.x - b.x, W) < 1e-3 && toro(a.y - b.y, H) < 1e-3) { une(i, j); pareja[i] = j; pareja[j] = i; } }));
     const val = new Array(nodos.length).fill(-1), orden = nodos.map((_, i) => i).sort((p, q) => Math.hypot(nodos[p].x - cx, nodos[p].y - cy) - Math.hypot(nodos[q].x - cx, nodos[q].y - cy));
     const encimaM = n => { const o = Z.O.find(c => Math.hypot(c[0] - n.x, c[1] - n.y) < 1e-3); if (!o) return 0; return Math.abs(o[2] * n.uy - o[3] * n.ux) < 1e-2 ? 1 : 0; };
-    for (const s0 of orden) { if (val[s0] >= 0) continue; val[s0] = encimaM(nodos[s0]); const cola = [s0];
-      while (cola.length) { const x = cola.pop(); for (const y of nodos[x].v) { if (val[y] < 0) { val[y] = 1 - val[x]; cola.push(y); } else if (val[y] === val[x]) return []; } } }
+    let choque = false;
+    for (const s0 of orden) { if (choque) break; if (val[s0] >= 0) continue; val[s0] = encimaM(nodos[s0]); const cola = [s0];
+      while (cola.length && !choque) { const x = cola.pop(); for (const y of nodos[x].v) { if (val[y] < 0) { val[y] = 1 - val[x]; cola.push(y); } else if (val[y] === val[x]) { choque = true; break; } } } }
+    // 3.10: si no hay un entrelazado que alterne del todo y se repita con la pieza (Arrayanes y Damas 36: tres cintas se cruzan
+    // en un mismo punto), cada cruce del periodo toma lo que hace Mosaicos en el cruce más cercano al centro.
+    // Se repite igual en todas las piezas; en unos pocos cruces dos seguidos van por el mismo lado, como en Mosaicos.
+    if (choque) nodos.forEach((n, i) => val[i] = encimaM(n));
     const out = [];
     nodos.forEach((n, i) => { if (val[i] !== 1 || pareja[i] < 0) return; const q = nodos[pareja[i]];
       out.push({ x: cx - W / 2 + mod(n.x - (cx - W / 2), W), y: cy - H / 2 + mod(n.y - (cy - H / 2), H), dx: n.ux, dy: n.uy, sn: Math.abs(n.ux * q.uy - n.uy * q.ux) }); });
     return out;
+  }
+  // La clase de una pieza: la de la pieza de Mosaicos que contiene su centro (llevado a la celda de partida)
+  function claseDesde(piezas, w, h) {
+    const dentro = (v, q) => { let s = false; for (let i = 0, j = v.length - 1; i < v.length; j = i++) if ((v[i].y > q.y) !== (v[j].y > q.y) && q.x < (v[j].x - v[i].x) * (q.y - v[i].y) / (v[j].y - v[i].y) + v[i].x) s = !s; return s; };
+    return c => { for (const dx of [0, -w, w]) for (const dy of [0, -h, h]) { const q = G.P(c.x + dx, c.y + dy), p = piezas.find(x => dentro(x.v, q)); if (p) return p.cl; } return 0; };
   }
   function convertir(m) {
     const W = m.W, H = m.H, k = 2 / Math.max(W, H);
@@ -82,25 +92,29 @@ const ALICATADOS_COL = (function () {
     const tinta = todas.map(recorte).filter(Boolean).map(s => ({ t: 'l', a: a(s[0], s[1]), b: a(s[2], s[3]) }));
     const w = W * k, h = H * k;
     const piezas = prep.piezas.map(([cl, P]) => ({ cl, v: P.map(q => a(q[0], q[1])) }));
-    const dentro = (v, q) => { let s = false; for (let i = 0, j = v.length - 1; i < v.length; j = i++) if ((v[i].y > q.y) !== (v[j].y > q.y) && q.x < (v[j].x - v[i].x) * (q.y - v[i].y) / (v[j].y - v[i].y) + v[i].x) s = !s; return s; };
-    // La clase de una pieza: la de la pieza de Mosaicos que contiene su centro (llevado a la celda de partida)
-    const claseDe = c => { for (const dx of [0, -w, w]) for (const dy of [0, -h, h]) { const q = G.P(c.x + dx, c.y + dy), p = piezas.find(x => dentro(x.v, q)); if (p) return p.cl; } return 0; };
+    const claseDe = claseDesde(piezas, w, h);
     const nombres = m.nombres.slice();
     // El entrelazado (3.8): en cada cruce, qué cinta pasa por encima (punto, dirección de la de encima y seno del ángulo del cruce).
     // Lo decide el motor de Mosaicos, alternando a lo largo de cada cinta; aquí, los cruces de un periodo.
     const cruces = m.tipo !== 'mosaico' && m.entrelazar !== false ? entrelazado(m, prep, cx, cy).map(c => ({ p: a(c.x, c.y), d: G.P(c.dx, -c.dy), sn: c.sn })) : [];
     const propias = Object.entries(m.paletas).filter(([n]) => n !== 'Para colorear').map(([n, p]) => ({ n: n === 'Alcázar' ? 'Como en el Alcázar' : n, d: n === 'Alcázar' ? 'Los colores del zócalo, cada pieza con el suyo.' : '', porGrupo: p.cols.slice(0, nombres.length), cinta: p.ribbon, contorno: p.outline || p.ribbon, c: [...new Set(p.cols.slice(0, nombres.length))].map(h => [nombres[p.cols.indexOf(h)].replace(/ \(.*\)$/, ''), h]) }));
     return {
-      id: m.id, n: m.pags, nombre: m.nombre, lugar: m.lugar, ciudad: m.coleccion === 'alhambra' ? 'Granada' : 'Sevilla', fecha: 'págs. ' + m.pags, libro: m.coleccion === 'alhambra' ? 2 : 1,
+      id: m.id, n: m.pags || m.num, nombre: m.nombre, lugar: m.lugar, ciudad: m.coleccion === 'alhambra' ? 'Granada' : 'Sevilla', fecha: m.coleccion === 'alhambra' ? `n.º ${m.num}` + (m.pags ? ` · págs. ${m.pags}` : '') : 'págs. ' + m.pags, libro: m.coleccion === 'alhambra' ? 2 : 1,
       pasos: [{ txt: 'El alicatado terminado', cons: [], tinta, fin: true }],
       borde: { t: 'p', v: [G.P(-w / 2, -h / 2), G.P(w / 2, -h / 2), G.P(w / 2, h / 2), G.P(-w / 2, h / 2)], z: true },
       rep: { v1: G.P(w, 0), v2: G.P(0, h) }, pieza: W === H ? 'cuadrado' : 'rectángulo', dificultad: 1,
       vista: +(Math.max(w, h) / 2 * 1.12).toFixed(3), vistaRep: +(Math.max(w, h) * 0.95).toFixed(3),
-      nombres, claseDe, propias, sinRombo: true, mosaicos: m, cinta: { w: m.rw * k, o: (m.ow || 0) * k, k }, cruces, centroLibro: [cx, cy]
+      nombres, claseDe, propias, sinRombo: true, mosaicos: m, cinta: { w: m.rw * k, o: (m.ow || 0) * k, k }, cruces, centroLibro: [cx, cy], piezasLibro: piezas, tipoLibro: m.tipo || 'cinta'
     };
   }
-  const todos = () => { const L = lazo8(); return (L ? [convertir(L)] : []).concat(PRUEBA.map(id => convertir(PATRONES.P[id]))); };
-  return { convertir, todos, PRUEBA, lazo8 };
+  const calcular = () => { const L = lazo8(); return (L ? [convertir(L)] : []).concat(PRUEBA.map(id => convertir(PATRONES.P[id]))); };
+  // 3.10: en la página, la geometría viene ya calculada al publicar (herramientas/precalcular.js → precalculado.js);
+  // los puntos van como "x,y" y la clase de cada pieza se rehace con las piezas del libro
+  const PT = /^-?\d[\d.e-]*,-?\d[\d.e-]*$/;
+  const revivir = v => typeof v === 'string' && PT.test(v) ? (i => G.P(+v.slice(0, i), +v.slice(i + 1)))(v.indexOf(',')) : Array.isArray(v) ? v.map(revivir) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, revivir(x)])) : v;
+  const desdePre = L => L.map(d => { const p = revivir(d); p.claseDe = claseDesde(p.piezasLibro, p.rep.v1.x, p.rep.v2.y); return p; });
+  const todos = () => typeof ALICATADOS_PRE !== 'undefined' && !(typeof process !== 'undefined' && process.env && process.env.ALIC_VIVO) ? desdePre(ALICATADOS_PRE) : calcular();
+  return { convertir, todos, calcular, PRUEBA, lazo8 };
 })();
 if (typeof module !== 'undefined') module.exports = ALICATADOS_COL;
 if (typeof window !== 'undefined') window.COLECCION = {
@@ -110,7 +124,7 @@ if (typeof window !== 'undefined') window.COLECCION = {
   texto: 'Prueba de las etapas nuevas (Tu papel, Teselar, Calcar y Pintar) con los alicatados del Real Alcázar. El trazado sigue en Mosaicos, con los pasos del libro.',
   trazarExterno: id => `index.html#a/${id}/trazado`,
   piezaTxt: p => `Pieza: ${p.pieza}`, fechaLista: p => p.fecha, fechaFicha: p => p.fecha,
-  credito: p => `Mosaicos (${p.libro === 2 ? 'La Alhambra con regla y compás' : 'El Real Alcázar de Sevilla con regla y compás'}, págs. ${p.mosaicos.pags})`,
+  credito: p => `Mosaicos (${p.libro === 2 ? 'La Alhambra con regla y compás' : 'El Real Alcázar de Sevilla con regla y compás'}, ${p.fecha})`,
   autor: null, radioDef: 5, sinRadio: true, dePieza: 'del libro', otroColor: true, rotulosAntes: true,
   consejos: () => `<li><b>Los mismos alicatados de Mosaicos,</b> con las etapas de Estrellas y Rosetas (Tu papel, Teselar, Calcar y Pintar): módulo mínimo, simetrías, mosaicos rápidos y la plantilla del mosaico.</li>
         <li><b>Trazar</b> te lleva a Mosaicos, con los pasos del libro.</li>`

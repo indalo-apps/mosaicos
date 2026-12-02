@@ -4,6 +4,7 @@
   const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
   const VERSION=(q('meta[name="app-version"]')||{}).content||'dev';
   const NOVEDADES=[
+    ["3.12",["🧭 La cabecera de Mosaicos se queda fija arriba, como en Estrellas, Rosetas y los alicatados","🖼 Miniaturas grandes en «Aprender a trazar» y «Recorrido para empezar»; en Octógonos se ven 2 × 2 módulos para que se reconozca el mosaico","✏ Iconos dibujados en lugar de emojis en las cuatro páginas: se ven igual en todos los móviles","🔄 Si sale una versión nueva mientras dibujas, la app te avisa y no se recarga a medias: «Actualizar» o «Más tarde» (se actualiza al salir del dibujo)","⚡ Los alicatados (Teselar, Colorear y En papel) abren mucho más rápido: su geometría viene ya calculada","🔖 Marcapáginas calado para Cricut también en «En papel» de Estrellas, Rosetas y los alicatados; y el rotulador dibuja los dos bordes de cada cinta","🪢 Arrayanes y Damas 36 salen ya entrelazados en el Colorear nuevo","💡 Estrellas: cada paso explica su porqué (dividir, estrella, polígono, paralelas, compás, repasar…)","⭐ Nuevo en Estrellas y Rosetas: «Explorar el ángulo de las estrellas», el método de Hankin con un deslizador"]],
     ["3.11",["🖌️ Pintar: tandas de pintura. Color a color, de claro a oscuro, y en cada tanda ninguna pieza toca a otra; al tocar una tanda, el dibujo enseña solo sus piezas","🔢 Calcar: plantilla «Numerada para pintar», con las líneas en gris claro, el número del color en cada pieza y la leyenda (con los nombres de las pinturas si eliges una marca de acuarela)","🏛️ Alcázar y Alhambra: teselar con papel cebolla, pasar al papel de acuarela y consejos para pintar"]],
     ["3.10",["📐 Las etapas van en el orden del trabajo en papel: Tu papel, Trazar, Teselar, Calcar y Pintar. Primero eliges la hoja de acuarela y el tamaño de la pieza; al final se pinta","🧻 Teselar: cómo teselar en el papel calcando con papel cebolla, pieza a pieza desde el centro","✏️ Calcar: las medidas y las plantillas, y tres maneras de pasar el dibujo al papel de acuarela (grafito por detrás, papel de transferencia o a contraluz)","🖌️ Pintar (antes Colorear): consejos para pintar con acuarela. En el Alcázar y la Alhambra, Calcar va ya antes que Pintar"]],
     ["3.9",["🎨 Un solo aspecto en toda la app: la misma cabecera, las mismas etapas (siempre enteras a la vista) y las mismas tarjetas en el Alcázar, la Alhambra, Estrellas y Rosetas","🖼 Miniaturas rellenas en claro y oscuro en Estrellas y Rosetas, y con los colores de su zócalo en los alicatados: el patrón se reconoce por la claridad, no solo por el color","🏠 Portada: las cuatro colecciones en cuadrícula de 2 × 2 y el título más legible","✏️ Trazar en el móvil: los números de paso van en una sola fila que se desliza; el borde de la loseta sale siempre a rayas","🎨 Colorear: cada paleta se ve como una tira ancha con sus colores","📲 El aviso de instalar solo sale en la portada, no encima de un dibujo"]],
@@ -92,25 +93,9 @@
     abrir('dlg-novedades');
   }
   (function(){const vista=store.get('estrellas-version',null);store.set('estrellas-version',VERSION);if(vista&&verCmp(VERSION,vista)>0)setTimeout(()=>verNovedades(vista),700)})();
-  // ---- Actualización automática ----
-  // No se recarga con una ventana abierta; el coloreado y el paso ya están guardados en el móvil
-  let pulsando=false;
-  addEventListener('pointerdown',()=>pulsando=true,true);addEventListener('pointerup',()=>pulsando=false,true);addEventListener('pointercancel',()=>pulsando=false,true);
-  const seguroRecargar=()=>!document.querySelector('.dlg:not([hidden])')&&!document.getElementById('ik-sheet')&&!pulsando&&!(document.activeElement&&document.activeElement.type==='color');
-  let pendiente=false;
-  function actualizar(){
-    if(!seguroRecargar()){pendiente=true;return}
-    pendiente=false;q('#barra-act').hidden=false;
-    setTimeout(()=>location.replace(location.pathname+'?u='+Date.now()+location.hash),900);
-  }
-  if(/[?&]u=\d/.test(location.search))history.replaceState(null,'',location.pathname+location.search.replace(/[?&]u=\d+/,'').replace(/^&/,'?')+location.hash);
-  async function buscarVersion(){const v=await IK.versionPublicada();if(v&&verCmp(v,VERSION)>0)actualizar()}
-  new MutationObserver(()=>{if(pendiente&&seguroRecargar())actualizar()}).observe(document.body,{subtree:true,attributes:true,childList:true,attributeFilter:['hidden']});
-  addEventListener('pointerup',()=>setTimeout(()=>{if(pendiente&&seguroRecargar())actualizar()},300));
-  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')buscarVersion()});
-  addEventListener('focus',buscarVersion);
-  setInterval(buscarVersion,90*1000);
-  setTimeout(buscarVersion,3000);
-  IK.init({nombre:'Mosaicos',clave:'laceria',version:VERSION,onNueva:()=>actualizar(),esInicio:()=>!document.querySelector('.dlg:not([hidden])')&&!/^#e\//.test(location.hash)});
+  // ---- Actualización automática (3.10: la hace el kit, igual en las cuatro páginas) ----
+  // Fuera de un dibujo se recarga sola; dentro de un dibujo avisa («Actualizar» o «Más tarde») y no corta nada a medias.
+  const actualizar=IK.autoActualizar({version:VERSION,enDibujo:()=>/^#(a|c|e)\//.test(location.hash)});
+  IK.init({nombre:'Mosaicos',clave:'laceria',version:VERSION,onNueva:v=>actualizar(v,true),esInicio:()=>!document.querySelector('.dlg:not([hidden])')&&!/^#e\//.test(location.hash)});
   if(EN_WEB&&'serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').then(r=>r.update()).catch(()=>{}));
 })();

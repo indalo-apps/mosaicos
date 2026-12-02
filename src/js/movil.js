@@ -10,11 +10,11 @@ const MQ=matchMedia('(max-width:760px)');
 const tabsVis=()=>{const b=$('barra-etapas');return b&&!b.hidden&&b.offsetParent!==null;};
 const etapa=()=>['trazado','teselar','colorear','imprimir'].find(n=>{const t=$('tab-'+n);return t&&t.classList.contains('show');});
 function medir(){
-  const tabs=tabsVis()?$('barra-etapas').offsetHeight:0;if(tabs)raiz.style.setProperty('--alto-tabs',tabs+'px');
+  const tabs=window.altoFijo?altoFijo():(tabsVis()?$('barra-etapas').offsetHeight:0);
   let vb=0;const cz=document.querySelector('#tab-colorear>.stage'),bar=cz&&cz.querySelector('.viewbar');
   if(cz&&bar&&bar.offsetParent!==null){const a=cz.getBoundingClientRect(),b=bar.getBoundingClientRect();vb=Math.round(b.bottom-a.top+parseFloat(getComputedStyle(bar).marginBottom||0));
     raiz.style.setProperty('--alto-vb',vb+'px');}
-  let fijo=tabs;const e=tabs&&etapa();
+  let fijo=tabs;const e=tabsVis()&&etapa();
   if(e&&MQ.matches&&e!=='imprimir'){const st=e==='colorear'?cz:document.querySelector('#tab-'+e+' .stage');if(st)fijo+=st.offsetHeight-(e==='colorear'?vb:0);}
   raiz.style.setProperty('--fijo',(fijo?fijo+8:0)+'px');}
 // Botones de Colorear: en el móvil, Deshacer sobre el dibujo y el resto abajo, con los controles

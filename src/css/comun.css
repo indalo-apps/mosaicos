@@ -87,3 +87,36 @@
 .tandas button{width:100%;text-align:left;min-height:44px}
 .tandas button[aria-pressed="true"]{border-width:3px;font-weight:600}
 .dib .cara.fuera-tanda{opacity:.18}
+/* --- Iconos dibujados (3.12: en las cuatro páginas; los pone src/js/iconos.js en lugar del emoji del principio) --- */
+svg.ic{width:1.15em;height:1.15em;vertical-align:-.2em;margin-right:.4em;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+svg.ic.solo{margin-right:0}
+button:has(>svg.ic:not(.solo)),summary:has(>svg.ic){display:inline-flex;align-items:center;justify-content:center;gap:.45em}
+button:has(>svg.ic:not(.solo))>svg.ic,summary>svg.ic{margin-right:0}
+summary:has(>svg.ic){display:flex;justify-content:flex-start}
+h2>svg.ic{width:1.05em;height:1.05em}
+h3>svg.ic,legend>svg.ic{width:1.05em;height:1.05em}
+/* --- 3.12: miniaturas de «Aprender a trazar», «Recorrido» y «Mis dibujos», más grandes y del mismo aire que las tarjetas --- */
+.lista-c a{gap:14px;padding:10px 12px;border-radius:14px}
+.lista-c a>svg,.lista-c .mis-ic{width:72px;height:72px;border-radius:10px;background:var(--card);box-shadow:inset 0 0 0 1px var(--line);flex:none}
+#lista-cons .lista-c a>svg{padding:6px}
+#lista-cons .lista-c a>svg :is(line,circle,path,polygon,polyline){vector-effect:non-scaling-stroke;stroke-width:1px}
+#lista-cons .lista-c a>svg [stroke="#1b1b1b"]{stroke-width:1.8px}
+.lista-c a>span{font-weight:500}
+.reco-a>svg{width:104px;height:104px;border-radius:10px}
+@media (max-width:420px){.reco-a>svg{width:84px;height:84px}}
+.vacio{text-align:center;padding:28px 16px;color:var(--muted)}
+.vacio-ic{width:56px!important;height:56px!important;margin:0 auto 8px!important;display:block;stroke-width:1.3!important}
+.vacio p{max-width:420px;margin:6px auto}
+.vacio-a{display:inline-flex;align-items:center;text-decoration:none;color:var(--accent);margin-top:8px}
+/* --- 3.12: marcapáginas calado en «En papel» --- */
+.marca-fila{display:flex;gap:14px;align-items:center;margin-top:12px}
+.marca-caja{flex:none;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px}
+.marca-vista{display:block;height:220px;width:auto}
+/* --- 3.12: explorar el ángulo de las estrellas (Hankin) --- */
+.hk-fila{display:flex;justify-content:space-between;align-items:baseline;margin:14px 0 2px;font-weight:600}
+#hk-th{width:100%;min-height:44px;accent-color:var(--accent)}
+.hk-caja{margin-top:10px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);overflow:hidden}
+.hk-svg{display:block;width:100%;height:auto;aspect-ratio:4/3}
+#hk-red button{min-height:44px}
+/* 3.12: lo marcado como oculto queda oculto aunque otra regla le ponga display (Entintar y «En hojas A4 para pegar» se veían) */
+[hidden]{display:none!important}

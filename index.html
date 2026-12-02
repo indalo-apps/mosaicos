@@ -7,7 +7,7 @@
   Mosaicos · Lacería con regla y compás (Real Alcázar de Sevilla y la Alhambra)
   © 2026 Carlos Moreno Otto. Todos los derechos reservados.
 -->
-<meta name="app-version" content="3.11">
+<meta name="app-version" content="3.12">
 <meta name="theme-color" content="#1f5f5b" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#15191a" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -45,12 +45,11 @@
 :root{--paper:#f6f2ea;--ink:#22201c;--muted:#6f685d;--line:#ddd5c6;--card:#fffdf8;--accent:#1f5f5b;--btn:#fff;--btn-on:#22201c;--btn-on-t:#fff;--tipbg:#f1ebdf;--tipt:#4d463b;--accent-t:#fff;--esc:1;color-scheme:light}
 *{box-sizing:border-box}
 body{margin:0;background:var(--paper);color:var(--ink);font:calc(14px * var(--esc))/1.45 Inter,system-ui,sans-serif;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
-header{padding:22px 28px 10px}
 h1{font:600 30px/1.1 "Cormorant Garamond",Georgia,serif;margin:0;letter-spacing:.2px}
-header p{margin:6px 0 0;color:var(--muted);max-width:820px}
+.cab-info p{margin:6px 0 0;color:var(--muted);max-width:820px}
 .cz{grid-template-columns:minmax(0,1fr) 330px;gap:22px;padding:12px 28px 28px;align-items:start}
 @media (max-width:760px){.cz{grid-template-columns:1fr}}
-.stage{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;position:sticky;top:60px}
+.stage{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;position:sticky;top:calc(var(--alto-tabs,60px) + 10px)}
 .stage svg{display:block;max-height:calc(100vh - 260px);cursor:crosshair}
 .viewbar{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;align-items:center}
 .viewbar span{color:var(--muted);margin-right:4px}
@@ -76,10 +75,14 @@ input[type=range]{width:130px;accent-color:var(--accent)}
 .msg{font-size:12.5px;color:var(--accent);min-height:18px;margin-top:6px}
 .tabs{display:flex;gap:6px;margin-top:14px}
 /* v2.0: cabecera, vistas, caminos, etapas, glosario */
-header{padding:18px 28px 6px}
+/* 3.10: la fila de botones se queda fija arriba, como en las otras tres páginas; el título, la ficha y la introducción suben con la página */
+.cab-fija{position:sticky;top:0;z-index:21;padding:calc(6px + env(safe-area-inset-top)) 28px 6px;margin-top:calc(-1 * env(safe-area-inset-top));background:color-mix(in srgb,var(--paper) 92%,transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.cab-info{padding:12px 28px 6px}
+.cab-info:has(>h1:only-child){padding-bottom:0}
 .cab-top{display:flex;align-items:center;gap:10px}
-.cab-top h1{flex:1;min-width:0}
-@media (max-width:520px){.cab-top h1{font-size:25px}}
+.cab-top .hueco{flex:1}
+@media (max-width:520px){.cab-info h1{font-size:25px}}
+@media (max-width:760px){.cab-fija{padding-left:14px;padding-right:14px}.cab-info{padding-left:14px;padding-right:14px}}
 .btn-redondo{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--btn);display:flex;align-items:center;justify-content:center;flex:none;color:var(--ink);padding:0;text-decoration:none}
 .btn-redondo[hidden]{display:none}
 .cab-top .btn-casa{color:var(--accent)}
@@ -89,9 +92,6 @@ header{padding:18px 28px 6px}
 .btn-volver span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .btn-volver[hidden]{display:none}
 /* con botón de volver: el título pasa a su propia línea, debajo */
-.cab-top.con-volver{flex-wrap:wrap}
-.cab-top.con-volver h1{order:3;flex-basis:100%;margin-top:4px}
-.cab-top.con-volver .hueco{flex:1}
 .cab-top .btn-ajustes{position:static;font-size:inherit}
 #intro{margin:8px 0 0;color:var(--muted);max-width:820px}
 .vista{padding:10px 28px 28px;max-width:1100px}
@@ -134,7 +134,8 @@ header{padding:18px 28px 6px}
 .glo dd small{display:block;color:var(--muted)}
 #glo-buscar{width:100%;min-height:44px;font:inherit;padding:6px 12px;border:1px solid var(--line);border-radius:10px;background:var(--btn);color:var(--ink)}
 /* v1.6.1: pestañas fijas arriba, acciones bajo el dibujo, chip del paso */
-.barra-tabs{position:sticky;top:0;z-index:20;background:var(--paper);padding:8px 28px 8px;padding-top:max(8px,env(safe-area-inset-top))}
+.barra-tabs{position:sticky;top:var(--alto-cab,0px);z-index:20;background:var(--paper);padding:8px 28px 8px}
+@media (max-width:760px){.barra-tabs{position:static}} /* 3.10: en el móvil las etapas suben con la página, como en las otras tres; lo fijo es la cabecera */
 .barra-tabs .tabs{margin-top:0}
 .acciones{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
 .acciones .msg{margin:0;min-height:0}
@@ -187,7 +188,7 @@ button.peligro{border-color:#b5444b;color:#b5444b}
 
 /* v2.4: portada con los monumentos */
 .btn-pill{min-height:44px;padding:0 16px;border-radius:22px;border:1px solid var(--line);background:var(--btn);color:var(--ink);font:500 calc(15px * var(--esc,1)) Inter,system-ui,sans-serif;flex:none}
-.cab-top.en-inicio{justify-content:flex-end}.cab-top.en-inicio h1{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.cab-fija:has(.en-inicio)+.cab-info{padding:0}.cab-fija:has(.en-inicio)+.cab-info h1{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .portada{position:relative;border-radius:18px;overflow:hidden;margin-bottom:14px;background:#161616}
 .portada-img svg{display:block;width:100%;height:clamp(150px,30vw,260px)}
 .portada-txt{position:absolute;left:0;right:0;bottom:0;top:0;justify-content:flex-end;padding:28px 18px 14px;background:linear-gradient(rgba(10,10,10,0) 15%,rgba(10,10,10,.55) 50%,rgba(10,10,10,.9));color:#fff;display:flex;flex-direction:column}
@@ -242,7 +243,7 @@ button:focus-visible,input:focus-visible{outline:3px solid #e0a526;outline-offse
 @media (max-width:760px){.stage svg{max-height:44vh;margin:auto}.viewbar{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.viewbar::-webkit-scrollbar{display:none}.viewbar button{flex:none}}
 @media (prefers-reduced-motion:reduce){.draw line,.draw polygon,.draw path,.fade{animation:none!important;stroke-dashoffset:0!important;opacity:1!important}}
 /* ===== Cabecera con Ajustes ===== */
-header{position:relative}
+.cab-fija{position:sticky}
 .pie-ajustes{display:inline-block;margin-top:10px}
 /* ===== Ventanas (Ajustes y novedades) ===== */
 .dlg{position:fixed;inset:0;z-index:50;background:rgba(10,15,15,.55);display:flex;align-items:flex-end;justify-content:center}
@@ -277,13 +278,7 @@ button:disabled{opacity:.55}
 .barra-act{position:fixed;left:50%;top:calc(12px + env(safe-area-inset-top));transform:translateX(-50%);z-index:60;background:var(--accent);color:var(--accent-t);padding:10px 18px;border-radius:12px;font-weight:600;box-shadow:0 8px 24px rgba(0,0,0,.25)}
 .barra-act[hidden]{display:none}
 /* ===== Iconos de trazo (v2.7) ===== */
-svg.ic{width:1.15em;height:1.15em;vertical-align:-.2em;margin-right:.4em;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
-svg.ic.solo{margin-right:0}
-button:has(>svg.ic:not(.solo)),summary:has(>svg.ic){display:inline-flex;align-items:center;justify-content:center;gap:.45em}
-button:has(>svg.ic:not(.solo))>svg.ic,summary>svg.ic{margin-right:0}
-summary:has(>svg.ic){display:flex;justify-content:flex-start}
 .stage{z-index:4}
-h2>svg.ic{width:1.05em;height:1.05em}
 /* ===== Portada de cada alicatado (v2.7) ===== */
 .ficha{display:grid;grid-template-columns:1fr;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--card);margin:6px 0 14px}
 .ficha-img{background:#161616}.ficha-img svg{display:block;width:100%;height:clamp(96px,22vw,170px)}
@@ -502,6 +497,14 @@ html{scroll-padding-top:var(--fijo,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-tema="claro"]) .ik-sheet{background:#1c2430;color:#e8edf3}:root:not([data-tema="claro"]) .ik-muted{color:#a9b4c2}:root:not([data-tema="claro"]) .ik-nota{background:#26313f}:root:not([data-tema="claro"]) .ik-steps li{border-color:#2d3846}:root:not([data-tema="claro"]) .ik-x{background:#2a3442;color:#e8edf3}:root:not([data-tema="claro"]) .ik-ghost{background:#26313f}:root:not([data-tema="claro"]) .ik-kbd{border-color:#4a5666}}
 :root[data-tema="oscuro"] .ik-sheet{background:#1c2430;color:#e8edf3}:root[data-tema="oscuro"] .ik-muted{color:#a9b4c2}:root[data-tema="oscuro"] .ik-nota{background:#26313f}:root[data-tema="oscuro"] .ik-steps li{border-color:#2d3846}:root[data-tema="oscuro"] .ik-x{background:#2a3442;color:#e8edf3}:root[data-tema="oscuro"] .ik-ghost{background:#26313f}:root[data-tema="oscuro"] .ik-kbd{border-color:#4a5666}
 @media (prefers-reduced-motion:no-preference){.ik-sheet{animation:ik-up .22s ease-out}@keyframes ik-up{from{transform:translateY(30px);opacity:0}}}
+
+/* 3.10: aviso de versión nueva dentro de un dibujo (abajo, sin tapar la cabecera) */
+.ik-nueva{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom));z-index:70;width:min(560px,calc(100% - 24px));display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;padding:12px 12px 12px 16px;border-radius:16px;background:var(--ink,#22201c);color:var(--paper,#f6f2ea);box-shadow:0 10px 30px -10px rgba(0,0,0,.5);font:inherit}
+.ik-nueva-t{flex:1 1 100%;min-width:0}.ik-nueva-no{margin-left:auto}.ik-nueva-t small{display:block;opacity:.85;font-size:.9em}
+.ik-nueva button{min-height:44px;padding:0 16px;border-radius:22px;font:600 calc(15px * var(--esc,1)) Inter,system-ui,sans-serif;cursor:pointer}
+.ik-nueva-si{background:var(--paper,#f6f2ea);color:var(--ink,#22201c);border:0}
+.ik-nueva-no{background:transparent;color:var(--paper,#f6f2ea);border:1px solid currentColor}
+@media (prefers-reduced-motion:no-preference){.ik-nueva{animation:ik-sube .25s ease-out}@keyframes ik-sube{from{transform:translate(-50%,20px);opacity:0}}}
 </style>
 <style>
 /* ===== Aspecto común de las cuatro páginas (v3.8, © 2026 Carlos Moreno Otto) =====
@@ -593,6 +596,39 @@ html{scroll-padding-top:var(--fijo,0px)}
 .tandas button{width:100%;text-align:left;min-height:44px}
 .tandas button[aria-pressed="true"]{border-width:3px;font-weight:600}
 .dib .cara.fuera-tanda{opacity:.18}
+/* --- Iconos dibujados (3.12: en las cuatro páginas; los pone src/js/iconos.js en lugar del emoji del principio) --- */
+svg.ic{width:1.15em;height:1.15em;vertical-align:-.2em;margin-right:.4em;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+svg.ic.solo{margin-right:0}
+button:has(>svg.ic:not(.solo)),summary:has(>svg.ic){display:inline-flex;align-items:center;justify-content:center;gap:.45em}
+button:has(>svg.ic:not(.solo))>svg.ic,summary>svg.ic{margin-right:0}
+summary:has(>svg.ic){display:flex;justify-content:flex-start}
+h2>svg.ic{width:1.05em;height:1.05em}
+h3>svg.ic,legend>svg.ic{width:1.05em;height:1.05em}
+/* --- 3.12: miniaturas de «Aprender a trazar», «Recorrido» y «Mis dibujos», más grandes y del mismo aire que las tarjetas --- */
+.lista-c a{gap:14px;padding:10px 12px;border-radius:14px}
+.lista-c a>svg,.lista-c .mis-ic{width:72px;height:72px;border-radius:10px;background:var(--card);box-shadow:inset 0 0 0 1px var(--line);flex:none}
+#lista-cons .lista-c a>svg{padding:6px}
+#lista-cons .lista-c a>svg :is(line,circle,path,polygon,polyline){vector-effect:non-scaling-stroke;stroke-width:1px}
+#lista-cons .lista-c a>svg [stroke="#1b1b1b"]{stroke-width:1.8px}
+.lista-c a>span{font-weight:500}
+.reco-a>svg{width:104px;height:104px;border-radius:10px}
+@media (max-width:420px){.reco-a>svg{width:84px;height:84px}}
+.vacio{text-align:center;padding:28px 16px;color:var(--muted)}
+.vacio-ic{width:56px!important;height:56px!important;margin:0 auto 8px!important;display:block;stroke-width:1.3!important}
+.vacio p{max-width:420px;margin:6px auto}
+.vacio-a{display:inline-flex;align-items:center;text-decoration:none;color:var(--accent);margin-top:8px}
+/* --- 3.12: marcapáginas calado en «En papel» --- */
+.marca-fila{display:flex;gap:14px;align-items:center;margin-top:12px}
+.marca-caja{flex:none;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px}
+.marca-vista{display:block;height:220px;width:auto}
+/* --- 3.12: explorar el ángulo de las estrellas (Hankin) --- */
+.hk-fila{display:flex;justify-content:space-between;align-items:baseline;margin:14px 0 2px;font-weight:600}
+#hk-th{width:100%;min-height:44px;accent-color:var(--accent)}
+.hk-caja{margin-top:10px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);overflow:hidden}
+.hk-svg{display:block;width:100%;height:auto;aspect-ratio:4/3}
+#hk-red button{min-height:44px}
+/* 3.12: lo marcado como oculto queda oculto aunque otra regla le ponga display (Entintar y «En hojas A4 para pegar» se veían) */
+[hidden]{display:none!important}
 </style>
 <script>
 /* ===== Idioma (v1.5): español o inglés. «Automático» sigue al móvil (español, catalán, gallego y vasco → español) ===== */
@@ -773,6 +809,47 @@ const IK = (function(){
     return v;
   }
 
+  // ---- Actualización automática (3.10, común a las cuatro páginas) ----
+  // Busca la versión publicada al abrir, al volver a la app y cada 90 s. Fuera de un dibujo (portada, listas) recarga sola;
+  // dentro de un dibujo saca un aviso con «Actualizar» y «Más tarde»: con «Más tarde», se actualiza al salir del dibujo
+  // o al dejar la app en segundo plano. Nunca con una ventana abierta ni con el dedo sobre la pantalla.
+  function autoActualizar(o){
+    let pulsando = false, nueva = null, forzar = false, aplazada = false;
+    addEventListener("pointerdown", () => pulsando = true, true); addEventListener("pointerup", () => pulsando = false, true); addEventListener("pointercancel", () => pulsando = false, true);
+    const seguro = () => !document.querySelector(".dlg:not([hidden])") && !document.getElementById("ik-sheet") && !pulsando && !(document.activeElement && document.activeElement.type === "color");
+    const quitarAviso = () => { const a = document.getElementById("ik-nueva"); if (a) a.remove(); };
+    function recargar(){
+      quitarAviso(); const b = document.getElementById("barra-act"); if (b) b.hidden = false;
+      setTimeout(() => location.replace(location.pathname + "?u=" + Date.now() + location.hash), 900);
+    }
+    function aviso(){
+      if (document.getElementById("ik-nueva") || aplazada) return;
+      const d = document.createElement("div"); d.id = "ik-nueva"; d.className = "ik-nueva"; d.setAttribute("role", "status");
+      d.innerHTML = `<span class="ik-nueva-t"><b>${tr("Hay una versión nueva", "A new version is available")}</b> <span>${nueva ? "(" + nueva + ")" : ""}</span><small>${tr("Lo que llevas hecho está guardado.", "Your work is saved.")}</small></span>`
+        + `<button type="button" class="ik-nueva-no" data-a="no">${tr("Más tarde", "Later")}</button><button type="button" class="ik-nueva-si" data-a="si">${tr("Actualizar", "Update")}</button>`;
+      d.addEventListener("click", e => { const b = e.target.closest("[data-a]"); if (!b) return;
+        if (b.dataset.a === "si") recargar(); else { aplazada = true; quitarAviso(); } });
+      document.body.appendChild(d);
+    }
+    // decide qué hacer con la versión nueva según dónde se está
+    function aplicar(){
+      if (!nueva) return;
+      if (!seguro()) return;
+      if (forzar || document.visibilityState === "hidden" || !o.enDibujo()) recargar(); else aviso();
+    }
+    function actualizar(v, f){ if (v) nueva = v; else if (!nueva) nueva = "?"; if (f) forzar = true; aplicar(); }
+    async function buscarVersion(){ const v = await versionPublicada(); if (v && verCmp(v, o.version) > 0) actualizar(v); }
+    if (/[?&]u=\d/.test(location.search)) history.replaceState(null, "", location.pathname + location.search.replace(/[?&]u=\d+/, "").replace(/^&/, "?") + location.hash);
+    new MutationObserver(() => { if (nueva && !document.getElementById("ik-nueva")) aplicar(); }).observe(document.body, {subtree: true, attributes: true, childList: true, attributeFilter: ["hidden"]});
+    addEventListener("pointerup", () => setTimeout(() => { if (nueva && (forzar || !o.enDibujo())) aplicar(); }, 300));
+    addEventListener("hashchange", () => setTimeout(() => { if (nueva && !o.enDibujo()) aplicar(); }, 50));
+    document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") buscarVersion(); else if (nueva) aplicar(); });
+    addEventListener("focus", buscarVersion);
+    setInterval(buscarVersion, 90 * 1000);
+    setTimeout(buscarVersion, 3000);
+    return actualizar;
+  }
+
   function init(c){
     Object.assign(cfg, c);
     document.addEventListener("keydown", e => { if (e.key === "Escape" && document.getElementById("ik-sheet")) cerrar(); });
@@ -784,21 +861,24 @@ const IK = (function(){
     // Enlace directo a las instrucciones: …/?instalar
     if (/[?&]instalar\b/.test(location.search)){ history.replaceState(history.state, "", location.pathname); if (!instalada()) setTimeout(abrirInstalar, 500); }
   }
-  return {init, abrirInstalar, buscar, versionPublicada, verCmp, instalada, EN_WEB};
+  return {init, abrirInstalar, buscar, versionPublicada, verCmp, instalada, EN_WEB, autoActualizar};
 })();
 </script>
 </head>
 <body>
-<header>
+<header class="cab-fija" id="cab">
   <div class="cab-top">
     <a class="btn-volver" id="volver" href="#inicio" hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg><span id="volver-txt">Inicio</span></a>
-    <h1 id="titulo">Mosaicos<span class="sub">Lacería con regla y compás</span></h1>
+    
     <span class="hueco" aria-hidden="true"></span><a class="btn-redondo btn-casa" id="casa" href="#inicio" aria-label="Inicio" title="Inicio" hidden><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 11.5L12 4l8.5 7.5"/><path d="M6 9.8V20h4.5v-5.5h3V20H18V9.8"/></svg></a><button class="btn-pill btn-glo" id="btn-glosario" title="Glosario"><svg class="ic solo glo-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5.5c2.5-1 5.5-1 8 .5 2.5-1.5 5.5-1.5 8-.5V19c-2.5-1-5.5-1-8 .5-2.5-1.5-5.5-1.5-8-.5z"/><path d="M12 6v13.5"/></svg><span class="glo-txt">Glosario</span></button>
     <button class="btn-redondo btn-ajustes" id="btn-ajustes" aria-label="Ajustes" title="Ajustes"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></svg></button>
   </div>
+</header>
+<div class="cab-info" id="cab-info" role="region" aria-label="Ficha">
+  <h1 id="titulo">Mosaicos<span class="sub">Lacería con regla y compás</span></h1>
   <div id="ficha" class="ficha" hidden></div>
   <p id="intro" hidden></p><button type="button" class="linkbtn intro-mas" id="intro-mas" aria-expanded="false" aria-controls="intro" hidden>Seguir leyendo</button>
-</header>
+</div>
 <main id="app">
 <section id="v-inicio" class="vista" aria-labelledby="titulo" hidden>
   <div class="portada" aria-hidden="true"><div class="portada-img" id="portada-img"></div><div class="portada-txt"><span class="portada-t">Mosaicos</span><span class="portada-s">Lacería con regla y compás</span></div></div>
@@ -1259,7 +1339,7 @@ function traducirPagina(){
 }
 if(EN)traducirPagina();
 
-// ---------- Iconos (v2.7): iconos de trazo propios en vez de emojis en botones y títulos ----------
+// ---------- Iconos (v2.7; 3.10: en las cuatro páginas y con más iconos): iconos de trazo propios en vez de emojis en botones y títulos ----------
 // Los textos siguen escritos con su emoji (así se traducen igual); al pintarse, el emoji del principio
 // se cambia por un icono dibujado, del mismo grosor que el resto de la app y que no cambia de un móvil a otro.
 (function(){
@@ -1291,13 +1371,48 @@ const P={
   pasos:'<path d="M10 6h10M10 12h10M10 18h10"/><circle cx="5" cy="6" r="1.3"/><circle cx="5" cy="12" r="1.3"/><circle cx="5" cy="18" r="1.3"/>',
   piezas:'<path d="M12 2.5l2.2 5.3 5.3 2.2-5.3 2.2L12 17.5l-2.2-5.3L4.5 10l5.3-2.2z" transform="translate(0 2)"/>',
   repetir:'<path d="M19 12a7 7 0 1 1-2.1-5"/><path d="M19 4v4h-4"/>',
-  reiniciar:'<path d="M5 12a7 7 0 1 0 2.1-5"/><path d="M5 4v4h4"/>'};
+  reiniciar:'<path d="M5 12a7 7 0 1 0 2.1-5"/><path d="M5 4v4h4"/>',
+  puzle:'<path d="M5 8h3.5a2 2 0 1 1 4 0H16v3.5a2 2 0 1 1 0 4V19H5v-3.5a2 2 0 1 0 0-4z"/>',
+  matraz:'<path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.8 3h10.4a2 2 0 0 0 1.8-3l-5-9V3"/><path d="M7.5 15h9"/>',
+  idea:'<path d="M9.5 18h5M10.5 21h3"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/>',
+  edificio:'<path d="M3 9l9-5 9 5M5 9.5V18M9.5 9.5V18M14.5 9.5V18M19 9.5V18M3 20.5h18"/>',
+  dado:'<rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="8.5" cy="8.5" r="1.1"/><circle cx="12" cy="12" r="1.1"/><circle cx="15.5" cy="15.5" r="1.1"/>',
+  llave:'<path d="M14.5 3.5a5 5 0 0 0-4.6 6.9L3.5 16.8v3.7h3.7l6.4-6.4a5 5 0 0 0 6.9-4.6l-3 1.5-2.5-2.5z"/>',
+  aviso:'<path d="M12 4l9 16H3z"/><path d="M12 10v4.5M12 17.2v.3"/>',
+  lupa:'<circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5.5 5.5"/>',
+  enlace:'<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
+  brujula:'<circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>',
+  casa:'<path d="M4 11l8-7 8 7"/><path d="M6 9.5V20h12V9.5"/><path d="M10 20v-5h4v5"/>',
+  contraste:'<circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor"/>',
+  estrella:'<path d="M12 3l2.3 5.6 6 .5-4.6 3.9 1.4 5.9L12 15.8 6.9 18.9l1.4-5.9L3.7 9.1l6-.5z"/>',
+  roseta:'<path d="M12 2.5l2.3 4 4.4-1.2-1.2 4.4 4 2.3-4 2.3 1.2 4.4-4.4-1.2-2.3 4-2.3-4-4.4 1.2 1.2-4.4-4-2.3 4-2.3-1.2-4.4 4.4 1.2z"/>',
+  rombo:'<path d="M12 3l7.5 9-7.5 9-7.5-9z"/>',
+  triangulo:'<path d="M12 4l9 15.5H3z"/>',
+  hexagono:'<path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/>',
+  rectangulo:'<rect x="3" y="7" width="18" height="10" rx="1"/>',
+  espejo:'<path d="M12 3v18" stroke-dasharray="2 2.2"/><path d="M9 7.5L4.5 12 9 16.5zM15 7.5l4.5 4.5-4.5 4.5z"/>',
+  play:'<path d="M8 5l11 7-11 7z"/>',
+  muro:'<rect x="3" y="5" width="18" height="14" rx="1"/><path d="M3 9.7h18M3 14.3h18M9 5v4.7M15 5v4.7M12 9.7v4.6M8 14.3V19M16 14.3V19"/>',
+  carpeta:'<path d="M3 6h6l2 2.2h10V19H3z"/>',
+  ojo:'<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/>',
+  lazo:'<path d="M12 12c-2.5-3.5-8-3.5-8 0s5.5 3.5 8 0 8-3.5 8 0-5.5 3.5-8 0z"/>',
+  mas:'<path d="M12 5v14M5 12h14"/>',
+  etiqueta:'<path d="M3.5 12V3.5H12l8.5 8.5-8.5 8.5z"/><circle cx="7.8" cy="7.8" r="1.3"/>',
+  globo:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>',
+  ajustes:'<path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/>',
+  pantalla:'<rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M9 20h6M12 16v4"/>'};
 const M={'🔖':'marcapaginas','🖊':'lapiz','✏':'lapiz','🖼':'imagen','🎨':'paleta','📐':'compas','▦':'cuadricula','📄':'documento','⬇':'descargar','📲':'instalar',
   '📱':'movil','📖':'libro','↶':'deshacer','🛒':'carrito','✂':'tijeras','🔄':'actualizar','📋':'copiar','🖨':'imprimir','🔀':'mezclar',
-  '✓':'hecho','📏':'regla','✉':'correo','🔒':'candado','✕':'cerrar','↻':'repetir','↺':'reiniciar'};
+  '✓':'hecho','★':'estrella','📏':'regla','✉':'correo','🔒':'candado','✕':'cerrar','↻':'repetir','↺':'reiniciar',
+  '🧩':'puzle','🧪':'matraz','💡':'idea','🏛':'edificio','🕌':'edificio','🎲':'dado','🔧':'llave','🛠':'llave','🩹':'llave','⚠':'aviso',
+  '🔍':'lupa','🔗':'enlace','🧭':'brujula','🏠':'casa','🔆':'contraste','🌗':'contraste','◐':'contraste','⭐':'estrella','✨':'estrella',
+  '🌸':'roseta','🔷':'rombo','◇':'rombo','🔺':'triangulo','△':'triangulo','⬡':'hexagono','▭':'rectangulo','🔲':'cuadricula','🪞':'espejo',
+  '▶':'play','🧱':'muro','🗂':'carpeta','📂':'carpeta','👁':'ojo','🪢':'lazo','🧵':'lazo','✚':'mas','🏷':'etiqueta','🌍':'globo',
+  '🗣':'globo','🔤':'globo','🔠':'globo','⚙':'ajustes','🖥':'pantalla','📚':'libro','📘':'libro','🖌':'lapiz','🖋':'lapiz','✒':'lapiz',
+  '✍':'lapiz','🔁':'repetir','🌀':'repetir','📍':'lugar','📌':'lugar','✔':'hecho','✅':'hecho','✗':'cerrar','🧾':'documento','🪜':'pasos','🔢':'pasos'};
 const RE=new RegExp('^(\\s*)('+Object.keys(M).join('|')+')\\uFE0F?\\s*','u');
 window.icono=(n,cl='ic')=>`<svg class="${cl}" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${P[n]}</svg>`;
-const SEL='button,h2,summary,a.btn,label.btn';
+const SEL='button,h2,h3,summary,a.btn,label.btn,legend,li,.pal-est';
 function poner(el){const t=[...el.childNodes].find(n=>n.nodeType===3&&n.nodeValue.trim());if(!t)return;
   const m=t.nodeValue.match(RE);if(!m||t.previousSibling&&t.previousSibling.nodeType===1&&t.previousSibling.matches('svg.ic'))return;
   t.nodeValue=t.nodeValue.slice(m[0].length);const tmp=document.createElement('span');tmp.innerHTML=icono(M[m[2]],t.nodeValue.trim()?'ic':'ic solo');el.insertBefore(tmp.firstChild,t);}
@@ -3821,7 +3936,7 @@ $('ex-copiar').onclick=async()=>{try{await navigator.clipboard.writeText(exSvg(f
 const MINI={},VMINI=(document.querySelector('meta[name="app-version"]')||{}).content||'';
 function miniatura(p){if(MINI[p.id])return MINI[p.id];const kk='mosaicos-mini-'+VMINI+'-'+p.id;
   try{const g=localStorage.getItem(kk);if(g)return MINI[p.id]=g;}catch(e){}
-  const d=datos(p),pal=Object.values(p.paletas)[0],[x0,y0,w,h]=p.vistas.mod,l=Math.min(w,h);
+  const d=datos(p),pal=Object.values(p.paletas)[0],[x0,y0,w,h]=p.vistas.mod,l=Math.min(w,h)*(tiposPieza(p)<=3?2:1); // 3.10: si el módulo tiene pocas piezas (Octógonos), se ven 2 × 2 para que se reconozca el mosaico
   const sv=renderLazo(d,{x0,y0,w:l,h:l,cols:pal.cols,over:{},ribbon:pal.ribbon,outline:pal.outline,rw:p.rw,ow:p.ow,interlace:false}).replace('width="100%"','width="48" height="48" aria-hidden="true" focusable="false"');
   MINI[p.id]=sv;try{for(const k of Object.keys(localStorage))if(k.startsWith('mosaicos-mini-')&&!k.startsWith('mosaicos-mini-'+VMINI+'-'))localStorage.removeItem(k);if(sv.length<150000)localStorage.setItem(kk,sv);}catch(e){}
   return sv;}
@@ -4285,7 +4400,7 @@ const recoHechos=()=>RECORRIDO.filter(([id])=>PATS[id]&&hechoDe(PATS[id]).t).len
 function recorrido(){mostrar('recorrido');cab(tr('Recorrido para empezar','A path to get started'),tr('Siete alicatados, del más fácil al más difícil','Seven tile patterns, from easiest to hardest'),'#inicio',tr('Si no sabes por dónde empezar, sigue este orden. Cada alicatado enseña algo que usarás en el siguiente.','If you do not know where to start, follow this order. Each tile pattern teaches something you will use in the next one.'));
   const L=RECORRIDO.filter(([id])=>PATS[id]);let sig=L.findIndex(([id])=>!hechoDe(PATS[id]).t);
   $('lista-recorrido').innerHTML=L.map(([id,que,cons],i)=>{const p=PATS[id],C=cons.map(c=>CONS.L.find(x=>x.id===c)).filter(Boolean);
-    return `<li class="reco${i===sig?' sig':''}"><a class="reco-a" href="#a/${id}/trazado">${miniatura(p).replace('width="48" height="48"','width="64" height="64"')}<span class="reco-txt"><small>${i===sig?`<b class="reco-sig">${tr('Siguiente','Next')} · </b>`:''}${tr('Parada','Stop')} ${i+1} · ${monu(p)}</small><b>${p.nombre}</b><span class="reco-que">${lt(que)}</span>${datosPat(p)}${chipsHecho(p)}</span></a>`
+    return `<li class="reco${i===sig?' sig':''}"><a class="reco-a" href="#a/${id}/trazado">${miniatura(p).replace('width="48" height="48"','width="104" height="104"')}<span class="reco-txt"><small>${i===sig?`<b class="reco-sig">${tr('Siguiente','Next')} · </b>`:''}${tr('Parada','Stop')} ${i+1} · ${monu(p)}</small><b>${p.nombre}</b><span class="reco-que">${lt(que)}</span>${datosPat(p)}${chipsHecho(p)}</span></a>`
       +(C.length?`<p class="reco-antes">${tr('Antes, practica en Aprender:','First, practice in Learn:')} `+C.map(c=>`<a href="#c/${c.id}">${lt(c.nombre)}</a>`).join('')+'</p>':'')+'</li>';}).join('');}
 // ---- Mis dibujos
 // v2.15: abrir un alicatado guarda su estado (vista, paso…); «Coloreado» solo si los colores no son los de partida
@@ -4307,7 +4422,7 @@ function mis(){mostrar('mis');cab(tr('Mis dibujos','My drawings'),tr('Guardados 
     const g=E[x.p.id],d=datos(x.p),[a,b,w]=x.p.vistas.mod,pal=Object.values(x.p.paletas)[0];
     const sv=renderLazo(d,{x0:a,y0:b,w,h:w,cols:g&&g.cols||pal.cols,over:{},ribbon:g&&g.ribbon||pal.ribbon,outline:g&&g.outline||pal.outline,rw:g&&g.rw||x.p.rw,ow:x.p.ow,interlace:false}).replace('width="100%"','aria-hidden="true" focusable="false"');
     return `<li><a href="#a/${x.p.id}/${x.col?'colorear':'trazado'}">${sv}<span>${x.p.nombre}</span><small>${[x.col&&tr('Coloreado','Colored'),x.rep&&tr('Repasado a mano','Traced by hand'),x.pap&&tr('Dibujado en papel','Drawn on paper')].filter(Boolean).join(' · ')}</small></a></li>`;}).join('')+'</ul>'
-    :`<p>${tr('Todavía no has coloreado ni repasado ningún dibujo. Empieza por un alicatado o por «Aprender a trazar».','You have not colored or traced anything yet. Start with a tile pattern or with “Learn to draw”.')}</p>`;}
+    :`<div class="vacio">${icono('imagen','ic vacio-ic')}<p>${tr('Todavía no has coloreado ni repasado ningún dibujo. Empieza por un alicatado o por «Aprender a trazar».','You have not colored or traced anything yet. Start with a tile pattern or with “Learn to draw”.')}</p><p><a class="btn-pill vacio-a" href="#recorrido">${tr('Recorrido para empezar','A path to get started')}</a></p></div>`;}
 // ---- Teselar
 const TS={marcar:true,color:false};
 // 3.4: marcas del rombo (cuadrado girado 45°, centrado en una esquina) o del rectángulo de 2 × 1 sobre una red de módulos mw × mh,
@@ -4375,7 +4490,11 @@ function tsConstruir(c,r,marcar,conColor,fondo){
     for(let i=1;i<c;i++)g+=`<line x1="${i*W}" y1="0" x2="${i*W}" y2="${h}"/>`;for(let j=1;j<r;j++)g+=`<line x1="0" y1="${j*H}" x2="${w}" y2="${j*H}"/>`;
     g+=`</g><rect x="0" y="0" width="${W}" height="${H}" fill="#e0a526" fill-opacity="0.12" stroke="#e0a526" stroke-width="${sw*2.2}"/>`;sv=sv.replace(/<\/svg>$/,g+'</svg>');}
   return {sv,vb:[0,0,c*PAT.W,r*PAT.H],red:{O:[0,0],A:[PAT.W,0],B:[0,PAT.H],tam:PAT.W},modTxt:modTxtForma(FO,PAT.W,PAT.H),chip:FO!=='cuad'?chipForma(FO,c,r,PAT.W===PAT.H):tr(`${c} × ${r} módulos · el primero, resaltado`,`${c} × ${r} modules · the first one highlighted`)};}
-{const alto=()=>{const b=document.getElementById('barra-etapas');if(b&&!b.hidden)document.documentElement.style.setProperty('--alto-tabs',b.offsetHeight+'px');};addEventListener('resize',alto);addEventListener('hashchange',()=>setTimeout(alto,50));setTimeout(alto,300);}
+// 3.10: lo fijo arriba es la cabecera (--alto-cab) y, en el ordenador, también las etapas: --alto-tabs es la suma (debajo se fija el dibujo)
+window.altoFijo=()=>{const R=document.documentElement,c=document.getElementById('cab'),b=document.getElementById('barra-etapas');
+  const cab=c?c.offsetHeight:0,tabs=b&&!b.hidden&&b.offsetParent!==null&&getComputedStyle(b).position==='sticky'?b.offsetHeight:0;
+  R.style.setProperty('--alto-cab',cab+'px');R.style.setProperty('--alto-tabs',(cab+tabs)+'px');return cab+tabs;};
+addEventListener('resize',altoFijo);addEventListener('hashchange',()=>setTimeout(altoFijo,50));setTimeout(altoFijo,300);altoFijo();
 // ---- En papel (v2.8; v2.9 en cm, con la figura de partida, plantilla a tamaño real y medidas en Trazar)
 // Figura de partida de cada alicatado, en unidades del libro: [texto, texto en inglés, medida]. La primera es la principal.
 // FIG: cómo dibujarla en el papel sobre el primer módulo: circunferencias (r) y cuadrados (lado, giro respecto al módulo derecho), centrados en el módulo.
@@ -4742,11 +4861,11 @@ const MQ=matchMedia('(max-width:760px)');
 const tabsVis=()=>{const b=$('barra-etapas');return b&&!b.hidden&&b.offsetParent!==null;};
 const etapa=()=>['trazado','teselar','colorear','imprimir'].find(n=>{const t=$('tab-'+n);return t&&t.classList.contains('show');});
 function medir(){
-  const tabs=tabsVis()?$('barra-etapas').offsetHeight:0;if(tabs)raiz.style.setProperty('--alto-tabs',tabs+'px');
+  const tabs=window.altoFijo?altoFijo():(tabsVis()?$('barra-etapas').offsetHeight:0);
   let vb=0;const cz=document.querySelector('#tab-colorear>.stage'),bar=cz&&cz.querySelector('.viewbar');
   if(cz&&bar&&bar.offsetParent!==null){const a=cz.getBoundingClientRect(),b=bar.getBoundingClientRect();vb=Math.round(b.bottom-a.top+parseFloat(getComputedStyle(bar).marginBottom||0));
     raiz.style.setProperty('--alto-vb',vb+'px');}
-  let fijo=tabs;const e=tabs&&etapa();
+  let fijo=tabs;const e=tabsVis()&&etapa();
   if(e&&MQ.matches&&e!=='imprimir'){const st=e==='colorear'?cz:document.querySelector('#tab-'+e+' .stage');if(st)fijo+=st.offsetHeight-(e==='colorear'?vb:0);}
   raiz.style.setProperty('--fijo',(fijo?fijo+8:0)+'px');}
 // Botones de Colorear: en el móvil, Deshacer sobre el dibujo y el resto abajo, con los controles
@@ -4804,6 +4923,7 @@ velar();
   const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
   const VERSION=(q('meta[name="app-version"]')||{}).content||'dev';
   const NOVEDADES=EN?[
+    ["3.12",["🧭 The Mosaicos header now stays at the top, as in Stars, Rosettes and the tilings","🖼 Large thumbnails in “Learn to draw” and “A path to get started”; Octagons shows 2 × 2 modules so the pattern is recognisable","✏ Drawn icons instead of emojis on all four pages: they look the same on every phone","🔄 If a new version comes out while you are drawing, the app tells you and does not reload halfway: “Update” or “Later” (it updates when you leave the drawing)","⚡ The tilings (Tessellate, Color and On paper) open much faster: their geometry comes precomputed","🔖 Cut-out bookmark for Cricut also in “On paper” in Stars, Rosettes and the tilings; and the pen file draws both edges of each strap","🪢 Arrayanes and Damas 36 are now interlaced in the new Color stage","💡 Stars: every step explains why it is done that way","⭐ New in Stars and Rosettes: “Explore the angle of the stars”, Hankin’s method with a slider"]],
     ["3.11",["🖌️ Paint: painting batches, colour by colour from light to dark, with no two touching pieces in the same batch (Stars, Rosettes and new tile patterns, in Spanish)","🔢 Transfer: a numbered template to paint by, with the colour legend","🏛️ Alcázar and Alhambra: tessellating with tracing paper, transferring to watercolour paper and painting tips"]],
     ["3.10",["📐 The stages now follow the work on paper: Your paper, Draw, Tessellate, Transfer and Paint (Stars, Rosettes and new tile patterns, in Spanish)","🧻 Tessellate: how to tessellate on paper by tracing with tracing paper, piece by piece from the centre","✏️ Transfer: measurements, templates and three ways to transfer the drawing to watercolour paper","🖌️ Paint (formerly Color): watercolour tips. In the Alcázar and the Alhambra, Transfer now comes before Paint"]],
     ["3.9",["🎨 One look across the app: the same header, the same stages (always fully visible) and the same cards in the Alcázar, the Alhambra, Stars and Rosettes","🖼 Thumbnails filled in light and dark in Stars and Rosettes, and in their own colours in the tilings: the pattern reads by lightness, not only by colour","🏠 Home: the four collections in a 2 × 2 grid and a more legible title","✏️ Tracing on the phone: step numbers sit in a single row that slides; the tile edge is always dashed","🎨 Colouring: each palette is shown as a wide strip of its colours","📲 The install notice only appears on the home screen, not over a drawing"]],
@@ -4862,6 +4982,7 @@ velar();
     ["1.2",["⬇️ Export: SVG, PNG and laser cutting files"]],
     ["1.1",["📲 Installs on your phone like an app","📶 Works offline","🔄 Updates itself"]],
   ]:[
+    ["3.12",["🧭 La cabecera de Mosaicos se queda fija arriba, como en Estrellas, Rosetas y los alicatados","🖼 Miniaturas grandes en «Aprender a trazar» y «Recorrido para empezar»; en Octógonos se ven 2 × 2 módulos para que se reconozca el mosaico","✏ Iconos dibujados en lugar de emojis en las cuatro páginas: se ven igual en todos los móviles","🔄 Si sale una versión nueva mientras dibujas, la app te avisa y no se recarga a medias: «Actualizar» o «Más tarde» (se actualiza al salir del dibujo)","⚡ Los alicatados (Teselar, Colorear y En papel) abren mucho más rápido: su geometría viene ya calculada","🔖 Marcapáginas calado para Cricut también en «En papel» de Estrellas, Rosetas y los alicatados; y el rotulador dibuja los dos bordes de cada cinta","🪢 Arrayanes y Damas 36 salen ya entrelazados en el Colorear nuevo","💡 Estrellas: cada paso explica su porqué (dividir, estrella, polígono, paralelas, compás, repasar…)","⭐ Nuevo en Estrellas y Rosetas: «Explorar el ángulo de las estrellas», el método de Hankin con un deslizador"]],
     ["3.11",["🖌️ Pintar: tandas de pintura. Color a color, de claro a oscuro, y en cada tanda ninguna pieza toca a otra; al tocar una tanda, el dibujo enseña solo sus piezas","🔢 Calcar: plantilla «Numerada para pintar», con las líneas en gris claro, el número del color en cada pieza y la leyenda (con los nombres de las pinturas si eliges una marca de acuarela)","🏛️ Alcázar y Alhambra: teselar con papel cebolla, pasar al papel de acuarela y consejos para pintar"]],
     ["3.10",["📐 Las etapas van en el orden del trabajo en papel: Tu papel, Trazar, Teselar, Calcar y Pintar. Primero eliges la hoja de acuarela y el tamaño de la pieza; al final se pinta","🧻 Teselar: cómo teselar en el papel calcando con papel cebolla, pieza a pieza desde el centro","✏️ Calcar: las medidas y las plantillas, y tres maneras de pasar el dibujo al papel de acuarela (grafito por detrás, papel de transferencia o a contraluz)","🖌️ Pintar (antes Colorear): consejos para pintar con acuarela. En el Alcázar y la Alhambra, Calcar va ya antes que Pintar"]],
     ["3.9",["🎨 Un solo aspecto en toda la app: la misma cabecera, las mismas etapas (siempre enteras a la vista) y las mismas tarjetas en el Alcázar, la Alhambra, Estrellas y Rosetas","🖼 Miniaturas rellenas en claro y oscuro en Estrellas y Rosetas, y con los colores de su zócalo en los alicatados: el patrón se reconoce por la claridad, no solo por el color","🏠 Portada: las cuatro colecciones en cuadrícula de 2 × 2 y el título más legible","✏️ Trazar en el móvil: los números de paso van en una sola fila que se desliza; el borde de la loseta sale siempre a rayas","🎨 Colorear: cada paleta se ve como una tira ancha con sus colores","📲 El aviso de instalar solo sale en la portada, no encima de un dibujo"]],
@@ -4989,26 +5110,10 @@ velar();
     abrir('dlg-novedades');
   }
   (function(){const vista=store.get('laceria-version',null);store.set('laceria-version',VERSION);if(vista&&verCmp(VERSION,vista)>0)setTimeout(()=>verNovedades(vista),700)})();
-  // ---- Actualización automática ----
-  // No se recarga con una ventana abierta; el coloreado y el paso ya están guardados en el móvil
-  let pulsando=false;
-  addEventListener('pointerdown',()=>pulsando=true,true);addEventListener('pointerup',()=>pulsando=false,true);addEventListener('pointercancel',()=>pulsando=false,true);
-  const seguroRecargar=()=>!document.querySelector('.dlg:not([hidden])')&&!document.getElementById('ik-sheet')&&!pulsando&&!(document.activeElement&&document.activeElement.type==='color');
-  let pendiente=false;
-  function actualizar(){
-    if(!seguroRecargar()){pendiente=true;return}
-    pendiente=false;q('#barra-act').hidden=false;
-    setTimeout(()=>location.replace(location.pathname+'?u='+Date.now()+location.hash),900);
-  }
-  if(/[?&]u=\d/.test(location.search))history.replaceState(null,'',location.pathname+location.search.replace(/[?&]u=\d+/,'').replace(/^&/,'?')+location.hash);
-  async function buscarVersion(){const v=await IK.versionPublicada();if(v&&verCmp(v,VERSION)>0)actualizar()}
-  new MutationObserver(()=>{if(pendiente&&seguroRecargar())actualizar()}).observe(document.body,{subtree:true,attributes:true,childList:true,attributeFilter:['hidden']});
-  addEventListener('pointerup',()=>setTimeout(()=>{if(pendiente&&seguroRecargar())actualizar()},300));
-  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')buscarVersion()});
-  addEventListener('focus',buscarVersion);
-  setInterval(buscarVersion,90*1000);
-  setTimeout(buscarVersion,3000);
-  IK.init({nombre:'Mosaicos',clave:'laceria',version:VERSION,onNueva:()=>actualizar(),esInicio:()=>!document.querySelector('.dlg:not([hidden])')&&/^#?(inicio)?$/.test(location.hash)});
+  // ---- Actualización automática (3.10: la hace el kit, igual en las cuatro páginas) ----
+  // Fuera de un dibujo se recarga sola; dentro de un dibujo avisa («Actualizar» o «Más tarde») y no corta nada a medias.
+  const actualizar=IK.autoActualizar({version:VERSION,enDibujo:()=>/^#(a|c|e)\//.test(location.hash)});
+  IK.init({nombre:'Mosaicos',clave:'laceria',version:VERSION,onNueva:v=>actualizar(v,true),esInicio:()=>!document.querySelector('.dlg:not([hidden])')&&/^#?(inicio)?$/.test(location.hash)});
   if(EN_WEB&&'serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').then(r=>r.update()).catch(()=>{}));
 })();
 </script>

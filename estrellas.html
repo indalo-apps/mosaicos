@@ -8,7 +8,7 @@
   © 2026 Carlos Moreno Otto. Todos los derechos reservados.
 -->
 <!-- Colección de la app Mosaicos (indalo-apps/mosaicos), antes app aparte (indalo-apps/estrellas). -->
-<meta name="app-version" content="3.11">
+<meta name="app-version" content="3.12">
 <meta name="theme-color" content="#24466e" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#13171d" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -335,6 +335,14 @@ details summary{min-height:44px;display:flex;align-items:center;cursor:pointer}
 @media (prefers-color-scheme:dark){:root:not([data-tema="claro"]) .ik-sheet{background:#1c2430;color:#e8edf3}:root:not([data-tema="claro"]) .ik-muted{color:#a9b4c2}:root:not([data-tema="claro"]) .ik-nota{background:#26313f}:root:not([data-tema="claro"]) .ik-steps li{border-color:#2d3846}:root:not([data-tema="claro"]) .ik-x{background:#2a3442;color:#e8edf3}:root:not([data-tema="claro"]) .ik-ghost{background:#26313f}:root:not([data-tema="claro"]) .ik-kbd{border-color:#4a5666}}
 :root[data-tema="oscuro"] .ik-sheet{background:#1c2430;color:#e8edf3}:root[data-tema="oscuro"] .ik-muted{color:#a9b4c2}:root[data-tema="oscuro"] .ik-nota{background:#26313f}:root[data-tema="oscuro"] .ik-steps li{border-color:#2d3846}:root[data-tema="oscuro"] .ik-x{background:#2a3442;color:#e8edf3}:root[data-tema="oscuro"] .ik-ghost{background:#26313f}:root[data-tema="oscuro"] .ik-kbd{border-color:#4a5666}
 @media (prefers-reduced-motion:no-preference){.ik-sheet{animation:ik-up .22s ease-out}@keyframes ik-up{from{transform:translateY(30px);opacity:0}}}
+
+/* 3.10: aviso de versión nueva dentro de un dibujo (abajo, sin tapar la cabecera) */
+.ik-nueva{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom));z-index:70;width:min(560px,calc(100% - 24px));display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;padding:12px 12px 12px 16px;border-radius:16px;background:var(--ink,#22201c);color:var(--paper,#f6f2ea);box-shadow:0 10px 30px -10px rgba(0,0,0,.5);font:inherit}
+.ik-nueva-t{flex:1 1 100%;min-width:0}.ik-nueva-no{margin-left:auto}.ik-nueva-t small{display:block;opacity:.85;font-size:.9em}
+.ik-nueva button{min-height:44px;padding:0 16px;border-radius:22px;font:600 calc(15px * var(--esc,1)) Inter,system-ui,sans-serif;cursor:pointer}
+.ik-nueva-si{background:var(--paper,#f6f2ea);color:var(--ink,#22201c);border:0}
+.ik-nueva-no{background:transparent;color:var(--paper,#f6f2ea);border:1px solid currentColor}
+@media (prefers-reduced-motion:no-preference){.ik-nueva{animation:ik-sube .25s ease-out}@keyframes ik-sube{from{transform:translate(-50%,20px);opacity:0}}}
 </style>
 <style>
 /* ===== Aspecto común de las cuatro páginas (v3.8, © 2026 Carlos Moreno Otto) =====
@@ -426,6 +434,39 @@ details summary{min-height:44px;display:flex;align-items:center;cursor:pointer}
 .tandas button{width:100%;text-align:left;min-height:44px}
 .tandas button[aria-pressed="true"]{border-width:3px;font-weight:600}
 .dib .cara.fuera-tanda{opacity:.18}
+/* --- Iconos dibujados (3.12: en las cuatro páginas; los pone src/js/iconos.js en lugar del emoji del principio) --- */
+svg.ic{width:1.15em;height:1.15em;vertical-align:-.2em;margin-right:.4em;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+svg.ic.solo{margin-right:0}
+button:has(>svg.ic:not(.solo)),summary:has(>svg.ic){display:inline-flex;align-items:center;justify-content:center;gap:.45em}
+button:has(>svg.ic:not(.solo))>svg.ic,summary>svg.ic{margin-right:0}
+summary:has(>svg.ic){display:flex;justify-content:flex-start}
+h2>svg.ic{width:1.05em;height:1.05em}
+h3>svg.ic,legend>svg.ic{width:1.05em;height:1.05em}
+/* --- 3.12: miniaturas de «Aprender a trazar», «Recorrido» y «Mis dibujos», más grandes y del mismo aire que las tarjetas --- */
+.lista-c a{gap:14px;padding:10px 12px;border-radius:14px}
+.lista-c a>svg,.lista-c .mis-ic{width:72px;height:72px;border-radius:10px;background:var(--card);box-shadow:inset 0 0 0 1px var(--line);flex:none}
+#lista-cons .lista-c a>svg{padding:6px}
+#lista-cons .lista-c a>svg :is(line,circle,path,polygon,polyline){vector-effect:non-scaling-stroke;stroke-width:1px}
+#lista-cons .lista-c a>svg [stroke="#1b1b1b"]{stroke-width:1.8px}
+.lista-c a>span{font-weight:500}
+.reco-a>svg{width:104px;height:104px;border-radius:10px}
+@media (max-width:420px){.reco-a>svg{width:84px;height:84px}}
+.vacio{text-align:center;padding:28px 16px;color:var(--muted)}
+.vacio-ic{width:56px!important;height:56px!important;margin:0 auto 8px!important;display:block;stroke-width:1.3!important}
+.vacio p{max-width:420px;margin:6px auto}
+.vacio-a{display:inline-flex;align-items:center;text-decoration:none;color:var(--accent);margin-top:8px}
+/* --- 3.12: marcapáginas calado en «En papel» --- */
+.marca-fila{display:flex;gap:14px;align-items:center;margin-top:12px}
+.marca-caja{flex:none;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px}
+.marca-vista{display:block;height:220px;width:auto}
+/* --- 3.12: explorar el ángulo de las estrellas (Hankin) --- */
+.hk-fila{display:flex;justify-content:space-between;align-items:baseline;margin:14px 0 2px;font-weight:600}
+#hk-th{width:100%;min-height:44px;accent-color:var(--accent)}
+.hk-caja{margin-top:10px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);overflow:hidden}
+.hk-svg{display:block;width:100%;height:auto;aspect-ratio:4/3}
+#hk-red button{min-height:44px}
+/* 3.12: lo marcado como oculto queda oculto aunque otra regla le ponga display (Entintar y «En hojas A4 para pegar» se veían) */
+[hidden]{display:none!important}
 </style>
 <script>
 /* ===== Idioma: por ahora la app está solo en español (el kit común usa tr() y EN) ===== */
@@ -604,6 +645,47 @@ const IK = (function(){
     return v;
   }
 
+  // ---- Actualización automática (3.10, común a las cuatro páginas) ----
+  // Busca la versión publicada al abrir, al volver a la app y cada 90 s. Fuera de un dibujo (portada, listas) recarga sola;
+  // dentro de un dibujo saca un aviso con «Actualizar» y «Más tarde»: con «Más tarde», se actualiza al salir del dibujo
+  // o al dejar la app en segundo plano. Nunca con una ventana abierta ni con el dedo sobre la pantalla.
+  function autoActualizar(o){
+    let pulsando = false, nueva = null, forzar = false, aplazada = false;
+    addEventListener("pointerdown", () => pulsando = true, true); addEventListener("pointerup", () => pulsando = false, true); addEventListener("pointercancel", () => pulsando = false, true);
+    const seguro = () => !document.querySelector(".dlg:not([hidden])") && !document.getElementById("ik-sheet") && !pulsando && !(document.activeElement && document.activeElement.type === "color");
+    const quitarAviso = () => { const a = document.getElementById("ik-nueva"); if (a) a.remove(); };
+    function recargar(){
+      quitarAviso(); const b = document.getElementById("barra-act"); if (b) b.hidden = false;
+      setTimeout(() => location.replace(location.pathname + "?u=" + Date.now() + location.hash), 900);
+    }
+    function aviso(){
+      if (document.getElementById("ik-nueva") || aplazada) return;
+      const d = document.createElement("div"); d.id = "ik-nueva"; d.className = "ik-nueva"; d.setAttribute("role", "status");
+      d.innerHTML = `<span class="ik-nueva-t"><b>${tr("Hay una versión nueva", "A new version is available")}</b> <span>${nueva ? "(" + nueva + ")" : ""}</span><small>${tr("Lo que llevas hecho está guardado.", "Your work is saved.")}</small></span>`
+        + `<button type="button" class="ik-nueva-no" data-a="no">${tr("Más tarde", "Later")}</button><button type="button" class="ik-nueva-si" data-a="si">${tr("Actualizar", "Update")}</button>`;
+      d.addEventListener("click", e => { const b = e.target.closest("[data-a]"); if (!b) return;
+        if (b.dataset.a === "si") recargar(); else { aplazada = true; quitarAviso(); } });
+      document.body.appendChild(d);
+    }
+    // decide qué hacer con la versión nueva según dónde se está
+    function aplicar(){
+      if (!nueva) return;
+      if (!seguro()) return;
+      if (forzar || document.visibilityState === "hidden" || !o.enDibujo()) recargar(); else aviso();
+    }
+    function actualizar(v, f){ if (v) nueva = v; else if (!nueva) nueva = "?"; if (f) forzar = true; aplicar(); }
+    async function buscarVersion(){ const v = await versionPublicada(); if (v && verCmp(v, o.version) > 0) actualizar(v); }
+    if (/[?&]u=\d/.test(location.search)) history.replaceState(null, "", location.pathname + location.search.replace(/[?&]u=\d+/, "").replace(/^&/, "?") + location.hash);
+    new MutationObserver(() => { if (nueva && !document.getElementById("ik-nueva")) aplicar(); }).observe(document.body, {subtree: true, attributes: true, childList: true, attributeFilter: ["hidden"]});
+    addEventListener("pointerup", () => setTimeout(() => { if (nueva && (forzar || !o.enDibujo())) aplicar(); }, 300));
+    addEventListener("hashchange", () => setTimeout(() => { if (nueva && !o.enDibujo()) aplicar(); }, 50));
+    document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") buscarVersion(); else if (nueva) aplicar(); });
+    addEventListener("focus", buscarVersion);
+    setInterval(buscarVersion, 90 * 1000);
+    setTimeout(buscarVersion, 3000);
+    return actualizar;
+  }
+
   function init(c){
     Object.assign(cfg, c);
     document.addEventListener("keydown", e => { if (e.key === "Escape" && document.getElementById("ik-sheet")) cerrar(); });
@@ -615,7 +697,7 @@ const IK = (function(){
     // Enlace directo a las instrucciones: …/?instalar
     if (/[?&]instalar\b/.test(location.search)){ history.replaceState(history.state, "", location.pathname); if (!instalada()) setTimeout(abrirInstalar, 500); }
   }
-  return {init, abrirInstalar, buscar, versionPublicada, verCmp, instalada, EN_WEB};
+  return {init, abrirInstalar, buscar, versionPublicada, verCmp, instalada, EN_WEB, autoActualizar};
 })();
 </script>
 </head>
@@ -683,6 +765,88 @@ const IK = (function(){
 <div class="barra-act" id="barra-act" hidden role="status">Actualizando a la versión nueva…</div>
 <p class="sr-only" id="anuncio" aria-live="polite"></p>
 <script>
+// ---------- Iconos (v2.7; 3.10: en las cuatro páginas y con más iconos): iconos de trazo propios en vez de emojis en botones y títulos ----------
+// Los textos siguen escritos con su emoji (así se traducen igual); al pintarse, el emoji del principio
+// se cambia por un icono dibujado, del mismo grosor que el resto de la app y que no cambia de un móvil a otro.
+(function(){
+const P={
+  lapiz:'<path d="M4 20l4-1 11-11-3-3L5 16z"/><path d="M14 6l3 3"/>',
+  imagen:'<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M4 18l5-5 4 4 3-3 4 4"/>',
+  paleta:'<path d="M12 3a9 9 0 1 0 0 18c1.3 0 2-1 1.6-2.1-.5-1.3.3-2.4 1.7-2.4H18a3 3 0 0 0 3-3C21 7.6 17 3 12 3z"/><circle cx="7.5" cy="11" r="1.2"/><circle cx="10" cy="7" r="1.2"/><circle cx="15" cy="7.5" r="1.2"/>',
+  compas:'<circle cx="12" cy="4" r="1.6"/><path d="M11.2 5.5L7 18M12.8 5.5L17 18"/><path d="M4 15.5c2.2 2.6 5 4 8 4s5.8-1.4 8-4"/>',
+  cuadricula:'<rect x="4" y="4" width="16" height="16" rx="1.5"/><path d="M4 9.3h16M4 14.7h16M9.3 4v16M14.7 4v16"/>',
+  documento:'<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h6"/>',
+  descargar:'<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>',
+  instalar:'<rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M12 7v7M9.5 11.5L12 14l2.5-2.5"/>',
+  movil:'<rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M11 18.5h2"/>',
+  libro:'<path d="M4 5.5c2.5-1 5.5-1 8 .5 2.5-1.5 5.5-1.5 8-.5V19c-2.5-1-5.5-1-8 .5-2.5-1.5-5.5-1.5-8-.5z"/><path d="M12 6v13.5"/>',
+  deshacer:'<path d="M9 7L4 11l5 4"/><path d="M4 11h10a5 5 0 0 1 0 10h-3"/>',
+  carrito:'<path d="M3 4h2.5l2 11h10.5l2-8H6.5"/><circle cx="9" cy="19" r="1.4"/><circle cx="17" cy="19" r="1.4"/>',
+  marcapaginas:'<path d="M7 3h10v18l-5-4-5 4z"/>',
+  tijeras:'<circle cx="6" cy="7" r="2.6"/><circle cx="6" cy="17" r="2.6"/><path d="M8.2 8.5L20 17M8.2 15.5L20 7"/>',
+  actualizar:'<path d="M20 11a8 8 0 0 0-14.3-4.6L4 8"/><path d="M4 4v4h4"/><path d="M4 13a8 8 0 0 0 14.3 4.6L20 16"/><path d="M20 20v-4h-4"/>',
+  copiar:'<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/>',
+  imprimir:'<path d="M7 9V3h10v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/>',
+  mezclar:'<path d="M3 7h4l10 10h4M3 17h4l3-3M14 10l3-3h4"/><path d="M18 4l3 3-3 3M18 14l3 3-3 3"/>',
+  hecho:'<path d="M5 12.5l4.5 4.5L19 7"/>',
+  cerrar:'<path d="M6 6l12 12M18 6L6 18"/>',
+  correo:'<rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="M3.5 7l8.5 6 8.5-6"/>',
+  candado:'<rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/>',
+  regla:'<path d="M3 15.5L15.5 3l5.5 5.5L8.5 21z"/><path d="M7 11.5l2 2M9.5 9l1.5 1.5M12 6.5l2 2M14.5 4l1.5 1.5"/>',
+  lugar:'<path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/>',
+  pasos:'<path d="M10 6h10M10 12h10M10 18h10"/><circle cx="5" cy="6" r="1.3"/><circle cx="5" cy="12" r="1.3"/><circle cx="5" cy="18" r="1.3"/>',
+  piezas:'<path d="M12 2.5l2.2 5.3 5.3 2.2-5.3 2.2L12 17.5l-2.2-5.3L4.5 10l5.3-2.2z" transform="translate(0 2)"/>',
+  repetir:'<path d="M19 12a7 7 0 1 1-2.1-5"/><path d="M19 4v4h-4"/>',
+  reiniciar:'<path d="M5 12a7 7 0 1 0 2.1-5"/><path d="M5 4v4h4"/>',
+  puzle:'<path d="M5 8h3.5a2 2 0 1 1 4 0H16v3.5a2 2 0 1 1 0 4V19H5v-3.5a2 2 0 1 0 0-4z"/>',
+  matraz:'<path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.8 3h10.4a2 2 0 0 0 1.8-3l-5-9V3"/><path d="M7.5 15h9"/>',
+  idea:'<path d="M9.5 18h5M10.5 21h3"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/>',
+  edificio:'<path d="M3 9l9-5 9 5M5 9.5V18M9.5 9.5V18M14.5 9.5V18M19 9.5V18M3 20.5h18"/>',
+  dado:'<rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="8.5" cy="8.5" r="1.1"/><circle cx="12" cy="12" r="1.1"/><circle cx="15.5" cy="15.5" r="1.1"/>',
+  llave:'<path d="M14.5 3.5a5 5 0 0 0-4.6 6.9L3.5 16.8v3.7h3.7l6.4-6.4a5 5 0 0 0 6.9-4.6l-3 1.5-2.5-2.5z"/>',
+  aviso:'<path d="M12 4l9 16H3z"/><path d="M12 10v4.5M12 17.2v.3"/>',
+  lupa:'<circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5.5 5.5"/>',
+  enlace:'<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
+  brujula:'<circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>',
+  casa:'<path d="M4 11l8-7 8 7"/><path d="M6 9.5V20h12V9.5"/><path d="M10 20v-5h4v5"/>',
+  contraste:'<circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor"/>',
+  estrella:'<path d="M12 3l2.3 5.6 6 .5-4.6 3.9 1.4 5.9L12 15.8 6.9 18.9l1.4-5.9L3.7 9.1l6-.5z"/>',
+  roseta:'<path d="M12 2.5l2.3 4 4.4-1.2-1.2 4.4 4 2.3-4 2.3 1.2 4.4-4.4-1.2-2.3 4-2.3-4-4.4 1.2 1.2-4.4-4-2.3 4-2.3-1.2-4.4 4.4 1.2z"/>',
+  rombo:'<path d="M12 3l7.5 9-7.5 9-7.5-9z"/>',
+  triangulo:'<path d="M12 4l9 15.5H3z"/>',
+  hexagono:'<path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/>',
+  rectangulo:'<rect x="3" y="7" width="18" height="10" rx="1"/>',
+  espejo:'<path d="M12 3v18" stroke-dasharray="2 2.2"/><path d="M9 7.5L4.5 12 9 16.5zM15 7.5l4.5 4.5-4.5 4.5z"/>',
+  play:'<path d="M8 5l11 7-11 7z"/>',
+  muro:'<rect x="3" y="5" width="18" height="14" rx="1"/><path d="M3 9.7h18M3 14.3h18M9 5v4.7M15 5v4.7M12 9.7v4.6M8 14.3V19M16 14.3V19"/>',
+  carpeta:'<path d="M3 6h6l2 2.2h10V19H3z"/>',
+  ojo:'<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/>',
+  lazo:'<path d="M12 12c-2.5-3.5-8-3.5-8 0s5.5 3.5 8 0 8-3.5 8 0-5.5 3.5-8 0z"/>',
+  mas:'<path d="M12 5v14M5 12h14"/>',
+  etiqueta:'<path d="M3.5 12V3.5H12l8.5 8.5-8.5 8.5z"/><circle cx="7.8" cy="7.8" r="1.3"/>',
+  globo:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>',
+  ajustes:'<path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/>',
+  pantalla:'<rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M9 20h6M12 16v4"/>'};
+const M={'🔖':'marcapaginas','🖊':'lapiz','✏':'lapiz','🖼':'imagen','🎨':'paleta','📐':'compas','▦':'cuadricula','📄':'documento','⬇':'descargar','📲':'instalar',
+  '📱':'movil','📖':'libro','↶':'deshacer','🛒':'carrito','✂':'tijeras','🔄':'actualizar','📋':'copiar','🖨':'imprimir','🔀':'mezclar',
+  '✓':'hecho','★':'estrella','📏':'regla','✉':'correo','🔒':'candado','✕':'cerrar','↻':'repetir','↺':'reiniciar',
+  '🧩':'puzle','🧪':'matraz','💡':'idea','🏛':'edificio','🕌':'edificio','🎲':'dado','🔧':'llave','🛠':'llave','🩹':'llave','⚠':'aviso',
+  '🔍':'lupa','🔗':'enlace','🧭':'brujula','🏠':'casa','🔆':'contraste','🌗':'contraste','◐':'contraste','⭐':'estrella','✨':'estrella',
+  '🌸':'roseta','🔷':'rombo','◇':'rombo','🔺':'triangulo','△':'triangulo','⬡':'hexagono','▭':'rectangulo','🔲':'cuadricula','🪞':'espejo',
+  '▶':'play','🧱':'muro','🗂':'carpeta','📂':'carpeta','👁':'ojo','🪢':'lazo','🧵':'lazo','✚':'mas','🏷':'etiqueta','🌍':'globo',
+  '🗣':'globo','🔤':'globo','🔠':'globo','⚙':'ajustes','🖥':'pantalla','📚':'libro','📘':'libro','🖌':'lapiz','🖋':'lapiz','✒':'lapiz',
+  '✍':'lapiz','🔁':'repetir','🌀':'repetir','📍':'lugar','📌':'lugar','✔':'hecho','✅':'hecho','✗':'cerrar','🧾':'documento','🪜':'pasos','🔢':'pasos'};
+const RE=new RegExp('^(\\s*)('+Object.keys(M).join('|')+')\\uFE0F?\\s*','u');
+window.icono=(n,cl='ic')=>`<svg class="${cl}" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${P[n]}</svg>`;
+const SEL='button,h2,h3,summary,a.btn,label.btn,legend,li,.pal-est';
+function poner(el){const t=[...el.childNodes].find(n=>n.nodeType===3&&n.nodeValue.trim());if(!t)return;
+  const m=t.nodeValue.match(RE);if(!m||t.previousSibling&&t.previousSibling.nodeType===1&&t.previousSibling.matches('svg.ic'))return;
+  t.nodeValue=t.nodeValue.slice(m[0].length);const tmp=document.createElement('span');tmp.innerHTML=icono(M[m[2]],t.nodeValue.trim()?'ic':'ic solo');el.insertBefore(tmp.firstChild,t);}
+function todo(){document.querySelectorAll(SEL).forEach(poner);}
+let pend=false;
+new MutationObserver(()=>{if(pend)return;pend=true;queueMicrotask(()=>{pend=false;todo();});}).observe(document.body,{childList:true,characterData:true,subtree:true});
+todo();
+})();
 /* ===== Kit de dibujo · geometría con regla y compás (© 2026 Carlos Moreno Otto) =====
    Todo se calcula con regla y compás: cada punto es el corte de dos líneas o de una línea y una circunferencia,
    como en los libros y los packs que siguen las apps. Coordenadas matemáticas (y hacia arriba), circunferencia de partida de radio 1.
@@ -2989,6 +3153,66 @@ const RECORTE = (function () {
   return { red, calcular, contorno, lado };
 })();
 if (typeof module !== 'undefined') module.exports = RECORTE;
+/* ===== Estrellas · por qué se hace así cada paso (3.10) · © 2026 Carlos Moreno Otto =====
+   Un porqué propio de cada paso, según lo que hace: dividir la circunferencia, una estrella, un polígono, paralelas,
+   el compás, líneas por cruces, repasar, girar o repetir. Usa los números y las figuras del propio paso.
+   Si un paso no encaja en ninguno, queda el porqué general del motor (porqueDe en src/patrones/app.js). */
+const PORQUE_EST = (function () {
+  const NUM = { dos: 2, tres: 3, cuatro: 4, cinco: 5, seis: 6, siete: 7, ocho: 8, nueve: 9, diez: 10, once: 11, doce: 12, dieciséis: 16, dieciseis: 16, veinticuatro: 24 };
+  const POL = ['triángulo', 'cuadrado', 'pentágono', 'hexágono', 'heptágono', 'octógono', 'decágono', 'dodecágono'];
+  const num = w => NUM[String(w).toLowerCase()] || +w || 0;
+  function deUnPaso(t, pat, i, antes) {
+    const T = t.toLowerCase(), tinta = !!(pat.pasos[i].tinta && pat.pasos[i].tinta.length), compas = !!(pat.pasos[i].compas && pat.pasos[i].compas.length);
+    const loseta = !!pat.rep, borde = /lado a lado|hasta el borde|al borde|los bordes|de un lado al/.test(T);
+    if (/^la loseta está terminada/.test(T)) return 'Las líneas llegan a los cuatro bordes en los mismos sitios a un lado y al otro: por eso, al poner otra loseta al lado, el dibujo sigue de una a otra sin cortes.';
+    if (/^el dibujo está terminado/.test(T)) return '';
+    let m = T.match(/divídela en (\w+) partes/);
+    if (m) {
+      const n = num(m[1]), dentro = /cuadrado y, dentro, una circunferencia/.test(T);
+      return (dentro ? 'La circunferencia toca los cuatro lados justo en su punto medio: lo que se dibuje dentro llegará a los bordes en sitios simétricos y casará con la loseta de al lado. ' : '')
+        + `Se divide en ${n} porque todas las direcciones del dibujo salen de esas ${n} divisiones: cada punta, lado o brazo arranca en una, así que todas salen iguales sin medir ningún ángulo.`
+        + (/vertical|horizontal/.test(T) ? ' La línea vertical u horizontal fija cómo queda colocada la figura en el papel.' : '');
+    }
+    if (tinta) {
+      if (/^ya están todas las líneas/.test(T)) return 'Hasta aquí todo era lápiz: un andamio. Ahora se elige qué tramos forman el dibujo. Empezar por un tramo marcado, de cruce a cruce, evita pasarse de largo y tener que borrar tinta.';
+      if (/repite|veces más|vez más|girad|gira el papel|una en cada|en cada \w+ parte|haz lo mismo|iguales pero|las otras|los otros|el resto/.test(T)) return 'El dibujo es igual en cada parte alrededor del centro: lo que acabas de repasar se repite girado. Girar el papel en lugar de la regla ayuda a que todas las partes salgan iguales.';
+      if (/entrelaza|por encima|por debajo|hueco/.test(T)) return 'Los huecos son los cruces donde esta línea pasa por debajo de otra: dejarlos en blanco hace que las cintas parezcan entrelazadas, por encima y por debajo, alternando.';
+      return 'Se repasa de cruce a cruce lo que forma esta parte del dibujo. Las demás líneas de lápiz quedan como andamio: no se repasan.';
+    }
+    if (compas || /compás|pincha/.test(T)) return 'La abertura del compás se toma de dos puntos del propio dibujo, así que la circunferencia pasa justo por donde hace falta sea cual sea el tamaño del papel. Donde corte a las líneas que ya hay saldrán los cruces del paso siguiente.';
+    if (/^el rosetón está terminado/.test(T)) return '';
+    m = T.match(/estrella de (\w+) puntas/);
+    if (m && /otra|quedan libres|igual/.test(T)) return `La segunda estrella de ${num(m[1])} puntas es la primera girada: entre las dos usan todas las divisiones, y sus cruces dejan marcados los puntos del resto del dibujo.`;
+    if (m && /salt|de (\w+) en (\w+)|une/.test(T)) {
+      const n = num(m[1]);
+      return `Unir los puntos de la circunferencia saltándose siempre los mismos da una estrella de ${n} puntas regular: todas las puntas salen iguales porque las divisiones lo son. Sus cruces son los puntos de apoyo de los pasos siguientes.`;
+    }
+    if (/paralel/.test(T)) return 'Las parejas de paralelas marcan el ancho de las cintas o de los brazos. Salen todas iguales porque cada línea pasa por cruces que el dibujo ya tiene colocados en su sitio.';
+    if (/uve/.test(T)) return 'Las dos líneas de la uve salen de una punta y pasan por cruces ya dibujados: así su ángulo sale exacto sin transportador, y es el mismo en todas las puntas.';
+    const cab = T.split(/[:.,;]/)[0].slice(0, 60), pol = /^(vuelve al lápiz y )?(a lápiz, )?(dibuja|traza)/.test(cab) && !/líneas|parejas/.test(cab) ? POL.find(p => cab.includes(p)) : null;
+    const varios = pol && /\b(dos|tres|cuatro|otros|otras)\b/.test(cab), pl = varios ? pol + 's' : pol;
+    if (pol && /más pequeñ|encajan|dentro de los|dentro del/.test(cab)) return `${varios ? `Los ${pl} pequeños se apoyan` : `El ${pol} pequeño se apoya`} en cruces de las figuras anteriores: así ${varios ? 'salen' : 'sale'} del tamaño justo sin medir, y sus lados dan los cruces que faltaban.`;
+    if (pol && /otro|otra|otros|otras|quedan libres|girad|más/.test(cab)) return `${varios ? `Los nuevos ${pl} son los anteriores, girados` : `El nuevo ${pol} es el anterior, girado`}: juntos reparten la figura por igual alrededor del centro, y donde se cortan aparecen las puntas y los cruces que guían el resto del dibujo.`;
+    if (pol) return `${varios ? `Los ${pl} salen` : `El ${pol} sale`} de unir divisiones de la circunferencia, así que ${varios ? 'son regulares y están' : 'es regular y está'} bien centrado${varios ? 's' : ''}. Sus lados, al cortarse con las líneas que ya hay, dejan los cruces que guían lo que viene después.`;
+    if (/diagonal/.test(T)) return 'Las diagonales pasan por el centro y por las esquinas: dan las direcciones a 45° sin medir ningún ángulo, y sus cruces con la circunferencia son puntos de partida.' + (borde ? ' Al llegar al borde, la loseta casa con la de al lado.' : '');
+    if (/repite lo mismo|haz lo mismo|últimas|últimos|girad/.test(T)) return 'Es lo mismo que en el paso anterior, girado o más pequeño: la figura se construye repitiendo una regla sencilla, y cada repetición deja los cruces de la siguiente.';
+    if (/borra/.test(T)) return 'Se borran las líneas de lápiz que ya no van a servir, para que no se confundan con las del dibujo en los pasos siguientes.';
+    if (/línea|líneas|une los cruces|usa los cruces/.test(T)) {
+      const n = (T.match(/(\w+) (?:parejas de )?líneas/) || [])[1];
+      return `${n && num(n) ? `Cada una de las ${num(n)} líneas` : 'Cada línea'} queda fijada por dos cruces que ya están dibujados: no hay que medir ninguna distancia ni ningún ángulo.`
+        + (borde ? (loseta ? ' Va de borde a borde para que, al repetir la loseta, siga en la de al lado sin cortes.' : ' Se prolonga hasta el borde para que los cruces nuevos queden dentro del dibujo.') : ' Los cruces nuevos que deja servirán para los pasos siguientes.');
+    }
+    if (/circunferencia/.test(T)) return 'La circunferencia reparte los puntos a la misma distancia del centro: por eso la figura que salga de ella será regular.';
+    return null;
+  }
+  // Pone el porqué a los pasos que no lo tienen escrito a mano
+  function poner(pat) {
+    pat.pasos.forEach((p, i) => { if (p.porque || p.rep) return; const t = deUnPaso(p.txt || '', pat, i); if (t) p.porque = t; });
+    return pat;
+  }
+  return { poner, deUnPaso };
+})();
+if (typeof module !== 'undefined') module.exports = PORQUE_EST;
 /* ===== Estrellas · la colección para el motor común (src/patrones) · © 2026 Carlos Moreno Otto =====
    Los dos libros de Eric Broug: las siete estrellas (PATRONES, rosetones sueltos) y los patrones en loseta (LOSETAS).
    Las losetas (cuadradas y hexagonales) pasan al formato común de patrón: borde de la pieza, red de repetición (rep),
@@ -3019,7 +3243,7 @@ const ESTRELLAS_COL = (function () {
       vista: Math.max(1.17, +(alcance(l) + 0.07).toFixed(2)), vistaRep: cuad ? 2.4 : 2.1
     }, AJUSTES[l.id] || {});
   }
-  const todos = () => PATRONES.concat(LOSETAS).map(convertir);
+  const todos = () => PATRONES.concat(LOSETAS).map(convertir).map(p => typeof PORQUE_EST !== "undefined" ? PORQUE_EST.poner(p) : p); // 3.10: porqué propio de cada paso
   return { convertir, todos };
 })();
 if (typeof module !== 'undefined') module.exports = ESTRELLAS_COL;
@@ -3043,6 +3267,97 @@ if (typeof window !== 'undefined') window.COLECCION = {
         <li><b>Si no quieres dividir la circunferencia a mano,</b> imprime la plantilla del paso 1 desde «Calcar».</li>
         ${libro === 2 ? '<li><b>Las losetas se repiten:</b> cada patrón se dibuja en un cuadrado o un hexágono que, repetido, cubre una pared entera (salvo el rosetón de Chella, que va solo). En «Teselar» ves cómo se repite, su módulo y sus simetrías, y «En papel» te da la plantilla del mosaico a la medida de tu hoja.</li>' : ''}`
 };
+/* ===== Explorar el ángulo de las estrellas: el método de Hankin (3.10) · © 2026 Carlos Moreno Otto =====
+   E. H. Hankin (1925): sobre una red de polígonos, del punto medio de cada lado salen dos líneas que forman con el lado
+   el mismo ángulo (el «ángulo de contacto»), una hacia cada esquina; cada línea se corta con la del lado vecino.
+   Con ángulos pequeños salen estrellas abiertas; con grandes, puntas afiladas. La red va fina y a rayas; el dibujo, grueso. */
+const HANKIN = (function () {
+  const R3 = Math.sqrt(3), S2 = Math.SQRT2;
+  const reg = (n, cx, cy, R, a0) => Array.from({ length: n }, (_, k) => { const a = (a0 + 360 * k / n) * Math.PI / 180; return [cx + R * Math.cos(a), cy + R * Math.sin(a)]; });
+  // Redes: celda que se repite (v1, v2) y sus polígonos regulares (lado 1, en sentido antihorario)
+  const REDES = {
+    cuad: { n: 'Cuadrados', v1: [1, 0], v2: [0, 1], pol: () => [reg(4, 0.5, 0.5, 1 / S2, 45)], def: 45 },
+    hex: { n: 'Hexágonos', v1: [R3, 0], v2: [R3 / 2, 1.5], pol: () => [reg(6, 0, 0, 1, 30)], def: 60 },
+    tri: { n: 'Triángulos', v1: [1, 0], v2: [0.5, R3 / 2], pol: () => [[[0, 0], [1, 0], [0.5, R3 / 2]], [[1, 0], [1.5, R3 / 2], [0.5, R3 / 2]]], def: 60 },
+    oct: { n: 'Octógonos y cuadrados', v1: [1 + S2, 0], v2: [0, 1 + S2], pol: () => [reg(8, 0, 0, 1 / (2 * Math.sin(Math.PI / 8)), 22.5), reg(4, (1 + S2) / 2, (1 + S2) / 2, 1 / S2, 0)], def: 67.5 },
+    trihex: { n: 'Hexágonos y triángulos', v1: [2, 0], v2: [1, R3], pol: () => [reg(6, 0, 0, 1, 0), [[1, 0], [1.5, R3 / 2], [0.5, R3 / 2]], [[-0.5, R3 / 2], [0.5, R3 / 2], [0, R3]]], def: 60 }
+  };
+  const area = P => P.reduce((s, p, i) => { const q = P[(i + 1) % P.length]; return s + p[0] * q[1] - q[0] * p[1]; }, 0) / 2;
+  // Las líneas de Hankin de un polígono con ángulo de contacto th (grados)
+  function lineas(P, th) {
+    if (area(P) < 0) P = P.slice().reverse();
+    const n = P.length, t = th * Math.PI / 180, c = P.reduce((a, p) => [a[0] + p[0] / n, a[1] + p[1] / n], [0, 0]), out = [];
+    const lado = i => { const A = P[i], B = P[(i + 1) % n], L = Math.hypot(B[0] - A[0], B[1] - A[1]), u = [(B[0] - A[0]) / L, (B[1] - A[1]) / L], nr = [-u[1], u[0]];
+      return { M: [(A[0] + B[0]) / 2, (A[1] + B[1]) / 2], haciaB: [u[0] * Math.cos(t) + nr[0] * Math.sin(t), u[1] * Math.cos(t) + nr[1] * Math.sin(t)], haciaA: [-u[0] * Math.cos(t) + nr[0] * Math.sin(t), -u[1] * Math.cos(t) + nr[1] * Math.sin(t)] }; };
+    for (let i = 0; i < n; i++) {
+      const a = lado(i), b = lado((i + 1) % n), d1 = a.haciaB, d2 = b.haciaA, cr = d1[0] * d2[1] - d1[1] * d2[0];
+      if (Math.abs(cr) < 1e-9) continue;
+      const w = [b.M[0] - a.M[0], b.M[1] - a.M[1]], s = (w[0] * d2[1] - w[1] * d2[0]) / cr;
+      let X = [a.M[0] + d1[0] * s, a.M[1] + d1[1] * s];
+      // si las líneas se cortan más allá del centro (ángulos muy grandes), se paran en el centro
+      const V = P[(i + 1) % n], hacia = [V[0] - c[0], V[1] - c[1]], k = ((X[0] - c[0]) * hacia[0] + (X[1] - c[1]) * hacia[1]) / (hacia[0] ** 2 + hacia[1] ** 2);
+      if (s < 0 || k < 0) X = c;
+      out.push([a.M, X], [X, b.M]);
+    }
+    return out;
+  }
+  function svg(red, th, verRed) {
+    const R = REDES[red], W = 8, H = 6, polis = [], f = v => v.toFixed(3);
+    const base = R.pol();
+    for (let i = -8; i <= 8; i++) for (let j = -8; j <= 8; j++) {
+      const dx = i * R.v1[0] + j * R.v2[0], dy = i * R.v1[1] + j * R.v2[1];
+      for (const P of base) { const Q = P.map(p => [p[0] + dx, p[1] + dy]); if (Q.some(p => p[0] > -W / 2 - 1 && p[0] < W / 2 + 1 && p[1] > -H / 2 - 1 && p[1] < H / 2 + 1)) polis.push(Q); }
+    }
+    const Y = y => -y;
+    let rd = '', dib = '';
+    if (verRed) for (const P of polis) rd += 'M' + P.map(p => f(p[0]) + ',' + f(Y(p[1]))).join('L') + 'Z';
+    for (const P of polis) for (const [a, b] of lineas(P, th)) dib += `M${f(a[0])},${f(Y(a[1]))}L${f(b[0])},${f(Y(b[1]))}`;
+    return `<svg class="hk-svg" viewBox="${-W / 2} ${-H / 2} ${W} ${H}" role="img" aria-label="${R.n} con un ángulo de contacto de ${th}°" preserveAspectRatio="xMidYMid slice">`
+      + (verRed ? `<path d="${rd}" fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1" stroke-dasharray="3 3" vector-effect="non-scaling-stroke"/>` : '')
+      + `<path d="${dib}" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>`;
+  }
+  let st = { red: 'hex', th: 60, ver: true };
+  try { st = Object.assign(st, JSON.parse(localStorage.getItem('mosaicos-hankin') || '{}')); } catch (e) { }
+  const guardar = () => { try { localStorage.setItem('mosaicos-hankin', JSON.stringify(st)); } catch (e) { } };
+  function crear() {
+    if (document.getElementById('dlg-hankin')) return;
+    const d = document.createElement('div'); d.className = 'dlg'; d.id = 'dlg-hankin'; d.hidden = true;
+    d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-labelledby', 'hk-tit');
+    d.innerHTML = `<div class="hoja hoja-ancha"><button class="x" id="hk-x" aria-label="Cerrar">✕</button>
+      <h2 id="hk-tit">El ángulo de las estrellas</h2>
+      <p class="muted" style="margin:0 0 10px">Método de Hankin (1925): sobre una red de polígonos, del centro de cada lado salen dos líneas con el mismo ángulo, una hacia cada esquina, hasta cortarse con las del lado de al lado. Cambia el ángulo y mira cómo las estrellas se abren o se afilan. Fino y a rayas, la red; grueso, el dibujo.</p>
+      <div class="ops" id="hk-red" role="group" aria-label="Red de polígonos">${Object.entries(REDES).map(([k, r]) => `<button data-r="${k}">${r.n}</button>`).join('')}</div>
+      <label class="hk-fila" for="hk-th"><span>Ángulo de contacto</span><b id="hk-v"></b></label>
+      <input type="range" id="hk-th" min="10" max="85" step="1">
+      <div class="ops" style="margin-top:6px"><button id="hk-def">Ángulo clásico de esta red</button><label class="fila"><input type="checkbox" id="hk-ver"> Ver la red de polígonos</label></div>
+      <div class="hk-caja" id="hk-dib"></div>
+      <p class="muted" id="hk-nota" style="margin:8px 0 0"></p>
+      <button class="listo" id="hk-cerrar">Listo</button></div>`;
+    document.body.appendChild(d);
+    const $ = id => document.getElementById(id);
+    const pintar = () => {
+      const R = REDES[st.red];
+      $('hk-red').querySelectorAll('button').forEach(b => { const on = b.dataset.r === st.red; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+      $('hk-th').value = st.th; $('hk-v').textContent = st.th + '°'; $('hk-th').setAttribute('aria-valuetext', st.th + ' grados'); $('hk-ver').checked = st.ver;
+      $('hk-dib').innerHTML = svg(st.red, st.th, st.ver);
+      $('hk-nota').textContent = st.th < 35 ? 'Ángulo pequeño: las líneas apenas se separan del lado y salen figuras anchas, casi la propia red.'
+        : st.th > 70 ? 'Ángulo grande: las líneas se cruzan cerca del centro de cada polígono y las puntas salen muy afiladas.'
+          : Math.abs(st.th - R.def) < 0.6 ? `${st.th}° es el ángulo más usado con ${R.n.toLowerCase()}: compáralo con uno más pequeño y con uno más grande.` : 'Prueba a dibujarlo: en el papel basta con marcar el centro de cada lado y trazar las dos líneas con el transportador o la escuadra.';
+      guardar();
+    };
+    $('hk-red').onclick = e => { const b = e.target.closest('[data-r]'); if (!b) return; st.red = b.dataset.r; st.th = Math.round(REDES[st.red].def); pintar(); };
+    $('hk-th').oninput = e => { st.th = +e.target.value; pintar(); };
+    $('hk-def').onclick = () => { st.th = Math.round(REDES[st.red].def); pintar(); };
+    $('hk-ver').onchange = e => { st.ver = e.target.checked; pintar(); };
+    const cerrar = () => window.cerrarDlg ? window.cerrarDlg('dlg-hankin') : (d.hidden = true);
+    $('hk-x').onclick = cerrar; $('hk-cerrar').onclick = cerrar;
+    d.addEventListener('keydown', e => { if (e.key === 'Escape') cerrar(); });
+    pintar();
+  }
+  function abrir() { crear(); if (window.abrirDlg) window.abrirDlg('dlg-hankin'); else { document.getElementById('dlg-hankin').hidden = false; document.getElementById('hk-x').focus(); } }
+  return { abrir, lineas, svg, REDES };
+})();
+if (typeof module !== 'undefined') module.exports = HANKIN;
 /* ===== Motor común de las colecciones Estrellas y Rosetas: pantallas (© 2026 Carlos Moreno Otto) =====
    Sale de Rosetas 1.16 (3.1). Cada página define antes COLECCION: nombre, clave de guardado, patrones y textos.
    Los patrones con red de repetición (rep) tienen cinco etapas, en el orden del trabajo en papel (3.10): Tu papel, Trazar, Teselar (con papel cebolla), Calcar (al papel de acuarela) y Pintar;
@@ -3299,7 +3614,9 @@ if (typeof window !== 'undefined') window.COLECCION = {
       <ul class="galeria">${gr.map(p => `<li><a class="tarjeta" href="#e/${p.id}/${entrada(p)}">${mini(p)}<span><b><span class="num">${p.n}</span>${esc(p.nombre)}</b><span class="lugar">${esc(p.lugar)}, ${esc(p.ciudad)} · ${esc(COL.fechaLista(p))}</span>
         <span class="datos"><span>${p.pasos.length} pasos</span><span>${esc(forma(p))}</span>${dif(p)}</span>${hechos(p.id)}</span></a></li>`).join('')}</ul>`).join('')}
       ${COL.notaLista ? COL.notaLista(libro, lista) : ''}
+      ${typeof HANKIN !== 'undefined' ? `<section class="consejos hk-sec"><h2>Explorar: el ángulo de las estrellas</h2><p class="sobre-col">Con una red de polígonos y un solo ángulo salen familias enteras de estrellas (método de Hankin). Mueve el ángulo y mira cómo se abren o se afilan.</p><div class="ops"><button id="btn-hankin">⭐ Explorar el ángulo</button></div></section>` : ''}
       <section class="consejos"><h2>Antes de empezar</h2>${L.corto ? `<p class="sobre-col">${esc(L.texto)}</p>` : ''}<ul>${COL.consejos(libro)}</ul></section>`;
+    if ($('btn-hankin')) $('btn-hankin').onclick = () => HANKIN.abrir();
     llenarMinis();
     main.querySelectorAll('[data-libro]').forEach(b => b.onclick = () => { EST.libro = +b.dataset.libro; guardar(); verInicio(); main.querySelector(`[data-libro="${EST.libro}"]`).focus(); });
   }
@@ -4178,7 +4495,13 @@ if (typeof window !== 'undefined') window.COLECCION = {
             <div class="ops mt"><button id="pt-sm">Usar el radio de ${COL.autor}</button></div>` : ''}
           </section>
           <section class="tarj"><h2 style="margin-top:0">Medidas para dibujarla</h2><ul class="medidas" id="lista"></ul></section>
-          ${DIBUJO.tarjetaPlantilla([['lapiz', 'Líneas de lápiz de la pieza'], ['dibujo', 'Pieza terminada en gris'], ...(MDp.minimo ? [['modulo', 'Módulo para calcar']] : []), ['mosaico', 'Mosaico repetido'], ['numerada', 'Numerada para pintar']], '', '<p class="muted" id="pnum" style="margin:8px 0 0" hidden></p><ul class="orden-pintar" id="pnum-ley" hidden></ul>' + '<div id="pmos"><p class="muted" id="pmos-t" style="margin:8px 0 0">La plantilla llena tu hoja con la pieza repetida, del tamaño elegido; el borde de cada pieza va a rayas finas.</p><label class="fila mt"><input type="checkbox" id="pt-guias"> Marcas para calcar: una cruz en cada esquina de pieza y un círculo en el centro de cada roseta</label>' + controlGiro('pt-giro') + '<div class="ops mt"><button id="svg-rot">✒️ SVG para rotulador (Cricut)</button></div><p class="muted" style="margin:6px 0 0">Solo las líneas del mosaico, a tamaño real, para que una Cricut u otra máquina las dibuje con rotulador en tu papel; luego lo pintas a mano. Cada línea va una sola vez y lleva un marco por el margen.' + (pat.cinta ? ' En los alicatados sale el eje de las cintas (una línea), no sus dos bordes: para eso está el rotulador de Mosaicos.' : '') + '</p></div><p class="muted" id="pmod" style="margin:8px 0 0" hidden>' + (MDp.minimo ? `El módulo es ${MDp.minimo.frac === 2 ? 'media pieza' : `1/${MDp.minimo.frac} de la pieza`}, a tamaño real, con el borde de la pieza a puntos y una cruz en su centro. Cálcalo en papel vegetal y, copia a copia, gíralo o dale la vuelta alrededor de la cruz hasta llenar la pieza (en Teselar › «Cómo se forma» ves en qué orden).` : '') + '</p>')}
+          ${pat.rep ? `<section class="tarj" id="marca-tarj"><h2 style="margin-top:0">🔖 Marcapáginas calado (Cricut)</h2>
+            <p class="muted" style="margin:0">Un marcapáginas de 4,5 × 15 cm con el mosaico calado, listo para Cricut Design Space (Subir › Subir imagen) u otra cortadora. Córtalo en cartulina de 200 a 300 g: cada hueco es una pieza y el papel que queda es la cinta, unida al marco. Arriba lleva un agujero para la borla.</p>
+            <p style="margin:10px 0 4px">Tamaño del dibujo</p><div class="ops" id="mp-a" role="group" aria-label="Tamaño del dibujo"><button data-v="0.5">Grande · ½ pieza</button><button data-v="1">Normal · 1 pieza</button><button data-v="2">Pequeño · 2 piezas</button></div>
+            <p style="margin:10px 0 4px">Ancho de la cinta de papel</p><div class="ops" id="mp-c" role="group" aria-label="Ancho de la cinta de papel"><button data-v="1.2">Fina · 1,2 mm</button><button data-v="1.5">Normal · 1,5 mm</button><button data-v="2">Gruesa · 2 mm</button></div>
+            <div class="marca-fila"><div id="mp-vista" class="marca-caja"></div><p class="muted" id="mp-info" style="margin:0"></p></div>
+            <div class="ops mt"><button id="mp-svg">🔖 Descargar el marcapáginas (SVG)</button></div><p class="muted" id="mp-msg" role="status" style="margin:6px 0 0"></p></section>` : ''}
+          ${DIBUJO.tarjetaPlantilla([['lapiz', 'Líneas de lápiz de la pieza'], ['dibujo', 'Pieza terminada en gris'], ...(MDp.minimo ? [['modulo', 'Módulo para calcar']] : []), ['mosaico', 'Mosaico repetido'], ['numerada', 'Numerada para pintar']], '', '<p class="muted" id="pnum" style="margin:8px 0 0" hidden></p><ul class="orden-pintar" id="pnum-ley" hidden></ul>' + '<div id="pmos"><p class="muted" id="pmos-t" style="margin:8px 0 0">La plantilla llena tu hoja con la pieza repetida, del tamaño elegido; el borde de cada pieza va a rayas finas.</p><label class="fila mt"><input type="checkbox" id="pt-guias"> Marcas para calcar: una cruz en cada esquina de pieza y un círculo en el centro de cada roseta</label>' + controlGiro('pt-giro') + '<div class="ops mt"><button id="svg-rot">✒️ SVG para rotulador (Cricut)</button></div><p class="muted" style="margin:6px 0 0">Solo las líneas del mosaico, a tamaño real, para que una Cricut u otra máquina las dibuje con rotulador en tu papel; luego lo pintas a mano. Cada línea va una sola vez y lleva un marco por el margen.' + (cintaDoble(pat) ? ' Salen los dos bordes de cada cinta, como en el alicatado.</p><label class="fila mt"><input type="checkbox" id="rot-eje"> Solo el eje de la cinta (una línea por cinta)</label>' : '</p>') + '</div><p class="muted" id="pmod" style="margin:8px 0 0" hidden>' + (MDp.minimo ? `El módulo es ${MDp.minimo.frac === 2 ? 'media pieza' : `1/${MDp.minimo.frac} de la pieza`}, a tamaño real, con el borde de la pieza a puntos y una cruz en su centro. Cálcalo en papel vegetal y, copia a copia, gíralo o dale la vuelta alrededor de la cruz hasta llenar la pieza (en Teselar › «Cómo se forma» ves en qué orden).` : '') + '</p>')}
         </div>
         <div class="lienzo" style="order:1"><div class="papel-vista" id="vista"></div></div>
       </div>`;
@@ -4291,12 +4614,59 @@ if (typeof window !== 'undefined') window.COLECCION = {
     // Rotulador para Cricut (3.8): el mosaico de la plantilla, solo líneas, en mm y con el tamaño del papel
     $('svg-rot').onclick = async () => {
       const M = medidas(pat); if (!M.ok) { $('pdf-msg').textContent = 'El margen es demasiado grande para este papel.'; return; }
-      $('pdf-msg').textContent = await DIBUJO.entregar(new Blob([svgRotulador(pat, M)], { type: 'image/svg+xml' }), `rotulador-${pat.id}-${M.P.p}.svg`);
+      $('pdf-msg').textContent = await DIBUJO.entregar(new Blob([svgRotulador(pat, M, !!st.rotEje)], { type: 'image/svg+xml' }), `rotulador-${pat.id}-${M.P.p}.svg`);
     };
+    if ($('rot-eje')) { $('rot-eje').checked = !!st.rotEje; $('rot-eje').onchange = e => { st.rotEje = e.target.checked; guardar(); }; }
+    // Marcapáginas (3.10)
+    if ($('marca-tarj')) {
+      const mpA = () => +(st.mpa || 1), mpC = () => +(st.mpc || 1.5);
+      const pintarMarca = () => {
+        for (const [id, v] of [['mp-a', mpA()], ['mp-c', mpC()]]) $(id).querySelectorAll('button').forEach(b => { const on = +b.dataset.v === v; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+        const R = svgMarca(pat, mpA(), mpC(), true); $('mp-vista').innerHTML = R.svg;
+        $('mp-info').textContent = (R.n < 20 ? '⚠️ Con este tamaño las piezas salen demasiado pequeñas para cortarlas: elige «Grande». ' : '') + `4,5 × 15 cm · ${R.n} huecos para cortar · cinta de ${String(mpC()).replace('.', ',')} mm. Los huecos demasiado pequeños o estrechos para la cuchilla no se cortan.`;
+      };
+      $('mp-a').onclick = e => { const b = e.target.closest('[data-v]'); if (!b) return; st.mpa = b.dataset.v; guardar(); pintarMarca(); };
+      $('mp-c').onclick = e => { const b = e.target.closest('[data-v]'); if (!b) return; st.mpc = b.dataset.v; guardar(); pintarMarca(); };
+      $('mp-svg').onclick = async () => { $('mp-msg').textContent = await DIBUJO.entregar(new Blob([svgMarca(pat, mpA(), mpC(), false).svg], { type: 'image/svg+xml' }), `marcapaginas-${pat.id}.svg`); };
+      pintarMarca();
+    }
     pintar();
   }
-  // El SVG para rotulador: cada tramo una sola vez (los repetidos entre piezas vecinas se quitan), recortado al margen, y el marco
-  function svgRotulador(pat, M) {
+  // ---- 3.10: polígonos para Cricut (rotulador con los dos bordes de la cinta y marcapáginas calado), como en Mosaicos ----
+  const areaPol = P => { let a = 0; for (let i = 0; i < P.length; i++) { const p = P[i], q = P[(i + 1) % P.length]; a += p[0] * q[1] - q[0] * p[1]; } return a / 2; };
+  function recortarPol(P, x0, y0, x1, y1) { // Sutherland–Hodgman contra un rectángulo
+    const lados = [[p => p[0] >= x0, (a, b) => [x0, a[1] + (x0 - a[0]) / (b[0] - a[0]) * (b[1] - a[1])]], [p => p[0] <= x1, (a, b) => [x1, a[1] + (x1 - a[0]) / (b[0] - a[0]) * (b[1] - a[1])]],
+      [p => p[1] >= y0, (a, b) => [a[0] + (y0 - a[1]) / (b[1] - a[1]) * (b[0] - a[0]), y0]], [p => p[1] <= y1, (a, b) => [a[0] + (y1 - a[1]) / (b[1] - a[1]) * (b[0] - a[0]), y1]]];
+    let out = P;
+    for (const [dentro, corte] of lados) { const inp = out; out = []; if (!inp.length) break;
+      for (let i = 0; i < inp.length; i++) { const cur = inp[i], prev = inp[(i + inp.length - 1) % inp.length];
+        if (dentro(cur)) { if (!dentro(prev)) out.push(corte(prev, cur)); out.push(cur); } else if (dentro(prev)) out.push(corte(prev, cur)); } }
+    return out;
+  }
+  function encogerPol(P0, d) { // cada lado, d hacia dentro; null si la pieza desaparece o se da la vuelta
+    const P = P0.filter((p, i) => { const q = P0[(i + 1) % P0.length]; return Math.hypot(q[0] - p[0], q[1] - p[1]) > 1e-9; });
+    const sg = Math.sign(areaPol(P)), n = P.length, L = [];
+    for (let i = 0; i < n; i++) { const a = P[i], b = P[(i + 1) % n], dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy); L.push([[a[0] - dy / l * sg * d, a[1] + dx / l * sg * d], [dx, dy]]); }
+    const Q = [];
+    for (let i = 0; i < n; i++) { const [p1, v1] = L[(i + n - 1) % n], [p2, v2] = L[i], cr = v1[0] * v2[1] - v1[1] * v2[0];
+      if (Math.abs(cr) < 1e-9 * Math.hypot(...v1) * Math.hypot(...v2)) { Q.push(p2); continue; }
+      const t = ((p2[0] - p1[0]) * v2[1] - (p2[1] - p1[1]) * v2[0]) / cr; Q.push([p1[0] + v1[0] * t, p1[1] + v1[1] * t]); }
+    if (Math.sign(areaPol(Q)) !== sg) return null;
+    for (let i = 0; i < n; i++) { const a = Q[i], b = Q[(i + 1) % n], v = L[i][1]; if ((b[0] - a[0]) * v[0] + (b[1] - a[1]) * v[1] <= 0) return null; }
+    return Q;
+  }
+  // Las piezas para colorear del mosaico, ya en el papel: aMm lleva un punto del patrón al papel; ok dice qué copias entran
+  function piezasEn(pat, aMm, alcance, ok) {
+    const { caras } = CARAS.calcular(pat), out = [];
+    for (const dd of CARAS.desplazamientos(pat, alcance)) for (const c of caras) { const ce = c.v.reduce((a, q) => GEO.add(a, q), GEO.P(0, 0)), cc = GEO.P(ce.x / c.v.length + dd.x, ce.y / c.v.length + dd.y);
+      if (ok && !ok(cc)) continue; out.push(c.v.map(q => aMm(GEO.add(q, dd)))); }
+    return out;
+  }
+  const cintaDoble = pat => !!(pat.cinta && pat.cinta.w > 0 && pat.tipoLibro && pat.tipoLibro !== 'mosaico');
+  // El SVG para rotulador: cada tramo una sola vez (los repetidos entre piezas vecinas se quitan), recortado al margen, y el marco.
+  // 3.10: en los alicatados de cinta, los dos bordes de la cinta (cada pieza encogida media cinta), como en Mosaicos
+  function svgRotulador(pat, M, eje) {
+    if (cintaDoble(pat) && !eje) return svgRotuladorCinta(pat, M);
     const T = mosaicoPapel(pat, M, M.R), mm = v => (v * 10).toFixed(2), m = M.m, x1 = M.w - m, y1 = M.h - m, vistos = new Set(), d = [];
     const recorta = (a, b) => { let t0 = 0, t1 = 1; const dx = b.x - a.x, dy = b.y - a.y;
       for (const [p, q] of [[-dx, a.x - m], [dx, x1 - a.x], [-dy, a.y - m], [dy, y1 - a.y]]) { if (Math.abs(p) < 1e-12) { if (q < 0) return null; continue; } const r = q / p; if (p < 0) t0 = Math.max(t0, r); else t1 = Math.min(t1, r); }
@@ -4305,6 +4675,53 @@ if (typeof window !== 'undefined') window.COLECCION = {
       const k = ka < kb ? ka + ' ' + kb : kb + ' ' + ka; if (vistos.has(k)) continue; vistos.add(k); d.push(`M${ka}L${kb}`); }
     d.push(`M${mm(m)},${mm(m)}H${mm(x1)}V${mm(y1)}H${mm(m)}Z`);
     return `<svg xmlns="http://www.w3.org/2000/svg" width="${mm(M.w)}mm" height="${mm(M.h)}mm" viewBox="0 0 ${mm(M.w)} ${mm(M.h)}"><title>${pat.nombre} · ${COL.nombre} · Mosaicos</title><path d="${d.join('')}" fill="none" stroke="#222222" stroke-width="0.3" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+  }
+  function svgRotuladorCinta(pat, M) {
+    const mm = v => (v * 10).toFixed(2), m = M.m, x1 = M.w - m, y1 = M.h - m, e = 1e-6, d = [], Rm = M.R;
+    const g = giroDe(pat), cx = M.w / 2, cy = M.h / 2;
+    let aCm = q => { q = girar(q, g); return [cx + q.x * Rm, cy - q.y * Rm]; }, ok = null;
+    if (M.t.modo === 'mos') { // solo las n × n piezas, centradas en el papel, como la plantilla
+      const n = nDe(M.t), Bq = bloqueNxN(pat, n), [a0, a1, b0, b1] = Bq.caja, mx = (a0 + a1) / 2, my = (b0 + b1) / 2, { lista } = piezasMosaico(pat, n, filasRap(pat, n)), B = CARAS.bordes(pat);
+      aCm = q => { q = girar(q, g); return [cx + (q.x - mx) * Rm, cy - (q.y - my) * Rm]; };
+      const polis = lista.map(t => B[t.k].v.map(q => GEO.add(q, t.d)));
+      const dentro = (v, q) => { let s2 = false; for (let i = 0, j = v.length - 1; i < v.length; j = i++) if ((v[i].y > q.y) !== (v[j].y > q.y) && q.x < (v[j].x - v[i].x) * (q.y - v[i].y) / (v[j].y - v[i].y) + v[i].x) s2 = !s2; return s2; };
+      ok = c => polis.some(v => dentro(v, c));
+    }
+    const media = (pat.cinta.w + 2 * (pat.cinta.o || 0)) / 2 * Rm;
+    for (const P of piezasEn(pat, aCm, Math.hypot(M.w, M.h) / 2 / Rm + 2, ok)) {
+      const I = encogerPol(P, media); if (!I) continue;
+      const Q = recortarPol(I, m, m, x1, y1); if (Q.length < 3) continue;
+      for (let i = 0; i < Q.length; i++) { const a = Q[i], b = Q[(i + 1) % Q.length];
+        const enBorde = (Math.abs(a[0] - b[0]) < e && (Math.abs(a[0] - m) < e || Math.abs(a[0] - x1) < e)) || (Math.abs(a[1] - b[1]) < e && (Math.abs(a[1] - m) < e || Math.abs(a[1] - y1) < e));
+        if (!enBorde && Math.hypot(a[0] - b[0], a[1] - b[1]) > 1e-4) d.push(`M${mm(a[0])},${mm(a[1])}L${mm(b[0])},${mm(b[1])}`); } }
+    d.push(`M${mm(m)},${mm(m)}H${mm(x1)}V${mm(y1)}H${mm(m)}Z`);
+    return `<svg xmlns="http://www.w3.org/2000/svg" width="${mm(M.w)}mm" height="${mm(M.h)}mm" viewBox="0 0 ${mm(M.w)} ${mm(M.h)}"><title>${pat.nombre} · ${COL.nombre} · Mosaicos</title><path d="${d.join('')}" fill="none" stroke="#222222" stroke-width="0.3" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+  }
+  // Marcapáginas calado para Cricut (3.10, como el de Mosaicos 2.23): 4,5 × 15 cm, marco, cabecera maciza con agujero para la borla
+  // y el mosaico calado: cada hueco es una pieza encogida media cinta, así que el papel que queda es la cinta, unida al marco.
+  // El centro de la pieza (el punto de más simetría) va en el centro de la zona calada.
+  const MP = { W: 45, H: 150, marco: 3.5, cab: 20, radio: 3, borla: 2.5, minArea: 4, minAncho: 0.8 };
+  function huecosMarca(pat, a, cinta) {
+    const x0 = MP.marco, x1 = MP.W - MP.marco, y0 = MP.cab, y1 = MP.H - MP.marco, cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
+    const U = Math.abs(pat.rep.v1.x) > 1e-9 ? Math.abs(pat.rep.v1.x) : GEO.len(pat.rep.v1), u = (x1 - x0) / (U * a);
+    const out = [];
+    for (const P of piezasEn(pat, q => [cx + q.x * u, cy - q.y * u], Math.hypot(x1 - x0, y1 - y0) / 2 / u + 2)) {
+      if (P.every(p => p[0] <= x0) || P.every(p => p[0] >= x1) || P.every(p => p[1] <= y0) || P.every(p => p[1] >= y1)) continue;
+      const I = encogerPol(P, cinta / 2); if (!I) continue;
+      const Q = recortarPol(I, x0, y0, x1, y1); if (Q.length < 3) continue;
+      const A = Math.abs(areaPol(Q)); let per = 0; for (let k = 0; k < Q.length; k++) { const p = Q[k], q = Q[(k + 1) % Q.length]; per += Math.hypot(q[0] - p[0], q[1] - p[1]); }
+      if (A < MP.minArea || A / (per / 2) < MP.minAncho) continue; // huecos que la cuchilla no corta bien
+      out.push(Q);
+    }
+    return out;
+  }
+  function svgMarca(pat, a, cinta, vista) {
+    const H = huecosMarca(pat, a, cinta), { W, radio: r } = MP, L = MP.H, cx = W / 2, cy = MP.cab / 2, b = MP.borla, f = v => (+v).toFixed(3).replace(/\.?0+$/, '');
+    let d = `M${r},0H${W - r}A${r},${r} 0 0 1 ${W},${r}V${L - r}A${r},${r} 0 0 1 ${W - r},${L}H${r}A${r},${r} 0 0 1 0,${L - r}V${r}A${r},${r} 0 0 1 ${r},0Z`;
+    d += `M${cx - b},${cy}A${b},${b} 0 1 0 ${cx + b},${cy}A${b},${b} 0 1 0 ${cx - b},${cy}Z`;
+    for (const Q of H) d += 'M' + Q.map(p => f(p[0]) + ',' + f(p[1])).join('L') + 'Z';
+    const tam = vista ? 'class="marca-vista" role="img" aria-label="Vista del marcapáginas"' : `width="${W}mm" height="${L}mm"`;
+    return { n: H.length, svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${L}" ${tam}><title>${pat.nombre} · marcapáginas · Mosaicos</title><path d="${d}" fill="${vista ? 'currentColor' : '#1f3a5f'}" fill-rule="evenodd"/></svg>` };
   }
   function capasPapel(pat, que) {
     const ps = pat.pasos, ch = s => s.replace(/class="t0"/g, 'class="t0" style="stroke-width:1.2"');
@@ -4326,6 +4743,7 @@ if (typeof window !== 'undefined') window.COLECCION = {
   const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
   const VERSION=(q('meta[name="app-version"]')||{}).content||'dev';
   const NOVEDADES=[
+    ["3.12",["🧭 La cabecera de Mosaicos se queda fija arriba, como en Estrellas, Rosetas y los alicatados","🖼 Miniaturas grandes en «Aprender a trazar» y «Recorrido para empezar»; en Octógonos se ven 2 × 2 módulos para que se reconozca el mosaico","✏ Iconos dibujados en lugar de emojis en las cuatro páginas: se ven igual en todos los móviles","🔄 Si sale una versión nueva mientras dibujas, la app te avisa y no se recarga a medias: «Actualizar» o «Más tarde» (se actualiza al salir del dibujo)","⚡ Los alicatados (Teselar, Colorear y En papel) abren mucho más rápido: su geometría viene ya calculada","🔖 Marcapáginas calado para Cricut también en «En papel» de Estrellas, Rosetas y los alicatados; y el rotulador dibuja los dos bordes de cada cinta","🪢 Arrayanes y Damas 36 salen ya entrelazados en el Colorear nuevo","💡 Estrellas: cada paso explica su porqué (dividir, estrella, polígono, paralelas, compás, repasar…)","⭐ Nuevo en Estrellas y Rosetas: «Explorar el ángulo de las estrellas», el método de Hankin con un deslizador"]],
     ["3.11",["🖌️ Pintar: tandas de pintura. Color a color, de claro a oscuro, y en cada tanda ninguna pieza toca a otra; al tocar una tanda, el dibujo enseña solo sus piezas","🔢 Calcar: plantilla «Numerada para pintar», con las líneas en gris claro, el número del color en cada pieza y la leyenda (con los nombres de las pinturas si eliges una marca de acuarela)","🏛️ Alcázar y Alhambra: teselar con papel cebolla, pasar al papel de acuarela y consejos para pintar"]],
     ["3.10",["📐 Las etapas van en el orden del trabajo en papel: Tu papel, Trazar, Teselar, Calcar y Pintar. Primero eliges la hoja de acuarela y el tamaño de la pieza; al final se pinta","🧻 Teselar: cómo teselar en el papel calcando con papel cebolla, pieza a pieza desde el centro","✏️ Calcar: las medidas y las plantillas, y tres maneras de pasar el dibujo al papel de acuarela (grafito por detrás, papel de transferencia o a contraluz)","🖌️ Pintar (antes Colorear): consejos para pintar con acuarela. En el Alcázar y la Alhambra, Calcar va ya antes que Pintar"]],
     ["3.9",["🎨 Un solo aspecto en toda la app: la misma cabecera, las mismas etapas (siempre enteras a la vista) y las mismas tarjetas en el Alcázar, la Alhambra, Estrellas y Rosetas","🖼 Miniaturas rellenas en claro y oscuro en Estrellas y Rosetas, y con los colores de su zócalo en los alicatados: el patrón se reconoce por la claridad, no solo por el color","🏠 Portada: las cuatro colecciones en cuadrícula de 2 × 2 y el título más legible","✏️ Trazar en el móvil: los números de paso van en una sola fila que se desliza; el borde de la loseta sale siempre a rayas","🎨 Colorear: cada paleta se ve como una tira ancha con sus colores","📲 El aviso de instalar solo sale en la portada, no encima de un dibujo"]],
@@ -4414,26 +4832,10 @@ if (typeof window !== 'undefined') window.COLECCION = {
     abrir('dlg-novedades');
   }
   (function(){const vista=store.get('estrellas-version',null);store.set('estrellas-version',VERSION);if(vista&&verCmp(VERSION,vista)>0)setTimeout(()=>verNovedades(vista),700)})();
-  // ---- Actualización automática ----
-  // No se recarga con una ventana abierta; el coloreado y el paso ya están guardados en el móvil
-  let pulsando=false;
-  addEventListener('pointerdown',()=>pulsando=true,true);addEventListener('pointerup',()=>pulsando=false,true);addEventListener('pointercancel',()=>pulsando=false,true);
-  const seguroRecargar=()=>!document.querySelector('.dlg:not([hidden])')&&!document.getElementById('ik-sheet')&&!pulsando&&!(document.activeElement&&document.activeElement.type==='color');
-  let pendiente=false;
-  function actualizar(){
-    if(!seguroRecargar()){pendiente=true;return}
-    pendiente=false;q('#barra-act').hidden=false;
-    setTimeout(()=>location.replace(location.pathname+'?u='+Date.now()+location.hash),900);
-  }
-  if(/[?&]u=\d/.test(location.search))history.replaceState(null,'',location.pathname+location.search.replace(/[?&]u=\d+/,'').replace(/^&/,'?')+location.hash);
-  async function buscarVersion(){const v=await IK.versionPublicada();if(v&&verCmp(v,VERSION)>0)actualizar()}
-  new MutationObserver(()=>{if(pendiente&&seguroRecargar())actualizar()}).observe(document.body,{subtree:true,attributes:true,childList:true,attributeFilter:['hidden']});
-  addEventListener('pointerup',()=>setTimeout(()=>{if(pendiente&&seguroRecargar())actualizar()},300));
-  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')buscarVersion()});
-  addEventListener('focus',buscarVersion);
-  setInterval(buscarVersion,90*1000);
-  setTimeout(buscarVersion,3000);
-  IK.init({nombre:'Mosaicos',clave:'laceria',version:VERSION,onNueva:()=>actualizar(),esInicio:()=>!document.querySelector('.dlg:not([hidden])')&&!/^#e\//.test(location.hash)});
+  // ---- Actualización automática (3.10: la hace el kit, igual en las cuatro páginas) ----
+  // Fuera de un dibujo se recarga sola; dentro de un dibujo avisa («Actualizar» o «Más tarde») y no corta nada a medias.
+  const actualizar=IK.autoActualizar({version:VERSION,enDibujo:()=>/^#(a|c|e)\//.test(location.hash)});
+  IK.init({nombre:'Mosaicos',clave:'laceria',version:VERSION,onNueva:v=>actualizar(v,true),esInicio:()=>!document.querySelector('.dlg:not([hidden])')&&!/^#e\//.test(location.hash)});
   if(EN_WEB&&'serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').then(r=>r.update()).catch(()=>{}));
 })();
 </script>

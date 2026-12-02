@@ -33,13 +33,13 @@ let mal=0,bien=0;const ok=(c,msg)=>{if(c)bien++;else{mal++;console.log('  ✗',m
         await p.locator('#next').tap();await p.waitForTimeout(450);
         const r=await p.evaluate(()=>{const se=document.querySelector('#tab-trazado .stage'),st=se.getBoundingClientRect(),t=document.getElementById('steph').getBoundingClientRect(),x=document.getElementById('stept').getBoundingClientRect();
           const ban=document.getElementById('ik-banner'),abajo=ban?ban.getBoundingClientRect().top:innerHeight;
-          const tb=document.getElementById('barra-etapas').getBoundingClientRect().bottom;
+          const tb=Math.max(document.getElementById('barra-etapas').getBoundingClientRect().bottom,document.getElementById('cab').getBoundingClientRect().bottom);
           return {tit:t.top>=st.bottom-1&&t.bottom<=abajo,fijo:(st.bottom-tb)/innerHeight,stuck:Math.abs(st.top-parseFloat(getComputedStyle(se).top))<2};});
         ok(r.tit,`${id}: tras tocar Siguiente (paso ${k+1}), el título del paso queda tapado`);
         if(r.stuck)ok(r.fijo<=0.36,`${id}: el dibujo fijo de Trazar llega al ${Math.round(r.fijo*100)} % de la pantalla`);}
       // Teselar y Colorear, bajando del todo
       for(const e of ['teselar','colorear']){await p.goto(U+`#a/${id}/${e}`);await p.waitForTimeout(350);await p.evaluate(()=>scrollTo(0,1e6));await p.waitForTimeout(120);
-        const f=await p.evaluate(e=>{const st=document.querySelector(e==='colorear'?'#tab-colorear>.stage':'#tab-teselar .stage').getBoundingClientRect(),tb=document.getElementById('barra-etapas').getBoundingClientRect().bottom;return (st.bottom-tb)/innerHeight;},e);
+        const f=await p.evaluate(e=>{const st=document.querySelector(e==='colorear'?'#tab-colorear>.stage':'#tab-teselar .stage').getBoundingClientRect(),tb=Math.max(document.getElementById('barra-etapas').getBoundingClientRect().bottom,document.getElementById('cab').getBoundingClientRect().bottom);return (st.bottom-tb)/innerHeight;},e);
         ok(f<=0.36,`${id}/${e}: lo fijo llega al ${Math.round(f*100)} % de la pantalla`);}
       const d=await p.evaluate(()=>{const b=document.getElementById('deshacer').getBoundingClientRect(),z=document.querySelector('#svg+.zoom-ui').getBoundingClientRect();return {w:b.width,h:b.height,sobre:b.top>=z.top-1&&b.bottom<=z.bottom+1}});
       ok(d.sobre&&d.w>=44&&d.h>=44,`${id}: Deshacer debería ir sobre el dibujo, de 44 px (${Math.round(d.w)}×${Math.round(d.h)})`);}

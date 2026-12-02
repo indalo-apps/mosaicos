@@ -169,6 +169,47 @@ const IK = (function(){
     return v;
   }
 
+  // ---- Actualización automática (3.10, común a las cuatro páginas) ----
+  // Busca la versión publicada al abrir, al volver a la app y cada 90 s. Fuera de un dibujo (portada, listas) recarga sola;
+  // dentro de un dibujo saca un aviso con «Actualizar» y «Más tarde»: con «Más tarde», se actualiza al salir del dibujo
+  // o al dejar la app en segundo plano. Nunca con una ventana abierta ni con el dedo sobre la pantalla.
+  function autoActualizar(o){
+    let pulsando = false, nueva = null, forzar = false, aplazada = false;
+    addEventListener("pointerdown", () => pulsando = true, true); addEventListener("pointerup", () => pulsando = false, true); addEventListener("pointercancel", () => pulsando = false, true);
+    const seguro = () => !document.querySelector(".dlg:not([hidden])") && !document.getElementById("ik-sheet") && !pulsando && !(document.activeElement && document.activeElement.type === "color");
+    const quitarAviso = () => { const a = document.getElementById("ik-nueva"); if (a) a.remove(); };
+    function recargar(){
+      quitarAviso(); const b = document.getElementById("barra-act"); if (b) b.hidden = false;
+      setTimeout(() => location.replace(location.pathname + "?u=" + Date.now() + location.hash), 900);
+    }
+    function aviso(){
+      if (document.getElementById("ik-nueva") || aplazada) return;
+      const d = document.createElement("div"); d.id = "ik-nueva"; d.className = "ik-nueva"; d.setAttribute("role", "status");
+      d.innerHTML = `<span class="ik-nueva-t"><b>${tr("Hay una versión nueva", "A new version is available")}</b> <span>${nueva ? "(" + nueva + ")" : ""}</span><small>${tr("Lo que llevas hecho está guardado.", "Your work is saved.")}</small></span>`
+        + `<button type="button" class="ik-nueva-no" data-a="no">${tr("Más tarde", "Later")}</button><button type="button" class="ik-nueva-si" data-a="si">${tr("Actualizar", "Update")}</button>`;
+      d.addEventListener("click", e => { const b = e.target.closest("[data-a]"); if (!b) return;
+        if (b.dataset.a === "si") recargar(); else { aplazada = true; quitarAviso(); } });
+      document.body.appendChild(d);
+    }
+    // decide qué hacer con la versión nueva según dónde se está
+    function aplicar(){
+      if (!nueva) return;
+      if (!seguro()) return;
+      if (forzar || document.visibilityState === "hidden" || !o.enDibujo()) recargar(); else aviso();
+    }
+    function actualizar(v, f){ if (v) nueva = v; else if (!nueva) nueva = "?"; if (f) forzar = true; aplicar(); }
+    async function buscarVersion(){ const v = await versionPublicada(); if (v && verCmp(v, o.version) > 0) actualizar(v); }
+    if (/[?&]u=\d/.test(location.search)) history.replaceState(null, "", location.pathname + location.search.replace(/[?&]u=\d+/, "").replace(/^&/, "?") + location.hash);
+    new MutationObserver(() => { if (nueva && !document.getElementById("ik-nueva")) aplicar(); }).observe(document.body, {subtree: true, attributes: true, childList: true, attributeFilter: ["hidden"]});
+    addEventListener("pointerup", () => setTimeout(() => { if (nueva && (forzar || !o.enDibujo())) aplicar(); }, 300));
+    addEventListener("hashchange", () => setTimeout(() => { if (nueva && !o.enDibujo()) aplicar(); }, 50));
+    document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") buscarVersion(); else if (nueva) aplicar(); });
+    addEventListener("focus", buscarVersion);
+    setInterval(buscarVersion, 90 * 1000);
+    setTimeout(buscarVersion, 3000);
+    return actualizar;
+  }
+
   function init(c){
     Object.assign(cfg, c);
     document.addEventListener("keydown", e => { if (e.key === "Escape" && document.getElementById("ik-sheet")) cerrar(); });
@@ -180,5 +221,5 @@ const IK = (function(){
     // Enlace directo a las instrucciones: …/?instalar
     if (/[?&]instalar\b/.test(location.search)){ history.replaceState(history.state, "", location.pathname); if (!instalada()) setTimeout(abrirInstalar, 500); }
   }
-  return {init, abrirInstalar, buscar, versionPublicada, verCmp, instalada, EN_WEB};
+  return {init, abrirInstalar, buscar, versionPublicada, verCmp, instalada, EN_WEB, autoActualizar};
 })();

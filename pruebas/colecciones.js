@@ -85,7 +85,7 @@ for (const f of precache.filter(f => f !== './')) comprobar(fs.existsSync(path.j
   await p.goto(URL0 + '#a/felipe/colorear'); await p.waitForTimeout(600);
   comprobar((await p.$$('#consejo-color li')).length >= 2 && /claridad/.test(await p.textContent('#consejo-color')), 'Mosaicos: falta el consejo de color');
   await p.evaluate(() => { const r = document.getElementById('ribbon'), t = document.getElementById('t0'); t.value = r.value; t.dispatchEvent(new Event('input', { bubbles: true })); t.dispatchEvent(new Event('change', { bubbles: true })); }); await p.waitForTimeout(200);
-  comprobar(/⚠ Se confunden con/.test(await p.textContent('#consejo-color')), 'Mosaicos: una pieza del color de la cinta no avisa');
+  comprobar(/Se confunden con/.test(await p.textContent('#consejo-color')), 'Mosaicos: una pieza del color de la cinta no avisa');
   await p.check('#gris'); comprobar(await p.$eval('#svg', e => getComputedStyle(e).filter) === 'grayscale(1)', 'Mosaicos: «Ver en claro y oscuro» no pone el dibujo en grises');
   await axe0(p, 'Mosaicos, Colorear con consejo');
   // 3.10: orden del trabajo en papel; en Mosaicos, Calcar va antes que Pintar

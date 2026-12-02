@@ -424,3 +424,28 @@ html{scroll-padding-top:var(--fijo,0px)}
 .consejo-ol{margin:8px 0 0;padding-left:20px;font-size:calc(13px * var(--esc))}.consejo-ol li{margin-bottom:4px}
 #card-consejo summary{min-height:44px;display:flex;align-items:center;cursor:pointer}
 .ley-tz{margin-top:10px;font-size:calc(13px * var(--esc))}.ley-tz summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:600}.ley-tz ul{list-style:none;margin:0;padding:0}.ley-tz li{display:flex;align-items:center;gap:10px;margin:0 0 6px}.ley-tz svg{width:34px;height:12px;flex:none}
+/* 3.14 · Por familias y mapa de lugares */
+.fam{margin:0 0 18px}.fam h2{font-size:1.15rem;margin:8px 0 4px}
+.fam-porque summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600}
+.fam-porque p{margin:0 0 8px}
+.mapa-caja{margin:10px 0;border-radius:14px;overflow:hidden;border:1px solid var(--linea,rgba(0,0,0,.15))}
+.lug-svg{display:block;width:100%;height:auto}
+.lug-mar{fill:#dfe9ee}.lug-tierra{fill:#f3ead6;stroke:#b9ab8b;stroke-width:.06}
+.lug-p{cursor:pointer}.lug-toque{fill:transparent}
+.lug-e{fill:#1f5f5b;stroke:#fff;stroke-width:.12}.lug-r{fill:#b3261e;stroke:#fff;stroke-width:.12}.lug-m{fill:#2f4fa3;stroke:#fff;stroke-width:.12}
+.lug-p.sel .lug-e,.lug-p.sel .lug-r,.lug-p.sel .lug-m{stroke:#111;stroke-width:.3}
+.lug-t{fill:#1d1d1b;paint-order:stroke;stroke:#fff;stroke-width:.25;font-family:inherit}
+.lug-lista{list-style:none;padding:0;margin:8px 0;display:flex;flex-wrap:wrap;gap:8px}
+.lug-lista button{min-height:44px}
+@media (prefers-color-scheme:dark){:root:not([data-tema="claro"]) .lug-mar{fill:#22313a}:root:not([data-tema="claro"]) .lug-tierra{fill:#3a3528;stroke:#6d6249}}
+html[data-tema="oscuro"] .lug-mar{fill:#22313a}html[data-tema="oscuro"] .lug-tierra{fill:#3a3528;stroke:#6d6249}
+.idx-l{display:block;font-weight:400;margin-top:2px;color:var(--muted)}
+/* 3.14 · Aprender más */
+.sab-grid,.girih{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px;margin-top:10px}
+.sab-grid figure,.girih figure{margin:0}.sab-svg{aspect-ratio:4/3;border-radius:10px;overflow:hidden;background:var(--card);border:1px solid var(--line);color:var(--ink)}
+.sab-svg svg{width:100%;height:100%;display:block}
+.sab-grid figcaption,.girih figcaption{font-size:.9rem;margin-top:4px}
+.girih svg{width:100%;height:110px;display:block}.gi-p{fill:#f1e4c4;stroke:#8a7a55;stroke-width:.03}.gi-l{fill:none;stroke:#1f5f5b;stroke-width:.07;stroke-linecap:round}
+.tiempo{list-style:none;padding:0;margin:8px 0;border-left:3px solid var(--line);padding-left:14px}
+.tiempo li{margin:0 0 10px;display:flex;flex-direction:column}.tiempo b{font-size:.95rem}.tiempo a{min-height:32px;display:inline-flex;align-items:center}
+.reto-q{font-weight:600}.reto-ops button{min-height:44px}.reto-bien{outline:3px solid #1f8c50}

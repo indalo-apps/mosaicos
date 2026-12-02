@@ -30,7 +30,7 @@ function ficha(p){const pal=Object.values(p.paletas)[0],w=2*p.W,h=w/3.2;
   $('ficha').hidden=false;}
 // Tono de cada monumento (v2.9): verde para el Alcázar y azul para la Alhambra, siempre acompañado de su nombre
 const tono=col=>{if(col)document.documentElement.dataset.monu=col;else delete document.documentElement.dataset.monu;};
-function mostrar(v){tono(null);['inicio','aprender','alicatados','mis','recorrido'].forEach(n=>$('v-'+n).hidden=n!==v);
+function mostrar(v){tono(null);['inicio','aprender','alicatados','mis','recorrido','familias','lugares','saber'].forEach(n=>$('v-'+n).hidden=n!==v);
   const ali=v==='a',con=v==='c';$('barra-etapas').hidden=!ali;
   if(!ali&&!con)document.querySelectorAll('.tab').forEach(x=>x.classList.remove('show'));
   document.querySelector('footer #pie').hidden=!ali;}
@@ -61,6 +61,12 @@ function inicio(){mostrar('inicio');cab('Mosaicos',tr('Lacería con regla y comp
   $('n-aprender').textContent=tr(`${CONS.L.length} construcciones`,`${CONS.L.length} constructions`);
   {const k=recoHechos(),N=RECORRIDO.length;$('n-recorrido').textContent=k?tr(`${k} de ${N} con el trazado completo`,`${k} of ${N} with all steps done`):tr(`${N} alicatados, del más fácil al más difícil`,`${N} tile patterns, from easiest to hardest`);
    $('ic-recorrido').innerHTML=`<svg viewBox="0 0 40 40" width="40" height="40" aria-hidden="true"><rect width="40" height="40" rx="8" fill="#1f5f5b"/><path d="M8 31h8v-7h8v-7h8v-7" fill="none" stroke="#fbf4e2" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="32" cy="10" r="2.6" fill="#e2a93b"/></svg>`;}
+  // 3.14: familias y mapa
+  $('n-saber').textContent=tr('Teselaciones, girih, retos y fichas','Tilings, girih, quizzes, worksheets');
+  $('ic-saber').innerHTML=`<svg viewBox="0 0 40 40" width="40" height="40" aria-hidden="true"><rect width="40" height="40" rx="8" fill="#c98b2b"/><path d="M20 7l11 6.5v13L20 33 9 26.5v-13z" fill="none" stroke="#fbf4e2" stroke-width="2.4"/><path d="M20 7v26M9 13.5l22 13M31 13.5l-22 13" stroke="#fbf4e2" stroke-width="1.4"/></svg>`;
+  $('n-familias').textContent=tr('De 8, de 6 y 12, de 10…','Of 8, of 6 and 12, of 10…');$('n-lugares').textContent=tr(`${new Set(INDICE.filter(x=>x.ll).map(x=>x.ciudad)).size} ciudades`,`${new Set(INDICE.filter(x=>x.ll).map(x=>x.ciudad)).size} cities`);
+  $('ic-familias').innerHTML=`<svg viewBox="0 0 40 40" width="40" height="40" aria-hidden="true"><rect width="40" height="40" rx="8" fill="#2f4fa3"/><path d="M20 6l3.5 8.5L32 11l-3.5 8.5L37 23l-8.5 3.5L32 35l-8.5-3.5L20 40l-3.5-8.5L8 35l3.5-8.5L3 23l8.5-3.5L8 11l8.5 3.5Z" transform="translate(20 20) scale(.62) translate(-20 -23)" fill="#fbf4e2"/></svg>`;
+  $('ic-lugares').innerHTML=`<svg viewBox="0 0 40 40" width="40" height="40" aria-hidden="true"><rect width="40" height="40" rx="8" fill="#1f5f5b"/><path d="M20 8c-5 0-9 4-9 9 0 7 9 15 9 15s9-8 9-15c0-5-4-9-9-9z" fill="#fbf4e2"/><circle cx="20" cy="17" r="3.5" fill="#1f5f5b"/></svg>`;
   const n=misDibujos().length;$('n-mis').textContent=n?tr(`${n} ${n===1?'guardado':'guardados'}`,`${n} saved`):tr('Aún no hay ninguno','None yet');}
 // ---- Aprender a trazar
 function aprender(){mostrar('aprender');cab(tr('Aprender a trazar','Learn to draw'),tr('Construcciones básicas · págs. 164 a 175','Basic constructions · pp. 164–175'),'#inicio',tr('Las construcciones con regla y compás del libro: la base de todos los alicatados. Cada una empieza por la figura terminada.','The ruler-and-compass constructions from the book: the basis of every tile pattern. Each one starts with the finished figure.'));
@@ -102,6 +108,79 @@ function recorrido(){mostrar('recorrido');cab(tr('Recorrido para empezar','A pat
   $('lista-recorrido').innerHTML=L.map(([id,que,cons],i)=>{const p=PATS[id],C=cons.map(c=>CONS.L.find(x=>x.id===c)).filter(Boolean);
     return `<li class="reco${i===sig?' sig':''}"><a class="reco-a" href="#a/${id}/trazado">${miniatura(p).replace('width="48" height="48"','width="104" height="104"')}<span class="reco-txt"><small>${i===sig?`<b class="reco-sig">${tr('Siguiente','Next')} · </b>`:''}${tr('Parada','Stop')} ${i+1} · ${monu(p)}</small><b>${p.nombre}</b><span class="reco-que">${lt(que)}</span>${datosPat(p)}${chipsHecho(p)}</span></a>`
       +(C.length?`<p class="reco-antes">${tr('Antes, practica en Aprender:','First, practice in Learn:')} `+C.map(c=>`<a href="#c/${c.id}">${lt(c.nombre)}</a>`).join('')+'</p>':'')+'</li>';}).join('');}
+// ---- 3.14 · Por familias y mapa de lugares (todas las colecciones; datos de herramientas/indice.js)
+const ICO_IDX=x=>x.h.startsWith('estrellas')?'estrellas-icono.svg':x.h.startsWith('rosetas')?'rosetas-icono.svg':null;
+const COL_IDX=x=>x.col==='Estrellas'?tr('Estrellas','Stars'):x.col==='Rosetas'?tr('Rosetas','Rosettes'):x.col;
+const imgIdx=(x,t)=>{const ic=ICO_IDX(x);if(ic)return `<img src="${ic}" alt="" width="${t}" height="${t}" class="mis-ic">`;const p=PATS[x.id];return p?miniatura(p).replace('width="48" height="48"',`width="${t}" height="${t}"`):'';};
+const itemIdx=x=>`<li><a href="${x.h}">${imgIdx(x,48)}<span>${esc0(x.nombre)} <span class="mis-col">· ${COL_IDX(x)}</span><small class="idx-l">${esc0(x.lugar||'')}${x.ciudad?' · '+esc0(x.ciudad):''}</small></span></a></li>`;
+function familias(){mostrar('familias');const T=FAMILIAS.textos(EN);
+  cab(tr('Por familias','By families'),tr('Las estrellas según sus puntas y su red','Stars by their points and their grid'),'#inicio',tr('Cada familia de estrellas va en su red: las de 8 en la cuadrada, las de 6 y 12 en la hexagonal, y las de 10 se las arreglan como pueden. Toca un patrón para abrirlo.','Each family of stars goes on its own grid: 8-pointed ones on the square grid, 6 and 12 on the hexagonal one, and 10-pointed ones manage as best they can. Tap a pattern to open it.'));
+  $('lista-familias').innerHTML=['f8','f6','f10','otras'].map(k=>{const L=INDICE.filter(x=>x.fam===k);if(!L.length)return '';const [n,r]=T.nombres[k];
+    return `<section class="fam" aria-labelledby="fam-${k}"><h2 id="fam-${k}">${n} <span class="mis-col">· ${r} · ${L.length}</span></h2><details class="fam-porque"><summary>${tr('¿Por qué en esta red?','Why this grid?')}</summary><p>${T.porque[k]}</p></details><ul class="lista-c">${L.map(itemIdx).join('')}</ul></section>`;}).join('');}
+const ZONAS={todo:[tr('Todo','All'),-14,84,17,48],oeste:[tr('Al-Ándalus y Magreb','Al-Andalus and Maghreb'),-12,15,28,41],oriente:[tr('Oriente','East'),27,82,20,45]};
+let zonaLug='todo',ciudadLug=null;
+function lugares(){mostrar('lugares');
+  cab(tr('Mapa de lugares','Map of places'),tr('De dónde sale cada patrón','Where each pattern comes from'),'#inicio','');
+  const M=MAPA_TIERRA,X=lo=>(lo-M.lon0)*M.k,Y=la=>M.lat1-la,C={};
+  INDICE.filter(x=>x.ll).forEach(x=>{(C[x.ciudad]=C[x.ciudad]||{n:x.ciudad,ll:x.ll,L:[]}).L.push(x);});
+  const ciudades=Object.values(C).sort((a,b)=>a.ll[1]-b.ll[1]);
+  const [,lo0,lo1,la0,la1]=ZONAS[zonaLug],vx=X(lo0),vy=Y(la1),vw=X(lo1)-vx,vh=Y(la0)-vy,u=vw/55;
+  // Forma por colección (no por color): círculo = Estrellas, rombo = Rosetas, cuadrado = Alcázar y Alhambra
+  const forma=(c,x0,y)=>{const t=['m','r','e'].filter(k=>c.L.some(z=>(z.col==='Estrellas'?'e':z.col==='Rosetas'?'r':'m')===k)),r=u*0.8;let o='';
+    t.forEach((k,i)=>{const x=x0+(i-(t.length-1)/2)*r*2.3;
+      if(k==='m')o+=`<rect x="${x-r}" y="${y-r}" width="${2*r}" height="${2*r}" class="lug-m"/>`;
+      if(k==='r')o+=`<path d="M${x} ${y-r*1.3}L${x+r*1.3} ${y}L${x} ${y+r*1.3}L${x-r*1.3} ${y}Z" class="lug-r"/>`;
+      if(k==='e')o+=`<circle cx="${x}" cy="${y}" r="${r}" class="lug-e"/>`;});return o;};
+  const pts=ciudades.filter(c=>c.ll[1]>=lo0&&c.ll[1]<=lo1&&c.ll[0]>=la0&&c.ll[0]<=la1).map(c=>{const x=X(c.ll[1]),y=Y(c.ll[0]),sel=c.n===ciudadLug;
+    return `<g class="lug-p${sel?' sel':''}" data-c="${esc0(c.n)}"><circle cx="${x}" cy="${y}" r="${u*1.6}" class="lug-toque"/>${forma(c,x,y)}${zonaLug!=='todo'||sel?`<text x="${x+u*1.6}" y="${y-u*1.2}" class="lug-t" font-size="${u*1.25}">${esc0(c.n)}</text>`:''}</g>`;}).join('');
+  $('lug-zona').innerHTML=Object.entries(ZONAS).map(([k,z])=>`<button data-z="${k}" aria-pressed="${k===zonaLug}">${z[0]}</button>`).join('');
+  $('lug-mapa').innerHTML=`<svg viewBox="${vx.toFixed(2)} ${vy.toFixed(2)} ${vw.toFixed(2)} ${vh.toFixed(2)}" class="lug-svg" aria-hidden="true"><rect x="${vx}" y="${vy}" width="${vw}" height="${vh}" class="lug-mar"/><path d="${M.d}" class="lug-tierra"/>${pts}</svg>`;
+  $('lug-lista').innerHTML=ciudades.map(c=>`<li><button data-c="${esc0(c.n)}" aria-pressed="${c.n===ciudadLug}" aria-expanded="${c.n===ciudadLug}"><b>${esc0(c.n)}</b> <span class="muted">· ${c.L.length} ${c.L.length===1?tr('patrón','pattern'):tr('patrones','patterns')}</span></button></li>`).join('');
+  const cc=ciudadLug&&C[ciudadLug];
+  $('lug-ficha').innerHTML=cc?`<section class="tarj lug-ficha"><h2 style="margin-top:0">${esc0(cc.n)}</h2><ul class="lista-c">${cc.L.map(itemIdx).join('')}</ul></section>`:'';
+  $('lug-nota').innerHTML=tr('Círculo: Estrellas de Eric Broug · rombo: Rosetas de Samira Mian · cuadrado: Alcázar y Alhambra. Los puntos van en la ciudad (aproximada), no en el edificio. Mapa: Natural Earth.','Circle: Eric Broug’s Stars · diamond: Samira Mian’s Rosettes · square: Alcázar and Alhambra. Points mark the city (approximate), not the building. Map: Natural Earth.');
+  const elegir=n=>{ciudadLug=ciudadLug===n?null:n;lugares();const b=$('lug-lista').querySelector(`[data-c="${CSS.escape(n)}"]`);if(b)b.focus({preventScroll:true});if(ciudadLug)$('lug-ficha').scrollIntoView({block:'nearest'});};
+  $('lug-zona').onclick=e=>{const b=e.target.closest('[data-z]');if(!b)return;zonaLug=b.dataset.z;lugares();$('lug-zona').querySelector(`[data-z="${zonaLug}"]`).focus();};
+  $('lug-mapa').onclick=e=>{const g=e.target.closest('[data-c]');if(g)elegir(g.dataset.c);};
+  $('lug-lista').onclick=e=>{const b=e.target.closest('[data-c]');if(b)elegir(b.dataset.c);};}
+// ---- 3.14 · Aprender más: teselaciones, girih, línea del tiempo, retos y fichas para clase
+const TESEL=[['tri','3.3.3.3.3.3',tr('Triángulos','Triangles')],['cuad','4.4.4.4',tr('Cuadrados','Squares')],['hex','6.6.6',tr('Hexágonos','Hexagons')],['oct','4.8.8',tr('Octógonos y cuadrados','Octagons and squares')],['trihex','3.6.3.6',tr('Hexágonos y triángulos','Hexagons and triangles')]];
+function girihSvg(){const R=Math.PI/180,f=v=>v.toFixed(3);
+  // Las cinco piezas de lado 1 (ángulos múltiplos de 36°), con las líneas de lazo a 54° del lado (método de Hankin)
+  const poli=(angs)=>{let x=0,y=0,a=0;const P=[[0,0]];angs.slice(0,-1).forEach(g=>{x+=Math.cos(a*R);y+=Math.sin(a*R);P.push([x,y]);a+=180-g;});return P;};
+  const P={dec:poli(Array(10).fill(144)),pen:poli(Array(5).fill(108)),hex:poli([72,144,144,72,144,144]),paj:poli([72,72,216,72,72,216]),rom:poli([72,108,72,108])};
+  const N=[['dec',tr('Decágono','Decagon')],['pen',tr('Pentágono','Pentagon')],['hex',tr('Hexágono alargado','Elongated hexagon')],['paj',tr('Pajarita','Bowtie')],['rom',tr('Rombo','Rhombus')]];
+  return `<div class="girih">${N.map(([k,n])=>{const Q=P[k],xs=Q.map(p=>p[0]),ys=Q.map(p=>p[1]),x0=Math.min(...xs)-.15,y0=Math.min(...ys)-.15,w=Math.max(...xs)-x0+.15,h=Math.max(...ys)-y0+.15;
+    const L=HANKIN.lineas(Q,54);return `<figure><svg viewBox="${f(x0)} ${f(-(y0+h))} ${f(w)} ${f(h)}" role="img" aria-label="${n}"><defs><clipPath id="gi-${k}"><path d="M${Q.map(p=>f(p[0])+' '+f(-p[1])).join('L')}Z"/></clipPath></defs><path d="M${Q.map(p=>f(p[0])+' '+f(-p[1])).join('L')}Z" class="gi-p"/><path clip-path="url(#gi-${k})" d="${L.map(([a,b])=>`M${f(a[0])} ${f(-a[1])}L${f(b[0])} ${f(-b[1])}`).join('')}" class="gi-l"/></svg><figcaption>${n}</figcaption></figure>`;}).join('')}</div>`;}
+function lineaTiempo(){const L=INDICE.filter(x=>x.col==='Estrellas'&&x.fecha&&/\d{3,4}/.test(x.fecha)).map(x=>Object.assign({a:+x.fecha.match(/\d{3,4}/)[0]},x)).sort((a,b)=>a.a-b.a);
+  const vistos=new Set();return `<ol class="tiempo">${L.filter(x=>{const k=x.lugar+x.ciudad;if(vistos.has(k))return false;vistos.add(k);return true;}).map(x=>`<li><b>${esc0(x.fecha)}</b><span>${esc0(x.lugar)} · ${esc0(x.ciudad)}</span><a href="${x.h}">${esc0(x.nombre)}</a></li>`).join('')}</ol>`;}
+let RETO=null;
+function nuevoReto(){const A=INDICE.filter(x=>x.ll),x=A[Math.floor(Math.random()*A.length)],tipo=Math.random()<.5?'ciudad':'fam';
+  const T=FAMILIAS.textos(EN).nombres,ops=tipo==='ciudad'?[x.ciudad,...[...new Set(A.map(z=>z.ciudad))].filter(c=>c!==x.ciudad).sort(()=>Math.random()-.5).slice(0,3)]:['f8','f6','f10','otras'];
+  RETO={x,tipo,ops:tipo==='ciudad'?ops.sort(()=>Math.random()-.5):ops,bien:tipo==='ciudad'?x.ciudad:x.fam,hecho:false};}
+function pintarReto(){if(!RETO)nuevoReto();const T=FAMILIAS.textos(EN).nombres,r=RETO;
+  $('reto').innerHTML=`<p class="reto-q">${r.tipo==='ciudad'?tr(`¿En qué ciudad está «${esc0(r.x.lugar)}», de donde sale «${esc0(r.x.nombre)}»?`,`In which city is “${esc0(r.x.lugar)}”, where “${esc0(r.x.nombre)}” comes from?`):tr(`¿De qué familia es «${esc0(r.x.nombre)}» (${esc0(r.x.col)})?`,`Which family does “${esc0(r.x.nombre)}” (${esc0(r.x.col)}) belong to?`)}</p>
+    <div class="ops reto-ops">${r.ops.map(o=>`<button data-o="${esc0(o)}"${r.hecho?' disabled':''}${r.hecho&&o===r.bien?' class="reto-bien"':''}>${r.hecho&&o===r.bien?'✓ ':''}${r.tipo==='ciudad'?esc0(o):T[o][0]}</button>`).join('')}</div>
+    <p id="reto-msg" role="status" aria-live="polite">${r.msg||''}</p>${r.hecho?`<div class="ops"><button id="reto-sig">${tr('Otra pregunta','Another question')}</button> <a class="btn-pill" href="${r.x.h}">${tr('Ver el patrón','See the pattern')}</a></div>`:''}`;
+  $('reto').querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{r.hecho=true;r.msg=b.dataset.o===r.bien?tr('¡Correcto!','Correct!'):tr('No es esa: la buena lleva ✓.','Not that one: the right answer has a ✓.');pintarReto();const s2=$('reto-sig');if(s2)s2.focus();});
+  const sg=$('reto-sig');if(sg)sg.onclick=()=>{nuevoReto();pintarReto();const b=$('reto').querySelector('[data-o]');if(b)b.focus();};}
+function fichaPDF(nivel){const doc=PDFS.pagina(21,29.7),t=(x,y,s,pt,g)=>doc.texto(x,y,s,pt||11,g==null?0.15:g);let y=2.2;
+  const linea=(s,pt)=>{const max=pt>11?60:92;const pal=s.split(' ');let l='';for(const w of pal){if((l+' '+w).length>max){t(2,y,l.trim(),pt);y+=pt>11?0.75:0.55;l='';}l+=' '+w;}if(l.trim()){t(2,y,l.trim(),pt);y+=pt>11?0.75:0.55;}};
+  linea(nivel==='primaria'?'Mosaicos · Ficha de Primaria: polígonos y estrellas':'Mosaicos · Ficha de ESO: ángulos, simetría y redes',14);y+=0.2;
+  linea('Nombre: ______________________________    Fecha: ____________',11);y+=0.3;
+  const A=nivel==='primaria'?['1. Con el compás abierto a 5 cm, traza una circunferencia. Sin cerrar el compás, pincha en un punto de la circunferencia y marca otro punto; sigue alrededor. ¿Cuántas marcas salen? Únelas: ¿qué polígono has dibujado?','2. Une las marcas saltando una sí y una no. ¿Qué figura sale? ¿Y si las unes todas con las de enfrente?','3. Colorea tu dibujo con dos colores de forma que dos piezas que se tocan por un lado no tengan el mismo color. ¿Lo has conseguido?','4. ¿Cuántos ejes de simetría tiene un hexágono regular? Dibújalos con regla.']
+    :['1. Una estrella de 8 puntas tiene una punta cada ___ grados. ¿Por qué encaja en una cuadrícula y una de 10 no? (Pista: la red cuadrada se repite al girarla 90°).','2. En un vértice de un mosaico, los ángulos que se juntan suman 360°. Comprueba que en la red de octógonos y cuadrados (4.8.8) se cumple: 90° + 135° + 135° = ___.','3. La circunferencia se divide en 3, 4, 5, 6, 8 y 10 partes de forma exacta con compás y regla, pero no en 7 ni en 9. Busca quién lo demostró (Gauss y Wantzel) y explica con tus palabras qué significa.','4. Con regla y compás, construye un octógono regular dentro de un cuadrado de 8 cm. Prolonga sus lados hasta que se crucen: ¿qué estrella sale?','5. En un patrón de la app, busca un espejo y un centro de giro. ¿De qué orden es el giro (media vuelta, un tercio, un cuarto, un sexto)?'];
+  A.forEach(s=>{linea(s,11);y+=0.35;});
+  // Espacio para dibujar, con una circunferencia de partida
+  const cy=Math.max(y+6,19);doc.circulo(10.5,cy,5,0.6,0.25,[1,1]);doc.linea(10.2,cy,10.8,cy,0.3,0.3);doc.linea(10.5,cy-0.3,10.5,cy+0.3,0.3,0.3);
+  t(2,28.6,'Mosaicos · indalo-apps.github.io/mosaicos · Uso educativo gratuito.',8,0.4);
+  return doc.blob();}
+function saber(){mostrar('saber');
+  cab(tr('Aprender más','Learn more'),tr('La geometría que hay debajo','The geometry underneath'),'#inicio','');
+  $('saber-teselas').innerHTML=TESEL.map(([k,v,n])=>`<figure><div class="sab-svg">${HANKIN.svg(k,HANKIN.REDES[k].def,true)}</div><figcaption><b>${v}</b> · ${n}</figcaption></figure>`).join('');
+  $('saber-girih').innerHTML=girihSvg();$('saber-tiempo').innerHTML=lineaTiempo();pintarReto();
+  ['primaria','eso'].forEach(n=>{$('ficha-'+n).onclick=async()=>{const b=fichaPDF(n),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=`mosaicos-ficha-${n}.pdf`;document.body.appendChild(a);a.click();a.remove();$('ficha-msg').textContent=tr('Ficha descargada.','Worksheet downloaded.');};});
+  $('saber-hk').onclick=()=>HANKIN.abrir();$('saber-tu').onclick=()=>HANKIN.abrir('tu');}
 // ---- Mis dibujos
 // v2.15: abrir un alicatado guarda su estado (vista, paso…); «Coloreado» solo si los colores no son los de partida
 const pintado=pintadoPat; // v2.17: la misma regla sirve para el progreso de la galería (progreso.js)
@@ -114,7 +193,13 @@ function misDibujos(){const out=[];let E={};try{E=JSON.parse(localStorage.getIte
   // 3.2: también los de Estrellas y Rosetas (su resumen lo guardan ellas)
   const R=resumenCol();for(const [pag,L] of Object.entries(R.dib||{}))if(ICO_COL[pag]&&Array.isArray(L))for(const x of L)out.push({otra:Object.assign({pag},x)});
   return out;}
-function mis(){mostrar('mis');cab(tr('Mis dibujos','My drawings'),tr('Guardados en este dispositivo','Saved on this device'),'#inicio','');const L=misDibujos();
+// 3.14 · Fotos de cada dibujo en «Mis dibujos» (también los que solo tienen fotos)
+async function fotosMis(){if(typeof FOTOS==='undefined')return;const F=await FOTOS.lista(),G={};F.forEach(x=>{(G[x.pag+'|'+x.id]=G[x.pag+'|'+x.id]||[]).push(x);});if(!Object.keys(G).length)return;
+  let ul=$('lista-mis').querySelector('ul.lista-c');if(!ul){$('lista-mis').innerHTML='<ul class="lista-c"></ul>';ul=$('lista-mis').firstChild;}
+  for(const [k,L] of Object.entries(G)){const [pag,id]=k.split('|'),h=(pag==='index.html'?'':pag)+'#',li=[...ul.children].find(x=>{const a=x.querySelector('a');const hr=a&&a.getAttribute('href')||'';return hr.startsWith(pag==='index.html'?'#a/'+id+'/':pag+'#e/'+id+'/');});
+    const tira=`<div class="fotos-mis" role="group" aria-label="${tr('Fotos de','Photos of')} ${esc0(L[0].nombre)}">${L.map(x=>`<figure><img src="${URL.createObjectURL(x.blob)}" alt="${tr('Foto de','Photo of')} ${FOTOS.ETQ[x.etapa]||x.etapa}, ${FOTOS.fecha(x.t)}"><figcaption>${FOTOS.ETQ[x.etapa]||x.etapa}</figcaption></figure>`).join('')}</div>`;
+    if(li)li.insertAdjacentHTML('beforeend',tira);else ul.insertAdjacentHTML('beforeend',`<li><a href="${pag==='index.html'?'#a/'+id+'/trazado':pag+'#e/'+id+'/colorear'}"><span>${esc0(L[0].nombre)}</span><small>${L.length} ${L.length===1?tr('foto','photo'):tr('fotos','photos')}</small></a>${tira}</li>`);}}
+function mis(){mostrar('mis');setTimeout(fotosMis,0);cab(tr('Mis dibujos','My drawings'),tr('Guardados en este dispositivo','Saved on this device'),'#inicio','');const L=misDibujos();
   let E={};try{E=JSON.parse(localStorage.getItem('laceria-estado-v2')||'{}').p||{};}catch(e){}
   $('lista-mis').innerHTML=L.length?'<ul class="lista-c">'+L.map(x=>{
     if(x.c)return `<li><a href="#c/${x.c.id}">${mini(x.c)}<span>${lt(x.c.nombre)}</span><small>${tr('Repasado a mano','Traced by hand')}</small></a></li>`;
@@ -487,7 +572,7 @@ function ruta(){let h=decodeURIComponent(location.hash.slice(1));
   if(h==='trazado'||h==='colorear'){location.replace('#a/'+PAT.id+'/'+h);return;}
   if(!h||h==='inicio')return inicio();
   if(h==='glosario'){inicio();setTimeout(abrirGlo,60);return;} // 3.5: enlace al glosario desde Estrellas y Rosetas
-  if(h==='aprender')return aprender();if(h==='alicatados')return alicatados('alcazar');if(h==='alhambra')return alicatados('alhambra');if(h==='mis')return mis();if(h==='recorrido')return recorrido();
+  if(h==='aprender')return aprender();if(h==='alicatados')return alicatados('alcazar');if(h==='alhambra')return alicatados('alhambra');if(h==='mis')return mis();if(h==='recorrido')return recorrido();if(h==='familias')return familias();if(h==='saber')return saber();if(h==='lugares')return lugares();
   let m=h.match(/^c\/([\w-]+)$/);if(m)return construccion(m[1]);
   m=h.match(/^a\/([\w-]+)(?:\/(\w+))?$/);if(m)return alicatado(m[1],m[2]||'trazado');
   inicio();}

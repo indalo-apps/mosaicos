@@ -1,5 +1,5 @@
 {
- "version": "1.4",
+ "version": "1.5",
  "fuente": "mosaicos",
  "archivos": {
   "LEEME.md": "1175cbf5fce5e1bb",
@@ -10,7 +10,7 @@
   "dibujo.js": "38c50579d654431c",
   "geometria.js": "15710333e7457ec1",
   "paletas.js": "39b860b61ccf0e6e",
-  "pdf.js": "97e246b953467dbe",
+  "pdf.js": "fd3b58d6da066d49",
   "vecinas.js": "ffc701d3063fbda6",
   "kit-dibujo.js": "99bab71dab492c1a"
  }

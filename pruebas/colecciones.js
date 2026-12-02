@@ -117,6 +117,99 @@ for (const f of precache.filter(f => f !== './')) comprobar(fs.existsSync(path.j
     comprobar(ma.some(x => x.startsWith('alicatados.html#e/zaguan/colorear') && /Alicatados/.test(x)), `Mis dibujos no enseña lo coloreado en los alicatados nuevos (${ma})`);
     await p.evaluate(() => localStorage.clear());
   }
+  // 3.14 · Colores de Mosaicos en los alicatados nuevos, color de la cinta, cintas de varios colores, grises en la numerada, láser y lámina
+  {
+    await p.goto(URL0 + '#inicio');
+    await p.evaluate(() => { localStorage.clear(); localStorage.setItem('laceria-estado-v2', JSON.stringify({ p: { zaguan: { cols: ['#112233', '#445566', '#778899', '#aabbcc', '#ddeeff', '#010203', '#040506'], ribbon: '#ff0000', outline: '#00ff00' } } })); });
+    await p.goto(URL0 + 'alicatados.html#e/zaguan/colorear'); await p.waitForTimeout(800);
+    const z = await p.evaluate(() => { const st = JSON.parse(localStorage.getItem('alicatados-v1')).p.zaguan; return { n: Object.keys(st.colores).length, rib: (document.getElementById('cc-rib') || {}).value, g: [...document.querySelectorAll('#dib .cinta-g')].map(x => x.getAttribute('style')).join('|') }; });
+    comprobar(z.n > 10 && z.rib === '#ff0000' && /#ff0000/.test(z.g), `Alicatados: no toman los colores guardados en Mosaicos (${JSON.stringify(z)})`);
+    await p.goto(URL0 + 'alicatados.html#e/damas36/colorear'); await p.waitForTimeout(1000);
+    await p.evaluate(() => { const b = [...document.querySelectorAll('[data-p]')].find(x => /^\s*Alhambra/.test(x.textContent) || /Alhambra/.test(x.getAttribute('aria-label') || '')); if (b) b.click(); }); await p.waitForTimeout(400);
+    const d = await p.evaluate(() => ({ t: [...document.querySelectorAll('#cinta-col input')].map(i => i.value), g: [...document.querySelectorAll('#dib .cinta-g')].length }));
+    comprobar(d.t.length === 4 && d.t[2] !== d.t[3] && d.g >= 3, `Damas 36: las dos cintas no salen de colores distintos (${JSON.stringify(d)})`);
+    await p.evaluate(() => { const i = document.getElementById('cc-rib'); i.value = '#123456'; i.dispatchEvent(new Event('input', { bubbles: true })); }); await p.waitForTimeout(300);
+    comprobar(await p.evaluate(() => [...document.querySelectorAll('#dib .cinta-g')].some(x => /#123456/.test(x.getAttribute('style')))), 'Pintar: «Color de la cinta» no cambia la cinta');
+    await p.goto(URL0 + 'alicatados.html#e/damas36/papel'); await p.waitForTimeout(1000);
+    for (const id of ['svg-las', 'svg-cel']) {
+      const [dl] = await Promise.all([p.waitForEvent('download', { timeout: 8000 }).catch(() => null), p.click('#' + id)]);
+      const t = dl ? fs.readFileSync(await dl.path(), 'utf8') : '';
+      comprobar(/stroke="#ff0000"/.test(t) && (t.match(/M/g) || []).length > 50, `Calcar: el SVG de corte láser (${id}) no sale bien`);
+    }
+    comprobar(/pieza de [\d,]+ cm de lado/.test(await p.getAttribute('#vista svg', 'aria-label') || ''), 'Calcar: en un alicatado se habla de radio');
+    await p.click('#pq [data-v="numerada"]'); await p.waitForTimeout(300); await p.check('#pnum-gris'); await p.waitForTimeout(400);
+    comprobar(await p.evaluate(() => document.querySelectorAll('#vista path[fill^="rgb"]').length > 20), 'Numerada «En grises»: las piezas no salen rellenas de gris');
+    const pdf = await p.evaluate(() => new Promise(ok => { const o = URL.createObjectURL; URL.createObjectURL = b => { b.text().then(t => ok(t)); URL.createObjectURL = o; return o.call(URL, b); }; document.getElementById('pdf').click(); }));
+    comprobar(/ g [\d. -]+ m [\d. -]+ l .* h f/.test(pdf) || / h f/.test(pdf), 'Numerada «En grises»: el PDF no lleva los rellenos');
+    await p.evaluate(() => localStorage.clear());
+  }
+  // 3.14 · Ver la red, ¿por qué así?, juego de simetrías, división exacta, formas recortadas, familias y mapa
+  {
+    await p.goto(URL0 + 'rosetas.html#e/malaga/teselar'); await p.waitForTimeout(900);
+    comprobar(/Estrellas de 6 y 12/.test(await p.textContent('#tarj-porque')), 'Teselar: falta «¿Por qué así?» con la familia');
+    await p.check('#ts-red'); await p.waitForTimeout(300);
+    comprobar(await p.evaluate(() => document.querySelectorAll('#dib .ts-redl').length > 20 && document.querySelectorAll('#dib .ts-nudo').length > 3), 'Teselar: «Ver la red» no dibuja la red');
+    await p.click('#ts-juego'); await p.waitForTimeout(300);
+    // tocar justo en un centro de giro: el de la roseta del centro
+    const hit = await p.evaluate(() => { const S = MODULOS.simetrias(PATS.find(x => x.id === 'malaga'), [-1, 1, -1, 1]), c = S.centros.sort((a, b) => b.n - a.n)[0], d = document.getElementById('dib');
+      d.scrollIntoView(); const g = d.querySelector(':scope > g[transform^="rotate"]') || d, M = g.getScreenCTM(), pt = d.createSVGPoint(); pt.x = c.p.x; pt.y = -c.p.y; const r = pt.matrixTransform(M); return [r.x, r.y]; });
+    await p.mouse.click(hit[0], hit[1]); await p.waitForTimeout(400);
+    comprobar(/¡Sí! centro de giro/.test(await p.textContent('#ts-juego-msg')), 'Juego: tocar un centro de giro no lo encuentra: ' + await p.textContent('#ts-juego-msg'));
+    await p.click('#ts-juego-ver'); await p.waitForTimeout(300);
+    comprobar(await p.evaluate(() => document.querySelectorAll('#dib .ts-juego .ts-falta').length > 0), 'Juego: «Ver lo que me falta» no enseña nada');
+    await p.click('#ts-juego'); await p.waitForTimeout(200);
+    for (const fo of ['cenefa', 'medallon', 'hexagono']) {
+      await p.check(`[name="ts-forma"][value="${fo}"]`); await p.waitForTimeout(400);
+      comprobar(/rosetas? y \d+ figuras/.test(await p.textContent('#ts-cuenta')), `Teselar: la forma ${fo} no sale`);
+    }
+    await p.goto(URL0 + 'rosetas.html#e/malaga/colorear'); await p.waitForTimeout(700);
+    comprobar(/hexágono/i.test(await p.getAttribute('#dib', 'aria-label')), 'Colorear: no sale recortado en hexágono');
+    await p.goto(URL0 + 'rosetas.html#e/thatta/teselar'); await p.waitForTimeout(700);
+    comprobar(!(await p.$('[name="ts-forma"][value="hexagono"]')) && /Estrellas de 5 y 10/.test(await p.textContent('#tarj-porque')), 'Teselar: Thatta (estrellas de 10) no debe tener hexágono');
+    await p.goto(URL0 + 'estrellas.html#e/fez/trazar'); await p.waitForTimeout(600);
+    comprobar(/exacta/.test(await p.evaluate(() => (document.querySelector('.div-exacta') || {}).textContent || '')), 'Trazar: falta «¿Se divide de forma exacta?»');
+    await p.goto(URL0 + '#familias'); await p.waitForTimeout(500);
+    const fam = await p.evaluate(() => ({ h: document.querySelectorAll('.fam h2').length, a: [...document.querySelectorAll('#lista-familias a')].map(a => a.getAttribute('href')) }));
+    comprobar(fam.h >= 3 && fam.a.some(h => h.startsWith('estrellas.html')) && fam.a.some(h => h.startsWith('rosetas.html')) && fam.a.some(h => h.startsWith('#a/')), `Por familias: faltan colecciones (${fam.h})`);
+    await axe0(p, 'Por familias');
+    await p.goto(URL0 + '#lugares'); await p.waitForTimeout(500);
+    await p.click('#lug-lista [data-c="Sevilla"]'); await p.waitForTimeout(300);
+    comprobar(/Alcázar|Real Alcázar/.test(await p.textContent('#lug-ficha')) && await p.evaluate(() => document.querySelectorAll('.lug-p').length > 15), 'Mapa de lugares: Sevilla no enseña sus patrones');
+    await axe0(p, 'Mapa de lugares');
+    const idx = require('../src/js/indice.js');
+    comprobar(idx.length >= 50 && idx.filter(x => !x.ll).length <= 1, 'Índice: faltan patrones o lugares');
+  }
+  // 3.14 · Crea tu estrella, fotos por etapas, cuánta mezcla preparar y compara tu dibujo
+  {
+    await p.goto(URL0 + 'estrellas.html#inicio'); await p.waitForTimeout(600);
+    await p.click('#btn-tu-estrella'); await p.waitForTimeout(400);
+    const tu = await p.evaluate(() => ({ v: !document.getElementById('hk-tu').hidden, a: document.querySelector('#hk-dib svg').getAttribute('aria-label') }));
+    comprobar(tu.v && /Tu estrella de \d+ puntas/.test(tu.a), `Crea tu estrella: no sale (${JSON.stringify(tu)})`);
+    await p.click('#hk-tu [data-n="1"]'); await p.waitForTimeout(200);
+    comprobar(/de 11 puntas/.test(await p.getAttribute('#hk-dib svg', 'aria-label')) && /no salen exactas/.test(await p.textContent('#hk-como')), 'Crea tu estrella: «+» no añade una punta o no avisa de las 11 partes');
+    await p.keyboard.press('Escape');
+    await p.goto(URL0 + 'rosetas.html#e/malaga/colorear'); await p.waitForTimeout(800);
+    await p.evaluate(() => { const b = [...document.querySelectorAll('[data-p]')][0]; b.click(); }); await p.waitForTimeout(400);
+    const mz = await p.evaluate(() => ({ v: !document.getElementById('tarj-mezcla').hidden, t: document.getElementById('mezcla').textContent }));
+    comprobar(mz.v && /cm² · prepara/.test(mz.t), `Pintar: falta «Cuánta mezcla preparar» (${mz.t.slice(0, 80)})`);
+    // Foto de una etapa: se guarda y sale en «Mis dibujos»
+    const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAYAAABytg0kAAAAFklEQVR42mP8z8Dwn4GBgYGJAQoAADkAAvsHqbYAAAAASUVORK5CYII=', 'base64');
+    await p.setInputFiles('#foto-in', { name: 'p.png', mimeType: 'image/png', buffer: png }); await p.waitForTimeout(800);
+    comprobar(await p.evaluate(() => document.querySelectorAll('#fotos-lista img').length === 1), 'Fotos: la foto no se guarda en el dibujo');
+    await p.goto(URL0 + '#mis'); await p.waitForTimeout(800);
+    comprobar(await p.evaluate(() => document.querySelectorAll('#lista-mis .fotos-mis img').length === 1), 'Mis dibujos: no salen las fotos');
+    await p.evaluate(() => new Promise(ok => { const r = indexedDB.deleteDatabase('mosaicos-fotos'); r.onsuccess = r.onerror = r.onblocked = () => ok(); }));
+    // Compara tu dibujo: una foto sintética con las líneas de la plantilla da el 100 %
+    await p.goto(URL0 + 'rosetas.html#e/malaga/papel'); await p.waitForTimeout(1000);
+    const url = await p.evaluate(() => { const s = 20, o = COMPARAR.ultimo, c = document.createElement('canvas'); c.width = o.w * s + 80; c.height = o.h * s + 80; const x = c.getContext('2d');
+      x.fillStyle = '#556'; x.fillRect(0, 0, c.width, c.height); x.fillStyle = '#fbfaf3'; x.fillRect(40, 40, o.w * s, o.h * s); x.strokeStyle = '#222'; x.lineWidth = 3;
+      o.segs().forEach(([a, b]) => { x.beginPath(); x.moveTo(40 + a.x * s, 40 + a.y * s); x.lineTo(40 + b.x * s, 40 + b.y * s); x.stroke(); }); return [c.toDataURL('image/png'), o.w * s, o.h * s]; });
+    await p.setInputFiles('#cmp-in', { name: 'f.png', mimeType: 'image/png', buffer: Buffer.from(url[0].split(',')[1], 'base64') }); await p.waitForTimeout(800);
+    for (const [cx, cy] of [[40, 40], [40 + url[1], 40], [40 + url[1], 40 + url[2]], [40, 40 + url[2]]]) { const bb = await p.$eval('#cmp-cv', c => { c.scrollIntoView({ block: 'center' }); const r = c.getBoundingClientRect(); return [r.x, r.y, r.width / c.width]; }); await p.mouse.click(bb[0] + cx * bb[2], bb[1] + cy * bb[2]); await p.waitForTimeout(100); }
+    await p.waitForTimeout(500);
+    comprobar(/El (9\d|100) %/.test(await p.textContent('#cmp-res')), 'Compara tu dibujo: la plantilla exacta no sale bien: ' + await p.textContent('#cmp-res'));
+    await p.evaluate(() => localStorage.clear());
+  }
   // 3.5 · Auditoría: claro y oscuro, consejo de color, centros de cada pieza, tamaño por defecto, repaso y porqué
   await p.goto(URL0 + '#a/felipe/colorear'); await p.waitForTimeout(600);
   comprobar((await p.$$('#consejo-color li')).length >= 2 && /claridad/.test(await p.textContent('#consejo-color')), 'Mosaicos: falta el consejo de color');

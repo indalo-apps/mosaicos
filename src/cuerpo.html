@@ -25,6 +25,9 @@
     <a class="acceso acceso-ancho" href="#recorrido"><span class="acc-ic" id="ic-recorrido" aria-hidden="true"></span><span><b>Recorrido para empezar</b><small id="n-recorrido"></small></span></a>
     <a class="acceso" href="#aprender"><span class="acc-ic" id="ic-aprender" aria-hidden="true"></span><span><b>Aprender a trazar</b><small id="n-aprender"></small></span></a>
     <a class="acceso" href="#mis"><span class="acc-ic" id="ic-mis" aria-hidden="true"></span><span><b>Mis dibujos</b><small id="n-mis"></small></span></a>
+    <a class="acceso" href="#familias"><span class="acc-ic" id="ic-familias" aria-hidden="true"></span><span><b>Por familias</b><small id="n-familias"></small></span></a>
+    <a class="acceso acceso-ancho" href="#saber"><span class="acc-ic" id="ic-saber" aria-hidden="true"></span><span><b>Aprender más</b><small id="n-saber"></small></span></a>
+    <a class="acceso" href="#lugares"><span class="acc-ic" id="ic-lugares" aria-hidden="true"></span><span><b>Mapa de lugares</b><small id="n-lugares"></small></span></a>
   </div>
   <p class="hint" id="hint-inicio">Basado en <i>El Real Alcázar de Sevilla con regla y compás</i>, <i>La Alhambra con regla y compás</i>, los libros de Eric Broug y los Tutorial Packs de Samira Mian. Funciona sin conexión.</p>
 </section>
@@ -37,6 +40,31 @@
 </section>
 <section id="v-recorrido" class="vista" aria-labelledby="titulo" hidden>
   <ol class="recorrido" id="lista-recorrido"></ol>
+</section>
+<section id="v-familias" class="vista" aria-labelledby="titulo" hidden>
+  <div id="lista-familias"></div>
+</section>
+<section id="v-saber" class="vista" aria-labelledby="titulo" hidden>
+  <section class="tarj"><h2 style="margin-top:0">Teselaciones de polígonos regulares</h2>
+    <p>Solo tres polígonos regulares llenan el plano ellos solos: triángulos, cuadrados y hexágonos. Mezclando varios, de forma que en todos los vértices se junten los mismos, hay otras ocho: las teselaciones semirregulares (arquimedianas). Se nombran por los polígonos que rodean cada vértice: 4.8.8 es un cuadrado y dos octógonos. En cada vértice los ángulos suman 360°: 90° + 135° + 135°.</p>
+    <p>Muchas estrellas nacen así: se dibuja una de estas redes y, desde el centro de cada lado, dos líneas con el mismo ángulo (método de Hankin). Abajo, cinco redes con sus estrellas; las otras semirregulares son 3.12.12, 4.6.12, 3.4.6.4, 3.3.4.3.4, 3.3.3.4.4 y 3.3.3.3.6.</p>
+    <div class="sab-grid" id="saber-teselas"></div>
+    <div class="ops mt"><button id="saber-hk">⭐ Explorar el ángulo</button><button id="saber-tu">✏️ Crea tu estrella</button></div></section>
+  <section class="tarj"><h2 style="margin-top:0">Las teselas girih</h2>
+    <p>Hacia el año 1200, los artesanos empezaron a montar los patrones de estrellas de 10 con un juego de cinco piezas de lado igual: decágono, pentágono, hexágono alargado, pajarita y rombo (todos sus ángulos son múltiplos de 36°). Cada pieza lleva dibujadas sus líneas de lazo, que cruzan el centro de cada lado a 54°; al juntar las piezas, las líneas siguen de una a otra y las piezas desaparecen.</p>
+    <div id="saber-girih"></div>
+    <p class="muted">En el santuario de Darb-i Imam (Isfahán, Irán, 1453) el patrón está hecho a dos escalas y es casi un mosaico de Penrose, que en Occidente no se describió hasta los años setenta del siglo XX. Lo estudiaron Peter J. Lu y Paul J. Steinhardt (revista <i>Science</i>, 2007).</p></section>
+  <section class="tarj"><h2 style="margin-top:0">Línea del tiempo</h2><p class="muted" style="margin-top:0">Los edificios de los libros de Eric Broug, por la fecha que da el libro. El Real Alcázar y la Alhambra están entre ellos.</p><div id="saber-tiempo"></div></section>
+  <section class="tarj"><h2 style="margin-top:0">Retos</h2><p class="muted" style="margin-top:0">Sin prisa y sin puntos: ¿dónde está?, ¿de qué familia es?</p><div id="reto"></div></section>
+  <section class="tarj"><h2 style="margin-top:0">Fichas para clase</h2><p>Para imprimir en A4: actividades de polígonos, ángulos y simetría con compás y regla.</p>
+    <div class="ops"><button id="ficha-primaria">📄 Primaria (PDF)</button><button id="ficha-eso">📄 ESO (PDF)</button></div><p class="muted" id="ficha-msg" role="status" style="margin:6px 0 0"></p></section>
+</section>
+<section id="v-lugares" class="vista" aria-labelledby="titulo" hidden>
+  <div class="ops" role="group" aria-label="Zona del mapa" id="lug-zona"></div>
+  <div class="mapa-caja" id="lug-mapa"></div>
+  <div id="lug-ficha" aria-live="polite"></div>
+  <ul class="lug-lista" id="lug-lista"></ul>
+  <p class="hint" id="lug-nota"></p>
 </section>
 <section id="v-mis" class="vista" aria-labelledby="titulo" hidden>
   <div id="lista-mis"></div>

@@ -120,3 +120,22 @@ h3>svg.ic,legend>svg.ic{width:1.05em;height:1.05em}
 #hk-red button{min-height:44px}
 /* 3.12: lo marcado como oculto queda oculto aunque otra regla le ponga display (Entintar y «En hojas A4 para pegar» se veían) */
 [hidden]{display:none!important}
+/* 3.14 · Colores de la cinta en Pintar (alicatados) */
+.cinta-col{border:1px solid var(--linea,rgba(0,0,0,.18));border-radius:12px;padding:6px 12px 10px;margin:0 0 12px}
+.cinta-col legend{font-weight:600;padding:0 4px}
+.cinta-c input[type=color]{inline-size:44px;block-size:44px;padding:2px;border-radius:8px;flex:none}
+/* 3.14 · Ver la red, juego de simetrías y división exacta */
+.dib .ts-red .ts-redl{stroke:var(--ink);stroke-width:1.6;stroke-dasharray:6 5;vector-effect:non-scaling-stroke;opacity:.7;fill:none}
+.dib .ts-red .ts-nudo{fill:var(--card);stroke:var(--ink);stroke-width:2;vector-effect:non-scaling-stroke}
+.dib .ts-falta{opacity:.55;stroke-dasharray:2 4}
+.div-exacta summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600}
+/* 3.14 · Fotos de tu papel */
+.btn-foto{position:relative;display:inline-flex;align-items:center;gap:8px;min-height:48px;box-sizing:border-box;padding:8px 14px;border-radius:999px;border:1px solid var(--line,rgba(0,0,0,.2));background:var(--card);cursor:pointer;font-weight:600}
+.btn-foto input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer;font-size:0}
+.btn-foto:focus-within{outline:3px solid var(--accent,#1f5f5b);outline-offset:2px}
+.fotos{list-style:none;padding:0;margin:10px 0 0;display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px}
+.fotos figure{margin:0}.fotos img,.fotos-mis img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;display:block}
+.fotos figcaption,.fotos-mis figcaption{font-size:.8rem;color:var(--muted);margin-top:2px}
+.fotos button{min-height:44px;width:100%;margin-top:4px}
+.fotos-mis{display:flex;gap:8px;overflow-x:auto;padding:6px 10px 10px}.fotos-mis figure{margin:0;flex:0 0 84px}
+.cmp-caja{margin-top:8px}.cmp-caja canvas{width:100%;height:auto;border-radius:10px;display:block;cursor:crosshair;touch-action:manipulation}

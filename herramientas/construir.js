@@ -12,6 +12,8 @@ const PAGINAS=[['plantilla.html','index.html'],['estrellas/plantilla.html','estr
 let mal=0;
 // 3.10: la geometría de los alicatados se calcula aquí (al publicar), no en el móvil
 {const r=require('child_process').spawnSync(process.execPath,[path.join(__dirname,'precalcular.js'),...(process.argv.includes('--ver')?['--ver']:[])],{stdio:'inherit'});if(r.status)mal++;}
+// 3.14: el índice de familias y lugares de la portada
+{const r=require('child_process').spawnSync(process.execPath,[path.join(__dirname,'indice.js'),...(process.argv.includes('--ver')?['--ver']:[])],{stdio:'inherit'});if(r.status)mal++;}
 for(const [tplRel,destRel] of PAGINAS){
   const tplF=path.join(src,tplRel),base=path.dirname(tplF);
   const html=fs.readFileSync(tplF,'utf8').split('\n').map(l=>{const m=l.match(/^(?:\/\*|<!--)@incluir (\S+?)(?:\*\/|-->)$/);

@@ -60,6 +60,30 @@ const RECORTE = (function () {
     const res = { lista, centros, caja: [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)] };
     return (cache[k] = res);
   }
+  // 3.14 · Otras formas recortadas por las figuras: medallón (círculo) y hexágono, con n vueltas de rosetas alrededor de la del centro.
+  // El hexágono solo en redes hexagonales (las rosetas a 60°). La cenefa es el rombo de n × 1 (una fila de rosetas).
+  const hexagonal = pat => { const R = red(pat), ang = Math.abs(Math.atan2(G.crs(R.a, R.b), G.dot(R.a, R.b))) * 180 / Math.PI; return Math.abs(G.len(R.a) - G.len(R.b)) < 1e-6 * G.len(R.a) && (Math.abs(ang - 60) < 0.5 || Math.abs(ang - 120) < 0.5); };
+  function forma(pat, tipo, n, vuelta) {
+    if (tipo === 'cenefa') return calcular(pat, n, 1, vuelta);
+    if (tipo === 'rombo') return null;
+    n = Math.max(1, Math.round(n) || 1);
+    const k = [pat.id, tipo, n, vuelta ? 1 : 0].join('|'); if (cache[k]) return cache[k];
+    const { caras } = CARAS.calcular(pat), R = red(pat), rho = R.min / 2 + 1e-6, c0 = R.c0;
+    let dentro;
+    if (tipo === 'hexagono') {
+      const a0 = Math.atan2(R.a.y, R.a.x), r = (n - 1) * R.min + rho / Math.cos(Math.PI / 6), h = r * Math.cos(Math.PI / 6);
+      const U = [0, 1, 2].map(j => G.P(Math.cos(a0 + Math.PI / 6 + j * Math.PI / 3), Math.sin(a0 + Math.PI / 6 + j * Math.PI / 3)));
+      dentro = q => U.every(u => Math.abs(G.dot(G.sub(q, c0), u)) <= h + 1e-9);
+    } else { const r = (n - 1) * R.min + rho; dentro = q => G.dist(q, c0) <= r + 1e-9; }
+    const centros = [], m = n + 1; for (let i = -m; i <= m; i++) for (let j = -m; j <= m; j++) { const c = G.add(c0, G.add(G.mul(R.a, i), G.mul(R.b, j))); if (dentro(c)) centros.push(c); }
+    const lejos = G.len(c0) + (n + 2) * R.min + 2 * Math.max(G.len(pat.rep.v1), G.len(pat.rep.v2));
+    const todas = []; for (const d of CARAS.desplazamientos(pat, lejos)) caras.forEach((c, i) => todas.push({ i, d, v: c.v.map(p => G.add(p, d)), c: G.add(c.c, d) }));
+    let lista = todas.filter(t => dentro(t.c) || centros.some(s => G.dist(s, t.c) <= rho));
+    if (!unido(lista)) lista = rellenar(lista, todas, centros);
+    if (vuelta) { const L = new Set(); lista.forEach(t => ladosDe(t).forEach(x => L.add(x))); const ya = new Set(lista); lista = todas.filter(t => ya.has(t) || ladosDe(t).some(x => L.has(x))); }
+    const xs = lista.flatMap(t => t.v.map(p => p.x)), ys = lista.flatMap(t => t.v.map(p => p.y));
+    return (cache[k] = { lista, centros, caja: [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)] });
+  }
   // Lados de cada figura (claves) y figuras vecinas por un lado
   const ladosDe = t => t.v.map((p, i) => lado(p, t.v[(i + 1) % t.v.length]));
   function unido(lista) {
@@ -85,6 +109,6 @@ const RECORTE = (function () {
     const n = new Map(); res.lista.forEach(t => t.v.forEach((p, i) => { const k = lado(p, t.v[(i + 1) % t.v.length]); n.set(k, (n.get(k) || 0) + 1); }));
     return [...n].filter(([, c]) => c === 1).map(([k]) => k);
   }
-  return { red, calcular, contorno, lado };
+  return { red, calcular, contorno, lado, forma, hexagonal };
 })();
 if (typeof module !== 'undefined') module.exports = RECORTE;

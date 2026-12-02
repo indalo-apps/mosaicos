@@ -81,6 +81,42 @@ for (const f of precache.filter(f => f !== './')) comprobar(fs.existsSync(path.j
   await p.goto(URL0 + '#a/lazo8/colorear'); await p.waitForTimeout(400); await p.goto(URL0 + '#inicio'); await p.waitForTimeout(300);
   comprobar(/^#a\//.test(await p.getAttribute('#seguir', 'href')), 'Portada: después de un alicatado, «Seguir» no vuelve a él');
   await p.evaluate(() => localStorage.clear());
+  // 3.13 · El aviso de novedades sale una sola vez por versión en toda la app (antes salía en cada página)
+  {
+    const nov = () => p.evaluate(() => !document.getElementById('dlg-novedades').hidden);
+    await p.goto(URL0 + '#inicio'); await p.evaluate(() => { localStorage.clear(); localStorage.setItem('laceria-version', '"3.0"'); localStorage.setItem('estrellas-version', '"2.5"'); });
+    await p.reload(); await p.waitForTimeout(1100);
+    comprobar(await nov(), 'Novedades: no salen en la portada al llegar una versión nueva');
+    for (const pag of ['estrellas.html', 'rosetas.html', 'alicatados.html']) {
+      await p.goto(URL0 + pag); await p.waitForTimeout(1100);
+      comprobar(!(await nov()), `Novedades: vuelven a salir al entrar en ${pag}`);
+    }
+    await p.evaluate(() => { localStorage.clear(); localStorage.setItem('rosetas-version', '"3.0"'); });
+    await p.goto(URL0 + 'rosetas.html'); await p.waitForTimeout(1100);
+    comprobar(await nov(), 'Novedades: no salen si la versión vista era la de Rosetas');
+    await p.goto(URL0 + '#inicio'); await p.waitForTimeout(1100);
+    comprobar(!(await nov()), 'Novedades: vuelven a salir en la portada después de Rosetas');
+    const lista = await p.evaluate(() => NOV.lista(false).length);
+    comprobar(lista > 50, 'Novedades: la lista común está incompleta');
+    // Una sola lista y «Contacto» siempre a Mosaicos
+    for (const f of ['src/js/ajustes.js', 'src/estrellas/js/ajustes.js', 'src/rosetas/js/ajustes.js', 'src/alicatados/js/ajustes.js']) {
+      const t = leer(f);
+      comprobar(!/\["\d+\.\d+",\[/.test(t), `${f}: lleva su propia lista de novedades`);
+      comprobar(!/store\.(get|set)\('[a-z]+-version'/.test(t), `${f}: apunta la versión vista con su propia clave`);
+      comprobar(!/indalo-apps\/(estrellas|rosetas)\/issues/.test(t), `${f}: «Contacto» no lleva a Mosaicos`);
+    }
+    // Los alicatados del motor común también en «Mis dibujos» y en «Seguir donde lo dejaste»
+    await p.evaluate(() => localStorage.clear());
+    await p.goto(URL0 + 'alicatados.html#e/zaguan/colorear'); await p.waitForTimeout(500);
+    await p.evaluate(() => document.querySelector('#dib path.cara').dispatchEvent(new MouseEvent('click', { bubbles: true }))); await p.waitForTimeout(100);
+    await p.goto(URL0 + '#inicio'); await p.waitForTimeout(400);
+    const sa = await p.evaluate(() => { const a = document.getElementById('seguir'); return { v: !a.hidden, h: a.getAttribute('href'), i: (a.querySelector('img') || {}).src || '' }; });
+    comprobar(sa.v && sa.h === 'alicatados.html#e/zaguan/colorear' && /icon\.svg$/.test(sa.i), `Portada: «Seguir» no lleva a los alicatados nuevos (${JSON.stringify(sa)})`);
+    await p.goto(URL0 + '#mis'); await p.waitForTimeout(300);
+    const ma = await p.evaluate(() => [...document.querySelectorAll('#lista-mis a')].map(a => a.getAttribute('href') + ' ' + a.textContent));
+    comprobar(ma.some(x => x.startsWith('alicatados.html#e/zaguan/colorear') && /Alicatados/.test(x)), `Mis dibujos no enseña lo coloreado en los alicatados nuevos (${ma})`);
+    await p.evaluate(() => localStorage.clear());
+  }
   // 3.5 · Auditoría: claro y oscuro, consejo de color, centros de cada pieza, tamaño por defecto, repaso y porqué
   await p.goto(URL0 + '#a/felipe/colorear'); await p.waitForTimeout(600);
   comprobar((await p.$$('#consejo-color li')).length >= 2 && /claridad/.test(await p.textContent('#consejo-color')), 'Mosaicos: falta el consejo de color');

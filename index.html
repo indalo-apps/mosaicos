@@ -7,7 +7,7 @@
   Mosaicos · Lacería con regla y compás (Real Alcázar de Sevilla y la Alhambra)
   © 2026 Carlos Moreno Otto. Todos los derechos reservados.
 -->
-<meta name="app-version" content="3.12">
+<meta name="app-version" content="3.13">
 <meta name="theme-color" content="#1f5f5b" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#15191a" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -4304,6 +4304,8 @@ if (typeof module !== 'undefined') module.exports = FORMAS;
 (function(){
 const $=id=>document.getElementById(id),lt=x=>Array.isArray(x)?(EN?x[1]:x[0]):x;
 const ULT='laceria-ultimo-v1',store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+// 3.13: también los alicatados del motor común (alicatados.html)
+const ICO_COL={'estrellas.html':'estrellas-icono.svg','rosetas.html':'rosetas-icono.svg','alicatados.html':'icon.svg'},NOM_COL={'estrellas.html':'Estrellas','rosetas.html':'Rosetas','alicatados.html':tr('Alicatados','Tile patterns')};
 const ETAPAS=['trazado','teselar','colorear','imprimir'];
 const pasoGuardado=c=>{try{const v=localStorage.getItem('laceria-paso-c-'+c.id);return v===null?null:+v;}catch(e){return null;}};
 const mini=c=>consSvg(c,0,true).replace('width="100%"','aria-hidden="true" focusable="false"');
@@ -4342,7 +4344,7 @@ function inicio(){mostrar('inicio');cab('Mosaicos',tr('Lacería con regla y comp
       html=`${miniatura(p).replace('width="48" height="48"','width="44" height="44"')}<span><small>${tr('Seguir donde lo dejaste','Continue where you left off')}</small><b>${p.nombre} · ${e}</b></span>`;}
     else if(c){const k=CONS.L.find(x=>x.id===c[1]);if(k)html=`${mini(k)}<span><small>${tr('Seguir donde lo dejaste','Continue where you left off')}</small><b>${lt(k.nombre)}</b></span>`;}}
   // 3.2: si lo último que se abrió es de Estrellas o de Rosetas (con su resumen), se sigue allí
-  const R=resumenCol(),ICO={'estrellas.html':'estrellas-icono.svg','rosetas.html':'rosetas-icono.svg'},ETQ={proyecto:tr('Tu papel','Your paper'),trazar:tr('Trazar','Draw'),teselar:tr('Teselar','Tessellate'),papel:tr('Calcar','Transfer'),colorear:tr('Pintar','Paint')};
+  const R=resumenCol(),ICO=ICO_COL,ETQ={proyecto:tr('Tu papel','Your paper'),trazar:tr('Trazar','Draw'),teselar:tr('Teselar','Tessellate'),papel:tr('Calcar','Transfer'),colorear:tr('Pintar','Paint')};
   const otra=R.ultimo&&ICO[R.ultimo.pag]&&R.ultimo.t>(store.get(ULT+'-t',0)||0)?R.ultimo:null;
   if(otra)html=`<img src="${ICO[otra.pag]}" alt="" width="44" height="44" class="seguir-ic"><span><small>${tr('Seguir donde lo dejaste','Continue where you left off')} · ${otra.coleccion}</small><b>${otra.nombre} · ${ETQ[otra.etapa]||''}</b></span>`;
   $('seguir').hidden=!html;if(html){$('seguir').innerHTML=html;$('seguir').href=otra?otra.pag+otra.h:'#'+u;}
@@ -4412,13 +4414,13 @@ function misDibujos(){const out=[];let E={};try{E=JSON.parse(localStorage.getIte
   for(const p of Object.values(PATS)){const col=pintado(p,E[p.id]),rep=(PRr[p.id]||[]).length>0,pap=!!(HECHO.d[p.id]||{}).p;if(col||rep||pap)out.push({p,col,rep,pap});}
   for(const c of CONS.L)if((PRr['c-'+c.id]||[]).length)out.push({c,rep:true});
   // 3.2: también los de Estrellas y Rosetas (su resumen lo guardan ellas)
-  const R=resumenCol();for(const [pag,L] of Object.entries(R.dib||{}))if(/^(estrellas|rosetas)\.html$/.test(pag)&&Array.isArray(L))for(const x of L)out.push({otra:Object.assign({pag},x)});
+  const R=resumenCol();for(const [pag,L] of Object.entries(R.dib||{}))if(ICO_COL[pag]&&Array.isArray(L))for(const x of L)out.push({otra:Object.assign({pag},x)});
   return out;}
 function mis(){mostrar('mis');cab(tr('Mis dibujos','My drawings'),tr('Guardados en este dispositivo','Saved on this device'),'#inicio','');const L=misDibujos();
   let E={};try{E=JSON.parse(localStorage.getItem('laceria-estado-v2')||'{}').p||{};}catch(e){}
   $('lista-mis').innerHTML=L.length?'<ul class="lista-c">'+L.map(x=>{
     if(x.c)return `<li><a href="#c/${x.c.id}">${mini(x.c)}<span>${lt(x.c.nombre)}</span><small>${tr('Repasado a mano','Traced by hand')}</small></a></li>`;
-    if(x.otra){const o=x.otra,col=o.pag==='estrellas.html'?'Estrellas':'Rosetas';return `<li><a href="${o.pag}#e/${encodeURIComponent(o.id)}/${o.col?'colorear':'trazar'}"><img src="${o.pag.replace('.html','-icono.svg')}" alt="" width="48" height="48" class="mis-ic"><span>${esc0(o.nombre)} <span class="mis-col">· ${col}</span></span><small>${[o.col&&tr('Coloreado','Colored'),o.traz&&tr('Trazado','Drawn'),o.pap&&tr('Dibujado en papel','Drawn on paper')].filter(Boolean).join(' · ')}</small></a></li>`;}
+    if(x.otra){const o=x.otra,col=NOM_COL[o.pag];return `<li><a href="${o.pag}#e/${encodeURIComponent(o.id)}/${o.col?'colorear':'trazar'}"><img src="${ICO_COL[o.pag]}" alt="" width="48" height="48" class="mis-ic"><span>${esc0(o.nombre)} <span class="mis-col">· ${col}</span></span><small>${[o.col&&tr('Coloreado','Colored'),o.traz&&tr('Trazado','Drawn'),o.pap&&tr('Dibujado en papel','Drawn on paper')].filter(Boolean).join(' · ')}</small></a></li>`;}
     const g=E[x.p.id],d=datos(x.p),[a,b,w]=x.p.vistas.mod,pal=Object.values(x.p.paletas)[0];
     const sv=renderLazo(d,{x0:a,y0:b,w,h:w,cols:g&&g.cols||pal.cols,over:{},ribbon:g&&g.ribbon||pal.ribbon,outline:g&&g.outline||pal.outline,rw:g&&g.rw||x.p.rw,ow:x.p.ow,interlace:false}).replace('width="100%"','aria-hidden="true" focusable="false"');
     return `<li><a href="#a/${x.p.id}/${x.col?'colorear':'trazado'}">${sv}<span>${x.p.nombre}</span><small>${[x.col&&tr('Coloreado','Colored'),x.rep&&tr('Repasado a mano','Traced by hand'),x.pap&&tr('Dibujado en papel','Drawn on paper')].filter(Boolean).join(' · ')}</small></a></li>`;}).join('')+'</ul>'
@@ -4917,12 +4919,13 @@ velar();
 </script>
 
 <script>
-/* ===== Ajustes, novedades y actualización automática (Guía común de indalo-apps) ===== */
-(function(){
-  const q=s=>document.querySelector(s);
-  const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-  const VERSION=(q('meta[name="app-version"]')||{}).content||'dev';
-  const NOVEDADES=EN?[
+/* ===== Novedades de Mosaicos: una sola lista para las cuatro páginas (3.13) =====
+   La versión vista se apunta en una sola clave (mosaicos-version), así el aviso
+   «¡La app se ha actualizado!» sale una vez por versión aunque se entre en Estrellas, Rosetas o los alicatados.
+   herramientas/version.js añade aquí cada versión (en español y en inglés). */
+const NOV=(function(){
+  const NOVEDADES_EN=[
+    ["3.13",["🔔 The what’s new notice shows only once per version, also when you open Stars, Rosettes or the tile patterns","🗂 What you paint in the new tile patterns shows in “My drawings” and “Continue where you left off”","✉️ “Contact” always goes to Mosaicos"]],
     ["3.12",["🧭 The Mosaicos header now stays at the top, as in Stars, Rosettes and the tilings","🖼 Large thumbnails in “Learn to draw” and “A path to get started”; Octagons shows 2 × 2 modules so the pattern is recognisable","✏ Drawn icons instead of emojis on all four pages: they look the same on every phone","🔄 If a new version comes out while you are drawing, the app tells you and does not reload halfway: “Update” or “Later” (it updates when you leave the drawing)","⚡ The tilings (Tessellate, Color and On paper) open much faster: their geometry comes precomputed","🔖 Cut-out bookmark for Cricut also in “On paper” in Stars, Rosettes and the tilings; and the pen file draws both edges of each strap","🪢 Arrayanes and Damas 36 are now interlaced in the new Color stage","💡 Stars: every step explains why it is done that way","⭐ New in Stars and Rosettes: “Explore the angle of the stars”, Hankin’s method with a slider"]],
     ["3.11",["🖌️ Paint: painting batches, colour by colour from light to dark, with no two touching pieces in the same batch (Stars, Rosettes and new tile patterns, in Spanish)","🔢 Transfer: a numbered template to paint by, with the colour legend","🏛️ Alcázar and Alhambra: tessellating with tracing paper, transferring to watercolour paper and painting tips"]],
     ["3.10",["📐 The stages now follow the work on paper: Your paper, Draw, Tessellate, Transfer and Paint (Stars, Rosettes and new tile patterns, in Spanish)","🧻 Tessellate: how to tessellate on paper by tracing with tracing paper, piece by piece from the centre","✏️ Transfer: measurements, templates and three ways to transfer the drawing to watercolour paper","🖌️ Paint (formerly Color): watercolour tips. In the Alcázar and the Alhambra, Transfer now comes before Paint"]],
@@ -4981,7 +4984,9 @@ velar();
     ["1.3",["🧩 Four new tile patterns from the Alcázar","🖼️ Choose the pattern in the gallery at the top","🎨 Color and export any of them"]],
     ["1.2",["⬇️ Export: SVG, PNG and laser cutting files"]],
     ["1.1",["📲 Installs on your phone like an app","📶 Works offline","🔄 Updates itself"]],
-  ]:[
+  ];
+  const NOVEDADES_ES=[
+    ["3.13",["🔔 El aviso de novedades sale una sola vez por versión, también al entrar en Estrellas, Rosetas o los alicatados","🗂 Lo que pintas en los alicatados nuevos sale en «Mis dibujos» y en «Seguir donde lo dejaste»","✉️ «Contacto» lleva siempre a Mosaicos"]],
     ["3.12",["🧭 La cabecera de Mosaicos se queda fija arriba, como en Estrellas, Rosetas y los alicatados","🖼 Miniaturas grandes en «Aprender a trazar» y «Recorrido para empezar»; en Octógonos se ven 2 × 2 módulos para que se reconozca el mosaico","✏ Iconos dibujados en lugar de emojis en las cuatro páginas: se ven igual en todos los móviles","🔄 Si sale una versión nueva mientras dibujas, la app te avisa y no se recarga a medias: «Actualizar» o «Más tarde» (se actualiza al salir del dibujo)","⚡ Los alicatados (Teselar, Colorear y En papel) abren mucho más rápido: su geometría viene ya calculada","🔖 Marcapáginas calado para Cricut también en «En papel» de Estrellas, Rosetas y los alicatados; y el rotulador dibuja los dos bordes de cada cinta","🪢 Arrayanes y Damas 36 salen ya entrelazados en el Colorear nuevo","💡 Estrellas: cada paso explica su porqué (dividir, estrella, polígono, paralelas, compás, repasar…)","⭐ Nuevo en Estrellas y Rosetas: «Explorar el ángulo de las estrellas», el método de Hankin con un deslizador"]],
     ["3.11",["🖌️ Pintar: tandas de pintura. Color a color, de claro a oscuro, y en cada tanda ninguna pieza toca a otra; al tocar una tanda, el dibujo enseña solo sus piezas","🔢 Calcar: plantilla «Numerada para pintar», con las líneas en gris claro, el número del color en cada pieza y la leyenda (con los nombres de las pinturas si eliges una marca de acuarela)","🏛️ Alcázar y Alhambra: teselar con papel cebolla, pasar al papel de acuarela y consejos para pintar"]],
     ["3.10",["📐 Las etapas van en el orden del trabajo en papel: Tu papel, Trazar, Teselar, Calcar y Pintar. Primero eliges la hoja de acuarela y el tamaño de la pieza; al final se pinta","🧻 Teselar: cómo teselar en el papel calcando con papel cebolla, pieza a pieza desde el centro","✏️ Calcar: las medidas y las plantillas, y tres maneras de pasar el dibujo al papel de acuarela (grafito por detrás, papel de transferencia o a contraluz)","🖌️ Pintar (antes Colorear): consejos para pintar con acuarela. En el Alcázar y la Alhambra, Calcar va ya antes que Pintar"]],
@@ -5042,6 +5047,23 @@ velar();
     ["1.2",["⬇️ Botón Exportar en Colorear: descarga el dibujo en lugar de solo copiarlo","🎨 SVG en color en milímetros, para imprimir o cortar vinilo","🖼️ Imagen PNG de 2000 o 4000 píxeles","✂️ Láser: piezas del mosaico o celosía con marco, en líneas rojas de 0,1 mm","🔁 Elige cuántos módulos repetir: encajan sin costuras"]],
     ["1.1",["📲 Se instala en el móvil como una app, con su icono","📶 Funciona sin conexión","🔄 Se actualiza sola y te cuenta las novedades","⚙️ Ajustes: tamaño de letra, tema claro u oscuro, instalar, autores y versión","💾 El coloreado y el paso del trazado se guardan en el móvil","👆 Botones más grandes en el móvil"]],
   ];
+  const CLAVE='mosaicos-version',VIEJAS=['laceria-version','estrellas-version','rosetas-version'];
+  const verCmp=(a,b)=>{const x=String(a).split('.').map(Number),y=String(b).split('.').map(Number);for(let i=0;i<3;i++){const d=(x[i]||0)-(y[i]||0);if(d)return d}return 0};
+  const leer=k=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):null}catch(e){return null}};
+  // Devuelve la última versión vista en cualquiera de las páginas (también las claves viejas) y apunta la actual.
+  function vistaYApuntar(v){
+    let vista=null;for(const k of [CLAVE,...VIEJAS]){const x=leer(k);if(x&&(!vista||verCmp(x,vista)>0))vista=x;}
+    if(!vista||verCmp(v,vista)>0)try{localStorage.setItem(CLAVE,JSON.stringify(v))}catch(e){}
+    return vista;
+  }
+  return {lista:en=>en?NOVEDADES_EN:NOVEDADES_ES,vistaYApuntar,verCmp};
+})();
+/* ===== Ajustes, novedades y actualización automática (Guía común de indalo-apps) ===== */
+(function(){
+  const q=s=>document.querySelector(s);
+  const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+  const VERSION=(q('meta[name="app-version"]')||{}).content||'dev';
+  const NOVEDADES=NOV.lista(EN);
   const verCmp=(a,b)=>{const x=String(a).split('.').map(Number),y=String(b).split('.').map(Number);for(let i=0;i<3;i++){const d=(x[i]||0)-(y[i]||0);if(d)return d}return 0};
   const EN_WEB=/\.github\.io$/.test(location.hostname)||location.hostname==='localhost';
   // ---- Preferencias: letra y tema ----
@@ -5109,7 +5131,8 @@ velar();
       +(mas>0?`<p class="muted">${tr(`…y ${mas} ${mas===1?'versión':'versiones'} más.`,`…and ${mas} more ${mas===1?'version':'versions'}.`)}</p>`:'');
     abrir('dlg-novedades');
   }
-  (function(){const vista=store.get('laceria-version',null);store.set('laceria-version',VERSION);if(vista&&verCmp(VERSION,vista)>0)setTimeout(()=>verNovedades(vista),700)})();
+  // 3.13: una sola versión vista para las cuatro páginas (antes cada una apuntaba la suya y el aviso salía en cada página)
+  (function(){const vista=NOV.vistaYApuntar(VERSION);if(vista&&verCmp(VERSION,vista)>0)setTimeout(()=>verNovedades(vista),700)})();
   // ---- Actualización automática (3.10: la hace el kit, igual en las cuatro páginas) ----
   // Fuera de un dibujo se recarga sola; dentro de un dibujo avisa («Actualizar» o «Más tarde») y no corta nada a medias.
   const actualizar=IK.autoActualizar({version:VERSION,enDibujo:()=>/^#(a|c|e)\//.test(location.hash)});

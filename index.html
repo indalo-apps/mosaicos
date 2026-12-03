@@ -7,7 +7,7 @@
   Mosaicos · Lacería con regla y compás (Real Alcázar de Sevilla y la Alhambra)
   © 2026 Carlos Moreno Otto. Todos los derechos reservados.
 -->
-<meta name="app-version" content="3.18">
+<meta name="app-version" content="3.19">
 <meta name="theme-color" content="#1f5f5b" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#15191a" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -477,6 +477,13 @@ details.sab2[open]>summary::before{transform:rotate(90deg)}
 .sab2-salas{list-style:none;padding:0;margin:4px 0}.sab2-salas li{margin:0 0 10px;padding-bottom:8px;border-bottom:1px solid var(--line)}.sab2-sala{display:block;font-weight:600;font-size:.95rem}.sab2-pats{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}.sab2-pats a{display:inline-flex;align-items:center;min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:999px;background:var(--btn);color:var(--ink);text-decoration:none}
 .sab2 a.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:10px;background:var(--btn);color:var(--ink);text-decoration:none}
 .mp-ir{display:inline-flex;align-items:center;min-height:44px}
+
+/* 3.19 · Dinastías (Saber más) */
+.din{list-style:none;padding:0;margin:6px 0 10px}.din li{margin:0 0 14px}
+.din-eje{position:relative;height:1.3em;font-size:.8rem;color:var(--muted);margin-top:8px}.din-eje span{position:absolute;transform:translateX(-50%)}
+.din-barra{position:relative;height:10px;border:1px solid var(--line);border-radius:5px;background:var(--card)}
+.din-barra i{position:absolute;top:0;bottom:0;background:var(--ink);opacity:.55;border-radius:4px;min-width:3px}
+.din-t,.din-x,.din-l{margin:3px 0}.din-l{font-size:.92rem}
 </style>
 <style>:root{--ik-accent:#1f5f5b}</style>
 <style>
@@ -972,7 +979,7 @@ const IK = (function(){
 <section id="v-saber" class="vista" aria-labelledby="titulo" hidden>
   <section class="tarj"><h2 style="margin-top:0">Teselaciones de polígonos regulares</h2>
     <p>Solo tres polígonos regulares llenan el plano ellos solos: triángulos, cuadrados y hexágonos. Mezclando varios, de forma que en todos los vértices se junten los mismos, hay otras ocho: las teselaciones semirregulares (arquimedianas). Se nombran por los polígonos que rodean cada vértice: 4.8.8 es un cuadrado y dos octógonos. En cada vértice los ángulos suman 360°: 90° + 135° + 135°.</p>
-    <p>Muchas estrellas nacen así: se dibuja una de estas redes y, desde el centro de cada lado, dos líneas con el mismo ángulo (método de Hankin). Abajo, cinco redes con sus estrellas; las otras semirregulares son 3.12.12, 4.6.12, 3.4.6.4, 3.3.4.3.4, 3.3.3.4.4 y 3.3.3.3.6.</p>
+    <p>Muchas estrellas nacen así: se dibuja una de estas redes y, desde el centro de cada lado, dos líneas con el mismo ángulo (método de Hankin). Abajo, nueve redes con sus estrellas; las cuatro últimas son del «sistema de polígonos regulares» de Jay Bonner. Las otras dos semirregulares son 3.3.4.3.4 y 3.3.3.3.6.</p>
     <div class="sab-grid" id="saber-teselas"></div>
     <div class="ops mt"><button id="saber-hk">⭐ Explorar el ángulo</button><button id="saber-tu">✏️ Crea tu estrella</button></div></section>
   <section class="tarj"><h2 style="margin-top:0">Las teselas girih</h2>
@@ -3772,14 +3779,30 @@ const HANKIN = (function () {
   const reg = (n, cx, cy, R, a0) => Array.from({ length: n }, (_, k) => { const a = (a0 + 360 * k / n) * Math.PI / 180; return [cx + R * Math.cos(a), cy + R * Math.sin(a)]; });
   // Redes: celda que se repite (v1, v2) y sus polígonos regulares (lado 1, en sentido antihorario)
   const REDES = {
-    cuad: { n: 'Cuadrados', v1: [1, 0], v2: [0, 1], pol: () => [reg(4, 0.5, 0.5, 1 / S2, 45)], def: 45 },
-    hex: { n: 'Hexágonos', v1: [R3, 0], v2: [R3 / 2, 1.5], pol: () => [reg(6, 0, 0, 1, 30)], def: 60 },
-    tri: { n: 'Triángulos', v1: [1, 0], v2: [0.5, R3 / 2], pol: () => [[[0, 0], [1, 0], [0.5, R3 / 2]], [[1, 0], [1.5, R3 / 2], [0.5, R3 / 2]]], def: 60 },
-    oct: { n: 'Octógonos y cuadrados', v1: [1 + S2, 0], v2: [0, 1 + S2], pol: () => [reg(8, 0, 0, 1 / (2 * Math.sin(Math.PI / 8)), 22.5), reg(4, (1 + S2) / 2, (1 + S2) / 2, 1 / S2, 0)], def: 67.5 },
-    trihex: { n: 'Hexágonos y triángulos', v1: [2, 0], v2: [1, R3], pol: () => [reg(6, 0, 0, 1, 0), [[1, 0], [1.5, R3 / 2], [0.5, R3 / 2]], [[-0.5, R3 / 2], [0.5, R3 / 2], [0, R3]]], def: 60 },
+    cuad: { n: 'Cuadrados', v1: [1, 0], v2: [0, 1], pol: () => [reg(4, 0.5, 0.5, 1 / S2, 45)], def: 45, sis: 'cuatro' },
+    hex: { n: 'Hexágonos', v1: [R3, 0], v2: [R3 / 2, 1.5], pol: () => [reg(6, 0, 0, 1, 30)], def: 60, sis: 'reg' },
+    tri: { n: 'Triángulos', v1: [1, 0], v2: [0.5, R3 / 2], pol: () => [[[0, 0], [1, 0], [0.5, R3 / 2]], [[1, 0], [1.5, R3 / 2], [0.5, R3 / 2]]], def: 60, sis: 'reg' },
+    oct: { n: 'Octógonos y cuadrados', v1: [1 + S2, 0], v2: [0, 1 + S2], pol: () => [reg(8, 0, 0, 1 / (2 * Math.sin(Math.PI / 8)), 22.5), reg(4, (1 + S2) / 2, (1 + S2) / 2, 1 / S2, 0)], def: 67.5, sis: 'cuatro' },
+    trihex: { n: 'Hexágonos y triángulos', v1: [2, 0], v2: [1, R3], pol: () => [reg(6, 0, 0, 1, 0), [[1, 0], [1.5, R3 / 2], [0.5, R3 / 2]], [[-0.5, R3 / 2], [0.5, R3 / 2], [0, R3]]], def: 60, sis: 'reg' },
+    // 3.19 · Más redes del «sistema de polígonos regulares» de Jay Bonner (triángulos, cuadrados, hexágonos y dodecágonos)
+    t12: { n: 'Dodecágonos y triángulos', v1: [2 + R3, 0], v2: [(2 + R3) / 2, (2 + R3) * R3 / 2], pol: () => { const d = 2 + R3, k = 1 / R3;
+      const c = [d / 2, d * R3 / 6], e = [d, d * R3 / 3]; return [reg(12, 0, 0, 1 / (2 * Math.sin(Math.PI / 12)), 15), reg(3, c[0], c[1], k, 30), reg(3, e[0], e[1], k, 90)]; }, def: 60, sis: 'reg' },
+    d12: { n: 'Dodecágonos, hexágonos y cuadrados', v1: [3 + R3, 0], v2: [(3 + R3) / 2, (3 + R3) * R3 / 2], pol: () => { const d = 3 + R3, h = d / R3;
+      const sq = a => reg(4, d / 2 * Math.cos(a * Math.PI / 180), d / 2 * Math.sin(a * Math.PI / 180), 1 / S2, a + 45);
+      return [reg(12, 0, 0, 1 / (2 * Math.sin(Math.PI / 12)), 15), sq(0), sq(60), sq(120), reg(6, h * Math.cos(Math.PI / 6), h * Math.sin(Math.PI / 6), 1, 0), reg(6, h * Math.cos(Math.PI / 2), h * Math.sin(Math.PI / 2), 1, 0)]; }, def: 60, sis: 'reg' },
+    r3464: { n: 'Hexágonos, cuadrados y triángulos', v1: [1 + R3, 0], v2: [(1 + R3) / 2, (1 + R3) * R3 / 2], pol: () => { const d = 1 + R3, h = d / R3;
+      const sq = a => reg(4, d / 2 * Math.cos(a * Math.PI / 180), d / 2 * Math.sin(a * Math.PI / 180), 1 / S2, a + 45);
+      return [reg(6, 0, 0, 1, 30), sq(0), sq(60), sq(120), reg(3, h * Math.cos(Math.PI / 6), h * Math.sin(Math.PI / 6), 1 / R3, 90), reg(3, h * Math.cos(Math.PI / 2), h * Math.sin(Math.PI / 2), 1 / R3, 30)]; }, def: 60, sis: 'reg' },
+    e33344: { n: 'Cuadrados y triángulos en hileras', v1: [1, 0], v2: [0.5, 1 + R3 / 2], pol: () => [[[0, 0], [1, 0], [1, 1], [0, 1]], [[0, 1], [1, 1], [0.5, 1 + R3 / 2]], [[1, 1], [1.5, 1 + R3 / 2], [0.5, 1 + R3 / 2]]], def: 60, sis: 'reg' },
     // 3.14 · Crea tu estrella: un polígono de n lados (5 a 16) con las líneas de Hankin; no se repite
     tu: { n: 'Tu estrella', suelta: true, pol: n => [reg(n, 0, 0, 2.7, 90)], def: 60 }
   };
+  // 3.19 · Las tres familias de Jay Bonner (Islamic Geometric Patterns, 2017, cap. 2): por la abertura de las dos líneas que se
+  // cruzan en el centro de cada lado. Abertura = 180° − 2 × ángulo de contacto. En el sistema de polígonos regulares, 60°, 90° y 120°;
+  // en los sistemas de cuatro, 45°, 90° y 135°. (La cuarta familia, «de dos puntos», no sale con este método: va explicada en Saber más.)
+  const FAM = { reg: { aguda: 60, media: 45, obtusa: 30 }, cuatro: { aguda: 67.5, media: 45, obtusa: 22.5 } };
+  const FAMN = { aguda: 'Aguda', media: 'Mediana', obtusa: 'Obtusa' };
+  const num = v => (Math.round(v * 10) / 10).toString().replace('.', ',');
   const area = P => P.reduce((s, p, i) => { const q = P[(i + 1) % P.length]; return s + p[0] * q[1] - q[0] * p[1]; }, 0) / 2;
   // Las líneas de Hankin de un polígono con ángulo de contacto th (grados)
   function lineas(P, th) {
@@ -3811,7 +3834,7 @@ const HANKIN = (function () {
     let rd = '', dib = '';
     if (verRed) for (const P of polis) rd += 'M' + P.map(p => f(p[0]) + ',' + f(Y(p[1]))).join('L') + 'Z';
     for (const P of polis) for (const [a, b] of lineas(P, th)) dib += `M${f(a[0])},${f(Y(a[1]))}L${f(b[0])},${f(Y(b[1]))}`;
-    return `<svg class="hk-svg" viewBox="${-W / 2} ${-H / 2} ${W} ${H}" role="img" aria-label="${R.suelta ? `Tu estrella de ${st.n} puntas` : R.n} con un ángulo de contacto de ${th}°" preserveAspectRatio="xMidYMid slice">`
+    return `<svg class="hk-svg" viewBox="${-W / 2} ${-H / 2} ${W} ${H}" role="img" aria-label="${R.suelta ? `Tu estrella de ${st.n} puntas` : R.n} con un ángulo de contacto de ${num(th)}°" preserveAspectRatio="xMidYMid slice">`
       + (verRed ? `<path d="${rd}" fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1" stroke-dasharray="3 3" vector-effect="non-scaling-stroke"/>` : '')
       + `<path d="${dib}" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>`;
   }
@@ -3828,7 +3851,9 @@ const HANKIN = (function () {
       <p class="muted" style="margin:0 0 10px">Método de Hankin (1925): sobre una red de polígonos, del centro de cada lado salen dos líneas con el mismo ángulo, una hacia cada esquina, hasta cortarse con las del lado de al lado. Cambia el ángulo y mira cómo las estrellas se abren o se afilan. Fino y a rayas, la red; grueso, el dibujo.</p>
       <div class="ops" id="hk-red" role="group" aria-label="Red de polígonos">${Object.entries(REDES).map(([k, r]) => `<button data-r="${k}">${r.n}</button>`).join('')}</div>
       <label class="hk-fila" for="hk-th"><span>Ángulo de contacto</span><b id="hk-v"></b></label>
-      <input type="range" id="hk-th" min="10" max="85" step="1">
+      <input type="range" id="hk-th" min="10" max="85" step="0.5">
+      <div id="hk-famcaja"><div class="ops" id="hk-fam" role="group" aria-label="Familia de Jay Bonner">${Object.entries(FAMN).map(([k, n]) => `<button data-f="${k}">${n}</button>`).join('')}</div>
+        <p class="muted" id="hk-fnota" style="margin:4px 0 0"></p></div>
       <div id="hk-tu" hidden><div class="ex-rep"><div><span id="hk-nl">Puntas</span><div class="paso"><button data-n="-1" aria-label="Una punta menos">−</button><output id="hk-n" aria-labelledby="hk-nl" aria-live="polite"></output><button data-n="1" aria-label="Una punta más">+</button></div></div></div>
         <div class="ops mt"><button id="hk-svg">⬇️ Descargar tu estrella (SVG, 10 cm)</button></div>
         <p class="muted" id="hk-como" style="margin:6px 0 0"></p></div>
@@ -3841,18 +3866,24 @@ const HANKIN = (function () {
     const pintar = repintar = () => {
       const R = REDES[st.red];
       $('hk-red').querySelectorAll('button').forEach(b => { const on = b.dataset.r === st.red; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
-      $('hk-th').value = st.th; $('hk-v').textContent = st.th + '°'; $('hk-th').setAttribute('aria-valuetext', st.th + ' grados'); $('hk-ver').checked = st.ver;
+      $('hk-th').value = st.th; $('hk-v').textContent = num(st.th) + '°'; $('hk-th').setAttribute('aria-valuetext', num(st.th) + ' grados');
+      const F = FAM[R.sis]; $('hk-famcaja').hidden = !F;
+      if (F) {
+        let cual = null; $('hk-fam').querySelectorAll('button').forEach(b => { const on = Math.abs(F[b.dataset.f] - st.th) < 0.01; if (on) cual = b.dataset.f; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+        $('hk-fnota').innerHTML = `<span>Familias de Jay Bonner: en el centro de cada lado las dos líneas se abren ${num(180 - 2 * F.aguda)}° (aguda), ${num(180 - 2 * F.media)}° (mediana) o ${num(180 - 2 * F.obtusa)}° (obtusa).</span> <span>${cual ? `Ahora se abren ${num(180 - 2 * st.th)}°: familia ${FAMN[cual].toLowerCase()}.` : `Ahora se abren ${num(180 - 2 * st.th)}°.`}</span>`;
+      } $('hk-ver').checked = st.ver;
       $('hk-dib').innerHTML = svg(st.red, st.th, st.ver);
       $('hk-tu').hidden = !R.suelta; $('hk-n').textContent = st.n;
-      if (R.suelta) $('hk-como').textContent = `En el papel: dibuja un polígono regular de ${st.n} lados (divide la circunferencia en ${st.n} partes), marca el centro de cada lado y, desde cada centro, traza dos líneas que formen ${st.th}° con el lado, hacia dentro, hasta que se crucen con las del lado de al lado.${[5, 7, 9, 11, 13, 14].includes(st.n) ? ` Ojo: ${st.n} partes no salen exactas con compás y regla; usa transportador o reparte el error.` : ''}`;
+      if (R.suelta) $('hk-como').textContent = `En el papel: dibuja un polígono regular de ${st.n} lados (divide la circunferencia en ${st.n} partes), marca el centro de cada lado y, desde cada centro, traza dos líneas que formen ${num(st.th)}° con el lado, hacia dentro, hasta que se crucen con las del lado de al lado.${[5, 7, 9, 11, 13, 14].includes(st.n) ? ` Ojo: ${st.n} partes no salen exactas con compás y regla; usa transportador o reparte el error.` : ''}`;
       $('hk-nota').textContent = st.th < 35 ? 'Ángulo pequeño: las líneas apenas se separan del lado y salen figuras anchas, casi la propia red.'
         : st.th > 70 ? 'Ángulo grande: las líneas se cruzan cerca del centro de cada polígono y las puntas salen muy afiladas.'
-          : Math.abs(st.th - R.def) < 0.6 ? `${st.th}° es el ángulo más usado con ${R.n.toLowerCase()}: compáralo con uno más pequeño y con uno más grande.` : 'Prueba a dibujarlo: en el papel basta con marcar el centro de cada lado y trazar las dos líneas con el transportador o la escuadra.';
+          : Math.abs(st.th - R.def) < 0.01 ? `${num(st.th)}° es el ángulo más usado con ${R.n.toLowerCase()}: compáralo con uno más pequeño y con uno más grande.` : 'Prueba a dibujarlo: en el papel basta con marcar el centro de cada lado y trazar las dos líneas con el transportador o la escuadra.';
       guardar();
     };
-    $('hk-red').onclick = e => { const b = e.target.closest('[data-r]'); if (!b) return; st.red = b.dataset.r; st.th = Math.round(REDES[st.red].def); pintar(); };
+    $('hk-red').onclick = e => { const b = e.target.closest('[data-r]'); if (!b) return; st.red = b.dataset.r; st.th = REDES[st.red].def; pintar(); };
     $('hk-th').oninput = e => { st.th = +e.target.value; pintar(); };
-    $('hk-def').onclick = () => { st.th = Math.round(REDES[st.red].def); pintar(); };
+    $('hk-fam').onclick = e => { const b = e.target.closest('[data-f]'); const F = FAM[REDES[st.red].sis]; if (!b || !F) return; st.th = F[b.dataset.f]; pintar(); };
+    $('hk-def').onclick = () => { st.th = REDES[st.red].def; pintar(); };
     $('hk-ver').onchange = e => { st.ver = e.target.checked; pintar(); };
     $('hk-tu').querySelector('.paso').onclick = e => { const b = e.target.closest('[data-n]'); if (!b) return; st.n = Math.max(5, Math.min(16, st.n + +b.dataset.n)); pintar(); };
     $('hk-svg').onclick = () => {
@@ -3865,7 +3896,7 @@ const HANKIN = (function () {
     pintar();
   }
   function abrir(red) { if (red && REDES[red]) { st.red = red; st.th = st.th || REDES[red].def; } crear(); if (repintar) repintar(); if (window.abrirDlg) window.abrirDlg('dlg-hankin'); else { document.getElementById('dlg-hankin').hidden = false; document.getElementById('hk-x').focus(); } }
-  return { abrir, lineas, svg, REDES };
+  return { abrir, lineas, svg, REDES, FAM };
 })();
 if (typeof module !== 'undefined') module.exports = HANKIN;
 /* ===== Kit de dibujo · PDF vectorial sin librerías (funciona sin conexión) =====
@@ -3931,7 +3962,7 @@ const MAPA_TIERRA = {"lon0":-14,"lon1":84,"lat0":17,"lat1":48,"k":0.838670567945
 if (typeof module !== 'undefined') module.exports = MAPA_TIERRA;
 /* ===== 3.18 · Saber más: proporciones, del rosetón al mosaico, ángulos en los nudos, patrones dentro de patrones,
    simetría de color, el mismo patrón en lugares distintos, materiales, fuentes clásicas, errores típicos, guía de visita
-   y conexiones. © 2026 Carlos Moreno Otto.
+   y conexiones; 3.19: dinastías y familias de Jay Bonner. © 2026 Carlos Moreno Otto.
    Cada apartado es una tarjeta plegable. Los dibujos se generan aquí (nada de fotos de terceros). Lo que sale de la app
    (lugares, familias, salas) se calcula con INDICE; lo histórico se comprobó con fuentes el 3-12-2026 (citadas en el texto). */
 const SABER2 = (function () {
@@ -4101,7 +4132,70 @@ const SABER2 = (function () {
     return { t: tr('Conexiones', 'Connections'), h: `<dl class="sab2-dl">${it.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl><p class="muted">${tr('Sin fotos de obras de terceros: búscalas en las webs de cada museo o monumento.', 'No photos of other people’s works: look them up on each museum’s or monument’s website.')}</p>` };
   }
 
-  const ORDEN = [proporciones, roseton, angulos, dentro, colorSim, viaje, materiales, fuentes, errores, visita, conexiones];
+  // ---- 21 · Dinastías y patrones (3.19, según Jay Bonner, «Islamic Geometric Patterns», 2017, cap. 1)
+  // Fechas de los títulos de Bonner; almorávides, almohades, nazaríes, meriníes, mudéjar, iljanes, timúridas, mogoles y saadíes, de su apartado
+  // «Occidente» y «Oriente tras los mongoles», con las fechas habituales. Los enlaces van solo a patrones de la app que son de esa dinastía.
+  const DIN = [
+    [642, 750, 'Omeyas', 'Umayyads', 'Damasco', 'Damascus', 'Heredan los mosaicos y las celosías de Siria; sus patrones todavía son sencillos, de cuadrícula y compás.', 'They inherit the mosaics and window grilles of Syria; their patterns are still simple, made with grids and compasses.', ['omeyas', 'damasco']],
+    [750, 1258, 'Abasíes', 'Abbasids', 'Bagdad', 'Baghdad', 'Fundan Bagdad (762) y reúnen allí artesanos de todo el imperio. En sus tierras, y con sus gobernadores de Kairuán, aparecen las primeras estrellas.', 'They found Baghdad (762) and gather craftsmen from the whole empire there. In their lands, and with their governors in Kairouan, the first stars appear.', ['kairuan', 'bagdad', 'mustansiriya']],
+    [756, 929, 'Omeyas de al-Ándalus', 'Umayyads of al-Andalus', 'Córdoba', 'Córdoba', 'El único omeya que escapa de los abasíes llega a al-Ándalus y hace de Córdoba su capital. La Mezquita junta lo sirio con lo local.', 'The only Umayyad to escape the Abbasids reaches al-Andalus and makes Córdoba his capital. The Mosque mixes Syrian and local traditions.', ['cordoba']],
+    [819, 999, 'Samaníes', 'Samanids', 'Bujará', 'Bukhara', 'Recuperan la lengua y la cultura persas. En sus mausoleos de ladrillo ya hay estrellas de seis sacadas de una red de polígonos.', 'They revive Persian language and culture. Their brick mausoleums already show six-pointed stars taken from a polygon grid.', []],
+    [840, 1212, 'Karajánidas', 'Qarakhanids', 'Kashgar y Uzgen', 'Kashgar and Uzgen', 'Pueblos turcos de Asia central. Trabajan el ladrillo y el estuco de un solo color, como sus vecinos del este.', 'Turkic peoples of Central Asia. They work single-colour brick and stucco, like their eastern neighbours.', ['karakhanid']],
+    [868, 905, 'Tuluníes', 'Tulunids', 'El Cairo', 'Cairo', 'Duran poco, pero en los arcos de la mezquita de Ibn Tulun hay compás, redes de polígonos y algunas de las primeras estrellas.', 'They last only a short time, but the arches of the Ibn Tulun mosque show compass work, polygon grids and some of the first stars.', ['ibn-tulun']],
+    [909, 1171, 'Fatimíes', 'Fatimids', 'El Cairo', 'Cairo', 'Fundan El Cairo (969). Su arte llega hasta Sicilia, donde artesanos de su escuela trabajan para los reyes normandos.', 'They found Cairo (969). Their art reaches Sicily, where craftsmen of their school work for the Norman kings.', ['palatina']],
+    [963, 1187, 'Gaznavíes', 'Ghaznavids', 'Gazni', 'Ghazni', 'Desde Afganistán llevan las estrellas de ladrillo hasta el norte de la India. Su arte marca a selyúcidas y gúridas.', 'From Afghanistan they carry brick stars to northern India. Their art shapes the Seljuks and Ghurids.', []],
+    [1038, 1194, 'Grandes selyúcidas', 'Great Seljuks', 'Isfahán', 'Isfahan', 'Con ellos los patrones llegan a la madurez: torres y cúpulas de ladrillo con estrellas de cinco, ocho y diez.', 'With them patterns reach maturity: brick towers and domes with five-, eight- and ten-pointed stars.', ['jarraqan']],
+    [1077, 1307, 'Selyúcidas de Rum', 'Seljuks of Rum', 'Konya', 'Konya', 'En Anatolia tallan en piedra y madera patrones muy complejos. Como se libraron de la destrucción mongola, se conserva mucho.', 'In Anatolia they carve very complex patterns in stone and wood. As they escaped the Mongol destruction, much of it survives.', ['konya', 'esrefoglu']],
+    [1040, 1147, 'Almorávides', 'Almoravids', 'Marrakech', 'Marrakesh', 'Llegan del Sáhara y unen el Magreb con al-Ándalus. Su ornamento es sobrio.', 'They come from the Sahara and join the Maghreb with al-Andalus. Their ornament is sober.', []],
+    [1121, 1269, 'Almohades', 'Almohads', 'Marrakech y Sevilla', 'Marrakesh and Seville', 'Aún más austeros: más geometría y menos adorno. Sevilla es su capital en al-Ándalus.', 'Even more austere: more geometry and less ornament. Seville is their capital in al-Andalus.', []],
+    [1148, 1215, 'Gúridas', 'Ghurids', 'Herat', 'Herat', 'Dominan el sistema de cinco, el de las estrellas de diez. A su época pertenece la Gran Mezquita de Herat.', 'They master the fivefold system, that of ten-pointed stars. The Great Mosque of Herat belongs to their time.', ['herat']],
+    [1238, 1492, 'Nazaríes', 'Nasrids', 'Granada', 'Granada', 'Desde 1238 en Granada. El arte andalusí llega a su madurez en los alicatados y yeserías de la Alhambra, con muchos patrones del sistema de cuatro.', 'In Granada from 1238. Andalusian art reaches maturity in the tilework and stucco of the Alhambra, with many patterns from the fourfold system.', ['alhambra', 'alhambra-barca', '@Alhambra']],
+    [1244, 1465, 'Meriníes', 'Marinids', 'Fez', 'Fez', 'Contemporáneos y aliados de los nazaríes: sus madrasas de Fez y la necrópolis de Chella usan los mismos sistemas.', 'Contemporaries and allies of the Nasrids: their madrasas in Fez and the Chellah necropolis use the same systems.', ['chella']],
+    [1250, 1517, 'Mamelucos', 'Mamluks', 'El Cairo', 'Cairo', 'Puertas de bronce, púlpitos de madera y Coranes con estrellas de todas las familias. Paran a los mongoles en 1260.', 'Bronze doors, wooden pulpits and Qur’ans with stars of every family. They stop the Mongols in 1260.', ['cairo-hasan', 'cairo-qaytbay']],
+    [1256, 1335, 'Iljanes', 'Ilkhanids', 'Tabriz', 'Tabriz', 'Tras la destrucción mongola, Irán vuelve a construir: el complejo de Natanz.', 'After the Mongol destruction, Iran builds again: the Natanz complex.', ['abd-al-samad']],
+    [1250, 1600, 'Mudéjar', 'Mudéjar', 'Sevilla y Toledo', 'Seville and Toledo', 'Artesanos musulmanes que trabajan para reyes cristianos. El palacio de Pedro I en el Real Alcázar (1364) es su gran obra.', 'Muslim craftsmen working for Christian kings. Peter I’s palace in the Royal Alcázar (1364) is their masterpiece.', ['alcazar', '@Alcázar']],
+    [1370, 1507, 'Timúridas', 'Timurids', 'Samarcanda y Herat', 'Samarkand and Herat', 'Cúpulas y portadas enormes de azulejo. De finales de su época es el rollo de Topkapi, con más de cien dibujos de patrones.', 'Huge tiled domes and portals. The Topkapı Scroll, with over a hundred pattern drawings, dates from the end of their time.', []],
+    [1526, 1857, 'Mogoles', 'Mughals', 'Delhi y Agra', 'Delhi and Agra', 'Llevan la tradición a la India en piedra calada (jali) y taracea de mármol.', 'They take the tradition to India in pierced stone (jali) and marble inlay.', ['delhi', 'itimad', 'shah-jahan', 'thatta']],
+    [1549, 1659, 'Saadíes', 'Saadians', 'Marrakech', 'Marrakesh', 'Zellige y yeso tallado en Marrakech, siguiendo la escuela de los meriníes.', 'Zellige and carved plaster in Marrakesh, following the Marinid school.', ['ben-yusuf']]
+  ].sort((a, b) => a[0] - b[0]);
+  function dinastias() {
+    const A0 = 600, A1 = 1900, x = a => ((a - A0) / (A1 - A0) * 100).toFixed(1) + '%';
+    const idx = typeof INDICE !== 'undefined' ? INDICE : [];
+    const enl = ids => { const L = []; ids.forEach(i => { if (i[0] === '@') { const c = idx.filter(z => z.col === i.slice(1)); if (c.length) L.push(`<a href="${c[0].h}">${tr(`Colección ${i.slice(1) === 'Alcázar' ? 'del Alcázar' : 'de la Alhambra'} (${c.length})`, `${i.slice(1)} collection (${c.length})`)}</a>`); } else { const z = idx.find(z => z.id === i); if (z) L.push(`<a href="${z.h}">${esc(z.nombre)}</a>`); } }); return L; };
+    const ejes = [700, 900, 1100, 1300, 1500, 1700].map(a => `<span style="left:${x(a)}">${a}</span>`).join('');
+    return { t: tr('Dinastías y patrones', 'Dynasties and patterns'),
+      h: `<p>${tr('Quién hizo qué, y cuándo. Cada barra va del primer al último año de la dinastía, sobre una regla del año 600 al 1900. Debajo, los patrones de la app que son de su tiempo y de su tierra.', 'Who made what, and when. Each bar runs from the first to the last year of the dynasty, on a ruler from 600 to 1900. Below, the app’s patterns from their time and land.')}</p>
+        <div class="din-eje" aria-hidden="true">${ejes}</div>
+        <ol class="din">${DIN.map(d => { const L = enl(d[8]); return `<li><div class="din-barra" aria-hidden="true"><i style="left:${x(d[0])};width:${((d[1] - d[0]) / (A1 - A0) * 100).toFixed(1)}%"></i></div>
+          <p class="din-t"><b>${tr(d[2], d[3])}</b> · ${d[2] === 'Mudéjar' ? tr('siglos XIII al XVI', '13th to 16th centuries') : d[0] + '–' + d[1]} · ${tr(d[4], d[5])}</p><p class="din-x">${tr(d[6], d[7])}</p>${L.length ? `<p class="din-l">${tr('En la app:', 'In the app:')} ${L.join(' · ')}</p>` : ''}</li>`; }).join('')}</ol>
+        <p class="muted">${tr('Fuente: Jay Bonner, «Islamic Geometric Patterns: Their Historical Development and Traditional Methods of Construction» (Springer, 2017), capítulo 1; las fechas de las dinastías son las de sus títulos (las de Occidente y las posteriores a los mongoles, las habituales). Mudéjar no es una dinastía: es el arte de los musulmanes bajo reyes cristianos.', 'Source: Jay Bonner, “Islamic Geometric Patterns: Their Historical Development and Traditional Methods of Construction” (Springer, 2017), chapter 1; dynasty dates are those in his headings (for the West and after the Mongols, the usual ones). Mudéjar is not a dynasty: it is the art of Muslims under Christian kings.')}</p>` };
+  }
+
+  // ---- 22 · Cómo se diseñaban: familias, métodos y tratamiento de la línea (3.19, Jay Bonner, cap. 2)
+  function metodos() {
+    const H = typeof HANKIN !== 'undefined' ? HANKIN : null;
+    const fam = H ? [['aguda', 67.5, tr('Aguda: abertura de 45°', 'Acute: 45° opening')], ['media', 45, tr('Mediana: 90°', 'Median: 90°')], ['obtusa', 22.5, tr('Obtusa: 135°', 'Obtuse: 135°')]]
+      .map(([k, th, n]) => `<figure><div class="sab-svg">${H.svg('oct', th, true)}</div><figcaption>${n}</figcaption></figure>`).join('') : '';
+    const M = [[tr('Red de polígonos', 'Polygonal technique'), tr('Se dibuja una red de polígonos, se ponen las líneas en el centro de cada lado y se borra la red. Es la más flexible: casi todos los patrones complejos salen así, y es la que usa «Explorar el ángulo».', 'A polygon grid is drawn, the lines are placed on the middle of each side and the grid is erased. It is the most flexible: almost all complex patterns come from it, and it is the one “Explore the angle” uses.')],
+      [tr('Unir puntos', 'Point joining'), tr('Se divide la circunferencia y se unen los puntos saltando unos cuantos. Así se trazan las estrellas en Estrellas y Rosetas.', 'The circle is divided and points are joined, skipping some. This is how stars are drawn in Stars and Rosettes.')],
+      [tr('Cuadrícula', 'Grid method'), tr('Se siguen las líneas de una cuadrícula o de una red de triángulos. Sirve para los patrones más antiguos y sencillos.', 'The lines of a square or triangular grid are followed. It suits the oldest and simplest patterns.')],
+      [tr('Radios prolongados', 'Extended parallel radii'), tr('Se trazan paralelas a los radios de una estrella y se alargan hasta cruzarse: así sale la cinta.', 'Lines parallel to a star’s radii are drawn and extended until they cross: that gives the strap.')],
+      [tr('Compás', 'Compass work'), tr('Solo arcos y circunferencias que se cortan: los patrones curvos.', 'Only arcs and circles that cut each other: curved patterns.')]];
+    const T = [[tr('Línea', 'Line'), tr('Una línea sola, como al repasar en Trazar.', 'A single line, as when inking in Trace.')],
+      [tr('Cinta', 'Widened line'), tr('La línea se ensancha y se dibujan sus dos bordes (el rotulador de la app lo hace).', 'The line is widened and both edges are drawn (the app’s marker does this).')],
+      [tr('Entrelazado', 'Interweaving'), tr('La cinta pasa por encima y por debajo, alternando en cada cruce.', 'The strap goes over and under, alternating at each crossing.')],
+      [tr('Piezas de color', 'Coloured tiles'), tr('Cada hueco entre líneas es una pieza de un color: el alicatado.', 'Each gap between lines is a piece of one colour: tilework.')]];
+    return { t: tr('Cómo se diseñaban: familias y métodos', 'How they were designed: families and methods'),
+      h: `<p>${tr('Jay Bonner ordena los patrones por la abertura de las dos líneas que se cruzan en el centro de cada lado de la red. Hay tres familias de un punto por lado, aguda, mediana y obtusa, y una cuarta, «de dos puntos». Aquí, la red de octógonos y cuadrados con las tres:', 'Jay Bonner sorts patterns by the opening of the two lines that cross at the middle of each side of the grid. There are three one-point families, acute, median and obtuse, and a fourth, “two-point”. Here, the octagon-and-square grid with all three:')}</p>
+        <div class="sab-grid">${fam}</div>
+        <p>${tr('Abertura = 180° − 2 × el ángulo de contacto. Con triángulos, hexágonos y dodecágonos las aberturas son 60°, 90° y 120°; con cuadrados y octógonos, 45°, 90° y 135°; con decágonos (sistema de cinco), 36°, 72° y 108°. En la familia de dos puntos, cada lado se divide en tercios o en cuartos y las líneas salen de dos puntos; casi siempre se dibujan como cinta o entrelazado.', 'Opening = 180° − 2 × the contact angle. With triangles, hexagons and dodecagons the openings are 60°, 90° and 120°; with squares and octagons, 45°, 90° and 135°; with decagons (fivefold system), 36°, 72° and 108°. In the two-point family, each side is divided into thirds or quarters and the lines start from two points; they are nearly always drawn as a strap or interwoven.')}</p>
+        <div class="ops"><button id="sab2-hk">⭐ ${tr('Prueba las familias', 'Try the families')}</button></div>
+        <h3>${tr('Cinco maneras de diseñar', 'Five ways to design')}</h3><dl class="sab2-dl">${M.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl>
+        <h3>${tr('Cuatro maneras de dibujar la línea', 'Four line treatments')}</h3><dl class="sab2-dl">${T.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl>
+        <p class="muted">${tr('Fuente: Jay Bonner, «Islamic Geometric Patterns» (2017), capítulos 2 y 3.', 'Source: Jay Bonner, “Islamic Geometric Patterns” (2017), chapters 2 and 3.')}</p>` };
+  }
+
+  const ORDEN = [proporciones, roseton, angulos, dentro, colorSim, viaje, materiales, fuentes, errores, visita, conexiones, dinastias, metodos];
   function pintar() {
     const el = document.getElementById('saber2'); if (!el) return;
     let abiertas = {}; try { abiertas = JSON.parse(localStorage.getItem('mosaicos-saber2-v1') || '{}') || {}; } catch (e) { }
@@ -4113,6 +4207,7 @@ const SABER2 = (function () {
     let giro = 0;
     const girar = d => { giro = (giro + d) % 360; g.style.transition = quieto ? 'none' : 'transform .6s ease'; g.style.transformOrigin = '90px 90px'; g.style.transform = `rotate(${giro}deg)`;
       txt.textContent = giro % 180 ? tr('Girado un cuarto de vuelta: donde había un 1 ahora hay un 2. La forma es la misma y los colores se han intercambiado.', 'Turned a quarter turn: where there was a 1 there is now a 2. The shape is the same and the colours have swapped.') : tr('Girado media vuelta (o vuelta entera): cada número cae sobre uno igual. Los colores no cambian.', 'Turned half a turn (or a full turn): each number lands on an equal one. The colours do not change.'); };
+    const hk = document.getElementById('sab2-hk'); if (hk && typeof HANKIN !== 'undefined') hk.onclick = () => HANKIN.abrir('oct');
     document.getElementById('sab2-g90').onclick = () => girar(90); document.getElementById('sab2-g180').onclick = () => girar(180);
   }
   return { pintar, REDES, ang };
@@ -4278,7 +4373,7 @@ function lugares(){mostrar('lugares');
   $('lug-mapa').onclick=e=>{const g=e.target.closest('[data-c]');if(g)elegir(g.dataset.c);};
   $('lug-lista').onclick=e=>{const b=e.target.closest('[data-c]');if(b)elegir(b.dataset.c);};}
 // ---- 3.14 · Aprender más: teselaciones, girih, línea del tiempo, retos y fichas para clase
-const TESEL=[['tri','3.3.3.3.3.3',tr('Triángulos','Triangles')],['cuad','4.4.4.4',tr('Cuadrados','Squares')],['hex','6.6.6',tr('Hexágonos','Hexagons')],['oct','4.8.8',tr('Octógonos y cuadrados','Octagons and squares')],['trihex','3.6.3.6',tr('Hexágonos y triángulos','Hexagons and triangles')]];
+const TESEL=[['tri','3.3.3.3.3.3',tr('Triángulos','Triangles')],['cuad','4.4.4.4',tr('Cuadrados','Squares')],['hex','6.6.6',tr('Hexágonos','Hexagons')],['oct','4.8.8',tr('Octógonos y cuadrados','Octagons and squares')],['trihex','3.6.3.6',tr('Hexágonos y triángulos','Hexagons and triangles')],['t12','3.12.12',tr('Dodecágonos y triángulos','Dodecagons and triangles')],['d12','4.6.12',tr('Dodecágonos, hexágonos y cuadrados','Dodecagons, hexagons and squares')],['r3464','3.4.6.4',tr('Hexágonos, cuadrados y triángulos','Hexagons, squares and triangles')],['e33344','3.3.3.4.4',tr('Cuadrados y triángulos en hileras','Squares and triangles in rows')]];
 function girihSvg(){const R=Math.PI/180,f=v=>v.toFixed(3);
   // Las cinco piezas de lado 1 (ángulos múltiplos de 36°), con las líneas de lazo a 54° del lado (método de Hankin)
   const poli=(angs)=>{let x=0,y=0,a=0;const P=[[0,0]];angs.slice(0,-1).forEach(g=>{x+=Math.cos(a*R);y+=Math.sin(a*R);P.push([x,y]);a+=180-g;});return P;};
@@ -4515,6 +4610,7 @@ velar();
    herramientas/version.js añade aquí cada versión (en español y en inglés). */
 const NOV=(function(){
   const NOVEDADES_EN=[
+    ["3.19",["📜 More to know: dynasties and patterns, from the Umayyads to the Mughals, with a time bar and links to each one’s patterns (after Jay Bonner)","⭐ Explore the angle: four new grids (3.12.12, 4.6.12, 3.4.6.4 and 3.3.3.4.4) and buttons for Bonner’s acute, median and obtuse families","🧭 More to know: how they were designed, with the four families, five methods and four line treatments"]],
     ["3.18",["💬 Stars: every step of Eric Broug’s patterns explains its why with its own text (why that division, that figure or that line)","🗺 Map of places: each building with checked coordinates, its source and a map link","📚 More to know: √2 and √3, from rosette to mosaic, angles at the knots, patterns within patterns, colour symmetry, the same pattern in different places, materials, classical sources, common mistakes, a visiting guide and connections","🧹 Lighter Mosaicos: the old stages’ code is gone (Tessellate, Trace and Paint are the shared ones)"]],
     ["3.17",["📍 “Your paper” now says where the piece goes on the sheet (and so does Draw, in its first step), before you start drawing","🔲 In the sheet preview, the edge of each piece is drawn with thick dashes; the crosses are lighter","🎨 Paint starts with the original colours or the historical palette, and has an “In greys” button next to the drawing","📂 Shorter Transfer and Paint: the bookmark, Compare your drawing, photos and tips fold away","🔆 The screen stays on while you draw, from the start","🧩 Tessellate: texts of their own for the tile patterns, and patterns with tall pieces come out square","🛠 Fixes: Transfer no longer overflows on narrow phones, Draw’s steps no longer hide under the drawing and the old stage names are gone"]],
     ["3.16",["🧭 The first time you open a tile pattern you start at “1 · Your paper”; Draw uses that same paper and size (no more choosing twice)","🏠 The same header on every page: arrow back to the collection (Alcázar, Alhambra, Stars or Rosettes), Home and Glossary","🎨 Shorter Paint: four palettes in view and the rest under “More palettes”","🗂 By families: each pattern with its own thumbnail, and nothing spills off the screen","✨ Details: the install banner no longer covers the home page, “More to know”, labelled steps, stage buttons that fit, and lighter Tessellate borders"]],
@@ -4581,6 +4677,7 @@ const NOV=(function(){
     ["1.1",["📲 Installs on your phone like an app","📶 Works offline","🔄 Updates itself"]],
   ];
   const NOVEDADES_ES=[
+    ["3.19",["📜 Saber más: dinastías y patrones, de los omeyas a los mogoles, con una barra de tiempo y enlaces a los patrones de cada una (según Jay Bonner)","⭐ Explorar el ángulo: cuatro redes nuevas (3.12.12, 4.6.12, 3.4.6.4 y 3.3.3.4.4) y botones para las familias aguda, mediana y obtusa de Bonner","🧭 Saber más: cómo se diseñaban, con las cuatro familias, cinco métodos y cuatro maneras de dibujar la línea"]],
     ["3.18",["💬 Estrellas: cada paso de los patrones de Eric Broug explica su porqué con un texto propio (por qué esa división, esa figura o esa línea)","🗺 Mapa de lugares: cada edificio con sus coordenadas comprobadas, su fuente y un enlace al mapa","📚 Saber más: proporciones √2 y √3, del rosetón al mosaico, ángulos en los nudos, patrones dentro de patrones, simetría de color, el mismo patrón en lugares distintos, materiales, fuentes clásicas, errores típicos, guía de visita y conexiones","🧹 Mosaicos más ligero: fuera el código de las etapas viejas (Teselar, Calcar y Pintar ya son los comunes)"]],
     ["3.17",["📍 «Tu papel» dice ya dónde va la pieza en la hoja (y Trazar, en su primer paso), antes de empezar a dibujar","🔲 En la vista de tu hoja, el borde de cada pieza va a rayas gruesas; las cruces, más discretas","🎨 Pintar empieza con los colores del original o la paleta histórica, y tiene un botón «En grises» junto al dibujo","📂 Calcar y Pintar más cortos: el marcapáginas, Compara tu dibujo, las fotos y los consejos se pliegan","🔆 La pantalla se queda encendida mientras trazas, de entrada","🧩 Teselar: textos propios para los alicatados y el mosaico de piezas altas sale cuadrado","🛠 Arreglos: Calcar ya no se sale en móviles estrechos, los pasos de Trazar no quedan bajo el dibujo y fuera los nombres viejos de las etapas"]],
     ["3.16",["🧭 Al abrir un alicatado por primera vez, empiezas por «1 · Tu papel»; Trazar usa ese mismo papel y tamaño (ya no se elige dos veces)","🏠 La misma cabecera en todas las páginas: flecha a la colección (Alcázar, Alhambra, Estrellas o Rosetas), Inicio y Glosario","🎨 Pintar más corto: cuatro paletas a la vista y las demás en «Ver más paletas»","🗂 Por familias: cada patrón con su miniatura y sin salirse de la pantalla","✨ Detalles: el aviso de instalar ya no tapa la portada, «Saber más», pasos con su rótulo, botones de etapa que no tocan el borde y bordes de Teselar más claros"]],
@@ -4702,7 +4799,8 @@ const NOV=(function(){
   q('#aj-fuentes-t').textContent=tr('Los libros','The books');
   q('#aj-fuentes').innerHTML=`<p>${tr('Los pasos, las medidas y los colores siguen estos dos libros de <b>Manuel Martínez Vela</b>:','The steps, measurements and colors follow these two books by <b>Manuel Martínez Vela</b>:')}</p><ul class="libros">`+
     LIBROS.map(l=>`<li><i>${l[0]}</i>${EN?` (“${l[4]}”)`:''}. ${l[1]}. ${l[2]}, ${l[3]}${tr(' (1.ª edición).',' (1st edition).')}</li>`).join('')+'</ul>'+
-    `<p class="muted">${tr('Los dibujos y los textos de la app están rehechos a partir de las construcciones de los libros. Para conocer cada alicatado a fondo, con su historia y sus fotografías, consulta los libros.','The app’s drawings and texts are redrawn from the books’ constructions. To learn about each tile pattern in depth, with its history and photographs, see the books.')}</p>`;
+    `<p class="muted">${tr('Los dibujos y los textos de la app están rehechos a partir de las construcciones de los libros. Para conocer cada alicatado a fondo, con su historia y sus fotografías, consulta los libros.','The app’s drawings and texts are redrawn from the books’ constructions. To learn about each tile pattern in depth, with its history and photographs, see the books.')}</p>`+
+    `<p>${tr('Las dinastías, las familias de patrones y las redes de «Explorar el ángulo» siguen a <b>Jay Bonner</b>: <i>Islamic Geometric Patterns: Their Historical Development and Traditional Methods of Construction</i>. Springer, 2017.','The dynasties, the pattern families and the grids in “Explore the angle” follow <b>Jay Bonner</b>: <i>Islamic Geometric Patterns: Their Historical Development and Traditional Methods of Construction</i>. Springer, 2017.')}</p>`;
   q('#aj-contacto').onclick=()=>{try{window.open('https://github.com/indalo-apps/mosaicos/issues','_blank','noopener')}catch(e){}};
   q('#priv-texto').innerHTML=tr(
     '<p>Mosaicos <b>no recoge ningún dato personal</b>. No hay cuentas, ni anuncios, ni compras, ni estadísticas de uso, ni rastreo.</p><p>Lo que coloreas y repasas, el paso del trazado y tus ajustes se guardan <b>solo en este dispositivo</b> (en el almacenamiento del navegador) y no se envían a nadie. Si borras los datos del navegador o desinstalas la app, se borran también.</p><p class="muted">La app, con sus tipos de letra, se descarga de GitHub Pages (GitHub, Inc.), que como cualquier servidor web recibe la dirección IP al abrirla. Después funciona sin conexión.</p>',

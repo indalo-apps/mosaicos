@@ -1,6 +1,6 @@
 /* ===== 3.18 · Saber más: proporciones, del rosetón al mosaico, ángulos en los nudos, patrones dentro de patrones,
    simetría de color, el mismo patrón en lugares distintos, materiales, fuentes clásicas, errores típicos, guía de visita
-   y conexiones. © 2026 Carlos Moreno Otto.
+   y conexiones; 3.19: dinastías y familias de Jay Bonner. © 2026 Carlos Moreno Otto.
    Cada apartado es una tarjeta plegable. Los dibujos se generan aquí (nada de fotos de terceros). Lo que sale de la app
    (lugares, familias, salas) se calcula con INDICE; lo histórico se comprobó con fuentes el 3-12-2026 (citadas en el texto). */
 const SABER2 = (function () {
@@ -170,7 +170,70 @@ const SABER2 = (function () {
     return { t: tr('Conexiones', 'Connections'), h: `<dl class="sab2-dl">${it.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl><p class="muted">${tr('Sin fotos de obras de terceros: búscalas en las webs de cada museo o monumento.', 'No photos of other people’s works: look them up on each museum’s or monument’s website.')}</p>` };
   }
 
-  const ORDEN = [proporciones, roseton, angulos, dentro, colorSim, viaje, materiales, fuentes, errores, visita, conexiones];
+  // ---- 21 · Dinastías y patrones (3.19, según Jay Bonner, «Islamic Geometric Patterns», 2017, cap. 1)
+  // Fechas de los títulos de Bonner; almorávides, almohades, nazaríes, meriníes, mudéjar, iljanes, timúridas, mogoles y saadíes, de su apartado
+  // «Occidente» y «Oriente tras los mongoles», con las fechas habituales. Los enlaces van solo a patrones de la app que son de esa dinastía.
+  const DIN = [
+    [642, 750, 'Omeyas', 'Umayyads', 'Damasco', 'Damascus', 'Heredan los mosaicos y las celosías de Siria; sus patrones todavía son sencillos, de cuadrícula y compás.', 'They inherit the mosaics and window grilles of Syria; their patterns are still simple, made with grids and compasses.', ['omeyas', 'damasco']],
+    [750, 1258, 'Abasíes', 'Abbasids', 'Bagdad', 'Baghdad', 'Fundan Bagdad (762) y reúnen allí artesanos de todo el imperio. En sus tierras, y con sus gobernadores de Kairuán, aparecen las primeras estrellas.', 'They found Baghdad (762) and gather craftsmen from the whole empire there. In their lands, and with their governors in Kairouan, the first stars appear.', ['kairuan', 'bagdad', 'mustansiriya']],
+    [756, 929, 'Omeyas de al-Ándalus', 'Umayyads of al-Andalus', 'Córdoba', 'Córdoba', 'El único omeya que escapa de los abasíes llega a al-Ándalus y hace de Córdoba su capital. La Mezquita junta lo sirio con lo local.', 'The only Umayyad to escape the Abbasids reaches al-Andalus and makes Córdoba his capital. The Mosque mixes Syrian and local traditions.', ['cordoba']],
+    [819, 999, 'Samaníes', 'Samanids', 'Bujará', 'Bukhara', 'Recuperan la lengua y la cultura persas. En sus mausoleos de ladrillo ya hay estrellas de seis sacadas de una red de polígonos.', 'They revive Persian language and culture. Their brick mausoleums already show six-pointed stars taken from a polygon grid.', []],
+    [840, 1212, 'Karajánidas', 'Qarakhanids', 'Kashgar y Uzgen', 'Kashgar and Uzgen', 'Pueblos turcos de Asia central. Trabajan el ladrillo y el estuco de un solo color, como sus vecinos del este.', 'Turkic peoples of Central Asia. They work single-colour brick and stucco, like their eastern neighbours.', ['karakhanid']],
+    [868, 905, 'Tuluníes', 'Tulunids', 'El Cairo', 'Cairo', 'Duran poco, pero en los arcos de la mezquita de Ibn Tulun hay compás, redes de polígonos y algunas de las primeras estrellas.', 'They last only a short time, but the arches of the Ibn Tulun mosque show compass work, polygon grids and some of the first stars.', ['ibn-tulun']],
+    [909, 1171, 'Fatimíes', 'Fatimids', 'El Cairo', 'Cairo', 'Fundan El Cairo (969). Su arte llega hasta Sicilia, donde artesanos de su escuela trabajan para los reyes normandos.', 'They found Cairo (969). Their art reaches Sicily, where craftsmen of their school work for the Norman kings.', ['palatina']],
+    [963, 1187, 'Gaznavíes', 'Ghaznavids', 'Gazni', 'Ghazni', 'Desde Afganistán llevan las estrellas de ladrillo hasta el norte de la India. Su arte marca a selyúcidas y gúridas.', 'From Afghanistan they carry brick stars to northern India. Their art shapes the Seljuks and Ghurids.', []],
+    [1038, 1194, 'Grandes selyúcidas', 'Great Seljuks', 'Isfahán', 'Isfahan', 'Con ellos los patrones llegan a la madurez: torres y cúpulas de ladrillo con estrellas de cinco, ocho y diez.', 'With them patterns reach maturity: brick towers and domes with five-, eight- and ten-pointed stars.', ['jarraqan']],
+    [1077, 1307, 'Selyúcidas de Rum', 'Seljuks of Rum', 'Konya', 'Konya', 'En Anatolia tallan en piedra y madera patrones muy complejos. Como se libraron de la destrucción mongola, se conserva mucho.', 'In Anatolia they carve very complex patterns in stone and wood. As they escaped the Mongol destruction, much of it survives.', ['konya', 'esrefoglu']],
+    [1040, 1147, 'Almorávides', 'Almoravids', 'Marrakech', 'Marrakesh', 'Llegan del Sáhara y unen el Magreb con al-Ándalus. Su ornamento es sobrio.', 'They come from the Sahara and join the Maghreb with al-Andalus. Their ornament is sober.', []],
+    [1121, 1269, 'Almohades', 'Almohads', 'Marrakech y Sevilla', 'Marrakesh and Seville', 'Aún más austeros: más geometría y menos adorno. Sevilla es su capital en al-Ándalus.', 'Even more austere: more geometry and less ornament. Seville is their capital in al-Andalus.', []],
+    [1148, 1215, 'Gúridas', 'Ghurids', 'Herat', 'Herat', 'Dominan el sistema de cinco, el de las estrellas de diez. A su época pertenece la Gran Mezquita de Herat.', 'They master the fivefold system, that of ten-pointed stars. The Great Mosque of Herat belongs to their time.', ['herat']],
+    [1238, 1492, 'Nazaríes', 'Nasrids', 'Granada', 'Granada', 'Desde 1238 en Granada. El arte andalusí llega a su madurez en los alicatados y yeserías de la Alhambra, con muchos patrones del sistema de cuatro.', 'In Granada from 1238. Andalusian art reaches maturity in the tilework and stucco of the Alhambra, with many patterns from the fourfold system.', ['alhambra', 'alhambra-barca', '@Alhambra']],
+    [1244, 1465, 'Meriníes', 'Marinids', 'Fez', 'Fez', 'Contemporáneos y aliados de los nazaríes: sus madrasas de Fez y la necrópolis de Chella usan los mismos sistemas.', 'Contemporaries and allies of the Nasrids: their madrasas in Fez and the Chellah necropolis use the same systems.', ['chella']],
+    [1250, 1517, 'Mamelucos', 'Mamluks', 'El Cairo', 'Cairo', 'Puertas de bronce, púlpitos de madera y Coranes con estrellas de todas las familias. Paran a los mongoles en 1260.', 'Bronze doors, wooden pulpits and Qur’ans with stars of every family. They stop the Mongols in 1260.', ['cairo-hasan', 'cairo-qaytbay']],
+    [1256, 1335, 'Iljanes', 'Ilkhanids', 'Tabriz', 'Tabriz', 'Tras la destrucción mongola, Irán vuelve a construir: el complejo de Natanz.', 'After the Mongol destruction, Iran builds again: the Natanz complex.', ['abd-al-samad']],
+    [1250, 1600, 'Mudéjar', 'Mudéjar', 'Sevilla y Toledo', 'Seville and Toledo', 'Artesanos musulmanes que trabajan para reyes cristianos. El palacio de Pedro I en el Real Alcázar (1364) es su gran obra.', 'Muslim craftsmen working for Christian kings. Peter I’s palace in the Royal Alcázar (1364) is their masterpiece.', ['alcazar', '@Alcázar']],
+    [1370, 1507, 'Timúridas', 'Timurids', 'Samarcanda y Herat', 'Samarkand and Herat', 'Cúpulas y portadas enormes de azulejo. De finales de su época es el rollo de Topkapi, con más de cien dibujos de patrones.', 'Huge tiled domes and portals. The Topkapı Scroll, with over a hundred pattern drawings, dates from the end of their time.', []],
+    [1526, 1857, 'Mogoles', 'Mughals', 'Delhi y Agra', 'Delhi and Agra', 'Llevan la tradición a la India en piedra calada (jali) y taracea de mármol.', 'They take the tradition to India in pierced stone (jali) and marble inlay.', ['delhi', 'itimad', 'shah-jahan', 'thatta']],
+    [1549, 1659, 'Saadíes', 'Saadians', 'Marrakech', 'Marrakesh', 'Zellige y yeso tallado en Marrakech, siguiendo la escuela de los meriníes.', 'Zellige and carved plaster in Marrakesh, following the Marinid school.', ['ben-yusuf']]
+  ].sort((a, b) => a[0] - b[0]);
+  function dinastias() {
+    const A0 = 600, A1 = 1900, x = a => ((a - A0) / (A1 - A0) * 100).toFixed(1) + '%';
+    const idx = typeof INDICE !== 'undefined' ? INDICE : [];
+    const enl = ids => { const L = []; ids.forEach(i => { if (i[0] === '@') { const c = idx.filter(z => z.col === i.slice(1)); if (c.length) L.push(`<a href="${c[0].h}">${tr(`Colección ${i.slice(1) === 'Alcázar' ? 'del Alcázar' : 'de la Alhambra'} (${c.length})`, `${i.slice(1)} collection (${c.length})`)}</a>`); } else { const z = idx.find(z => z.id === i); if (z) L.push(`<a href="${z.h}">${esc(z.nombre)}</a>`); } }); return L; };
+    const ejes = [700, 900, 1100, 1300, 1500, 1700].map(a => `<span style="left:${x(a)}">${a}</span>`).join('');
+    return { t: tr('Dinastías y patrones', 'Dynasties and patterns'),
+      h: `<p>${tr('Quién hizo qué, y cuándo. Cada barra va del primer al último año de la dinastía, sobre una regla del año 600 al 1900. Debajo, los patrones de la app que son de su tiempo y de su tierra.', 'Who made what, and when. Each bar runs from the first to the last year of the dynasty, on a ruler from 600 to 1900. Below, the app’s patterns from their time and land.')}</p>
+        <div class="din-eje" aria-hidden="true">${ejes}</div>
+        <ol class="din">${DIN.map(d => { const L = enl(d[8]); return `<li><div class="din-barra" aria-hidden="true"><i style="left:${x(d[0])};width:${((d[1] - d[0]) / (A1 - A0) * 100).toFixed(1)}%"></i></div>
+          <p class="din-t"><b>${tr(d[2], d[3])}</b> · ${d[2] === 'Mudéjar' ? tr('siglos XIII al XVI', '13th to 16th centuries') : d[0] + '–' + d[1]} · ${tr(d[4], d[5])}</p><p class="din-x">${tr(d[6], d[7])}</p>${L.length ? `<p class="din-l">${tr('En la app:', 'In the app:')} ${L.join(' · ')}</p>` : ''}</li>`; }).join('')}</ol>
+        <p class="muted">${tr('Fuente: Jay Bonner, «Islamic Geometric Patterns: Their Historical Development and Traditional Methods of Construction» (Springer, 2017), capítulo 1; las fechas de las dinastías son las de sus títulos (las de Occidente y las posteriores a los mongoles, las habituales). Mudéjar no es una dinastía: es el arte de los musulmanes bajo reyes cristianos.', 'Source: Jay Bonner, “Islamic Geometric Patterns: Their Historical Development and Traditional Methods of Construction” (Springer, 2017), chapter 1; dynasty dates are those in his headings (for the West and after the Mongols, the usual ones). Mudéjar is not a dynasty: it is the art of Muslims under Christian kings.')}</p>` };
+  }
+
+  // ---- 22 · Cómo se diseñaban: familias, métodos y tratamiento de la línea (3.19, Jay Bonner, cap. 2)
+  function metodos() {
+    const H = typeof HANKIN !== 'undefined' ? HANKIN : null;
+    const fam = H ? [['aguda', 67.5, tr('Aguda: abertura de 45°', 'Acute: 45° opening')], ['media', 45, tr('Mediana: 90°', 'Median: 90°')], ['obtusa', 22.5, tr('Obtusa: 135°', 'Obtuse: 135°')]]
+      .map(([k, th, n]) => `<figure><div class="sab-svg">${H.svg('oct', th, true)}</div><figcaption>${n}</figcaption></figure>`).join('') : '';
+    const M = [[tr('Red de polígonos', 'Polygonal technique'), tr('Se dibuja una red de polígonos, se ponen las líneas en el centro de cada lado y se borra la red. Es la más flexible: casi todos los patrones complejos salen así, y es la que usa «Explorar el ángulo».', 'A polygon grid is drawn, the lines are placed on the middle of each side and the grid is erased. It is the most flexible: almost all complex patterns come from it, and it is the one “Explore the angle” uses.')],
+      [tr('Unir puntos', 'Point joining'), tr('Se divide la circunferencia y se unen los puntos saltando unos cuantos. Así se trazan las estrellas en Estrellas y Rosetas.', 'The circle is divided and points are joined, skipping some. This is how stars are drawn in Stars and Rosettes.')],
+      [tr('Cuadrícula', 'Grid method'), tr('Se siguen las líneas de una cuadrícula o de una red de triángulos. Sirve para los patrones más antiguos y sencillos.', 'The lines of a square or triangular grid are followed. It suits the oldest and simplest patterns.')],
+      [tr('Radios prolongados', 'Extended parallel radii'), tr('Se trazan paralelas a los radios de una estrella y se alargan hasta cruzarse: así sale la cinta.', 'Lines parallel to a star’s radii are drawn and extended until they cross: that gives the strap.')],
+      [tr('Compás', 'Compass work'), tr('Solo arcos y circunferencias que se cortan: los patrones curvos.', 'Only arcs and circles that cut each other: curved patterns.')]];
+    const T = [[tr('Línea', 'Line'), tr('Una línea sola, como al repasar en Trazar.', 'A single line, as when inking in Trace.')],
+      [tr('Cinta', 'Widened line'), tr('La línea se ensancha y se dibujan sus dos bordes (el rotulador de la app lo hace).', 'The line is widened and both edges are drawn (the app’s marker does this).')],
+      [tr('Entrelazado', 'Interweaving'), tr('La cinta pasa por encima y por debajo, alternando en cada cruce.', 'The strap goes over and under, alternating at each crossing.')],
+      [tr('Piezas de color', 'Coloured tiles'), tr('Cada hueco entre líneas es una pieza de un color: el alicatado.', 'Each gap between lines is a piece of one colour: tilework.')]];
+    return { t: tr('Cómo se diseñaban: familias y métodos', 'How they were designed: families and methods'),
+      h: `<p>${tr('Jay Bonner ordena los patrones por la abertura de las dos líneas que se cruzan en el centro de cada lado de la red. Hay tres familias de un punto por lado, aguda, mediana y obtusa, y una cuarta, «de dos puntos». Aquí, la red de octógonos y cuadrados con las tres:', 'Jay Bonner sorts patterns by the opening of the two lines that cross at the middle of each side of the grid. There are three one-point families, acute, median and obtuse, and a fourth, “two-point”. Here, the octagon-and-square grid with all three:')}</p>
+        <div class="sab-grid">${fam}</div>
+        <p>${tr('Abertura = 180° − 2 × el ángulo de contacto. Con triángulos, hexágonos y dodecágonos las aberturas son 60°, 90° y 120°; con cuadrados y octógonos, 45°, 90° y 135°; con decágonos (sistema de cinco), 36°, 72° y 108°. En la familia de dos puntos, cada lado se divide en tercios o en cuartos y las líneas salen de dos puntos; casi siempre se dibujan como cinta o entrelazado.', 'Opening = 180° − 2 × the contact angle. With triangles, hexagons and dodecagons the openings are 60°, 90° and 120°; with squares and octagons, 45°, 90° and 135°; with decagons (fivefold system), 36°, 72° and 108°. In the two-point family, each side is divided into thirds or quarters and the lines start from two points; they are nearly always drawn as a strap or interwoven.')}</p>
+        <div class="ops"><button id="sab2-hk">⭐ ${tr('Prueba las familias', 'Try the families')}</button></div>
+        <h3>${tr('Cinco maneras de diseñar', 'Five ways to design')}</h3><dl class="sab2-dl">${M.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl>
+        <h3>${tr('Cuatro maneras de dibujar la línea', 'Four line treatments')}</h3><dl class="sab2-dl">${T.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl>
+        <p class="muted">${tr('Fuente: Jay Bonner, «Islamic Geometric Patterns» (2017), capítulos 2 y 3.', 'Source: Jay Bonner, “Islamic Geometric Patterns” (2017), chapters 2 and 3.')}</p>` };
+  }
+
+  const ORDEN = [proporciones, roseton, angulos, dentro, colorSim, viaje, materiales, fuentes, errores, visita, conexiones, dinastias, metodos];
   function pintar() {
     const el = document.getElementById('saber2'); if (!el) return;
     let abiertas = {}; try { abiertas = JSON.parse(localStorage.getItem('mosaicos-saber2-v1') || '{}') || {}; } catch (e) { }
@@ -182,6 +245,7 @@ const SABER2 = (function () {
     let giro = 0;
     const girar = d => { giro = (giro + d) % 360; g.style.transition = quieto ? 'none' : 'transform .6s ease'; g.style.transformOrigin = '90px 90px'; g.style.transform = `rotate(${giro}deg)`;
       txt.textContent = giro % 180 ? tr('Girado un cuarto de vuelta: donde había un 1 ahora hay un 2. La forma es la misma y los colores se han intercambiado.', 'Turned a quarter turn: where there was a 1 there is now a 2. The shape is the same and the colours have swapped.') : tr('Girado media vuelta (o vuelta entera): cada número cae sobre uno igual. Los colores no cambian.', 'Turned half a turn (or a full turn): each number lands on an equal one. The colours do not change.'); };
+    const hk = document.getElementById('sab2-hk'); if (hk && typeof HANKIN !== 'undefined') hk.onclick = () => HANKIN.abrir('oct');
     document.getElementById('sab2-g90').onclick = () => girar(90); document.getElementById('sab2-g180').onclick = () => girar(180);
   }
   return { pintar, REDES, ang };

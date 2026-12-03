@@ -158,7 +158,7 @@ function lugares(){mostrar('lugares');
   $('lug-mapa').onclick=e=>{const g=e.target.closest('[data-c]');if(g)elegir(g.dataset.c);};
   $('lug-lista').onclick=e=>{const b=e.target.closest('[data-c]');if(b)elegir(b.dataset.c);};}
 // ---- 3.14 · Aprender más: teselaciones, girih, línea del tiempo, retos y fichas para clase
-const TESEL=[['tri','3.3.3.3.3.3',tr('Triángulos','Triangles')],['cuad','4.4.4.4',tr('Cuadrados','Squares')],['hex','6.6.6',tr('Hexágonos','Hexagons')],['oct','4.8.8',tr('Octógonos y cuadrados','Octagons and squares')],['trihex','3.6.3.6',tr('Hexágonos y triángulos','Hexagons and triangles')]];
+const TESEL=[['tri','3.3.3.3.3.3',tr('Triángulos','Triangles')],['cuad','4.4.4.4',tr('Cuadrados','Squares')],['hex','6.6.6',tr('Hexágonos','Hexagons')],['oct','4.8.8',tr('Octógonos y cuadrados','Octagons and squares')],['trihex','3.6.3.6',tr('Hexágonos y triángulos','Hexagons and triangles')],['t12','3.12.12',tr('Dodecágonos y triángulos','Dodecagons and triangles')],['d12','4.6.12',tr('Dodecágonos, hexágonos y cuadrados','Dodecagons, hexagons and squares')],['r3464','3.4.6.4',tr('Hexágonos, cuadrados y triángulos','Hexagons, squares and triangles')],['e33344','3.3.3.4.4',tr('Cuadrados y triángulos en hileras','Squares and triangles in rows')]];
 function girihSvg(){const R=Math.PI/180,f=v=>v.toFixed(3);
   // Las cinco piezas de lado 1 (ángulos múltiplos de 36°), con las líneas de lazo a 54° del lado (método de Hankin)
   const poli=(angs)=>{let x=0,y=0,a=0;const P=[[0,0]];angs.slice(0,-1).forEach(g=>{x+=Math.cos(a*R);y+=Math.sin(a*R);P.push([x,y]);a+=180-g;});return P;};

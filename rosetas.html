@@ -8,7 +8,7 @@
   © 2026 Carlos Moreno Otto. Todos los derechos reservados.
 -->
 <!-- Colección de la app Mosaicos (indalo-apps/mosaicos), antes app aparte (indalo-apps/rosetas). -->
-<meta name="app-version" content="3.18">
+<meta name="app-version" content="3.19">
 <meta name="theme-color" content="#1e5a4f" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#13171d" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1708,6 +1708,20 @@ const TEXTOS_EN = {"⚠️ Se confunden con la cinta (casi la misma claridad): %
 "El ángulo de las estrellas · crea tu estrella":"The angle of stars · create your star",
 "Método de Hankin (#): sobre una red de polígonos, del centro de cada lado salen dos líneas con el mismo ángulo, una hacia cada esquina, hasta cortarse con las del lado de al lado. Cambia el ángulo y mira cómo las estrellas se abren o se afilan. Fino y a rayas, la red; grueso, el dibujo.":"Hankin's method (#): on a grid of polygons, two lines leave the midpoint of each side with the same angle, one towards each corner, until they meet those of the next side. Change the angle and watch the stars open up or sharpen. Thin and dashed, the grid; thick, the drawing.",
 "Cuadrados":"Squares",
+"Dodecágonos y triángulos":"Dodecagons and triangles",
+"Dodecágonos, hexágonos y cuadrados":"Dodecagons, hexagons and squares",
+"Hexágonos, cuadrados y triángulos":"Hexagons, squares and triangles",
+"Cuadrados y triángulos en hileras":"Squares and triangles in rows",
+"Familia de Jay Bonner":"Jay Bonner’s family",
+"Aguda":"Acute",
+"Mediana":"Median",
+"Obtusa":"Obtuse",
+"aguda":"acute",
+"mediana":"median",
+"obtusa":"obtuse",
+"Familias de Jay Bonner: en el centro de cada lado las dos líneas se abren #° (aguda), #° (mediana) o #° (obtusa).":"Jay Bonner’s families: at the middle of each side the two lines open #° (acute), #° (median) or #° (obtuse).",
+"Ahora se abren #°: familia %s.":"Now they open #°: %s family.",
+"Ahora se abren #°.":"Now they open #°.",
 "Hexágonos":"Hexagons",
 "Triángulos":"Triangles",
 "Octógonos y cuadrados":"Octagons and squares",
@@ -4846,14 +4860,30 @@ const HANKIN = (function () {
   const reg = (n, cx, cy, R, a0) => Array.from({ length: n }, (_, k) => { const a = (a0 + 360 * k / n) * Math.PI / 180; return [cx + R * Math.cos(a), cy + R * Math.sin(a)]; });
   // Redes: celda que se repite (v1, v2) y sus polígonos regulares (lado 1, en sentido antihorario)
   const REDES = {
-    cuad: { n: 'Cuadrados', v1: [1, 0], v2: [0, 1], pol: () => [reg(4, 0.5, 0.5, 1 / S2, 45)], def: 45 },
-    hex: { n: 'Hexágonos', v1: [R3, 0], v2: [R3 / 2, 1.5], pol: () => [reg(6, 0, 0, 1, 30)], def: 60 },
-    tri: { n: 'Triángulos', v1: [1, 0], v2: [0.5, R3 / 2], pol: () => [[[0, 0], [1, 0], [0.5, R3 / 2]], [[1, 0], [1.5, R3 / 2], [0.5, R3 / 2]]], def: 60 },
-    oct: { n: 'Octógonos y cuadrados', v1: [1 + S2, 0], v2: [0, 1 + S2], pol: () => [reg(8, 0, 0, 1 / (2 * Math.sin(Math.PI / 8)), 22.5), reg(4, (1 + S2) / 2, (1 + S2) / 2, 1 / S2, 0)], def: 67.5 },
-    trihex: { n: 'Hexágonos y triángulos', v1: [2, 0], v2: [1, R3], pol: () => [reg(6, 0, 0, 1, 0), [[1, 0], [1.5, R3 / 2], [0.5, R3 / 2]], [[-0.5, R3 / 2], [0.5, R3 / 2], [0, R3]]], def: 60 },
+    cuad: { n: 'Cuadrados', v1: [1, 0], v2: [0, 1], pol: () => [reg(4, 0.5, 0.5, 1 / S2, 45)], def: 45, sis: 'cuatro' },
+    hex: { n: 'Hexágonos', v1: [R3, 0], v2: [R3 / 2, 1.5], pol: () => [reg(6, 0, 0, 1, 30)], def: 60, sis: 'reg' },
+    tri: { n: 'Triángulos', v1: [1, 0], v2: [0.5, R3 / 2], pol: () => [[[0, 0], [1, 0], [0.5, R3 / 2]], [[1, 0], [1.5, R3 / 2], [0.5, R3 / 2]]], def: 60, sis: 'reg' },
+    oct: { n: 'Octógonos y cuadrados', v1: [1 + S2, 0], v2: [0, 1 + S2], pol: () => [reg(8, 0, 0, 1 / (2 * Math.sin(Math.PI / 8)), 22.5), reg(4, (1 + S2) / 2, (1 + S2) / 2, 1 / S2, 0)], def: 67.5, sis: 'cuatro' },
+    trihex: { n: 'Hexágonos y triángulos', v1: [2, 0], v2: [1, R3], pol: () => [reg(6, 0, 0, 1, 0), [[1, 0], [1.5, R3 / 2], [0.5, R3 / 2]], [[-0.5, R3 / 2], [0.5, R3 / 2], [0, R3]]], def: 60, sis: 'reg' },
+    // 3.19 · Más redes del «sistema de polígonos regulares» de Jay Bonner (triángulos, cuadrados, hexágonos y dodecágonos)
+    t12: { n: 'Dodecágonos y triángulos', v1: [2 + R3, 0], v2: [(2 + R3) / 2, (2 + R3) * R3 / 2], pol: () => { const d = 2 + R3, k = 1 / R3;
+      const c = [d / 2, d * R3 / 6], e = [d, d * R3 / 3]; return [reg(12, 0, 0, 1 / (2 * Math.sin(Math.PI / 12)), 15), reg(3, c[0], c[1], k, 30), reg(3, e[0], e[1], k, 90)]; }, def: 60, sis: 'reg' },
+    d12: { n: 'Dodecágonos, hexágonos y cuadrados', v1: [3 + R3, 0], v2: [(3 + R3) / 2, (3 + R3) * R3 / 2], pol: () => { const d = 3 + R3, h = d / R3;
+      const sq = a => reg(4, d / 2 * Math.cos(a * Math.PI / 180), d / 2 * Math.sin(a * Math.PI / 180), 1 / S2, a + 45);
+      return [reg(12, 0, 0, 1 / (2 * Math.sin(Math.PI / 12)), 15), sq(0), sq(60), sq(120), reg(6, h * Math.cos(Math.PI / 6), h * Math.sin(Math.PI / 6), 1, 0), reg(6, h * Math.cos(Math.PI / 2), h * Math.sin(Math.PI / 2), 1, 0)]; }, def: 60, sis: 'reg' },
+    r3464: { n: 'Hexágonos, cuadrados y triángulos', v1: [1 + R3, 0], v2: [(1 + R3) / 2, (1 + R3) * R3 / 2], pol: () => { const d = 1 + R3, h = d / R3;
+      const sq = a => reg(4, d / 2 * Math.cos(a * Math.PI / 180), d / 2 * Math.sin(a * Math.PI / 180), 1 / S2, a + 45);
+      return [reg(6, 0, 0, 1, 30), sq(0), sq(60), sq(120), reg(3, h * Math.cos(Math.PI / 6), h * Math.sin(Math.PI / 6), 1 / R3, 90), reg(3, h * Math.cos(Math.PI / 2), h * Math.sin(Math.PI / 2), 1 / R3, 30)]; }, def: 60, sis: 'reg' },
+    e33344: { n: 'Cuadrados y triángulos en hileras', v1: [1, 0], v2: [0.5, 1 + R3 / 2], pol: () => [[[0, 0], [1, 0], [1, 1], [0, 1]], [[0, 1], [1, 1], [0.5, 1 + R3 / 2]], [[1, 1], [1.5, 1 + R3 / 2], [0.5, 1 + R3 / 2]]], def: 60, sis: 'reg' },
     // 3.14 · Crea tu estrella: un polígono de n lados (5 a 16) con las líneas de Hankin; no se repite
     tu: { n: 'Tu estrella', suelta: true, pol: n => [reg(n, 0, 0, 2.7, 90)], def: 60 }
   };
+  // 3.19 · Las tres familias de Jay Bonner (Islamic Geometric Patterns, 2017, cap. 2): por la abertura de las dos líneas que se
+  // cruzan en el centro de cada lado. Abertura = 180° − 2 × ángulo de contacto. En el sistema de polígonos regulares, 60°, 90° y 120°;
+  // en los sistemas de cuatro, 45°, 90° y 135°. (La cuarta familia, «de dos puntos», no sale con este método: va explicada en Saber más.)
+  const FAM = { reg: { aguda: 60, media: 45, obtusa: 30 }, cuatro: { aguda: 67.5, media: 45, obtusa: 22.5 } };
+  const FAMN = { aguda: 'Aguda', media: 'Mediana', obtusa: 'Obtusa' };
+  const num = v => (Math.round(v * 10) / 10).toString().replace('.', ',');
   const area = P => P.reduce((s, p, i) => { const q = P[(i + 1) % P.length]; return s + p[0] * q[1] - q[0] * p[1]; }, 0) / 2;
   // Las líneas de Hankin de un polígono con ángulo de contacto th (grados)
   function lineas(P, th) {
@@ -4885,7 +4915,7 @@ const HANKIN = (function () {
     let rd = '', dib = '';
     if (verRed) for (const P of polis) rd += 'M' + P.map(p => f(p[0]) + ',' + f(Y(p[1]))).join('L') + 'Z';
     for (const P of polis) for (const [a, b] of lineas(P, th)) dib += `M${f(a[0])},${f(Y(a[1]))}L${f(b[0])},${f(Y(b[1]))}`;
-    return `<svg class="hk-svg" viewBox="${-W / 2} ${-H / 2} ${W} ${H}" role="img" aria-label="${R.suelta ? `Tu estrella de ${st.n} puntas` : R.n} con un ángulo de contacto de ${th}°" preserveAspectRatio="xMidYMid slice">`
+    return `<svg class="hk-svg" viewBox="${-W / 2} ${-H / 2} ${W} ${H}" role="img" aria-label="${R.suelta ? `Tu estrella de ${st.n} puntas` : R.n} con un ángulo de contacto de ${num(th)}°" preserveAspectRatio="xMidYMid slice">`
       + (verRed ? `<path d="${rd}" fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1" stroke-dasharray="3 3" vector-effect="non-scaling-stroke"/>` : '')
       + `<path d="${dib}" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>`;
   }
@@ -4902,7 +4932,9 @@ const HANKIN = (function () {
       <p class="muted" style="margin:0 0 10px">Método de Hankin (1925): sobre una red de polígonos, del centro de cada lado salen dos líneas con el mismo ángulo, una hacia cada esquina, hasta cortarse con las del lado de al lado. Cambia el ángulo y mira cómo las estrellas se abren o se afilan. Fino y a rayas, la red; grueso, el dibujo.</p>
       <div class="ops" id="hk-red" role="group" aria-label="Red de polígonos">${Object.entries(REDES).map(([k, r]) => `<button data-r="${k}">${r.n}</button>`).join('')}</div>
       <label class="hk-fila" for="hk-th"><span>Ángulo de contacto</span><b id="hk-v"></b></label>
-      <input type="range" id="hk-th" min="10" max="85" step="1">
+      <input type="range" id="hk-th" min="10" max="85" step="0.5">
+      <div id="hk-famcaja"><div class="ops" id="hk-fam" role="group" aria-label="Familia de Jay Bonner">${Object.entries(FAMN).map(([k, n]) => `<button data-f="${k}">${n}</button>`).join('')}</div>
+        <p class="muted" id="hk-fnota" style="margin:4px 0 0"></p></div>
       <div id="hk-tu" hidden><div class="ex-rep"><div><span id="hk-nl">Puntas</span><div class="paso"><button data-n="-1" aria-label="Una punta menos">−</button><output id="hk-n" aria-labelledby="hk-nl" aria-live="polite"></output><button data-n="1" aria-label="Una punta más">+</button></div></div></div>
         <div class="ops mt"><button id="hk-svg">⬇️ Descargar tu estrella (SVG, 10 cm)</button></div>
         <p class="muted" id="hk-como" style="margin:6px 0 0"></p></div>
@@ -4915,18 +4947,24 @@ const HANKIN = (function () {
     const pintar = repintar = () => {
       const R = REDES[st.red];
       $('hk-red').querySelectorAll('button').forEach(b => { const on = b.dataset.r === st.red; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
-      $('hk-th').value = st.th; $('hk-v').textContent = st.th + '°'; $('hk-th').setAttribute('aria-valuetext', st.th + ' grados'); $('hk-ver').checked = st.ver;
+      $('hk-th').value = st.th; $('hk-v').textContent = num(st.th) + '°'; $('hk-th').setAttribute('aria-valuetext', num(st.th) + ' grados');
+      const F = FAM[R.sis]; $('hk-famcaja').hidden = !F;
+      if (F) {
+        let cual = null; $('hk-fam').querySelectorAll('button').forEach(b => { const on = Math.abs(F[b.dataset.f] - st.th) < 0.01; if (on) cual = b.dataset.f; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+        $('hk-fnota').innerHTML = `<span>Familias de Jay Bonner: en el centro de cada lado las dos líneas se abren ${num(180 - 2 * F.aguda)}° (aguda), ${num(180 - 2 * F.media)}° (mediana) o ${num(180 - 2 * F.obtusa)}° (obtusa).</span> <span>${cual ? `Ahora se abren ${num(180 - 2 * st.th)}°: familia ${FAMN[cual].toLowerCase()}.` : `Ahora se abren ${num(180 - 2 * st.th)}°.`}</span>`;
+      } $('hk-ver').checked = st.ver;
       $('hk-dib').innerHTML = svg(st.red, st.th, st.ver);
       $('hk-tu').hidden = !R.suelta; $('hk-n').textContent = st.n;
-      if (R.suelta) $('hk-como').textContent = `En el papel: dibuja un polígono regular de ${st.n} lados (divide la circunferencia en ${st.n} partes), marca el centro de cada lado y, desde cada centro, traza dos líneas que formen ${st.th}° con el lado, hacia dentro, hasta que se crucen con las del lado de al lado.${[5, 7, 9, 11, 13, 14].includes(st.n) ? ` Ojo: ${st.n} partes no salen exactas con compás y regla; usa transportador o reparte el error.` : ''}`;
+      if (R.suelta) $('hk-como').textContent = `En el papel: dibuja un polígono regular de ${st.n} lados (divide la circunferencia en ${st.n} partes), marca el centro de cada lado y, desde cada centro, traza dos líneas que formen ${num(st.th)}° con el lado, hacia dentro, hasta que se crucen con las del lado de al lado.${[5, 7, 9, 11, 13, 14].includes(st.n) ? ` Ojo: ${st.n} partes no salen exactas con compás y regla; usa transportador o reparte el error.` : ''}`;
       $('hk-nota').textContent = st.th < 35 ? 'Ángulo pequeño: las líneas apenas se separan del lado y salen figuras anchas, casi la propia red.'
         : st.th > 70 ? 'Ángulo grande: las líneas se cruzan cerca del centro de cada polígono y las puntas salen muy afiladas.'
-          : Math.abs(st.th - R.def) < 0.6 ? `${st.th}° es el ángulo más usado con ${R.n.toLowerCase()}: compáralo con uno más pequeño y con uno más grande.` : 'Prueba a dibujarlo: en el papel basta con marcar el centro de cada lado y trazar las dos líneas con el transportador o la escuadra.';
+          : Math.abs(st.th - R.def) < 0.01 ? `${num(st.th)}° es el ángulo más usado con ${R.n.toLowerCase()}: compáralo con uno más pequeño y con uno más grande.` : 'Prueba a dibujarlo: en el papel basta con marcar el centro de cada lado y trazar las dos líneas con el transportador o la escuadra.';
       guardar();
     };
-    $('hk-red').onclick = e => { const b = e.target.closest('[data-r]'); if (!b) return; st.red = b.dataset.r; st.th = Math.round(REDES[st.red].def); pintar(); };
+    $('hk-red').onclick = e => { const b = e.target.closest('[data-r]'); if (!b) return; st.red = b.dataset.r; st.th = REDES[st.red].def; pintar(); };
     $('hk-th').oninput = e => { st.th = +e.target.value; pintar(); };
-    $('hk-def').onclick = () => { st.th = Math.round(REDES[st.red].def); pintar(); };
+    $('hk-fam').onclick = e => { const b = e.target.closest('[data-f]'); const F = FAM[REDES[st.red].sis]; if (!b || !F) return; st.th = F[b.dataset.f]; pintar(); };
+    $('hk-def').onclick = () => { st.th = REDES[st.red].def; pintar(); };
     $('hk-ver').onchange = e => { st.ver = e.target.checked; pintar(); };
     $('hk-tu').querySelector('.paso').onclick = e => { const b = e.target.closest('[data-n]'); if (!b) return; st.n = Math.max(5, Math.min(16, st.n + +b.dataset.n)); pintar(); };
     $('hk-svg').onclick = () => {
@@ -4939,7 +4977,7 @@ const HANKIN = (function () {
     pintar();
   }
   function abrir(red) { if (red && REDES[red]) { st.red = red; st.th = st.th || REDES[red].def; } crear(); if (repintar) repintar(); if (window.abrirDlg) window.abrirDlg('dlg-hankin'); else { document.getElementById('dlg-hankin').hidden = false; document.getElementById('hk-x').focus(); } }
-  return { abrir, lineas, svg, REDES };
+  return { abrir, lineas, svg, REDES, FAM };
 })();
 if (typeof module !== 'undefined') module.exports = HANKIN;
 /* ===== Motor común de las colecciones Estrellas y Rosetas: pantallas (© 2026 Carlos Moreno Otto) =====
@@ -6570,6 +6608,7 @@ if (typeof module !== 'undefined') module.exports = HANKIN;
    herramientas/version.js añade aquí cada versión (en español y en inglés). */
 const NOV=(function(){
   const NOVEDADES_EN=[
+    ["3.19",["📜 More to know: dynasties and patterns, from the Umayyads to the Mughals, with a time bar and links to each one’s patterns (after Jay Bonner)","⭐ Explore the angle: four new grids (3.12.12, 4.6.12, 3.4.6.4 and 3.3.3.4.4) and buttons for Bonner’s acute, median and obtuse families","🧭 More to know: how they were designed, with the four families, five methods and four line treatments"]],
     ["3.18",["💬 Stars: every step of Eric Broug’s patterns explains its why with its own text (why that division, that figure or that line)","🗺 Map of places: each building with checked coordinates, its source and a map link","📚 More to know: √2 and √3, from rosette to mosaic, angles at the knots, patterns within patterns, colour symmetry, the same pattern in different places, materials, classical sources, common mistakes, a visiting guide and connections","🧹 Lighter Mosaicos: the old stages’ code is gone (Tessellate, Trace and Paint are the shared ones)"]],
     ["3.17",["📍 “Your paper” now says where the piece goes on the sheet (and so does Draw, in its first step), before you start drawing","🔲 In the sheet preview, the edge of each piece is drawn with thick dashes; the crosses are lighter","🎨 Paint starts with the original colours or the historical palette, and has an “In greys” button next to the drawing","📂 Shorter Transfer and Paint: the bookmark, Compare your drawing, photos and tips fold away","🔆 The screen stays on while you draw, from the start","🧩 Tessellate: texts of their own for the tile patterns, and patterns with tall pieces come out square","🛠 Fixes: Transfer no longer overflows on narrow phones, Draw’s steps no longer hide under the drawing and the old stage names are gone"]],
     ["3.16",["🧭 The first time you open a tile pattern you start at “1 · Your paper”; Draw uses that same paper and size (no more choosing twice)","🏠 The same header on every page: arrow back to the collection (Alcázar, Alhambra, Stars or Rosettes), Home and Glossary","🎨 Shorter Paint: four palettes in view and the rest under “More palettes”","🗂 By families: each pattern with its own thumbnail, and nothing spills off the screen","✨ Details: the install banner no longer covers the home page, “More to know”, labelled steps, stage buttons that fit, and lighter Tessellate borders"]],
@@ -6636,6 +6675,7 @@ const NOV=(function(){
     ["1.1",["📲 Installs on your phone like an app","📶 Works offline","🔄 Updates itself"]],
   ];
   const NOVEDADES_ES=[
+    ["3.19",["📜 Saber más: dinastías y patrones, de los omeyas a los mogoles, con una barra de tiempo y enlaces a los patrones de cada una (según Jay Bonner)","⭐ Explorar el ángulo: cuatro redes nuevas (3.12.12, 4.6.12, 3.4.6.4 y 3.3.3.4.4) y botones para las familias aguda, mediana y obtusa de Bonner","🧭 Saber más: cómo se diseñaban, con las cuatro familias, cinco métodos y cuatro maneras de dibujar la línea"]],
     ["3.18",["💬 Estrellas: cada paso de los patrones de Eric Broug explica su porqué con un texto propio (por qué esa división, esa figura o esa línea)","🗺 Mapa de lugares: cada edificio con sus coordenadas comprobadas, su fuente y un enlace al mapa","📚 Saber más: proporciones √2 y √3, del rosetón al mosaico, ángulos en los nudos, patrones dentro de patrones, simetría de color, el mismo patrón en lugares distintos, materiales, fuentes clásicas, errores típicos, guía de visita y conexiones","🧹 Mosaicos más ligero: fuera el código de las etapas viejas (Teselar, Calcar y Pintar ya son los comunes)"]],
     ["3.17",["📍 «Tu papel» dice ya dónde va la pieza en la hoja (y Trazar, en su primer paso), antes de empezar a dibujar","🔲 En la vista de tu hoja, el borde de cada pieza va a rayas gruesas; las cruces, más discretas","🎨 Pintar empieza con los colores del original o la paleta histórica, y tiene un botón «En grises» junto al dibujo","📂 Calcar y Pintar más cortos: el marcapáginas, Compara tu dibujo, las fotos y los consejos se pliegan","🔆 La pantalla se queda encendida mientras trazas, de entrada","🧩 Teselar: textos propios para los alicatados y el mosaico de piezas altas sale cuadrado","🛠 Arreglos: Calcar ya no se sale en móviles estrechos, los pasos de Trazar no quedan bajo el dibujo y fuera los nombres viejos de las etapas"]],
     ["3.16",["🧭 Al abrir un alicatado por primera vez, empiezas por «1 · Tu papel»; Trazar usa ese mismo papel y tamaño (ya no se elige dos veces)","🏠 La misma cabecera en todas las páginas: flecha a la colección (Alcázar, Alhambra, Estrellas o Rosetas), Inicio y Glosario","🎨 Pintar más corto: cuatro paletas a la vista y las demás en «Ver más paletas»","🗂 Por familias: cada patrón con su miniatura y sin salirse de la pantalla","✨ Detalles: el aviso de instalar ya no tapa la portada, «Saber más», pasos con su rótulo, botones de etapa que no tocan el borde y bordes de Teselar más claros"]],

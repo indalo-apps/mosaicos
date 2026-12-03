@@ -441,3 +441,10 @@ details.sab2[open]>summary::before{transform:rotate(90deg)}
 .sab2-salas{list-style:none;padding:0;margin:4px 0}.sab2-salas li{margin:0 0 10px;padding-bottom:8px;border-bottom:1px solid var(--line)}.sab2-sala{display:block;font-weight:600;font-size:.95rem}.sab2-pats{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}.sab2-pats a{display:inline-flex;align-items:center;min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:999px;background:var(--btn);color:var(--ink);text-decoration:none}
 .sab2 a.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:10px;background:var(--btn);color:var(--ink);text-decoration:none}
 .mp-ir{display:inline-flex;align-items:center;min-height:44px}
+
+/* 3.19 · Dinastías (Saber más) */
+.din{list-style:none;padding:0;margin:6px 0 10px}.din li{margin:0 0 14px}
+.din-eje{position:relative;height:1.3em;font-size:.8rem;color:var(--muted);margin-top:8px}.din-eje span{position:absolute;transform:translateX(-50%)}
+.din-barra{position:relative;height:10px;border:1px solid var(--line);border-radius:5px;background:var(--card)}
+.din-barra i{position:absolute;top:0;bottom:0;background:var(--ink);opacity:.55;border-radius:4px;min-width:3px}
+.din-t,.din-x,.din-l{margin:3px 0}.din-l{font-size:.92rem}

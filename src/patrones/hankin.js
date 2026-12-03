@@ -7,14 +7,30 @@ const HANKIN = (function () {
   const reg = (n, cx, cy, R, a0) => Array.from({ length: n }, (_, k) => { const a = (a0 + 360 * k / n) * Math.PI / 180; return [cx + R * Math.cos(a), cy + R * Math.sin(a)]; });
   // Redes: celda que se repite (v1, v2) y sus polígonos regulares (lado 1, en sentido antihorario)
   const REDES = {
-    cuad: { n: 'Cuadrados', v1: [1, 0], v2: [0, 1], pol: () => [reg(4, 0.5, 0.5, 1 / S2, 45)], def: 45 },
-    hex: { n: 'Hexágonos', v1: [R3, 0], v2: [R3 / 2, 1.5], pol: () => [reg(6, 0, 0, 1, 30)], def: 60 },
-    tri: { n: 'Triángulos', v1: [1, 0], v2: [0.5, R3 / 2], pol: () => [[[0, 0], [1, 0], [0.5, R3 / 2]], [[1, 0], [1.5, R3 / 2], [0.5, R3 / 2]]], def: 60 },
-    oct: { n: 'Octógonos y cuadrados', v1: [1 + S2, 0], v2: [0, 1 + S2], pol: () => [reg(8, 0, 0, 1 / (2 * Math.sin(Math.PI / 8)), 22.5), reg(4, (1 + S2) / 2, (1 + S2) / 2, 1 / S2, 0)], def: 67.5 },
-    trihex: { n: 'Hexágonos y triángulos', v1: [2, 0], v2: [1, R3], pol: () => [reg(6, 0, 0, 1, 0), [[1, 0], [1.5, R3 / 2], [0.5, R3 / 2]], [[-0.5, R3 / 2], [0.5, R3 / 2], [0, R3]]], def: 60 },
+    cuad: { n: 'Cuadrados', v1: [1, 0], v2: [0, 1], pol: () => [reg(4, 0.5, 0.5, 1 / S2, 45)], def: 45, sis: 'cuatro' },
+    hex: { n: 'Hexágonos', v1: [R3, 0], v2: [R3 / 2, 1.5], pol: () => [reg(6, 0, 0, 1, 30)], def: 60, sis: 'reg' },
+    tri: { n: 'Triángulos', v1: [1, 0], v2: [0.5, R3 / 2], pol: () => [[[0, 0], [1, 0], [0.5, R3 / 2]], [[1, 0], [1.5, R3 / 2], [0.5, R3 / 2]]], def: 60, sis: 'reg' },
+    oct: { n: 'Octógonos y cuadrados', v1: [1 + S2, 0], v2: [0, 1 + S2], pol: () => [reg(8, 0, 0, 1 / (2 * Math.sin(Math.PI / 8)), 22.5), reg(4, (1 + S2) / 2, (1 + S2) / 2, 1 / S2, 0)], def: 67.5, sis: 'cuatro' },
+    trihex: { n: 'Hexágonos y triángulos', v1: [2, 0], v2: [1, R3], pol: () => [reg(6, 0, 0, 1, 0), [[1, 0], [1.5, R3 / 2], [0.5, R3 / 2]], [[-0.5, R3 / 2], [0.5, R3 / 2], [0, R3]]], def: 60, sis: 'reg' },
+    // 3.19 · Más redes del «sistema de polígonos regulares» de Jay Bonner (triángulos, cuadrados, hexágonos y dodecágonos)
+    t12: { n: 'Dodecágonos y triángulos', v1: [2 + R3, 0], v2: [(2 + R3) / 2, (2 + R3) * R3 / 2], pol: () => { const d = 2 + R3, k = 1 / R3;
+      const c = [d / 2, d * R3 / 6], e = [d, d * R3 / 3]; return [reg(12, 0, 0, 1 / (2 * Math.sin(Math.PI / 12)), 15), reg(3, c[0], c[1], k, 30), reg(3, e[0], e[1], k, 90)]; }, def: 60, sis: 'reg' },
+    d12: { n: 'Dodecágonos, hexágonos y cuadrados', v1: [3 + R3, 0], v2: [(3 + R3) / 2, (3 + R3) * R3 / 2], pol: () => { const d = 3 + R3, h = d / R3;
+      const sq = a => reg(4, d / 2 * Math.cos(a * Math.PI / 180), d / 2 * Math.sin(a * Math.PI / 180), 1 / S2, a + 45);
+      return [reg(12, 0, 0, 1 / (2 * Math.sin(Math.PI / 12)), 15), sq(0), sq(60), sq(120), reg(6, h * Math.cos(Math.PI / 6), h * Math.sin(Math.PI / 6), 1, 0), reg(6, h * Math.cos(Math.PI / 2), h * Math.sin(Math.PI / 2), 1, 0)]; }, def: 60, sis: 'reg' },
+    r3464: { n: 'Hexágonos, cuadrados y triángulos', v1: [1 + R3, 0], v2: [(1 + R3) / 2, (1 + R3) * R3 / 2], pol: () => { const d = 1 + R3, h = d / R3;
+      const sq = a => reg(4, d / 2 * Math.cos(a * Math.PI / 180), d / 2 * Math.sin(a * Math.PI / 180), 1 / S2, a + 45);
+      return [reg(6, 0, 0, 1, 30), sq(0), sq(60), sq(120), reg(3, h * Math.cos(Math.PI / 6), h * Math.sin(Math.PI / 6), 1 / R3, 90), reg(3, h * Math.cos(Math.PI / 2), h * Math.sin(Math.PI / 2), 1 / R3, 30)]; }, def: 60, sis: 'reg' },
+    e33344: { n: 'Cuadrados y triángulos en hileras', v1: [1, 0], v2: [0.5, 1 + R3 / 2], pol: () => [[[0, 0], [1, 0], [1, 1], [0, 1]], [[0, 1], [1, 1], [0.5, 1 + R3 / 2]], [[1, 1], [1.5, 1 + R3 / 2], [0.5, 1 + R3 / 2]]], def: 60, sis: 'reg' },
     // 3.14 · Crea tu estrella: un polígono de n lados (5 a 16) con las líneas de Hankin; no se repite
     tu: { n: 'Tu estrella', suelta: true, pol: n => [reg(n, 0, 0, 2.7, 90)], def: 60 }
   };
+  // 3.19 · Las tres familias de Jay Bonner (Islamic Geometric Patterns, 2017, cap. 2): por la abertura de las dos líneas que se
+  // cruzan en el centro de cada lado. Abertura = 180° − 2 × ángulo de contacto. En el sistema de polígonos regulares, 60°, 90° y 120°;
+  // en los sistemas de cuatro, 45°, 90° y 135°. (La cuarta familia, «de dos puntos», no sale con este método: va explicada en Saber más.)
+  const FAM = { reg: { aguda: 60, media: 45, obtusa: 30 }, cuatro: { aguda: 67.5, media: 45, obtusa: 22.5 } };
+  const FAMN = { aguda: 'Aguda', media: 'Mediana', obtusa: 'Obtusa' };
+  const num = v => (Math.round(v * 10) / 10).toString().replace('.', ',');
   const area = P => P.reduce((s, p, i) => { const q = P[(i + 1) % P.length]; return s + p[0] * q[1] - q[0] * p[1]; }, 0) / 2;
   // Las líneas de Hankin de un polígono con ángulo de contacto th (grados)
   function lineas(P, th) {
@@ -46,7 +62,7 @@ const HANKIN = (function () {
     let rd = '', dib = '';
     if (verRed) for (const P of polis) rd += 'M' + P.map(p => f(p[0]) + ',' + f(Y(p[1]))).join('L') + 'Z';
     for (const P of polis) for (const [a, b] of lineas(P, th)) dib += `M${f(a[0])},${f(Y(a[1]))}L${f(b[0])},${f(Y(b[1]))}`;
-    return `<svg class="hk-svg" viewBox="${-W / 2} ${-H / 2} ${W} ${H}" role="img" aria-label="${R.suelta ? `Tu estrella de ${st.n} puntas` : R.n} con un ángulo de contacto de ${th}°" preserveAspectRatio="xMidYMid slice">`
+    return `<svg class="hk-svg" viewBox="${-W / 2} ${-H / 2} ${W} ${H}" role="img" aria-label="${R.suelta ? `Tu estrella de ${st.n} puntas` : R.n} con un ángulo de contacto de ${num(th)}°" preserveAspectRatio="xMidYMid slice">`
       + (verRed ? `<path d="${rd}" fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1" stroke-dasharray="3 3" vector-effect="non-scaling-stroke"/>` : '')
       + `<path d="${dib}" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>`;
   }
@@ -63,7 +79,9 @@ const HANKIN = (function () {
       <p class="muted" style="margin:0 0 10px">Método de Hankin (1925): sobre una red de polígonos, del centro de cada lado salen dos líneas con el mismo ángulo, una hacia cada esquina, hasta cortarse con las del lado de al lado. Cambia el ángulo y mira cómo las estrellas se abren o se afilan. Fino y a rayas, la red; grueso, el dibujo.</p>
       <div class="ops" id="hk-red" role="group" aria-label="Red de polígonos">${Object.entries(REDES).map(([k, r]) => `<button data-r="${k}">${r.n}</button>`).join('')}</div>
       <label class="hk-fila" for="hk-th"><span>Ángulo de contacto</span><b id="hk-v"></b></label>
-      <input type="range" id="hk-th" min="10" max="85" step="1">
+      <input type="range" id="hk-th" min="10" max="85" step="0.5">
+      <div id="hk-famcaja"><div class="ops" id="hk-fam" role="group" aria-label="Familia de Jay Bonner">${Object.entries(FAMN).map(([k, n]) => `<button data-f="${k}">${n}</button>`).join('')}</div>
+        <p class="muted" id="hk-fnota" style="margin:4px 0 0"></p></div>
       <div id="hk-tu" hidden><div class="ex-rep"><div><span id="hk-nl">Puntas</span><div class="paso"><button data-n="-1" aria-label="Una punta menos">−</button><output id="hk-n" aria-labelledby="hk-nl" aria-live="polite"></output><button data-n="1" aria-label="Una punta más">+</button></div></div></div>
         <div class="ops mt"><button id="hk-svg">⬇️ Descargar tu estrella (SVG, 10 cm)</button></div>
         <p class="muted" id="hk-como" style="margin:6px 0 0"></p></div>
@@ -76,18 +94,24 @@ const HANKIN = (function () {
     const pintar = repintar = () => {
       const R = REDES[st.red];
       $('hk-red').querySelectorAll('button').forEach(b => { const on = b.dataset.r === st.red; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
-      $('hk-th').value = st.th; $('hk-v').textContent = st.th + '°'; $('hk-th').setAttribute('aria-valuetext', st.th + ' grados'); $('hk-ver').checked = st.ver;
+      $('hk-th').value = st.th; $('hk-v').textContent = num(st.th) + '°'; $('hk-th').setAttribute('aria-valuetext', num(st.th) + ' grados');
+      const F = FAM[R.sis]; $('hk-famcaja').hidden = !F;
+      if (F) {
+        let cual = null; $('hk-fam').querySelectorAll('button').forEach(b => { const on = Math.abs(F[b.dataset.f] - st.th) < 0.01; if (on) cual = b.dataset.f; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+        $('hk-fnota').innerHTML = `<span>Familias de Jay Bonner: en el centro de cada lado las dos líneas se abren ${num(180 - 2 * F.aguda)}° (aguda), ${num(180 - 2 * F.media)}° (mediana) o ${num(180 - 2 * F.obtusa)}° (obtusa).</span> <span>${cual ? `Ahora se abren ${num(180 - 2 * st.th)}°: familia ${FAMN[cual].toLowerCase()}.` : `Ahora se abren ${num(180 - 2 * st.th)}°.`}</span>`;
+      } $('hk-ver').checked = st.ver;
       $('hk-dib').innerHTML = svg(st.red, st.th, st.ver);
       $('hk-tu').hidden = !R.suelta; $('hk-n').textContent = st.n;
-      if (R.suelta) $('hk-como').textContent = `En el papel: dibuja un polígono regular de ${st.n} lados (divide la circunferencia en ${st.n} partes), marca el centro de cada lado y, desde cada centro, traza dos líneas que formen ${st.th}° con el lado, hacia dentro, hasta que se crucen con las del lado de al lado.${[5, 7, 9, 11, 13, 14].includes(st.n) ? ` Ojo: ${st.n} partes no salen exactas con compás y regla; usa transportador o reparte el error.` : ''}`;
+      if (R.suelta) $('hk-como').textContent = `En el papel: dibuja un polígono regular de ${st.n} lados (divide la circunferencia en ${st.n} partes), marca el centro de cada lado y, desde cada centro, traza dos líneas que formen ${num(st.th)}° con el lado, hacia dentro, hasta que se crucen con las del lado de al lado.${[5, 7, 9, 11, 13, 14].includes(st.n) ? ` Ojo: ${st.n} partes no salen exactas con compás y regla; usa transportador o reparte el error.` : ''}`;
       $('hk-nota').textContent = st.th < 35 ? 'Ángulo pequeño: las líneas apenas se separan del lado y salen figuras anchas, casi la propia red.'
         : st.th > 70 ? 'Ángulo grande: las líneas se cruzan cerca del centro de cada polígono y las puntas salen muy afiladas.'
-          : Math.abs(st.th - R.def) < 0.6 ? `${st.th}° es el ángulo más usado con ${R.n.toLowerCase()}: compáralo con uno más pequeño y con uno más grande.` : 'Prueba a dibujarlo: en el papel basta con marcar el centro de cada lado y trazar las dos líneas con el transportador o la escuadra.';
+          : Math.abs(st.th - R.def) < 0.01 ? `${num(st.th)}° es el ángulo más usado con ${R.n.toLowerCase()}: compáralo con uno más pequeño y con uno más grande.` : 'Prueba a dibujarlo: en el papel basta con marcar el centro de cada lado y trazar las dos líneas con el transportador o la escuadra.';
       guardar();
     };
-    $('hk-red').onclick = e => { const b = e.target.closest('[data-r]'); if (!b) return; st.red = b.dataset.r; st.th = Math.round(REDES[st.red].def); pintar(); };
+    $('hk-red').onclick = e => { const b = e.target.closest('[data-r]'); if (!b) return; st.red = b.dataset.r; st.th = REDES[st.red].def; pintar(); };
     $('hk-th').oninput = e => { st.th = +e.target.value; pintar(); };
-    $('hk-def').onclick = () => { st.th = Math.round(REDES[st.red].def); pintar(); };
+    $('hk-fam').onclick = e => { const b = e.target.closest('[data-f]'); const F = FAM[REDES[st.red].sis]; if (!b || !F) return; st.th = F[b.dataset.f]; pintar(); };
+    $('hk-def').onclick = () => { st.th = REDES[st.red].def; pintar(); };
     $('hk-ver').onchange = e => { st.ver = e.target.checked; pintar(); };
     $('hk-tu').querySelector('.paso').onclick = e => { const b = e.target.closest('[data-n]'); if (!b) return; st.n = Math.max(5, Math.min(16, st.n + +b.dataset.n)); pintar(); };
     $('hk-svg').onclick = () => {
@@ -100,6 +124,6 @@ const HANKIN = (function () {
     pintar();
   }
   function abrir(red) { if (red && REDES[red]) { st.red = red; st.th = st.th || REDES[red].def; } crear(); if (repintar) repintar(); if (window.abrirDlg) window.abrirDlg('dlg-hankin'); else { document.getElementById('dlg-hankin').hidden = false; document.getElementById('hk-x').focus(); } }
-  return { abrir, lineas, svg, REDES };
+  return { abrir, lineas, svg, REDES, FAM };
 })();
 if (typeof module !== 'undefined') module.exports = HANKIN;

@@ -1,5 +1,5 @@
 # Cada vez que se sube algo a main: comprueba que las páginas están al día con src/, pasa todas las pruebas (repartidas en trabajos paralelos)
-# (geometría de los libros, navegador con axe, usabilidad en el móvil, cotas de «En papel», taller y las colecciones Estrellas y Rosetas)
+# (geometría de los libros, navegador con axe, usabilidad en el móvil, taller y las colecciones Estrellas y Rosetas)
 # y, solo si todo sale bien, publica la app en GitHub Pages. Si algo falla, la web sigue con la versión anterior.
 name: Probar y publicar
 on:

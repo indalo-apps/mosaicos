@@ -1598,5 +1598,6 @@ const TEXTOS_EN = {"⚠️ Se confunden con la cinta (casi la misma claridad): %
 "No cumple.":"It does not work.",
 "Puedes deshacerlo.":"You can undo it.",
 "El Partal, Granada":"El Partal, Granada",
-"Cómo instalarla":"How to install it"};
+"Cómo instalarla":"How to install it",
+"Las líneas llegan a los cuatro bordes en los mismos sitios a un lado y al otro: por eso, al poner otra loseta al lado, el dibujo sigue de una a otra sin cortes.":"The lines reach all four edges at the same points on opposite sides: that is why, when another tile is placed alongside, the drawing carries on from one to the other without breaks."};
 if (typeof module !== "undefined") module.exports = TEXTOS_EN;

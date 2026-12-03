@@ -1,6 +1,6 @@
 // 3.14 · Índice de todos los patrones de la app para la portada: familia de estrellas (FAMILIAS.de) y lugar en el mapa.
 // Escribe src/js/indice.js (lo llama construir.js; con --ver solo comprueba que está al día).
-// Las coordenadas son de la ciudad (aproximadas, a nivel de ciudad): sirven para colocar el punto en el mapa, no para llegar.
+// El punto del mapa va en la ciudad; cada patrón lleva además su edificio con coordenadas comprobadas (SITIOS, 3.18).
 const fs = require('fs'), path = require('path'), vm = require('vm');
 const S = path.join(__dirname, '../src/');
 global.GEO = require(S + 'dibujo/geometria.js'); global.CARAS1 = require(S + 'patrones/caras-suelto.js');
@@ -18,8 +18,41 @@ const CIUDAD = {
   'Thatta': [24.746, 67.923], 'Delhi': [28.593, 77.251], 'Agra': [27.193, 78.031], 'Dubái': [25.264, 55.300], 'Samarcanda': [39.655, 66.976], 'Uzgen': [40.770, 73.300], 'Lisboa': [38.722, -9.139]
 };
 const ciudadDe = c => { const n = String(c || '').split(/[,·]| y /)[0].trim(); return CIUDAD[n] ? n : null; };
+// 3.18 · Cada edificio con sus coordenadas, comprobadas el 3-12-2026 (fuente al lado). El punto del mapa sigue
+// en la ciudad (media de sus edificios); la ficha da cada edificio con su enlace al mapa.
+const SITIOS = [
+  [/Alhambra|Comares|Leones|Partal|Arrayanes|Barca/, 'La Alhambra', 'The Alhambra', 37.1775, -3.5900, 'Wikipedia'],
+  [/Sevilla/, 'Real Alcázar', 'Royal Alcázar', 37.3839, -5.9914, 'Wikipedia'],
+  [/Córdoba/, 'Mezquita-catedral', 'Mosque-Cathedral', 37.8792, -4.7797, 'Wikipedia'],
+  [/Málaga/, 'Alcazaba', 'Alcazaba', 36.7214, -4.4156, 'Wikipedia'],
+  [/Chella/, 'Necrópolis de Chella', 'Chellah', 34.0067, -6.8203, 'Wikipedia'],
+  [/Qarawiyyin/, 'Mezquita Qarawiyyin', 'Qarawiyyin Mosque', 34.0644, -4.9733, 'GeoNames'],
+  [/Ben Yusuf/, 'Madrasa de Ben Yusuf', 'Ben Youssef Madrasa', 31.6319, -7.9862, 'Wikipedia'],
+  [/Kairuán/, 'Gran Mezquita de Kairuán', 'Great Mosque of Kairouan', 35.6815, 10.1038, 'gohistoric.com (de Wikimedia)'],
+  [/Palatina/, 'Capilla Palatina', 'Palatine Chapel', 38.1108, 13.3536, 'Wikipedia y UNESCO'],
+  [/Ibn Tulun/, 'Mezquita de Ibn Tulun', 'Mosque of Ibn Tulun', 30.0289, 31.2494, 'Wikipedia'],
+  [/Hasán/, 'Mezquita del sultán Hasán', 'Mosque of Sultan Hasan', 30.0319, 31.2567, 'Wikipedia'],
+  [/Rifa/, 'Mezquita de Al-Rifa’i', 'Al-Rifa’i Mosque', 30.0326, 31.2579, 'aproximada: frente a la del sultán Hasán (Wikipedia la sitúa por error en Heliópolis)'],
+  [/Qaytbay/, 'Wikala del sultán Qaytbay', 'Wikala of Sultan Qaytbay', 30.0460, 31.2628, 'aproximada: El Cairo islámico (el libro no dice cuál de las dos wikalas de Qaytbay es)'],
+  [/Omeyas/, 'Mezquita de los Omeyas', 'Umayyad Mosque', 33.5114, 36.3067, 'Wikipedia'],
+  [/Karatay/, 'Madrasa Karatay', 'Karatay Madrasa', 37.8747, 32.4928, 'Wikipedia'],
+  [/Eşrefoğlu/, 'Mezquita de Eşrefoğlu', 'Eşrefoğlu Mosque', 37.6832, 31.7197, 'DBpedia'],
+  [/Ak Medrese/, 'Ak Medrese', 'Ak Medrese', 37.9773, 34.6952, 'inventario del patrimonio islámico (OCI)'],
+  [/Mustansiri/, 'Madrasa al-Mustansiriya', 'Mustansiriya Madrasa', 33.3385, 44.3896, 'Wikipedia'],
+  [/Natanz|Samad/, 'Complejo de ʿAbd al-Samad', 'ʿAbd al-Samad complex', 33.5181, 51.9130, 'Wikipedia'],
+  [/Jarraqán/, 'Torres de Jarraqán', 'Kharraqan Towers', 35.8401, 49.0089, 'Wikipedia'],
+  [/Herat/, 'Gran Mezquita de Herat', 'Great Mosque of Herat', 34.3431, 62.1958, 'Wikipedia'],
+  [/Thatta/, 'Mezquita de Shah Jahan', 'Shah Jahan Mosque', 24.7472, 67.9281, 'Wikipedia'],
+  [/Humayun/, 'Tumba de Humayun', 'Humayun’s Tomb', 28.5933, 77.2506, 'Wikipedia'],
+  [/Itimad/, 'Tumba de Itimad ud-Daula', 'Tomb of Itimad-ud-Daulah', 27.1925, 78.0319, 'Wikipedia'],
+  [/Fahidi/, 'Barrio de Al Fahidi', 'Al Fahidi district', 25.2631, 55.2972, 'Wikipedia (fuerte de Al Fahidi)'],
+  [/Bujari/, 'Complejo del Imán Bujari', 'Imam al-Bukhari complex', 39.8156, 66.9452, 'nomadsland.travel (Jartang, a 25 km de Samarcanda)'],
+  [/Uzgen/, 'Mausoleos karajánidas', 'Karakhanid mausoleums', 40.7667, 73.3000, 'Wikipedia (minarete de Uzgen)'],
+  [/Lisboa/, 'Centro Ismaelita', 'Ismaili Centre', 38.7511, -9.1701, 'Waymarking']
+];
+const sitioDe = p => { const t = (p.lugar || '') + ' · ' + (p.ciudad || ''); const s = SITIOS.find(([re]) => re.test(t)); return s ? { n: s[1], en: s[2], ll: [s[3], s[4]], f: s[5] } : null; };
 const L = [];
-const poner = (col, pag, h, p) => { const c = ciudadDe(p.ciudad), F = FAMILIAS.de(p); L.push({ col, h: pag + h, id: p.id, nombre: p.nombre, lugar: p.lugar, ciudad: c || p.ciudad, fam: F.clave, ...(c ? { ll: CIUDAD[c] } : {}), ...(col === 'Estrellas' && p.fecha ? { fecha: String(p.fecha) } : {}) }); };
+const poner = (col, pag, h, p) => { const c = ciudadDe(p.ciudad), F = FAMILIAS.de(p); L.push({ col, h: pag + h, id: p.id, nombre: p.nombre, lugar: p.lugar, ciudad: c || p.ciudad, fam: F.clave, ...(c ? { ll: CIUDAD[c] } : {}), ...(sitioDe(p) ? { s: sitioDe(p) } : {}), ...(col === 'Estrellas' && p.fecha ? { fecha: String(p.fecha) } : {}) }); };
 EST.forEach(p => poner('Estrellas', 'estrellas.html', '#e/' + p.id, p));
 ROS.forEach(p => poner('Rosetas', 'rosetas.html', '#e/' + p.id, p));
 ALI.forEach(p => poner(p.libro === 2 ? 'Alhambra' : 'Alcázar', '', '#a/' + p.id, p));
@@ -30,5 +63,6 @@ if (typeof module !== 'undefined') module.exports = INDICE;
 const dest = path.join(S, 'js/indice.js');
 if (process.argv.includes('--ver')) { const ok = fs.existsSync(dest) && fs.readFileSync(dest, 'utf8') === out; console.log(ok ? 'Índice al día' : 'Índice NO está al día: node herramientas/indice.js'); process.exit(ok ? 0 : 1); }
 fs.writeFileSync(dest, out);
+const sinS = L.filter(x => x.ll && !x.s).map(x => x.id); if (sinS.length) console.log('Sin edificio: ' + sinS.join(', '));
 const sin = L.filter(x => !x.ll).map(x => x.nombre + ' (' + x.ciudad + ')');
 console.log(`indice.js: ${L.length} patrones (${['f8', 'f6', 'f10', 'otras'].map(k => k + ' ' + L.filter(x => x.fam === k).length).join(', ')})${sin.length ? '; sin lugar en el mapa: ' + sin.join(', ') : ''}`);

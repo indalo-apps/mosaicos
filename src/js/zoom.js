@@ -1,4 +1,4 @@
-// ---------- Zoom (v2.8): ampliar el dibujo de Trazar y Colorear con dos dedos, la rueda (Ctrl o pellizco en el panel táctil) o los botones ----------
+// ---------- Zoom (v2.8): ampliar el dibujo de Trazar con dos dedos, la rueda (Ctrl o pellizco en el panel táctil) o los botones ----------
 // Dos dedos amplían y mueven; ya ampliado, un dedo mueve el dibujo (y deslizar no cambia de paso). Un toque sigue pintando.
 // Mientras se repasa a mano no hay zoom: el dedo dibuja. «Tamaño normal» lo devuelve todo a su sitio.
 (function(){
@@ -44,10 +44,9 @@ function zoomable(el,{activo=()=>true}={}){
   addEventListener('resize',()=>aplicar());
   return {reset};}
 const Z=[];
-const tz=document.getElementById('tzsvg'),cz=document.getElementById('svg');
+const tz=document.getElementById('tzsvg');
 if(tz)Z.push(zoomable(tz,{activo:()=>!tz.classList.contains('practicando')}));
-if(cz)Z.push(zoomable(cz));
 // al cambiar de alicatado o de pantalla, el dibujo vuelve a su tamaño
 addEventListener('hashchange',()=>Z.forEach(z=>z.reset()));
-document.addEventListener('click',e=>{if(e.target.closest('.viewbar button,[data-met]'))Z.forEach(z=>z.reset());});
+document.addEventListener('click',e=>{if(e.target.closest('[data-met]'))Z.forEach(z=>z.reset());});
 })();

@@ -28,7 +28,7 @@ const ESTRELLAS_COL = (function () {
       vista: Math.max(1.17, +(alcance(l) + 0.07).toFixed(2)), vistaRep: cuad ? 2.4 : 2.1
     }, AJUSTES[l.id] || {});
   }
-  const todos = () => PATRONES.concat(LOSETAS).map(convertir).map(p => typeof PORQUE_EST !== "undefined" ? PORQUE_EST.poner(p) : p); // 3.10: porqué propio de cada paso
+  const todos = () => PATRONES.concat(LOSETAS).map(convertir).map(p => typeof PORQUE_MANO !== "undefined" ? PORQUE_MANO.poner(p) : p).map(p => typeof PORQUE_EST !== "undefined" ? PORQUE_EST.poner(p) : p); // 3.10: porqué por reglas; 3.18: escrito a mano antes
   return { convertir, todos };
 })();
 if (typeof module !== 'undefined') module.exports = ESTRELLAS_COL;

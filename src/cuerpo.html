@@ -55,6 +55,7 @@
     <p>Hacia el año 1200, los artesanos empezaron a montar los patrones de estrellas de 10 con un juego de cinco piezas de lado igual: decágono, pentágono, hexágono alargado, pajarita y rombo (todos sus ángulos son múltiplos de 36°). Cada pieza lleva dibujadas sus líneas de lazo, que cruzan el centro de cada lado a 54°; al juntar las piezas, las líneas siguen de una a otra y las piezas desaparecen.</p>
     <div id="saber-girih"></div>
     <p class="muted">En el santuario de Darb-i Imam (Isfahán, Irán, 1453) el patrón está hecho a dos escalas y es casi un mosaico de Penrose, que en Occidente no se describió hasta los años setenta del siglo XX. Lo estudiaron Peter J. Lu y Paul J. Steinhardt (revista <i>Science</i>, 2007).</p></section>
+  <div id="saber2"></div>
   <section class="tarj"><h2 style="margin-top:0">Línea del tiempo</h2><p class="muted" style="margin-top:0">Los edificios de los libros de Eric Broug, por la fecha que da el libro. El Real Alcázar y la Alhambra están entre ellos.</p><div id="saber-tiempo"></div></section>
   <section class="tarj"><h2 style="margin-top:0">Retos</h2><p class="muted" style="margin-top:0">Sin prisa y sin puntos: ¿dónde está?, ¿de qué familia es?</p><div id="reto"></div></section>
   <section class="tarj"><h2 style="margin-top:0">Fichas para clase</h2><p>Para imprimir en A4: actividades de polígonos, ángulos y simetría con compás y regla.</p>
@@ -96,111 +97,6 @@
       </div>
       <p class="hint solo-teclado">También puedes avanzar con las flechas del teclado.</p>
     </div>
-  </div>
-</section>
-<div id="tab-colorear" class="tab cz" role="tabpanel" aria-labelledby="t-colorear">
-  <section class="stage">
-    <div class="viewbar" role="group" aria-label="Vista"><span aria-hidden="true">Vista</span>
-      <button data-v="mod">Módulo (29×29)</button>
-      <button data-v="2x2">2 × 2</button>
-      <button data-v="3x2">Zócalo 3 × 2</button>
-      <button data-v="4x3">4 × 3</button>
-      <button data-v="panel" hidden>Panel</button>
-    </div>
-    <div id="svg" tabindex="0" role="group" aria-roledescription="dibujo" aria-label="Dibujo para colorear. Usa las flechas para elegir una pieza e Intro para pintarla."></div>
-    <p class="sr" id="pieza-anuncio" aria-live="polite"></p>
-    <div class="acciones" id="acciones"><button id="deshacer" disabled>↶ <span class="etq">Deshacer</span></button><button id="exportar">⬇️ Exportar…</button><button id="comparar">🎨 Otro color</button><button id="reiniciar">↺ Reiniciar</button></div>
-  </section>
-  <aside>
-    <div class="acciones acciones-mas" id="acciones-mas" hidden></div>
-    <div class="card"><h2>Paletas</h2><div class="presets" id="presets"></div>
-      <h3 class="sub-h" id="h-casa">Pinturas de la casa</h3>
-      <div class="ops" id="cartas" role="group" aria-labelledby="h-casa"><button data-cv="">Ninguna</button><button data-cv="vg">Van Gogh</button><button data-cv="ds">Daniel Smith</button><button data-cv="wn">Cotman (W&amp;N)</button></div>
-      <p class="hint">Elige la marca de acuarela: la paleta se pasa a sus colores, con el nombre y la referencia de cada uno para comprarlos. El pincel mostrará su carta. Los colores en pantalla son aproximados.</p>
-      <div class="row" id="row-convertir" hidden><button id="convertir">🎨 Pasar mis colores a la carta</button></div>
-      <p class="hint" id="carta-marca" hidden></p></div>
-    <div class="card"><h2>Pincel</h2>
-      <div class="brush" id="brush"></div>
-      <div class="row"><label for="solo">Pintar solo la pieza pulsada</label><input type="checkbox" id="solo"></div>
-      <p class="hint">Elige un color y toca una pieza. <span class="solo-teclado">Con el teclado: entra en el dibujo con Tab, muévete con las flechas y pinta con Intro. </span>Con esta opción desmarcada se pintan todas las piezas del mismo tipo, como al alicatar.</p>
-    </div>
-    <div class="card" id="card-pintar" hidden><h2>Con qué pintar</h2><ul class="lista-pint" id="lista-pint"></ul>
-      <div class="ops" style="margin-top:10px"><button id="copiar-compra">🛒 Lista de la compra</button></div><p class="msg" id="msg-compra" role="status" aria-live="polite"></p></div>
-    <div class="card" id="card-consejo"><h2>Consejo de color</h2><ul class="consejo-lista" id="consejo-color" aria-live="polite"></ul>
-      <details style="margin-top:8px"><summary id="consejo-sum">Cómo elegir los colores</summary><ol class="consejo-ol" id="consejo-ol"></ol></details></div>
-    <div class="card types"><h2>Tipos de pieza</h2><div id="types"></div>
-      <button id="clearOver" style="margin-top:6px">Quitar retoques sueltos</button></div>
-    <div class="card"><h2 id="h-cinta">Cinta</h2>
-      <div class="row"><label id="l-ribbon" for="ribbon">Color de la cinta</label><input type="color" id="ribbon"></div>
-      <div class="row" id="row-outline"><label for="outline">Contorno</label><input type="color" id="outline"></div>
-      <div class="row"><label id="l-rw" for="rw">Ancho de la cinta</label><input type="range" id="rw" min="0.3" max="0.85" step="0.01"></div>
-      <div class="row" id="row-interlace"><label for="interlace">Entrelazado (sobre/bajo)</label><input type="checkbox" id="interlace"></div>
-    </div>
-    <div class="card"><h2>Ver</h2>
-      <div class="row"><label for="wc">Simular acuarela</label><input type="checkbox" id="wc"></div>
-      <div class="row"><label for="gris">Ver en claro y oscuro (grises)</label><input type="checkbox" id="gris"></div>
-      <div class="row" id="row-grid"><label for="grid">Cuadrícula</label><input type="checkbox" id="grid"></div>
-      <div class="row" id="row-construct"><label for="construct">Trazado (5-7 y diagonales)</label><input type="checkbox" id="construct"></div>
-      <div class="msg" id="msg"></div>
-    </div>
-    <div class="card"><h2>Al pintar con acuarela</h2><ul class="consejos-l"><li>Primero los colores claros y al final los oscuros.</li><li>No pintes a la vez dos piezas que se tocan: mientras están húmedas, el color pasa de una a otra. Pinta piezas separadas, deja secar y sigue con las de al lado.</li><li>Prepara de una vez la mezcla de cada color para toda su superficie: si se acaba a mitad, cuesta volver a acertar el mismo tono.</li><li>Prueba cada color en un trozo del mismo papel: al secar queda más claro.</li></ul></div>
-  </aside>
-</div>
-<section id="tab-teselar" class="tab" role="tabpanel" aria-labelledby="t-teselar">
-  <div class="tz">
-    <div class="stage"><p class="paso-chip" id="ts-chip" aria-hidden="true"></p><div id="tssvg" role="img" aria-label="El módulo repetido"></div></div>
-    <div class="tzside"><div class="card">
-      <h2 class="steph">Teselar</h2>
-      <p class="tip ts-nota" id="ts-nota" hidden></p>
-      <a class="nuevo-motor" id="ts-nuevo" hidden href="#"><span aria-hidden="true">🧪</span> <span><b>Teselar, Colorear y En papel nuevos</b><br><small>Módulo mínimo, simetrías, mosaicos rápidos y la plantilla del mosaico, como en Estrellas y Rosetas</small></span></a>
-      <p>El módulo es la pieza mínima del dibujo. Repitiéndolo, desplazado sin girarlo ni voltearlo (por traslación), cubre la pared sin dejar huecos: eso es teselar.</p>
-      <div class="ex-rep">
-        <div><span id="ts-cl">Columnas</span><div class="paso"><button data-ts="c" data-d="-1" aria-label="Una columna menos">−</button><output id="ts-c" aria-labelledby="ts-cl" aria-live="polite"></output><button data-ts="c" data-d="1" aria-label="Una columna más">+</button></div></div>
-        <div><span id="ts-rl">Filas</span><div class="paso"><button data-ts="r" data-d="-1" aria-label="Una fila menos">−</button><output id="ts-r" aria-labelledby="ts-rl" aria-live="polite"></output><button data-ts="r" data-d="1" aria-label="Una fila más">+</button></div></div>
-      </div>
-      <div class="ops" id="ts-forma" role="group" aria-label="Forma del módulo" style="margin-top:10px"></div>
-      <p class="muted ts-como" id="ts-como"></p>
-      <div class="row"><label for="ts-marcar">Marcar los módulos</label><input type="checkbox" id="ts-marcar" checked></div>
-
-      <p class="tip">Teselar con papel cebolla: traza un módulo en papel normal y repásalo con rotulador fino; pon encima el papel cebolla y cálcalo con una cruz en cada esquina. Para el de al lado, mueve el papel cebolla hasta que el módulo quede debajo de ese sitio, con las cruces sobre las ya calcadas, y calca otra vez. Empieza por el del centro y ve hacia fuera.</p>
-      <p class="tip">En «Aprender a trazar», «Movimientos en el plano» enseña los cuatro movimientos con los que se generan todos los mosaicos.</p>
-      <div class="row" style="justify-content:flex-start;gap:8px;margin-top:10px"><button id="ts-ant">← Trazar</button><button id="ts-sig" class="on">Siguiente: calcar →</button></div>
-    </div></div>
-  </div>
-</section>
-<section id="tab-imprimir" class="tab" role="tabpanel" aria-labelledby="t-imprimir">
-  <div class="vista-imp">
-      <section class="card papel" id="ts-papel" aria-labelledby="pp-tit">
-        <h2 id="pp-tit">📏 En papel <small>· medidas para dibujarlo a mano</small></h2>
-        <p class="hint" style="margin:0 0 8px">Elige los módulos y el papel y verás cuánto mide cada módulo y la figura de partida para que el dibujo de columnas × filas quepa con sus márgenes.</p>
-        <div class="ex-rep" style="margin-top:10px">
-          <div><span id="pp-cl">Columnas</span><div class="paso"><button data-pps="c" data-d="-1" aria-label="Una columna menos">−</button><output id="pp-c" aria-labelledby="pp-cl" aria-live="polite"></output><button data-pps="c" data-d="1" aria-label="Una columna más">+</button></div></div>
-          <div><span id="pp-rl">Filas</span><div class="paso"><button data-pps="r" data-d="-1" aria-label="Una fila menos">−</button><output id="pp-r" aria-labelledby="pp-rl" aria-live="polite"></output><button data-pps="r" data-d="1" aria-label="Una fila más">+</button></div></div>
-        </div>
-        <div class="ops" id="pp-papel" role="group" aria-label="Papel"><button data-pp="A5">A5</button><button data-pp="A4">A4</button><button data-pp="A3">A3</button><button data-pp="med">A medida</button></div>
-        <div class="pp-campos" id="pp-medidas" hidden><label>Ancho (cm) <input type="number" id="pp-w" min="5" max="300" step="0.1" inputmode="decimal"></label><label>Alto (cm) <input type="number" id="pp-h" min="5" max="300" step="0.1" inputmode="decimal"></label></div>
-        <div class="ops" id="pp-ori" role="group" aria-label="Orientación" style="margin-top:8px"><button data-ori="v">Vertical</button><button data-ori="h">Horizontal</button></div>
-        <div class="pp-campos"><label>Margen (cm) <input type="number" id="pp-m" min="0" max="20" step="0.1" inputmode="decimal"></label></div>
-        <div id="pp-vista" role="img" aria-label="El papel con el dibujo y sus márgenes"></div>
-        <dl id="pp-res" class="pp-res" aria-live="polite"></dl>
-        <h3 class="grupo-ts" style="margin-top:14px">Plantilla a tamaño real</h3>
-        <p class="hint" style="margin:0 0 6px">Un PDF del tamaño del papel con los márgenes, los módulos, la figura de partida y una raya de 5 cm para comprobar la escala. Imprímelo al 100 %.</p>
-        <div class="row"><label for="pp-dib">Con el dibujo</label><input type="checkbox" id="pp-dib" checked></div>
-        <div class="row"><label for="pp-gris">Dibujo en gris claro, para repasarlo</label><input type="checkbox" id="pp-gris" checked></div>
-        <div class="ops"><button id="pp-pdf">📄 Plantilla en PDF</button><button id="pp-hojas" hidden>🧩 En hojas A4 para pegar</button></div>
-        <p class="hint" id="pp-hojas-nota" style="margin:6px 0 0" hidden></p>
-        <p class="msg" id="pp-msg" role="status" aria-live="polite"></p>
-        <div class="row hecho-fila"><label for="pp-hecho">Ya lo he dibujado en papel</label><input type="checkbox" id="pp-hecho"></div>
-      </section>
-      <section class="card"><h2>Pasar al papel de acuarela</h2><p>Lo que has trazado y teselado se pasa a la hoja buena calcándolo, de una de estas tres maneras:</p><ul class="consejos-l"><li>Grafito por detrás: ennegrece el revés del dibujo con un lápiz blando (2B a 4B), ponlo sobre la hoja y repasa las líneas con un lápiz duro.</li><li>Papel de transferencia de grafito entre el dibujo y la hoja. No uses papel carbón de oficina: su tinta no se borra.</li><li>A contraluz, en una ventana o una mesa de luz. Con papel de 300 g se ve poco: el dibujo tiene que estar repasado en negro.</li></ul><p>Aprieta poco (el surco recoge pigmento) y deja poco grafito: bajo la acuarela ya no se borra. Encinta la hoja a una tabla antes de calcar.</p></section>
-    <div class="caminos">
-      <button class="camino" data-imp="lamina"><h2>📄 Lámina para pintar</h2><p>PDF en A5, A4 o A3, solo en línea, para la acuarela o los lápices. Con la lista de pinturas si eliges una marca.</p></button>
-      <button class="camino" data-imp="png"><h2>🖼️ Imagen</h2><p>PNG en alta resolución, para fondos de pantalla, redes o imprimir.</p></button>
-      <button class="camino" data-imp="svg"><h2>🎨 Vector en color</h2><p>SVG en milímetros, para imprimir a cualquier tamaño o cortar vinilo.</p></button>
-      <button class="camino" data-imp="piezas"><h2>✂️ Corte láser</h2><p>Las piezas del mosaico o la celosía de la cinta, en líneas de corte.</p></button>
-    </div>
-    <p class="hint" id="imp-info"></p>
-    <div class="row" style="justify-content:flex-start;gap:8px"><button id="imp-ant">← Teselar</button><button id="imp-sig" class="on">Siguiente: pintar →</button></div>
   </div>
 </section>
 </main>
@@ -245,66 +141,6 @@
   <h2 id="nov-titulo">Novedades</h2>
   <div id="nov-lista" aria-live="polite"></div>
   <button class="listo" id="nov-cerrar">Entendido</button>
- </div>
-</div>
-<div class="dlg" id="dlg-exportar" hidden role="dialog" aria-modal="true" aria-labelledby="ex-tit">
- <div class="hoja">
-  <button class="x" id="ex-x" aria-label="Cerrar">✕</button>
-  <h2 id="ex-tit">Exportar</h2>
-  <div class="grupo"><h3>Qué quieres</h3>
-   <div class="ops" data-ex="modo" role="group" aria-label="Tipo de archivo"><button data-val="svg">🎨 Color (SVG)</button><button data-val="png">🖼️ Imagen (PNG)</button><button data-val="piezas">✂️ Láser: piezas</button><button data-val="celosia">✂️ Láser: celosía</button><button data-val="lamina">📄 Lámina para pintar (PDF)</button><button data-val="marca">🔖 Marcapáginas (Cricut)</button><button data-val="rotulador">🖊️ Dibujo con rotulador (Cricut)</button></div>
-   <p class="muted" id="ex-ayuda" style="margin-top:8px"></p></div>
-  <div class="grupo" id="ex-g-rep"><h3>Repeticiones del módulo</h3>
-   <div class="ex-rep">
-    <div><span id="ex-cl">Columnas</span><div class="paso"><button data-rep="c" data-d="-1" aria-label="Una columna menos">−</button><output id="ex-c" aria-labelledby="ex-cl" aria-live="polite"></output><button data-rep="c" data-d="1" aria-label="Una columna más">+</button></div></div>
-    <div><span id="ex-rl">Filas</span><div class="paso"><button data-rep="r" data-d="-1" aria-label="Una fila menos">−</button><output id="ex-r" aria-labelledby="ex-rl" aria-live="polite"></output><button data-rep="r" data-d="1" aria-label="Una fila más">+</button></div></div>
-   </div>
-   <p class="muted" style="margin-top:8px">El dibujo encaja sin costuras: puedes repetirlo como un azulejo.</p></div>
-  <div class="grupo" id="ex-g-mm"><h3>Tamaño</h3>
-   <div class="row"><label for="ex-mm">Ancho de cada módulo (mm)</label><input type="number" id="ex-mm" min="10" max="1000" step="1" inputmode="decimal"></div></div>
-  <div class="grupo" id="ex-g-lam" hidden><h3>Lámina</h3>
-   <p>Papel</p><div class="ops" data-ex="papel" role="group" aria-label="Papel"><button data-val="A5">A5</button><button data-val="A4">A4</button><button data-val="A3">A3</button></div>
-   <p style="margin-top:10px">Orientación</p><div class="ops" data-ex="ori" role="group" aria-label="Orientación"><button data-val="v">Vertical</button><button data-val="h">Horizontal</button></div>
-   <p style="margin-top:10px">Línea</p><div class="ops" data-ex="linea" role="group" aria-label="Línea"><button data-val="gris">Gris suave</button><button data-val="negra">Negra</button></div>
-   <p class="muted" style="margin-top:8px">Con la línea gris suave, el trazo casi desaparece bajo la acuarela.</p>
-   <div class="row" id="row-leyenda" hidden><label for="ex-leyenda">Añadir la lista de pinturas de la carta</label><input type="checkbox" id="ex-leyenda"></div></div>
-  <div class="grupo" id="ex-g-marca" hidden><h3>Marcapáginas</h3>
-   <p>Tamaño del dibujo</p><div class="ops" data-ex="mpa" role="group" aria-label="Tamaño del dibujo"><button data-val="0.5">Grande · ½ módulo</button><button data-val="1">Normal · 1 módulo</button><button data-val="2">Pequeño · 2 módulos</button></div>
-   <p style="margin-top:10px">Ancho de la cinta de papel</p><div class="ops" data-ex="mpc" role="group" aria-label="Ancho de la cinta de papel"><button data-val="1.2">Fina · 1,2 mm</button><button data-val="1.5">Normal · 1,5 mm</button><button data-val="2">Gruesa · 2 mm</button></div>
-   <p class="muted" style="margin-top:8px">Mide 4,5 × 15 cm, con marco y un agujero de 5 mm para la borla. El dibujo se centra solo. Con la cinta gruesa se rompe menos al despegarlo del tapete.</p></div>
-  <div class="grupo" id="ex-g-rot" hidden><h3>Dibujo con rotulador</h3>
-   <p>Papel</p><div class="ops" data-ex="rp" role="group" aria-label="Papel"><button data-val="postal">Postal de acuarela · 10,5 × 14,8 cm (A6)</button><button data-val="tarjeta">Tarjeta de acuarela Cricut · 10,7 × 13,9 cm</button><button data-val="joy">Tapete pequeño · 11,4 × 16,5 cm</button><button data-val="largo">Tapete largo · 11,4 × 30,5 cm</button></div>
-   <p style="margin-top:10px">Tamaño del dibujo</p><div class="ops" data-ex="rpa" role="group" aria-label="Tamaño del dibujo"><button data-val="0.5">Grande · ½ módulo</button><button data-val="1">Normal · 1 módulo</button><button data-val="2">Pequeño · 2 módulos</button></div>
-   <p class="muted" style="margin-top:8px">En Design Space, al subirlo, cambia la operación a «Dibujar» y elige el rotulador. En la vista del tapete, déjalo a 6 mm del borde de arriba y de la izquierda del papel. Usa rotulador permanente: el de agua se corre con la acuarela. En papel negro, un rotulador blanco o metalizado.</p>
-   <p class="muted" id="ex-rot-cinta">En los alicatados de cinta se dibujan los dos bordes de la cinta, sin los cruces: decides tú, al pintar, qué cinta pasa por encima.</p></div>
-  <div class="grupo" id="ex-g-px" hidden><h3>Resolución</h3>
-   <div class="ops" data-ex="px" role="group" aria-label="Resolución"><button data-val="2000">2000 px</button><button data-val="4000">4000 px</button></div></div>
-  <div class="ex-vista" id="ex-vista" aria-hidden="true"></div>
-  <p class="muted" id="ex-info"></p>
-  <div class="ops"><button id="ex-bajar" class="prim">⬇️ Descargar</button><button id="ex-copiar">Copiar SVG</button></div>
-  <p class="msg" id="ex-msg" role="status" aria-live="polite"></p>
-  <button class="listo" id="ex-cerrar">Listo</button>
- </div>
-</div>
-<div class="dlg" id="dlg-compra" hidden role="dialog" aria-modal="true" aria-labelledby="lc-tit">
- <div class="hoja">
-  <button class="x" id="lc-x" aria-label="Cerrar">✕</button>
-  <h2 id="lc-tit">Lista de la compra</h2>
-  <p class="muted" style="margin:0 0 10px">Llévala a la tienda y marca cada tubo cuando lo tengas. Los colores en pantalla son aproximados.</p>
-  <div class="lc-vista"><img id="lc-img" alt=""></div>
-  <div class="ops" style="margin-top:12px"><button id="lc-imagen" class="on">🖼️ Compartir imagen</button><button id="lc-texto">📋 Copiar texto</button><button id="lc-pdf">🖨️ PDF para imprimir</button></div>
-  <p class="msg" id="lc-msg" role="status" aria-live="polite"></p>
-  <button class="listo" id="lc-cerrar">Listo</button>
- </div>
-</div>
-<div class="dlg" id="dlg-comparar" hidden role="dialog" aria-modal="true" aria-labelledby="cmp-tit">
- <div class="hoja">
-  <button class="x" id="cmp-x" aria-label="Cerrar">✕</button>
-  <h2 id="cmp-tit">Mismo dibujo, otro color</h2>
-  <p class="muted" style="margin:0 0 10px">La trama es la misma en todos; solo cambia cómo se reparten los colores. Fíjate en qué figuras aparecen: estrellas, rosetas, cintas… Toca uno para usarlo.</p>
-  <div class="cmp-grid" id="cmp-grid"></div>
-  <div class="ops" style="margin-top:12px"><button id="cmp-otras">🔀 Otras combinaciones</button></div>
-  <button class="listo" id="cmp-cerrar">Listo</button>
  </div>
 </div>
 <div class="dlg" id="dlg-glosario" hidden role="dialog" aria-modal="true" aria-labelledby="glo-tit">

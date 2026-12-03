@@ -109,10 +109,8 @@ Después de cambiar algo en `src/`:
 ```
 node herramientas/construir.js        # junta las partes en index.html
 node pruebas/geometria.js             # más de 1.000 comprobaciones de los alicatados con las medidas del libro
-node pruebas/marcapaginas.js          # marcapáginas (2.23) y dibujo con rotulador (2.24) para Cricut: dentro del marco, cortables, sin trazos repetidos y centrados
-node pruebas/con-servidor.js pruebas/navegador.js   # todas las pantallas, accesibilidad y errores (necesita Playwright y axe-core)
-node pruebas/con-servidor.js pruebas/cotas.js       # cotas de «En papel» (desde 2.16): ningún texto de medida pisa a otro ni se sale
-node pruebas/con-servidor.js pruebas/taller.js      # el taller (desde 2.17): progreso, pantalla encendida, comprobaciones, tinta, recorrido y hojas A4
+node pruebas/con-servidor.js pruebas/navegador.js   # todas las pantallas de index.html (Trazar, portada, Saber más…), accesibilidad y errores (necesita Playwright y axe-core)
+node pruebas/con-servidor.js pruebas/taller.js      # el taller (desde 2.17): progreso, Tu papel en Trazar, pantalla encendida, comprobaciones, tinta y recorrido
 node pruebas/con-servidor.js pruebas/usabilidad.js  # usabilidad en el móvil (desde 2.15): lo fijo arriba, Siguiente, cabecera, 44 px, desbordes, Mis dibujos…
 ```
 

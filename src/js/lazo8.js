@@ -1,3 +1,5 @@
+// Vistas del Lazo de 8 (antes en acuarela.js, que se quitó en la 3.18 con el Colorear viejo)
+const VIEWS={mod:[-2.5,-2.5,29,29],'2x2':[0,0,48,48],'3x2':[0,0,72,48],'4x3':[0,0,96,72]};
 
 const NAMES=['Estrella de las esquinas','Pieza pequeña junto a la estrella','Alfardón (hexágono alargado)','Pieza en V de los lados','Triángulo junto al alfardón','Triángulo junto a la estrella central','Estrella de los bordes','Pieza en V del centro','Estrella central'];
 const PRESETS={

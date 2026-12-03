@@ -1,4 +1,4 @@
-// Prueba en el navegador: recorre todas las pantallas (cada alicatado en sus 4 etapas, construcciones, inicio…)
+// Prueba en el navegador: recorre todas las pantallas (Trazar de cada alicatado, construcciones, inicio, Saber más, lugares…; 3.18: Teselar, Calcar y Pintar ya son de alicatados.html)
 // en español e inglés, claro y oscuro, móvil y ordenador; pasa axe (accesibilidad) y falla si hay errores de JavaScript.
 // Necesita Playwright, Chrome y axe-core:  npm i playwright axe-core
 // Uso: node pruebas/con-servidor.js pruebas/navegador.js       (CAPTURAS=/tmp/capturas para guardar imágenes)
@@ -8,11 +8,11 @@ const U='http://localhost:8765/index.html',CAP=process.env.CAPTURAS;
 (async()=>{const b=await chromium.launch({executablePath:process.env.CHROME||'/usr/bin/google-chrome'});let fallos=0;
   const casos=[['es-ES','light',390],['en-US','dark',390],['es-ES','dark',1280],['es-ES','light',820]];
   for(const [loc,tema,ancho] of casos){
-    const pg=await b.newPage({locale:loc,colorScheme:tema,viewport:{width:ancho,height:900}});await pg.addInitScript(()=>{try{localStorage.setItem('mosaicos-etapas-viejas','1')}catch(e){}});const errs=[];pg.on('pageerror',e=>errs.push(e.message));
+    const pg=await b.newPage({locale:loc,colorScheme:tema,viewport:{width:ancho,height:900}});const errs=[];pg.on('pageerror',e=>errs.push(e.message));
     await pg.goto(U+'#inicio');await pg.waitForTimeout(400);
     const {pats,cons}=await pg.evaluate(()=>({pats:Object.keys(PATS),cons:CONS.L.map(c=>c.id)}));
-    const rutas=['#inicio','#aprender','#alicatados','#alhambra','#mis','#recorrido',...cons.slice(0,4).map(c=>'#c/'+c),
-      ...pats.flatMap(p=>['trazado','teselar','colorear','imprimir'].map(e=>`#a/${p}/${e}`))];
+    const rutas=['#inicio','#aprender','#alicatados','#alhambra','#mis','#recorrido','#familias','#lugares','#saber',...cons.slice(0,4).map(c=>'#c/'+c),
+      ...pats.map(p=>`#a/${p}/trazado`)];
     const malas=new Map();
     for(const r of rutas){await pg.goto(U+r);await pg.waitForTimeout(r.startsWith('#a/')?250:150);
       if(CAP&&(r.endsWith('trazado')||!r.startsWith('#a/')))await pg.screenshot({path:`${CAP}/${loc}_${tema}_${ancho}_${r.replace(/\W/g,'_')}.png`});

@@ -33,7 +33,7 @@ comp(ACUARELA.nombreLibre('#2F7D5B', [['Verde', '#2f7d5b']]) === 'Verde', 'mayú
         await p.click('#ob-corte [data-v="llenar"]'); await p.waitForTimeout(150);
         comp(/llena todo el hueco/.test(await p.textContent('#ob-txt')), `${id}: «Llenar el hueco» no cambia el texto`);
       }
-      for (const m of ['nada', 'filete', 'cinta', 'doble', 'ajedrez']) { await p.click(`#ob-marco [data-v="${m}"]`); await p.waitForTimeout(60); }
+      for (const m of ['nada', 'filete', 'cinta', 'doble', 'ajedrez', 'sierra']) { await p.click(`#ob-marco [data-v="${m}"]`); await p.waitForTimeout(60); }
       await p.click('#ob-p [data-v="h5676"]'); await p.waitForTimeout(150);
       comp(await p.isVisible('#ob-a4'), `${id}: con un pliego no sale «En hojas A4»`);
       await p.evaluate(() => document.querySelectorAll('details.plegable').forEach(d => d.open = true));

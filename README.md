@@ -31,6 +31,7 @@ Desde la versión 2.0 se organiza así (rutas con `#` en el enlace):
 - **Aprender a trazar** (`#aprender`, cada una en `#c/<id>`): las 23 construcciones básicas de las págs. 164 a 175 (objeto `CONS`), agrupadas, paso a paso. El glosario de la pág. 176 está en `GLOSARIO`, con definiciones propias.
 - **Alicatados del Alcázar** (`#alicatados`, cada uno en `#a/<id>/<etapa>`): seis etapas en el orden del trabajo en papel, Tu papel → Trazar → Teselar → Calcar → Pintar → Obra (desde la 3.18, todas menos Trazar en `alicatados.html`).
 - **6 · Obra** (3.21, motor común): componer la obra para exponerla (hoja, corte por los centros, marco y aire), su plantilla en PDF, la imagen, las medidas del paspartú y la cartela.
+- **Empezar por la obra** (3.22): en «1 · Tu papel» se elige «Una pieza para aprender» o «Una obra para colgar». Con la obra, la hoja, el corte, el marco y las repeticiones dan el tamaño de la pieza, y esas medidas valen para Trazar, Teselar, Calcar y Pintar.
 - **Mis dibujos** (`#mis`): lo coloreado o repasado a mano.
 
 Cada dibujo empieza por la figura terminada (paso ★), para que se vea el objetivo. Cada alicatado tiene su trazado paso a paso, que se puede repasar a mano con el dedo o el lápiz, y una pestaña para colorearlo como un alicatado y exportarlo: SVG en color, imagen PNG, lámina para pintar en PDF (A4 o A3, solo en línea) y archivos para corte láser (piezas del mosaico o celosía), con tantas repeticiones del módulo como se quiera.

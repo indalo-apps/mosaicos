@@ -447,4 +447,5 @@ details.sab2[open]>summary::before{transform:rotate(90deg)}
 .din-eje{position:relative;height:1.3em;font-size:.8rem;color:var(--muted);margin-top:8px}.din-eje span{position:absolute;transform:translateX(-50%)}
 .din-barra{position:relative;height:10px;border:1px solid var(--line);border-radius:5px;background:var(--card)}
 .din-barra i{position:absolute;top:0;bottom:0;background:var(--ink);opacity:.55;border-radius:4px;min-width:3px}
-.din-t,.din-x,.din-l{margin:3px 0}.din-l{font-size:.92rem}
+.din-t,.din-x,.din-l{margin:3px 0}.din-l{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:.92rem}
+.din-l a{display:inline-flex;align-items:center;min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:22px;background:var(--btn);color:var(--accent);text-decoration:none}

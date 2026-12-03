@@ -483,7 +483,8 @@ details.sab2[open]>summary::before{transform:rotate(90deg)}
 .din-eje{position:relative;height:1.3em;font-size:.8rem;color:var(--muted);margin-top:8px}.din-eje span{position:absolute;transform:translateX(-50%)}
 .din-barra{position:relative;height:10px;border:1px solid var(--line);border-radius:5px;background:var(--card)}
 .din-barra i{position:absolute;top:0;bottom:0;background:var(--ink);opacity:.55;border-radius:4px;min-width:3px}
-.din-t,.din-x,.din-l{margin:3px 0}.din-l{font-size:.92rem}
+.din-t,.din-x,.din-l{margin:3px 0}.din-l{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:.92rem}
+.din-l a{display:inline-flex;align-items:center;min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:22px;background:var(--btn);color:var(--accent);text-decoration:none}
 </style>
 <style>:root{--ik-accent:#1f5f5b}</style>
 <style>
@@ -4167,7 +4168,7 @@ const SABER2 = (function () {
       h: `<p>${tr('Quién hizo qué, y cuándo. Cada barra va del primer al último año de la dinastía, sobre una regla del año 600 al 1900. Debajo, los patrones de la app que son de su tiempo y de su tierra.', 'Who made what, and when. Each bar runs from the first to the last year of the dynasty, on a ruler from 600 to 1900. Below, the app’s patterns from their time and land.')}</p>
         <div class="din-eje" aria-hidden="true">${ejes}</div>
         <ol class="din">${DIN.map(d => { const L = enl(d[8]); return `<li><div class="din-barra" aria-hidden="true"><i style="left:${x(d[0])};width:${((d[1] - d[0]) / (A1 - A0) * 100).toFixed(1)}%"></i></div>
-          <p class="din-t"><b>${tr(d[2], d[3])}</b> · ${d[2] === 'Mudéjar' ? tr('siglos XIII al XVI', '13th to 16th centuries') : d[0] + '–' + d[1]} · ${tr(d[4], d[5])}</p><p class="din-x">${tr(d[6], d[7])}</p>${L.length ? `<p class="din-l">${tr('En la app:', 'In the app:')} ${L.join(' · ')}</p>` : ''}</li>`; }).join('')}</ol>
+          <p class="din-t"><b>${tr(d[2], d[3])}</b> · ${d[2] === 'Mudéjar' ? tr('siglos XIII al XVI', '13th to 16th centuries') : d[0] + '–' + d[1]} · ${tr(d[4], d[5])}</p><p class="din-x">${tr(d[6], d[7])}</p>${L.length ? `<p class="din-l"><span>${tr('En la app:', 'In the app:')}</span>${L.join('')}</p>` : ''}</li>`; }).join('')}</ol>
         <p class="muted">${tr('Fuente: Jay Bonner, «Islamic Geometric Patterns: Their Historical Development and Traditional Methods of Construction» (Springer, 2017), capítulo 1; las fechas de las dinastías son las de sus títulos (las de Occidente y las posteriores a los mongoles, las habituales). Mudéjar no es una dinastía: es el arte de los musulmanes bajo reyes cristianos.', 'Source: Jay Bonner, “Islamic Geometric Patterns: Their Historical Development and Traditional Methods of Construction” (Springer, 2017), chapter 1; dynasty dates are those in his headings (for the West and after the Mongols, the usual ones). Mudéjar is not a dynasty: it is the art of Muslims under Christian kings.')}</p>` };
   }
 

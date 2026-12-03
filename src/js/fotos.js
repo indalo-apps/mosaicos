@@ -21,7 +21,7 @@ const FOTOS = (function () {
   async function guardar(file, m) { const blob = await reducir(file), t = Date.now(); const reg = Object.assign({ k: m.pag + '|' + m.id + '|' + t, t, blob }, m); await tx('readwrite', s => s.put(reg)); return reg; }
   const lista = (f) => tx('readonly', s => s.getAll()).then(L => (L || []).filter(x => (!f || ((!f.pag || x.pag === f.pag) && (!f.id || x.id === f.id)))).sort((a, b) => a.t - b.t)).catch(() => []);
   const borrar = k => tx('readwrite', s => s.delete(k));
-  const ETQ = { proyecto: 'Tu papel', trazar: 'Trazar', trazado: 'Trazar', teselar: 'Teselar', papel: 'Calcar', imprimir: 'Calcar', colorear: 'Pintar' };
+  const ETQ = { proyecto: 'Tu papel', trazar: 'Trazar', trazado: 'Trazar', teselar: 'Teselar', papel: 'Calcar', imprimir: 'Calcar', colorear: 'Pintar', obra: 'Obra' };
   const fecha = t => new Date(t).toLocaleDateString('es-ES', { day: 'numeric', month: 'short' });
   const tarjeta = o => `<section class="tarj fotos-tarj" id="fotos-tarj"><h2 style="margin-top:0">📷 Tu dibujo en fotos</h2>
     <p class="muted" style="margin-top:0">Haz una foto de tu papel al acabar cada etapa y verás cómo avanza. Se guardan solo en este dispositivo; las ves también en «Mis dibujos».</p>

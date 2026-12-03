@@ -42,7 +42,7 @@ if (typeof window !== 'undefined') window.COLECCION = {
   },
   notaLista: (libro, lista) => libro === 2 && lista.length < 23 ? `<p class="muted mt">Del nivel 3 (difícil) están ${lista.filter(p => p.nivel === 3).length} de los once patrones del libro. Los demás llegarán en las próximas versiones.</p>` : '',
   piezaTxt: p => `Loseta ${p.pieza === 'cuadrado' ? 'cuadrada' : 'hexagonal'}`,
-  fechaLista: p => p.fecha, fechaFicha: p => p.fecha,
+  fechaLista: p => p.fecha, fechaFicha: p => p.fecha, fechaObra: p => p.fecha,
   credito: p => `Estrellas (libro de Eric Broug${p.paginas ? ', págs. ' + p.paginas : ''})`,
   autor: null, radioDef: 5, dePieza: 'del libro', otroColor: false, rotulosAntes: true,
   consejos: libro => `<li><b>Qué necesitas:</b> compás, regla, lápiz, goma y un rotulador o lápiz de color para el dibujo final.</li>

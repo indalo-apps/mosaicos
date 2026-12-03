@@ -102,7 +102,7 @@ DIBUJO.colorear = function (o) {
   $('igual').checked = igual(); $('igual').onchange = e => { st.igual = e.target.checked; guardar(); };
   const nombreDe = hex => {
     const r = ACUARELA.pintura(carta(), hex); if (r) return (r[1] ? '' : '≈ ') + ACUARELA.nombre(r[0]);
-    for (const p of [PALETAS[pal], ...PALETAS]) for (const [n, h] of p.c) if (h === hex) return n; return 'color';
+    return ACUARELA.nombreLibre(hex, [PALETAS[pal], ...PALETAS].flatMap(p => p.c));   // kit 1.9: exacto, ≈ el más parecido o su descripción, nunca solo «color»
   };
   // Pinturas que usa el coloreado: [pintura, exacta, piezas]
   function lista() {

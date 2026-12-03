@@ -154,3 +154,10 @@ details.plegable[open]>summary::after{transform:rotate(225deg) translate(-2px,-2
 details.plegable[open]>summary{margin-bottom:8px}
 details.plegable>summary:focus-visible{outline:3px solid var(--accent);outline-offset:3px;border-radius:6px}
 @media (prefers-reduced-motion:reduce){details.plegable>summary::after{transition:none}}
+
+/* 3.21 · 6 · Obra: dos campos en fila, la lista de acabado y la vista de la hoja */
+.ob-dos{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ob-lista{margin:0;padding-left:1.2em}.ob-lista li{margin:6px 0}
+.campo textarea{font:inherit;min-height:88px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--btn);color:var(--ink);width:100%;resize:vertical}
+.ob-dib{width:100%;height:auto;max-height:70vh}
+.ob-ley{margin:6px 0 0;text-align:center;font-size:.85em}

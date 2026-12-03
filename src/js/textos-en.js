@@ -87,6 +87,7 @@ const ES_EN={
  "Papel de transferencia de grafito entre el dibujo y la hoja. No uses papel carbón de oficina: su tinta no se borra.":"Graphite transfer paper between the drawing and the sheet. Do not use office carbon paper: its ink does not erase.",
  "Calcar":"Transfer",
  "Pintar":"Paint",
+ "Obra":"Artwork",
  "Tu papel":"Your paper",
  "📄 Lámina para pintar":"📄 Coloring sheet",
  "🖼️ Imagen":"🖼️ Image",

@@ -25,6 +25,32 @@ const ACUARELA = (function () {
   }
   // Colores de la carta ordenados de claro a oscuro
   const ordenada = carta => [...CARTAS[carta].colores].sort((x, y) => labc(y[3])[0] - labc(x[3])[0]);
-  return { pintura, nombre, ordenada, claridad: h => labc(h)[0] };
+  // Kit 1.9 (Mosaicos 3.21): nombre de un color que no está en ninguna paleta ni carta («Otro color», colores viejos):
+  // el más parecido de una lista [[nombre, hex]] si se le parece (≈), y si no, una descripción por su tono y su claridad
+  const en = () => typeof INGLES !== 'undefined' && !!INGLES;
+  function describir(h) {
+    if (!/^#[0-9a-f]{6}$/i.test(h || '')) return en() ? 'colour' : 'color';
+    const [L, a, b] = labc(h), C = Math.hypot(a, b), H = (Math.atan2(b, a) * 180 / Math.PI + 360) % 360;
+    const E = en();
+    if (C < 10) return L > 90 ? (E ? 'white' : 'blanco') : L < 22 ? (E ? 'black' : 'negro') : (E ? (L > 65 ? 'light grey' : L < 40 ? 'dark grey' : 'grey') : (L > 65 ? 'gris claro' : L < 40 ? 'gris oscuro' : 'gris'));
+    // Tonos (ángulo en Lab): marrón y ocre son naranjas y amarillos oscuros o apagados
+    const T = [[20, 'rosa', 'pink'], [45, 'rojo', 'red'], [70, 'naranja', 'orange'], [100, 'amarillo', 'yellow'], [135, 'verde amarillento', 'yellow-green'], [175, 'verde', 'green'], [215, 'verde turquesa', 'turquoise green'], [250, 'azul turquesa', 'turquoise blue'], [300, 'azul', 'blue'], [330, 'violeta', 'violet'], [361, 'rosa', 'pink']];
+    let k = T.findIndex(t => H < t[0]); let n = T[k][E ? 2 : 1];
+    if (H >= 45 && H < 100 && L < 55) n = E ? 'brown' : 'marrón';
+    else if (H >= 70 && H < 100 && C < 45) n = E ? 'ochre' : 'ocre';
+    if (n === 'rosa' && L < 45) n = E ? 'crimson' : 'granate';
+    const mod = L > 75 ? (E ? 'light ' : ' claro') : L < 35 ? (E ? 'dark ' : ' oscuro') : '';
+    return E ? mod + n : n + mod;
+  }
+  function parecido(h, lista) {
+    if (!/^#[0-9a-f]{6}$/i.test(h || '')) return null;
+    const x = lista.find(c => String(c[1]).toLowerCase() === h.toLowerCase()); if (x) return x[0];
+    const A = labc(h); let m = null, d0 = 1e9;
+    for (const [n, c] of lista) { if (!/^#[0-9a-f]{6}$/i.test(c || '')) continue; const B = labc(c), d = Math.hypot(A[0] - B[0], A[1] - B[1], A[2] - B[2]); if (d < d0) { d0 = d; m = n; } }
+    return m && d0 < 12 ? '≈ ' + m : null;
+  }
+  // El nombre que se enseña: exacto en la lista, el más parecido (≈) o la descripción; nunca solo «color»
+  const nombreLibre = (h, lista) => parecido(h, lista || []) || describir(h);
+  return { pintura, nombre, ordenada, claridad: h => labc(h)[0], describir, parecido, nombreLibre };
 })();
 if (typeof module !== 'undefined') module.exports = { CARTAS, ACUARELA };

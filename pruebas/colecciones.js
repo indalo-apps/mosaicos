@@ -234,7 +234,7 @@ for (const f of precache.filter(f => f !== './')) comprobar(fs.existsSync(path.j
   // 3.5 · Auditoría: claro y oscuro, consejo de color, centros de cada pieza, tamaño por defecto, repaso y porqué
   await p.goto(URL0 + '#a/felipe/trazado'); await p.waitForTimeout(600);
   // 3.10: orden del trabajo en papel; en Mosaicos, Calcar va antes que Pintar
-  comprobar(await p.$$eval('#barra-etapas [role=tab]', x => x.map(b => b.textContent.replace(/^\d/, '')).join(',')) === 'Tu papel,Trazar,Teselar,Calcar,Pintar', 'Mosaicos: las etapas no van en el orden Tu papel, Trazar, Teselar, Calcar, Pintar');
+  comprobar(await p.$$eval('#barra-etapas [role=tab]', x => x.map(b => b.textContent.replace(/^\d/, '')).join(',')) === 'Tu papel,Trazar,Teselar,Calcar,Pintar,Obra', 'Mosaicos: las etapas no van en el orden Tu papel, Trazar, Teselar, Calcar, Pintar');
   await p.evaluate(() => localStorage.clear());
   await p.goto(URL0 + '#a/zaguan/trazado'); await p.waitForTimeout(500);
   await p.goto(URL0 + 'estrellas.html#e/ben-yusuf/proyecto'); await p.waitForTimeout(600);
@@ -283,7 +283,7 @@ for (const f of precache.filter(f => f !== './')) comprobar(fs.existsSync(path.j
   await p.goto(URL0 + 'index.html#a/lazo8/teselar'); await p.waitForTimeout(600);
   comprobar(/alicatados\.html#e\/lazo8\/teselar$/.test(p.url()), 'Mosaicos › Teselar del lazo de 8: no lleva al motor común (3.15)');
   // 3.10: las etapas en el orden del trabajo en papel; «Tu papel» y «Calcar» se reparten las tarjetas; Pintar sin «Siguiente: en papel»
-  for (const [pg, id, ets] of [['estrellas.html', 'kairuan', 'Tu papel,Trazar,Teselar,Calcar,Pintar'], ['estrellas.html', 'fez', 'Tu papel,Trazar,Calcar,Pintar'], ['rosetas.html', 'malaga', 'Tu papel,Trazar,Teselar,Calcar,Pintar'], ['alicatados.html', 'zaguan', 'Tu papel,Trazar,Teselar,Calcar,Pintar']]) {
+  for (const [pg, id, ets] of [['estrellas.html', 'kairuan', 'Tu papel,Trazar,Teselar,Calcar,Pintar,Obra'], ['estrellas.html', 'fez', 'Tu papel,Trazar,Calcar,Pintar,Obra'], ['rosetas.html', 'malaga', 'Tu papel,Trazar,Teselar,Calcar,Pintar,Obra'], ['alicatados.html', 'zaguan', 'Tu papel,Trazar,Teselar,Calcar,Pintar,Obra']]) {
     await p.goto(URL0 + pg + '#e/' + id + '/proyecto'); await p.waitForTimeout(400);
     const et = await p.$$eval('.etapas [data-et]', x => x.map(b => b.textContent.replace(/^\d/, '')).join(','));
     comprobar(et === ets, `${pg} ${id}: etapas «${et}»`);

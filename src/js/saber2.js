@@ -145,6 +145,24 @@ const SABER2 = (function () {
         <p class="muted">${tr('«Compara tu dibujo», en «4 · Calcar», marca dónde se separa tu trazo del patrón.', '«Compare your drawing», in «4 · Trace», marks where your line strays from the pattern.')}</p>` };
   }
 
+  // ---- 3.21 · Acabar, enmarcar y exponer: lo que va después de pintar, para colgar la obra
+  function exponer() {
+    const it = [
+      [tr('El papel', 'The paper'), tr('Para una obra, papel de acuarela de algodón de 300 g, de grano fino: aguanta el lápiz, la goma y varias capas sin estropearse. Encíntalo a una tabla antes de calcar y no lo sueltes hasta que todo esté seco.', 'For a finished work, 300 gsm cotton watercolour paper, hot-pressed or fine grain: it takes pencil, eraser and several layers without damage. Tape it to a board before tracing and leave it taped until everything is dry.')],
+      [tr('Las líneas', 'The lines'), tr('Repásalas con rotulador de tinta pigmentada, resistente al agua y a la luz (de 0,1 a 0,3 mm), o con plumilla o tiralíneas y tinta china. Déjalas secar antes de pintar; si las repasas al final, que la acuarela esté seca del todo.', 'Ink them with a pigment-ink fineliner that is waterproof and lightfast (0.1 to 0.3 mm), or with a dip pen or ruling pen and Indian ink. Let them dry before painting; if you ink at the end, the watercolour must be completely dry.')],
+      [tr('El oro', 'Gold'), tr('El oro en pintura (acuarela metálica o gouache) va al final. El pan de oro va antes que los colores de alrededor: la mixtión, el pegamento del oro, se pega también a la pintura y el oro se queda donde no debe.', 'Gold paint (metallic watercolour or gouache) goes on last. Gold leaf goes on before the surrounding colours: the size, the glue for the leaf, also sticks to paint and the gold stays where it should not.')],
+      [tr('Limpiar y aplanar', 'Cleaning and flattening'), tr('Con todo seco, quita el grafito que sobre con goma moldeable, a toques, sin frotar sobre la pintura. Si la hoja se ha ondulado, humedece un poco el revés y déjala un día bajo peso, entre papeles secantes.', 'When everything is dry, lift leftover graphite with a kneaded eraser, dabbing rather than rubbing over the paint. If the sheet has cockled, dampen the back slightly and leave it under weight for a day, between blotting papers.')],
+      [tr('Firmar', 'Signing'), tr('A lápiz o con la tinta del dibujo, pequeño, en el margen de abajo a la derecha, fuera del marco y dentro de la ventana del paspartú. Detrás, a lápiz: título, año, técnica y papel.', 'In pencil or with the drawing ink, small, in the bottom right margin, outside the border and inside the mat window. On the back, in pencil: title, year, medium and paper.')],
+      [tr('Fotografiarla', 'Photographing it'), tr('Sin cristal, con luz de día difusa y sin sol directo; el móvil paralelo a la hoja y un poco lejos (con zoom, no con gran angular), para que los bordes salgan rectos. Ajusta el blanco tocando el papel y recorta después.', 'Without glass, in soft daylight with no direct sun; hold the phone parallel to the sheet and a little way back (zoom in rather than going wide), so the edges stay straight. Set the white balance on the paper and crop afterwards.')],
+      [tr('Enmarcar', 'Framing'), tr('Paspartú y cartón de fondo de conservación (sin ácido), de 5 a 8 cm de ancho, a veces algo más ancho abajo. La hoja se sujeta por arriba con bisagras de papel japonés, nunca con celo, y el cristal, mejor con filtro UV, no debe tocar el papel: el paspartú los separa.', 'Conservation (acid-free) mat and backing board, 5 to 8 cm wide, sometimes a little wider at the bottom. Hinge the sheet at the top with Japanese paper hinges, never with sticky tape, and keep the glass, ideally UV-filtering, off the paper: the mat holds them apart.')],
+      [tr('La luz', 'Light'), tr('La acuarela se aclara con la luz. Para una obra que se va a colgar, usa pinturas de solidez alta: ASTM I o II (Daniel Smith), +++ (Van Gogh) o AA y A (Winsor & Newton); y cuélgala lejos del sol directo.', 'Watercolour fades in light. For a work that will hang, use highly lightfast paints: ASTM I or II (Daniel Smith), +++ (Van Gogh) or AA and A (Winsor & Newton); and hang it away from direct sun.')],
+      [tr('La cartela', 'The label'), tr('Junto a la obra, una etiqueta con el título, el autor, el año, la técnica y las medidas (alto × ancho, en cm). Si quieres, una línea sobre el patrón: de dónde es y de qué libro sale. En «6 · Obra» se hace sola.', 'Next to the work, a label with the title, the artist, the year, the medium and the size (height × width, in cm). If you like, one line about the pattern: where it comes from and which book it is from. «6 · Artwork» makes it for you.')],
+      [tr('Una serie', 'A series'), tr('Las exposiciones suelen ser de series: obras del mismo tamaño y el mismo marco, y una paleta con algún color en común, se ven como un conjunto.', 'Exhibitions are usually series: works of the same size and frame, and palettes that share a colour, read as a set.')]];
+    return { t: tr('Acabar, enmarcar y exponer', 'Finishing, framing and exhibiting'),
+      h: `<p>${tr('Lo que va después de pintar, para que la obra se pueda colgar y dure. Para componerla (dónde se corta el patrón, el marco y el aire) y hacer su plantilla y su cartela, abre cualquier patrón y ve a «6 · Obra».', 'What comes after painting, so the work can hang and last. To compose it (where the pattern is cut, the border and the margin) and make its template and label, open any pattern and go to «6 · Artwork».')}</p>
+        <dl class="sab2-dl">${it.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl>` };
+  }
+
   // ---- 19 · Guía de visita: qué patrones de la app hay en cada sala (de los datos de la app)
   function visita() {
     const I = typeof INDICE !== 'undefined' ? INDICE : [];
@@ -233,7 +251,7 @@ const SABER2 = (function () {
         <p class="muted">${tr('Fuente: Jay Bonner, «Islamic Geometric Patterns» (2017), capítulos 2 y 3.', 'Source: Jay Bonner, “Islamic Geometric Patterns” (2017), chapters 2 and 3.')}</p>` };
   }
 
-  const ORDEN = [proporciones, roseton, angulos, dentro, colorSim, viaje, materiales, fuentes, errores, visita, conexiones, dinastias, metodos];
+  const ORDEN = [proporciones, roseton, angulos, dentro, colorSim, viaje, materiales, fuentes, errores, visita, conexiones, dinastias, metodos, exponer];
   function pintar() {
     const el = document.getElementById('saber2'); if (!el) return;
     let abiertas = {}; try { abiertas = JSON.parse(localStorage.getItem('mosaicos-saber2-v1') || '{}') || {}; } catch (e) { }

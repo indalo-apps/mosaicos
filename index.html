@@ -7,7 +7,7 @@
   Mosaicos · Lacería con regla y compás (Real Alcázar de Sevilla y la Alhambra)
   © 2026 Carlos Moreno Otto. Todos los derechos reservados.
 -->
-<meta name="app-version" content="3.20">
+<meta name="app-version" content="3.21">
 <meta name="theme-color" content="#1f5f5b" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#15191a" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -690,6 +690,13 @@ details.plegable[open]>summary::after{transform:rotate(225deg) translate(-2px,-2
 details.plegable[open]>summary{margin-bottom:8px}
 details.plegable>summary:focus-visible{outline:3px solid var(--accent);outline-offset:3px;border-radius:6px}
 @media (prefers-reduced-motion:reduce){details.plegable>summary::after{transition:none}}
+
+/* 3.21 · 6 · Obra: dos campos en fila, la lista de acabado y la vista de la hoja */
+.ob-dos{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ob-lista{margin:0;padding-left:1.2em}.ob-lista li{margin:6px 0}
+.campo textarea{font:inherit;min-height:88px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--btn);color:var(--ink);width:100%;resize:vertical}
+.ob-dib{width:100%;height:auto;max-height:70vh}
+.ob-ley{margin:6px 0 0;text-align:center;font-size:.85em}
 </style>
 <script>
 /* ===== Idioma (v1.5): español o inglés. «Automático» sigue al móvil (español, catalán, gallego y vasco → español) ===== */
@@ -1008,7 +1015,8 @@ const IK = (function(){
   <button role="tab" id="t-trazado" aria-controls="tab-trazado" data-tab="trazado"><span>2</span>Trazar</button>
   <button role="tab" id="t-teselar" aria-controls="tab-teselar" data-tab="teselar"><span>3</span>Teselar</button>
   <button role="tab" id="t-imprimir" aria-controls="tab-imprimir" data-tab="imprimir"><span>4</span>Calcar</button>
-  <button role="tab" id="t-colorear" aria-controls="tab-colorear" data-tab="colorear"><span>5</span>Pintar</button></div></div>
+  <button role="tab" id="t-colorear" aria-controls="tab-colorear" data-tab="colorear"><span>5</span>Pintar</button>
+  <button role="tab" id="t-obra" data-tab="obra"><span>6</span>Obra</button></div></div>
 <section id="tab-trazado" class="tab" role="tabpanel" aria-labelledby="t-trazado">
   <div class="tz">
     <div class="stage"><p class="paso-chip" id="paso-chip" aria-hidden="true"></p><div id="tzsvg" role="img" aria-label="Dibujo del paso"></div><p class="leyenda-paso" id="leyenda-paso" hidden><span class="lp-prev" aria-hidden="true"></span>Lo ya trazado <span class="lp-act" aria-hidden="true"></span>Este paso</p></div>
@@ -1175,6 +1183,7 @@ const ES_EN={
  "Papel de transferencia de grafito entre el dibujo y la hoja. No uses papel carbón de oficina: su tinta no se borra.":"Graphite transfer paper between the drawing and the sheet. Do not use office carbon paper: its ink does not erase.",
  "Calcar":"Transfer",
  "Pintar":"Paint",
+ "Obra":"Artwork",
  "Tu papel":"Your paper",
  "📄 Lámina para pintar":"📄 Coloring sheet",
  "🖼️ Imagen":"🖼️ Image",
@@ -1329,7 +1338,7 @@ const FOTOS = (function () {
   async function guardar(file, m) { const blob = await reducir(file), t = Date.now(); const reg = Object.assign({ k: m.pag + '|' + m.id + '|' + t, t, blob }, m); await tx('readwrite', s => s.put(reg)); return reg; }
   const lista = (f) => tx('readonly', s => s.getAll()).then(L => (L || []).filter(x => (!f || ((!f.pag || x.pag === f.pag) && (!f.id || x.id === f.id)))).sort((a, b) => a.t - b.t)).catch(() => []);
   const borrar = k => tx('readwrite', s => s.delete(k));
-  const ETQ = { proyecto: 'Tu papel', trazar: 'Trazar', trazado: 'Trazar', teselar: 'Teselar', papel: 'Calcar', imprimir: 'Calcar', colorear: 'Pintar' };
+  const ETQ = { proyecto: 'Tu papel', trazar: 'Trazar', trazado: 'Trazar', teselar: 'Teselar', papel: 'Calcar', imprimir: 'Calcar', colorear: 'Pintar', obra: 'Obra' };
   const fecha = t => new Date(t).toLocaleDateString('es-ES', { day: 'numeric', month: 'short' });
   const tarjeta = o => `<section class="tarj fotos-tarj" id="fotos-tarj"><h2 style="margin-top:0">📷 Tu dibujo en fotos</h2>
     <p class="muted" style="margin-top:0">Haz una foto de tu papel al acabar cada etapa y verás cómo avanza. Se guardan solo en este dispositivo; las ves también en «Mis dibujos».</p>
@@ -3518,7 +3527,7 @@ function show(){
   const PS=pasos(),N=PS.length;if(step>N)step=N;if(step<0)step=0;
   try{localStorage.setItem(clave(),step)}catch(e){}
   if(!MODO.c&&step===N)HECHO.marca(PAT.id,'t');pintarHecho(!MODO.c&&step===N);
-  const obj={h:tr('El objetivo','The goal'),t:MODO.c?tr('Esta es la figura que vas a construir. Pulsa «Empezar» para ver el primer paso.','This is the figure you are going to construct. Tap “Start” to see the first step.'):tr(`Este es el mosaico que vas a dibujar, con los colores de ${PAT.coleccion==='alhambra'?'la Alhambra':'el Alcázar'}. Pulsa «Empezar» para ver el primer paso.`,`This is the mosaic you are going to draw, in the ${PAT.coleccion==='alhambra'?'Alhambra':'Alcázar'} colors. Tap “Start” to see the first step.`),c:matchMedia('(pointer:coarse)').matches?tr('También puedes deslizar el dibujo para cambiar de paso.','You can also swipe the drawing to change step.'):''} // v2.15: con ratón no se desliza; ahí ya está el aviso de las flechas del teclado;
+  const obj={h:tr('El objetivo','The goal'),t:MODO.c?tr('Esta es la figura que vas a construir. Pulsa «Empezar» para ver el primer paso.','This is the figure you are going to construct. Tap “Start” to see the first step.'):tr(`Este es el mosaico que vas a dibujar, con los colores ${PAT.coleccion==='alhambra'?'de la Alhambra':'del Alcázar'}. Pulsa «Empezar» para ver el primer paso.`,`This is the mosaic you are going to draw, in the ${PAT.coleccion==='alhambra'?'Alhambra':'Alcázar'} colors. Tap “Start” to see the first step.`),c:matchMedia('(pointer:coarse)').matches?tr('También puedes deslizar el dibujo para cambiar de paso.','You can also swipe the drawing to change step.'):''} // v2.15: con ratón no se desliza; ahí ya está el aviso de las flechas del teclado;
   const s=step===0?obj:PS[step-1];
   const etq=step===0?tr('Objetivo','Goal'):tr(`Paso ${step} de ${N}`,`Step ${step} of ${N}`);
   document.getElementById('stepn').textContent=etq;
@@ -3938,8 +3947,8 @@ const PDFS = (function () {
       // Kit 1.5: polígono relleno de gris (0 negro, 1 blanco), sin borde; pts en cm
       relleno(pts, g) { if (pts.length < 3) return; ops.push(`${g} g ` + pts.map((q, i) => `${X(q.x)} ${Y(q.y)} ${i ? 'l' : 'm'}`).join(' ') + ' h f'); },
       // Texto en Helvetica (WinAnsi: vale para las letras del español)
-      texto(x, y, t, pt = 9, g = 0.25) {
-        if (typeof INGLES !== 'undefined' && INGLES) t = INGLES.t(t);   // kit 1.6: en inglés, también el texto de los PDF
+      texto(x, y, t, pt = 9, g = 0.25, tal) {
+        if (!tal && typeof INGLES !== 'undefined' && INGLES) t = INGLES.t(t);   // kit 1.6: en inglés, también el texto de los PDF; kit 1.9: «tal», lo que escribe el usuario va tal cual
         const W = { '‘': '\\221', '’': '\\222', '“': '\\223', '”': '\\224', '–': '\\226', '—': '\\227', '…': '\\205', '€': '\\200' };
         const s = Array.from(t).map(ch => { const c = ch.charCodeAt(0); if (ch === '(' || ch === ')' || ch === '\\') return '\\' + ch; if (c < 128) return ch; if (c < 256) return '\\' + c.toString(8).padStart(3, '0'); return ch === '·' ? '\\267' : W[ch] || '?'; }).join('');
         ops.push(`BT /F1 ${pt} Tf ${g} g ${X(x)} ${Y(y)} Td (${s}) Tj ET`);
@@ -4112,6 +4121,24 @@ const SABER2 = (function () {
         <p class="muted">${tr('«Compara tu dibujo», en «4 · Calcar», marca dónde se separa tu trazo del patrón.', '«Compare your drawing», in «4 · Trace», marks where your line strays from the pattern.')}</p>` };
   }
 
+  // ---- 3.21 · Acabar, enmarcar y exponer: lo que va después de pintar, para colgar la obra
+  function exponer() {
+    const it = [
+      [tr('El papel', 'The paper'), tr('Para una obra, papel de acuarela de algodón de 300 g, de grano fino: aguanta el lápiz, la goma y varias capas sin estropearse. Encíntalo a una tabla antes de calcar y no lo sueltes hasta que todo esté seco.', 'For a finished work, 300 gsm cotton watercolour paper, hot-pressed or fine grain: it takes pencil, eraser and several layers without damage. Tape it to a board before tracing and leave it taped until everything is dry.')],
+      [tr('Las líneas', 'The lines'), tr('Repásalas con rotulador de tinta pigmentada, resistente al agua y a la luz (de 0,1 a 0,3 mm), o con plumilla o tiralíneas y tinta china. Déjalas secar antes de pintar; si las repasas al final, que la acuarela esté seca del todo.', 'Ink them with a pigment-ink fineliner that is waterproof and lightfast (0.1 to 0.3 mm), or with a dip pen or ruling pen and Indian ink. Let them dry before painting; if you ink at the end, the watercolour must be completely dry.')],
+      [tr('El oro', 'Gold'), tr('El oro en pintura (acuarela metálica o gouache) va al final. El pan de oro va antes que los colores de alrededor: la mixtión, el pegamento del oro, se pega también a la pintura y el oro se queda donde no debe.', 'Gold paint (metallic watercolour or gouache) goes on last. Gold leaf goes on before the surrounding colours: the size, the glue for the leaf, also sticks to paint and the gold stays where it should not.')],
+      [tr('Limpiar y aplanar', 'Cleaning and flattening'), tr('Con todo seco, quita el grafito que sobre con goma moldeable, a toques, sin frotar sobre la pintura. Si la hoja se ha ondulado, humedece un poco el revés y déjala un día bajo peso, entre papeles secantes.', 'When everything is dry, lift leftover graphite with a kneaded eraser, dabbing rather than rubbing over the paint. If the sheet has cockled, dampen the back slightly and leave it under weight for a day, between blotting papers.')],
+      [tr('Firmar', 'Signing'), tr('A lápiz o con la tinta del dibujo, pequeño, en el margen de abajo a la derecha, fuera del marco y dentro de la ventana del paspartú. Detrás, a lápiz: título, año, técnica y papel.', 'In pencil or with the drawing ink, small, in the bottom right margin, outside the border and inside the mat window. On the back, in pencil: title, year, medium and paper.')],
+      [tr('Fotografiarla', 'Photographing it'), tr('Sin cristal, con luz de día difusa y sin sol directo; el móvil paralelo a la hoja y un poco lejos (con zoom, no con gran angular), para que los bordes salgan rectos. Ajusta el blanco tocando el papel y recorta después.', 'Without glass, in soft daylight with no direct sun; hold the phone parallel to the sheet and a little way back (zoom in rather than going wide), so the edges stay straight. Set the white balance on the paper and crop afterwards.')],
+      [tr('Enmarcar', 'Framing'), tr('Paspartú y cartón de fondo de conservación (sin ácido), de 5 a 8 cm de ancho, a veces algo más ancho abajo. La hoja se sujeta por arriba con bisagras de papel japonés, nunca con celo, y el cristal, mejor con filtro UV, no debe tocar el papel: el paspartú los separa.', 'Conservation (acid-free) mat and backing board, 5 to 8 cm wide, sometimes a little wider at the bottom. Hinge the sheet at the top with Japanese paper hinges, never with sticky tape, and keep the glass, ideally UV-filtering, off the paper: the mat holds them apart.')],
+      [tr('La luz', 'Light'), tr('La acuarela se aclara con la luz. Para una obra que se va a colgar, usa pinturas de solidez alta: ASTM I o II (Daniel Smith), +++ (Van Gogh) o AA y A (Winsor & Newton); y cuélgala lejos del sol directo.', 'Watercolour fades in light. For a work that will hang, use highly lightfast paints: ASTM I or II (Daniel Smith), +++ (Van Gogh) or AA and A (Winsor & Newton); and hang it away from direct sun.')],
+      [tr('La cartela', 'The label'), tr('Junto a la obra, una etiqueta con el título, el autor, el año, la técnica y las medidas (alto × ancho, en cm). Si quieres, una línea sobre el patrón: de dónde es y de qué libro sale. En «6 · Obra» se hace sola.', 'Next to the work, a label with the title, the artist, the year, the medium and the size (height × width, in cm). If you like, one line about the pattern: where it comes from and which book it is from. «6 · Artwork» makes it for you.')],
+      [tr('Una serie', 'A series'), tr('Las exposiciones suelen ser de series: obras del mismo tamaño y el mismo marco, y una paleta con algún color en común, se ven como un conjunto.', 'Exhibitions are usually series: works of the same size and frame, and palettes that share a colour, read as a set.')]];
+    return { t: tr('Acabar, enmarcar y exponer', 'Finishing, framing and exhibiting'),
+      h: `<p>${tr('Lo que va después de pintar, para que la obra se pueda colgar y dure. Para componerla (dónde se corta el patrón, el marco y el aire) y hacer su plantilla y su cartela, abre cualquier patrón y ve a «6 · Obra».', 'What comes after painting, so the work can hang and last. To compose it (where the pattern is cut, the border and the margin) and make its template and label, open any pattern and go to «6 · Artwork».')}</p>
+        <dl class="sab2-dl">${it.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl>` };
+  }
+
   // ---- 19 · Guía de visita: qué patrones de la app hay en cada sala (de los datos de la app)
   function visita() {
     const I = typeof INDICE !== 'undefined' ? INDICE : [];
@@ -4200,7 +4227,7 @@ const SABER2 = (function () {
         <p class="muted">${tr('Fuente: Jay Bonner, «Islamic Geometric Patterns» (2017), capítulos 2 y 3.', 'Source: Jay Bonner, “Islamic Geometric Patterns” (2017), chapters 2 and 3.')}</p>` };
   }
 
-  const ORDEN = [proporciones, roseton, angulos, dentro, colorSim, viaje, materiales, fuentes, errores, visita, conexiones, dinastias, metodos];
+  const ORDEN = [proporciones, roseton, angulos, dentro, colorSim, viaje, materiales, fuentes, errores, visita, conexiones, dinastias, metodos, exponer];
   function pintar() {
     const el = document.getElementById('saber2'); if (!el) return;
     let abiertas = {}; try { abiertas = JSON.parse(localStorage.getItem('mosaicos-saber2-v1') || '{}') || {}; } catch (e) { }
@@ -4258,11 +4285,11 @@ function mostrar(v){tono(null);['inicio','aprender','alicatados','mis','recorrid
 function inicio(){mostrar('inicio');cab('Mosaicos',tr('Lacería con regla y compás','Strapwork with ruler and compass'),null,'');
   const u=store.get(ULT,null);let html='';
   if(u){const m=u.match(/^a\/([\w-]+)\/(\w+)$/),c=u.match(/^c\/([\w-]+)$/);
-    if(m&&PATS[m[1]]){const p=PATS[m[1]],e={trazado:tr('Trazar','Draw'),teselar:tr('Teselar','Tessellate'),colorear:tr('Pintar','Paint'),imprimir:tr('Calcar','Transfer')}[m[2]]||'';
+    if(m&&PATS[m[1]]){const p=PATS[m[1]],e={trazado:tr('Trazar','Draw'),teselar:tr('Teselar','Tessellate'),colorear:tr('Pintar','Paint'),imprimir:tr('Calcar','Transfer'),obra:tr('Obra','Artwork')}[m[2]]||'';
       html=`${miniatura(p).replace('width="48" height="48"','width="44" height="44"')}<span><small>${tr('Seguir donde lo dejaste','Continue where you left off')}</small><b>${p.nombre} · ${e}</b></span>`;}
     else if(c){const k=CONS.L.find(x=>x.id===c[1]);if(k)html=`${mini(k)}<span><small>${tr('Seguir donde lo dejaste','Continue where you left off')}</small><b>${lt(k.nombre)}</b></span>`;}}
   // 3.2: si lo último que se abrió es de Estrellas o de Rosetas (con su resumen), se sigue allí
-  const R=resumenCol(),ICO=ICO_COL,ETQ={proyecto:tr('Tu papel','Your paper'),trazar:tr('Trazar','Draw'),teselar:tr('Teselar','Tessellate'),papel:tr('Calcar','Transfer'),colorear:tr('Pintar','Paint')};
+  const R=resumenCol(),ICO=ICO_COL,ETQ={proyecto:tr('Tu papel','Your paper'),trazar:tr('Trazar','Draw'),teselar:tr('Teselar','Tessellate'),papel:tr('Calcar','Transfer'),colorear:tr('Pintar','Paint'),obra:tr('Obra','Artwork')};
   const otra=R.ultimo&&ICO[R.ultimo.pag]&&R.ultimo.t>(store.get(ULT+'-t',0)||0)?R.ultimo:null;
   if(otra)html=`<img src="${ICO[otra.pag]}" alt="" width="44" height="44" class="seguir-ic"><span><small>${tr('Seguir donde lo dejaste','Continue where you left off')} · ${otra.coleccion}</small><b>${otra.nombre} · ${ETQ[otra.etapa]||''}</b></span>`;
   $('seguir').hidden=!html;if(html){$('seguir').innerHTML=html;$('seguir').href=otra?otra.pag+otra.h:'#'+u;}
@@ -4308,7 +4335,7 @@ function alicatados(col){col=col||'alcazar';mostrar('alicatados');tono(col);cons
 // ---- Alicatado en 4 etapas
 // 3.15: Tu papel, Teselar, Calcar y Pintar de los alicatados son ya los del motor común (alicatados.html), como en Estrellas y Rosetas.
 // Aquí queda Trazar (con los pasos del libro, comprobar, entintar y el taller). 3.18: el código de las etapas viejas, borrado.
-const ETAPA_NUEVA={proyecto:'proyecto',teselar:'teselar',imprimir:'papel',colorear:'colorear'};
+const ETAPA_NUEVA={proyecto:'proyecto',teselar:'teselar',imprimir:'papel',colorear:'colorear',obra:'obra'};
 window.etapaNueva=(id,etapa)=>{if(!ETAPA_NUEVA[etapa])return false;location.href='alicatados.html#e/'+id+'/'+ETAPA_NUEVA[etapa];return true;};
 // 3.16: abrir un alicatado sin etapa lleva la primera vez a «1 · Tu papel» (el orden del trabajo en papel); después, a Trazar
 const papelTrazar=id=>{try{return (JSON.parse(localStorage.getItem('mosaicos-papel-trazar')||'{}'))[id]||null;}catch(e){return null;}};
@@ -4615,6 +4642,7 @@ velar();
    herramientas/version.js añade aquí cada versión (en español y en inglés). */
 const NOV=(function(){
   const NOVEDADES_EN=[
+    ["3.21",["🖼 New stage “6 · Artwork”: choose the sheet (including full sheets and frame sizes), where the pattern is cut (through the centres, with matching edges), the border (fillet line, strap or chequered band) and the margin; with an actual-size PDF template, the image and the mat and frame sizes","🏷 Artwork label (10 × 6.5 cm) and an A5 sheet with the construction, ready to print and cut","📖 Learn more: “Finishing, framing and exhibiting” (lines, gold, signing, photographing, mat, glass and lightfastness)","🎨 Paint: “Painting order”, the batches and “How much mix” now always name the colour (some colours used to show just “colour”)"]],
     ["3.20",["🌐 “Explore the angle” and the classroom worksheets (primary and secondary) now appear in English when the app is in English.","✏️ Create your star: it no longer says that 5 parts cannot be made exactly with compasses (the pentagon can)."]],
     ["3.19",["📜 More to know: dynasties and patterns, from the Umayyads to the Mughals, with a time bar and links to each one’s patterns (after Jay Bonner)","⭐ Explore the angle: four new grids (3.12.12, 4.6.12, 3.4.6.4 and 3.3.3.4.4) and buttons for Bonner’s acute, median and obtuse families","🧭 More to know: how they were designed, with the four families, five methods and four line treatments"]],
     ["3.18",["💬 Stars: every step of Eric Broug’s patterns explains its why with its own text (why that division, that figure or that line)","🗺 Map of places: each building with checked coordinates, its source and a map link","📚 More to know: √2 and √3, from rosette to mosaic, angles at the knots, patterns within patterns, colour symmetry, the same pattern in different places, materials, classical sources, common mistakes, a visiting guide and connections","🧹 Lighter Mosaicos: the old stages’ code is gone (Tessellate, Trace and Paint are the shared ones)"]],
@@ -4683,6 +4711,7 @@ const NOV=(function(){
     ["1.1",["📲 Installs on your phone like an app","📶 Works offline","🔄 Updates itself"]],
   ];
   const NOVEDADES_ES=[
+    ["3.21",["🖼 Nueva etapa «6 · Obra»: eliges la hoja (también pliegos y tamaños de marco), dónde se corta el patrón (por los centros, con los bordes iguales), el marco (filete, cinta o cenefa ajedrezada) y el aire; con su plantilla en PDF a tamaño real, la imagen y las medidas del paspartú y del marco","🏷 Cartela de la obra (10 × 6,5 cm) y ficha A5 con la construcción, listas para imprimir y recortar","📖 Saber más: «Acabar, enmarcar y exponer» (líneas, oro, firma, foto, paspartú, cristal y solidez a la luz)","🎨 Pintar: «Orden para pintar», las tandas y «Cuánta mezcla» ya dicen siempre el nombre del color (antes salía «color» con algunos colores)"]],
     ["3.20",["🌐 «Explorar el ángulo» y las fichas para clase (Primaria y ESO) ya salen en inglés si la app está en inglés.","✏️ Crea tu estrella: ya no dice que 5 partes no salen exactas con compás (el pentágono sí sale)."]],
     ["3.19",["📜 Saber más: dinastías y patrones, de los omeyas a los mogoles, con una barra de tiempo y enlaces a los patrones de cada una (según Jay Bonner)","⭐ Explorar el ángulo: cuatro redes nuevas (3.12.12, 4.6.12, 3.4.6.4 y 3.3.3.4.4) y botones para las familias aguda, mediana y obtusa de Bonner","🧭 Saber más: cómo se diseñaban, con las cuatro familias, cinco métodos y cuatro maneras de dibujar la línea"]],
     ["3.18",["💬 Estrellas: cada paso de los patrones de Eric Broug explica su porqué con un texto propio (por qué esa división, esa figura o esa línea)","🗺 Mapa de lugares: cada edificio con sus coordenadas comprobadas, su fuente y un enlace al mapa","📚 Saber más: proporciones √2 y √3, del rosetón al mosaico, ángulos en los nudos, patrones dentro de patrones, simetría de color, el mismo patrón en lugares distintos, materiales, fuentes clásicas, errores típicos, guía de visita y conexiones","🧹 Mosaicos más ligero: fuera el código de las etapas viejas (Teselar, Calcar y Pintar ya son los comunes)"]],

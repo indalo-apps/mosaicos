@@ -233,7 +233,7 @@
     if (volver) { $('volver-t').textContent = volver.t; $('volver-sr').textContent = ''; $('volver').setAttribute('aria-label', 'Volver a ' + volver.t); $('volver').onclick = () => { if (volver.url) location.href = volver.url; else location.hash = volver.h; }; }
   }
   function ruta() {
-    const h = location.hash.replace(/^#/, ''), m = h.match(/^e\/([\w-]+)(?:\/(proyecto|trazar|teselar|colorear|papel))?$/);
+    const h = location.hash.replace(/^#/, ''), m = h.match(/^e\/([\w-]+)(?:\/(proyecto|trazar|teselar|colorear|papel|obra))?$/);
     if (m && porId(m[1]) && COL.trazarExterno && (m[2] || 'trazar') === 'trazar') { location.replace(COL.trazarExterno(m[1])); return; }
     if (m && porId(m[1])) verEstrella(porId(m[1]), m[2] === 'teselar' && suelto(porId(m[1])) ? 'trazar' : m[2] || 'trazar'); else verInicio();
     DIBUJO.encendida.aplicar();
@@ -252,7 +252,7 @@
   function verInicio() {
     cabecera(null); document.title = COL.nombre; pantalla = null;
     const u = EST.ultimo && porId(EST.ultimo.id);
-    const ETAPA = { proyecto: 'Tu papel', trazar: 'Trazar', teselar: 'Teselar', papel: 'Calcar', colorear: 'Pintar' };
+    const ETAPA = { proyecto: 'Tu papel', trazar: 'Trazar', teselar: 'Teselar', papel: 'Calcar', colorear: 'Pintar', obra: 'Obra' };
     // Con libros (Estrellas): selector de libro y, en el segundo, los dibujos por niveles
     const LB = COL.libros, libro = LB ? (LB[EST.libro] ? +EST.libro : +Object.keys(LB)[0]) : 0;
     const lista = LB ? PATS.filter(p => (p.libro || 1) === libro) : PATS, L = LB ? LB[libro] : COL;
@@ -293,7 +293,7 @@
     EST.ultimo = { id: pat.id, etapa }; if (COL.libros) EST.libro = pat.libro || 1; guardar();
     resumir({ h: '#e/' + pat.id + '/' + etapa, nombre: pat.nombre, etapa });
     // Orden del trabajo en papel (3.10): elegir la hoja, trazar, teselar con papel cebolla, calcar al papel de acuarela y pintar
-    const ET = [['proyecto', 'Tu papel'], ['trazar', 'Trazar'], ...(suelto(pat) ? [] : [['teselar', 'Teselar']]), ['papel', 'Calcar'], ['colorear', 'Pintar']];
+    const ET = [['proyecto', 'Tu papel'], ['trazar', 'Trazar'], ...(suelto(pat) ? [] : [['teselar', 'Teselar']]), ['papel', 'Calcar'], ['colorear', 'Pintar'], ['obra', 'Obra']];
     main.innerHTML = `
       <div class="ficha">${mini(pat)}<div><h1>${esc(pat.nombre)}</h1><a class="mapa" href="https://www.google.com/maps/search/?api=1&amp;query=${encodeURIComponent(pat.lugar + ', ' + pat.ciudad)}" target="_blank" rel="noopener"><span class="pin" aria-hidden="true">📍</span><span><u>${esc(pat.lugar)}, ${esc(pat.ciudad)}</u> · ${esc(COL.fechaFicha(pat))}<span class="sr-only"> (ver en Google Maps)</span></span></a></div></div>
       ${etapa === 'trazar' ? `<p class="intro">${esc(pat.intro)}</p>` : ''}
@@ -302,13 +302,13 @@
     // Alicatados (adaptador): Trazar sigue en Mosaicos, con los pasos del libro
     main.querySelectorAll('[data-et]').forEach(b => b.onclick = () => { if (b.dataset.et === 'trazar' && COL.trazarExterno) { location.href = COL.trazarExterno(pat.id); return; } if (b.dataset.et !== etapa) { history.replaceState(null, '', '#e/' + pat.id + '/' + b.dataset.et); verEstrella(pat, b.dataset.et); main.querySelector('[aria-selected="true"]').focus(); } });
     pantalla = etapa; llenarMinis();
-    if (etapa === 'trazar') trazar(pat); else if (etapa === 'teselar') teselar(pat); else if (etapa === 'colorear') colorear(pat); else papel(pat, etapa === 'proyecto' ? 'proyecto' : 'calcar');
+    if (etapa === 'trazar') trazar(pat); else if (etapa === 'teselar') teselar(pat); else if (etapa === 'colorear') colorear(pat); else if (etapa === 'obra') obra(pat); else papel(pat, etapa === 'proyecto' ? 'proyecto' : 'calcar');
     // 3.14 · Fotos de tu papel, por etapas (también en «Mis dibujos» de la portada)
     if (typeof FOTOS !== 'undefined') { const fo = { pag: COL.pagina, id: pat.id, nombre: pat.nombre, etapa }, pf = $('etapa').querySelector('.panel') || $('etapa'); pf.insertAdjacentHTML('beforeend', FOTOS.tarjeta(fo)); FOTOS.enlazar(fo, pf); }
     plegar(etapa);
   }
   // 3.17 · Tarjetas que se pliegan (Calcar y Pintar eran de 6 a 8 pantallas): se abren al tocar el título y se recuerda
-  const PLEGAR = { papel: ['Marcapáginas calado', 'Compara tu dibujo', 'Pasar al papel de acuarela'], colorear: ['Al pintar con acuarela', 'Cuánta mezcla preparar'], '*': ['Tu dibujo en fotos'] };
+  const PLEGAR = { papel: ['Marcapáginas calado', 'Compara tu dibujo', 'Pasar al papel de acuarela'], colorear: ['Al pintar con acuarela', 'Cuánta mezcla preparar'], obra: ['Presentarla', 'Cartela de la obra', 'Acabar y exponer'], '*': ['Tu dibujo en fotos'] };
   function plegar(etapa) {
     const tit = [...(PLEGAR[etapa] || []), ...PLEGAR['*']], ab = EST.abiertas || (EST.abiertas = {});
     $('etapa').querySelectorAll('section.tarj').forEach(sec => {
@@ -801,9 +801,10 @@
     $('etapa').addEventListener('click', e => { if (e.target.closest('[data-p]') && palDe(pat, st.colores)) { delete st.cintaUsr; setTimeout(() => { guardar(); repintar(); poner(); }, 0); } else setTimeout(poner, 0); });
     poner();
   }
-  function svgColor(pat, cols, lin, sel, h, aqui) {
+  // red (3.21, «6 · Obra»): el mosaico entero, sin el recorte ni el giro de Teselar
+  function svgColor(pat, cols, lin, sel, h, aqui, red) {
     h = h || pat.vistaRep;
-    const { caras } = CARAS.calcular(pat), L = LINEAS[lin] || LINEAS.tinta, Rc = recorte(pat), g = giroDe(pat), hv = g ? h * Math.SQRT2 : h;
+    const { caras } = CARAS.calcular(pat), L = LINEAS[lin] || LINEAS.tinta, Rc = !red && recorte(pat), g = red ? 0 : giroDe(pat), hv = g ? h * Math.SQRT2 : h;
     // Recortado en rombo (Teselar): solo las figuras de dentro, y sus contornos como líneas
     if (Rc) {
       const mismo = d => aqui && Math.abs(aqui.x - d.x) < 1e-6 && Math.abs(aqui.y - d.y) < 1e-6;
@@ -842,8 +843,7 @@
   // Nombre de un color: la pintura de la carta elegida (si hay) o el nombre en su paleta
   function nombreColor(h) {
     const r = CARTAS[EST.carta] && ACUARELA.pintura(EST.carta, h); if (r) return (r[1] ? '' : '≈ ') + ACUARELA.nombre(r[0]);
-    for (const P of PALETAS) for (const [n, x] of P.c) if (x.toLowerCase() === h.toLowerCase()) return n;
-    return 'color';
+    return ACUARELA.nombreLibre(h, PALETAS.flatMap(P => P.c));   // 3.21: nunca solo «color» (salía con los colores de «Otro color» o de versiones viejas)
   }
   // Los colores usados, de claro a oscuro, con su número (el mismo en las tandas y en la plantilla numerada)
   function leyenda(colores) {
@@ -968,11 +968,7 @@
   // Colorear un rosetón suelto: sus piezas dentro de la circunferencia (como en Estrellas)
   function colorearSuelto(pat) {
     const st = PP(pat.id), { caras, ngrupos } = CARAS.calcular(pat), PVs = VECINAS.deLados(caras);
-    const svg = (cols, lin, sel) => {
-      const L = LINEAS[lin] || LINEAS.tinta;
-      const pieza = (i, c) => `<path class="cara${i === sel ? ' sel aqui' : ''}" data-i="${i}" d="M${c.v.map(p => f(p.x) + ' ' + f(-p.y)).join('L')}Z" fill="${cols[i] || '#fffdf8'}"/>`;
-      return `<rect x="-1.17" y="-1.17" width="2.34" height="2.34" fill="none"/>` + caras.map((c, i) => pieza(i, c)).join('') + `<g style="--d-tinta:${L[1]}">${tintaFinal(pat)}</g>` + (pat.marco === 'hexagono' ? '' : bordeSVG(pat, `fill="none" stroke="${L[1]}" stroke-width="1.5" vector-effect="non-scaling-stroke"`));
-    };
+    const svg = (cols, lin, sel) => svgSuelto(pat, cols, lin, sel);
     DIBUJO.colorear({
       cont: $('etapa'), st, prefs: EST, guardar, caras, ngrupos, nombre: pat.nombre,
       app: { nombre: COL.nombre, web: COL.web },
@@ -983,6 +979,12 @@
       otroColor: !!COL.otroColor, alPintar: () => pintarTandas(st, PVs)
     });
     consejosPintar(st, PVs, pat); empezarConColor(st); botonGrises();
+  }
+  // El rosetón suelto coloreado (también para «6 · Obra», 3.21)
+  function svgSuelto(pat, cols, lin, sel) {
+    const L = LINEAS[lin] || LINEAS.tinta, { caras } = CARAS.calcular(pat);
+    const pieza = (i, c) => `<path class="cara${i === sel ? ' sel aqui' : ''}" data-i="${i}" d="M${c.v.map(p => f(p.x) + ' ' + f(-p.y)).join('L')}Z" fill="${cols[i] || '#fffdf8'}"/>`;
+    return `<rect x="-1.17" y="-1.17" width="2.34" height="2.34" fill="none"/>` + caras.map((c, i) => pieza(i, c)).join('') + `<g style="--d-tinta:${L[1]}">${tintaFinal(pat)}</g>` + (pat.marco === 'hexagono' ? '' : bordeSVG(pat, `fill="none" stroke="${L[1]}" stroke-width="1.5" vector-effect="non-scaling-stroke"`));
   }
   function colorear(pat) {
     if (suelto(pat)) return colorearSuelto(pat);
@@ -1612,6 +1614,264 @@
     if (que === 'inicio') return (ps[0].cons || []).map(e => el(e, 'c0')).join('');
     if (que === 'lapiz') return ps.flatMap(p => (p.cons || []).filter(e => e.t !== 'x').map(e => el(e, 'c0'))).join('');
     return (ps[0].cons || []).map(e => el(e, 'c0')).join('') + (suelto(pat) ? '' : el(pat.borde, 'borde')) + ch(tintaFinal(pat));
+  }
+
+  // ---------- 6 · Obra (3.21): componer la obra para exponerla, su cartela y el acabado ----------
+  // El patrón se corta por un rectángulo centrado en una pieza (o entre dos). Con «Por los centros», el rectángulo mide justo
+  // medias repeticiones, así que cada borde pasa por centros de piezas y los bordes opuestos quedan iguales. Alrededor va un
+  // marco (filete, cinta o cenefa ajedrezada) y el aire hasta el borde de la hoja, que en parte tapará el paspartú.
+  const OBRA_TAM = [['A4', 21, 29.7, 'A4'], ['A3', 29.7, 42, 'A3'], ['h3141', 31, 41, 'Hoja 31 × 41'], ['h3651', 36, 51, 'Hoja 36 × 51'], ['m4050', 40, 50, 'Marco 40 × 50'], ['m5070', 50, 70, 'Marco 50 × 70'], ['h5676', 56, 76, 'Pliego 56 × 76'], ['medida', 0, 0, 'A medida']];
+  const OBRA_MARCO = { nada: ['Sin marco', 0], filete: ['Filete', 0], cinta: ['Cinta', 0.6], doble: ['Cinta y filete', 1], ajedrez: ['Cenefa ajedrezada', 1] };
+  const MARCOS_TIENDA = [[18, 24], [24, 30], [30, 40], [40, 50], [50, 60], [50, 70], [60, 80], [70, 100], [80, 100], [100, 120]];
+  const enObra = () => typeof INGLES !== 'undefined' && !!INGLES, tx = (es, en) => enObra() ? en : es;
+  const nCm = v => String(+(+v).toFixed(1)).replace('.', ',');
+  const OBRA_DEF = { p: 'A3', o: 'v', w: 40, h: 50, aire: 5, marco: 'cinta', centro: 'pieza', corte: 'simetrico', n: 0 };
+  const obraSt = pat => { const st = PP(pat.id), o = st.obra || (st.obra = {}); for (const k in OBRA_DEF) if (o[k] == null) o[k] = OBRA_DEF[k]; return o; };
+  // Las traslaciones más cortas en horizontal (Tx) y en vertical (Ty), en unidades del patrón; 0 si la red no tiene
+  const PER = {};
+  function periodos(pat) {
+    if (PER[pat.id]) return PER[pat.id];
+    let Tx = 0, Ty = 0;
+    if (!suelto(pat)) for (const d of CARAS.desplazamientos(pat, 8 * Math.max(GEO.len(pat.rep.v1), GEO.len(pat.rep.v2 || pat.rep.v1)) + 4)) {
+      if (Math.abs(d.y) < 1e-6 && d.x > 1e-6 && (!Tx || d.x < Tx)) Tx = d.x;
+      if (Math.abs(d.x) < 1e-6 && d.y > 1e-6 && (!Ty || d.y < Ty)) Ty = d.y;
+    }
+    return (PER[pat.id] = { Tx, Ty });
+  }
+  function obraGeo(pat) {
+    const o = obraSt(pat), T = OBRA_TAM.find(t => t[0] === o.p) || OBRA_TAM[1];
+    let [W, H] = o.p === 'medida' ? [Math.max(10, Math.min(200, +o.w || 40)), Math.max(10, Math.min(200, +o.h || 50))] : [T[1], T[2]];
+    if (o.p !== 'medida' && o.o === 'h') [W, H] = [H, W];
+    const aire = Math.max(0, Math.min(+o.aire || 0, Math.min(W, H) / 2 - 2)), marco = OBRA_MARCO[o.marco] ? o.marco : 'cinta', banda = OBRA_MARCO[marco][1];
+    const aw = W - 2 * aire - 2 * banda, ah = H - 2 * aire - 2 * banda, G = { W, H, aire, marco, banda, cx: W / 2, cy: H / 2, o, ok: aw >= 2 && ah >= 2 };
+    if (!G.ok) return G;
+    if (suelto(pat)) { const R = Math.min(aw, ah) / 2 / 1.17; return Object.assign(G, { R, hw: 1.17 * R, hh: 1.17 * R, c0: GEO.P(0, 0), sim: true }); }
+    const { Tx, Ty } = periodos(pat), n = Math.max(0, Math.min(40, Math.round(+o.n || 0)));
+    const R = n && Tx ? aw / (n * Tx) : medidas(pat).R;
+    let hw = aw / 2, hh = ah / 2, sim = false, falta = false;
+    if (o.corte === 'simetrico' && Tx && Ty) {
+      const sx = Tx * R / 2, sy = Ty * R / 2, nx = Math.floor(hw / sx + 1e-6), ny = Math.floor(hh / sy + 1e-6);
+      if (nx >= 1 && ny >= 1) { hw = nx * sx; hh = ny * sy; sim = true; } else falta = true;
+    }
+    const c0 = o.centro === 'entre' && Tx ? GEO.P(Tx / 2, 0) : GEO.P(0, 0);
+    return Object.assign(G, { R, hw, hh, c0, sim, falta, sinRed: !(Tx && Ty), cols: Tx ? 2 * hw / (Tx * R) : 0, filas: Ty ? 2 * hh / (Ty * R) : 0 });
+  }
+  // El marco, en cm de la hoja: líneas [x1, y1, x2, y2], rellenos {v: [[x, y]…], c} y el rectángulo de fuera
+  function obraMarco(pat, G) {
+    const st = PP(pat.id), L = LINEAS[st.lineas] || LINEAS.tinta, x0 = G.cx - G.hw, x1 = G.cx + G.hw, y0 = G.cy - G.hh, y1 = G.cy + G.hh;
+    const rect = (a, b, c, d) => [[a, b, c, b], [c, b, c, d], [c, d, a, d], [a, d, a, b]];
+    const usados = Object.values(st.colores || {}).filter(h => /^#[0-9a-f]{6}$/i.test(h || ''));
+    const oscuro = usados.length ? usados.reduce((m, h) => ACUARELA.claridad(h) < ACUARELA.claridad(m) ? h : m) : L[1];
+    const claro = pat.cinta ? cintaColores(pat, st.colores || {}, L).rib : '#fffdf8';
+    const r = { lineas: [], rellenos: [], fuera: [x0, y0, x1, y1], tinta: L[1] };
+    if (G.marco === 'nada') return r;
+    r.lineas.push(...rect(x0, y0, x1, y1));
+    if (G.marco === 'cinta' || G.marco === 'doble') {
+      const b = 0.6; r.rellenos.push({ v: [[x0 - b, y0 - b], [x1 + b, y0 - b], [x1 + b, y1 + b], [x0 - b, y1 + b], [x0 - b, y0 - b], [x0, y0], [x0, y1], [x1, y1], [x1, y0], [x0, y0]], c: claro, par: true });
+      r.lineas.push(...rect(x0 - b, y0 - b, x1 + b, y1 + b)); r.fuera = [x0 - b, y0 - b, x1 + b, y1 + b];
+      if (G.marco === 'doble') { const d = 1; r.lineas.push(...rect(x0 - d, y0 - d, x1 + d, y1 + d)); r.fuera = [x0 - d, y0 - d, x1 + d, y1 + d]; }
+    } else if (G.marco === 'ajedrez') {
+      // Dos filas de cuadros alrededor; un número impar de cuadros por lado, para que las cuatro esquinas sean iguales
+      const s = 0.5, lado = l => { let k = Math.max(1, Math.round(l / s)); if ((k + 4) % 2 === 0) k += l / s > k ? 1 : -1; k = Math.max(1, k); return { k, d: l / k }; };
+      const X = lado(x1 - x0), Y = lado(y1 - y0), ox = x0 - 2 * X.d, oy = y0 - 2 * Y.d, nx = X.k + 4, ny = Y.k + 4;
+      for (let i = 0; i < nx; i++) for (let j = 0; j < ny; j++) {
+        if (!(i < 2 || i >= nx - 2 || j < 2 || j >= ny - 2)) continue;
+        const a = ox + i * X.d, b = oy + j * Y.d; r.rellenos.push({ v: [[a, b], [a + X.d, b], [a + X.d, b + Y.d], [a, b + Y.d]], c: (i + j) % 2 ? claro : oscuro });
+      }
+      const ex = ox + nx * X.d, ey = oy + ny * Y.d;
+      r.lineas.push(...rect(ox, oy, ex, ey), ...rect(ox + X.d, oy + Y.d, ex - X.d, ey - Y.d));
+      for (let i = 1; i < nx; i++) { const a = ox + i * X.d; r.lineas.push([a, oy, a, oy + 2 * Y.d], [a, ey - 2 * Y.d, a, ey]); }
+      for (let j = 1; j < ny; j++) { const b = oy + j * Y.d; r.lineas.push([ox, b, ox + 2 * X.d, b], [ex - 2 * X.d, b, ex, b]); }
+      r.fuera = [ox, oy, ex, ey];
+    }
+    return r;
+  }
+  // Paspartú: la ventana deja 1,5 cm de papel blanco alrededor del marco (menos si hay poco aire; la cinta de carrocero tapa unos 2 cm)
+  function obraPaspartu(G, F) {
+    const [a, b, c, d] = F.fuera, e = Math.max(0.3, Math.min(1.5, G.aire - 2)), vw = c - a + 2 * e, vh = d - b + 2 * e, pw = 6;
+    const ew = vw + 2 * pw, eh = vh + 2 * pw, m = MARCOS_TIENDA.map(([p, q]) => G.W > G.H ? [q, p] : [p, q]).find(([p, q]) => p >= ew - 0.5 && q >= eh - 0.5);
+    return { e, vw, vh, ew, eh, tienda: m, corto: G.aire < 2.5 };
+  }
+  function obraSVG(pat, G, img) {
+    const st = PP(pat.id), R = G.R, X0 = G.c0.x - G.W / 2 / R, Y0 = -G.c0.y - G.H / 2 / R, k = v => (+v).toFixed(4);
+    const hv = Math.max(G.hw, G.hh) / R + Math.hypot(G.c0.x, G.c0.y) + 0.8;
+    const cont = suelto(pat) ? svgSuelto(pat, st.colores || {}, st.lineas, -1) : svgColor(pat, st.colores || {}, st.lineas, -1, hv, null, true);
+    const F = obraMarco(pat, G), id = img ? 'obra-ci' : 'obra-cv', P = obraPaspartu(G, F);
+    const poli = q => `<path d="M${q.v.map(([x, y]) => k(x) + ' ' + k(y)).join('L')}Z" fill="${q.c}"${q.par ? ' fill-rule="evenodd"' : ''}/>`;
+    const lin = ([a, b, c, d]) => `<line x1="${k(a)}" y1="${k(b)}" x2="${k(c)}" y2="${k(d)}"/>`;
+    const [a, b, c, d] = F.fuera, vx = (a + c) / 2 - P.vw / 2, vy = (b + d) / 2 - P.vh / 2;
+    const extra = img ? '' : `<rect x="${k(vx)}" y="${k(vy)}" width="${k(P.vw)}" height="${k(P.vh)}" fill="none" stroke="#7a756b" stroke-width="0.05" stroke-dasharray="0.4 0.3"/>`
+      + `<text x="${k(vx + P.vw - 0.3)}" y="${k(d + Math.min(P.e, 1.2) * 0.75 + 0.2)}" font-size="0.55" text-anchor="end" fill="#7a756b" font-style="italic">${esc(tx('firma', 'signature'))}</text>`;
+    return { vb: `${k(X0)} ${k(Y0)} ${k(G.W / R)} ${k(G.H / R)}`, trazo: 0.06 / R,
+      cuerpo: `<g transform="translate(${k(X0)} ${k(Y0)}) scale(${k(1 / R)})"><rect width="${k(G.W)}" height="${k(G.H)}" fill="#fffdf8" stroke="#9a958a" stroke-width="0.06"/></g>`
+        + `<defs><clipPath id="${id}"><rect x="${k(G.c0.x - G.hw / R)}" y="${k(-G.c0.y - G.hh / R)}" width="${k(2 * G.hw / R)}" height="${k(2 * G.hh / R)}"/></clipPath></defs>`
+        + `<g clip-path="url(#${id})">${cont}</g>`
+        + `<g transform="translate(${k(X0)} ${k(Y0)}) scale(${k(1 / R)})">${F.rellenos.map(poli).join('')}<g stroke="${F.tinta}" stroke-width="0.05" stroke-linecap="square">${F.lineas.map(lin).join('')}</g>${extra}</g>` };
+  }
+  // La plantilla a tamaño real (cm de la hoja): las líneas del patrón cortadas por el rectángulo, y el marco
+  function obraDibujar(pat, G, doc) {
+    const R = G.R, x0 = G.cx - G.hw, x1 = G.cx + G.hw, y0 = G.cy - G.hh, y1 = G.cy + G.hh, gl = 0.35, wl = 0.3;
+    if (suelto(pat)) { const X = p => G.cx + p.x * R, Y = p => G.cy - p.y * R; pat.pasos.forEach(p => (p.tinta || []).forEach(e => DIBUJO.poner(doc, e, X, Y, R, gl, wl))); }
+    else {
+      const aCm = q => GEO.P(G.cx + (q.x - G.c0.x) * R, G.cy - (q.y - G.c0.y) * R), base = CARAS.motivo(pat);
+      for (const d of CARAS.desplazamientos(pat, Math.hypot(G.hw, G.hh) / R + Math.hypot(G.c0.x, G.c0.y) + 2))
+        for (const [a, b] of base) { const r = recortar(aCm(GEO.add(a, d)), aCm(GEO.add(b, d)), x0, x1, y0, y1); if (r) doc.linea(r[0].x, r[0].y, r[1].x, r[1].y, gl, wl); }
+    }
+    obraMarco(pat, G).lineas.forEach(([a, b, c, d]) => doc.linea(a, b, c, d, gl, wl));
+  }
+  const medObra = G => `${nCm(G.H)} × ${nCm(G.W)} cm`;   // alto × ancho, como en las cartelas
+  function obraFilas(pat, G) {
+    const F = obraMarco(pat, G), P = obraPaspartu(G, F), [a, b, c, d] = F.fuera;
+    const filas = [['Hoja (ancho × alto)', `${nCm(G.W)} × ${nCm(G.H)} cm`],
+      ['El mosaico (ancho × alto)', `${nCm(2 * G.hw)} × ${nCm(2 * G.hh)} cm`],
+      ['Esquina de arriba a la izquierda del mosaico', `${nCm(G.cx - G.hw)} cm del borde izquierdo · ${nCm(G.cy - G.hh)} cm del de arriba`]];
+    if (!suelto(pat)) filas.push(['En el centro de la hoja', G.o.centro === 'entre' ? 'el punto entre dos piezas' : 'el centro de una pieza'], ['Repeticiones (a lo ancho × a lo alto)', `${nCm(G.cols)} × ${nCm(G.filas)}`], ['Tamaño de la pieza', tamTxt(pat, G.R, 'radio ')]);
+    if (G.marco !== 'nada' && G.marco !== 'filete') filas.push(['Marco por fuera (ancho × alto)', `${nCm(c - a)} × ${nCm(d - b)} cm`]);
+    filas.push(['Aire hasta el borde de la hoja', `${nCm(a)} cm a los lados · ${nCm(b)} cm arriba y abajo`]);
+    return { filas, P };
+  }
+  function obra(pat) {
+    const st = PP(pat.id), o = obraSt(pat), sl = suelto(pat);
+    const btn = (id, L, lab) => `<div class="ops" role="group" aria-label="${lab}" id="${id}">${L.map(([v, t]) => `<button data-v="${v}">${t}</button>`).join('')}</div>`;
+    $('etapa').innerHTML = `
+      <div class="cz">
+        <div class="panel" style="order:2">
+          <section class="tarj"><h2 style="margin-top:0">Tu obra</h2>
+            <p class="muted" style="margin:0 0 8px">Para colgarla, el patrón no se corta donde acaba el papel: se decide dónde se corta, se cierra con un marco y se deja aire alrededor. Los tamaños «Hoja» y «Pliego» son de blocs y pliegos de acuarela; los de «Marco», de marcos de tienda.</p>
+            ${btn('ob-p', OBRA_TAM.map(t => [t[0], t[3]]), 'Tamaño de la hoja')}
+            <div class="mt" id="ob-or">${btn('ob-o', [['v', 'Vertical'], ['h', 'Horizontal']], 'Orientación')}</div>
+            <div class="ob-dos mt" id="ob-med" hidden><label class="campo"><span>Ancho (cm)</span><input type="number" id="ob-w" inputmode="decimal" min="10" max="200" step="0.5"></label><label class="campo"><span>Alto (cm)</span><input type="number" id="ob-h" inputmode="decimal" min="10" max="200" step="0.5"></label></div>
+            <label class="campo mt"><span>Aire hasta el borde de la hoja (cm)</span><input type="number" id="ob-aire" inputmode="decimal" min="0" max="30" step="0.5"></label>
+            <p class="muted" style="margin:6px 0 0">Deja al menos 2,5 cm: la cinta de carrocero tapa unos 2 cm y el paspartú tiene que montar sobre el papel.</p>
+          </section>
+          ${sl ? '' : `<section class="tarj"><h2 style="margin-top:0">Dónde se corta el patrón</h2>
+            <p class="muted" style="margin:0 0 8px">En los zócalos, el alicatado no se corta al azar: se corta por un eje de simetría, de modo que los bordes opuestos quedan iguales, y se cierra con una cinta o una cenefa.</p>
+            <p style="margin:0 0 4px" id="ob-c-l">El corte</p>${btn('ob-corte', [['simetrico', 'Por los centros (bordes iguales)'], ['llenar', 'Llenar el hueco']], 'El corte')}
+            <p style="margin:12px 0 4px">En el centro de la hoja</p>${btn('ob-centro', [['pieza', 'Una pieza'], ['entre', 'Entre dos piezas']], 'En el centro de la hoja')}
+            <label class="campo mt"><span>Repeticiones a lo ancho (0: la pieza de «Tu papel»)</span><input type="number" id="ob-n" inputmode="numeric" min="0" max="40" step="1"></label>
+            <p id="ob-txt" style="margin:8px 0 0"></p>
+          </section>`}
+          <section class="tarj"><h2 style="margin-top:0">El marco</h2>
+            ${btn('ob-marco', Object.entries(OBRA_MARCO).map(([v, [t]]) => [v, t]), 'El marco')}
+            <p class="muted" id="ob-marco-txt" style="margin:8px 0 0"></p>
+          </section>
+          <section class="tarj"><h2 style="margin-top:0">Medidas para dibujarla</h2><ul class="medidas" id="ob-lista"></ul></section>
+          <section class="tarj"><h2 style="margin-top:0">Plantilla e imagen de la obra</h2>
+            <p class="muted" style="margin:0 0 8px">La plantilla es un PDF a tamaño real con el patrón ya cortado y el marco: imprímelo al 100 % y cálcalo a la hoja buena, como en «4 · Calcar». La imagen lleva tus colores de «5 · Pintar».</p>
+            <div class="ops"><button id="ob-pdf">📄 Plantilla de la obra (PDF)</button><button id="ob-a4" hidden>📄 En hojas A4</button><button id="ob-img">🖼 Guardar la imagen</button></div>
+            <p class="muted" id="ob-msg" role="status" style="margin:6px 0 0"></p>
+          </section>
+          <section class="tarj"><h2 style="margin-top:0">Presentarla</h2><ul class="medidas" id="ob-pres"></ul>
+            <p class="muted" id="ob-pres-txt" style="margin:8px 0 0"></p></section>
+          <section class="tarj"><h2 style="margin-top:0">🏷 Cartela de la obra</h2>
+            <p class="muted" style="margin:0 0 8px">La etiqueta que va en la pared junto al cuadro. Se imprime en un A4 al 100 % y se recorta por las marcas.</p>
+            <label class="campo"><span>Título</span><input type="text" id="ct-titulo" autocomplete="off"></label>
+            <label class="campo mt"><span>Autor o autora</span><input type="text" id="ct-autor" autocomplete="name"></label>
+            <div class="ob-dos mt"><label class="campo"><span>Año</span><input type="text" id="ct-anio" inputmode="numeric"></label><label class="campo"><span>Medidas (alto × ancho)</span><input type="text" id="ct-med"></label></div>
+            <label class="campo mt"><span>Técnica</span><input type="text" id="ct-tec"></label>
+            <label class="campo mt"><span>Sobre el patrón (para la ficha)</span><textarea id="ct-texto" rows="4"></textarea></label>
+            <div class="ops mt"><button id="ct-pdf">🏷 Cartela (10 × 6,5 cm)</button><button id="ct-ficha">📄 Ficha A5 con la construcción</button><button id="ct-rehacer">Volver a los textos de la app</button></div>
+            <p class="muted" id="ct-msg" role="status" style="margin:6px 0 0"></p>
+          </section>
+          <section class="tarj"><h2 style="margin-top:0">Acabar y exponer</h2>
+            <ul class="ob-lista">
+              <li><b>Las líneas:</b> repásalas con rotulador de tinta pigmentada resistente al agua y a la luz (0,1 a 0,3 mm), o con plumilla y tinta china, y deja secar antes de la acuarela.</li>
+              <li><b>El oro:</b> en pintura, al final; en pan de oro, antes que los colores de alrededor, porque la mixtión se pega a la pintura.</li>
+              <li><b>Limpiar:</b> con todo seco, quita el grafito que sobre con goma moldeable, a toques y sin frotar.</li>
+              <li><b>Aplanar:</b> si la hoja se ha ondulado, humedece un poco el revés y déjala un día bajo peso, entre papeles secantes.</li>
+              <li><b>Firmar:</b> a lápiz, en el aire de abajo a la derecha, fuera del marco y dentro de la ventana del paspartú. Detrás, el título, el año, la técnica y el papel.</li>
+              <li><b>Enmarcar:</b> paspartú y cartón de conservación (sin ácido), la hoja sujeta con bisagras de papel japonés, nunca con celo, y cristal con filtro UV que no toque el papel.</li>
+              <li><b>La luz:</b> la acuarela se aclara con el sol. Elige pinturas de solidez alta (ASTM I o II; +++ en Van Gogh; AA o A en Winsor &amp; Newton) y cuélgala lejos del sol directo.</li>
+            </ul>
+            <p style="margin:8px 0 0"><a href="index.html#saber">Más en «Saber más › Acabar, enmarcar y exponer»</a></p>
+          </section>
+        </div>
+        <div class="lienzo" style="order:1"><div class="papel-vista" id="ob-vista"></div><p class="muted ob-ley" id="ob-ley"></p></div>
+      </div>`;
+    const marcar = (id, v) => $(id) && $(id).querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === String(v))));
+    const MARCO_TXT = { nada: 'El patrón llega hasta el corte, sin nada alrededor.', filete: 'Una línea de tinta por el corte: lo mínimo para que el borde no quede deshilachado.', cinta: 'Una cinta de 0,6 cm alrededor, del color de la cinta del lazo (o del papel): como si el lazo cerrara el panel.', doble: 'La cinta y, a 0,4 cm, un filete fino: un marco más rico, como en los zócalos.', ajedrez: 'Dos filas de cuadros de unos 5 mm, el oscuro del color más oscuro de tu dibujo. Las cuatro esquinas quedan iguales.' };
+    function pintar() {
+      const G = obraGeo(pat);
+      marcar('ob-p', o.p); marcar('ob-o', o.o); marcar('ob-corte', o.corte); marcar('ob-centro', o.centro); marcar('ob-marco', G.marco);
+      $('ob-or').hidden = o.p === 'medida'; $('ob-med').hidden = o.p !== 'medida';
+      $('ob-marco-txt').textContent = MARCO_TXT[G.marco];
+      if (!G.ok) { $('ob-vista').innerHTML = ''; $('ob-lista').innerHTML = '<li>Con tanto aire no queda sitio para el mosaico: baja el aire o elige una hoja mayor.</li>'; $('ob-pres').innerHTML = ''; $('ob-pres-txt').textContent = ''; $('ob-ley').textContent = ''; ['ob-pdf', 'ob-a4', 'ob-img', 'ct-pdf', 'ct-ficha'].forEach(i => $(i).disabled = true); return; }
+      ['ob-pdf', 'ob-a4', 'ob-img', 'ct-pdf', 'ct-ficha'].forEach(i => $(i).disabled = false);
+      const S = obraSVG(pat, G);
+      $('ob-vista').innerHTML = `<svg class="dib ob-dib" viewBox="${S.vb}" role="img" aria-label="${esc(`Vista de la obra: ${pat.nombre} en una hoja de ${nCm(G.W)} × ${nCm(G.H)} cm, con ${OBRA_MARCO[G.marco][0].toLowerCase()}`)}">${S.cuerpo}</svg>`;
+      $('ob-ley').textContent = (Object.keys(st.colores || {}).length ? '' : 'Aún no has pintado: la vista saldrá con tus colores de «5 · Pintar». ') + 'A rayas, la ventana del paspartú; en cursiva, dónde firmar.';
+      if (!sl) $('ob-txt').textContent = G.sinRed ? 'La red de este patrón no tiene repeticiones en horizontal y en vertical: se llena el hueco.' : G.falta ? 'Con esta pieza no cabe ni media repetición: sube las repeticiones a lo ancho o elige una hoja mayor. Mientras, se llena el hueco.' : G.sim ? `Cada borde pasa por centros de piezas: ${nCm(G.cols)} repeticiones a lo ancho y ${nCm(G.filas)} a lo alto. Lo que sobra va al aire.` : 'El patrón llena todo el hueco y se corta donde caiga: los bordes pueden quedar distintos.';
+      const { filas, P } = obraFilas(pat, G);
+      $('ob-lista').innerHTML = filas.map(([a, b]) => `<li><span>${esc(a)}</span><b class="largo">${esc(b || '')}</b></li>`).join('');
+      $('ob-pres').innerHTML = [['Ventana del paspartú (ancho × alto)', `${nCm(P.vw)} × ${nCm(P.vh)} cm`], ['Con un paspartú de 6 cm, el marco por dentro', `${nCm(P.ew)} × ${nCm(P.eh)} cm`], ['Marco de tienda que vale', P.tienda ? `${P.tienda[0]} × ${P.tienda[1]} cm` : 'a medida']].map(([a, b]) => `<li><span>${a}</span><b>${b}</b></li>`).join('');
+      $('ob-pres-txt').textContent = (P.corto ? '⚠️ Con menos de 2,5 cm de aire, el paspartú tapará el borde del marco o las marcas de la cinta de carrocero. ' : '') + `La ventana deja ${nCm(P.e)} cm de papel blanco alrededor del marco. Si el marco de tienda es mayor, ensancha el paspartú: mejor un poco más ancho abajo que arriba.`;
+      const M = { w: G.W, h: G.H, m: Math.max(1, Math.min(G.aire, 2)) }; $('ob-a4').hidden = DIBUJO.cabeEnA4(M);
+      if (!$('ct-med').dataset.mano) $('ct-med').value = medObra(G);
+    }
+    const cambiar = (k, v) => { o[k] = v; guardar(); pintar(); };
+    [['ob-p', 'p'], ['ob-o', 'o'], ['ob-corte', 'corte'], ['ob-centro', 'centro'], ['ob-marco', 'marco']].forEach(([id, k]) => { if ($(id)) $(id).onclick = e => { const b = e.target.closest('button'); if (b) cambiar(k, b.dataset.v); }; });
+    [['ob-w', 'w'], ['ob-h', 'h'], ['ob-aire', 'aire'], ['ob-n', 'n']].forEach(([id, k]) => { const i = $(id); if (!i) return; i.value = String(o[k]); i.onchange = () => { const v = parseFloat(String(i.value).replace(',', '.')); if (isFinite(v) && v >= 0) cambiar(k, v); else i.value = String(o[k]); }; });
+    const archivo = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^\w-]+/g, '-').replace(/-+/g, '-').replace(/^-|-$/g, '').toLowerCase();
+    const pdf = async a4 => {
+      const G = obraGeo(pat); if (!G.ok) return; const M = { w: G.W, h: G.H, m: Math.max(1, Math.min(G.aire, 2)) };
+      const tit = `${pat.nombre} · obra de ${nCm(G.W)} × ${nCm(G.H)} cm · ${COL.credito(pat)}`;
+      $('ob-msg').textContent = await DIBUJO.entregar((a4 ? DIBUJO.pdfA4 : DIBUJO.pdfPapel)(M, doc => obraDibujar(pat, G, doc), tit), `obra-${pat.id}-${nCm(G.W).replace(',', '.')}x${nCm(G.H).replace(',', '.')}${a4 ? '-hojas-A4' : ''}.pdf`);
+    };
+    $('ob-pdf').onclick = () => pdf(false); $('ob-a4').onclick = () => pdf(true);
+    $('ob-img').onclick = async () => {
+      const G = obraGeo(pat); if (!G.ok) return;
+      try { const S = obraSVG(pat, G, true), b = await DIBUJO.imagen(S.cuerpo, S.vb, { trazo: S.trazo }); $('ob-msg').textContent = await DIBUJO.entregar(b, `obra-${pat.id}.png`); } catch (e) { $('ob-msg').textContent = 'No se ha podido crear la imagen.'; }
+    };
+    // ---- Cartela: lo de la app por defecto; lo escrito a mano se guarda (el autor, para todas las obras)
+    const cred = String(COL.credito(pat)), fuente = (cred.match(/\((.*)\)$/) || [, cred])[1];
+    const fam = sl ? null : FAMILIAS.de(pat);
+    const textoApp = () => tx(`Patrón de ${pat.lugar} (${pat.ciudad})${COL.fechaObra ? ', ' + COL.fechaObra(pat) : ''}.${fam ? ' ' + fam.titulo + '.' : ''} Trazado a mano con regla y compás y pintado a la acuarela. Fuente: ${fuente}.`,
+      `Pattern from ${pat.lugar} (${pat.ciudad})${COL.fechaObra ? ', ' + COL.fechaObra(pat) : ''}. Drawn by hand with ruler and compass and painted in watercolour. Source: ${fuente}.`);
+    const C = st.cartela = Object.assign({}, st.cartela || {});
+    const valores = () => ({ titulo: C.titulo || pat.nombre, autor: EST.autorObra || '', anio: C.anio || String(new Date().getFullYear()), med: C.med || '', tec: C.tec || tx('Acuarela y tinta sobre papel de 300 g', 'Watercolour and ink on 300 gsm paper'), texto: C.texto || textoApp() });
+    const llenar = () => { const v = valores(); $('ct-titulo').value = v.titulo; $('ct-autor').value = v.autor; $('ct-anio').value = v.anio; $('ct-tec').value = v.tec; $('ct-texto').value = v.texto; if (v.med) { $('ct-med').value = v.med; $('ct-med').dataset.mano = '1'; } else delete $('ct-med').dataset.mano; };
+    [['ct-titulo', 'titulo'], ['ct-anio', 'anio'], ['ct-tec', 'tec'], ['ct-texto', 'texto'], ['ct-med', 'med']].forEach(([id, k]) => { $(id).onchange = () => { C[k] = $(id).value.trim(); if (k === 'med') { if (C.med) $(id).dataset.mano = '1'; else delete $(id).dataset.mano; } st.cartela = C; guardar(); if (k === 'med' && !C.med) pintar(); }; });
+    $('ct-autor').onchange = () => { EST.autorObra = $('ct-autor').value.trim(); guardar(); };
+    $('ct-rehacer').onclick = () => { for (const k of ['titulo', 'anio', 'tec', 'texto', 'med']) delete C[k]; st.cartela = C; guardar(); llenar(); pintar(); $('ct-msg').textContent = 'Textos de la app puestos de nuevo (el autor se queda).'; };
+    const leer = () => ({ titulo: $('ct-titulo').value.trim() || pat.nombre, autor: $('ct-autor').value.trim(), anio: $('ct-anio').value.trim(), med: $('ct-med').value.trim(), tec: $('ct-tec').value.trim(), texto: $('ct-texto').value.trim() });
+    $('ct-pdf').onclick = async () => { const G = obraGeo(pat); $('ct-msg').textContent = await DIBUJO.entregar(cartelaPDF(pat, G, leer(), false), `cartela-${pat.id}.pdf`); };
+    $('ct-ficha').onclick = async () => { const G = obraGeo(pat); $('ct-msg').textContent = await DIBUJO.entregar(cartelaPDF(pat, G, leer(), true), `ficha-${pat.id}.pdf`); };
+    llenar(); pintar();
+  }
+  // Texto en líneas de hasta w cm (Helvetica: unas 0,5 veces el cuerpo por letra)
+  function partir(t, w, pt) {
+    const max = Math.max(8, Math.floor(w / (pt * 0.5 / 28.35))), o = [];
+    for (const par of String(t || '').split(/\n+/)) { let l = ''; for (const p of par.split(/\s+/).filter(Boolean)) { if (l && (l + ' ' + p).length > max) { o.push(l); l = p; } else l = l ? l + ' ' + p : p; } if (l) o.push(l); }
+    return o;
+  }
+  // La cartela (10 × 6,5 cm) o la ficha A5, centrada en un A4 con marcas de corte
+  function cartelaPDF(pat, G, c, ficha) {
+    const doc = PDFS.pagina(21, 29.7), w = ficha ? 14.8 : 10, h = ficha ? 21 : 6.5, x0 = (21 - w) / 2, y0 = ficha ? 4.35 : 3, m = ficha ? 1.2 : 0.7, ww = w - 2 * m;
+    for (const [x, y, dx, dy] of [[x0, y0, -1, -1], [x0 + w, y0, 1, -1], [x0, y0 + h, -1, 1], [x0 + w, y0 + h, 1, 1]]) { doc.linea(x + dx * 0.2, y, x + dx * 1, y, 0, 0.15); doc.linea(x, y + dy * 0.2, x, y + dy * 1, 0, 0.15); }
+    doc.texto(x0, y0 - 1.4, ficha ? 'Ficha A5: imprime al 100 % y recorta por las marcas.' : 'Cartela: imprime al 100 % y recorta por las marcas.', 7, 0.5);
+    let y = y0 + m + 0.45;
+    for (const l of partir(c.titulo, ww, ficha ? 16 : 12)) { doc.texto(x0 + m, y, l, ficha ? 16 : 12, 0, true); y += ficha ? 0.7 : 0.5; }
+    y += 0.1;
+    const lin = (t, pt, g) => { for (const l of partir(t, ww, pt)) { doc.texto(x0 + m, y, l, pt, g, true); y += pt * 0.045; } };   // lo escrito en la cartela va tal cual (kit 1.9)
+    if (c.autor || c.anio) lin([c.autor, c.anio].filter(Boolean).join(', '), ficha ? 11 : 9, 0.1);
+    if (c.tec) lin(c.tec, ficha ? 10 : 8, 0.3);
+    if (c.med) lin(c.med, ficha ? 10 : 8, 0.3);
+    if (!ficha) { if (c.texto) { y += 0.15; lin(partir(c.texto, 999, 7).join(' ').split('. ')[0].replace(/\.?$/, '.'), 7, 0.4); } return doc.blob(); }
+    y += 0.4; doc.linea(x0 + m, y, x0 + w - m, y, 0.6, 0.15); y += 0.6;
+    if (c.texto) { lin(c.texto, 9, 0.2); y += 0.3; }
+    // La construcción: la pieza con sus líneas de compás (gris) y el dibujo final (negro), lo más grande que quepa
+    const sitio = y0 + h - m - 0.5 - y; if (sitio < 3) return doc.blob();
+    // Se recorta a la caja de la pieza (o del rosetón), para que no asomen trozos de las vecinas
+    const ps = pat.pasos || [], bv = !suelto(pat) && pat.borde && pat.borde.v, K = bv ? cajaPts(bv) : [-1.17, 1.17, -1.17, 1.17];
+    const Rc = Math.min(ww / (K[1] - K[0]), sitio / (K[3] - K[2])), cx = x0 + w / 2 - (K[0] + K[1]) / 2 * Rc, cy = y + sitio / 2 + (K[2] + K[3]) / 2 * Rc;
+    const X = p => cx + p.x * Rc, Y = p => cy - p.y * Rc, poner = (e, g, wl) => DIBUJO.poner(doc, e, X, Y, Rc, g, wl);
+    doc.recortar(cx + K[0] * Rc - 0.05, cy - K[3] * Rc - 0.05, (K[1] - K[0]) * Rc + 0.1, (K[3] - K[2]) * Rc + 0.1, 0, 0);
+    if (ps.length && !COL.trazarExterno) { ps.forEach(p => (p.cons || []).forEach(e => poner(e, 0.75, 0.12))); ps.forEach(p => (p.tinta || []).forEach(e => poner(e, 0, 0.3))); }
+    else CARAS.motivo(pat).forEach(([a, b]) => doc.linea(X(a), Y(a), X(b), Y(b), 0, 0.3));
+    doc.finRecorte();
+    if (bv) CARAS.segsDe(pat.borde).forEach(([a, b]) => doc.linea(X(a), Y(a), X(b), Y(b), 0.55, 0.15, [1, 1]));
+    doc.texto(x0 + m, y0 + h - m, ps.length && !COL.trazarExterno ? 'La construcción: en gris, las líneas de compás; en negro, el dibujo; a puntos, la pieza que se repite.' : 'El dibujo de la pieza que se repite (a puntos, su borde).', 7, 0.45);
+    return doc.blob();
   }
 
   window[COL.global].ocupado = () => false;

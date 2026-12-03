@@ -32,8 +32,8 @@ const PDFS = (function () {
       // Kit 1.5: polígono relleno de gris (0 negro, 1 blanco), sin borde; pts en cm
       relleno(pts, g) { if (pts.length < 3) return; ops.push(`${g} g ` + pts.map((q, i) => `${X(q.x)} ${Y(q.y)} ${i ? 'l' : 'm'}`).join(' ') + ' h f'); },
       // Texto en Helvetica (WinAnsi: vale para las letras del español)
-      texto(x, y, t, pt = 9, g = 0.25) {
-        if (typeof INGLES !== 'undefined' && INGLES) t = INGLES.t(t);   // kit 1.6: en inglés, también el texto de los PDF
+      texto(x, y, t, pt = 9, g = 0.25, tal) {
+        if (!tal && typeof INGLES !== 'undefined' && INGLES) t = INGLES.t(t);   // kit 1.6: en inglés, también el texto de los PDF; kit 1.9: «tal», lo que escribe el usuario va tal cual
         const W = { '‘': '\\221', '’': '\\222', '“': '\\223', '”': '\\224', '–': '\\226', '—': '\\227', '…': '\\205', '€': '\\200' };
         const s = Array.from(t).map(ch => { const c = ch.charCodeAt(0); if (ch === '(' || ch === ')' || ch === '\\') return '\\' + ch; if (c < 128) return ch; if (c < 256) return '\\' + c.toString(8).padStart(3, '0'); return ch === '·' ? '\\267' : W[ch] || '?'; }).join('');
         ops.push(`BT /F1 ${pt} Tf ${g} g ${X(x)} ${Y(y)} Td (${s}) Tj ET`);

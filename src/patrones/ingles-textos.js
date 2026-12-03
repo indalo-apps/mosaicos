@@ -1762,7 +1762,7 @@ const TEXTOS_EN = {"⚠️ Se confunden con la cinta (casi la misma claridad): %
 "Así quedará tu obra, en una hoja de # × # cm.":"This is how your artwork will look, on a # × # cm sheet.",
 "Así quedará tu obra: # × # repeticiones en una hoja de # × # cm.":"This is how your artwork will look: # × # repeats on a # × # cm sheet.",
 "Ten a mano compás, regla, lápiz, un rotulador y papel vegetal, y pulsa «Empezar».":"Have a compass, ruler, pencil, a pen and tracing paper to hand, and press “Start”.",
-"La plantilla lleva tu obra a tamaño real: el patrón cortado como en «# · Tu papel» y las líneas de su marco; el borde de cada pieza va a rayas finas.":"The template has your artwork at actual size: the pattern cut as in “# · Your paper” and the lines of its border; the edge of each piece is drawn with fine dashes.",
+"La plantilla lleva tu obra a tamaño real: el patrón cortado como en «# · Tu papel» y las líneas de su marco; el borde de cada pieza va a rayas finas. Los SVG para Cricut y corte láser aún no llevan el corte de la obra.":"The template has your artwork at actual size: the pattern cut as in “# · Your paper” and the lines of its border; the edge of each piece is drawn with fine dashes. The SVGs for Cricut and laser cutting do not have the artwork’s cut yet.",
 "tu obra":"your artwork",
 "Vista del papel a medida, con tu obra; %s":"View of the custom paper, with your artwork; %s",
 "Vista del papel a medida y la circunferencia de partida de radio # cm":"View of the custom paper and the starting circle of radius # cm",

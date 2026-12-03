@@ -4,7 +4,7 @@ const { chromium } = require('playwright');
 // 5 puntas: sí se divide de forma exacta (pentágono); el aviso solo sale con 7, 9, 11, 13 y 14
 const ES = /\b(el|la|los|las|del|que|con|una?|por|para|cada|lado|ángulo|puntas|red|de)\b|[áéíóúñ¿¡]/i;
 (async () => {
-  const b = await chromium.launch(), p = await b.newPage({ locale: 'en-US', acceptDownloads: true });
+  const b = await chromium.launch({ executablePath: process.env.CHROME || undefined, args: ['--no-sandbox'] }), p = await b.newPage({ locale: 'en-US', acceptDownloads: true });
   const errores = []; p.on('pageerror', e => errores.push(e.message));
   await p.addInitScript(() => localStorage.setItem('laceria-pref-v1', JSON.stringify({ idioma: 'en' })));
   await p.goto('http://127.0.0.1:8765/index.html#saber'); await p.waitForTimeout(600);

@@ -60,13 +60,15 @@ const num = s => +String(s).replace(',', '.');
       comp(await p.isHidden('#ro-op') && !(await fila('^(Banda para rotular|Lettering band)')), `${T}: al quitar la banda siguen sus medidas`);
       if (!suelto) {
         // ---- 8 · Otros formatos
-        for (const f of ['cuadrado', 'tondo', 'octogono', 'arco']) {
+        for (const f of ['cuadrado', 'tondo', 'octogono', 'arco', 'rombo', 'triangulo']) {
           await clic(`#ob-forma [data-v="${f}"]`);
           const m = (await fila('^(El mosaico|The mosaic)')).match(/[\d.,]+/g).map(num), n = await p.$$eval('#ob-vista svg clipPath > *', l => l[0].tagName + ':' + (l[0].getAttribute('points') || '').split(' ').length);
-          if (f !== 'arco') comp(Math.abs(m[0] - m[1]) < 0.11, `${T} ${f}: el mosaico no es tan ancho como alto (${m})`); else comp(m[1] > m[0] * 0.74, `${T} arco: demasiado bajo (${m})`);
-          comp(f === 'cuadrado' ? /^rect/.test(n) : f === 'tondo' ? n === 'polygon:96' : f === 'octogono' ? n === 'polygon:8' : n === 'polygon:51', `${T} ${f}: el recorte no tiene su forma (${n})`);
-          if (f === 'tondo' || f === 'octogono') comp(await p.$$eval('#ob-vista svg text', l => l.filter(t => /^[ABCD]$/.test(t.textContent)).length) === 0 && /(cada lado|each side)/.test(await p.textContent('#co-cuerpo')), `${T} ${f}: las medidas de control no son las de una forma sin esquinas`);
-          if (f !== 'cuadrado') { comp(await fila(f === 'tondo' ? '^Tondo' : f === 'octogono' ? '^(Octógono|Octagon)' : '^(Arco|Arch)'), `${T} ${f}: faltan sus medidas`); comp(await p.isHidden('#fo-recta') && await p.isHidden('#ob-rot'), `${T} ${f}: siguen el zócalo o la banda`); }
+          if (f === 'triangulo') comp(Math.abs(m[1] / m[0] - Math.sqrt(3) / 2) < 0.01, `${T} triángulo: no es equilátero (${m})`);
+          else if (f === 'rombo') comp(m[0] > 2 && m[1] > 2, `${T} rombo: sin medidas (${m})`);
+          else if (f !== 'arco') comp(Math.abs(m[0] - m[1]) < 0.11, `${T} ${f}: el mosaico no es tan ancho como alto (${m})`); else comp(m[1] > m[0] * 0.74, `${T} arco: demasiado bajo (${m})`);
+          comp(f === 'cuadrado' ? /^rect/.test(n) : f === 'tondo' ? n === 'polygon:96' : f === 'octogono' ? n === 'polygon:8' : f === 'rombo' ? n === 'polygon:4' : f === 'triangulo' ? n === 'polygon:3' : n === 'polygon:51', `${T} ${f}: el recorte no tiene su forma (${n})`);
+          if (f !== 'cuadrado' && f !== 'arco') comp(await p.$$eval('#ob-vista svg text', l => l.filter(t => /^[ABCD]$/.test(t.textContent)).length) === 0 && /(cada lado|each side)/.test(await p.textContent('#co-cuerpo')), `${T} ${f}: las medidas de control no son las de una forma sin esquinas`);
+          if (f !== 'cuadrado') { comp(await fila(f === 'tondo' ? '^Tondo' : f === 'octogono' ? '^(Octógono|Octagon)' : f === 'rombo' ? '^(Rombo|Rhombus)' : f === 'triangulo' ? '^(Triángulo|Triangle)' : '^(Arco|Arch)'), `${T} ${f}: faltan sus medidas`); comp(await p.isHidden('#fo-recta') && await p.isHidden('#ob-rot'), `${T} ${f}: siguen el zócalo o la banda`); }
           comp((await p.textContent('#ob-pasos')).length > 50 && await p.isVisible('.ob-pared'), `${T} ${f}: sin pasos o sin pared`);
           await foto(f);
         }

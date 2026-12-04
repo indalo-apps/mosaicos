@@ -5,13 +5,20 @@ let ok = 0, mal = 0; const comp = (c, m) => c ? ok++ : (mal++, console.log('✗ 
 const cerca = (a, b, e = 1e-6) => Math.abs(a - b) < e;
 // ---- Formas: superficie, convexas y centradas
 const T = O.circulo(20, 25, 10), Oc = O.octogono(20, 25, 10), A = O.arco(20, 25, 8, 14);
+// 3.25 · Rombo y triángulo equilátero
+const Ro = O.rombo(20, 25, 8, 12), Tr = O.triangulo(20, 25, 10, 10 * Math.sqrt(3) / 2);
+comp(cerca(O.area(Ro), 2 * 8 * 12), 'rombo: superficie (la mitad de su caja)');
+comp(JSON.stringify(O.caja(Ro)) === JSON.stringify([12, 13, 28, 37]), 'rombo: su caja no es la pedida');
+const lr = Ro.map((p, i) => Math.hypot(Ro[(i + 1) % 4].x - p.x, Ro[(i + 1) % 4].y - p.y)); comp(lr.every(l => cerca(l, Math.hypot(8, 12))), 'rombo: los cuatro lados no miden lo mismo');
+const lt = Tr.map((p, i) => Math.hypot(Tr[(i + 1) % 3].x - p.x, Tr[(i + 1) % 3].y - p.y)); comp(lt.every(l => cerca(l, 20)), 'triángulo: no es equilátero');
+comp(cerca(O.area(Tr), Math.sqrt(3) / 4 * 400) && Tr[0].y < Tr[1].y, 'triángulo: superficie o punta abajo');
 comp(cerca(O.area(T), Math.PI * 100, 0.3), 'tondo: la superficie no es la del círculo');
 comp(cerca(O.area(Oc), 8 * 100 * Math.tan(Math.PI / 8), 1e-6), 'octógono: superficie');
 comp(cerca(O.area(A), 16 * 20 + Math.PI * 64 / 2, 0.2), 'arco: superficie (rectángulo y media circunferencia)');
 const lados = Oc.map((p, i) => Math.hypot(Oc[(i + 1) % 8].x - p.x, Oc[(i + 1) % 8].y - p.y));
 comp(lados.every(l => cerca(l, lados[0])), 'octógono: los ocho lados no miden lo mismo');
 comp(JSON.stringify(O.caja(A).map(v => +v.toFixed(6))) === JSON.stringify([12, 11, 28, 39]), 'arco: su caja no es la pedida ' + O.caja(A));
-for (const [n, F] of [['tondo', T], ['octógono', Oc], ['arco', A]]) {
+for (const [n, F] of [['tondo', T], ['octógono', Oc], ['arco', A], ['rombo', Ro], ['triángulo', Tr]]) {
   comp(O.dentro(O.P(20, 25), F) && !O.dentro(O.P(20, 60), F), n + ': dentro y fuera');
   // un tramo que cruza la forma queda con los dos extremos en el borde; uno de fuera, nada
   const s = O.segmento(O.P(-5, 26), O.P(60, 26), F);

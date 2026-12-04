@@ -130,7 +130,7 @@ for (const f of precache.filter(f => f !== './')) comprobar(fs.existsSync(path.j
     comprobar(d.t.length === 4 && d.t[2] !== d.t[3] && d.g >= 3, `Damas 36: las dos cintas no salen de colores distintos (${JSON.stringify(d)})`);
     await p.evaluate(() => { const i = document.getElementById('cc-rib'); i.value = '#123456'; i.dispatchEvent(new Event('input', { bubbles: true })); }); await p.waitForTimeout(300);
     comprobar(await p.evaluate(() => [...document.querySelectorAll('#dib .cinta-g')].some(x => /#123456/.test(x.getAttribute('style')))), 'Pintar: «Color de la cinta» no cambia la cinta');
-    await p.goto(URL0 + 'alicatados.html#e/damas36/papel'); await p.waitForTimeout(1000);
+    await p.goto(URL0 + 'alicatados.html#e/damas36/papel'); await p.waitForTimeout(1000); await p.evaluate(() => { const m = document.getElementById('maq'); if (m) m.open = true; });   // 3.34: «Con máquina» va plegado
     for (const id of ['svg-las', 'svg-cel']) {
       const [dl] = await Promise.all([p.waitForEvent('download', { timeout: 8000 }).catch(() => null), p.click('#' + id)]);
       const t = dl ? fs.readFileSync(await dl.path(), 'utf8') : '';
@@ -276,7 +276,7 @@ for (const f of precache.filter(f => f !== './')) comprobar(fs.existsSync(path.j
   comprobar(await p.$$eval('#dib .puente', x => x.length) > 50, 'Lazo de 8: Colorear sin entrelazado');
   await p.goto(URL0 + 'alicatados.html#e/zaguan/colorear'); await p.waitForTimeout(500);
   comprobar(await p.$$eval('#dib .puente', x => x.length) === 0, 'Zaguán (juntas): sale con entrelazado');
-  await p.goto(URL0 + 'alicatados.html#e/lazo8/papel'); await p.waitForTimeout(500);
+  await p.goto(URL0 + 'alicatados.html#e/lazo8/papel'); await p.waitForTimeout(500); await p.evaluate(() => { const m = document.getElementById('maq'); if (m) m.open = true; });
   { const [dl] = await Promise.all([p.waitForEvent('download'), p.click('#svg-rot')]), f = require('path').join(require('os').tmpdir(), 'rot-prueba.svg'); await dl.saveAs(f);
     const t = fs.readFileSync(f, 'utf8'), tr = t.match(/M[\d.,]+L[\d.,]+/g) || [];
     comprobar(/width="210.00mm" height="297.00mm"/.test(t) && tr.length > 100 && new Set(tr).size === tr.length, `SVG de rotulador: ${tr.length} trazos, ${new Set(tr).size} distintos`); }

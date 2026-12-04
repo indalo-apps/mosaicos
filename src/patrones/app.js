@@ -235,7 +235,13 @@
     if (volver) { $('volver-t').textContent = volver.t; $('volver-sr').textContent = ''; $('volver').setAttribute('aria-label', 'Volver a ' + volver.t); $('volver').onclick = () => { if (volver.url) location.href = volver.url; else location.hash = volver.h; }; }
   }
   function ruta() {
-    const h = location.hash.replace(/^#/, ''), m = h.match(/^e\/([\w-]+)(?:\/(proyecto|trazar|teselar|colorear|papel|obra))?$/);
+    // 3.27: también con el nombre que se ve en la pestaña (calcar, pintar, tu-papel); una dirección que no existe ya no abre la lista antigua
+    const ALIAS = { calcar: 'papel', pintar: 'colorear', 'tu-papel': 'proyecto', papelTu: 'proyecto', trazado: 'trazar', teselado: 'teselar' };
+    const h0 = location.hash.replace(/^#/, ''), h = h0.replace(/^(e\/[\w-]+\/)([\w-]+)$/, (x, a, b) => a + (ALIAS[b] || b));
+    if (h !== h0) { history.replaceState(null, '', '#' + h); }
+    let m = h.match(/^e\/([\w-]+)(?:\/(proyecto|trazar|teselar|colorear|papel|obra))?$/);
+    if (!m) { const m2 = h.match(/^e\/([\w-]+)/); if (m2 && porId(m2[1])) { history.replaceState(null, '', '#e/' + m2[1] + '/' + entrada(porId(m2[1]))); m = [h, m2[1], entrada(porId(m2[1]))]; } }
+    if (COL.inicioExterno && /^e\//.test(h) && !(m && porId(m[1]))) { location.replace(COL.inicioExterno()); return; }
     if (m && porId(m[1]) && COL.trazarExterno && (m[2] || 'trazar') === 'trazar') { location.replace(COL.trazarExterno(m[1])); return; }
     if (m && porId(m[1])) verEstrella(porId(m[1]), m[2] === 'teselar' && suelto(porId(m[1])) ? 'trazar' : m[2] || 'trazar'); else verInicio();
     DIBUJO.encendida.aplicar();
@@ -268,7 +274,7 @@
       ${LB ? `<div class="libros-sel mt" role="group" aria-label="Libro">${Object.keys(LB).map(Number).map(k => `<button data-libro="${k}" aria-pressed="${k === libro}"><span class="lb-n">${LB[k].boton}</span><span class="lb-c">${PATS.filter(p => (p.libro || 1) === k).length} dibujos</span></button>`).join('')}</div>` : ''}
       ${grupos.map(([tit, gr]) => `<h2>${tit}</h2>
       <ul class="galeria">${gr.map(p => `<li><a class="tarjeta" href="#e/${p.id}/${entrada(p)}">${mini(p)}<span><b><span class="num">${p.n}</span>${esc(p.nombre)}</b><span class="lugar">${esc(p.lugar)}, ${esc(p.ciudad)} · ${esc(COL.fechaLista(p))}</span>
-        <span class="datos"><span>${p.pasos.length} pasos</span><span>${esc(forma(p))}</span>${dif(p)}</span>${hechos(p.id)}</span></a></li>`).join('')}</ul>`).join('')}
+        <span class="datos">${COL.deMosaicos ? '' : `<span>${p.pasos.length} ${p.pasos.length === 1 ? 'paso' : 'pasos'}</span>`}<span>${esc(forma(p))}</span>${COL.deMosaicos ? '' : dif(p)}</span>${hechos(p.id)}</span></a></li>`).join('')}</ul>`).join('')}
       ${COL.notaLista ? COL.notaLista(libro, lista) : ''}
       ${typeof HANKIN !== 'undefined' ? `<section class="consejos hk-sec"><h2>Explorar: el ángulo de las estrellas</h2><p class="sobre-col">Con una red de polígonos y un solo ángulo salen familias enteras de estrellas (método de Hankin). Mueve el ángulo y mira cómo se abren o se afilan. En «Tu estrella» eliges las puntas y te la llevas al papel.</p><div class="ops"><button id="btn-hankin">⭐ Explorar el ángulo</button><button id="btn-tu-estrella">✏️ Crea tu estrella</button></div></section>` : ''}
       <section class="consejos"><h2>Antes de empezar</h2>${L.corto ? `<p class="sobre-col">${esc(L.texto)}</p>` : ''}<ul>${COL.consejos(libro)}</ul></section>`;
@@ -291,13 +297,13 @@
   let pantalla = null;
   function verEstrella(pat, etapa) {
     // 3.16: la flecha lleva a la colección del dibujo (en los alicatados, a la de Mosaicos: Alcázar o Alhambra), como en Trazar
-    cabecera(COL.volverA ? COL.volverA(pat) : { t: COL.nombre, h: '#inicio' }); document.title = pat.nombre + ' · ' + COL.nombre;
+    cabecera(COL.volverA ? COL.volverA(pat) : { t: COL.nombre, h: '#inicio' }); document.title = pat.nombre + ' · ' + (COL.deMosaicos ? 'Mosaicos' : COL.nombre);
     EST.ultimo = { id: pat.id, etapa }; if (COL.libros) EST.libro = pat.libro || 1; guardar();
     resumir({ h: '#e/' + pat.id + '/' + etapa, nombre: pat.nombre, etapa });
     // Orden del trabajo en papel (3.10): elegir la hoja, trazar, teselar con papel cebolla, calcar al papel de acuarela y pintar
     const ET = [['proyecto', 'Tu papel'], ['trazar', 'Trazar'], ...(suelto(pat) ? [] : [['teselar', 'Teselar']]), ['papel', 'Calcar'], ['colorear', 'Pintar'], ['obra', 'Obra']];
     main.innerHTML = `
-      <div class="ficha">${mini(pat)}<div><h1>${esc(pat.nombre)}</h1><a class="mapa" href="https://www.google.com/maps/search/?api=1&amp;query=${encodeURIComponent(pat.lugar + ', ' + pat.ciudad)}" target="_blank" rel="noopener"><span class="pin" aria-hidden="true">📍</span><span><u>${esc(pat.lugar)}, ${esc(pat.ciudad)}</u> · ${esc(COL.fechaFicha(pat))}<span class="sr-only"> (ver en Google Maps)</span></span></a></div></div>
+      ${COL.deMosaicos ? `<div class="ficha-m"><h1>${esc(pat.nombre)}<span class="sub"><a class="mapa-l" href="https://www.google.com/maps/search/?api=1&amp;query=${encodeURIComponent(pat.lugar + ', ' + pat.ciudad)}" target="_blank" rel="noopener">${esc(pat.lugar)}, ${esc(pat.ciudad)}<span class="sr-only"> (ver en Google Maps)</span></a> · ${esc(COL.fechaFicha(pat))}</span></h1></div>` : `<div class="ficha">${mini(pat)}<div><h1>${esc(pat.nombre)}</h1><a class="mapa" href="https://www.google.com/maps/search/?api=1&amp;query=${encodeURIComponent(pat.lugar + ', ' + pat.ciudad)}" target="_blank" rel="noopener"><span class="pin" aria-hidden="true">📍</span><span><u>${esc(pat.lugar)}, ${esc(pat.ciudad)}</u> · ${esc(COL.fechaFicha(pat))}<span class="sr-only"> (ver en Google Maps)</span></span></a></div></div>`}
       ${etapa === 'trazar' ? `<p class="intro">${esc(pat.intro)}</p>` : ''}
       <div class="etapas" role="tablist" aria-label="Etapas">${ET.map(([k, t], i) => `<button role="tab" aria-selected="${k === etapa}" data-et="${k}"><span class="n">${i + 1}</span>${t}</button>`).join('')}</div>
       <div id="etapa" role="tabpanel"></div>`;
@@ -305,6 +311,7 @@
     main.querySelectorAll('[data-et]').forEach(b => b.onclick = () => { if (b.dataset.et === 'trazar' && COL.trazarExterno) { location.href = COL.trazarExterno(pat.id); return; } if (b.dataset.et !== etapa) { history.replaceState(null, '', '#e/' + pat.id + '/' + b.dataset.et); verEstrella(pat, b.dataset.et); main.querySelector('[aria-selected="true"]').focus(); } });
     pantalla = etapa; llenarMinis();
     if (etapa === 'trazar') trazar(pat); else if (etapa === 'teselar') teselar(pat); else if (etapa === 'colorear') colorear(pat); else if (etapa === 'obra') obra(pat, 'obra'); else if (etapa === 'proyecto') proyecto(pat); else papel(pat, 'calcar');
+    { const lzf = $('etapa').querySelector('.lienzo.fijo:not(#lz)'); if (lzf) fijar(lzf); }   // 3.27: el dibujo queda arriba en el móvil también en Tu papel, Calcar y Obra
     if (etapa === 'teselar' && planObra(pat)) obraEnTeselar(pat);
     if (etapa === 'colorear' && planObra(pat)) obraEnPintar(pat);
     // 3.14 · Fotos de tu papel, por etapas (también en «Mis dibujos» de la portada)
@@ -567,7 +574,10 @@
       const cenB0 = GEO.P(B[0].v.reduce((a, q) => a + q.x, 0) / B[0].v.length, B[0].v.reduce((a, q) => a + q.y, 0) / B[0].v.length);
       const cajaL = sinCaja ? null : cajaPts(lista.flatMap(t => B[t.k].v.map(q => GEO.add(q, t.d))));
       let bordes = '', finas = '', nU = 0, nR = 0;
-      const en0 = t => Math.abs(t.x) < 1e-6 && Math.abs(t.y) < 1e-6, hay0 = d => lista.some(u => u.k === 0 && GEO.dist(u.d, d) < 1e-6);
+      // 3.27: la pieza resaltada es la del centro del mosaico (se empieza por ella al trazar y al calcar), no la de la esquina
+      const cenL = lista.length ? GEO.P(lista.reduce((a, u) => a + u.d.x, 0) / lista.length, lista.reduce((a, u) => a + u.d.y, 0) / lista.length) : GEO.P(0, 0);
+      const central = lista.filter(u => u.k === 0).reduce((m, u) => !m || GEO.dist(u.d, cenL) < GEO.dist(m.d, cenL) - 1e-9 ? u : m, null);
+      const en0 = t => t === central, hay0 = d => lista.some(u => u.k === 0 && GEO.dist(u.d, d) < 1e-6);
       lista.forEach(t => {
         const bv = B[t.k].v.map(q => GEO.add(q, t.d));
         if (modulo === 'pieza') {
@@ -798,7 +808,7 @@
     const poner = () => { const C = cintaColores(pat, st.colores); $('cc-rib').value = C.rib; if ($('cc-out')) $('cc-out').value = C.out; C.tipos.forEach((t, k) => { if ($('cc-t' + k)) $('cc-t' + k).value = t; });
       // 3.15 · El consejo de color de Mosaicos (3.5): las piezas que se confunden con la cinta por claridad (L* a menos de 15)
       const { caras } = CARAS.calcular(pat), Lc = ACUARELA.claridad(C.rib), N = new Set();
-      caras.forEach((c, i) => { const h = st.colores[i]; if (h && Math.abs(ACUARELA.claridad(h) - Lc) < 15) N.add((pat.nombres && pat.nombres[c.g] || 'pieza').replace(/ \(.*\)$/, '')); });
+      caras.forEach((c, i) => { const h = st.colores[i], nm = pat.nombres && pat.nombres[c.g] || ''; if (/^(cinta|juntas?)\b/i.test(nm)) return; /* 3.27: la propia cinta no se compara consigo misma */ if (h && Math.abs(ACUARELA.claridad(h) - Lc) < 15) N.add((pat.nombres && pat.nombres[c.g] || 'pieza').replace(/ \(.*\)$/, '')); });
       $('cc-aviso').textContent = N.size ? `⚠️ Se confunden con ${pat.tipoLibro === 'mosaico' ? 'las juntas' : 'la cinta'} (casi la misma claridad): ${[...N].join(', ')}. Cambia una de las dos por un color más claro o más oscuro.` : ''; };
     const cambia = () => { guardar(); repintar(); poner(); };
     $('cc-rib').oninput = e => { st.cintaUsr = Object.assign({}, st.cintaUsr, { rib: e.target.value, tipos: null }); cambia(); };
@@ -869,12 +879,12 @@
     }
     return o;
   }
-  let tandaVer = -1;
+  let tandaVer = -1, cintaSet = new Set();   // 3.27: las piezas que son la cinta (o las juntas): su tanda dice «la cinta», como el orden para pintar
   function pintarTandas(st, pv) {
     const ol = $('tandas'); if (!ol) return;
     const T = tandasDe(st.colores, pv); if (tandaVer >= T.length) tandaVer = -1;
     $('tarj-tandas').hidden = !T.length;
-    ol.innerHTML = T.map((t, k) => `<li><button data-t="${k}" aria-pressed="${k === tandaVer}"><b>Tanda ${k + 1}</b> · ${t.n}. ${esc(t.nombre)}${t.parte ? ` (parte ${t.parte})` : ''} · ${/^cintas?\b/i.test(t.nombre) ? 'la cinta' : t.piezas.length === 1 ? '1 pieza distinta' : t.piezas.length + ' piezas distintas'}${t.propia ? ' · sus copias se tocan: píntalas alternas' : ''}</button></li>`).join('');
+    ol.innerHTML = T.map((t, k) => `<li><button data-t="${k}" aria-pressed="${k === tandaVer}"><b>Tanda ${k + 1}</b> · ${t.n}. ${esc(t.nombre)}${t.parte ? ` (parte ${t.parte})` : ''} · ${/^cintas?\b/i.test(t.nombre) || (t.piezas.length && t.piezas.every(i => cintaSet.has(i))) ? 'la cinta' : t.piezas.length === 1 ? '1 pieza distinta' : t.piezas.length + ' piezas distintas'}${t.propia ? ' · sus copias se tocan: píntalas alternas' : ''}</button></li>`).join('');
     ol.onclick = e => { const b = e.target.closest('[data-t]'); if (!b) return; const k = +b.dataset.t; tandaVer = tandaVer === k ? -1 : k; pintarTandas(st, pv); const f = ol.querySelector(`[data-t="${k}"]`); if (f) f.focus(); };
     // En el dibujo: las piezas de la tanda elegida, enteras; las demás, apagadas (no depende del color)
     const S = tandaVer >= 0 ? new Set(T[tandaVer].piezas) : null;
@@ -1015,6 +1025,7 @@
   // Colorear un rosetón suelto: sus piezas dentro de la circunferencia (como en Estrellas)
   function colorearSuelto(pat) {
     const st = PP(pat.id), { caras, ngrupos } = CARAS.calcular(pat), PVs = VECINAS.deLados(caras);
+    cintaSet = new Set();
     const svg = (cols, lin, sel) => svgSuelto(pat, cols, lin, sel);
     DIBUJO.colorear({
       cont: $('etapa'), st, prefs: EST, guardar, caras, ngrupos, nombre: pat.nombre,
@@ -1036,6 +1047,7 @@
   function colorear(pat) {
     if (suelto(pat)) return colorearSuelto(pat);
     const st = PP(pat.id), { caras, ngrupos } = CARAS.calcular(pat), H = pat.vistaRep;
+    cintaSet = new Set(caras.map((c, i) => /^(cinta|juntas?)\b/i.test(pat.nombres && pat.nombres[c.g] || '') ? i : -1).filter(i => i >= 0));
     // Si todas las piezas son iguales, al principio manda «que no se toquen dos del mismo color» (si no, saldría de un solo color)
     if (ngrupos === 1 && !st.regla) st.regla = 'vecinas';
     // Teclado: las flechas llevan a la pieza de al lado en esa dirección (una copia concreta, la «aquí»)
@@ -1317,7 +1329,7 @@
             <ul class="consejos-l">
               <li>Papel de acuarela de 300 g; el de grano fino (satinado) deja las líneas más limpias.</li>
               <li>Deja al menos 2 cm de margen: la cinta de carrocero que sujeta la hoja tapa 1,5 o 2 cm de cada borde.</li>
-              <li>Para aprender, una pieza grande (5 cm de radio o más): los errores del compás se notan menos.</li>
+              <li>Para aprender, una pieza grande (${COL.sinRadio ? '6 cm de lado o más' : '5 cm de radio o más'}): los errores del compás se notan menos.</li>
             </ul>
             <div class="ops mt"><button class="prim" id="pp-sig">Siguiente: trazar ›</button></div>
           </section>`;
@@ -1348,7 +1360,7 @@
   // El resumen de arriba en «Calcar»: el papel y el tamaño elegidos en «Tu papel»
   function resumenCalcar(pat, M) {
     if (!$('cc-res')) return;
-    $('cc-res').innerHTML = M.ok ? `<b>${DIBUJO.nombrePapel(M.P, M.w, M.h).replace(/^./, c => c.toUpperCase())}</b>, margen ${cm(M.m)} · ${COL.sinRadio ? 'pieza de ' + cm(M.R * ladosPieza(pat)[0]) + ' de lado' : (suelto(pat) ? 'circunferencia de ' : 'pieza de ') + cm(M.R) + ' de radio'}` : 'El margen es demasiado grande para este papel.';
+    $('cc-res').innerHTML = M.ok ? `<b>${DIBUJO.nombrePapel(M.P, M.w, M.h).replace(/^./, c => c.toUpperCase())}</b>, margen ${cm(M.m)} · ${COL.sinRadio ? tamTxt(pat, M.R) : (suelto(pat) ? 'circunferencia de ' : 'pieza de ') + cm(M.R) + ' de radio'}` : 'El margen es demasiado grande para este papel.';
   }
   // En papel de un rosetón suelto: la circunferencia de partida centrada, la más grande que cabe (como en Estrellas)
   function papelSuelto(pat, modo) {
@@ -1360,7 +1372,7 @@
           <section class="tarj"><h2 style="margin-top:0">Medidas para dibujarla</h2><ul class="medidas" id="lista"></ul></section>
           ${DIBUJO.tarjetaPlantilla([['inicio', 'Circunferencia dividida (paso 1)'], ['lapiz', 'Todas las líneas de lápiz'], ['dibujo', 'Dibujo terminado en gris'], ['numerada', 'Numerada para pintar']], '', '<p class="muted" id="pnum" style="margin:8px 0 0" hidden></p><ul class="orden-pintar" id="pnum-ley" hidden></ul>' + '<label class="fila mt" id="pnum-g" hidden><input type="checkbox" id="pnum-gris"> En grises: cada pieza con la claridad de su color (para ver el claro y el oscuro)</label>')}
         </div>
-        <div class="lienzo" style="order:1"><div class="papel-vista" id="vista"></div></div>
+        <div class="lienzo fijo" style="order:1"><div class="papel-vista" id="vista"></div></div>
       </div>`;
     etapaPapel(pat, modo);
     let que = ['inicio', 'lapiz', 'dibujo', 'numerada'].includes(st.plantilla) ? st.plantilla : 'inicio';
@@ -1422,9 +1434,9 @@
             <p style="margin:10px 0 4px">Ancho de la cinta de papel</p><div class="ops" id="mp-c" role="group" aria-label="Ancho de la cinta de papel"><button data-v="1.2">Fina · 1,2 mm</button><button data-v="1.5">Normal · 1,5 mm</button><button data-v="2">Gruesa · 2 mm</button></div>
             <div class="marca-fila"><div id="mp-vista" class="marca-caja"></div><p class="muted" id="mp-info" style="margin:0"></p></div>
             <div class="ops mt"><button id="mp-svg">🔖 Descargar el marcapáginas (SVG)</button></div><p class="muted" id="mp-msg" role="status" style="margin:6px 0 0"></p></section>` : ''}
-          ${DIBUJO.tarjetaPlantilla([['lapiz', 'Líneas de lápiz de la pieza'], ['dibujo', 'Pieza terminada en gris'], ...(MDp.minimo ? [['modulo', 'Módulo para calcar']] : []), ['mosaico', 'Mosaico repetido'], ['numerada', 'Numerada para pintar']], '', '<p class="muted" id="pnum" style="margin:8px 0 0" hidden></p><ul class="orden-pintar" id="pnum-ley" hidden></ul>' + '<label class="fila mt" id="pnum-g" hidden><input type="checkbox" id="pnum-gris"> En grises: cada pieza con la claridad de su color (para ver el claro y el oscuro)</label>' + '<div id="pmos"><div class="ops mt" role="group" aria-label="Línea de la plantilla" id="lam-l"><button data-v="">Con guías</button><button data-v="suave">Lámina: gris suave</button><button data-v="negra">Lámina: negra</button></div><label class="fila"><input type="checkbox" id="lam-lista"> Añadir la lista de pinturas (abajo)</label><p class="muted" id="pmos-t" style="margin:8px 0 0">La plantilla llena tu hoja con la pieza repetida, del tamaño elegido; el borde de cada pieza va a rayas finas.</p><label class="fila mt"><input type="checkbox" id="pt-guias"> Marcas para calcar: una cruz en cada esquina de pieza y un círculo en el centro de cada roseta</label>' + controlGiro('pt-giro') + '<div class="ops mt"><button id="svg-rot">✒️ SVG para rotulador (Cricut)</button><button id="svg-las">✂️ Corte láser: piezas</button><button id="svg-cel">✂️ Corte láser: celosía</button></div><p class="muted" style="margin:6px 0 0">Solo las líneas del mosaico, a tamaño real, para que una Cricut u otra máquina las dibuje con rotulador en tu papel; luego lo pintas a mano. Cada línea va una sola vez y lleva un marco por el margen. Corte láser (en rojo, línea fina): «piezas» corta cada pieza por sus líneas; «celosía» deja la cinta y el marco y calca los huecos de las piezas (cinta de ' + (pat.cinta && pat.cinta.w ? 'su ancho' : '2 mm') + ').' + (cintaDoble(pat) ? ' Salen los dos bordes de cada cinta, como en el alicatado.</p><label class="fila mt"><input type="checkbox" id="rot-eje"> Solo el eje de la cinta (una línea por cinta)</label>' : '</p>') + '</div><p class="muted" id="pmod" style="margin:8px 0 0" hidden>' + (MDp.minimo ? `El módulo es ${MDp.minimo.frac === 2 ? 'media pieza' : `1/${MDp.minimo.frac} de la pieza`}, a tamaño real, con el borde de la pieza a puntos y una cruz en su centro. Cálcalo en papel vegetal y, copia a copia, gíralo o dale la vuelta alrededor de la cruz hasta llenar la pieza (en Teselar › «Cómo se forma» ves en qué orden).` : '') + '</p>')}
+          ${DIBUJO.tarjetaPlantilla([['lapiz', 'Líneas de lápiz de la pieza'], ['dibujo', 'Pieza terminada en gris'], ...(MDp.minimo ? [['modulo', 'Módulo para calcar']] : []), ['mosaico', 'Mosaico repetido'], ['numerada', 'Numerada para pintar']], '', '<p class="muted" id="pnum" style="margin:8px 0 0" hidden></p><ul class="orden-pintar" id="pnum-ley" hidden></ul>' + '<label class="fila mt" id="pnum-g" hidden><input type="checkbox" id="pnum-gris"> En grises: cada pieza con la claridad de su color (para ver el claro y el oscuro)</label>' + '<div id="pmos"><div class="ops mt" role="group" aria-label="Línea de la plantilla" id="lam-l"><button data-v="">Con guías</button><button data-v="suave">Lámina: gris suave</button><button data-v="negra">Lámina: negra</button></div><label class="fila"><input type="checkbox" id="lam-lista"> Añadir la lista de pinturas (abajo)</label><p class="muted" id="pmos-t" style="margin:8px 0 0">La plantilla llena tu hoja con la pieza repetida, del tamaño elegido; el borde de cada pieza va a rayas finas.</p><label class="fila mt"><input type="checkbox" id="pt-guias"> Marcas para calcar: una cruz en cada esquina de pieza y un círculo en el centro de cada ' + (COL.deMosaicos ? 'pieza mayor' : 'roseta') + '</label>' + controlGiro('pt-giro') + '<div class="ops mt"><button id="svg-rot">✒️ SVG para rotulador (Cricut)</button><button id="svg-las">✂️ Corte láser: piezas</button><button id="svg-cel">✂️ Corte láser: celosía</button></div><p class="muted" style="margin:6px 0 0">Solo las líneas del mosaico, a tamaño real, para que una Cricut u otra máquina las dibuje con rotulador en tu papel; luego lo pintas a mano. Cada línea va una sola vez y lleva un marco por el margen. Corte láser (en rojo, línea fina): «piezas» corta cada pieza por sus líneas; «celosía» deja la cinta y el marco y calca los huecos de las piezas (cinta de ' + (pat.cinta && pat.cinta.w ? 'su ancho' : '2 mm') + ').' + (cintaDoble(pat) ? ' Salen los dos bordes de cada cinta, como en el alicatado.</p><label class="fila mt"><input type="checkbox" id="rot-eje"> Solo el eje de la cinta (una línea por cinta)</label>' : '</p>') + '</div><p class="muted" id="pmod" style="margin:8px 0 0" hidden>' + (MDp.minimo ? `El módulo es ${MDp.minimo.frac === 2 ? 'media pieza' : `1/${MDp.minimo.frac} de la pieza`}, a tamaño real, con el borde de la pieza a puntos y una cruz en su centro. Cálcalo en papel vegetal y, copia a copia, gíralo o dale la vuelta alrededor de la cruz hasta llenar la pieza (en Teselar › «Cómo se forma» ves en qué orden).` : '') + '</p>')}
         </div>
-        <div class="lienzo" style="order:1"><div class="papel-vista" id="vista"></div></div>
+        <div class="lienzo fijo" style="order:1"><div class="papel-vista" id="vista"></div></div>
       </div>`;
     etapaPapel(pat, modo);
     let que = ['lapiz', 'dibujo', 'mosaico', 'numerada', ...(MDp.minimo ? ['modulo'] : [])].includes(st.plantilla) ? st.plantilla : 'mosaico';
@@ -1719,7 +1731,8 @@
   const OBRA_TAM = [['A4', 21, 29.7, 'A4'], ['A3', 29.7, 42, 'A3'], ['h3141', 31, 41, 'Hoja 31 × 41'], ['h3651', 36, 51, 'Hoja 36 × 51'], ['m4050', 40, 50, 'Marco 40 × 50'], ['m5070', 50, 70, 'Marco 50 × 70'], ['h5676', 56, 76, 'Pliego 56 × 76'], ['medida', 0, 0, 'A medida']];
   const OBRA_MARCO = { nada: ['Sin marco', 0], filete: ['Filete', 0], cinta: ['Cinta', 0.6], doble: ['Cinta y filete', 1], ajedrez: ['Cenefa ajedrezada', 1], sierra: ['Dientes de sierra', 1], lazo: ['Cinta entrelazada', 1] };
   // 3.24 · La forma del corte, la composición (panel o zócalo con almenillas), la banda para rotular y las obras de varias hojas
-  const OBRA_FORMA = { rect: 'Rectángulo', cuadrado: 'Cuadrado', tondo: 'Tondo', octogono: 'Octógono', arco: 'Arco', rombo: 'Rombo', triangulo: 'Triángulo', hexagono: 'Hexágono', dodecagono: 'Dodecágono', estrella8: 'Estrella de ocho', apuntado: 'Arco apuntado', herradura: 'Arco de herradura' };
+  // 3.27: los polígonos juntos y los tres arcos juntos; «Arco» pasa a «Arco de medio punto»
+  const OBRA_FORMA = { rect: 'Rectángulo', cuadrado: 'Cuadrado', rombo: 'Rombo', triangulo: 'Triángulo', hexagono: 'Hexágono', octogono: 'Octógono', dodecagono: 'Dodecágono', tondo: 'Tondo', estrella8: 'Estrella de ocho', arco: 'Arco de medio punto', apuntado: 'Arco apuntado', herradura: 'Arco de herradura' };
   const ROT_SEP = 0.5, MOLDURA = 2, SEP_HOJAS = 6;
   const MARCOS_TIENDA = [[18, 24], [24, 30], [30, 40], [40, 50], [50, 60], [50, 70], [60, 80], [70, 100], [80, 100], [100, 120]];
   const enObra = () => typeof INGLES !== 'undefined' && !!INGLES, tx = (es, en) => enObra() ? en : es;
@@ -2131,7 +2144,7 @@
           </section>
           ${sl ? '' : `<section class="tarj" id="fo-tarj"><h2 style="margin-top:0">${tx('Formato y composición', 'Format and composition')}</h2>
             <p class="muted" style="margin:0 0 8px">${tx('El mosaico puede cortarse en rectángulo, en cuadrado, en círculo (tondo), en octógono, en rombo, en triángulo, en hexágono, en dodecágono, en estrella de ocho o en arco (de medio punto, apuntado o de herradura). Con esas formas, el marco sigue la forma.', 'The mosaic can be cut as a rectangle, a square, a circle (tondo), an octagon, a rhombus, a triangle, a hexagon, a dodecagon, an eight-pointed star or an arch (round, pointed or horseshoe). With those shapes, the frame follows the shape.')}</p>
-            ${btn('ob-forma', Object.entries(OBRA_FORMA).map(([v, n]) => [v, tx(n, { rect: 'Rectangle', cuadrado: 'Square', tondo: 'Tondo', octogono: 'Octagon', arco: 'Arch', rombo: 'Rhombus', triangulo: 'Triangle', hexagono: 'Hexagon', dodecagono: 'Dodecagon', estrella8: 'Eight-pointed star', apuntado: 'Pointed arch', herradura: 'Horseshoe arch' }[v])]), tx('Forma del corte', 'Shape of the cut'))}
+            ${btn('ob-forma', Object.entries(OBRA_FORMA).map(([v, n]) => [v, tx(n, { rect: 'Rectangle', cuadrado: 'Square', tondo: 'Tondo', octogono: 'Octagon', arco: 'Round arch', rombo: 'Rhombus', triangulo: 'Triangle', hexagono: 'Hexagon', dodecagono: 'Dodecagon', estrella8: 'Eight-pointed star', apuntado: 'Pointed arch', herradura: 'Horseshoe arch' }[v])]), tx('Forma del corte', 'Shape of the cut'))}
             <div id="fo-recta"><p style="margin:12px 0 4px">${tx('Composición', 'Composition')}</p>${btn('ob-comp', [['panel', tx('Panel', 'Panel')], ['zocalo', tx('Zócalo con almenillas', 'Dado with stepped merlons')]], tx('Composición', 'Composition'))}
             <p style="margin:12px 0 4px">${tx('Hojas', 'Sheets')}</p>${btn('ob-hojas', [['1', tx('Una', 'One')], ['2', tx('Díptico', 'Diptych')], ['3', tx('Tríptico', 'Triptych')]], tx('Hojas', 'Sheets'))}
             <div id="fo-hoja" hidden><p style="margin:12px 0 4px">${tx('La hoja que estás haciendo', 'The sheet you are making')}</p>${btn('ob-hoja', [['0', '1'], ['1', '2'], ['2', '3']], tx('La hoja que estás haciendo', 'The sheet you are making'))}</div></div>
@@ -2225,7 +2238,7 @@ ${cfg ? CFG : RES}
 ${VER}${pro && !Object.keys(st.colores || {}).length ? '' : VAL}
 ${pro ? PASOS : FIN + (po ? '' : PUENTE)}
         </div>
-        <div class="lienzo" style="order:1"><div class="papel-vista" id="ob-vista"></div><p class="muted ob-ley" id="ob-ley"></p></div>
+        <div class="lienzo fijo" style="order:1"><div class="papel-vista" id="ob-vista"></div><p class="muted ob-ley" id="ob-ley"></p></div>
       </div>`;
     const marcar = (id, v) => $(id) && $(id).querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === String(v))));
     const MARCO_TXT = { nada: 'El patrón llega hasta el corte, sin nada alrededor.', filete: 'Una línea de tinta por el corte: lo mínimo para que el borde no quede deshilachado.', cinta: 'Una cinta de 0,6 cm alrededor, del color de la cinta del lazo (o del papel): como si el lazo cerrara el panel.', doble: 'La cinta y, a 0,4 cm, un filete fino: un marco más rico, como en los zócalos.', ajedrez: 'Dos filas de cuadros de unos 5 mm, el oscuro del color más oscuro de tu dibujo. Las cuatro esquinas quedan iguales.', sierra: 'Una banda de 1 cm con triángulos del color más oscuro de tu dibujo, de punta hacia el mosaico, de unos 1 cm de ancho. Las cuatro esquinas quedan iguales.', lazo: tx('Una banda de 1 cm con dos cintas que se cruzan, una vez por encima y otra por debajo, sobre el color más oscuro de tu dibujo. En cada esquina, un cuadro con un rombo.', 'A 1 cm band with two ribbons that cross, once over and once under, on the darkest colour of your drawing. In each corner, a square with a lozenge.') };

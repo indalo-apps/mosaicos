@@ -21,6 +21,8 @@ const ciudadDe = c => { const n = String(c || '').split(/[,·]| y /)[0].trim(); 
 // 3.18 · Cada edificio con sus coordenadas, comprobadas el 3-12-2026 (fuente al lado). El punto del mapa sigue
 // en la ciudad (media de sus edificios); la ficha da cada edificio con su enlace al mapa.
 const SITIOS = [
+  // 3.27: Lisboa antes que Chella («Ocho de Lisboa a Rabat» nombra los dos sitios; la ciudad del patrón es Lisboa)
+  [/Lisboa/, 'Centro Ismaelita', 'Ismaili Centre', 38.7511, -9.1701, 'Waymarking'],
   [/Alhambra|Comares|Leones|Partal|Arrayanes|Barca/, 'La Alhambra', 'The Alhambra', 37.1775, -3.5900, 'Wikipedia'],
   [/Sevilla/, 'Real Alcázar', 'Royal Alcázar', 37.3839, -5.9914, 'Wikipedia'],
   [/Córdoba/, 'Mezquita-catedral', 'Mosque-Cathedral', 37.8792, -4.7797, 'Wikipedia'],
@@ -47,8 +49,7 @@ const SITIOS = [
   [/Itimad/, 'Tumba de Itimad ud-Daula', 'Tomb of Itimad-ud-Daulah', 27.1925, 78.0319, 'Wikipedia'],
   [/Fahidi/, 'Barrio de Al Fahidi', 'Al Fahidi district', 25.2631, 55.2972, 'Wikipedia (fuerte de Al Fahidi)'],
   [/Bujari/, 'Complejo del Imán Bujari', 'Imam al-Bukhari complex', 39.8156, 66.9452, 'nomadsland.travel (Jartang, a 25 km de Samarcanda)'],
-  [/Uzgen/, 'Mausoleos karajánidas', 'Karakhanid mausoleums', 40.7667, 73.3000, 'Wikipedia (minarete de Uzgen)'],
-  [/Lisboa/, 'Centro Ismaelita', 'Ismaili Centre', 38.7511, -9.1701, 'Waymarking']
+  [/Uzgen/, 'Mausoleos karajánidas', 'Karakhanid mausoleums', 40.7667, 73.3000, 'Wikipedia (minarete de Uzgen)']
 ];
 const sitioDe = p => { const t = (p.lugar || '') + ' · ' + (p.ciudad || ''); const s = SITIOS.find(([re]) => re.test(t)); return s ? { n: s[1], en: s[2], ll: [s[3], s[4]], f: s[5] } : null; };
 const L = [];

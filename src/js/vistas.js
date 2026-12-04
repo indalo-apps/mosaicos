@@ -141,8 +141,20 @@ function lugares(){mostrar('lugares');
       if(k==='m')o+=`<rect x="${x-r}" y="${y-r}" width="${2*r}" height="${2*r}" class="lug-m"/>`;
       if(k==='r')o+=`<path d="M${x} ${y-r*1.3}L${x+r*1.3} ${y}L${x} ${y+r*1.3}L${x-r*1.3} ${y}Z" class="lug-r"/>`;
       if(k==='e')o+=`<circle cx="${x}" cy="${y}" r="${r}" class="lug-e"/>`;});return o;};
-  const pts=ciudades.filter(c=>c.ll[1]>=lo0&&c.ll[1]<=lo1&&c.ll[0]>=la0&&c.ll[0]<=la1).map(c=>{const x=X(c.ll[1]),y=Y(c.ll[0]),sel=c.n===ciudadLug;
-    return `<g class="lug-p${sel?' sel':''}" data-c="${esc0(c.n)}"><circle cx="${x}" cy="${y}" r="${u*1.6}" class="lug-toque"/>${forma(c,x,y)}${zonaLug!=='todo'||sel?`<text x="${x+u*1.6}" y="${y-u*1.2}" class="lug-t" font-size="${u*1.25}">${esc0(c.n)}</text>`:''}</g>`;}).join('');
+  // 3.27: los nombres no se pisan ni se salen del mapa: cada uno prueba cuatro sitios alrededor de su punto (arriba a la derecha,
+  // arriba a la izquierda, abajo a la derecha, abajo a la izquierda) y se queda con el primero libre
+  const vis=ciudades.filter(c=>c.ll[1]>=lo0&&c.ll[1]<=lo1&&c.ll[0]>=la0&&c.ll[0]<=la1).map(c=>({c,x:X(c.ll[1]),y:Y(c.ll[0])}));
+  const fs=u*1.25,cajas=vis.map(({c,x,y})=>{const n=['m','r','e'].filter(k=>c.L.some(z=>(z.col==='Estrellas'?'e':z.col==='Rosetas'?'r':'m')===k)).length,a=u*(0.8*2.3*(n-1)/2+1.1);return [x-a,y-u*1.1,x+a,y+u*1.1];});
+  const choca=(b,L)=>L.some(o=>b[0]<o[2]&&b[2]>o[0]&&b[1]<o[3]&&b[3]>o[1]),puestas=[];
+  const rotulo=({c,x,y},i)=>{const w=c.n.length*fs*0.56,h=fs,a=cajas[i][2]-x+u*0.3,op=[[x+a,y-u*0.3,'start'],[x-a,y-u*0.3,'end'],[x+a,y+h*0.9,'start'],[x-a,y+h*0.9,'end'],[x+a,y-u*1.6,'start'],[x-a,y-u*1.6,'end']];
+    let m=null;for(const [tx,ty,an] of op){const b=an==='start'?[tx,ty-h*0.85,tx+w,ty+h*0.2]:[tx-w,ty-h*0.85,tx,ty+h*0.2];if(b[0]<vx||b[2]>vx+vw||b[1]<vy||b[3]>vy+vh)continue;if(!choca(b,puestas)&&!choca(b,cajas.filter((_,j)=>j!==i))){m=[tx,ty,an,b];break;}if(!m)m=[tx,ty,an,b,1];}
+    if(!m)m=[x+a,y-u*0.3,'start',[x+a,y-h,x+a+w,y]];if(m[4])m=op.map(([tx,ty,an])=>[tx,ty,an,an==='start'?[tx,ty-h*0.85,tx+w,ty+h*0.2]:[tx-w,ty-h*0.85,tx,ty+h*0.2]]).find(o=>o[3][0]>=vx&&o[3][2]<=vx+vw&&o[3][1]>=vy&&o[3][3]<=vy+vh&&!choca(o[3],puestas))||m;
+    puestas.push(m[3]);return `<text x="${m[0].toFixed(3)}" y="${m[1].toFixed(3)}" text-anchor="${m[2]}" class="lug-t" font-size="${fs}">${esc0(c.n)}</text>`;};
+  // los de las ciudades con más patrones primero, para que sean los que quedan en su mejor sitio
+  const orden=vis.map((v,i)=>i).sort((a,b)=>vis[b].c.L.length-vis[a].c.L.length),txt={};
+  if(zonaLug!=='todo'||ciudadLug)orden.forEach(i=>{if(zonaLug!=='todo'||vis[i].c.n===ciudadLug)txt[i]=rotulo(vis[i],i);});
+  const pts=vis.map(({c,x,y},i)=>{const sel=c.n===ciudadLug;
+    return `<g class="lug-p${sel?' sel':''}" data-c="${esc0(c.n)}"><circle cx="${x}" cy="${y}" r="${u*1.6}" class="lug-toque"/>${forma(c,x,y)}${txt[i]||''}</g>`;}).join('');
   $('lug-zona').innerHTML=Object.entries(ZONAS).map(([k,z])=>`<button data-z="${k}" aria-pressed="${k===zonaLug}">${z[0]}</button>`).join('');
   $('lug-mapa').innerHTML=`<svg viewBox="${vx.toFixed(2)} ${vy.toFixed(2)} ${vw.toFixed(2)} ${vh.toFixed(2)}" class="lug-svg" aria-hidden="true"><rect x="${vx}" y="${vy}" width="${vw}" height="${vh}" class="lug-mar"/><path d="${M.d}" class="lug-tierra"/>${pts}</svg>`;
   $('lug-lista').innerHTML=ciudades.map(c=>`<li><button data-c="${esc0(c.n)}" aria-pressed="${c.n===ciudadLug}" aria-expanded="${c.n===ciudadLug}"><b>${esc0(c.n)}</b> <span class="muted">· ${c.L.length} ${c.L.length===1?tr('patrón','pattern'):tr('patrones','patterns')}</span></button></li>`).join('');

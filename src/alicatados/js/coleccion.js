@@ -122,13 +122,15 @@ if (typeof module !== 'undefined') module.exports = ALICATADOS_COL;
 if (typeof window !== 'undefined') window.COLECCION = {
   nombre: 'Alicatados', pagina: 'alicatados.html', icono: 'icon.svg', global: 'ALICATADOS', clave: 'alicatados-v1', web: 'indalo-apps.github.io/mosaicos/alicatados.html',
   patrones: ALICATADOS_COL.todos(),
-  libros: { 1: { boton: 'Real Alcázar', h2: 'Alicatados del Real Alcázar de Sevilla', corto: 'Teselar, colorear y pasar al papel los alicatados del Real Alcázar.', texto: 'Los alicatados del Real Alcázar con el Teselar, el Colorear y el En papel de Estrellas y Rosetas. El trazado sigue en Mosaicos, con los pasos del libro.' }, 2: { boton: 'Alhambra', h2: 'Alicatados de la Alhambra', corto: 'Teselar, colorear y pasar al papel los alicatados de la Alhambra.', texto: 'Los alicatados de la Alhambra con el Teselar, el Colorear y el En papel de Estrellas y Rosetas. El trazado sigue en Mosaicos, con los pasos del libro.' } },
+  libros: { 1: { boton: 'Real Alcázar', h2: 'Alicatados del Real Alcázar de Sevilla', corto: 'Teselar, colorear y pasar al papel los alicatados del Real Alcázar.', texto: 'Los alicatados del Real Alcázar con las etapas Tu papel, Teselar, Calcar, Pintar y Obra. Trazar sigue los pasos del libro.' }, 2: { boton: 'Alhambra', h2: 'Alicatados de la Alhambra', corto: 'Teselar, colorear y pasar al papel los alicatados de la Alhambra.', texto: 'Los alicatados de la Alhambra con las etapas Tu papel, Teselar, Calcar, Pintar y Obra. Trazar sigue los pasos del libro.' } },
   texto: 'Las etapas Tu papel, Teselar, Calcar y Pintar de los alicatados del Real Alcázar y la Alhambra. El trazado sigue en Mosaicos, con los pasos del libro.',
   trazarExterno: id => `index.html#a/${id}/trazado`,
+  // 3.27: sin dibujo (o con uno que no existe), a la portada de Mosaicos: la lista antigua de esta página ya no se usa
+  inicioExterno: () => 'index.html#inicio',   // un dibujo que no existe
   volverA: p => p.libro === 2 ? { t: 'Alhambra', url: 'index.html#alhambra' } : { t: 'Alcázar', url: 'index.html#alicatados' },
   piezaTxt: p => `Pieza: ${p.pieza}`, fechaLista: p => p.fecha, fechaFicha: p => p.fecha,
   credito: p => `Mosaicos (${p.libro === 2 ? 'La Alhambra con regla y compás' : 'El Real Alcázar de Sevilla con regla y compás'}, ${p.fecha})`,
   autor: null, radioDef: 5, sinRadio: true, deMosaicos: true, dePieza: 'del libro', otroColor: true, rotulosAntes: true,
-  consejos: () => `<li><b>Los mismos alicatados de Mosaicos,</b> con las etapas de Estrellas y Rosetas (Tu papel, Teselar, Calcar y Pintar): módulo mínimo, simetrías, mosaicos rápidos y la plantilla del mosaico.</li>
-        <li><b>Trazar</b> te lleva a Mosaicos, con los pasos del libro.</li>`
+  consejos: () => `<li><b>Los alicatados de Mosaicos,</b> con las etapas Tu papel, Teselar, Calcar, Pintar y Obra: módulo mínimo, simetrías, mosaicos rápidos, la plantilla del mosaico y la obra para colgar.</li>
+        <li><b>Trazar</b> sigue los pasos del libro.</li>`
 };

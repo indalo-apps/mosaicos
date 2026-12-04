@@ -1783,5 +1783,16 @@ const TEXTOS_EN = {"⚠️ Se confunden con la cinta (casi la misma claridad): %
 "Aún no has pintado el dibujo: elige los colores en «Pintar» y aquí saldrá cada pieza con el número de su color.":"You have not painted the drawing yet: choose the colours in “Paint” and each piece will appear here with the number of its colour.",
 "Las líneas finales en gris claro, para calcarlas, y en cada pieza el número de su color.":"The final lines in light grey, to trace them, and in each piece the number of its colour.",
 "La leyenda va en el margen de abajo del PDF; los números siguen el orden para pintar (de claro a oscuro).":"The key goes in the bottom margin of the PDF; the numbers follow the painting order (light to dark).",
+"Para aprender, una pieza grande (# cm de lado o más): los errores del compás se notan menos.":"To learn, a large piece (# cm a side or more): compass errors show less.",
+"Marcas para calcar: una cruz en cada esquina de pieza y un círculo en el centro de cada pieza mayor":"Tracing marks: a cross at each corner of a piece and a circle at the centre of each main piece",
+"Una red así, sola, vuelve a coincidir consigo misma al girarla un cuarto de vuelta (#°), pero en este alicatado las piezas y sus colores no se reparten igual en las cuatro direcciones: el dibujo solo vuelve a coincidir con media vuelta (#°).":"Such a grid, on its own, matches itself when turned a quarter turn (#°), but in this tile pattern the pieces and their colours are not spread the same way in the four directions: the design only matches itself with a half turn (#°).",
+"Por eso se repite en filas y columnas, pero girado #° ya no es el mismo.":"That is why it repeats in rows and columns, but turned #° it is no longer the same.",
+"Arco de medio punto":"Round arch",
+"Los alicatados del Real Alcázar con las etapas Tu papel, Teselar, Calcar, Pintar y Obra.":"The tile patterns of the Royal Alcázar with the stages Your paper, Tessellate, Transfer, Paint and Artwork.",
+"Los alicatados de la Alhambra con las etapas Tu papel, Teselar, Calcar, Pintar y Obra.":"The tile patterns of the Alhambra with the stages Your paper, Tessellate, Transfer, Paint and Artwork.",
+"Trazar sigue los pasos del libro.":"Draw follows the steps of the book.",
+"Los alicatados de Mosaicos,":"The Mosaicos tile patterns,",
+"con las etapas Tu papel, Teselar, Calcar, Pintar y Obra: módulo mínimo, simetrías, mosaicos rápidos, la plantilla del mosaico y la obra para colgar.":"with the stages Your paper, Tessellate, Transfer, Paint and Artwork: minimal module, symmetries, quick mosaics, the mosaic template and the artwork to hang.",
+"sigue los pasos del libro.":"follows the steps of the book.",
 "Si eliges una marca de acuarela en Pintar, salen los nombres de sus pinturas.":"If you choose a watercolour brand in Paint, the names of its paints appear."};
 if (typeof module !== "undefined") module.exports = TEXTOS_EN;

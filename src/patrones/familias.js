@@ -64,6 +64,10 @@ const FAMILIAS = (function () {
     const tipica = { f8: 'cuadrada', f6: 'hexagonal' }[clave];
     let propio = '';
     const alic = !div && !!pat.rep;
+    if (alic && clave === 'f8' && o && o < 4) {
+      // 3.27: red cuadrada, pero el dibujo (sus piezas o sus colores) solo coincide con media vuelta: no se habla de cuartos de vuelta
+      return (cache[pat.id] = { clave, nombre, corto: nombre.replace('Estrellas de ', 'de '), red, tipoRed: tr, orden: o, alic, titulo: 'Alicatado en ' + red, rayas: 'rayas por los centros de las piezas mayores', porque: `Aquí los centros de las piezas mayores forman una ${red}. Una red así, sola, vuelve a coincidir consigo misma al girarla un cuarto de vuelta (90°), pero en este alicatado las piezas y sus colores no se reparten igual en las cuatro direcciones: el dibujo solo vuelve a coincidir con media vuelta (180°). Por eso se repite en filas y columnas, pero girado 90° ya no es el mismo.` + (pat.porqueRed ? ' ' + pat.porqueRed : '') });
+    }
     if (alic) {
       propio = ` Aquí los centros de las piezas mayores forman una ${red}.`;
       propio += giro ? ` El mayor giro que deja el dibujo igual es de ${giro}.` : ' Ningún giro deja el dibujo igual (salvo la vuelta entera).';

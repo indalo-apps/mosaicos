@@ -161,3 +161,10 @@ details.plegable>summary:focus-visible{outline:3px solid var(--accent);outline-o
 .campo textarea{font:inherit;min-height:88px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--btn);color:var(--ink);width:100%;resize:vertical}
 .ob-dib{width:100%;height:auto;max-height:70vh}
 .ob-ley{margin:6px 0 0;text-align:center;font-size:.85em}
+
+/* 3.24 · La obra compuesta: la pared a escala, la prueba de valores (dos imágenes y la escala de claro a oscuro) */
+.ob-pared{width:100%;height:auto;display:block;border-radius:10px;border:1px solid var(--line)}
+.ob-valores{display:grid;grid-template-columns:1fr 1fr;gap:10px}.ob-valores figure{margin:0;text-align:center}
+.ob-valores img{width:100%;height:auto;max-height:42vh;object-fit:contain;display:block;border:1px solid var(--line);border-radius:6px;background:#fffdf8}.ob-valores figcaption{font-size:.85em;color:var(--muted);margin-top:4px}
+.ob-escala{list-style:none;margin:10px 0 0;padding:0}.ob-escala li{display:grid;grid-template-columns:28px 28px 1fr auto;gap:8px;align-items:center;margin:4px 0}
+.ob-muestra{display:block;width:28px;height:28px;border-radius:6px;border:1px solid var(--line)}

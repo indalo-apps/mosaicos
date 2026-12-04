@@ -8,7 +8,7 @@
   © 2026 Carlos Moreno Otto. Todos los derechos reservados.
 -->
 <!-- Colección de la app Mosaicos (indalo-apps/mosaicos), antes app aparte (indalo-apps/rosetas; adaptador de los alicatados, 3.3). -->
-<meta name="app-version" content="3.23">
+<meta name="app-version" content="3.24">
 <meta name="theme-color" content="#1e5a4f" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#13171d" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -500,6 +500,13 @@ details.plegable>summary:focus-visible{outline:3px solid var(--accent);outline-o
 .campo textarea{font:inherit;min-height:88px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--btn);color:var(--ink);width:100%;resize:vertical}
 .ob-dib{width:100%;height:auto;max-height:70vh}
 .ob-ley{margin:6px 0 0;text-align:center;font-size:.85em}
+
+/* 3.24 · La obra compuesta: la pared a escala, la prueba de valores (dos imágenes y la escala de claro a oscuro) */
+.ob-pared{width:100%;height:auto;display:block;border-radius:10px;border:1px solid var(--line)}
+.ob-valores{display:grid;grid-template-columns:1fr 1fr;gap:10px}.ob-valores figure{margin:0;text-align:center}
+.ob-valores img{width:100%;height:auto;max-height:42vh;object-fit:contain;display:block;border:1px solid var(--line);border-radius:6px;background:#fffdf8}.ob-valores figcaption{font-size:.85em;color:var(--muted);margin-top:4px}
+.ob-escala{list-style:none;margin:10px 0 0;padding:0}.ob-escala li{display:grid;grid-template-columns:28px 28px 1fr auto;gap:8px;align-items:center;margin:4px 0}
+.ob-muestra{display:block;width:28px;height:28px;border-radius:6px;border:1px solid var(--line)}
 </style>
 <script>
 /* ===== Idioma (3.15): español o inglés, el mismo ajuste que en la portada de Mosaicos (laceria-pref-v1).
@@ -2467,6 +2474,8 @@ const TEXTOS_EN = {"⚠️ Se confunden con la cinta (casi la misma claridad): %
 "Cinta y filete":"Strap and fillet",
 "Cenefa ajedrezada":"Chequered band",
 "Dientes de sierra":"Sawtooth band",
+"Cinta entrelazada":"Interlaced band",
+"cinta entrelazada":"an interlaced band",
 "El patrón llega hasta el corte, sin nada alrededor.":"The pattern runs right up to the cut, with nothing around it.",
 "Una línea de tinta por el corte: lo mínimo para que el borde no quede deshilachado.":"An ink line along the cut: the least you need so the edge does not look frayed.",
 "Una cinta de # cm alrededor, del color de la cinta del lazo (o del papel): como si el lazo cerrara el panel.":"A # cm strap all round, in the colour of the interlace strap (or the paper): as if the interlace closed the panel.",
@@ -2656,8 +2665,8 @@ const INGLES = (function () {
   }
   const SALTAR = /^(SCRIPT|STYLE|TEXTAREA|CODE)$/;
   function nodo(n) {
-    if (n.nodeType === 3) { const p = n.parentNode; if (!p || SALTAR.test(p.nodeName)) return; const v = n.nodeValue, e = t(v); if (e != null && e !== v.trim()) n.nodeValue = v.match(/^\s*/)[0] + e + v.match(/\s*$/)[0]; return; }
-    if (n.nodeType !== 1 || SALTAR.test(n.nodeName)) return;
+    if (n.nodeType === 3) { const p = n.parentNode; if (!p || SALTAR.test(p.nodeName) || (p.getAttribute && p.getAttribute('translate') === 'no')) return;   /* 3.24: lo que escribe el usuario (translate="no") no se traduce */ const v = n.nodeValue, e = t(v); if (e != null && e !== v.trim()) n.nodeValue = v.match(/^\s*/)[0] + e + v.match(/\s*$/)[0]; return; }
+    if (n.nodeType !== 1 || SALTAR.test(n.nodeName) || n.getAttribute('translate') === 'no') return;
     for (const a of ['aria-label', 'title', 'placeholder', 'alt', 'aria-valuetext']) { const v = n.getAttribute(a); if (v) { const e = t(v); if (e != null && e !== v) n.setAttribute(a, e); } }
     for (let c = n.firstChild; c; c = c.nextSibling) nodo(c);
   }
@@ -4227,6 +4236,154 @@ const MODULOS = (function () {
   return { de, simAuto, comp, det, giro, espejo, ID, inv, reflejadas, recorta, formacion, describe, simetrias, unidades };
 })();
 if (typeof module !== 'undefined') module.exports = MODULOS;
+/* ===== 3.24 · La obra compuesta: geometría (también en node, para las pruebas) =====
+   Todo en centímetros de la hoja, con la y hacia abajo. Las formas del corte son polígonos convexos
+   (el tondo y el arco, con muchos lados), así que se recorta siempre igual: tramos, polígonos y marcos.
+     OBRAF.circulo, octogono, arco      formas del corte
+     OBRAF.dentro, segmento, cortar     recortes contra un polígono convexo
+     OBRAF.crecer                       el polígono con cada lado b cm hacia fuera (o hacia dentro, con b negativo)
+     OBRAF.almenas                      remate de almenillas escalonadas (zócalo)
+     OBRAF.lazo                         cenefa de cinta entrelazada (dos cintas que se cruzan por encima y por debajo)
+     OBRAF.pauta                        renglones de la banda para rotular
+     OBRAF.control                      medidas de control: ejes de centros y distancias entre centros alejados
+     OBRAF.gris                         el gris de una claridad L* (0 a 100) */
+const OBRAF = (function () {
+  const P = (x, y) => ({ x, y });
+  const area2 = F => F.reduce((s, p, i) => { const q = F[(i + 1) % F.length]; return s + p.x * q.y - q.x * p.y; }, 0);
+  const area = F => Math.abs(area2(F)) / 2;
+  const signo = F => area2(F) >= 0 ? 1 : -1;
+  // Lo que un punto está por dentro de cada lado (positivo: dentro)
+  const lado = (F, i, s, p) => { const a = F[i], b = F[(i + 1) % F.length]; return s * ((b.x - a.x) * (p.y - a.y) - (b.y - a.y) * (p.x - a.x)); };
+  function dentro(p, F, e) { const s = signo(F); e = e || 0; for (let i = 0; i < F.length; i++) if (lado(F, i, s, p) < -e) return false; return true; }
+  // El tramo a-b dentro del polígono convexo (Cyrus-Beck); null si queda fuera
+  function segmento(a, b, F) {
+    const s = signo(F); let t0 = 0, t1 = 1;
+    for (let i = 0; i < F.length; i++) {
+      const fa = lado(F, i, s, a), df = lado(F, i, s, b) - fa;
+      if (Math.abs(df) < 1e-12) { if (fa < -1e-9) return null; continue; }
+      const t = -fa / df; if (df > 0) { if (t > t0) t0 = t; } else if (t < t1) t1 = t;
+      if (t0 > t1 - 1e-9) return null;
+    }
+    return [P(a.x + (b.x - a.x) * t0, a.y + (b.y - a.y) * t0), P(a.x + (b.x - a.x) * t1, a.y + (b.y - a.y) * t1)];
+  }
+  // Un polígono cualquiera recortado al convexo (Sutherland-Hodgman)
+  function cortar(v, F) {
+    const s = signo(F);
+    for (let i = 0; i < F.length && v.length; i++) {
+      const o = [];
+      v.forEach((a, k) => { const b = v[(k + 1) % v.length], da = lado(F, i, s, a), db = lado(F, i, s, b); if (da >= 0) o.push(a); if ((da >= 0) !== (db >= 0)) { const t = da / (da - db); o.push(P(a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t)); } });
+      v = o;
+    }
+    return v;
+  }
+  // Cada lado, b cm hacia fuera; los vértices nuevos, donde se cortan los lados vecinos
+  function crecer(F, b) {
+    const s = signo(F), n = F.length, L = F.map((a, i) => { const q = F[(i + 1) % n], ex = q.x - a.x, ey = q.y - a.y, l = Math.hypot(ex, ey) || 1; return { p: P(a.x + s * ey / l * b, a.y - s * ex / l * b), ex, ey }; });
+    return F.map((_, i) => {
+      const A = L[(i + n - 1) % n], B = L[i], d = A.ex * B.ey - A.ey * B.ex;
+      if (Math.abs(d) < 1e-9) return B.p;
+      const t = ((B.p.x - A.p.x) * B.ey - (B.p.y - A.p.y) * B.ex) / d; return P(A.p.x + A.ex * t, A.p.y + A.ey * t);
+    });
+  }
+  const caja = F => [Math.min(...F.map(p => p.x)), Math.min(...F.map(p => p.y)), Math.max(...F.map(p => p.x)), Math.max(...F.map(p => p.y))];
+  // Si el tramo va por un lado del polígono (para no dibujar dos veces el borde)
+  function enLado(a, b, F) { const s = signo(F); for (let i = 0; i < F.length; i++) if (Math.abs(lado(F, i, s, a)) < 1e-5 * Math.hypot(F[(i + 1) % F.length].x - F[i].x, F[(i + 1) % F.length].y - F[i].y) + 1e-9 && Math.abs(lado(F, i, s, b)) < 1e-5 * Math.hypot(F[(i + 1) % F.length].x - F[i].x, F[(i + 1) % F.length].y - F[i].y) + 1e-9) return true; return false; }
+
+  // ---- Formas del corte
+  const N_ARCO = 96;
+  const circulo = (cx, cy, r) => Array.from({ length: N_ARCO }, (_, k) => P(cx + r * Math.cos(2 * Math.PI * k / N_ARCO), cy + r * Math.sin(2 * Math.PI * k / N_ARCO)));
+  // Octógono regular con dos lados horizontales y dos verticales; a: del centro a un lado
+  function octogono(cx, cy, a) { const t = a * Math.tan(Math.PI / 8); return [[a, -t], [a, t], [t, a], [-t, a], [-a, t], [-a, -t], [-t, -a], [t, -a]].map(([x, y]) => P(cx + x, cy + y)); }
+  // Arco de medio punto: un rectángulo rematado por media circunferencia. (cx, cy): centro de su caja; hw: medio ancho; hh: media altura
+  function arco(cx, cy, hw, hh) {
+    const ys = cy - hh + hw, F = [P(cx - hw, cy + hh), P(cx + hw, cy + hh)];
+    for (let k = 0; k <= N_ARCO / 2; k++) { const a = Math.PI * k / (N_ARCO / 2); F.push(P(cx + hw * Math.cos(a), ys - hw * Math.sin(a))); }
+    return F;
+  }
+
+  // ---- Remate de almenillas (zócalo): almenas escalonadas de tres escalones (5, 3 y 1 cuadros de ancho) sobre la línea y = oy,
+  // entre x = ox y x = ex. Las oscuras miran hacia arriba; entre ellas quedan, del color del papel, las mismas almenas del revés.
+  function almenas(ox, ex, oy) {
+    const L = ex - ox, k = Math.max(1, Math.round(L / 3)), s = L / (6 * k), rellenos = [], lineas = [];
+    for (let i = 0; i < k; i++) {
+      const c = ox + (i + 0.5) * 6 * s;
+      const v = [[-2.5, 0], [-2.5, 1], [-1.5, 1], [-1.5, 2], [-0.5, 2], [-0.5, 3], [0.5, 3], [0.5, 2], [1.5, 2], [1.5, 1], [2.5, 1], [2.5, 0]].map(([x, y]) => [c + x * s, oy - y * s]);
+      rellenos.push({ v, c: 'o' });
+      for (let j = 0; j + 1 < v.length; j++) lineas.push([v[j][0], v[j][1], v[j + 1][0], v[j + 1][1]]);
+    }
+    lineas.push([ox, oy, ex, oy], [ox, oy - 3 * s, ex, oy - 3 * s], [ox, oy - 3 * s, ox, oy], [ex, oy - 3 * s, ex, oy]);
+    return { rellenos, lineas, alto: 3 * s, s, k };
+  }
+  const altoAlmenas = L => 3 * L / (6 * Math.max(1, Math.round(L / 3)));
+
+  // ---- Cinta entrelazada alrededor del rectángulo [x0, y0, x1, y1], en una banda de d cm: en cada lado, dos cintas en zigzag
+  // que se cruzan, una vez por encima y otra por debajo; en las esquinas, un cuadro con un rombo.
+  function lazo(x0, y0, x1, y1, d) {
+    const rellenos = [], lineas = [], a = 0.3 * d, A = d - 2 * a, t = 0.2 * d;
+    function tramo(L, m) {
+      const k = Math.max(1, Math.round(L / (0.5 * d))), h = L / k, s = A / h, v = t / 2 * Math.sqrt(1 + s * s);
+      const z = (S, i) => (i % 2 === 0) === (S === 0) ? a : d - a;   // la cinta 0 empieza abajo (junto al mosaico); la 1, arriba
+      rellenos.push({ v: [m(0, 0), m(L, 0), m(L, d), m(0, d)], c: 'o' });
+      for (const S of [0, 1]) {
+        const arr = [], aba = []; for (let i = 0; i <= k; i++) { arr.push(m(i * h, z(S, i) + v)); aba.push(m(i * h, z(S, i) - v)); }
+        rellenos.push({ v: [...arr, ...aba.reverse()], c: 'c' });
+        for (let i = 0; i < k; i++) {
+          const u0 = i * h, u1 = u0 + h, za = z(S, i), zb = z(S, i + 1), c = u0 + h / 2, r = 2 * (zb - za) / h, debajo = (i % 2 === 0) === (S === 1);
+          for (const e of [v, -v]) {
+            const y = u => za + (zb - za) * (u - u0) / h + e, tr = (p, q) => { if (q - p > 1e-9) { const A1 = m(p, y(p)), B1 = m(q, y(q)); lineas.push([A1[0], A1[1], B1[0], B1[1]]); } };
+            if (!debajo) { tr(u0, u1); continue; }
+            const g = [(-v - e) / r, (v - e) / r].sort((p, q) => p - q); tr(u0, c + g[0]); tr(c + g[1], u1);
+          }
+        }
+      }
+      return { k, h, v };
+    }
+    const T = tramo(x1 - x0, (u, w) => [x0 + u, y0 - w]); tramo(x1 - x0, (u, w) => [x0 + u, y1 + w]);
+    tramo(y1 - y0, (u, w) => [x0 - w, y0 + u]); tramo(y1 - y0, (u, w) => [x1 + w, y0 + u]);
+    const ox = x0 - d, oy = y0 - d, ex = x1 + d, ey = y1 + d, e = 0.2 * d;
+    for (const [qx, qy] of [[ox, oy], [x1, oy], [ox, y1], [x1, y1]]) {
+      rellenos.push({ v: [[qx, qy], [qx + d, qy], [qx + d, qy + d], [qx, qy + d]], c: 'c' });
+      const R = [[qx + d / 2, qy + e], [qx + d - e, qy + d / 2], [qx + d / 2, qy + d - e], [qx + e, qy + d / 2]];
+      rellenos.push({ v: R, c: 'o' }); R.forEach((p, i) => { const q = R[(i + 1) % 4]; lineas.push([p[0], p[1], q[0], q[1]]); });
+    }
+    const rect = (p, q, r, w) => [[p, q, r, q], [r, q, r, w], [r, w, p, w], [p, w, p, q]];
+    lineas.push(...rect(x0, y0, x1, y1), ...rect(ox, oy, ex, ey), [x0, oy, x0, y0], [x1, oy, x1, y0], [x0, y1, x0, ey], [x1, y1, x1, ey], [ox, y0, x0, y0], [x1, y0, ex, y0], [ox, y1, x0, y1], [x1, y1, ex, y1]);
+    return { rellenos, lineas, fuera: [ox, oy, ex, ey], cruces: T.k };
+  }
+
+  // ---- Banda para rotular: la caja [x0, y0, x1, y1] y sus renglones. «inglesa»: ascendentes, ojo y descendentes en 3 : 2 : 3,
+  // con líneas de inclinación de 55° cada centímetro; «recta»: tres partes iguales, sin inclinación.
+  function pauta(x0, y0, x1, y1, tipo) {
+    const h = y1 - y0, m = Math.min(0.4, h * 0.12), u = h - 2 * m, ing = tipo !== 'recta', lineas = [];
+    const asc = y0 + m, ojo = asc + u * (ing ? 3 / 8 : 1 / 3), base = asc + u * (ing ? 5 / 8 : 2 / 3), des = y1 - m, mx = Math.min(0.5, (x1 - x0) * 0.05);
+    for (const y of [asc, ojo, base, des]) lineas.push([x0 + mx, y, x1 - mx, y]);
+    if (ing) { const dx = u / Math.tan(55 * Math.PI / 180); for (let x = x0 + mx; x + dx <= x1 - mx + 1e-9; x += 1) lineas.push([x, des, x + dx, asc]); }
+    return { lineas, asc, ojo, base, des, altoOjo: base - ojo, inclinacion: ing ? 55 : 90 };
+  }
+
+  // ---- Medidas de control. caja: [x0, y0, x1, y1] del mosaico; (ox, oy): dónde cae en la hoja el centro de una pieza;
+  // (px, py): de un centro al siguiente igual, a lo ancho y a lo alto. Da los ejes de centros medidos desde la esquina de arriba
+  // a la izquierda del mosaico (siempre desde el mismo origen, para no acumular error) y las distancias entre los centros más alejados.
+  function control([x0, y0, x1, y1], ox, oy, px, py) {
+    const eje = (o, p, a, b) => { const L = []; if (!(p > 1e-6)) return L; for (let i = Math.ceil((a - o) / p - 1e-6); o + i * p <= b + 1e-6; i++) L.push(o + i * p); return L; };
+    const X = eje(ox, px, x0, x1), Y = eje(oy, py, y0, y1), w = x1 - x0, h = y1 - y0, r = { diagonal: Math.hypot(w, h), ancho: w, alto: h, cols: X.map(x => x - x0), filas: Y.map(y => y - y0), puntos: null };
+    if (X.length >= 2 && Y.length >= 2) {
+      const xa = X[0], xb = X[X.length - 1], ya = Y[0], yb = Y[Y.length - 1];
+      r.puntos = { A: [xa, ya], B: [xb, ya], C: [xb, yb], D: [xa, yb] }; r.AB = xb - xa; r.AD = yb - ya; r.AC = Math.hypot(xb - xa, yb - ya);
+    }
+    // Tolerancia: 1 mm hasta medio metro de diagonal; 2 mm en hojas mayores
+    r.tolerancia = r.diagonal > 50 ? 0.2 : 0.1;
+    return r;
+  }
+
+  // El gris que tiene la claridad L* (0 a 100)
+  function gris(L) {
+    L = Math.max(0, Math.min(100, L)); const Y = L > 8 ? Math.pow((L + 16) / 116, 3) : L / 903.3, c = Y <= 0.0031308 ? 12.92 * Y : 1.055 * Math.pow(Y, 1 / 2.4) - 0.055;
+    const h = Math.max(0, Math.min(255, Math.round(c * 255))).toString(16).padStart(2, '0'); return '#' + h + h + h;
+  }
+  return { P, area, dentro, segmento, cortar, crecer, caja, enLado, circulo, octogono, arco, almenas, altoAlmenas, lazo, pauta, control, gris };
+})();
+if (typeof module !== 'undefined') module.exports = OBRAF;
 /* ===== Recortar el mosaico por rosetas (Rosetas · © 2026 Carlos Moreno Otto) =====
    En lugar de piezas enteras en filas, se eligen rosetas en rombo y se dibujan solo las figuras que las rodean,
    como en los cuadros que recortan el mosaico por su contorno.
@@ -4945,6 +5102,7 @@ if (typeof window !== 'undefined') window.COLECCION = {
     pantalla = etapa; llenarMinis();
     if (etapa === 'trazar') trazar(pat); else if (etapa === 'teselar') teselar(pat); else if (etapa === 'colorear') colorear(pat); else if (etapa === 'obra') obra(pat, 'obra'); else if (etapa === 'proyecto') proyecto(pat); else papel(pat, 'calcar');
     if (etapa === 'teselar' && planObra(pat)) obraEnTeselar(pat);
+    if (etapa === 'colorear' && planObra(pat)) obraEnPintar(pat);
     // 3.14 · Fotos de tu papel, por etapas (también en «Mis dibujos» de la portada)
     if (typeof FOTOS !== 'undefined') { const fo = { pag: COL.pagina, id: pat.id, nombre: pat.nombre, etapa }, pf = $('etapa').querySelector('.panel') || $('etapa'); pf.insertAdjacentHTML('beforeend', FOTOS.tarjeta(fo)); FOTOS.enlazar(fo, pf); }
     plegar(etapa);
@@ -5528,13 +5686,14 @@ if (typeof window !== 'undefined') window.COLECCION = {
   const dentroPoli = (p, v) => { let d = false; for (let i = 0, j = v.length - 1; i < v.length; j = i++) if ((v[i].y > p.y) !== (v[j].y > p.y) && p.x < (v[j].x - v[i].x) * (p.y - v[i].y) / (v[j].y - v[i].y) + v[i].x) d = !d; return d; };
   const centroDe = v => GEO.P(v.reduce((s, q) => s + q.x, 0) / v.length, v.reduce((s, q) => s + q.y, 0) / v.length);
   // Recorta un polígono (en cm) al rectángulo [x0, x1, y0, y1] (Sutherland-Hodgman)
-  function cortaPoli(v, [x0, x1, y0, y1]) {
+  function cortaPoli(v, C) {
+    const [x0, x1, y0, y1] = C;
     for (const [k, lim, s] of [['x', x0, 1], ['x', x1, -1], ['y', y0, 1], ['y', y1, -1]]) {
       const o = [];
       v.forEach((a, i) => { const b = v[(i + 1) % v.length], da = s * (a[k] - lim), db = s * (b[k] - lim); if (da >= 0) o.push(a); if ((da >= 0) !== (db >= 0)) { const t = da / (da - db); o.push(GEO.P(a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t)); } });
       v = o; if (!v.length) break;
     }
-    return v;
+    return C.forma && v.length ? OBRAF.cortar(v, C.forma) : v;   // 3.24: y por la forma del corte (tondo, octógono, arco)
   }
   // 3.23 · La obra: cada pieza se corta por el rectángulo y el número va en el centro del trozo que queda (si el trozo es demasiado pequeño, no lleva)
   const areaCm = v => Math.abs(v.reduce((s, p, i) => { const q = v[(i + 1) % v.length]; return s + p.x * q.y - q.x * p.y; }, 0) / 2);
@@ -5614,7 +5773,7 @@ if (typeof window !== 'undefined') window.COLECCION = {
     const { caras } = CARAS.calcular(pat), M = medidas(pat), R = M.R, A = caras.map(c => c.A != null ? Math.abs(c.A) : areaPoli(c.v)), tot = A.reduce((a, b) => a + b, 0);
     let papel;
     if (suelto(pat)) papel = tot * R * R;
-    else if (M.obra) papel = 4 * M.obra.hw * M.obra.hh;   // 3.22: la superficie del mosaico de la obra
+    else if (M.obra) papel = M.obra.area * M.obra.hojas;   // 3.22: la superficie del mosaico de la obra (3.24: con su forma y todas sus hojas)
     else if (M.t && M.t.modo === 'mos') papel = bloqueNxN(pat, nDe(M.t)).piezas * areaPoli(pat.borde.v) * R * R;
     else papel = Math.max(0, (M.w - 2 * M.m) * (M.h - 2 * M.m));
     return Ley.map(e => { const a = caras.reduce((s2, c, i) => s2 + (String(st.colores[i] || '').toLowerCase() === e.h.toLowerCase() ? A[i] : 0), 0) / (suelto(pat) ? 1 : tot) * (suelto(pat) ? R * R : papel); return Object.assign({ cm2: a }, e); });
@@ -5754,7 +5913,7 @@ if (typeof window !== 'undefined') window.COLECCION = {
     if (!G.ok) return { w: G.W, h: G.H, m: G.aire, R: 1, Rmax: 0, t: { modo: 'obra', v: 0 }, cabe: false, cols: 0, filas: 0, ok: false, cx: G.cx, cy: G.cy, P };
     const sl = suelto(pat), R = G.R, F = obraMarco(pat, G).fuera, Rmax = sl ? R : Math.min(G.W, G.H) / 2 / pat.vista, { sx, sy } = sl ? { sx: 1, sy: 1 } : red(pat);
     return { w: G.W, h: G.H, m: G.aire, R, Rmax, t: { modo: 'obra', v: R }, cabe: R <= Rmax + 1e-9, cols: sl ? 0 : Math.floor(2 * G.hw / (R * sx) + 1e-9), filas: sl ? 0 : Math.floor(2 * G.hh / (R * sy) + 1e-9), ok: true,
-      cx: G.cx - G.c0.x * R, cy: G.cy + G.c0.y * R, P, obra: G, corte: [G.cx - G.hw, G.cx + G.hw, G.cy - G.hh, G.cy + G.hh], abajo: G.H - F[3] };
+      cx: G.cx - G.c0.x * R, cy: G.cy + G.c0.y * R, P, obra: G, corte: Object.assign([G.cx - G.hw, G.cx + G.hw, G.cy - G.hh, G.cy + G.hh], { forma: G.forma || null }), abajo: G.H - F[3] };
   }
   function medidasPieza(pat) {
     const P = papelElegido(), { w, h, m } = DIBUJO.tamPapel(P), uw = Math.max(0, w - 2 * m), uh = Math.max(0, h - 2 * m);
@@ -5796,6 +5955,8 @@ if (typeof window !== 'undefined') window.COLECCION = {
     }
     return [GEO.P(a.x + dx * t0, a.y + dy * t0), GEO.P(a.x + dx * t1, a.y + dy * t1)];
   }
+  // 3.24 · Lo mismo contra el corte de la obra: su caja y, si no es un rectángulo, su forma
+  const recortarEn = (a, b, C) => { const r = recortar(a, b, C[0], C[1], C[2], C[3]); return r && C.forma ? OBRAF.segmento(r[0], r[1], C.forma) : r; };
   // Tramos del mosaico en cm sobre el papel (tinta y bordes de las piezas), dentro del margen
   // Mosaico de n × n piezas (las mismas que en Teselar), en radios y ya girado: tinta, bordes y su caja
   const BLQ = {};
@@ -5825,10 +5986,10 @@ if (typeof window !== 'undefined') window.COLECCION = {
       const G = M.obra, [x0, x1, y0, y1] = M.corte, aCm = q => GEO.P(G.cx + (q.x - G.c0.x) * Rm, G.cy - (q.y - G.c0.y) * Rm), alc = Math.hypot(G.hw, G.hh) / Rm + Math.hypot(G.c0.x, G.c0.y) + 2;
       const D = CARAS.desplazamientos(pat, alc), tinta = [], bordes = [], base = CARAS.motivo(pat), bv = CARAS.bordes(pat).flatMap(CARAS.segsDe);
       for (const d of D) {
-        for (const [a, b] of base) { const r = recortar(aCm(GEO.add(a, d)), aCm(GEO.add(b, d)), x0, x1, y0, y1); if (r) tinta.push(r); }
-        for (const [a, b] of bv) { const r = recortar(aCm(GEO.add(a, d)), aCm(GEO.add(b, d)), x0, x1, y0, y1); if (r) bordes.push(r); }
+        for (const [a, b] of base) { const r = recortarEn(aCm(GEO.add(a, d)), aCm(GEO.add(b, d)), M.corte); if (r) tinta.push(r); }
+        for (const [a, b] of bv) { const r = recortarEn(aCm(GEO.add(a, d)), aCm(GEO.add(b, d)), M.corte); if (r) bordes.push(r); }
       }
-      const dentroP = c => c.x > x0 + 1e-6 && c.x < x1 - 1e-6 && c.y > y0 + 1e-6 && c.y < y1 - 1e-6;
+      const dentroP = c => c.x > x0 + 1e-6 && c.x < x1 - 1e-6 && c.y > y0 + 1e-6 && c.y < y1 - 1e-6 && (!M.corte.forma || OBRAF.dentro(c, M.corte.forma));
       const vs = D.flatMap(d => CARAS.bordes(pat).flatMap(b => b.v.map(q => GEO.add(q, d))));
       return { tinta, bordes, marco: obraMarco(pat, G).lineas, ...guiasDe(pat, vs, alc, q => q, aCm, dentroP) };
     }
@@ -6025,7 +6186,7 @@ if (typeof window !== 'undefined') window.COLECCION = {
       else { (ps[0].cons || []).forEach(e => poner(e, 0.8, 0.15)); ps.forEach(p => (p.tinta || []).forEach(e => poner(e, 0.6, 0.35))); }
       doc.linea(M.cx - 0.3, M.cy, M.cx + 0.3, M.cy, 0, 0.3); doc.linea(M.cx, M.cy - 0.3, M.cx, M.cy + 0.3, 0, 0.3);
       // 3.23 · La estrella suelta de una obra: también el marco elegido en «Tu papel»
-      if (M.obra) obraMarco(pat, M.obra).lineas.forEach(([a, b, c, d]) => doc.linea(a, b, c, d, 0.35, 0.3));
+      if (M.obra) marcoAlPDF(doc, pat, M.obra, 0.35, 0.3);
     };
     const titulo = M => `${pat.nombre} · radio ${cm(M.R)} · ${COL.credito(pat)}`;
     $('pdf').onclick = async () => { const M = medidas(pat); $('pdf-msg').textContent = await DIBUJO.entregar(DIBUJO.pdfPapel(M, doc => dibujar(doc, M), titulo(M)), `estrella-${pat.id}-${M.P.p}.pdf`); };
@@ -6258,14 +6419,14 @@ if (typeof window !== 'undefined') window.COLECCION = {
   function svgRotulador(pat, M, eje) {
     if (cintaDoble(pat) && !eje) return svgRotuladorCinta(pat, M);
     const T = mosaicoPapel(pat, M, M.R), mm = v => (v * 10).toFixed(2), [x0, x1, y0, y1] = zonaCorte(M), vistos = new Set(), d = [];
-    const recorta = (a, b) => recortar(a, b, x0, x1, y0, y1);
+    const C = zonaCorte(M), recorta = (a, b) => recortarEn(a, b, C);
     for (const [a0, b0] of T.tinta) { const r = recorta(a0, b0); if (!r) continue; const [a, b] = r, ka = mm(a.x) + ',' + mm(a.y), kb = mm(b.x) + ',' + mm(b.y); if (ka === kb) continue;
       const k = ka < kb ? ka + ' ' + kb : kb + ' ' + ka; if (vistos.has(k)) continue; vistos.add(k); d.push(`M${ka}L${kb}`); }
     d.push(...marcoSVG(M, pat, mm));
     return SVG_PIE(M, pat, mm, d, '', EST_ROT);
   }
   function svgRotuladorCinta(pat, M) {
-    const mm = v => (v * 10).toFixed(2), [x0, x1, y0, y1] = zonaCorte(M), e = 1e-6, d = [], Rm = M.R;
+    const mm = v => (v * 10).toFixed(2), [x0, x1, y0, y1] = zonaCorte(M), e = 1e-6, d = [], Rm = M.R, Fm = zonaCorte(M).forma;
     const g = giroDe(pat), cx = M.w / 2, cy = M.h / 2;
     let aCm = q => { q = girar(q, g); return [cx + q.x * Rm, cy - q.y * Rm]; }, ok = null, alc = Math.hypot(M.w, M.h) / 2 / Rm + 2;
     if (M.obra) { aCm = aCmObra(M, Rm); alc = alcanceObra(M, Rm); }
@@ -6279,9 +6440,9 @@ if (typeof window !== 'undefined') window.COLECCION = {
     const media = (pat.cinta.w + 2 * (pat.cinta.o || 0)) / 2 * Rm;
     for (const P of piezasEn(pat, aCm, alc, ok)) {
       const I = encogerPol(P, media); if (!I) continue;
-      const Q = recortarPol(I, x0, y0, x1, y1); if (Q.length < 3) continue;
+      let Q = recortarPol(I, x0, y0, x1, y1); if (Fm && Q.length >= 3) Q = OBRAF.cortar(Q.map(([x, y]) => ({ x, y })), Fm).map(p => [p.x, p.y]); if (Q.length < 3) continue;
       for (let i = 0; i < Q.length; i++) { const a = Q[i], b = Q[(i + 1) % Q.length];
-        const enBorde = (Math.abs(a[0] - b[0]) < e && (Math.abs(a[0] - x0) < e || Math.abs(a[0] - x1) < e)) || (Math.abs(a[1] - b[1]) < e && (Math.abs(a[1] - y0) < e || Math.abs(a[1] - y1) < e));
+        const enBorde = (Fm && OBRAF.enLado({ x: a[0], y: a[1] }, { x: b[0], y: b[1] }, Fm)) || (Math.abs(a[0] - b[0]) < e && (Math.abs(a[0] - x0) < e || Math.abs(a[0] - x1) < e)) || (Math.abs(a[1] - b[1]) < e && (Math.abs(a[1] - y0) < e || Math.abs(a[1] - y1) < e));
         if (!enBorde && Math.hypot(a[0] - b[0], a[1] - b[1]) > 1e-4) d.push(`M${mm(a[0])},${mm(a[1])}L${mm(b[0])},${mm(b[1])}`); } }
     d.push(...marcoSVG(M, pat, mm));
     return SVG_PIE(M, pat, mm, d, '', EST_ROT);
@@ -6301,10 +6462,11 @@ if (typeof window !== 'undefined') window.COLECCION = {
       const polis = lista.map(t => B[t.k].v.map(q => GEO.add(q, t.d)));
       ok = c => polis.some(v => dentroPoli(c, v));
     }
-    const media = pat.cinta && pat.cinta.w ? (pat.cinta.w + 2 * (pat.cinta.o || 0)) / 2 * Rm : 0.1, d = [...marcoSVG(M, pat, mm)];
+    const media = pat.cinta && pat.cinta.w ? (pat.cinta.w + 2 * (pat.cinta.o || 0)) / 2 * Rm : 0.1, d = [...marcoSVG(M, pat, mm)], Fl = zonaCorte(M).forma && OBRAF.crecer(zonaCorte(M).forma, -media);
     for (const P of piezasEn(pat, aCm, alc, ok)) {
       const I = encogerPol(P, media); if (!I) continue;
-      const Q = recortarPol(I, x0 + media, y0 + media, x1 - media, y1 - media); if (Q.length < 3 || Math.abs(areaPol(Q)) < 0.01) continue;
+      let Q = recortarPol(I, x0 + media, y0 + media, x1 - media, y1 - media); if (Fl && Q.length >= 3) Q = OBRAF.cortar(Q.map(([x, y]) => ({ x, y })), Fl).map(p => [p.x, p.y]);
+      if (Q.length < 3 || Math.abs(areaPol(Q)) < 0.01) continue;
       d.push('M' + Q.map(p => mm(p[0]) + ',' + mm(p[1])).join('L') + 'Z');
     }
     return SVG_PIE(M, pat, mm, d, 'Corte láser · celosía · ', EST_LAS);
@@ -6348,11 +6510,15 @@ if (typeof window !== 'undefined') window.COLECCION = {
   // medias repeticiones, así que cada borde pasa por centros de piezas y los bordes opuestos quedan iguales. Alrededor va un
   // marco (filete, cinta, cenefa ajedrezada o dientes de sierra) y el aire hasta el borde de la hoja, que en parte tapará el paspartú.
   const OBRA_TAM = [['A4', 21, 29.7, 'A4'], ['A3', 29.7, 42, 'A3'], ['h3141', 31, 41, 'Hoja 31 × 41'], ['h3651', 36, 51, 'Hoja 36 × 51'], ['m4050', 40, 50, 'Marco 40 × 50'], ['m5070', 50, 70, 'Marco 50 × 70'], ['h5676', 56, 76, 'Pliego 56 × 76'], ['medida', 0, 0, 'A medida']];
-  const OBRA_MARCO = { nada: ['Sin marco', 0], filete: ['Filete', 0], cinta: ['Cinta', 0.6], doble: ['Cinta y filete', 1], ajedrez: ['Cenefa ajedrezada', 1], sierra: ['Dientes de sierra', 1] };
+  const OBRA_MARCO = { nada: ['Sin marco', 0], filete: ['Filete', 0], cinta: ['Cinta', 0.6], doble: ['Cinta y filete', 1], ajedrez: ['Cenefa ajedrezada', 1], sierra: ['Dientes de sierra', 1], lazo: ['Cinta entrelazada', 1] };
+  // 3.24 · La forma del corte, la composición (panel o zócalo con almenillas), la banda para rotular y las obras de varias hojas
+  const OBRA_FORMA = { rect: 'Rectángulo', cuadrado: 'Cuadrado', tondo: 'Tondo', octogono: 'Octógono', arco: 'Arco' };
+  const ROT_SEP = 0.5, MOLDURA = 2, SEP_HOJAS = 6;
   const MARCOS_TIENDA = [[18, 24], [24, 30], [30, 40], [40, 50], [50, 60], [50, 70], [60, 80], [70, 100], [80, 100], [100, 120]];
   const enObra = () => typeof INGLES !== 'undefined' && !!INGLES, tx = (es, en) => enObra() ? en : es;
-  const nCm = v => String(+(+v).toFixed(1)).replace('.', ',');
-  const OBRA_DEF = { p: 'A3', o: 'v', w: 40, h: 50, aire: 5, marco: 'cinta', centro: 'pieza', corte: 'simetrico', n: 0 };
+  const enT = s => enObra() && INGLES.t ? INGLES.t(s) : s;   // 3.24: un nombre suelto (un color, un tamaño de hoja) dentro de una frase ya en inglés
+  const nCm = v => { const s = String(+(+v).toFixed(1)); return enObra() ? s : s.replace('.', ','); };   // 3.24: en inglés, con punto
+  const OBRA_DEF = { p: 'A3', o: 'v', w: 40, h: 50, aire: 5, marco: 'cinta', centro: 'pieza', corte: 'simetrico', n: 0, forma: 'rect', comp: 'panel', rot: 'no', rotH: 3, pauta: 'inglesa', hojas: 1, hoja: 0 };
   const obraSt = pat => { const st = PP(pat.id), o = st.obra || (st.obra = {}); for (const k in OBRA_DEF) if (o[k] == null) o[k] = OBRA_DEF[k]; return o; };
   // Las traslaciones más cortas en horizontal (Tx) y en vertical (Ty), en unidades del patrón; 0 si la red no tiene
   const PER = {};
@@ -6387,35 +6553,68 @@ if (typeof window !== 'undefined') window.COLECCION = {
     }
     return out.sort((a, b) => a.nota - b.nota || a.pat.nombre.localeCompare(b.pat.nombre)).slice(0, 8);
   }
-  function obraGeo(pat) {
-    const o = obraSt(pat), T = OBRA_TAM.find(t => t[0] === o.p) || OBRA_TAM[1];
+  // 3.24 · extra: otros ajustes solo para este cálculo (comparar dos hojas). La forma del corte (G.tipo; G.forma es su polígono si no es
+  // un rectángulo), el zócalo (almenillas sobre el marco), la banda para rotular (encima o debajo) y la hoja que se hace de un díptico o tríptico.
+  function obraGeo(pat, extra) {
+    const o = extra ? Object.assign({}, obraSt(pat), extra) : obraSt(pat), T = OBRA_TAM.find(t => t[0] === o.p) || OBRA_TAM[1];
     let [W, H] = o.p === 'medida' ? [Math.max(10, Math.min(200, +o.w || 40)), Math.max(10, Math.min(200, +o.h || 50))] : [T[1], T[2]];
     if (o.p !== 'medida' && o.o === 'h') [W, H] = [H, W];
-    const aire = Math.max(0, Math.min(+o.aire || 0, Math.min(W, H) / 2 - 2)), marco = OBRA_MARCO[o.marco] ? o.marco : 'cinta', banda = OBRA_MARCO[marco][1];
-    const aw = W - 2 * aire - 2 * banda, ah = H - 2 * aire - 2 * banda, G = { W, H, aire, marco, banda, cx: W / 2, cy: H / 2, o, ok: aw >= 2 && ah >= 2 };
+    const sl = suelto(pat), tipo = !sl && OBRA_FORMA[o.forma] ? o.forma : 'rect', recta = tipo === 'rect' || tipo === 'cuadrado';
+    const aire = Math.max(0, Math.min(+o.aire || 0, Math.min(W, H) / 2 - 2)), pedido = OBRA_MARCO[o.marco] ? o.marco : 'cinta';
+    const marco = !recta && /^(ajedrez|sierra|lazo)$/.test(pedido) ? 'cinta' : pedido, banda = OBRA_MARCO[marco][1];   // las cenefas, solo en los formatos rectos
+    const zoc = recta && !sl && o.comp === 'zocalo', rot = recta && (o.rot === 'abajo' || o.rot === 'arriba') ? o.rot : 'no';
+    const rotH = rot === 'no' ? 0 : Math.max(1.5, Math.min(12, +o.rotH || 3)), rotE = rotH ? rotH + ROT_SEP : 0;
+    const hojas = recta && !sl ? Math.max(1, Math.min(3, Math.round(+o.hojas || 1))) : 1, hoja = Math.max(0, Math.min(hojas - 1, Math.round(+o.hoja || 0)));
+    const aw = W - 2 * aire - 2 * banda, ah = H - 2 * aire - 2 * banda - rotE - (zoc ? 1.8 : 0);
+    const G = { W, H, aire, marco, pedido, banda, cx: W / 2, cy: H / 2, o, tipo, recta, zoc, rot, rotH, hojas, hoja, alm: 0, forma: null, ok: aw >= 2 && ah >= 2 };
     if (!G.ok) return G;
-    if (suelto(pat)) { let R = Math.min(aw, ah) / 2 / 1.17; if (o.medio && R >= 2.5) R = Math.floor(R * 2 + 1e-6) / 2;   /* 3.22: a medio centímetro */ return Object.assign(G, { R, hw: 1.17 * R, hh: 1.17 * R, c0: GEO.P(0, 0), sim: true }); }
+    // De arriba abajo: la banda para rotular (si va encima), las almenillas, el marco con el mosaico y la banda (si va debajo); todo centrado en la hoja
+    const colocar = (hw, hh) => { G.alm = zoc ? OBRAF.altoAlmenas(2 * hw + 2 * banda) : 0; G.cy = (H - (G.alm + 2 * hh + 2 * banda + rotE)) / 2 + (rot === 'arriba' ? rotE : 0) + G.alm + banda + hh; };
+    if (sl) { let R = Math.min(aw, ah) / 2 / 1.17; if (o.medio && R >= 2.5) R = Math.floor(R * 2 + 1e-6) / 2;   /* 3.22: a medio centímetro */ colocar(1.17 * R, 1.17 * R); return Object.assign(G, { R, hw: 1.17 * R, hh: 1.17 * R, c0: GEO.P(0, 0), sim: true, area: 5.4756 * R * R }); }
     const { Tx, Ty } = periodos(pat), n = Math.max(0, Math.min(40, Math.round(+o.n || 0)));
     let R = n && Tx ? aw / (n * Tx) : !Tx && +o.r > 0 ? +o.r / (COL.sinRadio ? ladosPieza(pat)[0] : 1) : medidasPieza(pat).R;
     // 3.22 · A una medida cómoda: el radio (o el lado corto) baja al medio centímetro, o al milímetro si la pieza es pequeña; lo que sobra va al aire
     if (n && Tx && o.medio) { const u = COL.sinRadio ? ladosPieza(pat)[0] : 1, v = R * u, r = (v >= 2.5 ? Math.floor(v * 2 + 1e-6) / 2 : Math.floor(v * 10 + 1e-6) / 10) / u; if (r * u >= 0.3) R = r; }
-    let hw = aw / 2, hh = ah / 2, sim = false, falta = false;
-    if (o.corte === 'simetrico' && Tx && Ty) {
-      const sx = Tx * R / 2, sy = Ty * R / 2, nx = Math.floor(hw / sx + 1e-6), ny = Math.floor(hh / sy + 1e-6);
-      if (nx >= 1 && ny >= 1) { hw = nx * sx; hh = ny * sy; sim = true; } else falta = true;
+    const sx = Tx * R / 2, sy = Ty * R / 2, quiere = o.corte === 'simetrico' && Tx && Ty;
+    let hw = aw / 2, hh = ah / 2, sim = false, falta = false, c0y = 0;
+    if (tipo === 'rect') {
+      if (quiere) { const nx = Math.floor(hw / sx + 1e-6), ny = Math.floor(hh / sy + 1e-6); if (nx >= 1 && ny >= 1) { hw = nx * sx; hh = ny * sy; sim = true; } else falta = true; }
+    } else if (tipo === 'arco') {
+      // Media circunferencia sobre un rectángulo: al menos medio radio de pared bajo el arranque; el centro de una pieza, en el centro del arco
+      if (hw > ah / 1.5) hw = ah / 1.5;
+      let bajo = ah - hw;
+      if (quiere) { const nx = Math.floor(hw / sx + 1e-6), m = nx >= 1 ? Math.floor((ah - nx * sx) / sy + 1e-6) : 0; if (nx >= 1 && m >= 1) { hw = nx * sx; bajo = m * sy; sim = true; } else falta = true; }
+      hh = (hw + bajo) / 2; c0y = (hw - hh) / R;
+    } else {
+      hw = hh = Math.min(aw, ah) / 2;
+      if (quiere) { const nx = Math.floor(hw / sx + 1e-6); if (nx >= 1) { hw = hh = nx * sx; sim = true; } else falta = true; }
     }
-    const c0 = o.centro === 'entre' && Tx ? GEO.P(Tx / 2, 0) : GEO.P(0, 0);
-    return Object.assign(G, { R, hw, hh, c0, sim, falta, sinRed: !(Tx && Ty), cols: Tx ? 2 * hw / (Tx * R) : 0, filas: Ty ? 2 * hh / (Ty * R) : 0 });
+    colocar(hw, hh);
+    const forma = tipo === 'tondo' ? OBRAF.circulo(G.cx, G.cy, hw) : tipo === 'octogono' ? OBRAF.octogono(G.cx, G.cy, hw) : tipo === 'arco' ? OBRAF.arco(G.cx, G.cy, hw, hh) : null;
+    const base = o.centro === 'entre' && Tx ? GEO.P(Tx / 2, 0) : GEO.P(0, 0), dx = hoja * 2 * hw / R, c0 = GEO.P(base.x + (Tx ? dx - Math.round(dx / Tx) * Tx : dx), base.y + c0y);   // cada hoja sigue donde acaba la anterior (quitando repeticiones enteras, que no cambian nada)
+    return Object.assign(G, { R, hw, hh, c0, sim, falta, sinRed: !(Tx && Ty), cols: Tx ? 2 * hw / (Tx * R) : 0, filas: Ty ? 2 * hh / (Ty * R) : 0, forma, area: forma ? OBRAF.area(forma) : 4 * hw * hh,
+      simV: !sy || Math.abs(hh / sy - Math.round(hh / sy)) < 1e-6 });
   }
   // El marco, en cm de la hoja: líneas [x1, y1, x2, y2], rellenos {v: [[x, y]…], c} y el rectángulo de fuera
-  function obraMarco(pat, G) {
+  function obraMarcoBase(pat, G) {
     const st = PP(pat.id), L = LINEAS[st.lineas] || LINEAS.tinta, x0 = G.cx - G.hw, x1 = G.cx + G.hw, y0 = G.cy - G.hh, y1 = G.cy + G.hh;
     const rect = (a, b, c, d) => [[a, b, c, b], [c, b, c, d], [c, d, a, d], [a, d, a, b]];
     const usados = Object.values(st.colores || {}).filter(h => /^#[0-9a-f]{6}$/i.test(h || ''));
     const oscuro = usados.length ? usados.reduce((m, h) => ACUARELA.claridad(h) < ACUARELA.claridad(m) ? h : m) : L[1];
     const claro = pat.cinta ? cintaColores(pat, st.colores || {}, L).rib : '#fffdf8';
-    const r = { lineas: [], rellenos: [], fuera: [x0, y0, x1, y1], tinta: L[1] };
+    const r = { lineas: [], rellenos: [], fuera: [x0, y0, x1, y1], tinta: L[1], oscuro, claro };
     if (G.marco === 'nada') return r;
+    if (G.forma) {
+      // 3.24 · Tondo, octógono y arco: el filete, la cinta o la cinta y el filete siguen la forma
+      const lin = F => F.map((p, i) => { const q = F[(i + 1) % F.length]; return [p.x, p.y, q.x, q.y]; }), xy = F => F.map(p => [p.x, p.y]);
+      r.lineas.push(...lin(G.forma));
+      if (G.marco === 'cinta' || G.marco === 'doble') {
+        const E = OBRAF.crecer(G.forma, 0.6), a = xy(E), b = xy(G.forma), U = G.marco === 'doble' ? OBRAF.crecer(G.forma, 1) : E;
+        r.rellenos.push({ v: [...a, a[0], ...b, b[0]], c: claro, par: true }); r.lineas.push(...lin(E)); if (U !== E) r.lineas.push(...lin(U));
+        const K = OBRAF.caja(U); r.fuera = [K[0], K[1], K[2], K[3]];
+      }
+      return r;
+    }
     r.lineas.push(...rect(x0, y0, x1, y1));
     if (G.marco === 'cinta' || G.marco === 'doble') {
       const b = 0.6; r.rellenos.push({ v: [[x0 - b, y0 - b], [x1 + b, y0 - b], [x1 + b, y1 + b], [x0 - b, y1 + b], [x0 - b, y0 - b], [x0, y0], [x0, y1], [x1, y1], [x1, y0], [x0, y0]], c: claro, par: true });
@@ -6444,52 +6643,176 @@ if (typeof window !== 'undefined') window.COLECCION = {
       for (let i = 0; i < X.k; i++) { const a = x0 + i * X.w, c = a + X.w, m = (a + c) / 2; diente(a, oy, c, oy, m, y0); diente(a, ey, c, ey, m, y1); }
       for (let j = 0; j < Y.k; j++) { const b = y0 + j * Y.w, e = b + Y.w, m = (b + e) / 2; diente(ox, b, ox, e, x0, m); diente(ex, b, ex, e, x1, m); }
       r.fuera = [ox, oy, ex, ey];
+    } else if (G.marco === 'lazo') {
+      // 3.24 · Cinta entrelazada: dos cintas del color de la cinta (o del papel) que se cruzan sobre el color más oscuro del dibujo
+      const Z = OBRAF.lazo(x0, y0, x1, y1, 1); r.lineas.length = 0; r.lineas.push(...Z.lineas);
+      r.rellenos.push(...Z.rellenos.map(q => ({ v: q.v, c: q.c === 'o' ? oscuro : claro }))); r.fuera = Z.fuera;
     }
     return r;
+  }
+  // 3.24 · Sobre el marco, el remate de almenillas (zócalo); encima o debajo, la caja de la banda para rotular con sus renglones (pauta)
+  function obraMarco(pat, G) {
+    const r = obraMarcoBase(pat, G); if (!G.recta) return r;
+    if (G.zoc) { const [a, b, c, d] = r.fuera, A = OBRAF.almenas(a, c, b); r.rellenos.push(...A.rellenos.map(q => ({ v: q.v, c: r.oscuro }))); r.lineas.push(...A.lineas); r.almenas = A; r.fuera = [a, b - A.alto, c, d]; }
+    if (G.rot !== 'no') {
+      const [a, b, c, d] = r.fuera, y0 = G.rot === 'abajo' ? d + ROT_SEP : b - ROT_SEP - G.rotH, y1 = y0 + G.rotH;
+      r.caja = [a, y0, c, y1]; r.lineas.push([a, y0, c, y0], [c, y0, c, y1], [c, y1, a, y1], [a, y1, a, y0]);
+      r.pauta = OBRAF.pauta(a, y0, c, y1, G.o.pauta); r.fuera = [a, Math.min(b, y0), c, Math.max(d, y1)];
+    }
+    return r;
+  }
+  // Las líneas del marco y, más finos y en gris, los renglones de la banda, a un PDF
+  function marcoAlPDF(doc, pat, G, g, w) {
+    const F = obraMarco(pat, G); F.lineas.forEach(([a, b, c, d]) => doc.linea(a, b, c, d, g, w));
+    if (F.pauta) F.pauta.lineas.forEach(([a, b, c, d]) => doc.linea(a, b, c, d, 0.6, 0.12));
   }
   // Paspartú: la ventana deja 1,5 cm de papel blanco alrededor del marco (menos si hay poco aire; la cinta de carrocero tapa unos 2 cm)
   function obraPaspartu(G, F) {
     const [a, b, c, d] = F.fuera, e = Math.max(0.3, Math.min(1.5, G.aire - 2)), vw = c - a + 2 * e, vh = d - b + 2 * e, pw = 6;
     const ew = vw + 2 * pw, eh = vh + 2 * pw, m = MARCOS_TIENDA.map(([p, q]) => G.W > G.H ? [q, p] : [p, q]).find(([p, q]) => p >= ew - 0.5 && q >= eh - 0.5);
-    return { e, vw, vh, ew, eh, tienda: m, corto: G.aire < 2.5 };
+    return { e, vw, vh, ew, eh, tienda: m, corto: G.aire < 2.5, redonda: G.tipo === 'tondo' };
   }
-  function obraSVG(pat, G, img) {
-    const st = PP(pat.id), R = G.R, X0 = G.c0.x - G.W / 2 / R, Y0 = -G.c0.y - G.H / 2 / R, k = v => (+v).toFixed(4);
+  // op.suf: sufijo del id del recorte (para poner varias vistas en la misma página); op.control: las marcas A-D de las medidas de control
+  function obraSVG(pat, G, img, op) {
+    op = op || {};
+    const st = PP(pat.id), R = G.R, X0 = G.c0.x - G.cx / R, Y0 = -G.c0.y - G.cy / R, k = v => (+v).toFixed(4);
     const hv = Math.max(G.hw, G.hh) / R + Math.hypot(G.c0.x, G.c0.y) + 0.8;
     const cont = suelto(pat) ? svgSuelto(pat, st.colores || {}, st.lineas, -1) : svgColor(pat, st.colores || {}, st.lineas, -1, hv, null, true);
-    const F = obraMarco(pat, G), id = img ? 'obra-ci' : 'obra-cv', P = obraPaspartu(G, F);
+    const F = obraMarco(pat, G), id = (img ? 'obra-ci' : 'obra-cv') + (op.suf || ''), P = obraPaspartu(G, F);
     const poli = q => `<path d="M${q.v.map(([x, y]) => k(x) + ' ' + k(y)).join('L')}Z" fill="${q.c}"${q.par ? ' fill-rule="evenodd"' : ''}/>`;
     const lin = ([a, b, c, d]) => `<line x1="${k(a)}" y1="${k(b)}" x2="${k(c)}" y2="${k(d)}"/>`;
-    const [a, b, c, d] = F.fuera, vx = (a + c) / 2 - P.vw / 2, vy = (b + d) / 2 - P.vh / 2;
-    const extra = img ? '' : `<rect x="${k(vx)}" y="${k(vy)}" width="${k(P.vw)}" height="${k(P.vh)}" fill="none" stroke="#7a756b" stroke-width="0.05" stroke-dasharray="0.4 0.3"/>`
-      + `<text x="${k(vx + P.vw - 0.3)}" y="${k(d + Math.min(P.e, 1.2) * 0.75 + 0.2)}" font-size="0.55" text-anchor="end" fill="#7a756b" font-style="italic">${esc(tx('firma', 'signature'))}</text>`;
-    return { vb: `${k(X0)} ${k(Y0)} ${k(G.W / R)} ${k(G.H / R)}`, trazo: 0.06 / R,
+    const [a, b, c, d] = F.fuera, vx = (a + c) / 2 - P.vw / 2, vy = (b + d) / 2 - P.vh / 2, raya = 'fill="none" stroke="#7a756b" stroke-width="0.05" stroke-dasharray="0.4 0.3"';
+    let extra = '';
+    if (!img) {
+      extra = (P.redonda ? `<circle cx="${k((a + c) / 2)}" cy="${k((b + d) / 2)}" r="${k(P.vw / 2)}" ${raya}/>` : `<rect x="${k(vx)}" y="${k(vy)}" width="${k(P.vw)}" height="${k(P.vh)}" ${raya}/>`)
+        + `<text x="${k(P.redonda ? (a + c) / 2 : vx + P.vw - 0.3)}" y="${k(d + Math.min(P.e, 1.2) * 0.75 + 0.2)}" font-size="0.55" text-anchor="${P.redonda ? 'middle' : 'end'}" fill="#7a756b" font-style="italic">${esc(tx('firma', 'signature'))}</text>`;
+      if (F.pauta) extra += `<g stroke="#8d877b" stroke-width="0.03">${F.pauta.lineas.map(lin).join('')}</g>`;
+      if (op.control && op.control.puntos) extra += Object.entries(op.control.puntos).map(([n, [x, y]]) => `<g stroke="#b3261e" stroke-width="0.09"><line x1="${k(x - 0.45)}" y1="${k(y)}" x2="${k(x + 0.45)}" y2="${k(y)}"/><line x1="${k(x)}" y1="${k(y - 0.45)}" x2="${k(x)}" y2="${k(y + 0.45)}"/></g><text x="${k(x + 0.3)}" y="${k(y - 0.3)}" font-size="0.9" font-weight="700" fill="#b3261e" stroke="#fffdf8" stroke-width="0.18" paint-order="stroke">${n}</text>`).join('');
+    }
+    // El rótulo escrito (si lo hay), sobre el renglón de base, a un tamaño que quepa en la banda
+    const rotulo = F.pauta && G.o.rotTxt ? (() => { const tam = Math.min(F.pauta.altoOjo * 2.2, (F.caja[2] - F.caja[0] - 1) / Math.max(1, String(G.o.rotTxt).length) * 2.1); return `<text x="${k((F.caja[0] + F.caja[2]) / 2)}" y="${k(F.pauta.base)}" font-size="${k(tam)}" text-anchor="middle" font-style="italic" font-family="Georgia, 'Times New Roman', serif" fill="${F.tinta}" translate="no">${esc(G.o.rotTxt)}</text>`; })() : '';
+    const corte = G.forma ? `<polygon points="${G.forma.map(p => k(X0 + p.x / R) + ',' + k(Y0 + p.y / R)).join(' ')}"/>` : `<rect x="${k(G.c0.x - G.hw / R)}" y="${k(-G.c0.y - G.hh / R)}" width="${k(2 * G.hw / R)}" height="${k(2 * G.hh / R)}"/>`;
+    return { vb: `${k(X0)} ${k(Y0)} ${k(G.W / R)} ${k(G.H / R)}`, trazo: 0.06 / R, P, F, R, x0: X0, y0: Y0, vent: [vx, vy, P.vw, P.vh],
       cuerpo: `<g transform="translate(${k(X0)} ${k(Y0)}) scale(${k(1 / R)})"><rect width="${k(G.W)}" height="${k(G.H)}" fill="#fffdf8" stroke="#9a958a" stroke-width="0.06"/></g>`
-        + `<defs><clipPath id="${id}"><rect x="${k(G.c0.x - G.hw / R)}" y="${k(-G.c0.y - G.hh / R)}" width="${k(2 * G.hw / R)}" height="${k(2 * G.hh / R)}"/></clipPath></defs>`
+        + `<defs><clipPath id="${id}">${corte}</clipPath></defs>`
         + `<g clip-path="url(#${id})">${cont}</g>`
-        + `<g transform="translate(${k(X0)} ${k(Y0)}) scale(${k(1 / R)})">${F.rellenos.map(poli).join('')}<g stroke="${F.tinta}" stroke-width="0.05" stroke-linecap="square">${F.lineas.map(lin).join('')}</g>${extra}</g>` };
+        + `<g transform="translate(${k(X0)} ${k(Y0)}) scale(${k(1 / R)})">${F.rellenos.map(poli).join('')}<g stroke="${F.tinta}" stroke-width="0.05" stroke-linecap="square">${F.lineas.map(lin).join('')}</g>${rotulo}${extra}</g>` };
   }
   // La plantilla a tamaño real (cm de la hoja): las líneas del patrón cortadas por el rectángulo, y el marco
   function obraDibujar(pat, G, doc) {
-    const R = G.R, x0 = G.cx - G.hw, x1 = G.cx + G.hw, y0 = G.cy - G.hh, y1 = G.cy + G.hh, gl = 0.35, wl = 0.3;
+    const R = G.R, C = Object.assign([G.cx - G.hw, G.cx + G.hw, G.cy - G.hh, G.cy + G.hh], { forma: G.forma }), gl = 0.35, wl = 0.3;
     if (suelto(pat)) { const X = p => G.cx + p.x * R, Y = p => G.cy - p.y * R; pat.pasos.forEach(p => (p.tinta || []).forEach(e => DIBUJO.poner(doc, e, X, Y, R, gl, wl))); }
     else {
       const aCm = q => GEO.P(G.cx + (q.x - G.c0.x) * R, G.cy - (q.y - G.c0.y) * R), base = CARAS.motivo(pat);
       for (const d of CARAS.desplazamientos(pat, Math.hypot(G.hw, G.hh) / R + Math.hypot(G.c0.x, G.c0.y) + 2))
-        for (const [a, b] of base) { const r = recortar(aCm(GEO.add(a, d)), aCm(GEO.add(b, d)), x0, x1, y0, y1); if (r) doc.linea(r[0].x, r[0].y, r[1].x, r[1].y, gl, wl); }
+        for (const [a, b] of base) { const r = recortarEn(aCm(GEO.add(a, d)), aCm(GEO.add(b, d)), C); if (r) doc.linea(r[0].x, r[0].y, r[1].x, r[1].y, gl, wl); }
     }
-    obraMarco(pat, G).lineas.forEach(([a, b, c, d]) => doc.linea(a, b, c, d, gl, wl));
+    marcoAlPDF(doc, pat, G, gl, wl);
   }
   const medObra = G => `${nCm(G.H)} × ${nCm(G.W)} cm`;   // alto × ancho, como en las cartelas
   function obraFilas(pat, G) {
-    const F = obraMarco(pat, G), P = obraPaspartu(G, F), [a, b, c, d] = F.fuera;
+    const F = obraMarco(pat, G), P = obraPaspartu(G, F), [a, b, c, d] = F.fuera, sl = suelto(pat), ys = G.cy - G.hh + G.hw;
     const filas = [['Hoja (ancho × alto)', `${nCm(G.W)} × ${nCm(G.H)} cm`],
-      ['El mosaico (ancho × alto)', `${nCm(2 * G.hw)} × ${nCm(2 * G.hh)} cm`],
-      ['Esquina de arriba a la izquierda del mosaico', `${nCm(G.cx - G.hw)} cm del borde izquierdo · ${nCm(G.cy - G.hh)} cm del de arriba`]];
-    if (!suelto(pat)) filas.push(['En el centro de la hoja', G.o.centro === 'entre' ? 'el punto entre dos piezas' : 'el centro de una pieza'], ...(G.sinRed ? [] : [['Repeticiones (a lo ancho × a lo alto)', `${nCm(G.cols)} × ${nCm(G.filas)}`]]), ['Tamaño de la pieza', tamTxt(pat, G.R, 'radio ')]);
+      ['El mosaico (ancho × alto)', `${nCm(2 * G.hw)} × ${nCm(2 * G.hh)} cm`]];
+    // 3.24 · Lo que hace falta para dibujar cada forma
+    if (G.tipo === 'tondo') filas.push([tx('Tondo: dónde pinchar el compás y su radio', 'Tondo: where to place the compass, and its radius'), tx(`a ${nCm(G.cx)} cm del borde izquierdo y ${nCm(G.cy)} cm del de arriba · radio de ${nCm(G.hw)} cm`, `${nCm(G.cx)} cm from the left edge and ${nCm(G.cy)} cm from the top · radius ${nCm(G.hw)} cm`)]);
+    else if (G.tipo === 'octogono') filas.push([tx('Octógono: su centro y su lado', 'Octagon: its centre and its side'), tx(`centro a ${nCm(G.cx)} cm del borde izquierdo y ${nCm(G.cy)} cm del de arriba · lado de ${nCm(2 * G.hw * Math.tan(Math.PI / 8))} cm · de lado a lado, ${nCm(2 * G.hw)} cm`, `centre ${nCm(G.cx)} cm from the left edge and ${nCm(G.cy)} cm from the top · side ${nCm(2 * G.hw * Math.tan(Math.PI / 8))} cm · ${nCm(2 * G.hw)} cm across flats`)]);
+    else if (G.tipo === 'arco') filas.push([tx('Arco: dónde pinchar el compás y su radio', 'Arch: where to place the compass, and its radius'), tx(`a ${nCm(G.cx)} cm del borde izquierdo y ${nCm(ys)} cm del de arriba · radio de ${nCm(G.hw)} cm · bajo el arranque, ${nCm(2 * G.hh - G.hw)} cm de alto`, `${nCm(G.cx)} cm from the left edge and ${nCm(ys)} cm from the top · radius ${nCm(G.hw)} cm · ${nCm(2 * G.hh - G.hw)} cm high below the springing line`)]);
+    else filas.push(['Esquina de arriba a la izquierda del mosaico', `${nCm(G.cx - G.hw)} cm del borde izquierdo · ${nCm(G.cy - G.hh)} cm del de arriba`]);
+    if (!sl) filas.push(['En el centro de la hoja', G.o.centro === 'entre' ? 'el punto entre dos piezas' : 'el centro de una pieza'], ...(G.sinRed ? [] : [['Repeticiones (a lo ancho × a lo alto)', `${nCm(G.cols)} × ${nCm(G.filas)}`]]), ['Tamaño de la pieza', tamTxt(pat, G.R, 'radio ')]);
+    if (G.hojas > 1) filas.push([tx('Obra en varias hojas', 'Work on several sheets'), tx(`hoja ${G.hoja + 1} de ${G.hojas}`, `sheet ${G.hoja + 1} of ${G.hojas}`)]);
     if (G.marco !== 'nada' && G.marco !== 'filete') filas.push(['Marco por fuera (ancho × alto)', `${nCm(c - a)} × ${nCm(d - b)} cm`]);
-    filas.push(['Aire hasta el borde de la hoja', `${nCm(a)} cm a los lados · ${nCm(b)} cm arriba y abajo`]);
+    if (F.almenas) filas.push([tx('Remate de almenillas', 'Stepped-merlon cresting'), tx(`${F.almenas.k} almenas de ${nCm(6 * F.almenas.s)} cm de ancho y ${nCm(F.almenas.alto)} cm de alto · escalones de ${nCm(F.almenas.s * 10)} mm`, `${F.almenas.k} merlons ${nCm(6 * F.almenas.s)} cm wide and ${nCm(F.almenas.alto)} cm high · steps of ${nCm(F.almenas.s * 10)} mm`)]);
+    if (F.caja) filas.push([tx('Banda para rotular (ancho × alto)', 'Lettering band (width × height)'), tx(`${nCm(F.caja[2] - F.caja[0])} × ${nCm(G.rotH)} cm · empieza a ${nCm(F.caja[1])} cm del borde de arriba`, `${nCm(F.caja[2] - F.caja[0])} × ${nCm(G.rotH)} cm · starts ${nCm(F.caja[1])} cm from the top edge`)],
+      [tx('Renglones, desde arriba de la banda', 'Guidelines, from the top of the band'), tx(`ascendentes ${nCm((F.pauta.asc - F.caja[1]) * 10)} mm · ojo ${nCm((F.pauta.ojo - F.caja[1]) * 10)} mm · base ${nCm((F.pauta.base - F.caja[1]) * 10)} mm · descendentes ${nCm((F.pauta.des - F.caja[1]) * 10)} mm`, `ascenders ${nCm((F.pauta.asc - F.caja[1]) * 10)} mm · waist ${nCm((F.pauta.ojo - F.caja[1]) * 10)} mm · baseline ${nCm((F.pauta.base - F.caja[1]) * 10)} mm · descenders ${nCm((F.pauta.des - F.caja[1]) * 10)} mm`)]);
+    filas.push(['Aire hasta el borde de la hoja', Math.abs(b - (G.H - d)) < 0.05 ? `${nCm(a)} cm a los lados · ${nCm(b)} cm arriba y abajo` : tx(`${nCm(a)} cm a los lados · ${nCm(b)} cm arriba · ${nCm(G.H - d)} cm abajo`, `${nCm(a)} cm at the sides · ${nCm(b)} cm at the top · ${nCm(G.H - d)} cm at the bottom`)]);
     return { filas, P };
+  }
+  // 3.24 · Medidas de control: los ejes de centros desde la esquina del mosaico y las distancias entre los centros más alejados
+  function obraControl(pat, G) {
+    const { Tx, Ty } = suelto(pat) ? { Tx: 0, Ty: 0 } : periodos(pat), x0 = G.cx - G.hw, y0 = G.cy - G.hh, x1 = G.cx + G.hw, y1 = G.cy + G.hh, ox = G.cx - G.c0.x * G.R, oy = G.cy + G.c0.y * G.R, px = Tx * G.R, py = Ty * G.R;
+    // Los ejes, cada media repetición (ahí hay centros de piezas: por eso el corte «por los centros» va por ellos)
+    const K = OBRAF.control([x0, y0, x1, y1], ox, oy, px / 2, py / 2), curva = G.tipo === 'tondo' || G.tipo === 'octogono';
+    // Las cruces A-D, en centros iguales al del origen; en el arco, en su parte recta; en el tondo y el octógono no hay esquinas donde ponerlas
+    const Q = curva ? { puntos: null } : OBRAF.control([x0, G.tipo === 'arco' ? y0 + G.hw : y0, x1, y1], ox, oy, px, py);
+    Object.assign(K, { puntos: Q.puntos, AB: Q.AB, AD: Q.AD, AC: Q.AC, centro: curva });
+    if (curva) { const lado = (v, h) => [...new Set(v.map(c => +Math.abs(c - h).toFixed(3)))].sort((a, b) => a - b); K.cols = lado(K.cols, G.hw); K.filas = lado(K.filas, G.hh); }
+    return K;
+  }
+  function controlHTML(pat, G) {
+    const K = obraControl(pat, G), n2 = v => String(+(+v).toFixed(2)).replace('.', ','), L = [], tol = K.tolerancia * 10;
+    const serie = v => v.length <= 14 ? v.map(nCm).join(' · ') + ' cm' : tx(`${nCm(v[0])} · ${nCm(v[1])} · ${nCm(v[2])} … ${nCm(v[v.length - 1])} cm (${v.length} ejes, cada ${n2(v[1] - v[0])} cm)`, `${nCm(v[0])} · ${nCm(v[1])} · ${nCm(v[2])} … ${nCm(v[v.length - 1])} cm (${v.length} axes, every ${n2(v[1] - v[0])} cm)`);
+    if (G.tipo === 'tondo') L.push([tx('Diámetro, medido en cuatro direcciones', 'Diameter, measured in four directions'), `${nCm(2 * G.hw)} cm`]);
+    else if (G.tipo === 'octogono') L.push([tx('De lado a lado opuesto (las cuatro medidas)', 'Across opposite sides (all four)'), `${nCm(2 * G.hw)} cm`], [tx('De vértice a vértice opuesto', 'Across opposite corners'), `${nCm(2 * G.hw / Math.cos(Math.PI / 8))} cm`]);
+    else if (G.tipo === 'arco') L.push([tx('Ancho, abajo y en el arranque del arco', 'Width, at the bottom and at the springing line'), `${nCm(2 * G.hw)} cm`], [tx('Las dos diagonales de la parte recta', 'The two diagonals of the straight part'), `${nCm(Math.hypot(2 * G.hw, 2 * G.hh - G.hw))} cm`], [tx('Alto total, por el centro', 'Total height, through the centre'), `${nCm(2 * G.hh)} cm`]);
+    else L.push([tx('Las dos diagonales del mosaico', 'The two diagonals of the mosaic'), tx(`${nCm(K.diagonal)} cm cada una`, `${nCm(K.diagonal)} cm each`)]);
+    if (K.cols.length >= 2) L.push([K.centro ? tx('Ejes verticales de centros, a cada lado del centro', 'Vertical axes of centres, on each side of the centre') : tx('Ejes verticales de centros, desde el borde izquierdo del mosaico', 'Vertical axes of centres, from the left edge of the mosaic'), serie(K.cols)]);
+    if (K.filas.length >= 2) L.push([K.centro ? tx('Ejes horizontales de centros, por encima y por debajo del centro', 'Horizontal axes of centres, above and below the centre') : tx('Ejes horizontales de centros, desde el borde de arriba del mosaico', 'Horizontal axes of centres, from the top edge of the mosaic'), serie(K.filas)]);
+    if (K.puntos) L.push([tx('Entre los centros más alejados (las cruces de la vista)', 'Between the farthest centres (the crosses in the view)'), tx(`A–B ${nCm(K.AB)} cm · A–D ${nCm(K.AD)} cm · A–C y B–D ${nCm(K.AC)} cm`, `A–B ${nCm(K.AB)} cm · A–D ${nCm(K.AD)} cm · A–C and B–D ${nCm(K.AC)} cm`)]);
+    return { K, html: `<ul class="medidas">${L.map(([p, q]) => `<li><span>${esc(p)}</span><b class="largo">${esc(q)}</b></li>`).join('')}</ul>
+            <ul class="ob-lista mt"><li>${esc(tx('Marca todos los ejes desde el mismo borde, con la regla apoyada una sola vez: si mides de pieza en pieza, el error se va sumando.', 'Mark every axis from the same edge, laying the ruler down once: if you measure from piece to piece, the error adds up.'))}</li>
+            <li>${esc(K.centro ? tx(`Antes de entintar, mide de borde a borde en varias direcciones: ha de salir lo mismo, con ${nCm(tol)} mm de margen como mucho.`, `Before inking, measure from edge to edge in several directions: it must come out the same, within ${nCm(tol)} mm at most.`) : tx(`Antes de entintar, mide las diagonales${K.puntos ? ' y A–C y B–D' : ''}: han de salir iguales, con ${nCm(tol)} mm de margen como mucho.`, `Before inking, measure the diagonals${K.puntos ? ' and A–C and B–D' : ''}: they must come out equal, within ${nCm(tol)} mm at most.`))}</li>
+            <li>${esc(tx(`Si no cierra por menos de ${nCm(tol)} mm, reparte la diferencia entre varias piezas. Si es más, no la arrastres: busca el eje que se ha ido, bórralo y vuelve a marcarlo desde el borde.`, `If it is off by less than ${nCm(tol)} mm, spread the difference over several pieces. If it is more, do not carry it along: find the axis that has drifted, rub it out and mark it again from the edge.`))}</li></ul>` };
+  }
+  // 3.24 · Verla colgada: la obra con su paspartú y su marco en una pared a escala (techo a 250 cm), sobre un sofá de 190 cm y junto a una
+  // persona de 170 cm. El centro del cuadro, a 150 cm del suelo; sobre el sofá, el borde de abajo a 20 cm del respaldo. L: una o dos obras [G, …]
+  // La obra como imagen suelta (un SVG en una dirección data:), recortada a la ventana del paspartú y, si se pide, en grises.
+  // Las vistas pequeñas (la pared y la prueba de valores) van así, para no llenar la página de miles de piezas.
+  function obraDato(S, gris) {
+    const [vx, vy, vw, vh] = S.vent, vb = [S.x0 + vx / S.R, S.y0 + vy / S.R, vw / S.R, vh / S.R].map(v => v.toFixed(4)).join(' ');
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb}"><style>.t0{fill:none;stroke:var(--d-tinta,#1f1d1a);stroke-width:${(S.trazo * 0.8).toFixed(5)};stroke-linejoin:round;stroke-linecap:round}.cinta-g .t0{stroke-width:var(--cw)}.cara{stroke:none}</style>${S.cuerpo}</svg>`;
+    return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(gris ? enGris(svg) : svg);
+  }
+  function paredSVG(pat, L) {
+    const SUELO = 250, ALTO = 262, k = v => (+v).toFixed(2), grupos = L.map((G, gi) => {
+      const S = obraSVG(pat, G, true, { suf: 'p' + gi }), P = S.P, w = P.ew + 2 * MOLDURA, h = P.eh + 2 * MOLDURA, tot = G.hojas * w + (G.hojas - 1) * SEP_HOJAS;
+      return { G, S, P, w, h, tot, ancho: Math.max(300, tot + 120) };
+    });
+    let x = 0, cuerpo = '';
+    grupos.forEach((g, gi) => {
+      const cx = x + g.ancho / 2; let top = SUELO - 150 - g.h / 2; if (top + g.h > SUELO - 105) top = SUELO - 105 - g.h; if (top < 6) top = 6;
+      const sx = cx - 95, sy = SUELO - 85;
+      // el sofá (190 × 85) y la persona (170 cm), en gris
+      cuerpo += `<g fill="#b9b2a4" stroke="#8d877b" stroke-width="0.8"><rect x="${k(sx)}" y="${k(sy)}" width="190" height="45" rx="8"/><rect x="${k(sx - 8)}" y="${k(sy + 22)}" width="22" height="55" rx="8"/><rect x="${k(sx + 176)}" y="${k(sy + 22)}" width="22" height="55" rx="8"/><rect x="${k(sx + 10)}" y="${k(sy + 40)}" width="170" height="34" rx="8"/><rect x="${k(sx + 12)}" y="${k(SUELO - 11)}" width="8" height="11"/><rect x="${k(sx + 170)}" y="${k(SUELO - 11)}" width="8" height="11"/></g>`;
+      const px = cx + Math.max(g.tot / 2, 103) + 30;
+      cuerpo += `<g fill="#8d877b"><circle cx="${k(px)}" cy="${k(SUELO - 159)}" r="11"/><path d="M${k(px - 19)} ${k(SUELO - 144)}q19 -8 38 0l4 62h-9l-3 -30v112h-10v-70h-2v70h-10v-112l-3 30h-9z"/></g>`;
+      const [, , vw, vh] = g.S.vent, wy = top + MOLDURA + MARCO_PASPARTU, igual = g.G.hojas === 1 || g.G.sim;   // con el corte por los centros, todas las hojas son la misma
+      for (let i = 0; i < g.G.hojas; i++) {
+        const fx = cx - g.tot / 2 + i * (g.w + SEP_HOJAS), wx = fx + MOLDURA + MARCO_PASPARTU, cid = 'pared-c' + gi + '-' + i;
+        const S = igual || i === g.G.hoja ? g.S : obraSVG(pat, obraGeo(pat, Object.assign({}, g.G.o, { hoja: i })), true, { suf: 'p' + gi + 'h' + i });
+        cuerpo += `<rect x="${k(fx + 1.5)}" y="${k(top + 2)}" width="${k(g.w)}" height="${k(g.h)}" fill="#000" opacity="0.18"/><rect x="${k(fx)}" y="${k(top)}" width="${k(g.w)}" height="${k(g.h)}" fill="#33302b"/><rect x="${k(fx + MOLDURA)}" y="${k(top + MOLDURA)}" width="${k(g.P.ew)}" height="${k(g.P.eh)}" fill="#f4f0e6"/>`
+          + (g.P.redonda ? `<defs><clipPath id="${cid}"><circle cx="${k(wx + vw / 2)}" cy="${k(wy + vh / 2)}" r="${k(vw / 2)}"/></clipPath></defs>` : '')
+          + (igual && i ? `<use href="#pared-i${gi}" x="${k(i * (g.w + SEP_HOJAS))}"${g.P.redonda ? ` clip-path="url(#${cid})"` : ''}/>` : `<image class="ob-cuadro"${igual ? ` id="pared-i${gi}"` : ''} x="${k(wx)}" y="${k(wy)}" width="${k(vw)}" height="${k(vh)}" preserveAspectRatio="none" href="${obraDato(S)}"${g.P.redonda ? ` clip-path="url(#${cid})"` : ''}/>`)
+          + (g.P.redonda ? `<circle cx="${k(wx + vw / 2)}" cy="${k(wy + vh / 2)}" r="${k(vw / 2)}" fill="none" stroke="#b9b2a4" stroke-width="0.3"/>` : `<rect class="ob-ventana" x="${k(wx)}" y="${k(wy)}" width="${k(vw)}" height="${k(vh)}" fill="none" stroke="#b9b2a4" stroke-width="0.3"/>`);
+      }
+      if (gi) cuerpo += `<line x1="${k(x)}" y1="0" x2="${k(x)}" y2="${ALTO}" stroke="#8d877b" stroke-width="0.8" stroke-dasharray="5 4"/>`;
+      g.top = top; x += g.ancho;
+    });
+    return { grupos, svg: `<svg class="ob-pared" viewBox="0 0 ${k(x)} ${ALTO}" role="img" aria-label="${esc(tx(`La obra colgada en una pared, sobre un sofá de 190 cm y junto a una persona de 170 cm${L.length > 1 ? '; a la derecha, la otra hoja' : ''}`, `The work hung on a wall, above a 190 cm sofa and next to a 170 cm tall person${L.length > 1 ? '; on the right, the other sheet' : ''}`))}"><rect width="${k(x)}" height="${SUELO}" fill="#ebe6da"/><rect y="${SUELO}" width="${k(x)}" height="${ALTO - SUELO}" fill="#c9bfab"/><rect y="${SUELO - 9}" width="${k(x)}" height="9" fill="#f7f4ec" stroke="#b9b2a4" stroke-width="0.4"/>${cuerpo}</svg>` };
+  }
+  // 3.24 · Prueba de valores: la obra en sus colores y en grises (cada color, el gris de su claridad), la escala de claro a oscuro
+  // y las piezas vecinas que se confunden por tener casi la misma claridad
+  const VALOR_MIN = 12;
+  const enGris = s => s.replace(/#[0-9a-f]{6}\b/gi, h => OBRAF.gris(ACUARELA.claridad(h)));
+  function valoresObra(pat) {
+    const st = PP(pat.id), cols = st.colores || {}, { caras } = CARAS.calcular(pat), PV = caras.every(c => c.vec) ? caras.map(c => c.vec) : VECINAS.deLados(caras), PAPEL = '#fffdf8';
+    const de = i => (/^#[0-9a-f]{6}$/i.test(cols[i] || '') ? cols[i] : PAPEL).toLowerCase(), pares = new Map();
+    caras.forEach((_, i) => (PV[i] || []).forEach(j => { if (j <= i) return; const a = de(i), b = de(j); if (a === b) return; const d = Math.abs(ACUARELA.claridad(a) - ACUARELA.claridad(b)); if (d < VALOR_MIN) pares.set([a, b].sort().join(), { a, b, d }); }));
+    const nombre = h => h === PAPEL ? tx('el blanco del papel', 'the white of the paper') : enT(nombreColor(h));
+    const escala = [...new Set([PAPEL, ...caras.map((_, i) => de(i))])].map(h => ({ h, L: ACUARELA.claridad(h), nombre: nombre(h) })).sort((a, b) => b.L - a.L);
+    return { pintado: Object.keys(cols).length > 0, escala, pares: [...pares.values()].sort((a, b) => a.d - b.d).map(p => ({ ...p, na: nombre(p.a), nb: nombre(p.b) })), rango: escala.length ? escala[0].L - escala[escala.length - 1].L : 0 };
+  }
+  function valoresHTML(pat, G) {
+    const V = valoresObra(pat);
+    if (!V.pintado) return `<p class="muted" style="margin:0">${esc(tx('Aún no has elegido colores. Elígelos en «5 · Pintar» y vuelve: aquí verás la obra entera en grises, para comprobar que el dibujo se sostiene por el claro y el oscuro.', 'You have not chosen colours yet. Choose them in “5 · Paint” and come back: here you will see the whole work in greys, to check that the design holds through light and dark.'))}</p>`;
+    const S = obraSVG(pat, G, true, { suf: 'v' }), una = (gris, lab) => `<figure><img class="ob-mini" alt="${esc(lab)}" src="${obraDato(S, gris)}"><figcaption>${esc(lab)}</figcaption></figure>`;
+    const cab = `<div class="ob-valores">${una(false, tx('La obra con tus colores', 'The work in your colours'))}${una(true, tx('La obra en grises', 'The work in greys'))}</div>`;
+    const esc2 = `<ol class="ob-escala" aria-label="${esc(tx('Escala de valores, del más claro al más oscuro', 'Value scale, from lightest to darkest'))}">${V.escala.map(e => `<li><span class="ob-muestra" style="background:${e.h}"></span><span class="ob-muestra" style="background:${OBRAF.gris(e.L)}"></span><span>${esc(e.nombre)}</span><b>${Math.round(e.L)}</b></li>`).join('')}</ol>`;
+    const avisos = V.pares.length
+      ? `<p style="margin:10px 0 4px"><b>${esc(tx('⚠️ Piezas vecinas con casi la misma claridad:', '⚠️ Neighbouring pieces with almost the same lightness:'))}</b></p><ul class="ob-lista" id="ob-val-pares">${V.pares.slice(0, 6).map(p => `<li>${esc(tx(`«${p.na}» y «${p.nb}» (diferencia de ${Math.round(p.d)})`, `“${p.na}” and “${p.nb}” (difference of ${Math.round(p.d)})`))}</li>`).join('')}</ul><p class="muted" style="margin:6px 0 0">${esc(tx('De lejos, o en una foto en blanco y negro, se verán como una sola mancha. Aclara una u oscurece la otra en «5 · Pintar».', 'From a distance, or in a black-and-white photo, they will read as a single patch. Lighten one or darken the other in “5 · Paint”.'))}</p>`
+      : `<p style="margin:10px 0 0" id="ob-val-bien">${esc(tx(`✓ Todas las piezas vecinas se distinguen por su claridad (al menos ${VALOR_MIN} puntos de diferencia).`, `✓ All neighbouring pieces can be told apart by lightness (at least ${VALOR_MIN} points of difference).`))}</p>`;
+    const rango = `<p class="muted" style="margin:6px 0 0">${esc(tx(`Los números son la claridad de cada color, de 0 (negro) a 100 (blanco). Del más claro al más oscuro hay ${Math.round(V.rango)} puntos${V.rango < 40 ? ': es poco contraste, de lejos la obra quedará plana' : ''}.`, `The numbers are the lightness of each colour, from 0 (black) to 100 (white). From the lightest to the darkest there are ${Math.round(V.rango)} points${V.rango < 40 ? ': that is little contrast, from a distance the work will look flat' : ''}.`))}</p>`;
+    return cab + esc2 + avisos + rango;
   }
   // 3.22 · «1 · Tu papel» empieza preguntando qué se va a hacer: una pieza para aprender (el papel y el tamaño de la pieza, como hasta ahora)
   // o una obra para colgar (la hoja, el corte y el marco: de ahí sale el tamaño de la pieza para todas las etapas)
@@ -6519,6 +6842,8 @@ if (typeof window !== 'undefined') window.COLECCION = {
     let enteras = 0, cortadas = 0;
     for (const d of CARAS.desplazamientos(pat, Math.hypot(G.hw, G.hh) / R + Math.hypot(G.c0.x, G.c0.y) + 2)) for (const b of B) {
       const v = b.v.map(q => aCm(GEO.add(q, d)));
+      // 3.24 · Con tondo, octógono o arco: por lo que queda de la pieza dentro de la forma
+      if (G.forma) { if (!v.some(p => p.x > x0 && p.x < x1 && p.y > y0 && p.y < y1) && !dentroPoli(cen, v)) continue; const A = areaCm(v), q = areaCm(OBRAF.cortar(v, G.forma)); if (q > A - 1e-6) enteras++; else if (q > 1e-4) cortadas++; continue; }
       if (v.every(p => p.x >= x0 - e && p.x <= x1 + e && p.y >= y0 - e && p.y <= y1 + e)) { enteras++; continue; }
       if (v.some((a, i) => { const r = recortar(a, v[(i + 1) % v.length], x0 + e, x1 - e, y0 + e, y1 - e); return r && GEO.dist(r[0], r[1]) > 1e-3; }) || dentroPoli(cen, v)) cortadas++;
     }
@@ -6535,6 +6860,15 @@ if (typeof window !== 'undefined') window.COLECCION = {
             <div class="ops mt"><button id="ts-obra-b">Ver un mosaico de ${c} × ${fl} piezas</button></div></section>`);
     $('ts-obra-b').onclick = () => { const st = PP(pat.id); st.tsC = c; st.tsF = fl; guardar(); verEstrella(pat, 'teselar'); const x = $('ts-obra-b'); if (x) x.focus(); };
   }
+  // 3.24 · En Pintar, si se empieza por la obra: la prueba de valores de la obra entera (se rehace al tocar el botón, con los colores de ese momento)
+  function obraEnPintar(pat) {
+    const G = obraGeo(pat), panel = $('etapa').querySelector('.panel') || $('etapa'); if (!G.ok || !panel) return;
+    panel.insertAdjacentHTML('beforeend', `<section class="tarj" id="va-tarj"><h2 style="margin-top:0">${tx('Prueba de valores de tu obra', 'Value check of your work')}</h2>
+            <p class="muted" style="margin:0 0 8px">${tx('Antes de pintar la hoja buena, mira la obra entera en grises: si el dibujo se entiende así, se entenderá de lejos.', 'Before painting the good sheet, look at the whole work in greys: if the design reads like this, it will read from a distance.')}</p>
+            <div class="ops"><button id="va-ver">${tx('Ver la prueba de valores', 'See the value check')}</button></div><div id="va-cuerpo" class="mt" role="status"></div></section>`);
+    $('va-ver').onclick = () => { $('va-cuerpo').innerHTML = valoresHTML(pat, obraGeo(pat)); };
+  }
+  const tamBi = (pat, R) => !enObra() ? tamTxt(pat, R, 'pieza de radio ') : !COL.sinRadio ? 'piece radius ' + nCm(R) + ' cm' : (() => { const L = ladosPieza(pat); return 'piece of ' + (L.length > 1 ? `${nCm(L[0] * R)} × ${nCm(L[L.length - 1] * R)} cm` : nCm(L[0] * R) + ' cm side'); })();
   function obra(pat, modo) {
     const st = PP(pat.id), o = obraSt(pat), sl = suelto(pat), pro = modo === 'proyecto', po = planObra(pat), cfg = pro || !po;
     const btn = (id, L, lab) => `<div class="ops" role="group" aria-label="${lab}" id="${id}">${L.map(([v, t]) => `<button data-v="${v}">${t}</button>`).join('')}</div>`;
@@ -6546,7 +6880,15 @@ if (typeof window !== 'undefined') window.COLECCION = {
             <label class="campo mt"><span>Aire hasta el borde de la hoja (cm)</span><input type="number" id="ob-aire" inputmode="decimal" min="0" max="30" step="0.5"></label>
             <p class="muted" style="margin:6px 0 0">Deja al menos 2,5 cm: la cinta de carrocero tapa unos 2 cm y el paspartú tiene que montar sobre el papel.</p>
           </section>
-          ${sl ? '' : `<section class="tarj"><h2 style="margin-top:0">Dónde se corta el patrón</h2>
+          ${sl ? '' : `<section class="tarj" id="fo-tarj"><h2 style="margin-top:0">${tx('Formato y composición', 'Format and composition')}</h2>
+            <p class="muted" style="margin:0 0 8px">${tx('El mosaico puede cortarse en rectángulo, en cuadrado, en círculo (tondo), en octógono o en arco de medio punto. Con el tondo, el octógono y el arco, el marco sigue la forma.', 'The mosaic can be cut as a rectangle, a square, a circle (tondo), an octagon or a round arch. With the tondo, the octagon and the arch, the frame follows the shape.')}</p>
+            ${btn('ob-forma', Object.entries(OBRA_FORMA).map(([v, n]) => [v, tx(n, { rect: 'Rectangle', cuadrado: 'Square', tondo: 'Tondo', octogono: 'Octagon', arco: 'Arch' }[v])]), tx('Forma del corte', 'Shape of the cut'))}
+            <div id="fo-recta"><p style="margin:12px 0 4px">${tx('Composición', 'Composition')}</p>${btn('ob-comp', [['panel', tx('Panel', 'Panel')], ['zocalo', tx('Zócalo con almenillas', 'Dado with stepped merlons')]], tx('Composición', 'Composition'))}
+            <p style="margin:12px 0 4px">${tx('Hojas', 'Sheets')}</p>${btn('ob-hojas', [['1', tx('Una', 'One')], ['2', tx('Díptico', 'Diptych')], ['3', tx('Tríptico', 'Triptych')]], tx('Hojas', 'Sheets'))}
+            <div id="fo-hoja" hidden><p style="margin:12px 0 4px">${tx('La hoja que estás haciendo', 'The sheet you are making')}</p>${btn('ob-hoja', [['0', '1'], ['1', '2'], ['2', '3']], tx('La hoja que estás haciendo', 'The sheet you are making'))}</div></div>
+            <p id="fo-txt" style="margin:8px 0 0"></p>
+          </section>
+          <section class="tarj"><h2 style="margin-top:0">Dónde se corta el patrón</h2>
             <p class="muted" style="margin:0 0 8px">En los zócalos, el alicatado no se corta al azar: se corta por un eje de simetría, de modo que los bordes opuestos quedan iguales, y se cierra con una cinta o una cenefa.</p>
             <p style="margin:0 0 4px" id="ob-c-l">El corte</p>${btn('ob-corte', [['simetrico', 'Por los centros (bordes iguales)'], ['llenar', 'Llenar el hueco']], 'El corte')}
             <p style="margin:12px 0 4px">En el centro de la hoja</p>${btn('ob-centro', [['pieza', 'Una pieza'], ['entre', 'Entre dos piezas']], 'En el centro de la hoja')}
@@ -6564,6 +6906,31 @@ if (typeof window !== 'undefined') window.COLECCION = {
           <section class="tarj"><h2 style="margin-top:0">El marco</h2>
             ${btn('ob-marco', Object.entries(OBRA_MARCO).map(([v, [t]]) => [v, t]), 'El marco')}
             <p class="muted" id="ob-marco-txt" style="margin:8px 0 0"></p>
+          </section>
+          <section class="tarj" id="ro-tarj"><h2 style="margin-top:0">${tx('Banda para rotular', 'Lettering band')}</h2>
+            <p class="muted" style="margin:0 0 8px">${tx('Un espacio reservado, del ancho del marco, para un título o un lema escrito a plumilla. La plantilla lleva los renglones; en la obra se trazan a lápiz muy suave y se borran al acabar.', 'A reserved space, as wide as the frame, for a title or a motto written with a dip pen. The template carries the guidelines; on the work they are drawn very lightly in pencil and rubbed out at the end.')}</p>
+            ${btn('ob-rot', [['no', tx('Sin banda', 'No band')], ['abajo', tx('Debajo', 'Below')], ['arriba', tx('Encima', 'Above')]], tx('Banda para rotular', 'Lettering band'))}
+            <div id="ro-op" hidden>
+              <label class="campo mt"><span>${tx('Alto de la banda (cm)', 'Height of the band (cm)')}</span><input type="number" id="ob-roth" inputmode="decimal" min="1.5" max="12" step="0.5"></label>
+              <p style="margin:12px 0 4px">${tx('Renglones', 'Guidelines')}</p>${btn('ob-pauta', [['inglesa', tx('Inglesa (55°)', 'Copperplate (55°)')], ['recta', tx('Recta', 'Upright')]], tx('Renglones', 'Guidelines'))}
+              <label class="campo mt"><span>${tx('Texto (para verlo en la vista)', 'Text (to see it in the view)')}</span><input type="text" id="ob-rottxt" autocomplete="off" maxlength="80"></label>
+              <p class="muted" id="ro-txt" style="margin:8px 0 0"></p>
+            </div>
+            <p class="muted" id="ro-no" style="margin:8px 0 0" hidden>${tx('La banda para rotular va con el rectángulo y el cuadrado.', 'The lettering band goes with the rectangle and the square.')}</p>
+          </section>`;
+    // 3.24 · Para decidir antes de empezar y no equivocarse al dibujar: la obra colgada, las medidas de control y la prueba de valores
+    const VER = `          <section class="tarj" id="pa-tarj"><h2 style="margin-top:0">${tx('Verla colgada', 'See it hung')}</h2>
+            <div id="pa-vista"></div>
+            <ul class="ob-lista mt" id="pa-txt"></ul>
+            <p style="margin:12px 0 4px">${tx('Comparar con otra hoja', 'Compare with another sheet')}</p>${btn('ob-cmp', [['', tx('No comparar', 'Do not compare')], ...OBRA_TAM.filter(t => t[0] !== 'medida').map(t => [t[0], t[3]])], tx('Comparar con otra hoja', 'Compare with another sheet'))}
+          </section>
+          <section class="tarj" id="co-tarj"><h2 style="margin-top:0">${tx('Medidas de control', 'Control measurements')}</h2>
+            <p class="muted" style="margin:0 0 8px">${tx('En una hoja grande, el error de cada pieza se suma a la siguiente. Con estas medidas se comprueba, antes de entintar, que el dibujo cierra.', 'On a large sheet, the error of each piece adds to the next. These measurements let you check, before inking, that the drawing closes.')}</p>
+            <div id="co-cuerpo"></div>
+          </section>`;
+    const VAL = `          <section class="tarj" id="va-tarj"><h2 style="margin-top:0">${tx('Prueba de valores', 'Value check')}</h2>
+            <p class="muted" style="margin:0 0 8px">${tx('Si el dibujo se entiende en grises, se entenderá de lejos y con cualquier luz: el claro y el oscuro mandan más que el color.', 'If the design reads in greys, it will read from a distance and in any light: light and dark matter more than hue.')}</p>
+            <div id="va-cuerpo"></div>
           </section>`;
     const RES = `          <section class="tarj"><h2 style="margin-top:0">Tu obra</h2><p id="ob-res" style="margin:0"></p>
             <p style="margin:6px 0 0"><a href="#e/${pat.id}/proyecto">Cambiar la hoja, el corte o el marco en «1 · Tu papel» ›</a></p></section>`;
@@ -6606,16 +6973,21 @@ if (typeof window !== 'undefined') window.COLECCION = {
         <div class="panel" style="order:2">
 ${cfg ? CFG : RES}
           <section class="tarj"><h2 style="margin-top:0">Medidas para dibujarla</h2><ul class="medidas" id="ob-lista"></ul></section>
+${VER}${pro && !Object.keys(st.colores || {}).length ? '' : VAL}
 ${pro ? PASOS : FIN + (po ? '' : PUENTE)}
         </div>
         <div class="lienzo" style="order:1"><div class="papel-vista" id="ob-vista"></div><p class="muted ob-ley" id="ob-ley"></p></div>
       </div>`;
     const marcar = (id, v) => $(id) && $(id).querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === String(v))));
-    const MARCO_TXT = { nada: 'El patrón llega hasta el corte, sin nada alrededor.', filete: 'Una línea de tinta por el corte: lo mínimo para que el borde no quede deshilachado.', cinta: 'Una cinta de 0,6 cm alrededor, del color de la cinta del lazo (o del papel): como si el lazo cerrara el panel.', doble: 'La cinta y, a 0,4 cm, un filete fino: un marco más rico, como en los zócalos.', ajedrez: 'Dos filas de cuadros de unos 5 mm, el oscuro del color más oscuro de tu dibujo. Las cuatro esquinas quedan iguales.', sierra: 'Una banda de 1 cm con triángulos del color más oscuro de tu dibujo, de punta hacia el mosaico, de unos 1 cm de ancho. Las cuatro esquinas quedan iguales.' };
+    const MARCO_TXT = { nada: 'El patrón llega hasta el corte, sin nada alrededor.', filete: 'Una línea de tinta por el corte: lo mínimo para que el borde no quede deshilachado.', cinta: 'Una cinta de 0,6 cm alrededor, del color de la cinta del lazo (o del papel): como si el lazo cerrara el panel.', doble: 'La cinta y, a 0,4 cm, un filete fino: un marco más rico, como en los zócalos.', ajedrez: 'Dos filas de cuadros de unos 5 mm, el oscuro del color más oscuro de tu dibujo. Las cuatro esquinas quedan iguales.', sierra: 'Una banda de 1 cm con triángulos del color más oscuro de tu dibujo, de punta hacia el mosaico, de unos 1 cm de ancho. Las cuatro esquinas quedan iguales.', lazo: tx('Una banda de 1 cm con dos cintas que se cruzan, una vez por encima y otra por debajo, sobre el color más oscuro de tu dibujo. En cada esquina, un cuadro con un rombo.', 'A 1 cm band with two ribbons that cross, once over and once under, on the darkest colour of your drawing. In each corner, a square with a lozenge.') };
     function pintar() {
       const G = obraGeo(pat);
       marcar('ob-p', o.p); marcar('ob-o', o.o); marcar('ob-corte', o.corte); marcar('ob-centro', o.centro); marcar('ob-marco', G.marco);
-      if ($('ob-or')) { $('ob-or').hidden = o.p === 'medida'; $('ob-med').hidden = o.p !== 'medida'; $('ob-marco-txt').textContent = MARCO_TXT[G.marco]; }
+      marcar('ob-forma', G.tipo); marcar('ob-comp', G.zoc ? 'zocalo' : 'panel'); marcar('ob-hojas', G.hojas); marcar('ob-hoja', G.hoja); marcar('ob-rot', G.rot); marcar('ob-pauta', o.pauta === 'recta' ? 'recta' : 'inglesa'); marcar('ob-cmp', o.cmp || '');
+      if ($('ob-or')) { $('ob-or').hidden = o.p === 'medida'; $('ob-med').hidden = o.p !== 'medida'; $('ob-marco-txt').textContent = MARCO_TXT[G.marco] + (G.marco !== G.pedido ? ' ' + tx('Con esta forma no se puede llevar una cenefa alrededor: se pone la cinta.', 'With this shape a patterned border cannot go around: the ribbon is used.') : ''); }
+      if ($('fo-recta')) { $('fo-recta').hidden = !G.recta; $('fo-hoja').hidden = G.hojas < 2; $('ob-hoja').querySelectorAll('button').forEach(b => b.hidden = +b.dataset.v >= G.hojas); }
+      if ($('ro-op')) { $('ro-op').hidden = G.rot === 'no'; $('ro-no').hidden = G.recta; $('ob-rot').hidden = !G.recta; }
+      for (const i of ['pa-tarj', 'co-tarj', 'va-tarj']) if ($(i)) $(i).hidden = !G.ok;
       const BOT = ['ob-pdf', 'ob-a4', 'ob-img', 'ct-pdf', 'ct-ficha', 'ob-sig'].map(i => $(i)).filter(Boolean);
       if (!G.ok) { $('ob-vista').innerHTML = ''; $('ob-lista').innerHTML = '<li>Con tanto aire no queda sitio para el mosaico: baja el aire o elige una hoja mayor.</li>'; if ($('ob-pres')) { $('ob-pres').innerHTML = ''; $('ob-pres-txt').textContent = ''; } $('ob-ley').textContent = ''; if ($('ob-pasos')) $('ob-pasos').innerHTML = ''; if ($('ob-res')) $('ob-res').textContent = ''; BOT.forEach(b => b.disabled = true); return; }
       BOT.forEach(b => b.disabled = false);
@@ -6628,28 +7000,48 @@ ${pro ? PASOS : FIN + (po ? '' : PUENTE)}
       const { filas, P } = obraFilas(pat, G);
       $('ob-lista').innerHTML = filas.map(([a, b]) => `<li><span>${esc(a)}</span><b class="largo">${esc(b || '')}</b></li>`).join('');
       if ($('ob-pres')) $('ob-pres').innerHTML = [['Ventana del paspartú (ancho × alto)', `${nCm(P.vw)} × ${nCm(P.vh)} cm`], ['Con un paspartú de 6 cm, el marco por dentro', `${nCm(P.ew)} × ${nCm(P.eh)} cm`], ['Marco de tienda que vale', P.tienda ? `${P.tienda[0]} × ${P.tienda[1]} cm` : 'a medida']].map(([a, b]) => `<li><span>${a}</span><b>${b}</b></li>`).join('');
-      if ($('ob-pres-txt')) $('ob-pres-txt').textContent = (P.corto ? '⚠️ Con menos de 2,5 cm de aire, el paspartú tapará el borde del marco o las marcas de la cinta de carrocero. ' : '') + `La ventana deja ${nCm(P.e)} cm de papel blanco alrededor del marco. Si el marco de tienda es mayor, ensancha el paspartú: mejor un poco más ancho abajo que arriba.`;
+      if ($('ob-pres-txt')) $('ob-pres-txt').textContent = (P.redonda ? tx('Para el tondo, pide el paspartú con la ventana redonda, de ese diámetro. ', 'For the tondo, ask for a mat with a round window of that diameter. ') : '') + (P.corto ? '⚠️ Con menos de 2,5 cm de aire, el paspartú tapará el borde del marco o las marcas de la cinta de carrocero. ' : '') + `La ventana deja ${nCm(P.e)} cm de papel blanco alrededor del marco. Si el marco de tienda es mayor, ensancha el paspartú: mejor un poco más ancho abajo que arriba.`;
       const M = { w: G.W, h: G.H, m: Math.max(1, Math.min(G.aire, 2)) }; if ($('ob-a4')) $('ob-a4').hidden = DIBUJO.cabeEnA4(M);
       if ($('ct-med') && !$('ct-med').dataset.mano) $('ct-med').value = medObra(G);
       if ($('ob-res')) $('ob-res').textContent = `Hoja de ${nCm(G.W)} × ${nCm(G.H)} cm · mosaico de ${nCm(2 * G.hw)} × ${nCm(2 * G.hh)} cm · ${OBRA_MARCO[G.marco][0].toLowerCase()}`;
       if (po) enviarTrazar(pat, medidas(pat));
+      // 3.24 · La forma y la composición, la banda, la obra colgada, las medidas de control y la prueba de valores
+      if ($('fo-txt')) $('fo-txt').textContent = [
+        G.tipo === 'cuadrado' && G.sim && !G.simV ? tx('En este patrón, las repeticiones a lo alto no miden lo mismo que a lo ancho: los bordes de los lados pasan por centros de piezas; los de arriba y abajo, no.', 'In this pattern the vertical repeats do not measure the same as the horizontal ones: the side edges pass through piece centres; the top and bottom edges do not.') : '',
+        G.tipo === 'tondo' ? tx('El círculo pasa por centros de piezas en la horizontal. Para el paspartú, pide una ventana redonda.', 'The circle passes through piece centres on the horizontal. For the mat, ask for a round window.') : '',
+        G.tipo === 'octogono' ? tx('Los lados de la izquierda y la derecha pasan por centros de piezas; los ocho lados miden lo mismo.', 'The left and right sides pass through piece centres; all eight sides measure the same.') : '',
+        G.tipo === 'arco' ? tx('El centro de una pieza cae en el centro del arco, donde se pincha el compás; debajo queda la parte recta.', 'A piece centre falls on the centre of the arch, where the compass is placed; the straight part stays below.') : '',
+        G.zoc ? tx('Como en los zócalos del Alcázar y la Alhambra: el paño de alicatado, la cinta que lo cierra y, encima, el remate de almenillas escalonadas, una oscura y otra del color del papel.', 'As in the dados of the Alcázar and the Alhambra: the tile panel, the ribbon that closes it and, on top, the cresting of stepped merlons, one dark and one in the colour of the paper.') : '',
+        G.hojas > 1 ? (G.sim ? tx(`Con el corte por los centros, las ${G.hojas} hojas salen iguales y el patrón sigue de una a otra sin saltos: se dibuja ${G.hojas} veces con las mismas medidas.`, `With the cut through the centres, the ${G.hojas} sheets come out the same and the pattern runs from one to the next without a break: it is drawn ${G.hojas} times with the same measurements.`) : tx(`El patrón sigue de una hoja a la siguiente. Elige la hoja que estás haciendo: las medidas y las plantillas son las de esa hoja.`, `The pattern runs from one sheet to the next. Choose the sheet you are making: the measurements and templates are those of that sheet.`)) : ''].filter(Boolean).join(' ');
+      if ($('ro-txt') && G.rot !== 'no') { const F = obraMarco(pat, G); $('ro-txt').textContent = o.pauta === 'recta' ? tx(`Tres renglones iguales, sin inclinación. El ojo de la letra mide ${nCm(F.pauta.altoOjo * 10)} mm.`, `Three equal guideline bands, upright. The x-height is ${nCm(F.pauta.altoOjo * 10)} mm.`) : tx(`Renglones de letra inglesa: ascendentes, ojo y descendentes en proporción 3 : 2 : 3, con líneas de inclinación de 55° cada centímetro. El ojo de la letra mide ${nCm(F.pauta.altoOjo * 10)} mm.`, `Copperplate guidelines: ascenders, x-height and descenders in the ratio 3 : 2 : 3, with 55° slant lines every centimetre. The x-height is ${nCm(F.pauta.altoOjo * 10)} mm.`); }
+      const CT = controlHTML(pat, G); if ($('co-cuerpo')) $('co-cuerpo').innerHTML = CT.html;
+      if (CT.K.puntos) { const S2 = obraSVG(pat, G, false, { control: CT.K }); $('ob-vista').querySelector('svg').innerHTML = S2.cuerpo; $('ob-ley').textContent += ' ' + tx('Las cruces A, B, C y D son los centros de las medidas de control.', 'The crosses A, B, C and D are the centres used in the control measurements.'); }
+      if ($('pa-vista')) {
+        const G2 = o.cmp && o.cmp !== o.p ? obraGeo(pat, { p: o.cmp }) : null, PR = paredSVG(pat, G2 && G2.ok ? [G, G2] : [G]);
+        $('pa-vista').innerHTML = PR.svg;
+        const linea = (g, i) => { const T = OBRA_TAM.find(q => q[0] === g.G.o.p), nom = g.G.o.p === 'medida' ? tx('hoja a medida', 'custom sheet') : enT(T[3]); return `<li><b>${esc(PR.grupos.length > 1 ? (i ? tx('A la derecha', 'On the right') : tx('A la izquierda', 'On the left')) + ' · ' + nom : nom)}:</b> <span>${esc(tx(`colgada mide ${nCm(g.tot)} × ${nCm(g.h)} cm${g.G.hojas > 1 ? ` (${g.G.hojas} cuadros de ${nCm(g.w)} cm, con ${SEP_HOJAS} cm entre ellos)` : ''}, con paspartú de ${MARCO_PASPARTU} cm y moldura de ${MOLDURA} cm; ${tamBi(pat, g.G.R)}.`, `hung it measures ${nCm(g.tot)} × ${nCm(g.h)} cm${g.G.hojas > 1 ? ` (${g.G.hojas} frames of ${nCm(g.w)} cm, ${SEP_HOJAS} cm apart)` : ''}, with a ${MARCO_PASPARTU} cm mat and a ${MOLDURA} cm moulding; ${tamBi(pat, g.G.R)}.`))}</span></li>`; };
+        $('pa-txt').innerHTML = PR.grupos.map(linea).join('') + `<li>${esc(tx('La pared mide 250 cm de alto; el sofá, 190 cm de ancho; la persona, 170 cm. El centro del cuadro va a unos 150 cm del suelo, la altura de los ojos; sobre un sofá, el borde de abajo a unos 20 cm del respaldo.', 'The wall is 250 cm high; the sofa, 190 cm wide; the person, 170 cm tall. The centre of the picture goes about 150 cm from the floor, at eye level; above a sofa, the bottom edge about 20 cm above the back.'))}</li>`;
+        $('ob-cmp').querySelectorAll('button').forEach(b => b.hidden = b.dataset.v === o.p);
+      }
+      if ($('va-cuerpo')) $('va-cuerpo').innerHTML = valoresHTML(pat, G);
       // Cómo se hace esta obra: lo que sale de ella para cada etapa
       if ($('ob-pasos')) {
         const Mo = medidasObra(pat), L = [];
         L.push(['2 · Trazar', `Se traza con una ${tamTxt(pat, G.R, 'pieza de radio ')}.`, sl ? `El centro va a ${cm(Mo.cx)} del borde izquierdo y ${cm(Mo.cy)} del de arriba.` : `El centro de la primera pieza va a ${cm(Mo.cx)} del borde izquierdo y ${cm(Mo.cy)} del de arriba.`]);
         if (!sl) { const rd = red(pat); L.push(['3 · Teselar', `Tu obra lleva ${piezasTxt(obraPiezas(pat, G))}.`, `De una pieza a la siguiente hay ${cm(rd.sx * G.R)} a lo ancho y ${cm(rd.sy * G.R)} a lo alto.`]); }
         L.push(['4 · Calcar', sl ? 'Las plantillas llevan la circunferencia en su sitio en tu hoja, a tamaño real.' : 'La plantilla «Mosaico repetido» trae la obra a tamaño real, con el corte y el marco.', DIBUJO.cabeEnA4(M) ? '' : 'Como la hoja no cabe en un A4, sale en hojas A4 para pegar.']);
-        L.push(['5 · Pintar', sl ? '«Cuánta mezcla preparar» y la plantilla numerada cuentan tu obra.' : `El mosaico mide ${Math.round(4 * G.hw * G.hh)} cm².`, sl ? '' : '«Cuánta mezcla preparar» y la plantilla numerada cuentan la obra entera.']);
+        L.push(['5 · Pintar', sl ? '«Cuánta mezcla preparar» y la plantilla numerada cuentan tu obra.' : `El mosaico mide ${Math.round(G.area * G.hojas)} cm².`, sl ? '' : '«Cuánta mezcla preparar» y la plantilla numerada cuentan la obra entera.']);
         L.push(['6 · Obra', 'El paspartú, el marco de tienda y la cartela.', '']);
         $('ob-pasos').innerHTML = L.map(([a, b, c]) => `<li><b>${a}:</b> <span>${esc(b)}</span>${c ? ` <span>${esc(c)}</span>` : ''}</li>`).join('');
       }
     }
-    const cambiar = (k, v) => { if (k === 'n' && po && !(v >= 1)) { v = 1; if ($('ob-n')) $('ob-n').value = '1'; } o[k] = v; guardar(); pintar(); };
+    const cambiar = (k, v) => { if (k === 'n' && po && !(v >= 1)) { v = 1; if ($('ob-n')) $('ob-n').value = '1'; } if (k === 'hojas' || k === 'hoja') v = +v; if (k === 'hojas') o.hoja = 0; o[k] = v; guardar(); pintar(); };
     if ($('ob-medio')) { $('ob-medio').checked = !!o.medio; $('ob-medio').onchange = e => cambiar('medio', e.target.checked); }
     if ($('ob-r')) { $('ob-r').value = o.r > 0 ? String(o.r) : ''; $('ob-r').onchange = e => { const v = parseFloat(String(e.target.value).replace(',', '.')); if (v > 0) cambiar('r', Math.min(60, v)); }; }
     if ($('ob-plan')) $('ob-plan').onclick = () => { ponerPlan(pat, 'obra'); location.hash = '#e/' + pat.id + '/proyecto'; };
-    [['ob-p', 'p'], ['ob-o', 'o'], ['ob-corte', 'corte'], ['ob-centro', 'centro'], ['ob-marco', 'marco']].forEach(([id, k]) => { if ($(id)) $(id).onclick = e => { const b = e.target.closest('button'); if (b) cambiar(k, b.dataset.v); }; });
-    [['ob-w', 'w'], ['ob-h', 'h'], ['ob-aire', 'aire'], ['ob-n', 'n']].forEach(([id, k]) => { const i = $(id); if (!i) return; i.value = String(o[k]); i.onchange = () => { const v = parseFloat(String(i.value).replace(',', '.')); if (isFinite(v) && v >= 0) cambiar(k, v); else i.value = String(o[k]); }; });
+    [['ob-p', 'p'], ['ob-o', 'o'], ['ob-corte', 'corte'], ['ob-centro', 'centro'], ['ob-marco', 'marco'], ['ob-forma', 'forma'], ['ob-comp', 'comp'], ['ob-rot', 'rot'], ['ob-pauta', 'pauta'], ['ob-cmp', 'cmp'], ['ob-hojas', 'hojas'], ['ob-hoja', 'hoja']].forEach(([id, k]) => { if ($(id)) $(id).onclick = e => { const b = e.target.closest('button'); if (b) cambiar(k, b.dataset.v); }; });
+    if ($('ob-rottxt')) { $('ob-rottxt').value = o.rotTxt || ''; $('ob-rottxt').oninput = e => cambiar('rotTxt', e.target.value.slice(0, 80)); }
+    [['ob-w', 'w'], ['ob-h', 'h'], ['ob-aire', 'aire'], ['ob-n', 'n'], ['ob-roth', 'rotH']].forEach(([id, k]) => { const i = $(id); if (!i) return; i.value = String(o[k]); i.onchange = () => { const v = parseFloat(String(i.value).replace(',', '.')); if (isFinite(v) && v >= 0) cambiar(k, v); else i.value = String(o[k]); }; });
     if ($('mr-ver')) {
       const num = id => parseFloat(String($(id).value).replace(',', '.'));
       $('mr-ver').onclick = () => {
@@ -6743,6 +7135,7 @@ ${pro ? PASOS : FIN + (po ? '' : PUENTE)}
    herramientas/version.js añade aquí cada versión (en español y en inglés). */
 const NOV=(function(){
   const NOVEDADES_EN=[
+    ["3.24",["🖼 See it hung: the work with its mat and frame on a wall to scale, next to a sofa and a person, and two sheets side by side to choose a size","◐ Value check: the whole work in greys, the light-to-dark scale of your colours and a warning if two neighbouring pieces have almost the same lightness","📏 Control measurements: the axes of centres measured from one edge, the diagonals and the distances between the farthest centres, to check that the drawing closes before inking","🏛 Dado: the panel with its ribbon and a cresting of stepped merlons; and a new border, the interlaced band","⬡ Other formats: square, tondo, octagon and arch, with the frame following the shape, and diptych or triptych with the pattern running from one sheet to the next","✒️ Lettering band: a space for a title or a motto with a dip pen, with its guidelines (copperplate at 55° or upright)"]],
     ["3.23",["✂️ The artwork’s cut now reaches the SVGs for Cricut and laser cutting, with its border, and single stars draw the border in Transfer","🔢 The artwork’s numbered template now numbers the pieces cut by the edge too","🖼 “I already have the frame”: type its inner size and we tell you the sheet and the patterns that fit best","▲ New border: sawtooth band"]],
     ["3.22",["🖼 Start from the artwork: in “1 · Your paper” you can choose “An artwork to hang”. You choose the sheet, the cut and the border, and the size of the piece follows","📐 With the artwork chosen, Draw, Tessellate, Transfer and Paint use its measurements: the goal is your artwork, the template has the cut and the border, and the mix counts the whole mosaic","🧩 How many whole and cut pieces your artwork has, and the piece rounded to half centimetres"]],
     ["3.21",["🖼 New stage “6 · Artwork”: choose the sheet (including full sheets and frame sizes), where the pattern is cut (through the centres, with matching edges), the border (fillet line, strap or chequered band) and the margin; with an actual-size PDF template, the image and the mat and frame sizes","🏷 Artwork label (10 × 6.5 cm) and an A5 sheet with the construction, ready to print and cut","📖 Learn more: “Finishing, framing and exhibiting” (lines, gold, signing, photographing, mat, glass and lightfastness)","🎨 Paint: “Painting order”, the batches and “How much mix” now always name the colour (some colours used to show just “colour”)"]],
@@ -6814,6 +7207,7 @@ const NOV=(function(){
     ["1.1",["📲 Installs on your phone like an app","📶 Works offline","🔄 Updates itself"]],
   ];
   const NOVEDADES_ES=[
+    ["3.24",["🖼 Verla colgada: la obra con su paspartú y su marco en una pared a escala, junto a un sofá y una persona, y dos hojas una al lado de la otra para elegir tamaño","◐ Prueba de valores: la obra entera en grises, la escala de claro a oscuro de tus colores y un aviso si dos piezas vecinas tienen casi la misma claridad","📏 Medidas de control: los ejes de centros medidos desde un mismo borde, las diagonales y las distancias entre los centros más alejados, para comprobar que el dibujo cierra antes de entintar","🏛 Zócalo: el paño con su cinta y un remate de almenillas escalonadas; y una cenefa nueva, la cinta entrelazada","⬡ Otros formatos: cuadrado, tondo, octógono y arco, con el marco siguiendo la forma, y díptico o tríptico con el patrón seguido de una hoja a otra","✒️ Banda para rotular: un espacio para un título o un lema a plumilla, con sus renglones (letra inglesa a 55° o recta)"]],
     ["3.23",["✂️ El corte de la obra llega a los SVG para Cricut y corte láser, con su marco, y las estrellas sueltas dibujan el marco en Calcar","🔢 La plantilla numerada de la obra pone número también a las piezas cortadas por el borde","🖼 «Ya tengo el marco»: escribe lo que mide por dentro y te decimos la hoja y los patrones que mejor se ajustan","▲ Marco nuevo: dientes de sierra"]],
     ["3.22",["🖼 Empezar por la obra: en «1 · Tu papel» puedes elegir «Una obra para colgar». Eliges la hoja, el corte y el marco, y de ahí sale el tamaño de la pieza","📐 Con la obra elegida, Trazar, Teselar, Calcar y Pintar usan sus medidas: el objetivo es tu obra, la plantilla trae el corte y el marco, y la mezcla cuenta el mosaico entero","🧩 Cuántas piezas enteras y cortadas lleva tu obra, y la pieza ajustada a medios centímetros"]],
     ["3.21",["🖼 Nueva etapa «6 · Obra»: eliges la hoja (también pliegos y tamaños de marco), dónde se corta el patrón (por los centros, con los bordes iguales), el marco (filete, cinta o cenefa ajedrezada) y el aire; con su plantilla en PDF a tamaño real, la imagen y las medidas del paspartú y del marco","🏷 Cartela de la obra (10 × 6,5 cm) y ficha A5 con la construcción, listas para imprimir y recortar","📖 Saber más: «Acabar, enmarcar y exponer» (líneas, oro, firma, foto, paspartú, cristal y solidez a la luz)","🎨 Pintar: «Orden para pintar», las tandas y «Cuánta mezcla» ya dicen siempre el nombre del color (antes salía «color» con algunos colores)"]],

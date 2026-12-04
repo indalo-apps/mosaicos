@@ -1648,6 +1648,8 @@ const TEXTOS_EN = {"⚠️ Se confunden con la cinta (casi la misma claridad): %
 "Cinta y filete":"Strap and fillet",
 "Cenefa ajedrezada":"Chequered band",
 "Dientes de sierra":"Sawtooth band",
+"Cinta entrelazada":"Interlaced band",
+"cinta entrelazada":"an interlaced band",
 "El patrón llega hasta el corte, sin nada alrededor.":"The pattern runs right up to the cut, with nothing around it.",
 "Una línea de tinta por el corte: lo mínimo para que el borde no quede deshilachado.":"An ink line along the cut: the least you need so the edge does not look frayed.",
 "Una cinta de # cm alrededor, del color de la cinta del lazo (o del papel): como si el lazo cerrara el panel.":"A # cm strap all round, in the colour of the interlace strap (or the paper): as if the interlace closed the panel.",

@@ -52,8 +52,8 @@ const INGLES = (function () {
   }
   const SALTAR = /^(SCRIPT|STYLE|TEXTAREA|CODE)$/;
   function nodo(n) {
-    if (n.nodeType === 3) { const p = n.parentNode; if (!p || SALTAR.test(p.nodeName)) return; const v = n.nodeValue, e = t(v); if (e != null && e !== v.trim()) n.nodeValue = v.match(/^\s*/)[0] + e + v.match(/\s*$/)[0]; return; }
-    if (n.nodeType !== 1 || SALTAR.test(n.nodeName)) return;
+    if (n.nodeType === 3) { const p = n.parentNode; if (!p || SALTAR.test(p.nodeName) || (p.getAttribute && p.getAttribute('translate') === 'no')) return;   /* 3.24: lo que escribe el usuario (translate="no") no se traduce */ const v = n.nodeValue, e = t(v); if (e != null && e !== v.trim()) n.nodeValue = v.match(/^\s*/)[0] + e + v.match(/\s*$/)[0]; return; }
+    if (n.nodeType !== 1 || SALTAR.test(n.nodeName) || n.getAttribute('translate') === 'no') return;
     for (const a of ['aria-label', 'title', 'placeholder', 'alt', 'aria-valuetext']) { const v = n.getAttribute(a); if (v) { const e = t(v); if (e != null && e !== v) n.setAttribute(a, e); } }
     for (let c = n.firstChild; c; c = c.nextSibling) nodo(c);
   }

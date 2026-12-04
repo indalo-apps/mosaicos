@@ -8,7 +8,7 @@
   © 2026 Carlos Moreno Otto. Todos los derechos reservados.
 -->
 <!-- Colección de la app Mosaicos (indalo-apps/mosaicos), antes app aparte (indalo-apps/rosetas). -->
-<meta name="app-version" content="3.33">
+<meta name="app-version" content="3.34">
 <meta name="theme-color" content="#1e5a4f" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#13171d" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -513,6 +513,11 @@ details.plegable>summary:focus-visible{outline:3px solid var(--accent);outline-o
 /* 3.27 · Las mismas casillas en todas las etapas (en Trazar eran las pequeñas del navegador): 24 px y del color de la app;
    la fila entera (label) es la zona de toque */
 input[type=checkbox],label.fila input[type=checkbox],.fila input[type=checkbox]{width:24px;height:24px;flex:none;accent-color:var(--accent)}
+
+/* 3.34: línea de progreso bajo las etapas y bloque «Con máquina» dentro de Calcar */
+.prog{margin:8px 0 10px;font-size:.95rem}
+.prog a{font-weight:600;white-space:nowrap;display:inline-block;min-height:44px;line-height:44px}
+details.plegable.maq{margin-top:14px;border-top:1px solid var(--line,#d9d2c3);padding-top:4px}
 </style>
 <script>
 /* ===== Idioma (3.15): español o inglés, el mismo ajuste que en la portada de Mosaicos (laceria-pref-v1).
@@ -2591,6 +2596,8 @@ const TEXTOS_EN = {"⚠️ Se confunden con la cinta (casi la misma claridad): %
 "Lado corto de la pieza (cm)":"Short side of the piece (cm)",
 "Radio de la pieza (cm)":"Radius of the piece (cm)",
 "Cambiar la hoja, el corte o el marco en «# · Tu papel» ›":"Change the sheet, the cut or the border in “# · Your paper” ›",
+"Cambiar la hoja, el corte o el marco, o ver cómo queda colgada, en «# · Tu papel» ›":"Change the sheet, the cut or the border, or see it hung, in “# · Your paper” ›",
+"Con máquina: Cricut o corte láser":"With a machine: Cricut or laser cutting",
 "Hoja de # × # cm":"# × # cm sheet",
 "mosaico de # × # cm":"# × # cm mosaic",
 "Empezar por la obra":"Start from the artwork",
@@ -2629,7 +2636,7 @@ const TEXTOS_EN = {"⚠️ Se confunden con la cinta (casi la misma claridad): %
 "Aún no has pintado el dibujo: elige los colores en «Pintar» y aquí saldrá cada pieza con el número de su color.":"You have not painted the drawing yet: choose the colours in “Paint” and each piece will appear here with the number of its colour.",
 "Las líneas finales en gris claro, para calcarlas, y en cada pieza el número de su color.":"The final lines in light grey, to trace them, and in each piece the number of its colour.",
 "La leyenda va en el margen de abajo del PDF; los números siguen el orden para pintar (de claro a oscuro).":"The key goes in the bottom margin of the PDF; the numbers follow the painting order (light to dark).",
-"Para aprender, una pieza grande (# cm de lado o más): los errores del compás se notan menos.":"To learn, a large piece (# cm a side or more): compass errors show less.",
+"Para aprender, una pieza grande (# cm de lado o más; «La más grande» da la mayor que cabe en tu hoja): los errores del compás se notan menos.":"To learn, a large piece (# cm a side or more; “The largest” gives the biggest one that fits your sheet): compass errors show less.",
 "Marcas para calcar: una cruz en cada esquina de pieza y un círculo en el centro de cada pieza mayor":"Tracing marks: a cross at each corner of a piece and a circle at the centre of each main piece",
 "Una red así, sola, vuelve a coincidir consigo misma al girarla un cuarto de vuelta (#°), pero en este alicatado las piezas y sus colores no se reparten igual en las cuatro direcciones: el dibujo solo vuelve a coincidir con media vuelta (#°).":"Such a grid, on its own, matches itself when turned a quarter turn (#°), but in this tile pattern the pieces and their colours are not spread the same way in the four directions: the design only matches itself with a half turn (#°).",
 "Por eso se repite en filas y columnas, pero girado #° ya no es el mismo.":"That is why it repeats in rows and columns, but turned #° it is no longer the same.",
@@ -5776,6 +5783,15 @@ if (typeof module !== 'undefined') module.exports = HANKIN;
   const entrada = p => { const q = EST.p[p.id]; return q && (q.paso || q.trazada || q.tam || q.radioMos || q.plan === 'obra') ? (COL.trazarExterno ? 'teselar' : 'trazar') : 'proyecto'; };
   // ---------- Un patrón ----------
   let pantalla = null;
+  // 3.34 · Con la obra, una línea bajo las etapas dice en cuál estás y cuál sigue; sin ella, un enlace para empezar una obra para colgar
+  function progresoObra(pat, etapa, ET) {
+    const pr = $('prog'); if (!pr) return;
+    const i = ET.findIndex(([k]) => k === etapa), sig = ET[i + 1], nom = { proyecto: tx('Tu papel', 'Your paper'), trazar: tx('Trazar', 'Draw'), teselar: tx('Teselar', 'Tessellate'), papel: tx('Calcar', 'Transfer'), colorear: tx('Pintar', 'Paint'), obra: tx('Obra', 'Artwork') };
+    if (planObra(pat)) { pr.textContent = tx(`Tu obra para colgar · etapa ${i + 1} de ${ET.length}` + (sig ? ` · siguiente: ${nom[sig[0]] || sig[1]}` : ' · es la última'), `Your artwork to hang · stage ${i + 1} of ${ET.length}` + (sig ? ` · next: ${nom[sig[0]] || sig[1]}` : ' · the last one')); return; }
+    if (etapa === 'proyecto') { pr.hidden = true; return; }
+    pr.innerHTML = `${esc(tx('¿Quieres un cuadro para colgar?', 'Want a work to hang?'))} <a href="#e/${pat.id}/proyecto" id="prog-obra">${esc(tx('Hacer una obra para colgar ›', 'Make an artwork to hang ›'))}</a>`;
+    $('prog-obra').onclick = e => { e.preventDefault(); ponerPlan(pat, 'obra'); history.replaceState(null, '', '#e/' + pat.id + '/proyecto'); verEstrella(pat, 'proyecto'); };
+  }
   function verEstrella(pat, etapa) {
     // 3.16: la flecha lleva a la colección del dibujo (en los alicatados, a la de Mosaicos: Alcázar o Alhambra), como en Trazar
     cabecera(COL.volverA ? COL.volverA(pat) : { t: COL.nombre, h: '#inicio' }); document.title = pat.nombre + ' · ' + (COL.deMosaicos ? 'Mosaicos' : COL.nombre);
@@ -5787,7 +5803,9 @@ if (typeof module !== 'undefined') module.exports = HANKIN;
       ${COL.deMosaicos ? `<div class="ficha-m"><h1>${esc(pat.nombre)}<span class="sub"><a class="mapa-l" href="https://www.google.com/maps/search/?api=1&amp;query=${encodeURIComponent(pat.lugar + ', ' + pat.ciudad)}" target="_blank" rel="noopener">${esc(pat.lugar)}, ${esc(pat.ciudad)}<span class="sr-only"> (ver en Google Maps)</span></a> · ${esc(COL.fechaFicha(pat))}</span></h1></div>` : `<div class="ficha">${mini(pat)}<div><h1>${esc(pat.nombre)}</h1><a class="mapa" href="https://www.google.com/maps/search/?api=1&amp;query=${encodeURIComponent(pat.lugar + ', ' + pat.ciudad)}" target="_blank" rel="noopener"><span class="pin" aria-hidden="true">📍</span><span><u>${esc(pat.lugar)}, ${esc(pat.ciudad)}</u> · ${esc(COL.fechaFicha(pat))}<span class="sr-only"> (ver en Google Maps)</span></span></a></div></div>`}
       ${etapa === 'trazar' ? `<p class="intro">${esc(pat.intro)}</p>` : ''}
       <div class="etapas" role="tablist" aria-label="Etapas">${ET.map(([k, t], i) => `<button role="tab" aria-selected="${k === etapa}" data-et="${k}"><span class="n">${i + 1}</span>${t}</button>`).join('')}</div>
+      <p class="muted prog" id="prog" role="status"></p>
       <div id="etapa" role="tabpanel"></div>`;
+    progresoObra(pat, etapa, ET);
     // Alicatados (adaptador): Trazar sigue en Mosaicos, con los pasos del libro
     main.querySelectorAll('[data-et]').forEach(b => b.onclick = () => { if (b.dataset.et === 'trazar' && COL.trazarExterno) { location.href = COL.trazarExterno(pat.id); return; } if (b.dataset.et !== etapa) { history.replaceState(null, '', '#e/' + pat.id + '/' + b.dataset.et); verEstrella(pat, b.dataset.et); main.querySelector('[aria-selected="true"]').focus(); } });
     pantalla = etapa; llenarMinis();
@@ -5800,7 +5818,7 @@ if (typeof module !== 'undefined') module.exports = HANKIN;
     plegar(etapa);
   }
   // 3.17 · Tarjetas que se pliegan (Calcar y Pintar eran de 6 a 8 pantallas): se abren al tocar el título y se recuerda
-  const PLEGAR = { papel: ['Marcapáginas calado', 'Compara tu dibujo', 'Pasar al papel de acuarela'], colorear: ['Al pintar con acuarela', 'Cuánta mezcla preparar'], obra: ['Presentarla', 'Cartela de la obra', 'Acabar y exponer'], '*': ['Tu dibujo en fotos'] };
+  const PLEGAR = { proyecto: ['Formato y composición', 'Format and composition', 'Ya tengo el marco', 'Banda para rotular', 'Lettering band', 'Medidas de control', 'Control measurements'], papel: ['Marcapáginas calado', 'Compara tu dibujo', 'Pasar al papel de acuarela'], colorear: ['Al pintar con acuarela', 'Cuánta mezcla preparar'], obra: ['Presentarla', 'Cartela de la obra', 'Acabar y exponer', 'Medidas de control', 'Control measurements'], '*': ['Tu dibujo en fotos'] };
   function plegar(etapa) {
     const tit = [...(PLEGAR[etapa] || []), ...PLEGAR['*']], ab = EST.abiertas || (EST.abiertas = {});
     $('etapa').querySelectorAll('section.tarj').forEach(sec => {
@@ -6857,7 +6875,7 @@ if (typeof module !== 'undefined') module.exports = HANKIN;
             <ul class="consejos-l">
               <li>Papel de acuarela de 300 g; el de grano fino (satinado) deja las líneas más limpias.</li>
               <li>Deja al menos 2 cm de margen: la cinta de carrocero que sujeta la hoja tapa 1,5 o 2 cm de cada borde.</li>
-              <li>Para aprender, una pieza grande (${COL.sinRadio ? '6 cm de lado o más' : '5 cm de radio o más'}): los errores del compás se notan menos.</li>
+              <li>Para aprender, una pieza grande (${COL.sinRadio ? '6 cm de lado o más; «La más grande» da la mayor que cabe en tu hoja' : '5 cm de radio o más'}): los errores del compás se notan menos.</li>
             </ul>
             <div class="ops mt"><button class="prim" id="pp-sig">Siguiente: trazar ›</button></div>
           </section>`;
@@ -6962,7 +6980,7 @@ if (typeof module !== 'undefined') module.exports = HANKIN;
             <p style="margin:10px 0 4px">Ancho de la cinta de papel</p><div class="ops" id="mp-c" role="group" aria-label="Ancho de la cinta de papel"><button data-v="1.2">Fina · 1,2 mm</button><button data-v="1.5">Normal · 1,5 mm</button><button data-v="2">Gruesa · 2 mm</button></div>
             <div class="marca-fila"><div id="mp-vista" class="marca-caja"></div><p class="muted" id="mp-info" style="margin:0"></p></div>
             <div class="ops mt"><button id="mp-svg">🔖 Descargar el marcapáginas (SVG)</button></div><p class="muted" id="mp-msg" role="status" style="margin:6px 0 0"></p></section>` : ''}
-          ${DIBUJO.tarjetaPlantilla([['lapiz', 'Líneas de lápiz de la pieza'], ['dibujo', 'Pieza terminada en gris'], ...(MDp.minimo ? [['modulo', 'Módulo para calcar']] : []), ['mosaico', 'Mosaico repetido'], ['numerada', 'Numerada para pintar']], '', '<p class="muted" id="pnum" style="margin:8px 0 0" hidden></p><ul class="orden-pintar" id="pnum-ley" hidden></ul>' + '<label class="fila mt" id="pnum-g" hidden><input type="checkbox" id="pnum-gris"> En grises: cada pieza con la claridad de su color (para ver el claro y el oscuro)</label>' + '<div id="pmos"><div class="ops mt" role="group" aria-label="Línea de la plantilla" id="lam-l"><button data-v="">Con guías</button><button data-v="suave">Lámina: gris suave</button><button data-v="negra">Lámina: negra</button></div><label class="fila"><input type="checkbox" id="lam-lista"> Añadir la lista de pinturas (abajo)</label><p class="muted" id="pmos-t" style="margin:8px 0 0">La plantilla llena tu hoja con la pieza repetida, del tamaño elegido; el borde de cada pieza va a rayas finas.</p><label class="fila mt"><input type="checkbox" id="pt-guias"> Marcas para calcar: una cruz en cada esquina de pieza y un círculo en el centro de cada ' + (COL.deMosaicos ? 'pieza mayor' : 'roseta') + '</label>' + controlGiro('pt-giro') + '<div class="ops mt"><button id="svg-rot">✒️ SVG para rotulador (Cricut)</button><button id="svg-las">✂️ Corte láser: piezas</button><button id="svg-cel">✂️ Corte láser: celosía</button></div><p class="muted" style="margin:6px 0 0">Solo las líneas del mosaico, a tamaño real, para que una Cricut u otra máquina las dibuje con rotulador en tu papel; luego lo pintas a mano. Cada línea va una sola vez y lleva un marco por el margen. Corte láser (en rojo, línea fina): «piezas» corta cada pieza por sus líneas; «celosía» deja la cinta y el marco y calca los huecos de las piezas (cinta de ' + (pat.cinta && pat.cinta.w ? 'su ancho' : '2 mm') + ').' + (cintaDoble(pat) ? ' Salen los dos bordes de cada cinta, como en el alicatado.</p><label class="fila mt"><input type="checkbox" id="rot-eje"> Solo el eje de la cinta (una línea por cinta)</label>' : '</p>') + '</div><p class="muted" id="pmod" style="margin:8px 0 0" hidden>' + (MDp.minimo ? `El módulo es ${MDp.minimo.frac === 2 ? 'media pieza' : `1/${MDp.minimo.frac} de la pieza`}, a tamaño real, con el borde de la pieza a puntos y una cruz en su centro. Cálcalo en papel vegetal y, copia a copia, gíralo o dale la vuelta alrededor de la cruz hasta llenar la pieza (en Teselar › «Cómo se forma» ves en qué orden).` : '') + '</p>')}
+          ${DIBUJO.tarjetaPlantilla([['lapiz', 'Líneas de lápiz de la pieza'], ['dibujo', 'Pieza terminada en gris'], ...(MDp.minimo ? [['modulo', 'Módulo para calcar']] : []), ['mosaico', 'Mosaico repetido'], ['numerada', 'Numerada para pintar']], '', '<p class="muted" id="pnum" style="margin:8px 0 0" hidden></p><ul class="orden-pintar" id="pnum-ley" hidden></ul>' + '<label class="fila mt" id="pnum-g" hidden><input type="checkbox" id="pnum-gris"> En grises: cada pieza con la claridad de su color (para ver el claro y el oscuro)</label>' + '<div id="pmos"><div class="ops mt" role="group" aria-label="Línea de la plantilla" id="lam-l"><button data-v="">Con guías</button><button data-v="suave">Lámina: gris suave</button><button data-v="negra">Lámina: negra</button></div><label class="fila"><input type="checkbox" id="lam-lista"> Añadir la lista de pinturas (abajo)</label><p class="muted" id="pmos-t" style="margin:8px 0 0">La plantilla llena tu hoja con la pieza repetida, del tamaño elegido; el borde de cada pieza va a rayas finas.</p><label class="fila mt"><input type="checkbox" id="pt-guias"> Marcas para calcar: una cruz en cada esquina de pieza y un círculo en el centro de cada ' + (COL.deMosaicos ? 'pieza mayor' : 'roseta') + '</label>' + controlGiro('pt-giro') + '<details class="plegable maq" id="maq"><summary><h3 style="margin:0">Con máquina: Cricut o corte láser</h3></summary><div class="ops mt"><button id="svg-rot">✒️ SVG para rotulador (Cricut)</button><button id="svg-las">✂️ Corte láser: piezas</button><button id="svg-cel">✂️ Corte láser: celosía</button></div><p class="muted" style="margin:6px 0 0">Solo las líneas del mosaico, a tamaño real, para que una Cricut u otra máquina las dibuje con rotulador en tu papel; luego lo pintas a mano. Cada línea va una sola vez y lleva un marco por el margen. Corte láser (en rojo, línea fina): «piezas» corta cada pieza por sus líneas; «celosía» deja la cinta y el marco y calca los huecos de las piezas (cinta de ' + (pat.cinta && pat.cinta.w ? 'su ancho' : '2 mm') + ').' + (cintaDoble(pat) ? ' Salen los dos bordes de cada cinta, como en el alicatado.</p><label class="fila mt"><input type="checkbox" id="rot-eje"> Solo el eje de la cinta (una línea por cinta)</label>' : '</p>') + '</details></div><p class="muted" id="pmod" style="margin:8px 0 0" hidden>' + (MDp.minimo ? `El módulo es ${MDp.minimo.frac === 2 ? 'media pieza' : `1/${MDp.minimo.frac} de la pieza`}, a tamaño real, con el borde de la pieza a puntos y una cruz en su centro. Cálcalo en papel vegetal y, copia a copia, gíralo o dale la vuelta alrededor de la cruz hasta llenar la pieza (en Teselar › «Cómo se forma» ves en qué orden).` : '') + '</p>')}
         </div>
         <div class="lienzo fijo" style="order:1"><div class="papel-vista" id="vista"></div></div>
       </div>`;
@@ -7653,9 +7671,11 @@ if (typeof module !== 'undefined') module.exports = HANKIN;
   // 3.24 · En Pintar, si se empieza por la obra: la prueba de valores de la obra entera (se rehace al tocar el botón, con los colores de ese momento)
   function obraEnPintar(pat) {
     const G = obraGeo(pat), panel = $('etapa').querySelector('.panel') || $('etapa'); if (!G.ok || !panel) return;
-    panel.insertAdjacentHTML('beforeend', `<section class="tarj" id="va-tarj"><h2 style="margin-top:0">${tx('Prueba de valores de tu obra', 'Value check of your work')}</h2>
+    const html = `<section class="tarj" id="va-tarj"><h2 style="margin-top:0">${tx('Prueba de valores de tu obra', 'Value check of your work')}</h2>
             <p class="muted" style="margin:0 0 8px">${tx('Antes de pintar la hoja buena, mira la obra entera en grises: si el dibujo se entiende así, se entenderá de lejos.', 'Before painting the good sheet, look at the whole work in greys: if the design reads like this, it will read from a distance.')}</p>
-            <div class="ops"><button id="va-ver">${tx('Ver la prueba de valores', 'See the value check')}</button></div><div id="va-cuerpo" class="mt" role="status"></div></section>`);
+            <div class="ops"><button id="va-ver">${tx('Ver la prueba de valores', 'See the value check')}</button></div><div id="va-cuerpo" class="mt" role="status"></div></section>`;
+    // 3.34 · Justo después de las paletas, donde se eligen los colores (antes iba al final de la página)
+    const p0 = panel.querySelector(':scope > section.tarj'); if (p0) p0.insertAdjacentHTML('afterend', html); else panel.insertAdjacentHTML('afterbegin', html);
     $('va-ver').onclick = () => { $('va-cuerpo').innerHTML = valoresHTML(pat, obraGeo(pat)); };
   }
   const tamBi = (pat, R) => !enObra() ? tamTxt(pat, R, 'pieza de radio ') : !COL.sinRadio ? 'piece radius ' + nCm(R) + ' cm' : (() => { const L = ladosPieza(pat); return 'piece of ' + (L.length > 1 ? `${nCm(L[0] * R)} × ${nCm(L[L.length - 1] * R)} cm` : nCm(L[0] * R) + ' cm side'); })();
@@ -7723,7 +7743,7 @@ if (typeof module !== 'undefined') module.exports = HANKIN;
             <div id="va-cuerpo"></div>
           </section>`;
     const RES = `          <section class="tarj"><h2 style="margin-top:0">Tu obra</h2><p id="ob-res" style="margin:0"></p>
-            <p style="margin:6px 0 0"><a href="#e/${pat.id}/proyecto">Cambiar la hoja, el corte o el marco en «1 · Tu papel» ›</a></p></section>`;
+            <p style="margin:6px 0 0"><a href="#e/${pat.id}/proyecto">Cambiar la hoja, el corte o el marco, o ver cómo queda colgada, en «1 · Tu papel» ›</a></p></section>`;
     const PUENTE = `          <section class="tarj"><h2 style="margin-top:0">Empezar por la obra</h2>
             <p class="muted" style="margin:0 0 8px">Aquí la obra se compone al final. Si quieres trazar, teselar, calcar y pintar ya con sus medidas, empieza por ella.</p>
             <div class="ops"><button id="ob-plan">Trazar con las medidas de la obra</button></div></section>`;
@@ -7762,7 +7782,7 @@ if (typeof module !== 'undefined') module.exports = HANKIN;
       <div class="cz">
         <div class="panel" style="order:2">
 ${cfg ? CFG : RES}
-          <section class="tarj"><h2 style="margin-top:0">Medidas para dibujarla</h2><ul class="medidas" id="ob-lista"></ul></section>
+          <section class="tarj"${po && !pro ? ' hidden' : ''}><h2 style="margin-top:0">Medidas para dibujarla</h2><ul class="medidas" id="ob-lista"></ul></section>
 ${VER}${pro && !Object.keys(st.colores || {}).length ? '' : VAL}
 ${pro ? PASOS : FIN + (po ? '' : PUENTE)}
         </div>
@@ -7777,7 +7797,7 @@ ${pro ? PASOS : FIN + (po ? '' : PUENTE)}
       if ($('ob-or')) { $('ob-or').hidden = o.p === 'medida'; $('ob-med').hidden = o.p !== 'medida'; $('ob-marco-txt').textContent = MARCO_TXT[G.marco] + (G.marco !== G.pedido ? ' ' + tx('Con esta forma no se puede llevar una cenefa alrededor: se pone la cinta.', 'With this shape a patterned border cannot go around: the ribbon is used.') : ''); }
       if ($('fo-recta')) { $('fo-recta').hidden = !G.recta; $('fo-hoja').hidden = G.hojas < 2; $('ob-hoja').querySelectorAll('button').forEach(b => b.hidden = +b.dataset.v >= G.hojas); }
       if ($('ro-op')) { $('ro-op').hidden = G.rot === 'no'; $('ro-no').hidden = G.recta; $('ob-rot').hidden = !G.recta; }
-      for (const i of ['pa-tarj', 'co-tarj', 'va-tarj']) if ($(i)) $(i).hidden = !G.ok;
+      for (const i of ['pa-tarj', 'co-tarj', 'va-tarj']) if ($(i)) $(i).hidden = !G.ok || (i === 'pa-tarj' && po && !pro);   // 3.34: «Verla colgada» se decide en «1 · Tu papel»
       const BOT = ['ob-pdf', 'ob-a4', 'ob-img', 'ct-pdf', 'ct-ficha', 'ob-sig'].map(i => $(i)).filter(Boolean);
       if (!G.ok) { $('ob-vista').innerHTML = ''; $('ob-lista').innerHTML = '<li>Con tanto aire no queda sitio para el mosaico: baja el aire o elige una hoja mayor.</li>'; if ($('ob-pres')) { $('ob-pres').innerHTML = ''; $('ob-pres-txt').textContent = ''; } $('ob-ley').textContent = ''; if ($('ob-pasos')) $('ob-pasos').innerHTML = ''; if ($('ob-res')) $('ob-res').textContent = ''; BOT.forEach(b => b.disabled = true); return; }
       BOT.forEach(b => b.disabled = false);
@@ -7932,6 +7952,7 @@ ${pro ? PASOS : FIN + (po ? '' : PUENTE)}
    herramientas/version.js añade aquí cada versión (en español y en inglés). */
 const NOV=(function(){
   const NOVEDADES_EN=[
+    ["3.34",["🧭 An artwork to hang: under the stages a line says which one you are in and which is next; and from Draw, Tessellate, Transfer or Paint you can start one with “Make an artwork to hang”","📋 “1 · Your paper” with an artwork: the basics in view (sheet, cut and frame) and the rest folded (format, “I already have the frame”, lettering band, check measurements)","🧹 “6 · Artwork” no longer repeats the measurements or the hung view; “Transfer” gathers Cricut and laser cutting under “With a machine”; the value check sits next to the palettes","🔔 What’s new no longer covers a drawing when you open it: it shows on the home page, and inside a drawing the footer button carries a dot"]],
     ["3.33",["All tile patterns reviewed: in Door jambs (no. 31) eight concave pieces came out black with the pattern's own colours; they are white now, as in the book.","Paint: no more 'blends with the strap' warning when you use the pattern's own colours; with several straps (Ladies' Tower, no. 36) each strap colour is compared.","Paint: straps and joints now reach the edge of the mosaic (they stopped short in Ladies' Tower, Hall of the Boat and others)."]],
     ["3.32",["Alhambra pinwheel (Broug): you now colour whole bird shapes, two per tile, instead of pieces of each hexagon.","Mustansiriya eight-pointed star: removed eight tiny stray triangles that appeared when colouring."]],
     ["3.31",["New picture when you share the app, with the Hall of the Kings lacework and the name Mosaicos."]],
@@ -8013,6 +8034,7 @@ const NOV=(function(){
     ["1.1",["📲 Installs on your phone like an app","📶 Works offline","🔄 Updates itself"]],
   ];
   const NOVEDADES_ES=[
+    ["3.34",["🧭 Una obra para colgar: bajo las etapas, una línea dice en cuál estás y cuál sigue; y desde Trazar, Teselar, Calcar o Pintar puedes empezar una obra con «Hacer una obra para colgar»","📋 «1 · Tu papel» con obra: lo básico a la vista (hoja, corte y marco) y lo demás plegado (formato, «Ya tengo el marco», banda para rotular, medidas de control)","🧹 «6 · Obra» ya no repite las medidas ni la obra colgada; «Calcar» recoge Cricut y corte láser en «Con máquina»; la prueba de valores va junto a las paletas","🔔 Las novedades ya no tapan un dibujo al abrirlo: salen en la portada, y dentro de un dibujo el botón del pie lleva un punto"]],
     ["3.33",["Revisados todos los alicatados: en Jambas (n.º 31) ocho candilejos salían negros al pintar con los colores del alicatado; ya salen blancos, como en el libro.","Pintar: ya no avisa de que una pieza se confunde con la cinta o las juntas cuando usas los colores del propio alicatado; con varias cintas (Damas, n.º 36) compara con el color de cada una.","Pintar: la cinta y las juntas llegan hasta el borde del mosaico (antes se quedaban cortas en Damas, la Barca y otros)."]],
     ["3.32",["Molinillo de la Alhambra (Broug): se colorean las pajaritas enteras, dos por loseta, en lugar de trozos de cada hexágono.","Estrella de ocho de Mustansiriya: quitados ocho triangulitos sueltos que salían al colorear."]],
     ["3.31",["Imagen nueva al compartir la app, con la lacería de la Sala de los Reyes y el nombre Mosaicos."]],
@@ -8170,7 +8192,7 @@ const NOV=(function(){
     abrir('dlg-novedades');
   }
   // 3.13: una sola versión vista para las cuatro páginas (antes cada una apuntaba la suya y el aviso salía en cada página)
-  (function(){const vista=NOV.vistaYApuntar(VERSION);if(vista&&verCmp(VERSION,vista)>0)setTimeout(()=>verNovedades(vista),700)})();
+  (function(){const vista=NOV.vistaYApuntar(VERSION);if(vista&&verCmp(VERSION,vista)>0)setTimeout(()=>{if(/^#(a|c|e)\//.test(location.hash)){const b=q('#btn-version');if(b){b.textContent='● '+b.textContent;b.setAttribute('aria-label',tr('Hay novedades. ','There is news. ')+b.textContent.slice(2))}}else verNovedades(vista)},700)})();
   // ---- Actualización automática (3.10: la hace el kit, igual en las cuatro páginas) ----
   // Fuera de un dibujo se recarga sola; dentro de un dibujo avisa («Actualizar» o «Más tarde») y no corta nada a medias.
   const actualizar=IK.autoActualizar({version:VERSION,enDibujo:()=>/^#(a|c|e)\//.test(location.hash)});

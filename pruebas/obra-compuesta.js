@@ -9,6 +9,8 @@ const num = s => +String(s).replace(',', '.');
   const U = 'http://127.0.0.1:8765/', FOTOS = process.env.FOTOS;
   for (const idioma of ['es', 'en']) {
     const p = await b.newPage({ viewport: { width: 390, height: 844 }, locale: idioma === 'en' ? 'en-US' : 'es-ES', acceptDownloads: true });
+    // 3.34 · En «1 · Tu papel» lo avanzado va plegado: las pruebas lo abren para poder tocarlo
+    await p.addInitScript(() => { const abrir = () => { if (/\/proyecto$/.test(location.hash)) document.querySelectorAll('#etapa details.plegable:not([open])').forEach(d => { d.open = true; }); }; document.addEventListener('DOMContentLoaded', () => new MutationObserver(abrir).observe(document.body, { childList: true, subtree: true })); });
     const errores = []; p.on('pageerror', e => errores.push(e.message));
     await p.addInitScript(i => { if (!sessionStorage.getItem('ini')) { localStorage.clear(); localStorage.setItem('laceria-pref-v1', JSON.stringify({ idioma: i })); sessionStorage.setItem('ini', '1'); } }, idioma);
     const es = idioma === 'es';
@@ -113,6 +115,7 @@ const num = s => +String(s).replace(',', '.');
     const fs = require('fs'), p = await b.newPage({ viewport: { width: 390, height: 844 }, locale: 'es-ES', acceptDownloads: true });
     const errores = []; p.on('pageerror', e => errores.push(e.message));
     await p.addInitScript(() => { if (!sessionStorage.getItem('ini')) { localStorage.clear(); localStorage.setItem('laceria-pref-v1', JSON.stringify({ idioma: 'es' })); sessionStorage.setItem('ini', '1'); } });
+    await p.addInitScript(() => { const abrir = () => { if (/\/proyecto$/.test(location.hash)) document.querySelectorAll('#etapa details.plegable:not([open])').forEach(d => { d.open = true; }); }; document.addEventListener('DOMContentLoaded', () => new MutationObserver(abrir).observe(document.body, { childList: true, subtree: true })); });
     const bajar = async sel => { const [d] = await Promise.all([p.waitForEvent('download', { timeout: 10000 }).catch(() => null), p.click(sel)]); return d ? fs.readFileSync(await d.path(), 'utf8') : null; };
     const puntos = svg => [...svg.matchAll(/ d="([^"]+)"/g)].flatMap(m => [...m[1].matchAll(/(-?[\d.]+),(-?[\d.]+)/g)].map(q => [+q[1] / 10, +q[2] / 10]));
     const O = require('../src/patrones/obra-formas.js');
@@ -151,6 +154,8 @@ const num = s => +String(s).replace(',', '.');
   {
     const fs = require('fs'), AXE = fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
     const p = await b.newPage({ viewport: { width: 320, height: 640 }, locale: 'es-ES' });
+    // 3.34 · En «1 · Tu papel» lo avanzado va plegado: las pruebas lo abren para poder tocarlo
+    await p.addInitScript(() => { const abrir = () => { if (/\/proyecto$/.test(location.hash)) document.querySelectorAll('#etapa details.plegable:not([open])').forEach(d => { d.open = true; }); }; document.addEventListener('DOMContentLoaded', () => new MutationObserver(abrir).observe(document.body, { childList: true, subtree: true })); });
     await p.addInitScript(() => { if (!sessionStorage.getItem('ini')) { localStorage.clear(); localStorage.setItem('laceria-pref-v1', JSON.stringify({ idioma: 'es' })); sessionStorage.setItem('ini', '1'); } });
     const axe = async donde => { await p.addScriptTag({ content: AXE }); for (const tema of ['claro', 'oscuro']) { await p.evaluate(t => { document.documentElement.dataset.tema = t; }, tema); await p.waitForTimeout(150);
       const r = await p.evaluate(() => axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'] }).then(r => r.violations.map(v => v.id + ': ' + v.nodes.slice(0, 2).map(n => n.target.join(' ')).join(', ')))); comp(!r.length, `axe en ${donde} (${tema}): ${r.join(' | ')}`); } };

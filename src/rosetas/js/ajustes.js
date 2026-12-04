@@ -63,7 +63,7 @@
     abrir('dlg-novedades');
   }
   // 3.13: una sola versión vista para las cuatro páginas (antes cada una apuntaba la suya y el aviso salía en cada página)
-  (function(){const vista=NOV.vistaYApuntar(VERSION);if(vista&&verCmp(VERSION,vista)>0)setTimeout(()=>verNovedades(vista),700)})();
+  (function(){const vista=NOV.vistaYApuntar(VERSION);if(vista&&verCmp(VERSION,vista)>0)setTimeout(()=>{if(/^#(a|c|e)\//.test(location.hash)){const b=q('#btn-version');if(b){b.textContent='● '+b.textContent;b.setAttribute('aria-label',tr('Hay novedades. ','There is news. ')+b.textContent.slice(2))}}else verNovedades(vista)},700)})();
   // ---- Actualización automática (3.10: la hace el kit, igual en las cuatro páginas) ----
   // Fuera de un dibujo se recarga sola; dentro de un dibujo avisa («Actualizar» o «Más tarde») y no corta nada a medias.
   const actualizar=IK.autoActualizar({version:VERSION,enDibujo:()=>/^#(a|c|e)\//.test(location.hash)});

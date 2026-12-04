@@ -8,6 +8,8 @@ const num = s => +String(s).replace(',', '.');
   const U = 'http://127.0.0.1:8765/';
   for (const idioma of ['es', 'en']) {
     const p = await b.newPage({ viewport: { width: 390, height: 844 }, locale: idioma === 'en' ? 'en-US' : 'es-ES' });
+    // 3.34 · En «1 · Tu papel» lo avanzado va plegado: las pruebas lo abren para poder tocarlo
+    await p.addInitScript(() => { const abrir = () => { if (/\/proyecto$/.test(location.hash)) document.querySelectorAll('#etapa details.plegable:not([open])').forEach(d => { d.open = true; }); }; document.addEventListener('DOMContentLoaded', () => new MutationObserver(abrir).observe(document.body, { childList: true, subtree: true })); });
     const errores = []; p.on('pageerror', e => errores.push(e.message));
     await p.addInitScript(i => { if (!sessionStorage.getItem('ini')) { localStorage.clear(); localStorage.setItem('laceria-pref-v1', JSON.stringify({ idioma: i })); sessionStorage.setItem('ini', '1'); } }, idioma);
     const es = idioma === 'es';

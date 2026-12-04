@@ -174,3 +174,8 @@ details.plegable>summary:focus-visible{outline:3px solid var(--accent);outline-o
 /* 3.27 · Las mismas casillas en todas las etapas (en Trazar eran las pequeñas del navegador): 24 px y del color de la app;
    la fila entera (label) es la zona de toque */
 input[type=checkbox],label.fila input[type=checkbox],.fila input[type=checkbox]{width:24px;height:24px;flex:none;accent-color:var(--accent)}
+
+/* 3.34: línea de progreso bajo las etapas y bloque «Con máquina» dentro de Calcar */
+.prog{margin:8px 0 10px;font-size:.95rem}
+.prog a{font-weight:600;white-space:nowrap;display:inline-block;min-height:44px;line-height:44px}
+details.plegable.maq{margin-top:14px;border-top:1px solid var(--line,#d9d2c3);padding-top:4px}

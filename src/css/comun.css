@@ -21,7 +21,9 @@
   /* 3.16: con letra grande o pantalla muy estrecha, «Tu papel» en dos líneas antes que salirse */
   :root[data-letra="grande"] .etapas button,:root[data-letra="muy-grande"] .etapas button{white-space:normal}
 }
+@media (max-width:560px){:root:not([data-letra="grande"]):not([data-letra="muy-grande"]) .etapas button{font-size:13px;letter-spacing:-.02em}} /* 3.27: con la letra del móvil (×1,2) «Tu papel» se cortaba; la letra grande sigue pasando a dos líneas */
 @media (max-width:359px){.etapas button{white-space:normal}}
+@media (max-width:389px){.etapas button{padding:3px 1px;font-size:min(calc(12px * var(--esc,1)),15px)}:root:not([data-letra="grande"]):not([data-letra="muy-grande"]) .etapas button{font-size:12px}} /* 3.27: en móviles de 360 a 389 px «Tu papel» cabía justo o se cortaba */
 
 /* --- Tarjetas de las listas: miniatura a la izquierda y texto a la derecha, igual en todas las colecciones --- */
 #v-alicatados .galeria,.galeria{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px;margin:0;padding:0;overflow:visible}
@@ -168,3 +170,7 @@ details.plegable>summary:focus-visible{outline:3px solid var(--accent);outline-o
 .ob-valores img{width:100%;height:auto;max-height:42vh;object-fit:contain;display:block;border:1px solid var(--line);border-radius:6px;background:#fffdf8}.ob-valores figcaption{font-size:.85em;color:var(--muted);margin-top:4px}
 .ob-escala{list-style:none;margin:10px 0 0;padding:0}.ob-escala li{display:grid;grid-template-columns:28px 28px 1fr auto;gap:8px;align-items:center;margin:4px 0}
 .ob-muestra{display:block;width:28px;height:28px;border-radius:6px;border:1px solid var(--line)}
+
+/* 3.27 · Las mismas casillas en todas las etapas (en Trazar eran las pequeñas del navegador): 24 px y del color de la app;
+   la fila entera (label) es la zona de toque */
+input[type=checkbox],label.fila input[type=checkbox],.fila input[type=checkbox]{width:24px;height:24px;flex:none;accent-color:var(--accent)}

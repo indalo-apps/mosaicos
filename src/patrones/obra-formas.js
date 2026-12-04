@@ -3,6 +3,9 @@
    (el tondo y el arco, con muchos lados), así que se recorta siempre igual: tramos, polígonos y marcos.
      OBRAF.circulo, octogono, arco      formas del corte
      OBRAF.rombo, triangulo             (3.25) rombo y triángulo equilátero
+     OBRAF.hexagono, dodecagono, apuntado, herradura, estrella8   (3.26) más formas; la herradura y la estrella tienen entrantes:
+                                        para ellas el recorte va por triángulos (partes) y los trozos se vuelven a unir
+     OBRAF.segmentos, cortarTodos       (3.26) todos los tramos y todos los trozos que quedan dentro (con entrantes pueden ser varios)
      OBRAF.dentro, segmento, cortar     recortes contra un polígono convexo
      OBRAF.crecer                       el polígono con cada lado b cm hacia fuera (o hacia dentro, con b negativo)
      OBRAF.almenas                      remate de almenillas escalonadas (zócalo)
@@ -17,9 +20,32 @@ const OBRAF = (function () {
   const signo = F => area2(F) >= 0 ? 1 : -1;
   // Lo que un punto está por dentro de cada lado (positivo: dentro)
   const lado = (F, i, s, p) => { const a = F[i], b = F[(i + 1) % F.length]; return s * ((b.x - a.x) * (p.y - a.y) - (b.y - a.y) * (p.x - a.x)); };
-  function dentro(p, F, e) { const s = signo(F); e = e || 0; for (let i = 0; i < F.length; i++) if (lado(F, i, s, p) < -e) return false; return true; }
+  function dentroC(p, F, e) { const s = signo(F); e = e || 0; for (let i = 0; i < F.length; i++) if (lado(F, i, s, p) < -e) return false; return true; }
+  // 3.26 · Formas con entrantes: se parten en triángulos (orejas), que son convexos; se guardan en F.partes
+  function convexa(F) { const s = signo(F); for (let i = 0; i < F.length; i++) { const a = F[i], b = F[(i + 1) % F.length], c = F[(i + 2) % F.length]; if (s * ((b.x - a.x) * (c.y - b.y) - (b.y - a.y) * (c.x - b.x)) < -1e-9 * (Math.hypot(b.x - a.x, b.y - a.y) * Math.hypot(c.x - b.x, c.y - b.y) + 1e-12)) return false; } return true; }
+  function partes(F) {
+    if (F.partes !== undefined) return F.partes;
+    if (convexa(F)) return (F.partes = null);
+    const s = signo(F), v = F.slice(), T = [], cruz = (a, b, c) => s * ((b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x));
+    let guarda = 0;
+    while (v.length > 3 && guarda++ < 10000) {
+      let hecho = false;
+      for (let i = 0; i < v.length; i++) {
+        const a = v[(i + v.length - 1) % v.length], b = v[i], c = v[(i + 1) % v.length];
+        if (cruz(a, b, c) <= 1e-12) continue;
+        if (v.some(q => q !== a && q !== b && q !== c && cruz(a, b, q) >= -1e-12 && cruz(b, c, q) >= -1e-12 && cruz(c, a, q) >= -1e-12)) continue;
+        T.push(s > 0 ? [a, b, c] : [c, b, a]); v.splice(i, 1); hecho = true; break;
+      }
+      if (!hecho) break;
+    }
+    if (v.length === 3) T.push(s > 0 ? v : v.slice().reverse());
+    T.forEach(t => { t.k = caja(t); });
+    return (F.partes = T);
+  }
+  const cruzaCaja = (k, a, b) => !(Math.max(a.x, b.x) < k[0] - 1e-9 || Math.min(a.x, b.x) > k[2] + 1e-9 || Math.max(a.y, b.y) < k[1] - 1e-9 || Math.min(a.y, b.y) > k[3] + 1e-9);
+  function dentro(p, F, e) { const T = partes(F); return T ? T.some(t => dentroC(p, t, e)) : dentroC(p, F, e); }
   // El tramo a-b dentro del polígono convexo (Cyrus-Beck); null si queda fuera
-  function segmento(a, b, F) {
+  function segmentoC(a, b, F) {
     const s = signo(F); let t0 = 0, t1 = 1;
     for (let i = 0; i < F.length; i++) {
       const fa = lado(F, i, s, a), df = lado(F, i, s, b) - fa;
@@ -29,8 +55,19 @@ const OBRAF = (function () {
     }
     return [P(a.x + (b.x - a.x) * t0, a.y + (b.y - a.y) * t0), P(a.x + (b.x - a.x) * t1, a.y + (b.y - a.y) * t1)];
   }
+  // 3.26 · Todos los tramos de a-b dentro de la forma (con entrantes, puede haber varios); [] si queda fuera
+  function segmentos(a, b, F) {
+    const T = partes(F); if (!T) { const r = segmentoC(a, b, F); return r ? [r] : []; }
+    const dx = b.x - a.x, dy = b.y - a.y, L = dx * dx + dy * dy || 1, tt = q => ((q.x - a.x) * dx + (q.y - a.y) * dy) / L, I = [];
+    for (const t of T) { if (!cruzaCaja(t.k, a, b)) continue; const r = segmentoC(a, b, t); if (r) I.push([tt(r[0]), tt(r[1])]); }
+    I.sort((u, v) => u[0] - v[0]); const J = [];
+    for (const u of I) { const w = J[J.length - 1]; if (w && u[0] <= w[1] + 1e-9) w[1] = Math.max(w[1], u[1]); else J.push(u.slice()); }
+    return J.filter(u => u[1] - u[0] > 1e-12).map(([t0, t1]) => [P(a.x + dx * t0, a.y + dy * t0), P(a.x + dx * t1, a.y + dy * t1)]);
+  }
+  // El tramo a-b dentro de la forma; con entrantes, el más largo (para quien solo espera uno)
+  function segmento(a, b, F) { const S = segmentos(a, b, F); if (!S.length) return null; return S.reduce((m, q) => Math.hypot(q[1].x - q[0].x, q[1].y - q[0].y) > Math.hypot(m[1].x - m[0].x, m[1].y - m[0].y) ? q : m); }
   // Un polígono cualquiera recortado al convexo (Sutherland-Hodgman)
-  function cortar(v, F) {
+  function cortarC(v, F) {
     const s = signo(F);
     for (let i = 0; i < F.length && v.length; i++) {
       const o = [];
@@ -39,6 +76,27 @@ const OBRAF = (function () {
     }
     return v;
   }
+  // 3.26 · Todos los trozos de un polígono dentro de la forma. Con entrantes: se recorta por cada triángulo y los trozos vecinos se vuelven a unir
+  // (se quitan los lados que comparten dos trozos y se encadenan los que quedan)
+  function cortarTodos(v, F) {
+    const T = partes(F); if (!T) { const r = cortarC(v, F); return r.length >= 3 ? [r] : []; }
+    const kv = caja(v), frag = [];
+    for (const t of T) { if (kv[2] < t.k[0] - 1e-9 || kv[0] > t.k[2] + 1e-9 || kv[3] < t.k[1] - 1e-9 || kv[1] > t.k[3] + 1e-9) continue; const r = cortarC(v, t); if (r.length >= 3 && area(r) > 1e-12) frag.push(signo(r) > 0 ? r : r.slice().reverse()); }
+    if (frag.length < 2) return frag;
+    const K = p => Math.round(p.x * 1e5) + ',' + Math.round(p.y * 1e5), lados = new Map();
+    for (const f of frag) f.forEach((p, i) => { const q = f[(i + 1) % f.length], ka = K(p), kb = K(q); if (ka === kb) return; const inv = kb + '>' + ka; if (lados.has(inv)) lados.delete(inv); else lados.set(ka + '>' + kb, [p, q, ka, kb]); });
+    const sale = new Map(); for (const e of lados.values()) { if (!sale.has(e[2])) sale.set(e[2], []); sale.get(e[2]).push(e); }
+    const usados = new Set(), lazos = [];
+    for (const e0 of lados.values()) {
+      if (usados.has(e0)) continue; const L = []; let e = e0, n = 0;
+      while (e && !usados.has(e) && n++ < 100000) { usados.add(e); L.push(e[0]); e = (sale.get(e[3]) || []).find(q => !usados.has(q)); }
+      if (L.length >= 3) lazos.push(L);
+    }
+    const tot = frag.reduce((s, f) => s + area(f), 0), unido = lazos.reduce((s, f) => s + area(f), 0);
+    return Math.abs(tot - unido) < 1e-6 * Math.max(1, tot) ? lazos : frag;   // si no se pudieron unir bien, los trozos tal cual
+  }
+  // Un polígono recortado a la forma; con entrantes, el trozo mayor (para quien solo espera uno)
+  function cortar(v, F) { if (!partes(F)) return cortarC(v, F); const L = cortarTodos(v, F); return L.length ? L.reduce((m, q) => area(q) > area(m) ? q : m) : []; }
   // Cada lado, b cm hacia fuera; los vértices nuevos, donde se cortan los lados vecinos
   function crecer(F, b) {
     const s = signo(F), n = F.length, L = F.map((a, i) => { const q = F[(i + 1) % n], ex = q.x - a.x, ey = q.y - a.y, l = Math.hypot(ex, ey) || 1; return { p: P(a.x + s * ey / l * b, a.y - s * ex / l * b), ex, ey }; });
@@ -48,9 +106,10 @@ const OBRAF = (function () {
       const t = ((B.p.x - A.p.x) * B.ey - (B.p.y - A.p.y) * B.ex) / d; return P(A.p.x + A.ex * t, A.p.y + A.ey * t);
     });
   }
+  const OBRAF_caja2 = (p, q) => [Math.min(p.x, q.x) - 1e-6, Math.min(p.y, q.y) - 1e-6, Math.max(p.x, q.x) + 1e-6, Math.max(p.y, q.y) + 1e-6];
   const caja = F => [Math.min(...F.map(p => p.x)), Math.min(...F.map(p => p.y)), Math.max(...F.map(p => p.x)), Math.max(...F.map(p => p.y))];
   // Si el tramo va por un lado del polígono (para no dibujar dos veces el borde)
-  function enLado(a, b, F) { const s = signo(F); for (let i = 0; i < F.length; i++) if (Math.abs(lado(F, i, s, a)) < 1e-5 * Math.hypot(F[(i + 1) % F.length].x - F[i].x, F[(i + 1) % F.length].y - F[i].y) + 1e-9 && Math.abs(lado(F, i, s, b)) < 1e-5 * Math.hypot(F[(i + 1) % F.length].x - F[i].x, F[(i + 1) % F.length].y - F[i].y) + 1e-9) return true; return false; }
+  function enLado(a, b, F) { const s = signo(F), cx = partes(F) ? 1 : 0; for (let i = 0; i < F.length; i++) if ((!cx || (cruzaCaja(OBRAF_caja2(F[i], F[(i + 1) % F.length]), a, a) && cruzaCaja(OBRAF_caja2(F[i], F[(i + 1) % F.length]), b, b))) && Math.abs(lado(F, i, s, a)) < 1e-5 * Math.hypot(F[(i + 1) % F.length].x - F[i].x, F[(i + 1) % F.length].y - F[i].y) + 1e-9 && Math.abs(lado(F, i, s, b)) < 1e-5 * Math.hypot(F[(i + 1) % F.length].x - F[i].x, F[(i + 1) % F.length].y - F[i].y) + 1e-9) return true; return false; }
 
   // ---- Formas del corte
   const N_ARCO = 96;
@@ -68,6 +127,34 @@ const OBRAF = (function () {
   const rombo = (cx, cy, hw, hh) => [P(cx, cy - hh), P(cx + hw, cy), P(cx, cy + hh), P(cx - hw, cy)];
   // 3.25 · Triángulo con la punta arriba y la base abajo; (cx, cy): centro de su caja. Equilátero si hh = hw · √3 / 2
   const triangulo = (cx, cy, hw, hh) => [P(cx, cy - hh), P(cx + hw, cy + hh), P(cx - hw, cy + hh)];
+
+  // 3.26 · Hexágono con la punta arriba y dos lados verticales; r: del centro a una punta (medio ancho: r · √3 / 2)
+  const hexagono = (cx, cy, r) => Array.from({ length: 6 }, (_, k) => P(cx + r * Math.cos(Math.PI / 2 + k * Math.PI / 3), cy - r * Math.sin(Math.PI / 2 + k * Math.PI / 3)));
+  // 3.26 · Dodecágono con dos lados horizontales y dos verticales; a: del centro a un lado
+  const dodecagono = (cx, cy, a) => { const r = a / Math.cos(Math.PI / 12); return Array.from({ length: 12 }, (_, k) => P(cx + r * Math.cos(Math.PI / 12 + k * Math.PI / 6), cy + r * Math.sin(Math.PI / 12 + k * Math.PI / 6))); };
+  // 3.26 · Arco apuntado equilátero: dos arcos de radio igual a la luz, con centro en los arranques; debajo, la parte recta.
+  // (cx, cy): centro de su caja; hw: medio ancho; hh: media altura. La flecha del arco es hw · √3
+  function apuntado(cx, cy, hw, hh) {
+    const ys = cy - hh + hw * Math.sqrt(3), n = N_ARCO / 4, F = [P(cx - hw, cy + hh), P(cx + hw, cy + hh)];
+    for (let k = 0; k <= n; k++) { const a = Math.PI / 3 * k / n; F.push(P(cx - hw + 2 * hw * Math.cos(a), ys - 2 * hw * Math.sin(a))); }   // el de la derecha: centro en el arranque izquierdo
+    for (let k = n - 1; k >= 0; k--) { const a = Math.PI / 3 * k / n; F.push(P(cx + hw - 2 * hw * Math.cos(a), ys - 2 * hw * Math.sin(a))); }
+    return F;
+  }
+  // 3.26 · Arco de herradura (cordobés): la circunferencia sigue bajo su centro hasta medio radio por debajo (30°: el paso entre las jambas es r · √3)
+  // y bajan las jambas, rectas, hasta abajo. (cx, cy): centro de su caja; r = hw; hh: media altura. Tiene entrantes donde el arco llega a las jambas
+  const HERR = Math.PI / 6;
+  function herradura(cx, cy, r, hh) {
+    const yc = cy - hh + r, w = r * Math.cos(HERR), yb = yc + r * Math.sin(HERR), n = N_ARCO, F = [P(cx - w, cy + hh), P(cx + w, cy + hh), P(cx + w, yb)];
+    for (let k = 1; k < n; k++) { const a = -HERR + (Math.PI + 2 * HERR) * k / n; F.push(P(cx + r * Math.cos(a), yc - r * Math.sin(a))); }
+    F.push(P(cx - w, yb));
+    return F;
+  }
+  // 3.26 · Estrella de ocho: dos cuadrados cruzados, con una punta arriba; R: del centro a una punta
+  function estrella8(cx, cy, R) {
+    const ri = R * Math.cos(Math.PI / 4) / Math.cos(Math.PI / 8), F = [];
+    for (let k = 0; k < 16; k++) { const a = Math.PI / 2 + k * Math.PI / 8, r = k % 2 ? ri : R; F.push(P(cx + r * Math.cos(a), cy - r * Math.sin(a))); }
+    return F;
+  }
 
   // ---- Remate de almenillas (zócalo): almenas escalonadas de tres escalones (5, 3 y 1 cuadros de ancho) sobre la línea y = oy,
   // entre x = ox y x = ex. Las oscuras miran hacia arriba; entre ellas quedan, del color del papel, las mismas almenas del revés.
@@ -149,6 +236,6 @@ const OBRAF = (function () {
     L = Math.max(0, Math.min(100, L)); const Y = L > 8 ? Math.pow((L + 16) / 116, 3) : L / 903.3, c = Y <= 0.0031308 ? 12.92 * Y : 1.055 * Math.pow(Y, 1 / 2.4) - 0.055;
     const h = Math.max(0, Math.min(255, Math.round(c * 255))).toString(16).padStart(2, '0'); return '#' + h + h + h;
   }
-  return { P, area, dentro, segmento, cortar, crecer, caja, enLado, circulo, octogono, arco, rombo, triangulo, almenas, altoAlmenas, lazo, pauta, control, gris };
+  return { P, area, dentro, segmento, segmentos, cortar, cortarTodos, convexa, partes, hexagono, dodecagono, apuntado, herradura, HERR, estrella8, crecer, caja, enLado, circulo, octogono, arco, rombo, triangulo, almenas, altoAlmenas, lazo, pauta, control, gris };
 })();
 if (typeof module !== 'undefined') module.exports = OBRAF;

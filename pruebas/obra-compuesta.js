@@ -60,15 +60,17 @@ const num = s => +String(s).replace(',', '.');
       comp(await p.isHidden('#ro-op') && !(await fila('^(Banda para rotular|Lettering band)')), `${T}: al quitar la banda siguen sus medidas`);
       if (!suelto) {
         // ---- 8 · Otros formatos
-        for (const f of ['cuadrado', 'tondo', 'octogono', 'arco', 'rombo', 'triangulo']) {
+        for (const f of ['cuadrado', 'tondo', 'octogono', 'arco', 'rombo', 'triangulo', 'hexagono', 'dodecagono', 'estrella8', 'apuntado', 'herradura']) {
           await clic(`#ob-forma [data-v="${f}"]`);
           const m = (await fila('^(El mosaico|The mosaic)')).match(/[\d.,]+/g).map(num), n = await p.$$eval('#ob-vista svg clipPath > *', l => l[0].tagName + ':' + (l[0].getAttribute('points') || '').split(' ').length);
           if (f === 'triangulo') comp(Math.abs(m[1] / m[0] - Math.sqrt(3) / 2) < 0.01, `${T} triángulo: no es equilátero (${m})`);
+          else if (f === 'hexagono') comp(Math.abs(m[1] / m[0] - 2 / Math.sqrt(3)) < 0.01, `${T} hexágono: no es regular (${m})`);
+          else if (f === 'apuntado' || f === 'herradura') comp(m[1] > m[0], `${T} ${f}: más ancho que alto (${m})`);
           else if (f === 'rombo') comp(m[0] > 2 && m[1] > 2, `${T} rombo: sin medidas (${m})`);
           else if (f !== 'arco') comp(Math.abs(m[0] - m[1]) < 0.11, `${T} ${f}: el mosaico no es tan ancho como alto (${m})`); else comp(m[1] > m[0] * 0.74, `${T} arco: demasiado bajo (${m})`);
-          comp(f === 'cuadrado' ? /^rect/.test(n) : f === 'tondo' ? n === 'polygon:96' : f === 'octogono' ? n === 'polygon:8' : f === 'rombo' ? n === 'polygon:4' : f === 'triangulo' ? n === 'polygon:3' : n === 'polygon:51', `${T} ${f}: el recorte no tiene su forma (${n})`);
-          if (f !== 'cuadrado' && f !== 'arco') comp(await p.$$eval('#ob-vista svg text', l => l.filter(t => /^[ABCD]$/.test(t.textContent)).length) === 0 && /(cada lado|each side)/.test(await p.textContent('#co-cuerpo')), `${T} ${f}: las medidas de control no son las de una forma sin esquinas`);
-          if (f !== 'cuadrado') { comp(await fila(f === 'tondo' ? '^Tondo' : f === 'octogono' ? '^(Octógono|Octagon)' : f === 'rombo' ? '^(Rombo|Rhombus)' : f === 'triangulo' ? '^(Triángulo|Triangle)' : '^(Arco|Arch)'), `${T} ${f}: faltan sus medidas`); comp(await p.isHidden('#fo-recta') && await p.isHidden('#ob-rot'), `${T} ${f}: siguen el zócalo o la banda`); }
+          comp(f === 'cuadrado' ? /^rect/.test(n) : f === 'tondo' ? n === 'polygon:96' : f === 'octogono' ? n === 'polygon:8' : f === 'rombo' ? n === 'polygon:4' : f === 'triangulo' ? n === 'polygon:3' : f === 'hexagono' ? n === 'polygon:6' : f === 'dodecagono' ? n === 'polygon:12' : f === 'estrella8' ? n === 'polygon:16' : f === 'apuntado' ? n === 'polygon:51' : f === 'herradura' ? n === 'polygon:99' : n === 'polygon:51', `${T} ${f}: el recorte no tiene su forma (${n})`);
+          if (!/^(cuadrado|arco|apuntado)$/.test(f)) comp(await p.$$eval('#ob-vista svg text', l => l.filter(t => /^[ABCD]$/.test(t.textContent)).length) === 0 && /(cada lado|each side)/.test(await p.textContent('#co-cuerpo')), `${T} ${f}: las medidas de control no son las de una forma sin esquinas`);
+          if (f !== 'cuadrado') { comp(await fila(f === 'tondo' ? '^Tondo' : f === 'octogono' ? '^(Octógono|Octagon)' : f === 'rombo' ? '^(Rombo|Rhombus)' : f === 'triangulo' ? '^(Triángulo|Triangle)' : f === 'hexagono' ? '^(Hexágono|Hexagon)' : f === 'dodecagono' ? '^(Dodecágono|Dodecagon)' : f === 'estrella8' ? '^(Estrella de ocho|Eight-pointed star)' : f === 'apuntado' ? '^(Arco apuntado|Pointed arch)' : f === 'herradura' ? '^(Arco de herradura|Horseshoe arch)' : '^(Arco|Arch)'), `${T} ${f}: faltan sus medidas`); comp(await p.isHidden('#fo-recta') && await p.isHidden('#ob-rot'), `${T} ${f}: siguen el zócalo o la banda`); }
           comp((await p.textContent('#ob-pasos')).length > 50 && await p.isVisible('.ob-pared'), `${T} ${f}: sin pasos o sin pared`);
           await foto(f);
         }
@@ -113,30 +115,34 @@ const num = s => +String(s).replace(',', '.');
     await p.addInitScript(() => { if (!sessionStorage.getItem('ini')) { localStorage.clear(); localStorage.setItem('laceria-pref-v1', JSON.stringify({ idioma: 'es' })); sessionStorage.setItem('ini', '1'); } });
     const bajar = async sel => { const [d] = await Promise.all([p.waitForEvent('download', { timeout: 10000 }).catch(() => null), p.click(sel)]); return d ? fs.readFileSync(await d.path(), 'utf8') : null; };
     const puntos = svg => [...svg.matchAll(/ d="([^"]+)"/g)].flatMap(m => [...m[1].matchAll(/(-?[\d.]+),(-?[\d.]+)/g)].map(q => [+q[1] / 10, +q[2] / 10]));
-    for (const [pg, id] of [['alicatados.html', 'felipe'], ['estrellas.html', 'kairuan']]) {
-      const T = `${pg} ${id} · tondo`, ir = async et => { await p.goto(U + pg + '#e/' + id + '/' + et); await p.waitForTimeout(500); };
+    const O = require('../src/patrones/obra-formas.js');
+    for (const [pg, id, forma] of [['alicatados.html', 'felipe', 'tondo'], ['estrellas.html', 'kairuan', 'tondo'], ['alicatados.html', 'felipe', 'estrella8'], ['alicatados.html', 'lazo8', 'herradura']]) {
+      const T = `${pg} ${id} · ${forma}`, ir = async et => { await p.goto(U + pg + '#e/' + id + '/' + et); await p.waitForTimeout(500); };
       await ir('proyecto'); await p.click('#plan [data-v="obra"]'); await p.waitForSelector('#fo-tarj', { timeout: 8000 }).catch(() => {});
-      await p.click('#ob-forma [data-v="tondo"]'); await p.waitForTimeout(250);
+      await p.click(`#ob-forma [data-v="${forma}"]`); await p.waitForTimeout(250);
       const L = await p.evaluate(() => Object.fromEntries([...document.querySelectorAll('#ob-lista li')].map(l => [l.firstElementChild.textContent, l.lastElementChild.textContent])));
-      const [hw, hh] = L['Hoja (ancho × alto)'].match(/[\d.,]+/g).map(num), r = L['El mosaico (ancho × alto)'].match(/[\d.,]+/g).map(num)[0] / 2, piezas = await p.textContent('#ob-pasos');
+      const [hw, hh] = L['Hoja (ancho × alto)'].match(/[\d.,]+/g).map(num), [mw, mh] = L['El mosaico (ancho × alto)'].match(/[\d.,]+/g).map(num), r = mw / 2, piezas = await p.textContent('#ob-pasos');
+      // 3.26 · Con otras formas: el polígono de la forma (el mosaico, centrado en la hoja: sin marcos que lo muevan) y, para ver si algo se sale, el mismo 0,65 cm más grande
+      const Fo = forma === 'estrella8' ? O.estrella8(hw / 2, hh / 2, r) : forma === 'herradura' ? O.herradura(hw / 2, hh / 2, r, mh / 2) : null, Fg = Fo && O.crecer(Fo, 0.65), fueraDe = (x, y) => Fo ? !O.dentro(O.P(x, y), Fg) : Math.hypot(x - hw / 2, y - hh / 2) > r + 0.65;
       comp(/\d+ piezas? enteras? y \d+ cortadas?/.test(piezas), `${T}: no cuenta las piezas enteras y las cortadas`);
       await ir('papel'); await p.evaluate(() => document.querySelectorAll('details.plegable').forEach(d => d.open = true));
       await p.click('#pq [data-v="mosaico"]'); await p.waitForTimeout(200);
       for (const [sel, nom, mas] of [['#svg-rot', 'rotulador', 0.65], ['#svg-las', 'láser · piezas', 0.65], ['#svg-cel', 'láser · celosía', 0.65]]) {
         const svg = await bajar(sel); comp(!!svg, `${T}: ${nom}: no se descarga`); if (!svg) continue;
-        const P = puntos(svg), d = P.map(([x, y]) => Math.hypot(x - hw / 2, y - hh / 2)), fuera = d.filter(v => v > r + mas).length;
-        comp(P.length > 20 && !fuera, `${T}: ${nom}: ${fuera} puntos fuera del tondo (radio ${r})`);
-        comp(d.some(v => v > r - 0.6), `${T}: ${nom}: no llega al borde del tondo`);
-        comp(P.filter(([x, y]) => Math.abs(x - hw / 2) > r * 0.8 && Math.abs(y - hh / 2) > r * 0.8).length === 0, `${T}: ${nom}: hay dibujo en las esquinas, fuera del círculo`);
+        const P = puntos(svg), fuera = P.filter(([x, y]) => fueraDe(x, y)).length;
+        comp(P.length > 20 && !fuera, `${T}: ${nom}: ${fuera} puntos fuera de la forma (radio ${r})`);
+        if (!Fo) { const d = P.map(([x, y]) => Math.hypot(x - hw / 2, y - hh / 2)); comp(d.some(v => v > r - 0.6), `${T}: ${nom}: no llega al borde del tondo`);
+          comp(P.filter(([x, y]) => Math.abs(x - hw / 2) > r * 0.8 && Math.abs(y - hh / 2) > r * 0.8).length === 0, `${T}: ${nom}: hay dibujo en las esquinas, fuera del círculo`); }
+        else comp(P.some(([x, y]) => O.dentro(O.P(x, y), Fo) && !O.dentro(O.P(x, y), O.crecer(Fo, -0.6))), `${T}: ${nom}: no llega al borde de la forma`);
       }
       await ir('colorear'); await p.waitForTimeout(700); await ir('papel'); await p.evaluate(() => document.querySelectorAll('details.plegable').forEach(d => d.open = true));
       await p.click('#pq [data-v="numerada"]'); await p.waitForTimeout(400);
       const N = await p.evaluate(() => { const sv = document.querySelector('#vista svg'), vb = sv.viewBox.baseVal; return { vw: vb.width, vh: vb.height, t: [...sv.querySelectorAll('text')].filter(t => /^\d+$/.test(t.textContent)).map(t => [+t.getAttribute('x'), +t.getAttribute('y')]) }; });
-      const sc = (N.vw - 8) / hw, fn = N.t.filter(([x, y]) => Math.hypot(x / sc - hw / 2, y / sc - hh / 2) > r + 0.05).length;   // la vista lleva 4 de margen a cada lado
+      const sc = (N.vw - 8) / hw, fn = N.t.filter(([x, y]) => Fo ? !O.dentro(O.P(x / sc, y / sc), Fo, 0.05) : Math.hypot(x / sc - hw / 2, y / sc - hh / 2) > r + 0.05).length;   // la vista lleva 4 de margen a cada lado
       comp(N.t.length > 3 && !fn, `${T}: la numerada lleva ${fn} números fuera del tondo (de ${N.t.length})`);
       await ir('obra'); const [d] = await Promise.all([p.waitForEvent('download', { timeout: 10000 }).catch(() => null), p.click('#ob-pdf')]);
       comp(d && /\.pdf$/.test(d.suggestedFilename()) && fs.statSync(await d.path()).size > 2000, `${T}: la plantilla de la obra no se descarga`);
-      comp(/redonda/.test(await p.textContent('#ob-pres-txt')), `${T}: no avisa de la ventana redonda del paspartú`);
+      if (forma === 'tondo') comp(/redonda/.test(await p.textContent('#ob-pres-txt')), `${T}: no avisa de la ventana redonda del paspartú`);
       comp(!errores.length, `${T}: errores en la página: ${errores.slice(0, 3).join(' | ')}`);
     }
     await p.close();

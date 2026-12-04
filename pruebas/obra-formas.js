@@ -18,7 +18,27 @@ comp(cerca(O.area(A), 16 * 20 + Math.PI * 64 / 2, 0.2), 'arco: superficie (rect�
 const lados = Oc.map((p, i) => Math.hypot(Oc[(i + 1) % 8].x - p.x, Oc[(i + 1) % 8].y - p.y));
 comp(lados.every(l => cerca(l, lados[0])), 'octógono: los ocho lados no miden lo mismo');
 comp(JSON.stringify(O.caja(A).map(v => +v.toFixed(6))) === JSON.stringify([12, 11, 28, 39]), 'arco: su caja no es la pedida ' + O.caja(A));
-for (const [n, F] of [['tondo', T], ['octógono', Oc], ['arco', A], ['rombo', Ro], ['triángulo', Tr]]) {
+// 3.26 · Hexágono, dodecágono, arcos apuntado y de herradura, estrella de ocho
+const Hx = O.hexagono(20, 25, 10), Dd = O.dodecagono(20, 25, 10), Ap = O.apuntado(20, 25, 8, 14), He = O.herradura(20, 25, 8, 14), E8 = O.estrella8(20, 25, 10);
+comp(cerca(O.area(Hx), 3 * Math.sqrt(3) / 2 * 100) && cerca(Hx[0].x, 20) && cerca(Hx[0].y, 15), 'hexágono: superficie o punta arriba');
+comp(cerca(O.area(Dd), 12 * 100 * Math.tan(Math.PI / 12)), 'dodecágono: superficie');
+comp(JSON.stringify(O.caja(Ap).map(v => +v.toFixed(6))) === JSON.stringify([12, 11, 28, 39]) && O.convexa(Ap), 'apuntado: su caja o no es convexo');
+comp(JSON.stringify(O.caja(He).map(v => +v.toFixed(6))) === JSON.stringify([12, 11, 28, 39]) && !O.convexa(He), 'herradura: su caja o no tiene entrantes');
+comp(!O.convexa(E8) && cerca(O.area(E8), 8 * 0.5 * 10 * 10 * Math.cos(Math.PI / 4) / Math.cos(Math.PI / 8) * Math.sin(Math.PI / 8) * 2), 'estrella de ocho: superficie');
+// con entrantes: la estrella no tiene nada entre dos puntas; una horizontal por debajo de las puntas de los lados la corta en dos tramos
+// la recta que pasa cerca de las puntas de 0° y de 45°, y una franja fina a lo largo de ella: atraviesan el entrante que hay entre las dos
+const rA = O.P(30.9, 28.35), rB = O.P(23.9, 11.6);
+comp(!O.dentro(O.P(20 + 9 * Math.cos(Math.PI / 8 * 3), 25 - 9 * Math.sin(Math.PI / 8 * 3)), E8) && O.segmentos(rA, rB, E8).length === 2, 'estrella de ocho: los entrantes no se recortan');
+comp(!O.dentro(O.P(27.5, 30), He) && O.dentro(O.P(27.9, 19), He), 'herradura: el entrante bajo el arco');
+// la cuadrícula recortada por cada forma suma justo su superficie, y un polígono que la cubre da la forma entera en un solo trozo
+for (const [n, F] of [['hexágono', Hx], ['dodecágono', Dd], ['apuntado', Ap], ['herradura', He], ['estrella', E8]]) {
+  let s = 0; for (let x = 0; x < 40; x += 0.7) for (let y = 0; y < 50; y += 0.7) s += O.cortarTodos([O.P(x, y), O.P(x + 0.7, y), O.P(x + 0.7, y + 0.7), O.P(x, y + 0.7)], F).reduce((t, f) => t + O.area(f), 0);
+  comp(cerca(s, O.area(F), 1e-6), n + ': la cuadrícula recortada no suma su superficie');
+  const L = O.cortarTodos([O.P(-1, -1), O.P(41, -1), O.P(41, 51), O.P(-1, 51)], F); comp(L.length === 1 && cerca(O.area(L[0]), O.area(F)), n + ': cubrirla no da un solo trozo');
+}
+// un trozo partido por el entrante de la estrella sale en dos
+comp(O.cortarTodos([rA, rB, O.P(rB.x + 0.1, rB.y - 0.04), O.P(rA.x + 0.1, rA.y - 0.04)], E8).length === 2, 'estrella de ocho: una franja no se parte en dos trozos');
+for (const [n, F] of [['tondo', T], ['octógono', Oc], ['arco', A], ['rombo', Ro], ['triángulo', Tr], ['hexágono', Hx], ['dodecágono', Dd], ['apuntado', Ap], ['herradura', He], ['estrella', E8]]) {
   comp(O.dentro(O.P(20, 25), F) && !O.dentro(O.P(20, 60), F), n + ': dentro y fuera');
   // un tramo que cruza la forma queda con los dos extremos en el borde; uno de fuera, nada
   const s = O.segmento(O.P(-5, 26), O.P(60, 26), F);

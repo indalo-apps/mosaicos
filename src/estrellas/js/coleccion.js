@@ -15,7 +15,7 @@ const ESTRELLAS_COL = (function () {
   }
   // Ajustes de patrones concretos: la roseta de «Rosetas en rombo» (la figura del centro, cuando no es la de más lados)
   // y los que no tienen rosetas que se puedan poner en rombo (la Alhambra: pajaritas)
-  const AJUSTES = { 'abd-al-samad': { roseta: 6 }, alhambra: { sinRombo: true } };
+  const AJUSTES = { 'abd-al-samad': { roseta: 6 }, alhambra: { sinRombo: true, carasLoseta: false, colores: 2 } };   // 3.32: las pajaritas enteras (dos por loseta, hacia arriba y hacia abajo), no los trozos de cada loseta
   function convertir(l) {
     if (!(l.libro === 2 && l.marco !== 'circulo' && l.borde)) return l;   // rosetón suelto
     const cuad = l.marco === 'cuadrado', h0 = l.hex0 || 0;

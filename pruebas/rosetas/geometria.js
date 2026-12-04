@@ -78,6 +78,10 @@ for (const pat of PAT) {
   // Las copias de la pieza tapan justo el plano al repetirlas (área de las copias = |v1 × v2|)
   const areaBorde = CARAS.bordes(pat).length * Math.abs(B.reduce((s, [a, b]) => s + G.crs(a, b) / 2, 0));
   comprobar(Math.abs(areaBorde - CARAS.area(pat)) < 1e-9, `${n}: la pieza no tapa justo el plano al repetirla (${areaBorde} frente a ${CARAS.area(pat)})`);
+  // 3.32 · Sin astillas: ninguna pieza para colorear mide menos de una milésima de la pieza (Mustansiriya tenía ocho triangulitos)
+  if (EST && !pat.carasLoseta) { const C = CARAS.calcular(pat).caras, m = Math.min(...C.map(c => c.A)); comprobar(m / CARAS.area(pat) >= 1e-3, `${n}: hay una astilla para colorear (área ${m.toExponential(2)})`); }
+  // 3.32 · La Alhambra de Broug se colorea por pajaritas enteras: dos por loseta, iguales, vecinas entre sí y de distinto grupo
+  if (EST && n === 'alhambra') { const R = CARAS.calcular(pat), C = R.caras; comprobar(!pat.carasLoseta && C.length === 2 && R.ngrupos === 2 && C[0].g !== C[1].g && C.every(c => Math.abs(c.A - CARAS.area(pat) / 2) < 1e-6 && c.vec.length === 1), `alhambra: no salen dos pajaritas enteras (${C.length} piezas)`); }
   // Simetría de la pieza terminada: girada, cae sobre sí misma
   let fuera = 0;
   for (const [a, b] of tinta) for (const t of [0.13, 0.5, 0.87]) { const q = G.rotP(G.add(a, G.mul(G.sub(b, a), t)), pat.giro); if (!tinta.some(s => enSeg(s, q, 1e-5))) fuera++; }

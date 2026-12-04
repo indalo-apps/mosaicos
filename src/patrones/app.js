@@ -2139,7 +2139,7 @@
             ${btn('ob-p', OBRA_TAM.map(t => [t[0], t[3]]), 'Tamaño de la hoja')}
             <div class="mt" id="ob-or">${btn('ob-o', [['v', 'Vertical'], ['h', 'Horizontal']], 'Orientación')}</div>
             <div class="ob-dos mt" id="ob-med" hidden><label class="campo"><span>Ancho (cm)</span><input type="number" id="ob-w" inputmode="decimal" min="10" max="200" step="0.5"></label><label class="campo"><span>Alto (cm)</span><input type="number" id="ob-h" inputmode="decimal" min="10" max="200" step="0.5"></label></div>
-            <label class="campo mt"><span>Aire hasta el borde de la hoja (cm)</span><input type="number" id="ob-aire" inputmode="decimal" min="0" max="30" step="0.5"></label>
+            <label class="campo mt"><span>Aire hasta el borde de la hoja</span><select id="ob-aire">${[...Array(41).keys()].map(k => k / 2).map(v => `<option value="${v}">${String(v).replace('.', ',')} cm</option>`).join('')}</select></label>
             <p class="muted" style="margin:6px 0 0">Deja al menos 2,5 cm: la cinta de carrocero tapa unos 2 cm y el paspartú tiene que montar sobre el papel.</p>
           </section>
           ${sl ? '' : `<section class="tarj" id="fo-tarj"><h2 style="margin-top:0">${tx('Formato y composición', 'Format and composition')}</h2>
@@ -2154,7 +2154,7 @@
             <p class="muted" style="margin:0 0 8px">En los zócalos, el alicatado no se corta al azar: se corta por un eje de simetría, de modo que los bordes opuestos quedan iguales, y se cierra con una cinta o una cenefa.</p>
             <p style="margin:0 0 4px" id="ob-c-l">El corte</p>${btn('ob-corte', [['simetrico', 'Por los centros (bordes iguales)'], ['llenar', 'Llenar el hueco']], 'El corte')}
             <p style="margin:12px 0 4px">En el centro de la hoja</p>${btn('ob-centro', [['pieza', 'Una pieza'], ['entre', 'Entre dos piezas']], 'En el centro de la hoja')}
-            <label class="campo mt"><span>${po ? 'Repeticiones a lo ancho' : 'Repeticiones a lo ancho (0: la pieza de «Tu papel»)'}</span><input type="number" id="ob-n" inputmode="numeric" min="${po ? 1 : 0}" max="40" step="1"></label>
+            <label class="campo mt"><span>Repeticiones a lo ancho</span><select id="ob-n">${[...Array(po ? 40 : 41).keys()].map(k => po ? k + 1 : k).map(k => `<option value="${k}">${k === 0 ? '0 · la pieza de «Tu papel»' : k}</option>`).join('')}</select></label>
             <label class="fila mt"><input type="checkbox" id="ob-medio"> Ajustar la pieza a una medida cómoda (medios centímetros)</label>
             <label class="campo mt" id="ob-r-f" hidden><span>${COL.sinRadio ? 'Lado corto de la pieza (cm)' : 'Radio de la pieza (cm)'}</span><input type="number" id="ob-r" inputmode="decimal" min="0.5" max="60" step="0.1"></label>
             <p id="ob-txt" style="margin:8px 0 0"></p>
@@ -2310,7 +2310,7 @@ ${pro ? PASOS : FIN + (po ? '' : PUENTE)}
     if ($('ob-plan')) $('ob-plan').onclick = () => { ponerPlan(pat, 'obra'); location.hash = '#e/' + pat.id + '/proyecto'; };
     [['ob-p', 'p'], ['ob-o', 'o'], ['ob-corte', 'corte'], ['ob-centro', 'centro'], ['ob-marco', 'marco'], ['ob-forma', 'forma'], ['ob-comp', 'comp'], ['ob-rot', 'rot'], ['ob-pauta', 'pauta'], ['ob-cmp', 'cmp'], ['ob-hojas', 'hojas'], ['ob-hoja', 'hoja']].forEach(([id, k]) => { if ($(id)) $(id).onclick = e => { const b = e.target.closest('button'); if (b) cambiar(k, b.dataset.v); }; });
     if ($('ob-rottxt')) { $('ob-rottxt').value = o.rotTxt || ''; $('ob-rottxt').oninput = e => cambiar('rotTxt', e.target.value.slice(0, 80)); }
-    [['ob-w', 'w'], ['ob-h', 'h'], ['ob-aire', 'aire'], ['ob-n', 'n'], ['ob-roth', 'rotH']].forEach(([id, k]) => { const i = $(id); if (!i) return; i.value = String(o[k]); i.onchange = () => { const v = parseFloat(String(i.value).replace(',', '.')); if (isFinite(v) && v >= 0) cambiar(k, v); else i.value = String(o[k]); }; });
+    [['ob-w', 'w'], ['ob-h', 'h'], ['ob-aire', 'aire'], ['ob-n', 'n'], ['ob-roth', 'rotH']].forEach(([id, k]) => { const i = $(id); if (!i) return; if (i.tagName === 'SELECT' && ![...i.options].some(op => op.value === String(o[k]))) { const op = new Option(id === 'ob-aire' ? String(o[k]).replace('.', ',') + ' cm' : String(o[k]), String(o[k])); const sig = [...i.options].find(x => +x.value > +o[k]); i.add(op, sig || null); }  /* 3.28: un valor guardado que no está en el menú se añade en su sitio */ i.value = String(o[k]); i.onchange = () => { const v = parseFloat(String(i.value).replace(',', '.')); if (isFinite(v) && v >= 0) cambiar(k, v); else i.value = String(o[k]); }; });
     if ($('mr-ver')) {
       const num = id => parseFloat(String($(id).value).replace(',', '.'));
       $('mr-ver').onclick = () => {
@@ -2323,7 +2323,7 @@ ${pro ? PASOS : FIN + (po ? '' : PUENTE)}
         ul.onclick = e => {
           const b = e.target.closest('button[data-i]'); if (!b) return; const c = L[+b.dataset.i], q = PP(c.pat.id), oo = (q.obra = Object.assign({}, OBRA_DEF, q.obra || {}));
           Object.assign(oo, { p: 'medida', w: W, h: H, aire: MARCO_AIRE, marco: 'cinta', corte: 'simetrico', centro: 'pieza', n: c.n, medio: true }); delete oo.r; q.plan = 'obra'; guardar();
-          if (c.pat.id === pat.id) { for (const [id, k] of [['ob-w', 'w'], ['ob-h', 'h'], ['ob-aire', 'aire'], ['ob-n', 'n']]) if ($(id)) $(id).value = String(oo[k]); if ($('ob-medio')) $('ob-medio').checked = true; pintar(); $('ob-vista').scrollIntoView && $('ob-vista').scrollIntoView({ block: 'nearest' }); }
+          if (c.pat.id === pat.id) { for (const [id, k] of [['ob-w', 'w'], ['ob-h', 'h'], ['ob-aire', 'aire'], ['ob-n', 'n']]) { const i = $(id); if (!i) continue; if (i.tagName === 'SELECT' && ![...i.options].some(op => op.value === String(oo[k]))) { const sig = [...i.options].find(x => +x.value > +oo[k]); i.add(new Option(id === 'ob-aire' ? String(oo[k]).replace('.', ',') + ' cm' : String(oo[k]), String(oo[k])), sig || null); } i.value = String(oo[k]); } if ($('ob-medio')) $('ob-medio').checked = true; pintar(); $('ob-vista').scrollIntoView && $('ob-vista').scrollIntoView({ block: 'nearest' }); }
           else location.hash = '#e/' + c.pat.id + '/proyecto';
         };
       };

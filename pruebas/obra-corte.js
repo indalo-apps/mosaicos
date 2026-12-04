@@ -16,7 +16,7 @@ let ok = 0, mal = 0; const comp = (c, m) => c ? ok++ : (mal++, console.log('✗ 
   for (const [pg, id, tipo] of [['alicatados.html', 'felipe', 'alic'], ['estrellas.html', 'kairuan', 'loseta'], ['rosetas.html', 'malaga', 'loseta'], ['estrellas.html', 'fez', 'suelto']]) {
     const T = `${pg} ${id}`, ir = async et => { await p.goto(U + pg + '#e/' + id + '/' + et); await p.waitForTimeout(500); };
     await ir('proyecto'); await p.click('#plan [data-v="obra"]'); await p.waitForSelector('.ob-dib', { timeout: 8000 }).catch(() => {});
-    if (tipo !== 'suelto') { await p.fill('#ob-n', '2'); await p.dispatchEvent('#ob-n', 'change'); await p.waitForTimeout(150); }
+    if (tipo !== 'suelto') { await p.selectOption('#ob-n', '2'); await p.waitForTimeout(150); }
     const lista = await p.evaluate(() => Object.fromEntries([...document.querySelectorAll('#ob-lista li')].map(l => [l.firstElementChild.textContent, l.lastElementChild.textContent])));
     const num = s => +String(s).replace(',', '.');
     const [mw, mh] = lista['El mosaico (ancho × alto)'].match(/[\d.,]+/g).map(num), [hw, hh] = lista['Hoja (ancho × alto)'].match(/[\d.,]+/g).map(num);

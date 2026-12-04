@@ -1794,5 +1794,6 @@ const TEXTOS_EN = {"⚠️ Se confunden con la cinta (casi la misma claridad): %
 "Los alicatados de Mosaicos,":"The Mosaicos tile patterns,",
 "con las etapas Tu papel, Teselar, Calcar, Pintar y Obra: módulo mínimo, simetrías, mosaicos rápidos, la plantilla del mosaico y la obra para colgar.":"with the stages Your paper, Tessellate, Transfer, Paint and Artwork: minimal module, symmetries, quick mosaics, the mosaic template and the artwork to hang.",
 "sigue los pasos del libro.":"follows the steps of the book.",
+"la pieza de «Tu papel»":"the piece from “Your paper”",
 "Si eliges una marca de acuarela en Pintar, salen los nombres de sus pinturas.":"If you choose a watercolour brand in Paint, the names of its paints appear."};
 if (typeof module !== "undefined") module.exports = TEXTOS_EN;

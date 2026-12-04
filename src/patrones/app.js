@@ -166,6 +166,7 @@
     o = o || {};
     const segs = CARAS.motivo(pat), bs = CARAS.bordes(pat), D = CARAS.desplazamientos(pat, h * 1.5 + 1.5), M = GEO.mapE;
     if (o.giro) h *= Math.SQRT2;
+    h += o.pad || 0;
     let t = '', b = ''; const lados = new Set();
     for (const d of D) {
       const mueve = q => GEO.add(q, d), ve = segs.filter(([a, c]) => cajaVe([Math.min(a.x, c.x) + d.x, Math.max(a.x, c.x) + d.x, Math.min(a.y, c.y) + d.y, Math.max(a.y, c.y) + d.y], h));
@@ -845,8 +846,12 @@
     if (!pat.cinta || !$('cc-rib')) return;
     const poner = () => { const C = cintaColores(pat, st.colores); $('cc-rib').value = C.rib; if ($('cc-out')) $('cc-out').value = C.out; C.tipos.forEach((t, k) => { if ($('cc-t' + k)) $('cc-t' + k).value = t; });
       // 3.15 · El consejo de color de Mosaicos (3.5): las piezas que se confunden con la cinta por claridad (L* a menos de 15)
-      const { caras } = CARAS.calcular(pat), Lc = ACUARELA.claridad(C.rib), N = new Set();
-      caras.forEach((c, i) => { const h = st.colores[i], nm = pat.nombres && pat.nombres[c.g] || ''; if (/^(cinta|juntas?)\b/i.test(nm)) return; /* 3.27: la propia cinta no se compara consigo misma */ if (h && Math.abs(ACUARELA.claridad(h) - Lc) < 15) N.add((pat.nombres && pat.nombres[c.g] || 'pieza').replace(/ \(.*\)$/, '')); });
+      // 3.33: con los colores del propio alicatado (sin tocar) no se avisa: son los del monumento. Con varias cintas (Damas 36),
+      // cada pieza se compara con el color de cada tipo de cinta, no con el de «todas las cintas», que entonces no se ve
+      const { caras } = CARAS.calcular(pat), N = new Set(), u = st.cintaUsr || {};
+      const propia = palDe(pat, st.colores) && !u.rib && !u.out && !(u.tipos && u.tipos.some(Boolean));
+      const Lc = (pat.cintas && C.tipos.length ? C.tipos : [C.rib]).map(h => ACUARELA.claridad(h));
+      if (!propia) caras.forEach((c, i) => { const h = st.colores[i], nm = pat.nombres && pat.nombres[c.g] || ''; if (/^(cinta|juntas?)\b/i.test(nm)) return; /* 3.27: la propia cinta no se compara consigo misma */ if (h && Lc.some(l => Math.abs(ACUARELA.claridad(h) - l) < 15)) N.add((pat.nombres && pat.nombres[c.g] || 'pieza').replace(/ \(.*\)$/, '')); });
       $('cc-aviso').textContent = N.size ? `⚠️ Se confunden con ${pat.tipoLibro === 'mosaico' ? 'las juntas' : 'la cinta'} (casi la misma claridad): ${[...N].join(', ')}. Cambia una de las dos por un color más claro o más oscuro.` : ''; };
     const cambia = () => { guardar(); repintar(); poner(); };
     $('cc-rib').oninput = e => { st.cintaUsr = Object.assign({}, st.cintaUsr, { rib: e.target.value, tipos: null }); cambia(); };
@@ -878,17 +883,19 @@
     // Alicatados (adaptador): las líneas son el eje de la cinta (o de las juntas); se dibujan con su ancho, primero el contorno
     // y encima la cinta. Los colores, los de la paleta del alicatado que esté puesta; si no, cinta blanca con el contorno de «Líneas».
     if (pat.cinta) {
-      const { rib, out, tipos } = cintaColores(pat, cols, L), m = mosaico(pat, h, { giro: !!g });
+      // 3.33: la cinta llega tan lejos como las piezas (antes se quedaba corta en los bordes del mosaico: Damas 37, la Barca)
+      const padC = Math.max(...caras.map(c => Math.max(c.caja[1] - c.caja[0], c.caja[3] - c.caja[2])));
+      const { rib, out, tipos } = cintaColores(pat, cols, L), m = mosaico(pat, h, { giro: !!g, pad: padC });
       // 3.14 · Cintas de varios colores (Damas 36): cada tipo de cinta con su color
       const varias = tipos.length && tipos.some(t => t.toLowerCase() !== rib.toLowerCase());
-      const mDe = k => mosaico(Object.assign({}, pat, { pasos: pat.pasos.map(p => Object.assign({}, p, { tinta: (p.tinta || []).filter(e => (e.ct == null ? -1 : e.ct) === k) })) }), h, { giro: !!g });
+      const mDe = k => mosaico(Object.assign({}, pat, { pasos: pat.pasos.map(p => Object.assign({}, p, { tinta: (p.tinta || []).filter(e => (e.ct == null ? -1 : e.ct) === k) })) }), h, { giro: !!g, pad: padC });
       const ribDe = k => k == null || k < 0 || !varias ? rib : tipos[k] || rib;
       // Entrelazado (3.8): en cada cruce se vuelve a dibujar un trozo de la cinta que pasa por encima, con su contorno
       let puentes = '';
       if (pat.cruces && pat.cruces.length) {
         const Wt = pat.cinta.w + 2 * pat.cinta.o, kk = pat.cinta.k || 1, ln = (p, d, l, col, w) => `<line class="puente" x1="${f(p.x - d.x * l)}" y1="${f(-(p.y - d.y * l))}" x2="${f(p.x + d.x * l)}" y2="${f(-(p.y + d.y * l))}" stroke="${col}" stroke-width="${f(w)}"/>`;
         for (const d of D) for (const c of pat.cruces) {
-          const p = GEO.add(c.p, d); if (!cajaVe([p.x, p.x, p.y, p.y], hv + Wt)) continue;
+          const p = GEO.add(c.p, d); if (!cajaVe([p.x, p.x, p.y, p.y], hv + padC)) continue;
           const l = (Wt / c.sn + Wt * Math.sqrt(Math.max(0, 1 - c.sn * c.sn)) / c.sn + 0.02 * kk) / 2;
           puentes += (pat.cinta.o ? ln(p, c.d, l, out, Wt) : '') + ln(p, c.d, l + 0.03 * kk, ribDe(c.c), pat.cinta.w);
         }

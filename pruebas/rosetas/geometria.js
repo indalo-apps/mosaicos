@@ -78,6 +78,12 @@ for (const pat of PAT) {
   // Las copias de la pieza tapan justo el plano al repetirlas (área de las copias = |v1 × v2|)
   const areaBorde = CARAS.bordes(pat).length * Math.abs(B.reduce((s, [a, b]) => s + G.crs(a, b) / 2, 0));
   comprobar(Math.abs(areaBorde - CARAS.area(pat)) < 1e-9, `${n}: la pieza no tapa justo el plano al repetirla (${areaBorde} frente a ${CARAS.area(pat)})`);
+  // 3.33 · Cada pieza para colorear es una pieza del libro y toma su clase (en Jambas 31, ocho candilejos cóncavos tomaban la del cuadradito
+  // vecino, donde caía su centro de gravedad, y salían negros)
+  if (ALIC) { const C = CARAS.calcular(pat).caras, w = pat.rep.v1.x, h = pat.rep.v2.y, ar = v => Math.abs(v.reduce((a, p, k) => { const q = v[(k + 1) % v.length]; return a + p.x * q.y - q.x * p.y; }, 0)) / 2;
+    const dn = (v, q) => { let s = false; for (let i = 0, j = v.length - 1; i < v.length; j = i++) if ((v[i].y > q.y) !== (v[j].y > q.y) && q.x < (v[j].x - v[i].x) * (q.y - v[i].y) / (v[j].y - v[i].y) + v[i].x) s = !s; return s; };
+    let malas = 0; for (const c of C) { const pc = CARAS.puntoDentro(c.v, c.c); let L = null; for (const dx of [0, -w, w]) for (const dy of [0, -h, h]) if (!L) L = pat.piezasLibro.find(x => dn(x.v, G.P(pc.x + dx, pc.y + dy))); if (!L || L.cl !== c.g || Math.abs(c.A / ar(L.v) - 1) > 0.1) malas++; }
+    comprobar(!malas, `${n}: ${malas} piezas para colorear no coinciden con su pieza del libro (clase o tamaño)`); }
   // 3.32 · Sin astillas: ninguna pieza para colorear mide menos de una milésima de la pieza (Mustansiriya tenía ocho triangulitos)
   if (EST && !ALIC && !pat.carasLoseta) { const C = CARAS.calcular(pat).caras, m = Math.min(...C.map(c => c.A)); comprobar(m / CARAS.area(pat) >= 1e-3, `${n}: hay una astilla para colorear (área ${m.toExponential(2)})`); }
   // 3.32 · La Alhambra de Broug se colorea por pajaritas enteras: dos por loseta, iguales, vecinas entre sí y de distinto grupo

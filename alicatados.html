@@ -8,7 +8,7 @@
   © 2026 Carlos Moreno Otto. Todos los derechos reservados.
 -->
 <!-- Colección de la app Mosaicos (indalo-apps/mosaicos), antes app aparte (indalo-apps/rosetas; adaptador de los alicatados, 3.3). -->
-<meta name="app-version" content="3.32">
+<meta name="app-version" content="3.33">
 <meta name="theme-color" content="#1e5a4f" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#13171d" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -3985,6 +3985,20 @@ const CARAS = (function () {
     const { v1, v2 } = pat.rep, d = G.crs(v1, v2);
     return [G.crs(q, v2) / d, G.crs(v1, q) / d];
   }
+  // Un punto de dentro de un polígono: su centro si cae dentro; si no, el medio del tramo más largo de la horizontal que pasa por él
+  const dentroPoli = (v, q) => { let s = false; for (let i = 0, j = v.length - 1; i < v.length; j = i++) if ((v[i].y > q.y) !== (v[j].y > q.y) && q.x < (v[j].x - v[i].x) * (q.y - v[i].y) / (v[j].y - v[i].y) + v[i].x) s = !s; return s; };
+  function puntoDentro(v, c) {
+    if (dentroPoli(v, c)) return c;
+    const ys = v.map(p => p.y), y0 = Math.min(...ys), y1 = Math.max(...ys);
+    let mejor = null, largo = 0;
+    for (const t of [0.5, 0.35, 0.65, 0.2, 0.8]) {
+      const y = t === 0.5 && c.y > y0 && c.y < y1 ? c.y : y0 + (y1 - y0) * t, xs = [];
+      for (let i = 0, j = v.length - 1; i < v.length; j = i++) if ((v[i].y > y) !== (v[j].y > y)) xs.push(v[j].x + (v[i].x - v[j].x) * (y - v[j].y) / (v[i].y - v[j].y));
+      xs.sort((a, b) => a - b);
+      for (let k = 0; k + 1 < xs.length; k += 2) if (xs[k + 1] - xs[k] > largo) { largo = xs[k + 1] - xs[k]; mejor = G.P((xs[k] + xs[k + 1]) / 2, y); }
+    }
+    return mejor || c;
+  }
   function calcular(pat) {
     // Rosetones sueltos y losetas que se colorean por loseta (la Alhambra de Broug: pajaritas en tres colores, que no caben en una sola pieza)
     if (!pat.rep || pat.carasLoseta) return CARAS1.calcular(pat.viejo || pat);
@@ -4072,14 +4086,16 @@ const CARAS = (function () {
     // Piezas todas iguales y colores por vueltas (la Alhambra de Broug: tres colores, como los alicatados nazaríes)
     let ng = grupos.size;
     // Alicatados de Mosaicos (adaptador): cada pieza con la clase del libro («Cuadrado negro», «Cinta»…)
-    if (pat.claseDe) { caras.forEach(c => c.g = pat.claseDe(c.c)); ng = pat.nombres.length; }
+    // 3.33: con un punto de dentro de la pieza, no su centro de gravedad: en una pieza cóncava (los candilejos del lado de Jambas 31)
+    // el centro cae fuera, en la pieza vecina, y tomaba su clase (y su color)
+    if (pat.claseDe) { caras.forEach(c => c.g = pat.claseDe(puntoDentro(c.v, c.c))); ng = pat.nombres.length; }
     if (pat.colores && ng === 1 && caras.length >= pat.colores) { caras.forEach((c, i) => c.g = i % pat.colores); ng = pat.colores; }
     const res = { caras, ngrupos: ng };
     cache[pat.id] = res; return res;
   }
   // Área de la pieza de referencia (para las pruebas): |v1 × v2|
   const area = pat => Math.abs(G.crs(pat.rep.v1, pat.rep.v2));
-  return { calcular, desplazamientos, enBase, tintaDe, motivo, bordes, segsDe, area, copias, aplica };
+  return { calcular, puntoDentro, desplazamientos, enBase, tintaDe, motivo, bordes, segsDe, area, copias, aplica };
 })();
 if (typeof module !== 'undefined') module.exports = CARAS;
 /* ===== El módulo de cada patrón (motor común de Estrellas y Rosetas · © 2026 Carlos Moreno Otto) =====
@@ -5102,6 +5118,7 @@ if (typeof window !== 'undefined') window.COLECCION = {
     o = o || {};
     const segs = CARAS.motivo(pat), bs = CARAS.bordes(pat), D = CARAS.desplazamientos(pat, h * 1.5 + 1.5), M = GEO.mapE;
     if (o.giro) h *= Math.SQRT2;
+    h += o.pad || 0;
     let t = '', b = ''; const lados = new Set();
     for (const d of D) {
       const mueve = q => GEO.add(q, d), ve = segs.filter(([a, c]) => cajaVe([Math.min(a.x, c.x) + d.x, Math.max(a.x, c.x) + d.x, Math.min(a.y, c.y) + d.y, Math.max(a.y, c.y) + d.y], h));
@@ -5781,8 +5798,12 @@ if (typeof window !== 'undefined') window.COLECCION = {
     if (!pat.cinta || !$('cc-rib')) return;
     const poner = () => { const C = cintaColores(pat, st.colores); $('cc-rib').value = C.rib; if ($('cc-out')) $('cc-out').value = C.out; C.tipos.forEach((t, k) => { if ($('cc-t' + k)) $('cc-t' + k).value = t; });
       // 3.15 · El consejo de color de Mosaicos (3.5): las piezas que se confunden con la cinta por claridad (L* a menos de 15)
-      const { caras } = CARAS.calcular(pat), Lc = ACUARELA.claridad(C.rib), N = new Set();
-      caras.forEach((c, i) => { const h = st.colores[i], nm = pat.nombres && pat.nombres[c.g] || ''; if (/^(cinta|juntas?)\b/i.test(nm)) return; /* 3.27: la propia cinta no se compara consigo misma */ if (h && Math.abs(ACUARELA.claridad(h) - Lc) < 15) N.add((pat.nombres && pat.nombres[c.g] || 'pieza').replace(/ \(.*\)$/, '')); });
+      // 3.33: con los colores del propio alicatado (sin tocar) no se avisa: son los del monumento. Con varias cintas (Damas 36),
+      // cada pieza se compara con el color de cada tipo de cinta, no con el de «todas las cintas», que entonces no se ve
+      const { caras } = CARAS.calcular(pat), N = new Set(), u = st.cintaUsr || {};
+      const propia = palDe(pat, st.colores) && !u.rib && !u.out && !(u.tipos && u.tipos.some(Boolean));
+      const Lc = (pat.cintas && C.tipos.length ? C.tipos : [C.rib]).map(h => ACUARELA.claridad(h));
+      if (!propia) caras.forEach((c, i) => { const h = st.colores[i], nm = pat.nombres && pat.nombres[c.g] || ''; if (/^(cinta|juntas?)\b/i.test(nm)) return; /* 3.27: la propia cinta no se compara consigo misma */ if (h && Lc.some(l => Math.abs(ACUARELA.claridad(h) - l) < 15)) N.add((pat.nombres && pat.nombres[c.g] || 'pieza').replace(/ \(.*\)$/, '')); });
       $('cc-aviso').textContent = N.size ? `⚠️ Se confunden con ${pat.tipoLibro === 'mosaico' ? 'las juntas' : 'la cinta'} (casi la misma claridad): ${[...N].join(', ')}. Cambia una de las dos por un color más claro o más oscuro.` : ''; };
     const cambia = () => { guardar(); repintar(); poner(); };
     $('cc-rib').oninput = e => { st.cintaUsr = Object.assign({}, st.cintaUsr, { rib: e.target.value, tipos: null }); cambia(); };
@@ -5814,17 +5835,19 @@ if (typeof window !== 'undefined') window.COLECCION = {
     // Alicatados (adaptador): las líneas son el eje de la cinta (o de las juntas); se dibujan con su ancho, primero el contorno
     // y encima la cinta. Los colores, los de la paleta del alicatado que esté puesta; si no, cinta blanca con el contorno de «Líneas».
     if (pat.cinta) {
-      const { rib, out, tipos } = cintaColores(pat, cols, L), m = mosaico(pat, h, { giro: !!g });
+      // 3.33: la cinta llega tan lejos como las piezas (antes se quedaba corta en los bordes del mosaico: Damas 37, la Barca)
+      const padC = Math.max(...caras.map(c => Math.max(c.caja[1] - c.caja[0], c.caja[3] - c.caja[2])));
+      const { rib, out, tipos } = cintaColores(pat, cols, L), m = mosaico(pat, h, { giro: !!g, pad: padC });
       // 3.14 · Cintas de varios colores (Damas 36): cada tipo de cinta con su color
       const varias = tipos.length && tipos.some(t => t.toLowerCase() !== rib.toLowerCase());
-      const mDe = k => mosaico(Object.assign({}, pat, { pasos: pat.pasos.map(p => Object.assign({}, p, { tinta: (p.tinta || []).filter(e => (e.ct == null ? -1 : e.ct) === k) })) }), h, { giro: !!g });
+      const mDe = k => mosaico(Object.assign({}, pat, { pasos: pat.pasos.map(p => Object.assign({}, p, { tinta: (p.tinta || []).filter(e => (e.ct == null ? -1 : e.ct) === k) })) }), h, { giro: !!g, pad: padC });
       const ribDe = k => k == null || k < 0 || !varias ? rib : tipos[k] || rib;
       // Entrelazado (3.8): en cada cruce se vuelve a dibujar un trozo de la cinta que pasa por encima, con su contorno
       let puentes = '';
       if (pat.cruces && pat.cruces.length) {
         const Wt = pat.cinta.w + 2 * pat.cinta.o, kk = pat.cinta.k || 1, ln = (p, d, l, col, w) => `<line class="puente" x1="${f(p.x - d.x * l)}" y1="${f(-(p.y - d.y * l))}" x2="${f(p.x + d.x * l)}" y2="${f(-(p.y + d.y * l))}" stroke="${col}" stroke-width="${f(w)}"/>`;
         for (const d of D) for (const c of pat.cruces) {
-          const p = GEO.add(c.p, d); if (!cajaVe([p.x, p.x, p.y, p.y], hv + Wt)) continue;
+          const p = GEO.add(c.p, d); if (!cajaVe([p.x, p.x, p.y, p.y], hv + padC)) continue;
           const l = (Wt / c.sn + Wt * Math.sqrt(Math.max(0, 1 - c.sn * c.sn)) / c.sn + 0.02 * kk) / 2;
           puentes += (pat.cinta.o ? ln(p, c.d, l, out, Wt) : '') + ln(p, c.d, l + 0.03 * kk, ribDe(c.c), pat.cinta.w);
         }
@@ -7381,6 +7404,7 @@ ${pro ? PASOS : FIN + (po ? '' : PUENTE)}
    herramientas/version.js añade aquí cada versión (en español y en inglés). */
 const NOV=(function(){
   const NOVEDADES_EN=[
+    ["3.33",["All tile patterns reviewed: in Door jambs (no. 31) eight concave pieces came out black with the pattern's own colours; they are white now, as in the book.","Paint: no more 'blends with the strap' warning when you use the pattern's own colours; with several straps (Ladies' Tower, no. 36) each strap colour is compared.","Paint: straps and joints now reach the edge of the mosaic (they stopped short in Ladies' Tower, Hall of the Boat and others)."]],
     ["3.32",["Alhambra pinwheel (Broug): you now colour whole bird shapes, two per tile, instead of pieces of each hexagon.","Mustansiriya eight-pointed star: removed eight tiny stray triangles that appeared when colouring."]],
     ["3.31",["New picture when you share the app, with the Hall of the Kings lacework and the name Mosaicos."]],
     ["3.30",["🎨 New icon: the interlace of the Hall of the Kings in the Alhambra, white on blue"]],
@@ -7461,6 +7485,7 @@ const NOV=(function(){
     ["1.1",["📲 Installs on your phone like an app","📶 Works offline","🔄 Updates itself"]],
   ];
   const NOVEDADES_ES=[
+    ["3.33",["Revisados todos los alicatados: en Jambas (n.º 31) ocho candilejos salían negros al pintar con los colores del alicatado; ya salen blancos, como en el libro.","Pintar: ya no avisa de que una pieza se confunde con la cinta o las juntas cuando usas los colores del propio alicatado; con varias cintas (Damas, n.º 36) compara con el color de cada una.","Pintar: la cinta y las juntas llegan hasta el borde del mosaico (antes se quedaban cortas en Damas, la Barca y otros)."]],
     ["3.32",["Molinillo de la Alhambra (Broug): se colorean las pajaritas enteras, dos por loseta, en lugar de trozos de cada hexágono.","Estrella de ocho de Mustansiriya: quitados ocho triangulitos sueltos que salían al colorear."]],
     ["3.31",["Imagen nueva al compartir la app, con la lacería de la Sala de los Reyes y el nombre Mosaicos."]],
     ["3.30",["🎨 Icono nuevo: la lacería de la Sala de los Reyes de la Alhambra, en blanco sobre azul"]],

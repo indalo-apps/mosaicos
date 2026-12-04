@@ -29,6 +29,20 @@ const CARAS = (function () {
     const { v1, v2 } = pat.rep, d = G.crs(v1, v2);
     return [G.crs(q, v2) / d, G.crs(v1, q) / d];
   }
+  // Un punto de dentro de un polígono: su centro si cae dentro; si no, el medio del tramo más largo de la horizontal que pasa por él
+  const dentroPoli = (v, q) => { let s = false; for (let i = 0, j = v.length - 1; i < v.length; j = i++) if ((v[i].y > q.y) !== (v[j].y > q.y) && q.x < (v[j].x - v[i].x) * (q.y - v[i].y) / (v[j].y - v[i].y) + v[i].x) s = !s; return s; };
+  function puntoDentro(v, c) {
+    if (dentroPoli(v, c)) return c;
+    const ys = v.map(p => p.y), y0 = Math.min(...ys), y1 = Math.max(...ys);
+    let mejor = null, largo = 0;
+    for (const t of [0.5, 0.35, 0.65, 0.2, 0.8]) {
+      const y = t === 0.5 && c.y > y0 && c.y < y1 ? c.y : y0 + (y1 - y0) * t, xs = [];
+      for (let i = 0, j = v.length - 1; i < v.length; j = i++) if ((v[i].y > y) !== (v[j].y > y)) xs.push(v[j].x + (v[i].x - v[j].x) * (y - v[j].y) / (v[i].y - v[j].y));
+      xs.sort((a, b) => a - b);
+      for (let k = 0; k + 1 < xs.length; k += 2) if (xs[k + 1] - xs[k] > largo) { largo = xs[k + 1] - xs[k]; mejor = G.P((xs[k] + xs[k + 1]) / 2, y); }
+    }
+    return mejor || c;
+  }
   function calcular(pat) {
     // Rosetones sueltos y losetas que se colorean por loseta (la Alhambra de Broug: pajaritas en tres colores, que no caben en una sola pieza)
     if (!pat.rep || pat.carasLoseta) return CARAS1.calcular(pat.viejo || pat);
@@ -116,13 +130,15 @@ const CARAS = (function () {
     // Piezas todas iguales y colores por vueltas (la Alhambra de Broug: tres colores, como los alicatados nazaríes)
     let ng = grupos.size;
     // Alicatados de Mosaicos (adaptador): cada pieza con la clase del libro («Cuadrado negro», «Cinta»…)
-    if (pat.claseDe) { caras.forEach(c => c.g = pat.claseDe(c.c)); ng = pat.nombres.length; }
+    // 3.33: con un punto de dentro de la pieza, no su centro de gravedad: en una pieza cóncava (los candilejos del lado de Jambas 31)
+    // el centro cae fuera, en la pieza vecina, y tomaba su clase (y su color)
+    if (pat.claseDe) { caras.forEach(c => c.g = pat.claseDe(puntoDentro(c.v, c.c))); ng = pat.nombres.length; }
     if (pat.colores && ng === 1 && caras.length >= pat.colores) { caras.forEach((c, i) => c.g = i % pat.colores); ng = pat.colores; }
     const res = { caras, ngrupos: ng };
     cache[pat.id] = res; return res;
   }
   // Área de la pieza de referencia (para las pruebas): |v1 × v2|
   const area = pat => Math.abs(G.crs(pat.rep.v1, pat.rep.v2));
-  return { calcular, desplazamientos, enBase, tintaDe, motivo, bordes, segsDe, area, copias, aplica };
+  return { calcular, puntoDentro, desplazamientos, enBase, tintaDe, motivo, bordes, segsDe, area, copias, aplica };
 })();
 if (typeof module !== 'undefined') module.exports = CARAS;

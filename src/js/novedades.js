@@ -4,6 +4,7 @@
    herramientas/version.js añade aquí cada versión (en español y en inglés). */
 const NOV=(function(){
   const NOVEDADES_EN=[
+    ["3.28",["🖼 Artwork: “Repeats across” and “Margin to the edge of the sheet” are now chosen from a drop-down menu"]],
     ["3.27",["🛠 Audit fixes: a stage with an address that doesn’t exist no longer opens the old list; the stages fit on phones; Lisbon is back in its place on the map and the names no longer overlap; Transfer gives the rectangle’s size; “Why like this?”, the highlighted piece in Tessellate (the middle one), the tips and the strap’s batches, corrected","✨ The same header in every stage, a bigger paper view in Your paper and Transfer (and fixed at the top on phones in Transfer and Artwork too), the artwork shapes in order (“Round arch” next to the other arches), a home page without gaps and the same checkboxes everywhere"]],
     ["3.26",["⭐ A work to hang: five more shapes to cut the mosaic: hexagon, dodecagon, eight-pointed star, pointed arch and horseshoe arch, with their frame and the measurements to draw them."]],
     ["3.25",["🔷 A work to hang: two new shapes to cut the mosaic, the rhombus and the equilateral triangle, with their frame, the measurements to draw them and their check measurements."]],
@@ -79,6 +80,7 @@ const NOV=(function(){
     ["1.1",["📲 Installs on your phone like an app","📶 Works offline","🔄 Updates itself"]],
   ];
   const NOVEDADES_ES=[
+    ["3.28",["🖼 Obra: «Repeticiones a lo ancho» y «Aire hasta el borde de la hoja» se eligen ahora en un menú desplegable"]],
     ["3.27",["🛠 Arreglos de la auditoría: una etapa con una dirección que no existe ya no abre la lista antigua; las etapas caben en el móvil; Lisboa vuelve a su sitio en el mapa y los nombres ya no se pisan; Calcar dice la medida del rectángulo; «¿Por qué así?», la pieza resaltada en Teselar (la del centro), los consejos y las tandas de la cinta, corregidos","✨ La misma cabecera en todas las etapas, la vista del papel más grande en Tu papel y Calcar (y fija arriba en el móvil también en Calcar y Obra), las formas de la obra ordenadas («Arco de medio punto» junto a los otros arcos), la portada sin huecos y las mismas casillas en todas partes"]],
     ["3.26",["⭐ Una obra para colgar: cinco formas más para cortar el mosaico: hexágono, dodecágono, estrella de ocho, arco apuntado y arco de herradura, con su marco y sus medidas para dibujarlas."]],
     ["3.25",["🔷 Una obra para colgar: dos formas nuevas para cortar el mosaico, el rombo y el triángulo equilátero, con su marco, sus medidas para dibujarlas y sus medidas de control."]],

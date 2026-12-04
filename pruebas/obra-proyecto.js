@@ -25,7 +25,7 @@ const num = s => +String(s).replace(',', '.');
       const medObra = await p.evaluate(() => [...document.querySelectorAll('#ob-lista li')].map(l => [l.firstElementChild.textContent, l.lastElementChild.textContent]));
       if (tipo !== 'suelto') {
         // La pieza, a una medida cómoda; sin el ajuste, las repeticiones pedidas justas
-        await p.fill('#ob-n', '3'); await p.dispatchEvent('#ob-n', 'change'); await p.waitForTimeout(150);
+        await p.selectOption('#ob-n', '3'); await p.waitForTimeout(150);
         const R = await p.evaluate(k => { const e = JSON.parse(localStorage.getItem(k)); return Object.values(e.p).find(x => x.plan === 'obra').obra; }, { 'alicatados.html': 'alicatados-v1', 'estrellas.html': 'estrellas-v1', 'rosetas.html': 'rosetas-v1' }[pg]).catch(() => null);
         comp(R && R.n === 3 && R.medio === true, `${T}: no se guardan las repeticiones y el ajuste (${JSON.stringify(R)})`);
         if (es && tipo === 'loseta') {
@@ -36,9 +36,8 @@ const num = s => +String(s).replace(',', '.');
           comp(n && n[1] === '3', `${T}: sin el ajuste no salen 3 repeticiones (${n && n[1]})`);
           await p.check('#ob-medio'); await p.waitForTimeout(150);
         }
-        await p.fill('#ob-n', '0'); await p.dispatchEvent('#ob-n', 'change'); await p.waitForTimeout(150);
-        comp(await p.inputValue('#ob-n') === '1', `${T}: empezando por la obra se aceptan 0 repeticiones`);
-        await p.fill('#ob-n', '2'); await p.dispatchEvent('#ob-n', 'change'); await p.waitForTimeout(150);
+        comp(!(await p.$('#ob-n option[value="0"]')) && await p.$eval('#ob-n', e => e.tagName) === 'SELECT', `${T}: empezando por la obra el menú no ofrece 0 repeticiones`);
+        await p.selectOption('#ob-n', '2'); await p.waitForTimeout(150);
       }
       const lista = await p.evaluate(() => Object.fromEntries([...document.querySelectorAll('#ob-lista li')].map(l => [l.firstElementChild.textContent, l.lastElementChild.textContent])));
       const mosaico = lista[es ? 'El mosaico (ancho × alto)' : 'The mosaic (width × height)'];

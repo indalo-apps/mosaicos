@@ -8,7 +8,7 @@
   © 2026 Carlos Moreno Otto. Todos los derechos reservados.
 -->
 <!-- Colección de la app Mosaicos (indalo-apps/mosaicos), antes app aparte (indalo-apps/rosetas). -->
-<meta name="app-version" content="3.27">
+<meta name="app-version" content="3.28">
 <meta name="theme-color" content="#1e5a4f" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#13171d" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -2635,6 +2635,7 @@ const TEXTOS_EN = {"⚠️ Se confunden con la cinta (casi la misma claridad): %
 "Los alicatados de Mosaicos,":"The Mosaicos tile patterns,",
 "con las etapas Tu papel, Teselar, Calcar, Pintar y Obra: módulo mínimo, simetrías, mosaicos rápidos, la plantilla del mosaico y la obra para colgar.":"with the stages Your paper, Tessellate, Transfer, Paint and Artwork: minimal module, symmetries, quick mosaics, the mosaic template and the artwork to hang.",
 "sigue los pasos del libro.":"follows the steps of the book.",
+"la pieza de «Tu papel»":"the piece from “Your paper”",
 "Si eliges una marca de acuarela en Pintar, salen los nombres de sus pinturas.":"If you choose a watercolour brand in Paint, the names of its paints appear."};
 if (typeof module !== "undefined") module.exports = TEXTOS_EN;
 /* ===== 3.15 · Inglés en Estrellas, Rosetas y los alicatados (motor común) =====
@@ -7597,7 +7598,7 @@ if (typeof module !== 'undefined') module.exports = HANKIN;
             ${btn('ob-p', OBRA_TAM.map(t => [t[0], t[3]]), 'Tamaño de la hoja')}
             <div class="mt" id="ob-or">${btn('ob-o', [['v', 'Vertical'], ['h', 'Horizontal']], 'Orientación')}</div>
             <div class="ob-dos mt" id="ob-med" hidden><label class="campo"><span>Ancho (cm)</span><input type="number" id="ob-w" inputmode="decimal" min="10" max="200" step="0.5"></label><label class="campo"><span>Alto (cm)</span><input type="number" id="ob-h" inputmode="decimal" min="10" max="200" step="0.5"></label></div>
-            <label class="campo mt"><span>Aire hasta el borde de la hoja (cm)</span><input type="number" id="ob-aire" inputmode="decimal" min="0" max="30" step="0.5"></label>
+            <label class="campo mt"><span>Aire hasta el borde de la hoja</span><select id="ob-aire">${[...Array(41).keys()].map(k => k / 2).map(v => `<option value="${v}">${String(v).replace('.', ',')} cm</option>`).join('')}</select></label>
             <p class="muted" style="margin:6px 0 0">Deja al menos 2,5 cm: la cinta de carrocero tapa unos 2 cm y el paspartú tiene que montar sobre el papel.</p>
           </section>
           ${sl ? '' : `<section class="tarj" id="fo-tarj"><h2 style="margin-top:0">${tx('Formato y composición', 'Format and composition')}</h2>
@@ -7612,7 +7613,7 @@ if (typeof module !== 'undefined') module.exports = HANKIN;
             <p class="muted" style="margin:0 0 8px">En los zócalos, el alicatado no se corta al azar: se corta por un eje de simetría, de modo que los bordes opuestos quedan iguales, y se cierra con una cinta o una cenefa.</p>
             <p style="margin:0 0 4px" id="ob-c-l">El corte</p>${btn('ob-corte', [['simetrico', 'Por los centros (bordes iguales)'], ['llenar', 'Llenar el hueco']], 'El corte')}
             <p style="margin:12px 0 4px">En el centro de la hoja</p>${btn('ob-centro', [['pieza', 'Una pieza'], ['entre', 'Entre dos piezas']], 'En el centro de la hoja')}
-            <label class="campo mt"><span>${po ? 'Repeticiones a lo ancho' : 'Repeticiones a lo ancho (0: la pieza de «Tu papel»)'}</span><input type="number" id="ob-n" inputmode="numeric" min="${po ? 1 : 0}" max="40" step="1"></label>
+            <label class="campo mt"><span>Repeticiones a lo ancho</span><select id="ob-n">${[...Array(po ? 40 : 41).keys()].map(k => po ? k + 1 : k).map(k => `<option value="${k}">${k === 0 ? '0 · la pieza de «Tu papel»' : k}</option>`).join('')}</select></label>
             <label class="fila mt"><input type="checkbox" id="ob-medio"> Ajustar la pieza a una medida cómoda (medios centímetros)</label>
             <label class="campo mt" id="ob-r-f" hidden><span>${COL.sinRadio ? 'Lado corto de la pieza (cm)' : 'Radio de la pieza (cm)'}</span><input type="number" id="ob-r" inputmode="decimal" min="0.5" max="60" step="0.1"></label>
             <p id="ob-txt" style="margin:8px 0 0"></p>
@@ -7768,7 +7769,7 @@ ${pro ? PASOS : FIN + (po ? '' : PUENTE)}
     if ($('ob-plan')) $('ob-plan').onclick = () => { ponerPlan(pat, 'obra'); location.hash = '#e/' + pat.id + '/proyecto'; };
     [['ob-p', 'p'], ['ob-o', 'o'], ['ob-corte', 'corte'], ['ob-centro', 'centro'], ['ob-marco', 'marco'], ['ob-forma', 'forma'], ['ob-comp', 'comp'], ['ob-rot', 'rot'], ['ob-pauta', 'pauta'], ['ob-cmp', 'cmp'], ['ob-hojas', 'hojas'], ['ob-hoja', 'hoja']].forEach(([id, k]) => { if ($(id)) $(id).onclick = e => { const b = e.target.closest('button'); if (b) cambiar(k, b.dataset.v); }; });
     if ($('ob-rottxt')) { $('ob-rottxt').value = o.rotTxt || ''; $('ob-rottxt').oninput = e => cambiar('rotTxt', e.target.value.slice(0, 80)); }
-    [['ob-w', 'w'], ['ob-h', 'h'], ['ob-aire', 'aire'], ['ob-n', 'n'], ['ob-roth', 'rotH']].forEach(([id, k]) => { const i = $(id); if (!i) return; i.value = String(o[k]); i.onchange = () => { const v = parseFloat(String(i.value).replace(',', '.')); if (isFinite(v) && v >= 0) cambiar(k, v); else i.value = String(o[k]); }; });
+    [['ob-w', 'w'], ['ob-h', 'h'], ['ob-aire', 'aire'], ['ob-n', 'n'], ['ob-roth', 'rotH']].forEach(([id, k]) => { const i = $(id); if (!i) return; if (i.tagName === 'SELECT' && ![...i.options].some(op => op.value === String(o[k]))) { const op = new Option(id === 'ob-aire' ? String(o[k]).replace('.', ',') + ' cm' : String(o[k]), String(o[k])); const sig = [...i.options].find(x => +x.value > +o[k]); i.add(op, sig || null); }  /* 3.28: un valor guardado que no está en el menú se añade en su sitio */ i.value = String(o[k]); i.onchange = () => { const v = parseFloat(String(i.value).replace(',', '.')); if (isFinite(v) && v >= 0) cambiar(k, v); else i.value = String(o[k]); }; });
     if ($('mr-ver')) {
       const num = id => parseFloat(String($(id).value).replace(',', '.'));
       $('mr-ver').onclick = () => {
@@ -7781,7 +7782,7 @@ ${pro ? PASOS : FIN + (po ? '' : PUENTE)}
         ul.onclick = e => {
           const b = e.target.closest('button[data-i]'); if (!b) return; const c = L[+b.dataset.i], q = PP(c.pat.id), oo = (q.obra = Object.assign({}, OBRA_DEF, q.obra || {}));
           Object.assign(oo, { p: 'medida', w: W, h: H, aire: MARCO_AIRE, marco: 'cinta', corte: 'simetrico', centro: 'pieza', n: c.n, medio: true }); delete oo.r; q.plan = 'obra'; guardar();
-          if (c.pat.id === pat.id) { for (const [id, k] of [['ob-w', 'w'], ['ob-h', 'h'], ['ob-aire', 'aire'], ['ob-n', 'n']]) if ($(id)) $(id).value = String(oo[k]); if ($('ob-medio')) $('ob-medio').checked = true; pintar(); $('ob-vista').scrollIntoView && $('ob-vista').scrollIntoView({ block: 'nearest' }); }
+          if (c.pat.id === pat.id) { for (const [id, k] of [['ob-w', 'w'], ['ob-h', 'h'], ['ob-aire', 'aire'], ['ob-n', 'n']]) { const i = $(id); if (!i) continue; if (i.tagName === 'SELECT' && ![...i.options].some(op => op.value === String(oo[k]))) { const sig = [...i.options].find(x => +x.value > +oo[k]); i.add(new Option(id === 'ob-aire' ? String(oo[k]).replace('.', ',') + ' cm' : String(oo[k]), String(oo[k])), sig || null); } i.value = String(oo[k]); } if ($('ob-medio')) $('ob-medio').checked = true; pintar(); $('ob-vista').scrollIntoView && $('ob-vista').scrollIntoView({ block: 'nearest' }); }
           else location.hash = '#e/' + c.pat.id + '/proyecto';
         };
       };
@@ -7862,6 +7863,7 @@ ${pro ? PASOS : FIN + (po ? '' : PUENTE)}
    herramientas/version.js añade aquí cada versión (en español y en inglés). */
 const NOV=(function(){
   const NOVEDADES_EN=[
+    ["3.28",["🖼 Artwork: “Repeats across” and “Margin to the edge of the sheet” are now chosen from a drop-down menu"]],
     ["3.27",["🛠 Audit fixes: a stage with an address that doesn’t exist no longer opens the old list; the stages fit on phones; Lisbon is back in its place on the map and the names no longer overlap; Transfer gives the rectangle’s size; “Why like this?”, the highlighted piece in Tessellate (the middle one), the tips and the strap’s batches, corrected","✨ The same header in every stage, a bigger paper view in Your paper and Transfer (and fixed at the top on phones in Transfer and Artwork too), the artwork shapes in order (“Round arch” next to the other arches), a home page without gaps and the same checkboxes everywhere"]],
     ["3.26",["⭐ A work to hang: five more shapes to cut the mosaic: hexagon, dodecagon, eight-pointed star, pointed arch and horseshoe arch, with their frame and the measurements to draw them."]],
     ["3.25",["🔷 A work to hang: two new shapes to cut the mosaic, the rhombus and the equilateral triangle, with their frame, the measurements to draw them and their check measurements."]],
@@ -7937,6 +7939,7 @@ const NOV=(function(){
     ["1.1",["📲 Installs on your phone like an app","📶 Works offline","🔄 Updates itself"]],
   ];
   const NOVEDADES_ES=[
+    ["3.28",["🖼 Obra: «Repeticiones a lo ancho» y «Aire hasta el borde de la hoja» se eligen ahora en un menú desplegable"]],
     ["3.27",["🛠 Arreglos de la auditoría: una etapa con una dirección que no existe ya no abre la lista antigua; las etapas caben en el móvil; Lisboa vuelve a su sitio en el mapa y los nombres ya no se pisan; Calcar dice la medida del rectángulo; «¿Por qué así?», la pieza resaltada en Teselar (la del centro), los consejos y las tandas de la cinta, corregidos","✨ La misma cabecera en todas las etapas, la vista del papel más grande en Tu papel y Calcar (y fija arriba en el móvil también en Calcar y Obra), las formas de la obra ordenadas («Arco de medio punto» junto a los otros arcos), la portada sin huecos y las mismas casillas en todas partes"]],
     ["3.26",["⭐ Una obra para colgar: cinco formas más para cortar el mosaico: hexágono, dodecágono, estrella de ocho, arco apuntado y arco de herradura, con su marco y sus medidas para dibujarlas."]],
     ["3.25",["🔷 Una obra para colgar: dos formas nuevas para cortar el mosaico, el rombo y el triángulo equilátero, con su marco, sus medidas para dibujarlas y sus medidas de control."]],

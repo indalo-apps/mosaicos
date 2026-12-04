@@ -27,7 +27,7 @@ comp(ACUARELA.nombreLibre('#2F7D5B', [['Verde', '#2f7d5b']]) === 'Verde', 'mayú
         comp(/Cada borde pasa por centros de piezas/.test(g.t), `${id}: el corte por los centros no sale (${g.t})`);
         const n = await p.evaluate(() => (document.getElementById('ob-lista').innerText.match(/Repeticiones[^\n]*\n([\d,]+) × ([\d,]+)/) || []).slice(1).map(x => +x.replace(',', '.')));
         comp(n.length === 2 && n.every(x => x > 0 && Math.abs(x * 2 - Math.round(x * 2)) < 1e-6), `${id}: las repeticiones no son medias exactas (${n})`);
-        await p.fill('#ob-n', '4'); await p.dispatchEvent('#ob-n', 'change'); await p.waitForTimeout(150);
+        await p.selectOption('#ob-n', '4'); await p.waitForTimeout(150);
         const n4 = await p.evaluate(() => (document.getElementById('ob-lista').innerText.match(/Repeticiones[^\n]*\n([\d,]+) ×/) || [])[1]);
         comp(n4 === '4', `${id}: con 4 repeticiones a lo ancho salen ${n4}`);
         await p.click('#ob-corte [data-v="llenar"]'); await p.waitForTimeout(150);

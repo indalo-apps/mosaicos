@@ -1160,7 +1160,7 @@
     return [GEO.P(a.x + dx * t0, a.y + dy * t0), GEO.P(a.x + dx * t1, a.y + dy * t1)];
   }
   // 3.24 · Lo mismo contra el corte de la obra: su caja y, si no es un rectángulo, su forma
-  const recortarEn = (a, b, C) => { const r = recortar(a, b, C[0], C[1], C[2], C[3]); return r && C.forma ? OBRAF.segmento(r[0], r[1], C.forma) : r; };
+  const recortarEn = (a, b, C) => { const r = recortar(a, b, C[0], C[1], C[2], C[3]); return !r ? [] : C.forma ? OBRAF.segmentos(r[0], r[1], C.forma) : [r]; };   // 3.26: una lista (con entrantes puede haber varios tramos)
   // Tramos del mosaico en cm sobre el papel (tinta y bordes de las piezas), dentro del margen
   // Mosaico de n × n piezas (las mismas que en Teselar), en radios y ya girado: tinta, bordes y su caja
   const BLQ = {};
@@ -1190,8 +1190,8 @@
       const G = M.obra, [x0, x1, y0, y1] = M.corte, aCm = q => GEO.P(G.cx + (q.x - G.c0.x) * Rm, G.cy - (q.y - G.c0.y) * Rm), alc = Math.hypot(G.hw, G.hh) / Rm + Math.hypot(G.c0.x, G.c0.y) + 2;
       const D = CARAS.desplazamientos(pat, alc), tinta = [], bordes = [], base = CARAS.motivo(pat), bv = CARAS.bordes(pat).flatMap(CARAS.segsDe);
       for (const d of D) {
-        for (const [a, b] of base) { const r = recortarEn(aCm(GEO.add(a, d)), aCm(GEO.add(b, d)), M.corte); if (r) tinta.push(r); }
-        for (const [a, b] of bv) { const r = recortarEn(aCm(GEO.add(a, d)), aCm(GEO.add(b, d)), M.corte); if (r) bordes.push(r); }
+        for (const [a, b] of base) tinta.push(...recortarEn(aCm(GEO.add(a, d)), aCm(GEO.add(b, d)), M.corte));
+        for (const [a, b] of bv) bordes.push(...recortarEn(aCm(GEO.add(a, d)), aCm(GEO.add(b, d)), M.corte));
       }
       const dentroP = c => c.x > x0 + 1e-6 && c.x < x1 - 1e-6 && c.y > y0 + 1e-6 && c.y < y1 - 1e-6 && (!M.corte.forma || OBRAF.dentro(c, M.corte.forma));
       const vs = D.flatMap(d => CARAS.bordes(pat).flatMap(b => b.v.map(q => GEO.add(q, d))));
@@ -1624,7 +1624,7 @@
     if (cintaDoble(pat) && !eje) return svgRotuladorCinta(pat, M);
     const T = mosaicoPapel(pat, M, M.R), mm = v => (v * 10).toFixed(2), [x0, x1, y0, y1] = zonaCorte(M), vistos = new Set(), d = [];
     const C = zonaCorte(M), recorta = (a, b) => recortarEn(a, b, C);
-    for (const [a0, b0] of T.tinta) { const r = recorta(a0, b0); if (!r) continue; const [a, b] = r, ka = mm(a.x) + ',' + mm(a.y), kb = mm(b.x) + ',' + mm(b.y); if (ka === kb) continue;
+    for (const [a0, b0] of T.tinta) for (const [a, b] of recorta(a0, b0)) { const ka = mm(a.x) + ',' + mm(a.y), kb = mm(b.x) + ',' + mm(b.y); if (ka === kb) continue;
       const k = ka < kb ? ka + ' ' + kb : kb + ' ' + ka; if (vistos.has(k)) continue; vistos.add(k); d.push(`M${ka}L${kb}`); }
     d.push(...marcoSVG(M, pat, mm));
     return SVG_PIE(M, pat, mm, d, '', EST_ROT);
@@ -1644,10 +1644,11 @@
     const media = (pat.cinta.w + 2 * (pat.cinta.o || 0)) / 2 * Rm;
     for (const P of piezasEn(pat, aCm, alc, ok)) {
       const I = encogerPol(P, media); if (!I) continue;
-      let Q = recortarPol(I, x0, y0, x1, y1); if (Fm && Q.length >= 3) Q = OBRAF.cortar(Q.map(([x, y]) => ({ x, y })), Fm).map(p => [p.x, p.y]); if (Q.length < 3) continue;
+      const Q0 = recortarPol(I, x0, y0, x1, y1); if (Q0.length < 3) continue;
+      for (const Q of Fm ? OBRAF.cortarTodos(Q0.map(([x, y]) => ({ x, y })), Fm).map(v => v.map(p => [p.x, p.y])) : [Q0]) {   // 3.26: con entrantes, varios trozos
       for (let i = 0; i < Q.length; i++) { const a = Q[i], b = Q[(i + 1) % Q.length];
         const enBorde = (Fm && OBRAF.enLado({ x: a[0], y: a[1] }, { x: b[0], y: b[1] }, Fm)) || (Math.abs(a[0] - b[0]) < e && (Math.abs(a[0] - x0) < e || Math.abs(a[0] - x1) < e)) || (Math.abs(a[1] - b[1]) < e && (Math.abs(a[1] - y0) < e || Math.abs(a[1] - y1) < e));
-        if (!enBorde && Math.hypot(a[0] - b[0], a[1] - b[1]) > 1e-4) d.push(`M${mm(a[0])},${mm(a[1])}L${mm(b[0])},${mm(b[1])}`); } }
+        if (!enBorde && Math.hypot(a[0] - b[0], a[1] - b[1]) > 1e-4) d.push(`M${mm(a[0])},${mm(a[1])}L${mm(b[0])},${mm(b[1])}`); } } }
     d.push(...marcoSVG(M, pat, mm));
     return SVG_PIE(M, pat, mm, d, '', EST_ROT);
   }
@@ -1669,9 +1670,11 @@
     const media = pat.cinta && pat.cinta.w ? (pat.cinta.w + 2 * (pat.cinta.o || 0)) / 2 * Rm : 0.1, d = [...marcoSVG(M, pat, mm)], Fl = zonaCorte(M).forma && OBRAF.crecer(zonaCorte(M).forma, -media);
     for (const P of piezasEn(pat, aCm, alc, ok)) {
       const I = encogerPol(P, media); if (!I) continue;
-      let Q = recortarPol(I, x0 + media, y0 + media, x1 - media, y1 - media); if (Fl && Q.length >= 3) Q = OBRAF.cortar(Q.map(([x, y]) => ({ x, y })), Fl).map(p => [p.x, p.y]);
-      if (Q.length < 3 || Math.abs(areaPol(Q)) < 0.01) continue;
-      d.push('M' + Q.map(p => mm(p[0]) + ',' + mm(p[1])).join('L') + 'Z');
+      const Q0 = recortarPol(I, x0 + media, y0 + media, x1 - media, y1 - media); if (Q0.length < 3) continue;
+      for (const Q of Fl ? OBRAF.cortarTodos(Q0.map(([x, y]) => ({ x, y })), Fl).map(v => v.map(p => [p.x, p.y])) : [Q0]) {   // 3.26: con entrantes, varios huecos
+        if (Q.length < 3 || Math.abs(areaPol(Q)) < 0.01) continue;
+        d.push('M' + Q.map(p => mm(p[0]) + ',' + mm(p[1])).join('L') + 'Z');
+      }
     }
     return SVG_PIE(M, pat, mm, d, 'Corte láser · celosía · ', EST_LAS);
   }
@@ -1716,7 +1719,7 @@
   const OBRA_TAM = [['A4', 21, 29.7, 'A4'], ['A3', 29.7, 42, 'A3'], ['h3141', 31, 41, 'Hoja 31 × 41'], ['h3651', 36, 51, 'Hoja 36 × 51'], ['m4050', 40, 50, 'Marco 40 × 50'], ['m5070', 50, 70, 'Marco 50 × 70'], ['h5676', 56, 76, 'Pliego 56 × 76'], ['medida', 0, 0, 'A medida']];
   const OBRA_MARCO = { nada: ['Sin marco', 0], filete: ['Filete', 0], cinta: ['Cinta', 0.6], doble: ['Cinta y filete', 1], ajedrez: ['Cenefa ajedrezada', 1], sierra: ['Dientes de sierra', 1], lazo: ['Cinta entrelazada', 1] };
   // 3.24 · La forma del corte, la composición (panel o zócalo con almenillas), la banda para rotular y las obras de varias hojas
-  const OBRA_FORMA = { rect: 'Rectángulo', cuadrado: 'Cuadrado', tondo: 'Tondo', octogono: 'Octógono', arco: 'Arco', rombo: 'Rombo', triangulo: 'Triángulo' };
+  const OBRA_FORMA = { rect: 'Rectángulo', cuadrado: 'Cuadrado', tondo: 'Tondo', octogono: 'Octógono', arco: 'Arco', rombo: 'Rombo', triangulo: 'Triángulo', hexagono: 'Hexágono', dodecagono: 'Dodecágono', estrella8: 'Estrella de ocho', apuntado: 'Arco apuntado', herradura: 'Arco de herradura' };
   const ROT_SEP = 0.5, MOLDURA = 2, SEP_HOJAS = 6;
   const MARCOS_TIENDA = [[18, 24], [24, 30], [30, 40], [40, 50], [50, 60], [50, 70], [60, 80], [70, 100], [80, 100], [100, 120]];
   const enObra = () => typeof INGLES !== 'undefined' && !!INGLES, tx = (es, en) => enObra() ? en : es;
@@ -1789,6 +1792,25 @@
       let bajo = ah - hw;
       if (quiere) { const nx = Math.floor(hw / sx + 1e-6), m = nx >= 1 ? Math.floor((ah - nx * sx) / sy + 1e-6) : 0; if (nx >= 1 && m >= 1) { hw = nx * sx; bajo = m * sy; sim = true; } else falta = true; }
       hh = (hw + bajo) / 2; c0y = (hw - hh) / R;
+    } else if (tipo === 'apuntado') {
+      // 3.26 · Arco apuntado equilátero (flecha = ancho · √3 / 2) sobre su parte recta; el centro de una pieza, en el centro del arranque
+      const k3 = Math.sqrt(3);
+      if (hw > ah / (k3 + 0.5)) hw = ah / (k3 + 0.5);
+      let bajo = ah - hw * k3;
+      if (quiere) { const nx = Math.floor(hw / sx + 1e-6), m = nx >= 1 ? Math.floor((ah - nx * sx * k3) / sy + 1e-6) : 0; if (nx >= 1 && m >= 1) { hw = nx * sx; bajo = m * sy; sim = true; } else falta = true; }
+      hh = (hw * k3 + bajo) / 2; c0y = (hw * k3 - hh) / R;
+    } else if (tipo === 'herradura') {
+      // 3.26 · Herradura: la circunferencia baja medio radio por debajo de su centro (donde se pincha el compás, en el centro de una pieza)
+      // y siguen las jambas; al menos un radio de su centro hasta abajo
+      if (hw > ah / 2) hw = ah / 2;
+      let bajo = ah - hw;
+      if (quiere) { const nx = Math.floor(hw / sx + 1e-6), m = nx >= 1 ? Math.floor((ah - nx * sx) / sy + 1e-6) : 0; if (nx >= 1 && m * sy >= nx * sx * 0.75) { hw = nx * sx; bajo = m * sy; sim = true; } else falta = true; }
+      hh = (hw + bajo) / 2; c0y = (hw - hh) / R;
+    } else if (tipo === 'hexagono') {
+      // 3.26 · Con la punta arriba: de punta a punta, 2 / √3 veces el ancho. Con el corte por los centros, los lados verticales pasan por centros
+      hw = Math.min(hw, hh * Math.sqrt(3) / 2);
+      if (quiere) { const nx = Math.floor(hw / sx + 1e-6); if (nx >= 1) { hw = nx * sx; sim = true; } else falta = true; }
+      hh = hw * 2 / Math.sqrt(3);
     } else if (tipo === 'rombo') {
       // 3.25 · Los cuatro vértices, en el centro de cada lado de la caja; con el corte por los centros, los cuatro caen en centros de piezas
       if (quiere) { const nx = Math.floor(hw / sx + 1e-6), ny = Math.floor(hh / sy + 1e-6); if (nx >= 1 && ny >= 1) { hw = nx * sx; hh = ny * sy; sim = true; } else falta = true; }
@@ -1803,7 +1825,7 @@
       if (quiere) { const nx = Math.floor(hw / sx + 1e-6); if (nx >= 1) { hw = hh = nx * sx; sim = true; } else falta = true; }
     }
     colocar(hw, hh);
-    const forma = tipo === 'tondo' ? OBRAF.circulo(G.cx, G.cy, hw) : tipo === 'octogono' ? OBRAF.octogono(G.cx, G.cy, hw) : tipo === 'arco' ? OBRAF.arco(G.cx, G.cy, hw, hh) : tipo === 'rombo' ? OBRAF.rombo(G.cx, G.cy, hw, hh) : tipo === 'triangulo' ? OBRAF.triangulo(G.cx, G.cy, hw, hh) : null;
+    const forma = tipo === 'tondo' ? OBRAF.circulo(G.cx, G.cy, hw) : tipo === 'octogono' ? OBRAF.octogono(G.cx, G.cy, hw) : tipo === 'arco' ? OBRAF.arco(G.cx, G.cy, hw, hh) : tipo === 'rombo' ? OBRAF.rombo(G.cx, G.cy, hw, hh) : tipo === 'triangulo' ? OBRAF.triangulo(G.cx, G.cy, hw, hh) : tipo === 'hexagono' ? OBRAF.hexagono(G.cx, G.cy, hh) : tipo === 'dodecagono' ? OBRAF.dodecagono(G.cx, G.cy, hw) : tipo === 'estrella8' ? OBRAF.estrella8(G.cx, G.cy, hw) : tipo === 'apuntado' ? OBRAF.apuntado(G.cx, G.cy, hw, hh) : tipo === 'herradura' ? OBRAF.herradura(G.cx, G.cy, hw, hh) : null;
     const base = o.centro === 'entre' && Tx ? GEO.P(Tx / 2, 0) : GEO.P(0, 0), dx = hoja * 2 * hw / R, c0 = GEO.P(base.x + (Tx ? dx - Math.round(dx / Tx) * Tx : dx), base.y + c0y);   // cada hoja sigue donde acaba la anterior (quitando repeticiones enteras, que no cambian nada)
     return Object.assign(G, { R, hw, hh, c0, sim, falta, sinRed: !(Tx && Ty), cols: Tx ? 2 * hw / (Tx * R) : 0, filas: Ty ? 2 * hh / (Ty * R) : 0, forma, area: forma ? OBRAF.area(forma) : 4 * hw * hh,
       simV: !sy || Math.abs(hh / sy - Math.round(hh / sy)) < 1e-6 });
@@ -1918,7 +1940,7 @@
     else {
       const aCm = q => GEO.P(G.cx + (q.x - G.c0.x) * R, G.cy - (q.y - G.c0.y) * R), base = CARAS.motivo(pat);
       for (const d of CARAS.desplazamientos(pat, Math.hypot(G.hw, G.hh) / R + Math.hypot(G.c0.x, G.c0.y) + 2))
-        for (const [a, b] of base) { const r = recortarEn(aCm(GEO.add(a, d)), aCm(GEO.add(b, d)), C); if (r) doc.linea(r[0].x, r[0].y, r[1].x, r[1].y, gl, wl); }
+        for (const [a, b] of base) for (const r of recortarEn(aCm(GEO.add(a, d)), aCm(GEO.add(b, d)), C)) doc.linea(r[0].x, r[0].y, r[1].x, r[1].y, gl, wl);
     }
     marcoAlPDF(doc, pat, G, gl, wl);
   }
@@ -1931,6 +1953,11 @@
     if (G.tipo === 'tondo') filas.push([tx('Tondo: dónde pinchar el compás y su radio', 'Tondo: where to place the compass, and its radius'), tx(`a ${nCm(G.cx)} cm del borde izquierdo y ${nCm(G.cy)} cm del de arriba · radio de ${nCm(G.hw)} cm`, `${nCm(G.cx)} cm from the left edge and ${nCm(G.cy)} cm from the top · radius ${nCm(G.hw)} cm`)]);
     else if (G.tipo === 'octogono') filas.push([tx('Octógono: su centro y su lado', 'Octagon: its centre and its side'), tx(`centro a ${nCm(G.cx)} cm del borde izquierdo y ${nCm(G.cy)} cm del de arriba · lado de ${nCm(2 * G.hw * Math.tan(Math.PI / 8))} cm · de lado a lado, ${nCm(2 * G.hw)} cm`, `centre ${nCm(G.cx)} cm from the left edge and ${nCm(G.cy)} cm from the top · side ${nCm(2 * G.hw * Math.tan(Math.PI / 8))} cm · ${nCm(2 * G.hw)} cm across flats`)]);
     else if (G.tipo === 'arco') filas.push([tx('Arco: dónde pinchar el compás y su radio', 'Arch: where to place the compass, and its radius'), tx(`a ${nCm(G.cx)} cm del borde izquierdo y ${nCm(ys)} cm del de arriba · radio de ${nCm(G.hw)} cm · bajo el arranque, ${nCm(2 * G.hh - G.hw)} cm de alto`, `${nCm(G.cx)} cm from the left edge and ${nCm(ys)} cm from the top · radius ${nCm(G.hw)} cm · ${nCm(2 * G.hh - G.hw)} cm high below the springing line`)]);
+    else if (G.tipo === 'hexagono') filas.push([tx('Hexágono: dónde pinchar el compás y su radio', 'Hexagon: where to place the compass, and its radius'), tx(`a ${nCm(G.cx)} cm del borde izquierdo y ${nCm(G.cy)} cm del de arriba · radio de ${nCm(G.hh)} cm, que es también su lado: con el compás abierto así, se marcan las seis puntas sobre la circunferencia empezando por la de arriba · de lado a lado, ${nCm(2 * G.hw)} cm`, `${nCm(G.cx)} cm from the left edge and ${nCm(G.cy)} cm from the top · radius ${nCm(G.hh)} cm, which is also its side: with the compass at that opening, step the six corners round the circle starting at the top · ${nCm(2 * G.hw)} cm across flats`)]);
+    else if (G.tipo === 'dodecagono') filas.push([tx('Dodecágono: su centro y su lado', 'Dodecagon: its centre and its side'), tx(`centro a ${nCm(G.cx)} cm del borde izquierdo y ${nCm(G.cy)} cm del de arriba · lado de ${nCm(2 * G.hw * Math.tan(Math.PI / 12))} cm · de lado a lado, ${nCm(2 * G.hw)} cm · circunferencia que pasa por los vértices, de radio ${nCm(G.hw / Math.cos(Math.PI / 12))} cm`, `centre ${nCm(G.cx)} cm from the left edge and ${nCm(G.cy)} cm from the top · side ${nCm(2 * G.hw * Math.tan(Math.PI / 12))} cm · ${nCm(2 * G.hw)} cm across flats · circle through the corners, radius ${nCm(G.hw / Math.cos(Math.PI / 12))} cm`)]);
+    else if (G.tipo === 'estrella8') filas.push([tx('Estrella de ocho: su centro y sus dos cuadrados', 'Eight-pointed star: its centre and its two squares'), tx(`centro a ${nCm(G.cx)} cm del borde izquierdo y ${nCm(G.cy)} cm del de arriba · circunferencia de radio ${nCm(G.hw)} cm; en ella, dos cuadrados de ${nCm(G.hw * Math.SQRT2)} cm de lado, uno con las puntas arriba, abajo y a los lados y el otro girado 45°`, `centre ${nCm(G.cx)} cm from the left edge and ${nCm(G.cy)} cm from the top · circle of radius ${nCm(G.hw)} cm; in it, two squares of side ${nCm(G.hw * Math.SQRT2)} cm, one with its points up, down and to the sides and the other turned 45°`)]);
+    else if (G.tipo === 'apuntado') { const ya = G.cy - G.hh + G.hw * Math.sqrt(3); filas.push([tx('Arco apuntado: dónde pinchar el compás y su radio', 'Pointed arch: where to place the compass, and its radius'), tx(`en los dos arranques, a ${nCm(G.cx - G.hw)} y ${nCm(G.cx + G.hw)} cm del borde izquierdo y ${nCm(ya)} cm del de arriba · radio de ${nCm(2 * G.hw)} cm (el ancho del arco): cada arco va de un arranque a la clave · bajo el arranque, ${nCm(2 * G.hh - G.hw * Math.sqrt(3))} cm de alto`, `at the two springing points, ${nCm(G.cx - G.hw)} and ${nCm(G.cx + G.hw)} cm from the left edge and ${nCm(ya)} cm from the top · radius ${nCm(2 * G.hw)} cm (the width of the arch): each arc runs from one springing point to the apex · ${nCm(2 * G.hh - G.hw * Math.sqrt(3))} cm high below the springing line`)]); }
+    else if (G.tipo === 'herradura') { const yc = G.cy - G.hh + G.hw; filas.push([tx('Arco de herradura: dónde pinchar el compás y su radio', 'Horseshoe arch: where to place the compass, and its radius'), tx(`a ${nCm(G.cx)} cm del borde izquierdo y ${nCm(yc)} cm del de arriba · radio de ${nCm(G.hw)} cm · el arco baja ${nCm(G.hw / 2)} cm por debajo del centro, donde empiezan las jambas, separadas ${nCm(2 * G.hw * Math.cos(OBRAF.HERR))} cm · de ahí hasta abajo, ${nCm(2 * G.hh - 1.5 * G.hw)} cm`, `${nCm(G.cx)} cm from the left edge and ${nCm(yc)} cm from the top · radius ${nCm(G.hw)} cm · the arc runs ${nCm(G.hw / 2)} cm below the centre, where the jambs start, ${nCm(2 * G.hw * Math.cos(OBRAF.HERR))} cm apart · from there to the bottom, ${nCm(2 * G.hh - 1.5 * G.hw)} cm`)]); }
     else if (G.tipo === 'rombo') filas.push([tx('Rombo: sus cuatro vértices', 'Rhombus: its four corners'), tx(`arriba y abajo, a ${nCm(G.cx)} cm del borde izquierdo y a ${nCm(G.cy - G.hh)} y ${nCm(G.cy + G.hh)} cm del de arriba · a los lados, a ${nCm(G.cy)} cm del de arriba y a ${nCm(G.cx - G.hw)} y ${nCm(G.cx + G.hw)} cm del izquierdo · lado de ${nCm(Math.hypot(G.hw, G.hh))} cm`, `top and bottom, ${nCm(G.cx)} cm from the left edge and ${nCm(G.cy - G.hh)} and ${nCm(G.cy + G.hh)} cm from the top · at the sides, ${nCm(G.cy)} cm from the top and ${nCm(G.cx - G.hw)} and ${nCm(G.cx + G.hw)} cm from the left · side ${nCm(Math.hypot(G.hw, G.hh))} cm`)]);
     else if (G.tipo === 'triangulo') filas.push([tx('Triángulo: su base y su punta', 'Triangle: its base and its apex'), tx(`base a ${nCm(G.cy + G.hh)} cm del borde de arriba, de ${nCm(G.cx - G.hw)} a ${nCm(G.cx + G.hw)} cm del izquierdo · lado de ${nCm(2 * G.hw)} cm · punta a ${nCm(G.cx)} cm del izquierdo y ${nCm(G.cy - G.hh)} cm del de arriba · su centro, a ${nCm(G.cy + G.hh / 3)} cm del de arriba`, `base ${nCm(G.cy + G.hh)} cm from the top edge, from ${nCm(G.cx - G.hw)} to ${nCm(G.cx + G.hw)} cm from the left · side ${nCm(2 * G.hw)} cm · apex ${nCm(G.cx)} cm from the left and ${nCm(G.cy - G.hh)} cm from the top · its centre, ${nCm(G.cy + G.hh / 3)} cm from the top`)]);
     else filas.push(['Esquina de arriba a la izquierda del mosaico', `${nCm(G.cx - G.hw)} cm del borde izquierdo · ${nCm(G.cy - G.hh)} cm del de arriba`]);
@@ -1947,11 +1974,11 @@
   function obraControl(pat, G) {
     const { Tx, Ty } = suelto(pat) ? { Tx: 0, Ty: 0 } : periodos(pat), x0 = G.cx - G.hw, y0 = G.cy - G.hh, x1 = G.cx + G.hw, y1 = G.cy + G.hh, ox = G.cx - G.c0.x * G.R, oy = G.cy + G.c0.y * G.R, px = Tx * G.R, py = Ty * G.R;
     // Los ejes, cada media repetición (ahí hay centros de piezas: por eso el corte «por los centros» va por ellos)
-    const K = OBRAF.control([x0, y0, x1, y1], ox, oy, px / 2, py / 2), curva = /^(tondo|octogono|rombo|triangulo)$/.test(G.tipo);
+    const K = OBRAF.control([x0, y0, x1, y1], ox, oy, px / 2, py / 2), curva = /^(tondo|octogono|rombo|triangulo|hexagono|dodecagono|estrella8|herradura)$/.test(G.tipo);
     // Las cruces A-D, en centros iguales al del origen; en el arco, en su parte recta; en el tondo y el octógono no hay esquinas donde ponerlas
-    const Q = curva ? { puntos: null } : OBRAF.control([x0, G.tipo === 'arco' ? y0 + G.hw : y0, x1, y1], ox, oy, px, py);
+    const Q = curva ? { puntos: null } : OBRAF.control([x0, G.tipo === 'arco' ? y0 + G.hw : G.tipo === 'apuntado' ? y0 + G.hw * Math.sqrt(3) : y0, x1, y1], ox, oy, px, py);
     Object.assign(K, { puntos: Q.puntos, AB: Q.AB, AD: Q.AD, AC: Q.AC, centro: curva });
-    if (curva) { const lado = (v, h) => [...new Set(v.map(c => +Math.abs(c - h).toFixed(3)))].sort((a, b) => a - b); K.cols = lado(K.cols, G.hw); K.filas = lado(K.filas, G.tipo === 'triangulo' ? 4 * G.hh / 3 : G.hh); }   // en el triángulo, desde su centro (a un tercio de la altura)
+    if (curva) { const lado = (v, h) => [...new Set(v.map(c => +Math.abs(c - h).toFixed(3)))].sort((a, b) => a - b); K.cols = lado(K.cols, G.hw); K.filas = lado(K.filas, G.tipo === 'triangulo' ? 4 * G.hh / 3 : G.tipo === 'herradura' ? G.hw : G.hh); }   // en el triángulo, desde su centro (a un tercio de la altura)
     return K;
   }
   function controlHTML(pat, G) {
@@ -1960,6 +1987,11 @@
     if (G.tipo === 'tondo') L.push([tx('Diámetro, medido en cuatro direcciones', 'Diameter, measured in four directions'), `${nCm(2 * G.hw)} cm`]);
     else if (G.tipo === 'octogono') L.push([tx('De lado a lado opuesto (las cuatro medidas)', 'Across opposite sides (all four)'), `${nCm(2 * G.hw)} cm`], [tx('De vértice a vértice opuesto', 'Across opposite corners'), `${nCm(2 * G.hw / Math.cos(Math.PI / 8))} cm`]);
     else if (G.tipo === 'arco') L.push([tx('Ancho, abajo y en el arranque del arco', 'Width, at the bottom and at the springing line'), `${nCm(2 * G.hw)} cm`], [tx('Las dos diagonales de la parte recta', 'The two diagonals of the straight part'), `${nCm(Math.hypot(2 * G.hw, 2 * G.hh - G.hw))} cm`], [tx('Alto total, por el centro', 'Total height, through the centre'), `${nCm(2 * G.hh)} cm`]);
+    else if (G.tipo === 'hexagono') L.push([tx('De lado a lado opuesto (las tres medidas)', 'Across opposite sides (all three)'), `${nCm(2 * G.hw)} cm`], [tx('De punta a punta opuesta (las tres medidas)', 'Across opposite corners (all three)'), `${nCm(2 * G.hh)} cm`]);
+    else if (G.tipo === 'dodecagono') L.push([tx('De lado a lado opuesto (las seis medidas)', 'Across opposite sides (all six)'), `${nCm(2 * G.hw)} cm`], [tx('De vértice a vértice opuesto', 'Across opposite corners'), `${nCm(2 * G.hw / Math.cos(Math.PI / 12))} cm`]);
+    else if (G.tipo === 'estrella8') L.push([tx('De punta a punta opuesta (las cuatro medidas)', 'Across opposite points (all four)'), `${nCm(2 * G.hw)} cm`], [tx('Lado de cada cuadrado', 'Side of each square'), `${nCm(G.hw * Math.SQRT2)} cm`]);
+    else if (G.tipo === 'apuntado') L.push([tx('Ancho, abajo y en el arranque del arco', 'Width, at the bottom and at the springing line'), `${nCm(2 * G.hw)} cm`], [tx('De cada arranque a la clave', 'From each springing point to the apex'), `${nCm(2 * G.hw)} cm`], [tx('Alto total, por el centro', 'Total height, through the centre'), `${nCm(2 * G.hh)} cm`]);
+    else if (G.tipo === 'herradura') L.push([tx('Diámetro del arco (lo más ancho)', 'Diameter of the arch (widest point)'), `${nCm(2 * G.hw)} cm`], [tx('Entre las jambas', 'Between the jambs'), `${nCm(2 * G.hw * Math.cos(OBRAF.HERR))} cm`], [tx('Alto total, por el centro', 'Total height, through the centre'), `${nCm(2 * G.hh)} cm`]);
     else if (G.tipo === 'rombo') L.push([tx('Los cuatro lados', 'The four sides'), tx(`${nCm(Math.hypot(G.hw, G.hh))} cm cada uno`, `${nCm(Math.hypot(G.hw, G.hh))} cm each`)], [tx('Diagonales: la horizontal y la vertical', 'Diagonals: horizontal and vertical'), `${nCm(2 * G.hw)} cm · ${nCm(2 * G.hh)} cm`]);
     else if (G.tipo === 'triangulo') L.push([tx('Los tres lados', 'The three sides'), tx(`${nCm(2 * G.hw)} cm cada uno`, `${nCm(2 * G.hw)} cm each`)], [tx('Alto, de la base a la punta', 'Height, from the base to the apex'), `${nCm(2 * G.hh)} cm`]);
     else L.push([tx('Las dos diagonales del mosaico', 'The two diagonals of the mosaic'), tx(`${nCm(K.diagonal)} cm cada una`, `${nCm(K.diagonal)} cm each`)]);
@@ -2060,7 +2092,7 @@
     for (const d of CARAS.desplazamientos(pat, Math.hypot(G.hw, G.hh) / R + Math.hypot(G.c0.x, G.c0.y) + 2)) for (const b of B) {
       const v = b.v.map(q => aCm(GEO.add(q, d)));
       // 3.24 · Con tondo, octógono o arco: por lo que queda de la pieza dentro de la forma
-      if (G.forma) { if (!v.some(p => p.x > x0 && p.x < x1 && p.y > y0 && p.y < y1) && !dentroPoli(cen, v)) continue; const A = areaCm(v), q = areaCm(OBRAF.cortar(v, G.forma)); if (q > A - 1e-6) enteras++; else if (q > 1e-4) cortadas++; continue; }
+      if (G.forma) { if (!v.some(p => p.x > x0 && p.x < x1 && p.y > y0 && p.y < y1) && !dentroPoli(cen, v)) continue; const A = areaCm(v), q = OBRAF.cortarTodos(v, G.forma).reduce((s, w) => s + areaCm(w), 0); if (q > A - 1e-6) enteras++; else if (q > 1e-4) cortadas++; continue; }
       if (v.every(p => p.x >= x0 - e && p.x <= x1 + e && p.y >= y0 - e && p.y <= y1 + e)) { enteras++; continue; }
       if (v.some((a, i) => { const r = recortar(a, v[(i + 1) % v.length], x0 + e, x1 - e, y0 + e, y1 - e); return r && GEO.dist(r[0], r[1]) > 1e-3; }) || dentroPoli(cen, v)) cortadas++;
     }
@@ -2098,8 +2130,8 @@
             <p class="muted" style="margin:6px 0 0">Deja al menos 2,5 cm: la cinta de carrocero tapa unos 2 cm y el paspartú tiene que montar sobre el papel.</p>
           </section>
           ${sl ? '' : `<section class="tarj" id="fo-tarj"><h2 style="margin-top:0">${tx('Formato y composición', 'Format and composition')}</h2>
-            <p class="muted" style="margin:0 0 8px">${tx('El mosaico puede cortarse en rectángulo, en cuadrado, en círculo (tondo), en octógono, en arco de medio punto, en rombo o en triángulo. Con esas formas, el marco sigue la forma.', 'The mosaic can be cut as a rectangle, a square, a circle (tondo), an octagon, a round arch, a rhombus or a triangle. With those shapes, the frame follows the shape.')}</p>
-            ${btn('ob-forma', Object.entries(OBRA_FORMA).map(([v, n]) => [v, tx(n, { rect: 'Rectangle', cuadrado: 'Square', tondo: 'Tondo', octogono: 'Octagon', arco: 'Arch', rombo: 'Rhombus', triangulo: 'Triangle' }[v])]), tx('Forma del corte', 'Shape of the cut'))}
+            <p class="muted" style="margin:0 0 8px">${tx('El mosaico puede cortarse en rectángulo, en cuadrado, en círculo (tondo), en octógono, en rombo, en triángulo, en hexágono, en dodecágono, en estrella de ocho o en arco (de medio punto, apuntado o de herradura). Con esas formas, el marco sigue la forma.', 'The mosaic can be cut as a rectangle, a square, a circle (tondo), an octagon, a rhombus, a triangle, a hexagon, a dodecagon, an eight-pointed star or an arch (round, pointed or horseshoe). With those shapes, the frame follows the shape.')}</p>
+            ${btn('ob-forma', Object.entries(OBRA_FORMA).map(([v, n]) => [v, tx(n, { rect: 'Rectangle', cuadrado: 'Square', tondo: 'Tondo', octogono: 'Octagon', arco: 'Arch', rombo: 'Rhombus', triangulo: 'Triangle', hexagono: 'Hexagon', dodecagono: 'Dodecagon', estrella8: 'Eight-pointed star', apuntado: 'Pointed arch', herradura: 'Horseshoe arch' }[v])]), tx('Forma del corte', 'Shape of the cut'))}
             <div id="fo-recta"><p style="margin:12px 0 4px">${tx('Composición', 'Composition')}</p>${btn('ob-comp', [['panel', tx('Panel', 'Panel')], ['zocalo', tx('Zócalo con almenillas', 'Dado with stepped merlons')]], tx('Composición', 'Composition'))}
             <p style="margin:12px 0 4px">${tx('Hojas', 'Sheets')}</p>${btn('ob-hojas', [['1', tx('Una', 'One')], ['2', tx('Díptico', 'Diptych')], ['3', tx('Tríptico', 'Triptych')]], tx('Hojas', 'Sheets'))}
             <div id="fo-hoja" hidden><p style="margin:12px 0 4px">${tx('La hoja que estás haciendo', 'The sheet you are making')}</p>${btn('ob-hoja', [['0', '1'], ['1', '2'], ['2', '3']], tx('La hoja que estás haciendo', 'The sheet you are making'))}</div></div>
@@ -2228,6 +2260,11 @@ ${pro ? PASOS : FIN + (po ? '' : PUENTE)}
         G.tipo === 'tondo' ? tx('El círculo pasa por centros de piezas en la horizontal. Para el paspartú, pide una ventana redonda.', 'The circle passes through piece centres on the horizontal. For the mat, ask for a round window.') : '',
         G.tipo === 'octogono' ? tx('Los lados de la izquierda y la derecha pasan por centros de piezas; los ocho lados miden lo mismo.', 'The left and right sides pass through piece centres; all eight sides measure the same.') : '',
         G.tipo === 'rombo' ? tx('Los vértices van en el centro de cada lado de la caja; en una hoja cuadrada, el rombo es un cuadrado de pie sobre una punta.', 'The corners sit at the middle of each side of the box; on a square sheet the rhombus is a square standing on one corner.') + (G.sim ? ' ' + tx('Los cuatro vértices caen en centros de piezas.', 'All four corners fall on piece centres.') : '') : '',
+        G.tipo === 'hexagono' ? tx('Hexágono con la punta arriba: su centro, en el centro de una pieza. Va muy bien con los patrones de seis y de doce.', 'Hexagon, point up: its centre on a piece centre. It suits six- and twelve-fold patterns.') + (G.sim ? ' ' + tx('Los lados de la izquierda y la derecha pasan por centros de piezas.', 'The left and right sides pass through piece centres.') : '') : '',
+        G.tipo === 'dodecagono' ? tx('Los doce lados miden lo mismo; su centro, en el centro de una pieza. Va muy bien con las ruedas de doce.', 'All twelve sides measure the same; its centre on a piece centre. It suits twelve-fold wheels.') : '',
+        G.tipo === 'estrella8' ? tx('Dos cuadrados cruzados, con una punta arriba: el sello de ocho de la lacería. Su centro, en el centro de una pieza.', 'Two crossed squares, one point up: the eight-pointed seal of strapwork. Its centre on a piece centre.') : '',
+        G.tipo === 'apuntado' ? tx('Arco apuntado equilátero: cada arco tiene de radio el ancho del arco y se traza desde el arranque contrario. El centro de una pieza cae en el centro del arranque.', 'Equilateral pointed arch: each arc has the width of the arch as its radius and is drawn from the opposite springing point. A piece centre falls on the middle of the springing line.') : '',
+        G.tipo === 'herradura' ? tx('Arco de herradura, como los de Córdoba y del Alcázar: la circunferencia sigue medio radio por debajo de su centro y las jambas quedan más juntas que lo ancho del arco. El centro de una pieza cae donde se pincha el compás.', 'Horseshoe arch, as in Córdoba and the Alcázar: the circle carries on half a radius below its centre and the jambs stand closer than the arch is wide. A piece centre falls where the compass is placed.') : '',
         G.tipo === 'triangulo' ? tx('Triángulo equilátero con la punta arriba. El centro de una pieza cae en el centro del triángulo, a un tercio de su altura.', 'Equilateral triangle, apex up. A piece centre falls on the centre of the triangle, a third of the way up.') : '',
         G.tipo === 'arco' ? tx('El centro de una pieza cae en el centro del arco, donde se pincha el compás; debajo queda la parte recta.', 'A piece centre falls on the centre of the arch, where the compass is placed; the straight part stays below.') : '',
         G.zoc ? tx('Como en los zócalos del Alcázar y la Alhambra: el paño de alicatado, la cinta que lo cierra y, encima, el remate de almenillas escalonadas, una oscura y otra del color del papel.', 'As in the dados of the Alcázar and the Alhambra: the tile panel, the ribbon that closes it and, on top, the cresting of stepped merlons, one dark and one in the colour of the paper.') : '',

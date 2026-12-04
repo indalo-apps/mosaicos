@@ -4,6 +4,7 @@
    herramientas/version.js añade aquí cada versión (en español y en inglés). */
 const NOV=(function(){
   const NOVEDADES_EN=[
+    ["3.31",["New picture when you share the app, with the Hall of the Kings lacework and the name Mosaicos."]],
     ["3.30",["🎨 New icon: the interlace of the Hall of the Kings in the Alhambra, white on blue"]],
     ["3.29",["🖼 If you start with the artwork, Tessellate and Paint show the mosaic with the shape you chose in “Your paper” (tondo, arch, octagon…)"]],
     ["3.28",["🖼 Artwork: “Repeats across” and “Margin to the edge of the sheet” are now chosen from a drop-down menu"]],
@@ -82,6 +83,7 @@ const NOV=(function(){
     ["1.1",["📲 Installs on your phone like an app","📶 Works offline","🔄 Updates itself"]],
   ];
   const NOVEDADES_ES=[
+    ["3.31",["Imagen nueva al compartir la app, con la lacería de la Sala de los Reyes y el nombre Mosaicos."]],
     ["3.30",["🎨 Icono nuevo: la lacería de la Sala de los Reyes de la Alhambra, en blanco sobre azul"]],
     ["3.29",["🖼 Si empiezas por la obra, Teselar y Pintar enseñan el mosaico con la forma que elegiste en «Tu papel» (tondo, arco, octógono…)"]],
     ["3.28",["🖼 Obra: «Repeticiones a lo ancho» y «Aire hasta el borde de la hoja» se eligen ahora en un menú desplegable"]],

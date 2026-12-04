@@ -2,6 +2,7 @@
    Todo en centímetros de la hoja, con la y hacia abajo. Las formas del corte son polígonos convexos
    (el tondo y el arco, con muchos lados), así que se recorta siempre igual: tramos, polígonos y marcos.
      OBRAF.circulo, octogono, arco      formas del corte
+     OBRAF.rombo, triangulo             (3.25) rombo y triángulo equilátero
      OBRAF.dentro, segmento, cortar     recortes contra un polígono convexo
      OBRAF.crecer                       el polígono con cada lado b cm hacia fuera (o hacia dentro, con b negativo)
      OBRAF.almenas                      remate de almenillas escalonadas (zócalo)
@@ -62,6 +63,11 @@ const OBRAF = (function () {
     for (let k = 0; k <= N_ARCO / 2; k++) { const a = Math.PI * k / (N_ARCO / 2); F.push(P(cx + hw * Math.cos(a), ys - hw * Math.sin(a))); }
     return F;
   }
+
+  // 3.25 · Rombo con los vértices en el centro de cada lado de su caja (en una caja cuadrada, un cuadrado de pie sobre un vértice)
+  const rombo = (cx, cy, hw, hh) => [P(cx, cy - hh), P(cx + hw, cy), P(cx, cy + hh), P(cx - hw, cy)];
+  // 3.25 · Triángulo con la punta arriba y la base abajo; (cx, cy): centro de su caja. Equilátero si hh = hw · √3 / 2
+  const triangulo = (cx, cy, hw, hh) => [P(cx, cy - hh), P(cx + hw, cy + hh), P(cx - hw, cy + hh)];
 
   // ---- Remate de almenillas (zócalo): almenas escalonadas de tres escalones (5, 3 y 1 cuadros de ancho) sobre la línea y = oy,
   // entre x = ox y x = ex. Las oscuras miran hacia arriba; entre ellas quedan, del color del papel, las mismas almenas del revés.
@@ -143,6 +149,6 @@ const OBRAF = (function () {
     L = Math.max(0, Math.min(100, L)); const Y = L > 8 ? Math.pow((L + 16) / 116, 3) : L / 903.3, c = Y <= 0.0031308 ? 12.92 * Y : 1.055 * Math.pow(Y, 1 / 2.4) - 0.055;
     const h = Math.max(0, Math.min(255, Math.round(c * 255))).toString(16).padStart(2, '0'); return '#' + h + h + h;
   }
-  return { P, area, dentro, segmento, cortar, crecer, caja, enLado, circulo, octogono, arco, almenas, altoAlmenas, lazo, pauta, control, gris };
+  return { P, area, dentro, segmento, cortar, crecer, caja, enLado, circulo, octogono, arco, rombo, triangulo, almenas, altoAlmenas, lazo, pauta, control, gris };
 })();
 if (typeof module !== 'undefined') module.exports = OBRAF;

@@ -26,9 +26,12 @@
     <a class="acceso acceso-ancho" href="#recorrido"><span class="acc-ic" id="ic-recorrido" aria-hidden="true"></span><span><b>Recorrido para empezar</b><small id="n-recorrido"></small></span></a>
     <a class="acceso" href="#aprender"><span class="acc-ic" id="ic-aprender" aria-hidden="true"></span><span><b>Aprender a trazar</b><small id="n-aprender"></small></span></a>
     <a class="acceso" href="#mis"><span class="acc-ic" id="ic-mis" aria-hidden="true"></span><span><b>Mis dibujos</b><small id="n-mis"></small></span></a>
+    <details class="explorar acceso-ancho" id="explorar"><summary class="acceso"><span class="acc-ic" id="ic-explorar" aria-hidden="true"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5 13.6 13.6 8.5 15.5 10.4 10.4Z"/></svg></span><span><b>Explorar</b><small>Por familias, mapa de lugares y saber más</small></span></summary>
+     <div class="accesos explorar-in">
     <a class="acceso" href="#familias"><span class="acc-ic" id="ic-familias" aria-hidden="true"></span><span><b>Por familias</b><small id="n-familias"></small></span></a>
     <a class="acceso" href="#lugares"><span class="acc-ic" id="ic-lugares" aria-hidden="true"></span><span><b>Mapa de lugares</b><small id="n-lugares"></small></span></a>
     <a class="acceso acceso-ancho" href="#saber"><span class="acc-ic" id="ic-saber" aria-hidden="true"></span><span><b>Saber más</b><small id="n-saber"></small></span></a>
+     </div></details>
   </div>
   <p class="hint" id="hint-inicio">Basado en <i>El Real Alcázar de Sevilla con regla y compás</i>, <i>La Alhambra con regla y compás</i>, los libros de Eric Broug y los Tutorial Packs de Samira Mian. Funciona sin conexión.</p>
 </section>
@@ -113,6 +116,12 @@
    <p style="margin-top:10px">Idioma · Language</p><div class="ops" data-op="idioma" role="group" aria-label="Idioma · Language"><button data-val="auto">Automático</button><button data-val="es" lang="es">Español</button><button data-val="en" lang="en">English</button></div></div>
   <div class="grupo"><h3>Instalar en el móvil</h3>
    <div class="ops"><button id="aj-instalar">📲 Cómo añadirla a la pantalla de inicio</button></div></div>
+  <div class="grupo"><h3>Copia de seguridad</h3>
+   <p class="muted">Tus dibujos, colores, papeles y fotos se guardan solo en este dispositivo. Guarda una copia en un archivo para no perderlos o para pasarlos a otro móvil.</p>
+   <div class="ops"><button id="aj-copia">💾 Guardar una copia</button><button id="aj-recuperar">📂 Recuperar una copia</button></div>
+   <input type="file" id="aj-copia-in" accept=".json,application/json" hidden aria-label="Archivo de la copia">
+   <p class="muted" id="aj-copia-msg" role="status" aria-live="polite" style="margin-top:8px"></p>
+   <div class="ops" id="aj-copia-conf" hidden><button id="aj-copia-si">Sustituir lo de este dispositivo</button><button id="aj-copia-no">Cancelar</button></div></div>
   <div class="grupo"><h3>Acerca de</h3>
    <div class="acerca"><img src="icon-192.png" alt=""><div><b>Mosaicos</b><br><span class="muted">Lacería con regla y compás</span><br><span class="muted">Versión <span id="aj-ver"></span></span></div></div>
    <p style="margin-top:10px">Creada por <b>Carlos Moreno Otto</b>.</p>

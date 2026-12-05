@@ -1,7 +1,7 @@
 // 3.33 · Revisión de todos los alicatados con el criterio de la auditoría de la 3.27 (no debe volver a pasar).
 // Uso: node pruebas/con-servidor.js pruebas/revision-333.js
 const { chromium } = require('playwright');
-const URL0 = 'http://localhost:8765/';
+const URL0 = (process.env.BASE_L || 'http://localhost:8765/');
 let mal = 0; const ok = (c, t) => { console.log((c ? '✓ ' : '✗ ') + t); if (!c) mal++; };
 const IDS = ['lazo8', 'zaguan', 'toledanos', 'cenador6', 'munecas17', 'cubos', 'alargadas', 'alfardones', 'octogonos', 'zaguan2', 'felipe', 'barca', 'arrayanes', 'taca', 'reyes28', 'reyes29', 'jambas31', 'damas36', 'damas37'];
 (async () => {

@@ -4,7 +4,7 @@
 // Uso: node pruebas/con-servidor.js pruebas/navegador.js       (CAPTURAS=/tmp/capturas para guardar imágenes)
 const {chromium}=require('playwright'),fs=require('fs');
 const AX=fs.readFileSync(require.resolve('axe-core/axe.min.js'),'utf8');
-const U='http://localhost:8765/index.html',CAP=process.env.CAPTURAS;
+const U=(process.env.BASE_L || 'http://localhost:8765/') + 'index.html',CAP=process.env.CAPTURAS;
 (async()=>{const b=await chromium.launch({executablePath:process.env.CHROME||'/usr/bin/google-chrome'});let fallos=0;
   const casos=[['es-ES','light',390],['en-US','dark',390],['es-ES','dark',1280],['es-ES','light',820]];
   for(const [loc,tema,ancho] of casos){

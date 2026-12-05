@@ -3,7 +3,8 @@
 const GRUPOS_PAL = [
   ['historicas', 'Paletas históricas'],
   ['mosaicos', 'Paletas de Mosaicos'],
-  ['sencillas', 'Paletas sencillas']];
+  ['sencillas', 'Paletas sencillas'],
+  ['una', 'De una sola pintura']];
 const PALETAS = [
   // De los dos PDF del usuario: «Paletas de color para patrones geométricos islámicos» y «Paletas para patrones geométricos islámicos» (Estrellas 1.5 y 1.8)
   { g: 'historicas', n: 'Nazarí', d: 'Alicatados de la Alhambra. La que más encaja con la lacería andalusí: cinta en blanco y huecos en verde, azul, melado y negro.', c: [['Blanco cal', '#f2ebdd'], ['Negro manganeso', '#2b1e2a'], ['Verde', '#2e6e4e'], ['Azul cobalto', '#24418f'], ['Melado', '#c08a2e']] },
@@ -30,7 +31,17 @@ const PALETAS = [
   { g: 'sencillas', n: 'Azulejo', c: [['Blanco hueso', '#f4eddc'], ['Azul cobalto', '#1f4e9c'], ['Turquesa', '#2a9d8f'], ['Ocre', '#d9a441'], ['Verde', '#3f7d3a'], ['Negro', '#222120']] },
   { g: 'sencillas', n: 'Tierra y granate', c: [['Marfil', '#f2e8d0'], ['Arena', '#d8b98a'], ['Terracota', '#b85a35'], ['Oliva', '#7a7a3a'], ['Marrón', '#5b3a24'], ['Granate', '#7d2330']] },
   { g: 'sencillas', n: 'Noche', c: [['Crema', '#efe3c2'], ['Oro', '#c9a13b'], ['Azul noche', '#1b2a4a'], ['Pizarra', '#4a5866'], ['Azul cielo', '#7fa7d6'], ['Granate', '#8a2a3a']] },
-  { g: 'sencillas', n: 'Claros y oscuros', c: [['Blanco', '#ffffff'], ['Gris muy claro', '#dcdcdc'], ['Gris claro', '#b0b0b0'], ['Gris medio', '#7d7d7d'], ['Gris oscuro', '#4a4a4a'], ['Negro', '#1a1a1a']] }];
+  { g: 'sencillas', n: 'Claros y oscuros', c: [['Blanco', '#ffffff'], ['Gris muy claro', '#dcdcdc'], ['Gris claro', '#b0b0b0'], ['Gris medio', '#7d7d7d'], ['Gris oscuro', '#4a4a4a'], ['Negro', '#1a1a1a']] },
+  // Kit 1.10 (Mosaicos 3.36) · Una sola pintura en tres aguadas, más el blanco del papel: se distinguen por la claridad, no por el color.
+  // «una» es el color de la pintura; los cuatro colores los pone ACUARELA.aguadas (con una carta elegida, los de su pintura más parecida).
+  ...[['Añil', '#2c3e6b'], ['Sepia', '#4a3526'], ['Siena tostada', '#8a4526'], ['Gris de Payne', '#36414d'], ['Verde oscuro', '#3a5529'], ['Carmín', '#8c1f33']]
+    .map(([n, h]) => ({ g: 'una', n, una: h, d: 'Una sola pintura: el blanco del papel y tres aguadas, de más a menos agua. La más fácil de pintar; se lee por el claro y el oscuro.', c: (typeof ACUARELA !== 'undefined' ? ACUARELA : require('./acuarela.js').ACUARELA).aguadas(n, h) }))];
+// Con cada carta, las aguadas de la pintura oscura que toca a cada una de esas paletas quedan apuntadas desde el principio
+// (así su nombre y su mezcla salen bien en cualquier pantalla, no solo en Pintar)
+{ const A = typeof ACUARELA !== 'undefined' ? ACUARELA : require('./acuarela.js').ACUARELA, C = typeof CARTAS !== 'undefined' ? CARTAS : require('./acuarela.js').CARTAS;
+  for (const k of Object.keys(C)) for (const P of PALETAS) if (P.una) { const c = A.oscura(k, P.una); A.aguadas(A.nombre(c), c[3]); } }
+// Color de la cinta o de las juntas con cada paleta (kit 1.10): el suyo si lo dice («j») y, si no, su color más claro
+const JUNTAS_PAL = { 'Manuscrito': '#c9a24a', 'Añil y oro': '#d5ad56', 'Noche': '#c9a13b', 'Verde y oro': '#f8f3e6' };
 // Colores de las líneas del dibujo terminado
 const LINEAS = { tinta: ['Negras', '#1f1d1a'], blanca: ['Blancas', '#ffffff'], oro: ['Doradas', '#b8902f'] };
-if (typeof module !== 'undefined') module.exports = { GRUPOS_PAL, PALETAS, LINEAS };
+if (typeof module !== 'undefined') module.exports = { GRUPOS_PAL, PALETAS, LINEAS, JUNTAS_PAL };

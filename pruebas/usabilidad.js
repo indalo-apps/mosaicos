@@ -7,7 +7,7 @@
 //  · «Mis dibujos» no cuenta lo que solo se ha abierto; el foco va al título al cambiar de pantalla
 // Uso: node pruebas/con-servidor.js pruebas/usabilidad.js
 const {chromium}=require('playwright');
-const U='http://localhost:8765/index.html';
+const U=(process.env.BASE_L || 'http://localhost:8765/') + 'index.html';
 const UA='Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1';
 const TAM=[[375,667],[390,844]];
 let mal=0,bien=0;const ok=(c,msg)=>{if(c)bien++;else{mal++;console.log('  ✗',msg);}};

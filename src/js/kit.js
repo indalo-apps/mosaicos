@@ -226,3 +226,8 @@ const IK = (function(){
   }
   return {init, abrirInstalar, buscar, versionPublicada, verCmp, instalada, EN_WEB, autoActualizar};
 })();
+
+/* 3.35 · Paso entre páginas con fundido (@view-transition en comun.css): si el navegador lo corta a medias (se gira el móvil,
+   cambia el tamaño de la ventana…), la página cambia sin fundido y no queda ningún error en la consola. */
+addEventListener("pagereveal", e => { const v = e.viewTransition; if (v) { v.ready.catch(() => { }); v.finished.catch(() => { }); } });
+addEventListener("pageswap", e => { const v = e.viewTransition; if (v) { v.ready.catch(() => { }); v.finished.catch(() => { }); } });

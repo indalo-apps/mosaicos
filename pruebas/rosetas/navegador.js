@@ -2,10 +2,10 @@
 // sin errores ni avisos de accesibilidad; recorre los pasos, pinta una pieza y prepara la plantilla en PDF.
 // Uso: node pruebas/con-servidor.js pruebas/rosetas/navegador.js
 // Con COLECCION=estrellas (pruebas/estrellas/motor.js), lo mismo con las losetas de Eric Broug en estrellas.html (motor común, 3.1)
-const { chromium } = require('playwright'), fs = require('fs'), path = require('path');
+const { chromium } = require('playwright'), fs = require('fs'), path = require('path'); require('../abrir-plegables')(chromium);
 const AXE = fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
 const ALIC = process.env.COLECCION === 'alicatados', EST = process.env.COLECCION === 'estrellas' || ALIC;
-const URL0 = `http://127.0.0.1:8765/${ALIC ? 'alicatados' : EST ? 'estrellas' : 'rosetas'}.html`;
+const URL0 = `${process.env.BASE || 'http://127.0.0.1:8765/'}${ALIC ? 'alicatados' : EST ? 'estrellas' : 'rosetas'}.html`;
 global.GEO = require('../../src/dibujo/geometria.js');
 if (EST) { global.TRAZOS = require('../../src/estrellas/js/trazos.js'); global.PATRONES = require('../../src/estrellas/js/patrones.js'); global.TRAZOS2 = require('../../src/estrellas/js/trazos2.js'); global.LOSETAS = require('../../src/estrellas/js/losetas.js'); }
 if (ALIC) { const vm = require('vm'), fs0 = require('fs'), S = require('path').join(__dirname, '../../src/'); for (const f of ['js/motor.js', 'js/patrones.js']) vm.runInThisContext(fs0.readFileSync(S + f, 'utf8') + '\n;globalThis.MOTOR = typeof MOTOR !== "undefined" ? MOTOR : globalThis.MOTOR; globalThis.PATRONES = typeof PATRONES !== "undefined" ? PATRONES : globalThis.PATRONES;'); }
@@ -38,6 +38,7 @@ async function axe(p, donde) {
         // El paso de repetir enseña la pieza repetida con su borde (los packs de Samira Mian tienen ese paso)
         if (!EST) { await p.click('#ant'); const vb = await p.getAttribute('#dib', 'viewBox'), nb = await p.$$eval('#dib .borde', x => x.length);
         if (!(nb >= 4) || !/^-2/.test(vb)) fallo(`${id}: el paso de repetir no enseña el mosaico (${nb} bordes, viewBox ${vb})`); else ok++;
+        await p.evaluate(() => scrollTo(0, 0));   // 3.35: con la cabecera más baja, las etapas quedaban a medias bajo la cabecera fija y axe las daba por tapadas
         await axe(p, `${id}/repetir (${nombre})`); }
       }
       if (et === 'teselar' && tema === 'light') {
@@ -128,7 +129,7 @@ async function axe(p, donde) {
       if (et === 'colorear' && tema === 'light') {
         // Las paletas de Estrellas y de Mosaicos, cada una con su tira de colores (1.5)
         const tiras = await p.$$eval('#paletas button', x => x.map(b => b.querySelectorAll('.pal-tira i').length));
-        if (!(tiras.length >= 23 && tiras.every(n => n >= (ALIC ? 2 : 4)) && new Set(await p.$$eval('#paletas .grupo-pal', x => x.map(g => g.textContent))).size === (ALIC ? 4 : 3))) fallo(`${id}: faltan paletas o su tira de colores (${tiras})`); else ok++;
+        if (!(tiras.length >= 23 && tiras.every(n => n >= (ALIC ? 2 : 4)) && (n => ALIC ? n === 5 || n === 6 : n === 4)(new Set(await p.$$eval('#paletas .grupo-pal', x => x.map(g => g.textContent))).size)))   /* 3.36: «De una sola pintura» y, en los alicatados, «Como el original» y sus variantes */ fallo(`${id}: faltan paletas o su tira de colores (${tiras})`); else ok++;
         // Al elegir una paleta de Mosaicos (Alhambra) se pinta todo el mosaico con sus colores
         await p.evaluate(() => { const d = document.getElementById('mas-pal'); if (d) d.open = true; }); await p.click(await p.evaluate(() => `#paletas button[data-p="${PALETAS.findIndex(x => x.n === 'Alhambra (Mosaicos)')}"]`));
         const pint = await p.evaluate(() => { const l = [...document.querySelectorAll('#dib path.cara')].map(x => x.getAttribute('fill')); return [l.length, l.filter(f => f !== '#fffdf8').length, new Set(l).size]; });

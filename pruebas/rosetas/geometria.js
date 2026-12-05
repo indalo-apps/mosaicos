@@ -178,7 +178,7 @@ if (!EST) {
 // ---- Piezas vecinas y colores sin choques (kit 1.1) ----
 {
   const V = require('../../src/dibujo/vecinas.js'), fs = require('fs'), ctx = {};
-  new Function('ctx', fs.readFileSync(__dirname + '/../../src/dibujo/paletas.js', 'utf8') + ';ctx.PALETAS = PALETAS;')(ctx);
+  new Function('ctx', fs.readFileSync(__dirname + '/../../src/dibujo/acuarela.js', 'utf8') + ';' + fs.readFileSync(__dirname + '/../../src/dibujo/paletas.js', 'utf8') + ';ctx.PALETAS = PALETAS;')(ctx);
   new Function('ctx', fs.readFileSync(__dirname + '/../../src/dibujo/acuarela.js', 'utf8') + ';ctx.ACUARELA = ACUARELA;')(ctx);
   const par = (a, b) => a !== b && Math.abs(ctx.ACUARELA.claridad(a) - ctx.ACUARELA.claridad(b)) < 15;
   for (const pat of PAT.filter(p => !p.carasLoseta)) {

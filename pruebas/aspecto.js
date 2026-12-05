@@ -5,8 +5,8 @@
 // - miniaturas grandes en «Aprender a trazar» y «Recorrido»
 // - versión nueva: fuera de un dibujo recarga sola; dentro de un dibujo avisa, y con «Más tarde» se actualiza al salir
 // Uso: node pruebas/con-servidor.js pruebas/aspecto.js
-const { chromium } = require('playwright');
-const URL0 = 'http://localhost:8765/';
+const { chromium } = require('playwright'); require('./abrir-plegables')(chromium);
+const URL0 = (process.env.BASE_L || 'http://localhost:8765/');
 let ok = 0, mal = 0; const comprobar = (c, m) => c ? ok++ : (mal++, console.log('✗ ' + m));
 const EMOJI = /[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{25A0}-\u{25FF}]/u;
 

@@ -305,6 +305,13 @@
     pr.innerHTML = `${esc(tx('¿Quieres un cuadro para colgar?', 'Want a work to hang?'))} <a href="#e/${pat.id}/proyecto" id="prog-obra">${esc(tx('Hacer una obra para colgar ›', 'Make an artwork to hang ›'))}</a>`;
     $('prog-obra').onclick = e => { e.preventDefault(); ponerPlan(pat, 'obra'); history.replaceState(null, '', '#e/' + pat.id + '/proyecto'); verEstrella(pat, 'proyecto'); };
   }
+  // 3.35 · Etapas ya hechas (llevan ✓ en lugar del número): papel elegido, trazado completo, dibujado en papel y pintado con colores tuyos.
+  // En los alicatados, el trazado y «ya lo he dibujado» se apuntan en Mosaicos (mosaicos-hecho-v1).
+  function etapasHechas(pat) {
+    const s = EST.p[pat.id] || {}; let t = !!s.trazada, pp = !!s.enPapel;
+    if (COL.deMosaicos) { try { const h = (JSON.parse(localStorage.getItem('mosaicos-hecho-v1') || '{}') || {})[pat.id] || {}; t = t || !!h.t; pp = pp || !!h.p; } catch (e) { } }
+    return { proyecto: !!(s.tam || s.radioMos || s.plan), trazar: t, papel: pp, colorear: !!(s.colores && Object.keys(s.colores).length) && JSON.stringify(s.colores) !== s.colorAuto };
+  }
   function verEstrella(pat, etapa) {
     // 3.16: la flecha lleva a la colección del dibujo (en los alicatados, a la de Mosaicos: Alcázar o Alhambra), como en Trazar
     cabecera(COL.volverA ? COL.volverA(pat) : { t: COL.nombre, h: '#inicio' }); document.title = pat.nombre + ' · ' + (COL.deMosaicos ? 'Mosaicos' : COL.nombre);
@@ -312,12 +319,14 @@
     resumir({ h: '#e/' + pat.id + '/' + etapa, nombre: pat.nombre, etapa });
     // Orden del trabajo en papel (3.10): elegir la hoja, trazar, teselar con papel cebolla, calcar al papel de acuarela y pintar
     const ET = [['proyecto', 'Tu papel'], ['trazar', 'Trazar'], ...(suelto(pat) ? [] : [['teselar', 'Teselar']]), ['papel', 'Calcar'], ['colorear', 'Pintar'], ['obra', 'Obra']];
+    const HE = etapasHechas(pat);
     main.innerHTML = `
       ${COL.deMosaicos ? `<div class="ficha-m"><h1>${esc(pat.nombre)}<span class="sub"><a class="mapa-l" href="https://www.google.com/maps/search/?api=1&amp;query=${encodeURIComponent(pat.lugar + ', ' + pat.ciudad)}" target="_blank" rel="noopener">${esc(pat.lugar)}, ${esc(pat.ciudad)}<span class="sr-only"> (ver en Google Maps)</span></a> · ${esc(COL.fechaFicha(pat))}</span></h1></div>` : `<div class="ficha">${mini(pat)}<div><h1>${esc(pat.nombre)}</h1><a class="mapa" href="https://www.google.com/maps/search/?api=1&amp;query=${encodeURIComponent(pat.lugar + ', ' + pat.ciudad)}" target="_blank" rel="noopener"><span class="pin" aria-hidden="true">📍</span><span><u>${esc(pat.lugar)}, ${esc(pat.ciudad)}</u> · ${esc(COL.fechaFicha(pat))}<span class="sr-only"> (ver en Google Maps)</span></span></a></div></div>`}
       ${etapa === 'trazar' ? `<p class="intro">${esc(pat.intro)}</p>` : ''}
-      <div class="etapas" role="tablist" aria-label="Etapas">${ET.map(([k, t], i) => `<button role="tab" aria-selected="${k === etapa}" data-et="${k}"><span class="n">${i + 1}</span>${t}</button>`).join('')}</div>
-      <p class="muted prog" id="prog" role="status"></p>
-      <div id="etapa" role="tabpanel"></div>`;
+      <div class="etapas" role="tablist" aria-label="Etapas">${ET.map(([k, t], i) => `<button role="tab" aria-selected="${k === etapa}" data-et="${k}"${HE[k] ? ' class="hecha"' : ''}><span class="n" aria-hidden="true">${HE[k] ? '✓' : i + 1}</span>${t}${HE[k] ? `<span class="sr-only"> (${tx('hecha', 'done')})</span>` : ''}</button>`).join('')}</div>
+      ${planObra(pat) ? '<p class="muted prog" id="prog" role="status"></p>' : ''}
+      <div id="etapa" role="tabpanel"></div>
+      ${planObra(pat) ? '' : '<p class="muted prog prog-pie" id="prog"></p>'}`;
     progresoObra(pat, etapa, ET);
     // Alicatados (adaptador): Trazar sigue en Mosaicos, con los pasos del libro
     main.querySelectorAll('[data-et]').forEach(b => b.onclick = () => { if (b.dataset.et === 'trazar' && COL.trazarExterno) { location.href = COL.trazarExterno(pat.id); return; } if (b.dataset.et !== etapa) { history.replaceState(null, '', '#e/' + pat.id + '/' + b.dataset.et); verEstrella(pat, b.dataset.et); main.querySelector('[aria-selected="true"]').focus(); } });
@@ -331,7 +340,7 @@
     plegar(etapa);
   }
   // 3.17 · Tarjetas que se pliegan (Calcar y Pintar eran de 6 a 8 pantallas): se abren al tocar el título y se recuerda
-  const PLEGAR = { proyecto: ['Formato y composición', 'Format and composition', 'Ya tengo el marco', 'Banda para rotular', 'Lettering band', 'Medidas de control', 'Control measurements'], papel: ['Marcapáginas calado', 'Compara tu dibujo', 'Pasar al papel de acuarela'], colorear: ['Al pintar con acuarela', 'Cuánta mezcla preparar'], obra: ['Presentarla', 'Cartela de la obra', 'Acabar y exponer', 'Medidas de control', 'Control measurements'], '*': ['Tu dibujo en fotos'] };
+  const PLEGAR = { teselar: ['Por qué así', 'Why this way', 'Teselar con papel cebolla', 'Tessellating with tracing paper'], proyecto: ['Tu hoja de acuarela', 'Your watercolour sheet', 'Formato y composición', 'Format and composition', 'Ya tengo el marco', 'Banda para rotular', 'Lettering band', 'Medidas de control', 'Control measurements'], papel: ['Marcapáginas calado', 'Compara tu dibujo', 'Pasar al papel de acuarela'], colorear: ['Retocar pieza a pieza', 'Touch up piece by piece', 'Carta de acuarela', 'Watercolour chart', 'Orden para pintar', 'Painting order', 'Más opciones', 'More options', 'Tandas de pintura', 'Painting batches', 'Al pintar con acuarela', 'When painting with watercolour', 'Cuánta mezcla preparar', 'How much mix to prepare'], obra: ['Formato y composición', 'Format and composition', 'Dónde se corta el patrón', 'Where the pattern is cut', 'El marco', 'The border', 'Banda para rotular', 'Lettering band', 'Verla colgada', 'See it hung', 'Prueba de valores', 'Value check', 'Presentarla', 'Cartela de la obra', 'Acabar y exponer', 'Medidas de control', 'Control measurements'], '*': ['Tu dibujo en fotos'] };
   function plegar(etapa) {
     const tit = [...(PLEGAR[etapa] || []), ...PLEGAR['*']], ab = EST.abiertas || (EST.abiertas = {});
     $('etapa').querySelectorAll('section.tarj').forEach(sec => {
@@ -342,6 +351,8 @@
       while (sec.firstChild) d.appendChild(sec.firstChild);
       d.insertBefore(sm, d.firstChild); sec.appendChild(d); d.open = !!ab[k];
       d.addEventListener('toggle', () => { ab[k] = d.open; guardar(); });
+      // 3.35 · al abrir una con el dedo se cierran las demás de la etapa: una sola abierta cada vez
+      sm.addEventListener('click', () => { if (!d.open) $('etapa').querySelectorAll('details.plegable[open]').forEach(o => { if (o !== d && !o.contains(d) && !o.classList.contains('maq')) o.open = false; }); });
     });
   }
 
@@ -839,7 +850,8 @@
   function palDe(pat, cols) { const { caras } = CARAS.calcular(pat); return (pat.propias || []).find(p => caras.every((c, i) => String(cols[i] || '').toLowerCase() === String(p.porGrupo[c.g] || '').toLowerCase())); }
   function cintaColores(pat, cols, L) {
     L = L || LINEAS.tinta; const pal = palDe(pat, cols), u = PP(pat.id).cintaUsr || {};
-    const rib = u.rib || (pal ? pal.cinta : pat.cinta.o ? '#ffffff' : L[1]), out = u.out || (pal ? pal.contorno : L[1]);
+    // 3.36: con una paleta que no es del alicatado, la cinta (o las juntas) lleva el color que le toca con esa paleta (st.junta, del kit)
+    const jun = PP(pat.id).junta, rib = u.rib || (pal ? pal.cinta : /^#[0-9a-f]{6}$/i.test(jun || '') ? jun : pat.cinta.o ? '#ffffff' : L[1]), out = u.out || (pal ? pal.contorno : L[1]);
     const tipos = (pat.cintas || []).map((_, k) => (u.tipos && u.tipos[k]) || (u.rib ? u.rib : pal && pal.cintas ? pal.cintas[k] : rib));
     return { rib, out, tipos };
   }
@@ -918,6 +930,7 @@
   // ---------- 3.11 · Tandas de pintura y plantilla numerada ----------
   // Nombre de un color: la pintura de la carta elegida (si hay) o el nombre en su paleta
   function nombreColor(h) {
+    const ag = ACUARELA.nombreAguada(EST.carta, h); if (ag) return ag;   // 3.36: las aguadas de una sola pintura
     const r = CARTAS[EST.carta] && ACUARELA.pintura(EST.carta, h); if (r) return (r[1] ? '' : '≈ ') + ACUARELA.nombre(r[0]);
     return ACUARELA.nombreLibre(h, PALETAS.flatMap(P => P.c));   // 3.21: nunca solo «color» (salía con los colores de «Otro color» o de versiones viejas)
   }
@@ -1055,7 +1068,10 @@
     const el = $('mezcla'); if (!el) return; const L = mezclaDe(pat, st);
     $('tarj-mezcla').hidden = !L;
     if (!L) return;
-    el.innerHTML = L.map(e => `<li><i style="background:${e.h}" aria-hidden="true"></i><span><b>${e.n}</b> · ${esc(e.nombre)}: ${Math.round(e.cm2)} cm² · prepara ${ml(e.cm2 * 0.02 * 1.3)}${e.cm2 * 0.02 * 1.3 >= 5 ? ` (unas ${Math.ceil(e.cm2 * 0.02 * 1.3 / 5)} cucharaditas)` : ''}</span></li>`).join('');
+    // 3.36 · Con una carta elegida, con qué pinturas se hace cada color (las tuyas, si has marcado «Mis pinturas»): una sola con más o menos agua, o dos mezcladas
+    const K = CARTAS[EST.carta] ? EST.carta : '', M = new Set((((EST.mias || {})[K]) || []).map(h => String(h).toLowerCase()));
+    $('mezcla-como').textContent = K ? `Debajo de cada color, cómo sacarlo con ${M.size >= 2 ? 'tus pinturas de ' : 'las pinturas de '}${CARTAS[K].nombre}: una sola con más o menos agua o, si no llega, dos mezcladas (≈ si se queda algo lejos). Está calculado con los colores de la carta en pantalla: prueba la mezcla en un papel aparte antes de pintar.` : 'Elige una carta de acuarela (más arriba) y aquí saldrá también con qué pinturas hacer cada color.';
+    el.innerHTML = L.map(e => `<li><i style="background:${e.h}" aria-hidden="true"></i><span><b>${e.n}</b> · ${esc(e.nombre)}: ${Math.round(e.cm2)} cm² · prepara ${ml(e.cm2 * 0.02 * 1.3)}${e.cm2 * 0.02 * 1.3 >= 5 ? ` (unas ${Math.ceil(e.cm2 * 0.02 * 1.3 / 5)} cucharaditas)` : ''}${K ? `<span class="receta">${(r => !r ? '' : r.t === 'papel' ? 'No se pinta: es el blanco del papel' : r.t === 'una' && r.d < 1 ? `Sin mezclar: la pintura sola, ${r.agua}` : `Mezcla: ${esc(ACUARELA.recetaTxt(r))}`)(ACUARELA.receta(K, e.h, M))}</span>` : ''}</span></li>`).join('');
   }
   function consejosPintar(st, pv, pat) {
     const ap = $('a-papel'); if (ap) ap.hidden = true;
@@ -1072,6 +1088,7 @@
           </section>
           <section class="tarj" id="tarj-mezcla" hidden><h2 style="margin-top:0">Cuánta mezcla preparar</h2>
             <p class="muted" style="margin-top:0">Para tu papel y el tamaño de pieza que elegiste: la superficie de cada color y cuánta mezcla líquida conviene preparar de una vez (lo que empapa una aguada en papel de 300 g, más un 30 % de reserva). Es una orientación: con papel más fino o capas más secas hace falta menos.</p>
+            <p class="muted" id="mezcla-como" style="margin-top:0"></p>
             <ul class="orden-pintar" id="mezcla"></ul>
           </section>`);
     if (pat) { pintarMezcla(pat, st); $('etapa').addEventListener('click', () => setTimeout(() => pintarMezcla(pat, st), 0)); }
@@ -1142,7 +1159,7 @@
       svg: (cols, lin, sel, aqui) => svgColor(pat, cols, lin, sel, 0, aqui),
       vb: () => vbP(H),
       imagen: () => ({ cuerpo: svgColor(pat, st.colores, st.lineas, -1, H), vb: vbP(H), nombre: `mosaico-${pat.id}.png` }),
-      nav, otroColor: !!COL.otroColor, vecinas: PVm, alPintar: () => pintarTandas(st, PVm || VECINAS.deLados(caras)), propias: pat.propias, tituloPropias: 'Colores del alicatado',
+      nav, otroColor: !!COL.otroColor, vecinas: PVm, alPintar: () => pintarTandas(st, PVm || VECINAS.deLados(caras)), propias: pat.propias, tituloPropias: 'Colores del alicatado', tituloOriginal: 'Como el original', tituloVariantes: 'Variantes de este alicatado', reserva: cintaDoble(pat),
       mini: cols => `<svg viewBox="${vbP(H * 0.7)}" aria-hidden="true" focusable="false">${svgColor(pat, cols, st.lineas, -1, H * 0.7)}</svg>`
     });
     cintaEnlazar(pat, st, () => api.pintar());
@@ -2275,6 +2292,8 @@
             <label class="campo mt"><span>Autor o autora</span><input type="text" id="ct-autor" autocomplete="name"></label>
             <div class="ob-dos mt"><label class="campo"><span>Año</span><input type="text" id="ct-anio" inputmode="numeric"></label><label class="campo"><span>Medidas (alto × ancho)</span><input type="text" id="ct-med"></label></div>
             <label class="campo mt"><span>Técnica</span><input type="text" id="ct-tec"></label>
+            <label class="campo mt"><span>Pinturas</span><textarea id="ct-pint" rows="2" aria-describedby="ct-pint-n"></textarea></label>
+            <p class="muted" id="ct-pint-n" style="margin:4px 0 0">Las pinturas con las que has pintado el dibujo (las pone la app si elegiste una carta de acuarela en «5 · Pintar»). Salen en la cartela y en la ficha; si lo dejas vacío, no salen.</p>
             <label class="campo mt"><span>Sobre el patrón (para la ficha)</span><textarea id="ct-texto" rows="4"></textarea></label>
             <div class="ops mt"><button id="ct-pdf">🏷 Cartela (10 × 6,5 cm)</button><button id="ct-ficha">📄 Ficha A5 con la construcción</button><button id="ct-rehacer">Volver a los textos de la app</button></div>
             <p class="muted" id="ct-msg" role="status" style="margin:6px 0 0"></p>
@@ -2407,12 +2426,13 @@ ${pro ? PASOS : FIN + (po ? '' : PUENTE)}
     const textoApp = () => tx(`Patrón de ${pat.lugar} (${pat.ciudad})${COL.fechaObra ? ', ' + COL.fechaObra(pat) : ''}.${fam ? ' ' + fam.titulo + '.' : ''} Trazado a mano con regla y compás y pintado a la acuarela. Fuente: ${fuente}.`,
       `Pattern from ${pat.lugar} (${pat.ciudad})${COL.fechaObra ? ', ' + COL.fechaObra(pat) : ''}. Drawn by hand with ruler and compass and painted in watercolour. Source: ${fuente}.`);
     const C = st.cartela = Object.assign({}, st.cartela || {});
-    const valores = () => ({ titulo: C.titulo || pat.nombre, autor: EST.autorObra || '', anio: C.anio || String(new Date().getFullYear()), med: C.med || '', tec: C.tec || tx('Acuarela y tinta sobre papel de 300 g', 'Watercolour and ink on 300 gsm paper'), texto: C.texto || textoApp() });
-    const llenar = () => { const v = valores(); $('ct-titulo').value = v.titulo; $('ct-autor').value = v.autor; $('ct-anio').value = v.anio; $('ct-tec').value = v.tec; $('ct-texto').value = v.texto; if (v.med) { $('ct-med').value = v.med; $('ct-med').dataset.mano = '1'; } else delete $('ct-med').dataset.mano; };
+    const valores = () => ({ titulo: C.titulo || pat.nombre, autor: EST.autorObra || '', anio: C.anio || String(new Date().getFullYear()), med: C.med || '', tec: C.tec || tx('Acuarela y tinta sobre papel de 300 g', 'Watercolour and ink on 300 gsm paper'), pint: C.pint != null ? C.pint : DIBUJO.pinturasDe(st, EST), texto: C.texto || textoApp() });
+    const llenar = () => { const v = valores(); $('ct-titulo').value = v.titulo; $('ct-autor').value = v.autor; $('ct-anio').value = v.anio; $('ct-tec').value = v.tec; $('ct-pint').value = v.pint; $('ct-texto').value = v.texto; if (v.med) { $('ct-med').value = v.med; $('ct-med').dataset.mano = '1'; } else delete $('ct-med').dataset.mano; };
     [['ct-titulo', 'titulo'], ['ct-anio', 'anio'], ['ct-tec', 'tec'], ['ct-texto', 'texto'], ['ct-med', 'med']].forEach(([id, k]) => { $(id).onchange = () => { C[k] = $(id).value.trim(); if (k === 'med') { if (C.med) $(id).dataset.mano = '1'; else delete $(id).dataset.mano; } st.cartela = C; guardar(); if (k === 'med' && !C.med) pintar(); }; });
+    $('ct-pint').onchange = () => { C.pint = $('ct-pint').value.trim(); st.cartela = C; guardar(); };   // 3.36: vacío a propósito = sin pinturas en la cartela
     $('ct-autor').onchange = () => { EST.autorObra = $('ct-autor').value.trim(); guardar(); };
-    $('ct-rehacer').onclick = () => { for (const k of ['titulo', 'anio', 'tec', 'texto', 'med']) delete C[k]; st.cartela = C; guardar(); llenar(); pintar(); $('ct-msg').textContent = 'Textos de la app puestos de nuevo (el autor se queda).'; };
-    const leer = () => ({ titulo: $('ct-titulo').value.trim() || pat.nombre, autor: $('ct-autor').value.trim(), anio: $('ct-anio').value.trim(), med: $('ct-med').value.trim(), tec: $('ct-tec').value.trim(), texto: $('ct-texto').value.trim() });
+    $('ct-rehacer').onclick = () => { for (const k of ['titulo', 'anio', 'tec', 'texto', 'med', 'pint']) delete C[k]; st.cartela = C; guardar(); llenar(); pintar(); $('ct-msg').textContent = 'Textos de la app puestos de nuevo (el autor se queda).'; };
+    const leer = () => ({ titulo: $('ct-titulo').value.trim() || pat.nombre, autor: $('ct-autor').value.trim(), anio: $('ct-anio').value.trim(), med: $('ct-med').value.trim(), tec: $('ct-tec').value.trim(), pint: $('ct-pint').value.trim(), texto: $('ct-texto').value.trim() });
     $('ct-pdf').onclick = async () => { const G = obraGeo(pat); $('ct-msg').textContent = await DIBUJO.entregar(cartelaPDF(pat, G, leer(), false), `cartela-${pat.id}.pdf`); };
     $('ct-ficha').onclick = async () => { const G = obraGeo(pat); $('ct-msg').textContent = await DIBUJO.entregar(cartelaPDF(pat, G, leer(), true), `ficha-${pat.id}.pdf`); };
     llenar(); pintar();
@@ -2435,6 +2455,8 @@ ${pro ? PASOS : FIN + (po ? '' : PUENTE)}
     if (c.autor || c.anio) lin([c.autor, c.anio].filter(Boolean).join(', '), ficha ? 11 : 9, 0.1);
     if (c.tec) lin(c.tec, ficha ? 10 : 8, 0.3);
     if (c.med) lin(c.med, ficha ? 10 : 8, 0.3);
+    // 3.36: las pinturas; en la cartela, tres líneas como mucho
+    if (c.pint) { const pt = ficha ? 9 : 7, P = partir(tx('Pinturas: ', 'Paints: ') + c.pint, ww, pt), n = ficha ? P.length : Math.min(3, P.length); P.slice(0, n).forEach((l, i) => { doc.texto(x0 + m, y, i === n - 1 && n < P.length ? l.replace(/[ ,.;:]*\S*$/, '…') : l, pt, 0.3, true); y += pt * 0.045; }); }
     if (!ficha) { if (c.texto) { y += 0.15; lin(partir(c.texto, 999, 7).join(' ').split('. ')[0].replace(/\.?$/, '.'), 7, 0.4); } return doc.blob(); }
     y += 0.4; doc.linea(x0 + m, y, x0 + w - m, y, 0.6, 0.15); y += 0.6;
     if (c.texto) { lin(c.texto, 9, 0.2); y += 0.3; }

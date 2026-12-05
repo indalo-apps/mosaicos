@@ -22,4 +22,9 @@ for(const [tplRel,destRel] of PAGINAS){
   if(process.argv.includes('--ver')){const ok=fs.existsSync(dest)&&fs.readFileSync(dest,'utf8')===html;if(!ok)mal++;console.log(ok?destRel+' al día':destRel+' NO está al día: ejecuta node herramientas/construir.js');}
   else{fs.writeFileSync(dest,html);console.log(destRel+' construido:',(html.length/1024).toFixed(0),'KB');}
 }
+// 3.35: el diccionario de inglés de Estrellas, Rosetas y los alicatados sale en un archivo aparte (en-textos.js), que las páginas
+// solo piden con el idioma en inglés (antes iba entero, 270 KB, dentro de cada una de las tres)
+{const dest=path.join(raiz,'en-textos.js'),txt='/* Mosaicos · diccionario de inglés (se construye desde src/patrones/ingles-textos.js) */\n'+fs.readFileSync(path.join(src,'patrones/ingles-textos.js'),'utf8');
+  if(process.argv.includes('--ver')){const ok=fs.existsSync(dest)&&fs.readFileSync(dest,'utf8')===txt;if(!ok)mal++;console.log(ok?'en-textos.js al día':'en-textos.js NO está al día: ejecuta node herramientas/construir.js');}
+  else{fs.writeFileSync(dest,txt);console.log('en-textos.js construido:',(txt.length/1024).toFixed(0),'KB');}}
 process.exit(mal?1:0);

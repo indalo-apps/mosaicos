@@ -1,11 +1,11 @@
 // 3.22 · «Empezar por la obra»: en «1 · Tu papel» se elige «Una obra para colgar» y de la obra salen las medidas de todas las etapas.
 // Uso: node pruebas/con-servidor.js pruebas/obra-proyecto.js
-const { chromium } = require('playwright');
+const { chromium } = require('playwright'); require('./abrir-plegables')(chromium);
 let ok = 0, mal = 0; const comp = (c, m) => c ? ok++ : (mal++, console.log('✗ ' + m));
 const num = s => +String(s).replace(',', '.');
 (async () => {
   const b = await chromium.launch({ executablePath: process.env.CHROME || undefined, args: ['--no-sandbox'] });
-  const U = 'http://127.0.0.1:8765/';
+  const U = (process.env.BASE || 'http://127.0.0.1:8765/');
   for (const idioma of ['es', 'en']) {
     const p = await b.newPage({ viewport: { width: 390, height: 844 }, locale: idioma === 'en' ? 'en-US' : 'es-ES', acceptDownloads: true });
     const errores = []; p.on('pageerror', e => errores.push(e.message));

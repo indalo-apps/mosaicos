@@ -2,7 +2,7 @@
 // y con el aviso amarillo de instalar puesto: dibujo fijo como mucho un tercio, texto del paso a la vista tras «Siguiente»,
 // nada de menos de 44 px, nada que se salga por la derecha (también con letra «Muy grande») y el aviso no tapa los botones.
 const { chromium } = require('playwright');
-const URL0 = 'http://localhost:8765/rosetas.html';
+const URL0 = (process.env.BASE_L || 'http://localhost:8765/') + 'rosetas.html';
 global.GEO = require('../../src/dibujo/geometria.js');
 const PAT = require('../../src/rosetas/js/patrones.js');
 const UA = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Mobile/15E148 Safari/604.1';

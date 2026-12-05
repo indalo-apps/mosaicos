@@ -51,6 +51,71 @@ const ACUARELA = (function () {
   }
   // El nombre que se enseña: exacto en la lista, el más parecido (≈) o la descripción; nunca solo «color»
   const nombreLibre = (h, lista) => parecido(h, lista || []) || describir(h);
-  return { pintura, nombre, ordenada, claridad: h => labc(h)[0], describir, parecido, nombreLibre };
+  // ---- Kit 1.10 (Mosaicos 3.36) · Aguadas de una sola pintura y recetas de mezcla ----
+  // Una pintura con más o menos agua sobre el papel blanco: de la pintura tal cual (w = 0) al blanco del papel (w = 1).
+  // Es un modelo sencillo (la capa deja pasar más luz cuanta más agua lleva); en el papel hay que probarlo.
+  const PAPEL = '#fffdf8';
+  const lin = h => hexRgb(h).map(v => { v /= 255; return v > 0.04045 ? Math.pow((v + 0.055) / 1.055, 2.4) : v / 12.92; });
+  const hexDe = L => '#' + L.map(v => { v = Math.max(0, Math.min(1, v)); v = v > 0.0031308 ? 1.055 * Math.pow(v, 1 / 2.4) - 0.055 : 12.92 * v; return Math.round(v * 255).toString(16).padStart(2, '0'); }).join('');
+  const PL = lin(PAPEL), piso = v => Math.max(v, 0.002);
+  const aguar = (L, w) => L.map((v, i) => Math.pow(piso(v), 1 - w) * Math.pow(PL[i], w));
+  const labLin = ([r, g, b]) => { const f = t => t > 0.008856 ? Math.cbrt(t) : 7.787 * t + 16 / 116; const x = f((r * 0.4124 + g * 0.3576 + b * 0.1805) / 0.95047), y = f(r * 0.2126 + g * 0.7152 + b * 0.0722), z = f((r * 0.0193 + g * 0.1192 + b * 0.9505) / 1.08883); return [116 * y - 16, 500 * (x - y), 200 * (y - z)]; };
+  const AGUAS = [[0.78, 'con mucha agua'], [0.5, 'a media agua'], [0, 'con poca agua']];
+  const AG = new Map([[PAPEL, { papel: true, n: 'Blanco del papel' }]]);
+  // Las cuatro aguadas de una pintura, de clara a oscura: [nombre, color]. La primera es el blanco del papel (no se pinta).
+  function aguadas(nombre, hex) {
+    hex = hex.toLowerCase(); const L = lin(hex), o = [['Blanco del papel', PAPEL]];
+    // Las tres aguadas quedan a la misma distancia de claridad entre el papel y la pintura (así se distinguen en el papel)
+    const L0 = labc(hex)[0], Lp = labc(PAPEL)[0], conL = Lt => { let a = 0, b = 1; for (let i = 0; i < 24; i++) { const m = (a + b) / 2; if (labLin(aguar(L, m))[0] < Lt) a = m; else b = m; } return (a + b) / 2; };
+    AGUAS.forEach(([, t], i) => { const h = i < 2 ? hexDe(aguar(L, conL(L0 + (Lp - L0) * (2 - i) / 3))) : hex, n = `${nombre}, ${t}`; if (h !== PAPEL) AG.set(h, { base: hex, n, agua: t }); o.push([n, h]); });
+    return o;
+  }
+  // La pintura oscura de una carta que más se parece a un color (para las paletas de una sola pintura): lo bastante oscura
+  // para que sus aguadas se distingan, y contando más el tono que la claridad
+  function oscura(carta, h) {
+    if (!CARTAS[carta]) return null; const a = labc(h); let m = null, d0 = 1e9;
+    for (const c of CARTAS[carta].colores) { if (/^Crep/.test(c[1])) continue; const b = labc(c[3]); if (b[0] > 54) continue; const Ca = Math.hypot(a[1], a[2]), Cb = Math.hypot(b[1], b[2]), dH = Math.sqrt(Math.max(0, (a[1] - b[1]) ** 2 + (a[2] - b[2]) ** 2 - (Ca - Cb) ** 2)), d = Math.hypot(0.3 * (a[0] - b[0]), 0.5 * (Ca - Cb), dH); if (d < d0) { d0 = d; m = c; } }
+    return m || pintura(carta, h)[0];
+  }
+  // Si un color es una aguada de las de arriba: { base, n, agua } o { papel }; si no, null
+  const aguada = h => AG.get(String(h || '').toLowerCase()) || null;
+  // El nombre de una aguada: el suyo o, con una carta, el de su pintura («≈» si es la más parecida) y el agua; null si no es una aguada
+  function nombreAguada(carta, h) { const a = aguada(h); if (!a) return null; if (a.papel || !CARTAS[carta]) return a.n; const q = pintura(carta, a.base); return `${q[1] ? '' : '≈ '}${nombre(q[0])}, ${a.agua}`; }
+  // Receta de un color con las pinturas de una carta (o solo con las de «mias», si hay al menos dos):
+  // una pintura con más o menos agua o, si no llega, dos pinturas mezcladas (las partes) y el agua.
+  // La mezcla se calcula como la de dos filtros (lo que deja pasar una por lo que deja pasar la otra): es una orientación.
+  const DIL = [[0, 'con poca agua'], [0.3, 'con algo de agua'], [0.55, 'con bastante agua'], [0.78, 'con mucha agua']];
+  const RC = new Map();
+  function receta(carta, h, mias) {
+    if (!CARTAS[carta] || !/^#[0-9a-f]{6}$/i.test(h || '')) return null;
+    const ag = aguada(h);
+    if (ag) { if (ag.papel) return { t: 'papel' }; const r = pintura(carta, ag.base); return { t: 'una', a: r[0], d: r[1] ? 0 : 10, agua: ag.agua }; }
+    let P = CARTAS[carta].colores.filter(c => !/^Crep/.test(c[1]) && labc(c[3])[0] < 93);
+    const M = mias && mias.size >= 2 ? P.filter(c => mias.has(c[3].toLowerCase())) : [];
+    if (M.length >= 2) P = M;
+    const k = [carta, h.toLowerCase(), M.length >= 2 ? M.map(c => c[3]).join() : ''].join('|'); if (RC.has(k)) return RC.get(k);
+    const T = labc(h), dE = A => Math.hypot(A[0] - T[0], A[1] - T[1], A[2] - T[2]);
+    const prueba = Lm => { let m = null; for (const [w, t] of DIL) { const d = dE(labLin(aguar(Lm, w))); if (!m || d < m.d) m = { d, agua: t }; } return m; };
+    const S = P.map(c => { const L = lin(c[3]); return Object.assign({ c, L }, prueba(L)); }).sort((x, y) => x.d - y.d);
+    let r = { t: 'una', a: S[0].c, d: S[0].d, agua: S[0].agua };
+    if (r.d > 5) {
+      const C = S.slice(0, 20); let m = null;
+      for (let i = 0; i < C.length; i++) for (let j = i + 1; j < C.length; j++) for (const [pa, pb] of [[1, 1], [2, 1], [1, 2], [3, 1], [1, 3]]) {
+        const q = pa / (pa + pb), e = prueba(C[i].L.map((v, n) => Math.pow(piso(v), q) * Math.pow(piso(C[j].L[n]), 1 - q)));
+        if (!m || e.d < m.d) m = pa >= pb ? { t: 'mezcla', a: C[i].c, b: C[j].c, pa, pb, d: e.d, agua: e.agua } : { t: 'mezcla', a: C[j].c, b: C[i].c, pa: pb, pb: pa, d: e.d, agua: e.agua };
+      }
+      if (m && m.d < r.d - 2.5) r = m;
+    }
+    RC.set(k, r); return r;
+  }
+  // La receta en palabras («≈» si se queda lejos del color)
+  function recetaTxt(r) {
+    if (!r) return '';
+    if (r.t === 'papel') return 'el blanco del papel (no se pinta)';
+    const lejos = r.d > 9 ? '≈ ' : '';
+    if (r.t === 'una') return `${lejos}${nombre(r.a)}, ${r.agua}`;
+    return `${lejos}${nombre(r.a)} + ${nombre(r.b)} (${r.pa === r.pb ? 'a partes iguales' : `${r.pa} partes y ${r.pb === 1 ? '1 parte' : r.pb + ' partes'}`}), ${r.agua}`;
+  }
+  return { pintura, nombre, ordenada, claridad: h => labc(h)[0], describir, parecido, nombreLibre, PAPEL, aguadas, aguada, nombreAguada, oscura, receta, recetaTxt };
 })();
 if (typeof module !== 'undefined') module.exports = { CARTAS, ACUARELA };

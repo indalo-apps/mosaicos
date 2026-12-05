@@ -34,7 +34,7 @@ const ESTRELLAS_COL = (function () {
 if (typeof module !== 'undefined') module.exports = ESTRELLAS_COL;
 // En la página: la colección para el motor común
 if (typeof window !== 'undefined') window.COLECCION = {
-  nombre: 'Estrellas', pagina: 'estrellas.html', icono: 'estrellas-icono.svg', global: 'ESTRELLAS', clave: 'estrellas-v1', web: 'indalo-apps.github.io/mosaicos/estrellas.html',
+  nombre: 'Estrellas', pagina: 'estrellas.html', icono: 'estrellas-icono.svg', global: 'ESTRELLAS', clave: 'estrellas-v1', pref: 'estrellas-pref-v1', web: 'indalo-apps.github.io/mosaicos/estrellas.html',
   patrones: ESTRELLAS_COL.todos(),
   libros: {
     1: { boton: 'Estrellas', h2: 'Las siete estrellas', corto: 'Siete estrellas, de Bagdad a Fez, con regla y compás.', texto: 'Siete estrellas islámicas de Bagdad, El Cairo, Konya, Delhi, Damasco y Fez, paso a paso, con regla y compás. Del libro «Draw Islamic Geometric Star Patterns» de Eric Broug.' },

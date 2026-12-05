@@ -172,3 +172,10 @@ Colección Rosetas:
 En las dos, los dibujos y textos están rehechos a partir de las construcciones; no se ha copiado ninguna imagen ni texto. Aún no se ha pedido permiso a los autores para la salida pública.
 
 Tipos de letra: Inter y Cormorant Garamond, incluidos en `fonts/` con licencia SIL Open Font License (`fonts/OFL.txt`).
+
+## Desde la 3.35
+
+- **Pruebas**: `pruebas/con-servidor.js` toma un puerto libre (varios grupos pueden correr a la vez) y pasa la dirección a cada prueba en `BASE` (127.0.0.1) y `BASE_L` (localhost, donde la app registra el service worker). Al final saca un resumen: cuenta los «✗» y el código de salida de cada prueba. Las tarjetas secundarias de las etapas salen plegadas; las pruebas que tocan lo de dentro empiezan con `require('./abrir-plegables')(chromium)`.
+- **Inglés aparte**: `herramientas/construir.js` saca `en-textos.js` (desde `src/patrones/ingles-textos.js`); Estrellas, Rosetas y los alicatados solo lo piden con el idioma en inglés, y `sw.js` lo guarda para usarlo sin conexión.
+- **Un solo `ajustes.js` e `idioma.js`** para Estrellas, Rosetas y los alicatados, en `src/patrones/` (la portada sigue con `src/js/ajustes.js`). Cada colección dice dónde guarda letra y tema con `COLECCION.pref`.
+- **Copia de seguridad**: `src/js/copia.js` (Ajustes de la portada) guarda en un archivo las claves `laceria-…`, `mosaicos-…`, `alicatados-…`, `estrellas-…` y `rosetas-…` y las fotos de IndexedDB, y las recupera.

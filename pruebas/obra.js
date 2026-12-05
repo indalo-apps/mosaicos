@@ -1,6 +1,6 @@
 // 3.21 · «6 · Obra» (componer la obra, plantilla, imagen y cartela), los nombres de color en Pintar y «Acabar, enmarcar y exponer».
 // Uso: node pruebas/con-servidor.js pruebas/obra.js
-const { chromium } = require('playwright');
+const { chromium } = require('playwright'); require('./abrir-plegables')(chromium);
 const { ACUARELA } = require('../src/dibujo/acuarela.js');
 let ok = 0, mal = 0; const comp = (c, m) => c ? ok++ : (mal++, console.log('✗ ' + m));
 // Nombres de color: nunca solo «color» (salía en Orden para pintar, Tandas y Cuánta mezcla con colores sin paleta)
@@ -10,7 +10,7 @@ comp(ACUARELA.nombreLibre('#2f7d5c', [['Verde', '#2f7d5b']]) === '≈ Verde', 'u
 comp(ACUARELA.nombreLibre('#2F7D5B', [['Verde', '#2f7d5b']]) === 'Verde', 'mayúsculas: no encuentra el nombre exacto');
 (async () => {
   const b = await chromium.launch({ executablePath: process.env.CHROME || undefined, args: ['--no-sandbox'] });
-  const U = 'http://127.0.0.1:8765/';
+  const U = (process.env.BASE || 'http://127.0.0.1:8765/');
   for (const idioma of ['es', 'en']) {
     const p = await b.newPage({ viewport: { width: 390, height: 844 }, locale: idioma === 'en' ? 'en-US' : 'es-ES', acceptDownloads: true });
     const errores = []; p.on('pageerror', e => errores.push(e.message));

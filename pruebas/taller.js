@@ -8,7 +8,7 @@
 //  · «Recorrido para empezar» (v2.18): sus paradas y sus construcciones existen, y marca la siguiente
 // Uso: node pruebas/con-servidor.js pruebas/taller.js       (CAPTURAS=/tmp/capturas para guardar imágenes)
 const {chromium}=require('playwright');
-const U='http://localhost:8765/index.html',CAP=process.env.CAPTURAS;
+const U=(process.env.BASE_L || 'http://localhost:8765/') + 'index.html',CAP=process.env.CAPTURAS;
 let mal=0,bien=0;const ok=(c,msg)=>{if(c)bien++;else{mal++;console.log('  ✗',msg);}};
 (async()=>{const b=await chromium.launch({executablePath:process.env.CHROME||'/usr/bin/google-chrome'});
   for(const loc of ['es-ES','en-US']){const EN=loc==='en-US';

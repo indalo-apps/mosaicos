@@ -22,6 +22,7 @@ En `src/estrellas/plantilla.html` y `src/rosetas/plantilla.html` (con `../dibujo
 
 ## Versiones
 
+- 1.10 (Mosaicos 3.36): paletas de una sola pintura (`ACUARELA.aguadas`, `aguada`, `oscura`), recetas de mezcla (`ACUARELA.receta`, `recetaTxt`), «Mis pinturas» (`prefs.mias`), color dominante y acento, comparar dos paletas, color de la cinta de cada paleta (`JUNTAS_PAL`, `st.junta`, `reserva`), las paletas del dibujo en dos grupos (`original: true` y variantes), `st.palN` y `DIBUJO.pinturasDe` para la cartela.
 - 1.9 (Mosaicos 3.21): `ACUARELA.describir`, `parecido` y `nombreLibre`; un color que no está en ninguna paleta ni carta sale con el nombre del más parecido (≈) o descrito por su tono y su claridad, nunca solo «color».
 - 1.8 (Mosaicos 3.17): en «Orden para pintar», la cinta no se cuenta por piezas (si es del color del papel, se deja en blanco).
 - 1.2 (Mosaicos 3.3): `propias` en Colorear, paletas del dibujo que se aplican tal cual (cada grupo de piezas con su color: los colores del alicatado original).

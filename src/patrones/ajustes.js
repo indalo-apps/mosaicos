@@ -3,11 +3,13 @@
   const q=s=>document.querySelector(s);
   const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
   const VERSION=(q('meta[name="app-version"]')||{}).content||'dev';
+  // 3.35: un solo archivo para Estrellas, Rosetas y los alicatados; cada colección dice dónde guarda letra y tema (COLECCION.pref)
+  const CLAVE_PREF=(window.COLECCION&&window.COLECCION.pref)||'rosetas-pref-v1';
   const NOVEDADES=NOV.lista(EN);
   const verCmp=(a,b)=>{const x=String(a).split('.').map(Number),y=String(b).split('.').map(Number);for(let i=0;i<3;i++){const d=(x[i]||0)-(y[i]||0);if(d)return d}return 0};
   const EN_WEB=/\.github\.io$/.test(location.hostname)||location.hostname==='localhost';
   // ---- Preferencias: letra y tema ----
-  const PREF=Object.assign({letra:'normal',tema:'auto'},store.get('rosetas-pref-v1',{}));
+  const PREF=Object.assign({letra:'normal',tema:'auto'},store.get(CLAVE_PREF,{}));
   PREF.idioma=(store.get('laceria-pref-v1',{})||{}).idioma||'auto';   // 3.15: el idioma es el mismo en toda la app
   function aplicarPref(){
     const r=document.documentElement;
@@ -19,7 +21,7 @@
     document.querySelectorAll('meta[name="theme-color"]').forEach((m,i)=>m.setAttribute('content',PREF.tema==='claro'?'#24466e':PREF.tema==='oscuro'?'#13171d':(i?'#13171d':'#24466e')));
     document.querySelectorAll('[data-op]').forEach(g=>g.querySelectorAll('button').forEach(b=>{const on=b.dataset.val===PREF[g.dataset.op];b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)}));
   }
-  document.querySelectorAll('[data-op]').forEach(g=>g.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const antes=PREF[g.dataset.op];PREF[g.dataset.op]=b.dataset.val;store.set('rosetas-pref-v1',PREF);aplicarPref();
+  document.querySelectorAll('[data-op]').forEach(g=>g.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const antes=PREF[g.dataset.op];PREF[g.dataset.op]=b.dataset.val;store.set(CLAVE_PREF,PREF);aplicarPref();
     if(g.dataset.op==='idioma'&&antes!==b.dataset.val){const L=store.get('laceria-pref-v1',{})||{};L.idioma=b.dataset.val;store.set('laceria-pref-v1',L);setTimeout(()=>location.reload(),150);}
     void antes;}));
   aplicarPref();

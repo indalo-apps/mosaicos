@@ -5,7 +5,7 @@ const fs = require('fs');
 let ok = 0, mal = 0; const comp = (c, m) => c ? ok++ : (mal++, console.log('✗ ' + m));
 (async () => {
   const b = await chromium.launch({ executablePath: process.env.CHROME || undefined, args: ['--no-sandbox'] });
-  const U = 'http://127.0.0.1:8765/';
+  const U = (process.env.BASE || 'http://127.0.0.1:8765/');
   const p = await b.newPage({ viewport: { width: 390, height: 844 }, locale: 'es-ES', acceptDownloads: true });
   const errores = []; p.on('pageerror', e => errores.push(e.message));
   await p.addInitScript(() => { if (!sessionStorage.getItem('ini')) { localStorage.clear(); localStorage.setItem('laceria-pref-v1', JSON.stringify({ idioma: 'es' })); sessionStorage.setItem('ini', '1'); } });

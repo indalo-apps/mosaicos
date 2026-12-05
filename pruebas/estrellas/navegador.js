@@ -3,9 +3,9 @@
 // Uso: node pruebas/con-servidor.js pruebas/estrellas/navegador.js
 // Desde la 3.1 Estrellas va con el motor común: aquí queda lo propio de Estrellas (libros, estrellas sueltas, mapa, dividir…);
 // Teselar, Colorear el mosaico y En papel de las losetas se prueban con pruebas/estrellas/motor.js
-const { chromium } = require('playwright'), fs = require('fs'), path = require('path');
+const { chromium } = require('playwright'), fs = require('fs'), path = require('path'); require('../abrir-plegables')(chromium);
 const AXE = fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
-const URL0 = 'http://127.0.0.1:8765/estrellas.html';
+const URL0 = (process.env.BASE || 'http://127.0.0.1:8765/') + 'estrellas.html';
 global.GEO = require('../../src/dibujo/geometria.js'); global.TRAZOS = require('../../src/estrellas/js/trazos.js');
 global.TRAZOS2 = require('../../src/estrellas/js/trazos2.js');
 const TODOS_N = require('../../src/estrellas/js/patrones.js').concat(require('../../src/estrellas/js/losetas.js'));
@@ -108,7 +108,7 @@ async function axe(p, donde) {
         if (id === IDS[0]) await axe(p, `${id}/colorear con la carta (${nombre})`);
         // 2.5 · Kit de dibujo: paletas en tres grupos, «Lista de la compra» y sin «Otro color» (descartado en Estrellas)
         const kd = await p.evaluate(() => ({ g: new Set([...document.querySelectorAll('#paletas .grupo-pal')].map(x => x.textContent)).size, t: [...document.querySelectorAll('#paletas button')].every(b => b.querySelectorAll('.pal-tira i').length >= 4), compra: !!document.getElementById('compra') && !document.getElementById('compra').disabled, otro: !!document.getElementById('otro') }));
-        if (kd.g !== 3 || !kd.t || !kd.compra || kd.otro) fallo(`${id}: colorear del kit (${JSON.stringify(kd)})`); else ok++;
+        if (kd.g !== 4 ||   /* 3.36: cuatro grupos, con «De una sola pintura» */ !kd.t || !kd.compra || kd.otro) fallo(`${id}: colorear del kit (${JSON.stringify(kd)})`); else ok++;
         await p.click('#cartas button[data-cv=""]');
         await p.click('#borrar');
       }

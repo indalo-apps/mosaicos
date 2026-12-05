@@ -43,5 +43,5 @@ const FOTOS = (function () {
     ul.onclick = async e => { const b = e.target.closest('[data-k]'); if (!b) return; await borrar(b.dataset.k); msg.textContent = 'Foto borrada.'; pintar(o, ul, null); };
     pintar(o, ul, msg);
   }
-  return { guardar, lista, borrar, tarjeta, enlazar, ETQ, fecha };
+  return { guardar, lista, borrar, restaurar: reg => tx('readwrite', s => s.put(reg)), tarjeta, enlazar, ETQ, fecha };
 })();

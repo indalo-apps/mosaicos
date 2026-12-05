@@ -4,8 +4,8 @@
 // - la portada lleva a Estrellas y a Rosetas, y desde ellas «‹ Mosaicos» vuelve a la portada
 // - sin conexión, cada página sale con su propio contenido (una no pisa a otra en la caché)
 // Uso: node pruebas/con-servidor.js pruebas/colecciones.js
-const { chromium } = require('playwright'), fs = require('fs'), path = require('path');
-const RAIZ = path.join(__dirname, '..'), URL0 = 'http://localhost:8765/';
+const { chromium } = require('playwright'), fs = require('fs'), path = require('path'); require('./abrir-plegables')(chromium);
+const RAIZ = path.join(__dirname, '..'), URL0 = (process.env.BASE_L || 'http://localhost:8765/');
 const PAGINAS = { 'index.html': 'Mosaicos', 'estrellas.html': 'Estrellas', 'rosetas.html': 'Rosetas', 'alicatados.html': 'Alicatados' };
 const AXE = fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
 async function axe0(p, donde) { await p.addScriptTag({ content: AXE }); const r = await p.evaluate(() => axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'] }).then(r => r.violations.map(v => v.id + ': ' + v.nodes.slice(0, 2).map(n => n.target.join(' ')).join(', ')))); comprobar(!r.length, `axe en ${donde}: ${r.join(' | ')}`); }
@@ -99,7 +99,7 @@ for (const f of precache.filter(f => f !== './')) comprobar(fs.existsSync(path.j
     const lista = await p.evaluate(() => NOV.lista(false).length);
     comprobar(lista > 50, 'Novedades: la lista común está incompleta');
     // Una sola lista y «Contacto» siempre a Mosaicos
-    for (const f of ['src/js/ajustes.js', 'src/estrellas/js/ajustes.js', 'src/rosetas/js/ajustes.js', 'src/alicatados/js/ajustes.js']) {
+    for (const f of ['src/js/ajustes.js', 'src/patrones/ajustes.js']) {
       const t = leer(f);
       comprobar(!/\["\d+\.\d+",\[/.test(t), `${f}: lleva su propia lista de novedades`);
       comprobar(!/store\.(get|set)\('[a-z]+-version'/.test(t), `${f}: apunta la versión vista con su propia clave`);
@@ -125,7 +125,7 @@ for (const f of precache.filter(f => f !== './')) comprobar(fs.existsSync(path.j
     const z = await p.evaluate(() => { const st = JSON.parse(localStorage.getItem('alicatados-v1')).p.zaguan; return { n: Object.keys(st.colores).length, rib: (document.getElementById('cc-rib') || {}).value, g: [...document.querySelectorAll('#dib .cinta-g')].map(x => x.getAttribute('style')).join('|') }; });
     comprobar(z.n > 10 && z.rib === '#ff0000' && /#ff0000/.test(z.g), `Alicatados: no toman los colores guardados en Mosaicos (${JSON.stringify(z)})`);
     await p.goto(URL0 + 'alicatados.html#e/damas36/colorear'); await p.waitForTimeout(1000);
-    await p.evaluate(() => { const b = [...document.querySelectorAll('[data-p]')].find(x => /^\s*Alhambra/.test(x.textContent) || /Alhambra/.test(x.getAttribute('aria-label') || '')); if (b) b.click(); }); await p.waitForTimeout(400);
+    await p.evaluate(() => { const b = [...document.querySelectorAll('[data-p]')].find(x => /^\s*Como en la Alhambra/.test(x.textContent)); if (b) b.click(); }); await p.waitForTimeout(400);
     const d = await p.evaluate(() => ({ t: [...document.querySelectorAll('#cinta-col input')].map(i => i.value), g: [...document.querySelectorAll('#dib .cinta-g')].length }));
     comprobar(d.t.length === 4 && d.t[2] !== d.t[3] && d.g >= 3, `Damas 36: las dos cintas no salen de colores distintos (${JSON.stringify(d)})`);
     await p.evaluate(() => { const i = document.getElementById('cc-rib'); i.value = '#123456'; i.dispatchEvent(new Event('input', { bubbles: true })); }); await p.waitForTimeout(300);
@@ -234,7 +234,7 @@ for (const f of precache.filter(f => f !== './')) comprobar(fs.existsSync(path.j
   // 3.5 · Auditoría: claro y oscuro, consejo de color, centros de cada pieza, tamaño por defecto, repaso y porqué
   await p.goto(URL0 + '#a/felipe/trazado'); await p.waitForTimeout(600);
   // 3.10: orden del trabajo en papel; en Mosaicos, Calcar va antes que Pintar
-  comprobar(await p.$$eval('#barra-etapas [role=tab]', x => x.map(b => b.textContent.replace(/^\d/, '')).join(',')) === 'Tu papel,Trazar,Teselar,Calcar,Pintar,Obra', 'Mosaicos: las etapas no van en el orden Tu papel, Trazar, Teselar, Calcar, Pintar');
+  comprobar(await p.$$eval('#barra-etapas [role=tab]', x => x.map(b => b.textContent.replace(/^[\d✓]/, '').replace(/ \((hecha|done)\)$/, '')).join(',')) === 'Tu papel,Trazar,Teselar,Calcar,Pintar,Obra', 'Mosaicos: las etapas no van en el orden Tu papel, Trazar, Teselar, Calcar, Pintar');
   await p.evaluate(() => localStorage.clear());
   await p.goto(URL0 + '#a/zaguan/trazado'); await p.waitForTimeout(500);
   await p.goto(URL0 + 'estrellas.html#e/ben-yusuf/proyecto'); await p.waitForTimeout(600);
@@ -252,7 +252,7 @@ for (const f of precache.filter(f => f !== './')) comprobar(fs.existsSync(path.j
   const rep = await p.$$eval('.repaso a', x => x.map(a => a.getAttribute('href')));
   comprobar(rep.join() === 'index.html#c/tri-hex,index.html#c/estrellas,index.html#glosario', `Rosetas: enlaces de repaso ${rep}`);
   for (const h of rep.slice(0, 2)) { await p.goto(URL0 + h); await p.waitForTimeout(400); comprobar(/^(Triángulo|Polígonos)/.test(await p.textContent('#titulo')), `El enlace ${h} no abre la construcción`); }
-  await p.goto(URL0 + 'index.html#glosario'); await p.waitForTimeout(400); comprobar(await p.isVisible('#dlg-glosario'), '#glosario no abre el glosario');
+  await p.goto(URL0 + 'index.html#glosario'); await p.waitForSelector('#dlg-glosario', { state: 'visible', timeout: 4000 }).catch(() => { }); comprobar(await p.isVisible('#dlg-glosario'), '#glosario no abre el glosario');
   await p.evaluate(() => localStorage.clear());
   // Sin conexión: el service worker guarda cada página con su nombre
   await p.goto(URL0); await p.waitForTimeout(300);
@@ -285,7 +285,7 @@ for (const f of precache.filter(f => f !== './')) comprobar(fs.existsSync(path.j
   // 3.10: las etapas en el orden del trabajo en papel; «Tu papel» y «Calcar» se reparten las tarjetas; Pintar sin «Siguiente: en papel»
   for (const [pg, id, ets] of [['estrellas.html', 'kairuan', 'Tu papel,Trazar,Teselar,Calcar,Pintar,Obra'], ['estrellas.html', 'fez', 'Tu papel,Trazar,Calcar,Pintar,Obra'], ['rosetas.html', 'malaga', 'Tu papel,Trazar,Teselar,Calcar,Pintar,Obra'], ['alicatados.html', 'zaguan', 'Tu papel,Trazar,Teselar,Calcar,Pintar,Obra']]) {
     await p.goto(URL0 + pg + '#e/' + id + '/proyecto'); await p.waitForTimeout(400);
-    const et = await p.$$eval('.etapas [data-et]', x => x.map(b => b.textContent.replace(/^\d/, '')).join(','));
+    const et = await p.$$eval('.etapas [data-et]', x => x.map(b => b.textContent.replace(/^[\d✓]/, '').replace(/ \((hecha|done)\)$/, '')).join(','));
     comprobar(et === ets, `${pg} ${id}: etapas «${et}»`);
     const vis = () => p.evaluate(() => ['pp', 'pt', 'lista', 'pq', 'pp-sig', 'cc-sig'].filter(i => { const e = document.getElementById(i); return e && e.offsetParent !== null; }).join(','));
     const v1 = await vis(); comprobar(v1 === (id === 'fez' ? 'pp,lista,pp-sig' : 'pp,pt,lista,pp-sig'), `${pg} ${id}: en «Tu papel» se ve ${v1}`); // 3.17: las medidas también en Tu papel

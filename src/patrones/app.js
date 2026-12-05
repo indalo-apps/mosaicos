@@ -162,6 +162,9 @@
     $(id).onclick = e => { const b = e.target.closest('[data-g]'); if (!b) return; const d = +b.dataset.g; st.giroMos = d === 0 ? 0 : giroDe(pat) - d; st.giroMos = ((st.giroMos % 360) + 540) % 360 - 180; guardar(); pon(); alCambiar(); };
     pon();
   }
+  // 3.38 · Rectas de una vista en un solo trazo (en vez de un <line> cada una)
+  const segR = (rr, p1, p2) => { rr.push('M' + f(p1.x) + ' ' + f(-p1.y) + 'L' + f(p2.x) + ' ' + f(-p2.y)); };
+  const pathR = (rr, cls) => rr.length ? `<path class="${cls}" d="${rr.join('')}"/>` : '';
   function mosaico(pat, h, o) {
     o = o || {};
     const segs = CARAS.motivo(pat), bs = CARAS.bordes(pat), D = CARAS.desplazamientos(pat, h * 1.5 + 1.5), M = GEO.mapE;
@@ -712,13 +715,14 @@
     function pintarObra() {
       const k = CO.caja, B = CARAS.bordes(pat), C = CARAS.copias(pat), base = CARAS.tintaDe(pat), Rr = CO.h + 2 * Math.max(GEO.len(pat.rep.v1), GEO.len(pat.rep.v2));
       const cen = b => GEO.P(b.v.reduce((s, p) => s + p.x, 0) / b.v.length, b.v.reduce((s, p) => s + p.y, 0) / b.v.length), q0 = cen(B[0]), lista = [];
-      let o = '';
+      let o = ''; const rr = [];
       for (const d of CARAS.desplazamientos(pat, Rr)) C.forEach((m, kk) => {
         const v = B[kk].v.map(q => GEO.add(q, d)), [x0, x1, y0, y1] = cajaPts(v);
         if (x1 < k[0] || x0 > k[1] || y1 < k[2] || y0 > k[3]) return;
         const c = GEO.add(cen(B[kk]), d); lista.push({ d, k: kk, x: c.x - q0.x, y: c.y - q0.y });
-        const mueve = q => GEO.add(CARAS.aplica(m, q), d); o += base.map(([a, b]) => el(GEO.seg(mueve(a), mueve(b)), 't0')).join('');
+        const mueve = q => GEO.add(CARAS.aplica(m, q), d); for (const [a, b] of base) segR(rr, mueve(a), mueve(b));
       });
+      o += pathR(rr, 't0');
       const mk = marcar ? marcas(lista, true) : { svg: '', nU: 0, nR: 0 }, s = 0.025 * Math.max(k[1] - k[0], k[3] - k[2]), sim = simet ? simetrias(k, s) : null;
       const kk = [k[0] - 0.4 * red.sx, k[1] + 0.4 * red.sx, k[2] - 0.4 * red.sy, k[3] + 0.4 * red.sy];
       dib.setAttribute('viewBox', vbCaja(kk, 0));
@@ -758,12 +762,13 @@
       if (forma === 'obra') return pintarObra();
       if (forma !== 'piezas') return pintarRombo();
       const { lista } = piezasMosaico(pat, cols, filas), B = CARAS.bordes(pat), M = CARAS.copias(pat), base = CARAS.tintaDe(pat);
-      let o = '', pts = [];
+      let o = '', pts = []; const rr = [];
       lista.forEach(t => {
         const mueve = q => GEO.add(CARAS.aplica(M[t.k], q), t.d);
-        o += base.map(([a, b]) => el(GEO.seg(mueve(a), mueve(b)), 't0')).join('');
+        for (const [a, b] of base) segR(rr, mueve(a), mueve(b));
         pts.push(...B[t.k].v.map(q => GEO.add(q, t.d)));
       });
+      o += pathR(rr, 't0');
       const mk = marcar ? marcas(lista) : { svg: '', nU: 0, nR: 0 }, caja = cajaPts(pts), sim = simet ? simetrias(caja, red.sx / 22) : null;
       const gi = giroDe(pat); ponerVB(pts, gi);
       cajaV = caja; dib.innerHTML = defsRayado(red.sx) + gGiro(gi, o + mk.svg + (sim ? sim.svg : '') + redSvg(caja) + juegoSvg(caja));
@@ -1473,7 +1478,7 @@
       const g = ok ? capasPapel(pat, que === 'numerada' ? 'dibujo' : que) : '';
       $('vista').innerHTML = DIBUJO.vistaPapel(M, `Vista del papel ${Q.p === 'medida' ? 'a medida' : Q.p} y la circunferencia de partida de radio ${cm(M.R)}`, s => !ok ? '' :
         (que === 'numerada' ? (N0 => rellenosVista(N0, s) + `<g font-family="sans-serif" text-anchor="middle" dominant-baseline="central" fill="#1f1d1a">${N0.nums.map(q => numVista(q, s)).join('')}</g>`)(numerosPapel(pat, M)) : '') +
-        (M.obra ? obraMarco(pat, M.obra).lineas.map(([a, b, c, d]) => `<line x1="${(a * s).toFixed(2)}" y1="${(b * s).toFixed(2)}" x2="${(c * s).toFixed(2)}" y2="${(d * s).toFixed(2)}" stroke="#1f1d1a" stroke-width="1"/>`).join('') : '') +
+        (M.obra ? ((L4) => L4.length ? `<path d="${L4.map(([a, b, c, d]) => `M${(a * s).toFixed(2)} ${(b * s).toFixed(2)}L${(c * s).toFixed(2)} ${(d * s).toFixed(2)}`).join('')}" fill="none" stroke="#1f1d1a" stroke-width="1"/>` : '')(obraMarco(pat, M.obra).lineas) : '') +
         `<g transform="translate(${M.cx * s} ${M.cy * s}) scale(${M.R * s})" style="--d-cons:#a39d91;--d-tinta:#1f1d1a" class="dib">${g}</g><path d="M${M.cx * s - 4} ${M.cy * s}h8M${M.cx * s} ${M.cy * s - 4}v8" stroke="#b3261e" stroke-width="1.2"/>` + DIBUJO.radioEnVista(M.cx * s, M.cy * s, M.R * s, `R ${cm(M.R)}`));
     }
     const dibujar = (doc, M) => {
@@ -1577,11 +1582,11 @@
       $('vista').innerHTML = DIBUJO.vistaPapel(M, `Vista del papel ${Q.p === 'medida' ? 'a medida' : Q.p}, ${mos ? `con ${nn ? `un mosaico de ${nn} × ${nn} (${Bq.piezas === 1 ? '1 pieza' : Bq.piezas + ' piezas'})` : M.obra ? 'tu obra' : 'el mosaico repetido'}${giroDe(pat) && !M.obra ? `, girado ${textoGiro(giroDe(pat))}` : ''}; ${tamTxt(pat, Rd, 'radio de cada pieza ')}` : COL.sinRadio ? `con la ${tamTxt(pat, M.R)}` : `con la circunferencia de radio ${cm(M.R)}`}`, s => {
         const cx = M.cx * s, cy = M.cy * s, R = M.R * s;
         if (ok && mos) {
-          const T = mosaicoPapel(pat, M, Rd), mc = (T.marco || []).map(([a, b, c, d]) => `<line x1="${f(a * s)}" y1="${f(b * s)}" x2="${f(c * s)}" y2="${f(d * s)}" stroke="#1f1d1a" stroke-width="1"/>`).join(''), ln = (r, a) => `<line x1="${f(r[0].x * s)}" y1="${f(r[0].y * s)}" x2="${f(r[1].x * s)}" y2="${f(r[1].y * s)}" ${a}/>`;
+          const T = mosaicoPapel(pat, M, Rd), mc = ((L4) => L4.length ? `<path d="${L4.map(([a, b, c, d]) => `M${f(a * s)} ${f(b * s)}L${f(c * s)} ${f(d * s)}`).join('')}" fill="none" stroke="#1f1d1a" stroke-width="1"/>` : '')(T.marco || []), lnP = (rs, at) => rs.length ? `<path d="${rs.map(r => `M${f(r[0].x * s)} ${f(r[0].y * s)}L${f(r[1].x * s)} ${f(r[1].y * s)}`).join('')}" fill="none" ${at}/>` : '', ln = (r, a) => `<line x1="${f(r[0].x * s)}" y1="${f(r[0].y * s)}" x2="${f(r[1].x * s)}" y2="${f(r[1].y * s)}" ${a}/>`;
           let gu = ''; if (st.guias !== false) pintarGuias(T, (a, b, c, d) => { gu += `<line x1="${f(a * s)}" y1="${f(b * s)}" x2="${f(c * s)}" y2="${f(d * s)}"/>`; }, (x, y, r) => { gu += `<circle cx="${f(x * s)}" cy="${f(y * s)}" r="${f(r * s)}"/>`; });
-          if (que === 'numerada') { const N0 = numerosPapel(pat, M); return rellenosVista(N0, s) + T.tinta.map(r => ln(r, 'stroke="#1f1d1a" stroke-width=".8" stroke-linecap="round"')).join('') + `<g font-family="sans-serif" text-anchor="middle" dominant-baseline="central" fill="#1f1d1a">${N0.nums.map(q => numVista(q, s)).join('')}</g>` + mc; }
+          if (que === 'numerada') { const N0 = numerosPapel(pat, M); return rellenosVista(N0, s) + lnP(T.tinta, 'stroke="#1f1d1a" stroke-width=".8" stroke-linecap="round"') + `<g font-family="sans-serif" text-anchor="middle" dominant-baseline="central" fill="#1f1d1a">${N0.nums.map(q => numVista(q, s)).join('')}</g>` + mc; }
           // 3.17: el borde de cada pieza, grueso y a trazos (se distingue por grosor, no por color); las cruces, finas y por debajo
-          return (gu ? `<g class="guias" fill="none" stroke="#b3261e" stroke-width=".6" opacity=".55">${gu}</g>` : '') + T.tinta.map(r => ln(r, 'stroke="#1f1d1a" stroke-width=".8" stroke-linecap="round"')).join('') + T.bordes.map(r => ln(r, 'class="borde-pieza" stroke="#57514a" stroke-width="2.2" stroke-dasharray="6 3.5" stroke-linecap="butt"')).join('') + mc;
+          return (gu ? `<g class="guias" fill="none" stroke="#b3261e" stroke-width=".6" opacity=".55">${gu}</g>` : '') + lnP(T.tinta, 'stroke="#1f1d1a" stroke-width=".8" stroke-linecap="round"') + T.bordes.map(r => ln(r, 'class="borde-pieza" stroke="#57514a" stroke-width="2.2" stroke-dasharray="6 3.5" stroke-linecap="butt"')).join('') + mc;
         }
         if (!ok) return '';
         return `<g transform="translate(${cx} ${cy}) scale(${R})" style="--d-cons:#a39d91;--d-tinta:#1f1d1a" class="dib">${g}</g>
@@ -2143,7 +2148,9 @@
   // Las vistas pequeñas (la pared y la prueba de valores) van así, para no llenar la página de miles de piezas.
   // 3.38 · Para las vistas pequeñas: coordenadas con dos decimales y, si aun así pesa mucho, sin el relleno de las piezas (en 100 píxeles no se ve)
   function aligerar(svg) {
-    svg = svg.replace(/ d="([^"]*)"/g, (m, d) => ' d="' + d.replace(/(-?\d+\.\d\d)\d+/g, '$1') + '"');
+    const redondea = (n, sinRepetir) => { svg = svg.replace(/ d="([^"]*)"/g, (m, d) => { d = d.replace(n, '$1'); return ' d="' + (sinRepetir ? [...new Set(d.split('M'))].join('M') : d) + '"'; }); };
+    redondea(/(-?\d+\.\d\d)\d*/g, false);
+    if (svg.length > 2500000) redondea(/(-?\d+\.\d)\d*/g, true);   // una sola cifra decimal y sin trazos repetidos
     if (svg.length > 1200000) svg = svg.replace(/<path class="cara"[^>]*\/>/g, '');
     if (svg.length > 1200000 && (svg.match(/<g class="cinta-g"/g) || []).length > 1) svg = svg.replace(/<g class="cinta-g"[^>]*>.*?<\/g>/, '');   // el contorno de la cinta, que repite su trazado
     return svg;

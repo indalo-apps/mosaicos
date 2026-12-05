@@ -47,7 +47,7 @@ let ok = 0, mal = 0; const comp = (c, m) => c ? ok++ : (mal++, console.log('✗ 
     } else {
       // Estrella suelta: la plantilla de Calcar lleva el marco de la obra
       const vista = await p.evaluate(() => document.getElementById('vista').innerHTML);
-      comp(/<line [^>]*stroke="#1f1d1a" stroke-width="1"/.test(vista), `${T}: la vista de Calcar no dibuja el marco de la obra`);
+      comp(/<(?:line|path) [^>]*stroke="#1f1d1a" stroke-width="1"/.test(vista), `${T}: la vista de Calcar no dibuja el marco de la obra`);
       const [d] = await Promise.all([p.waitForEvent('download', { timeout: 10000 }).catch(() => null), p.click('#pdf')]);
       comp(d && /\.pdf$/.test(d.suggestedFilename()), `${T}: la plantilla de la estrella suelta no se descarga`);
     }

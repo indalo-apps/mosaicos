@@ -4,6 +4,7 @@
    herramientas/version.js añade aquí cada versión (en español y en inglés). */
 const NOV=(function(){
   const NOVEDADES_EN=[
+    ["3.39",["🛠 Fix: the Tile and Trace views are much lighter with very detailed tilings and large frames (jambs, Felipe II…), and the “Your frame” previews are lighter still"]],
     ["3.38",["🛠 Fix: “Your frame” no longer freezes the page on iPhone with large tilings (Twelve-fold wheel, Damas 37): the previews are about seven times lighter"]],
     ["3.37",["🖼 “Your frame”: choose your IKEA frame (20 × 25 to 70 × 100, square and multi-photo) or another, and the app works out the sheet, the cut and the piece","🪟 With the mat the IKEA frame comes with (its real window), without a mat, or with a custom 6 cm one","✨ It suggests several works with a preview: fill the frame, with the title below, a square, a horseshoe arch, a tondo…","🏷 “Present it” and “See it hung” use the frame’s real mat"]],
     ["3.36",["🎨 Palettes: “As in the original” apart from its variations, one-paint palettes (the white of the paper and three washes) and the strap in each palette’s colour","🎯 Dominant colour and accent, and compare two palettes side by side with each colour’s share","🖌 “My paints”: tick the ones you have; palettes say whether they work with them, the shopping list carries only the missing ones and “How much mix to prepare” says which paints make each colour","🏷 The label and the sheet list the paints used"]],
@@ -90,6 +91,7 @@ const NOV=(function(){
     ["1.1",["📲 Installs on your phone like an app","📶 Works offline","🔄 Updates itself"]],
   ];
   const NOVEDADES_ES=[
+    ["3.39",["🛠 Arreglo: las vistas de Teselar y Calcar pesan mucho menos con alicatados muy detallados y marcos grandes (jambas, Felipe II…), y las vistas previas de «Tu marco» se aligeran más"]],
     ["3.38",["🛠 Arreglo: «Tu marco» ya no cuelga la página en el iPhone con alicatados grandes (Rueda de doce, Damas 37): las vistas previas pesan unas siete veces menos"]],
     ["3.37",["🖼 «Tu marco»: elige tu marco de IKEA (20 × 25 a 70 × 100, cuadrados y de varias fotos) u otro, y la app calcula la hoja, el corte y la pieza","🪟 Con el paspartú que trae el marco de IKEA (su ventana real), sin paspartú o con uno a medida de 6 cm","✨ Te propone varias obras con su vista: llenar el marco, con el título debajo, un cuadrado, un arco de herradura, un tondo…","🏷 «Presentarla» y «Verla colgada» usan el paspartú de verdad del marco"]],
     ["3.36",["🎨 Paletas: «Como el original» aparte de sus variantes, paletas de una sola pintura (el blanco del papel y tres aguadas) y la cinta con el color de cada paleta","🎯 Color dominante y acento, y comparar dos paletas una al lado de la otra con la parte de cada color","🖌 «Mis pinturas»: marca las que tienes; las paletas dicen si salen con ellas, la lista de la compra lleva solo las que faltan y «Cuánta mezcla preparar» dice con qué pinturas hacer cada color","🏷 La cartela y la ficha llevan las pinturas usadas"]],

@@ -17,12 +17,15 @@ const num = s => +String(s).replace(',', '.');
       const T = `${pg} ${id} (${idioma})`;
       await p.goto(U + pg + '#e/' + id + '/proyecto'); await p.waitForTimeout(500);
       await p.click('#plan [data-v="obra"]'); await p.waitForSelector('#mr-tarj', { timeout: 8000 }).catch(() => {});
-      comp(await p.isVisible('#mr-tarj'), `${T}: no sale «Ya tengo el marco»`);
-      // Sin medidas: avisa
+      comp(await p.isVisible('#mr-tarj'), `${T}: no sale «Tu marco»`);
+      // 3.37 · Un marco que no es de IKEA: «Otro marco». Sin medidas: avisa
+      await p.click('#mk-t3 [data-v="otro"]'); await p.waitForTimeout(100);
       await p.click('#mr-ver'); await p.waitForTimeout(100);
       comp((await p.textContent('#mr-txt')).length > 10 && !(await p.$('#mr-lista li')), `${T}: sin medidas no avisa`);
       // Con un marco de 40 × 50 por dentro: hoja de 35 × 45 y una lista de patrones
       await p.fill('#mr-w', '40'); await p.fill('#mr-h', '50'); await p.click('#mr-ver'); await p.waitForTimeout(200);
+      comp(/40 × 50/.test(await p.textContent('#mr-txt')), `${T}: sin paspartú, la hoja no es lo que mide el marco por dentro`);
+      await p.click('#mk-pas [data-v="propio"]'); await p.waitForTimeout(150); await p.click('#mr-ver'); await p.waitForTimeout(200);
       const txt = await p.textContent('#mr-txt'), n = await p.$$eval('#mr-lista li', l => l.length);
       comp(/35 × 45/.test(txt) && n >= 1 && n <= 8, `${T}: la hoja no sale 35 × 45 o la lista no tiene entre 1 y 8 patrones (${txt} · ${n})`);
       // Ordenados de menos a más sobrante

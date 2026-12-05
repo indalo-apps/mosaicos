@@ -8,7 +8,7 @@
   © 2026 Carlos Moreno Otto. Todos los derechos reservados.
 -->
 <!-- Colección de la app Mosaicos (indalo-apps/mosaicos), antes app aparte (indalo-apps/estrellas). -->
-<meta name="app-version" content="3.36">
+<meta name="app-version" content="3.37">
 <meta name="theme-color" content="#24466e" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#13171d" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -540,6 +540,7 @@ details.plegable>summary:focus-visible{outline:3px solid var(--accent);outline-o
 
 /* 3.24 · La obra compuesta: la pared a escala, la prueba de valores (dos imágenes y la escala de claro a oscuro) */
 .ob-pared{width:100%;height:auto;display:block;border-radius:10px;border:1px solid var(--line)}
+.mk-props{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}.mk-props li{display:flex;flex-direction:column;gap:6px;border:1px solid var(--line);border-radius:10px;padding:8px}.mk-props img{width:100%;height:120px;object-fit:contain;background:#3a362f;border-radius:6px;padding:6px;box-sizing:border-box}.mk-props div{display:flex;flex-direction:column;gap:4px;flex:1}.mk-props span{font-size:.85em;color:var(--muted)}.mk-props button{margin-top:auto;min-height:44px}
 .ob-valores{display:grid;grid-template-columns:1fr 1fr;gap:10px}.ob-valores figure{margin:0;text-align:center}
 .ob-valores img{width:100%;height:auto;max-height:42vh;object-fit:contain;display:block;border:1px solid var(--line);border-radius:6px;background:#fffdf8}.ob-valores figcaption{font-size:.85em;color:var(--muted);margin-top:4px}
 .ob-escala{list-style:none;margin:10px 0 0;padding:0}.ob-escala li{display:grid;grid-template-columns:28px 28px 1fr auto;gap:8px;align-items:center;margin:4px 0}
@@ -4973,7 +4974,7 @@ if (typeof module !== 'undefined') module.exports = HANKIN;
     plegar(etapa);
   }
   // 3.17 · Tarjetas que se pliegan (Calcar y Pintar eran de 6 a 8 pantallas): se abren al tocar el título y se recuerda
-  const PLEGAR = { teselar: ['Por qué así', 'Why this way', 'Teselar con papel cebolla', 'Tessellating with tracing paper'], proyecto: ['Tu hoja de acuarela', 'Your watercolour sheet', 'Formato y composición', 'Format and composition', 'Ya tengo el marco', 'Banda para rotular', 'Lettering band', 'Medidas de control', 'Control measurements'], papel: ['Marcapáginas calado', 'Compara tu dibujo', 'Pasar al papel de acuarela'], colorear: ['Retocar pieza a pieza', 'Touch up piece by piece', 'Carta de acuarela', 'Watercolour chart', 'Orden para pintar', 'Painting order', 'Más opciones', 'More options', 'Tandas de pintura', 'Painting batches', 'Al pintar con acuarela', 'When painting with watercolour', 'Cuánta mezcla preparar', 'How much mix to prepare'], obra: ['Formato y composición', 'Format and composition', 'Dónde se corta el patrón', 'Where the pattern is cut', 'El marco', 'The border', 'Banda para rotular', 'Lettering band', 'Verla colgada', 'See it hung', 'Prueba de valores', 'Value check', 'Presentarla', 'Cartela de la obra', 'Acabar y exponer', 'Medidas de control', 'Control measurements'], '*': ['Tu dibujo en fotos'] };
+  const PLEGAR = { teselar: ['Por qué así', 'Why this way', 'Teselar con papel cebolla', 'Tessellating with tracing paper'], proyecto: ['Tu hoja de acuarela', 'Your watercolour sheet', 'Formato y composición', 'Format and composition', 'Banda para rotular', 'Lettering band', 'Medidas de control', 'Control measurements'], papel: ['Marcapáginas calado', 'Compara tu dibujo', 'Pasar al papel de acuarela'], colorear: ['Retocar pieza a pieza', 'Touch up piece by piece', 'Carta de acuarela', 'Watercolour chart', 'Orden para pintar', 'Painting order', 'Más opciones', 'More options', 'Tandas de pintura', 'Painting batches', 'Al pintar con acuarela', 'When painting with watercolour', 'Cuánta mezcla preparar', 'How much mix to prepare'], obra: ['Formato y composición', 'Format and composition', 'Dónde se corta el patrón', 'Where the pattern is cut', 'El marco', 'The border', 'Banda para rotular', 'Lettering band', 'Verla colgada', 'See it hung', 'Prueba de valores', 'Value check', 'Presentarla', 'Cartela de la obra', 'Acabar y exponer', 'Medidas de control', 'Control measurements'], '*': ['Tu dibujo en fotos'] };
   function plegar(etapa) {
     const tit = [...(PLEGAR[etapa] || []), ...PLEGAR['*']], ab = EST.abiertas || (EST.abiertas = {});
     $('etapa').querySelectorAll('section.tarj').forEach(sec => {
@@ -6443,7 +6444,37 @@ if (typeof module !== 'undefined') module.exports = HANKIN;
   // 3.27: los polígonos juntos y los tres arcos juntos; «Arco» pasa a «Arco de medio punto»
   const OBRA_FORMA = { rect: 'Rectángulo', cuadrado: 'Cuadrado', rombo: 'Rombo', triangulo: 'Triángulo', hexagono: 'Hexágono', octogono: 'Octógono', dodecagono: 'Dodecágono', tondo: 'Tondo', estrella8: 'Estrella de ocho', arco: 'Arco de medio punto', apuntado: 'Arco apuntado', herradura: 'Arco de herradura' };
   const ROT_SEP = 0.5, MOLDURA = 2, SEP_HOJAS = 6;
-  const MARCOS_TIENDA = [[18, 24], [24, 30], [30, 40], [40, 50], [50, 60], [50, 70], [60, 80], [70, 100], [80, 100], [100, 120]];
+  // 3.37 · Marcos de IKEA (fichas de ikea.com/es comprobadas el 5-12-2026). La medida del nombre es la lámina sin paspartú, es decir, el
+  // hueco del marco por dentro; por fuera mide de 1 a 7 cm más según la serie. v: la ventana del paspartú que trae (ancho × alto, en
+  // vertical), igual en todas las series de ese tamaño; null si no lo trae (FISKBO, HÄCKHAGTORN e YLLEVAD no traen paspartú, y los de
+  // varias fotos traen uno de varias ventanas). Los de 10 × 15 y 13 × 18 no van: su ventana (9 × 14 cm) no da para un mosaico.
+  const MARCOS_IKEA = [
+    ['20x25', 20, 25, [12, 17]], ['21x30', 21, 30, [12, 17]], ['30x40', 30, 40, [20, 29]], ['40x50', 40, 50, [29, 39]], ['50x70', 50, 70, [39, 49]],
+    ['61x91', 61, 91, [49, 69]], ['70x100', 70, 100, [49, 69]],
+    ['25x25', 25, 25, [12, 12]], ['32x32', 32, 32, [19, 19]], ['35x35', 35, 35, [24, 24]], ['50x50', 50, 50, [29, 29]],
+    ['55x28', 55, 28, null], ['46x61', 46, 61, null]];
+  // Los marcos de tienda que se proponen con un paspartú a medida: los de IKEA de una sola lámina, del menor al mayor
+  const MARCOS_TIENDA = MARCOS_IKEA.filter(m => m[1] <= m[2] && m[0] !== '46x61').map(m => [m[1], m[2]]).sort((a, b) => a[0] * a[1] - b[0] * b[1]);
+  const MK_SOLAPE = 3, MK_BLANCO = 1.5;   // la hoja entra 3 cm por debajo del paspartú de IKEA, y por la ventana se ven 1,5 cm de papel blanco
+  // De lo elegido ({ t, o, pas, w, h }) salen el marco en su orientación (w × h por dentro, v la ventana), la hoja W × H y el aire
+  function mkDatos(mk) {
+    if (!mk || !mk.t) return null;
+    let w, h, v = null;
+    if (mk.t === 'otro') { w = +mk.w; h = +mk.h; if (!(w >= 17 && h >= 17 && w <= 205 && h <= 205)) return null; }
+    else {
+      const m = MARCOS_IKEA.find(x => x[0] === mk.t); if (!m) return null; [w, h] = [m[1], m[2]]; v = m[3] ? [...m[3]] : null;
+      if ((mk.o === 'h' && w < h) || (mk.o === 'v' && w > h)) { [w, h] = [h, w]; if (v) v.reverse(); }
+    }
+    const pas = mk.pas === 'ikea' && v ? 'ikea' : mk.pas === 'propio' ? 'propio' : 'sin';
+    let W, H, aire;
+    if (pas === 'ikea') { W = v[0] + 2 * MK_SOLAPE; H = v[1] + 2 * MK_SOLAPE; aire = MK_BLANCO + MK_SOLAPE; }
+    else if (pas === 'propio') { W = w - 5; H = h - 5; aire = 5; }   // como «Ya tengo el marco»: paspartú de 6 cm y 5 cm de aire
+    else { W = w; H = h; aire = Math.max(2.5, Math.round(Math.min(w, h) * 0.1 * 2) / 2); }   // sin paspartú, el papel blanco hace de paspartú
+    return { t: mk.t, o: w > h ? 'h' : 'v', w, h, v, pas, W, H, aire, cuadrado: w === h, mk: { t: mk.t, o: mk.o, pas, w: mk.w, h: mk.h } };
+  }
+  // El marco elegido vale para esta obra si la hoja y el aire siguen siendo los que salieron de él (si luego se cambian a mano, ya no)
+  const mkDe = G => { const K = G && G.o && mkDatos(G.o.mk); return K && G.hojas === 1 && Math.abs(K.W - G.W) < 0.06 && Math.abs(K.H - G.H) < 0.06 && Math.abs(K.aire - G.aire) < 0.06 ? K : null; };
+  const mkNombre = K => K.t === 'otro' ? tx(`tu marco de ${nCm(K.w)} × ${nCm(K.h)} cm`, `your ${nCm(K.w)} × ${nCm(K.h)} cm frame`) : tx(`marco IKEA de ${K.w} × ${K.h} cm`, `IKEA ${K.w} × ${K.h} cm frame`);
   const enObra = () => typeof INGLES !== 'undefined' && !!INGLES, tx = (es, en) => enObra() ? en : es;
   const enT = s => enObra() && INGLES.t ? INGLES.t(s) : s;   // 3.24: un nombre suelto (un color, un tamaño de hoja) dentro de una frase ya en inglés
   const nCm = v => { const s = String(+(+v).toFixed(1)); return enObra() ? s : s.replace('.', ','); };   // 3.24: en inglés, con punto
@@ -6464,8 +6495,9 @@ if (typeof module !== 'undefined') module.exports = HANKIN;
   // y se ordenan los patrones de la colección por lo bien que llenan el hueco con el corte por los centros y la pieza a una medida cómoda
   const MARCO_AIRE = 5, MARCO_PASPARTU = 6;
   const hojaDeMarco = (ew, eh) => [ew - 5, eh - 5];   // obraPaspartu: marco por dentro = hoja + 5 (aire 5, cinta 0,6)
-  function ajustesMarco(W, H) {
-    const banda = OBRA_MARCO.cinta[1], aw = W - 2 * MARCO_AIRE - 2 * banda, ah = H - 2 * MARCO_AIRE - 2 * banda, out = [];
+  function ajustesMarco(W, H, aire) {
+    if (aire == null) aire = MARCO_AIRE;
+    const banda = OBRA_MARCO.cinta[1], aw = W - 2 * aire - 2 * banda, ah = H - 2 * aire - 2 * banda, out = [];
     if (aw < 2 || ah < 2) return out;
     for (const p of PATS) {
       if (suelto(p)) continue;
@@ -6624,10 +6656,18 @@ if (typeof module !== 'undefined') module.exports = HANKIN;
     if (F.pauta) F.pauta.lineas.forEach(([a, b, c, d]) => doc.linea(a, b, c, d, 0.6, 0.12));
   }
   // Paspartú: la ventana deja 1,5 cm de papel blanco alrededor del marco (menos si hay poco aire; la cinta de carrocero tapa unos 2 cm)
+  // 3.37 · Con un marco de IKEA elegido: con su paspartú, la ventana es la del paspartú de IKEA, centrada en la hoja; sin paspartú, se ve
+  // toda la hoja menos el medio centímetro que tapa el marco por cada lado
   function obraPaspartu(G, F) {
-    const [a, b, c, d] = F.fuera, e = Math.max(0.3, Math.min(1.5, G.aire - 2)), vw = c - a + 2 * e, vh = d - b + 2 * e, pw = 6;
-    const ew = vw + 2 * pw, eh = vh + 2 * pw, m = MARCOS_TIENDA.map(([p, q]) => G.W > G.H ? [q, p] : [p, q]).find(([p, q]) => p >= ew - 0.5 && q >= eh - 0.5);
-    return { e, vw, vh, ew, eh, tienda: m, corto: G.aire < 2.5, redonda: G.tipo === 'tondo' };
+    const [a, b, c, d] = F.fuera, K = mkDe(G);
+    if (K && K.pas === 'ikea') {
+      const [vw, vh] = K.v, vx = (G.W - vw) / 2, vy = (G.H - vh) / 2, e = Math.max(0, Math.min(a - vx, b - vy, vx + vw - c, vy + vh - d));
+      return { e, vw, vh, vx, vy, ew: K.w, eh: K.h, tienda: [K.w, K.h], K, corto: false, redonda: false };
+    }
+    if (K && K.pas === 'sin') return { e: G.aire - 0.5, vw: G.W - 1, vh: G.H - 1, vx: 0.5, vy: 0.5, ew: K.w, eh: K.h, tienda: [K.w, K.h], K, corto: false, redonda: false };
+    const e = Math.max(0.3, Math.min(1.5, G.aire - 2)), vw = c - a + 2 * e, vh = d - b + 2 * e, pw = 6;
+    const ew = vw + 2 * pw, eh = vh + 2 * pw, m = K ? [K.w, K.h] : MARCOS_TIENDA.map(([p, q]) => G.W > G.H ? [q, p] : [p, q]).find(([p, q]) => p >= ew - 0.5 && q >= eh - 0.5);
+    return { e, vw, vh, ew, eh, tienda: m, K, corto: G.aire < 2.5, redonda: G.tipo === 'tondo' };
   }
   // op.suf: sufijo del id del recorte (para poner varias vistas en la misma página); op.control: las marcas A-D de las medidas de control
   function obraSVG(pat, G, img, op) {
@@ -6638,7 +6678,7 @@ if (typeof module !== 'undefined') module.exports = HANKIN;
     const F = obraMarco(pat, G), id = (img ? 'obra-ci' : 'obra-cv') + (op.suf || ''), P = obraPaspartu(G, F);
     const poli = q => `<path d="M${q.v.map(([x, y]) => k(x) + ' ' + k(y)).join('L')}Z" fill="${q.c}"${q.par ? ' fill-rule="evenodd"' : ''}/>`;
     const lin = ([a, b, c, d]) => `<line x1="${k(a)}" y1="${k(b)}" x2="${k(c)}" y2="${k(d)}"/>`;
-    const [a, b, c, d] = F.fuera, vx = (a + c) / 2 - P.vw / 2, vy = (b + d) / 2 - P.vh / 2, raya = 'fill="none" stroke="#7a756b" stroke-width="0.05" stroke-dasharray="0.4 0.3"';
+    const [a, b, c, d] = F.fuera, vx = P.vx != null ? P.vx : (a + c) / 2 - P.vw / 2, vy = P.vy != null ? P.vy : (b + d) / 2 - P.vh / 2, raya = 'fill="none" stroke="#7a756b" stroke-width="0.05" stroke-dasharray="0.4 0.3"';
     let extra = '';
     if (!img) {
       extra = (P.redonda ? `<circle cx="${k((a + c) / 2)}" cy="${k((b + d) / 2)}" r="${k(P.vw / 2)}" ${raya}/>` : `<rect x="${k(vx)}" y="${k(vy)}" width="${k(P.vw)}" height="${k(P.vh)}" ${raya}/>`)
@@ -6734,6 +6774,7 @@ if (typeof module !== 'undefined') module.exports = HANKIN;
     const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb}"><style>.t0{fill:none;stroke:var(--d-tinta,#1f1d1a);stroke-width:${(S.trazo * 0.8).toFixed(5)};stroke-linejoin:round;stroke-linecap:round}.cinta-g .t0{stroke-width:var(--cw)}.cara{stroke:none}</style>${S.cuerpo}</svg>`;
     return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(gris ? enGris(svg) : svg);
   }
+  const pasTxt = (P, es) => !P.K || P.K.pas === 'propio' ? (es ? `con paspartú de ${MARCO_PASPARTU} cm` : `with a ${MARCO_PASPARTU} cm mat`) : P.K.pas === 'ikea' ? (es ? 'con el paspartú del marco IKEA' : 'with the IKEA frame’s mat') : (es ? 'sin paspartú' : 'without a mat');
   function paredSVG(pat, L) {
     const SUELO = 250, ALTO = 262, k = v => (+v).toFixed(2), grupos = L.map((G, gi) => {
       const S = obraSVG(pat, G, true, { suf: 'p' + gi }), P = S.P, w = P.ew + 2 * MOLDURA, h = P.eh + 2 * MOLDURA, tot = G.hojas * w + (G.hojas - 1) * SEP_HOJAS;
@@ -6747,9 +6788,9 @@ if (typeof module !== 'undefined') module.exports = HANKIN;
       cuerpo += `<g fill="#b9b2a4" stroke="#8d877b" stroke-width="0.8"><rect x="${k(sx)}" y="${k(sy)}" width="190" height="45" rx="8"/><rect x="${k(sx - 8)}" y="${k(sy + 22)}" width="22" height="55" rx="8"/><rect x="${k(sx + 176)}" y="${k(sy + 22)}" width="22" height="55" rx="8"/><rect x="${k(sx + 10)}" y="${k(sy + 40)}" width="170" height="34" rx="8"/><rect x="${k(sx + 12)}" y="${k(SUELO - 11)}" width="8" height="11"/><rect x="${k(sx + 170)}" y="${k(SUELO - 11)}" width="8" height="11"/></g>`;
       const px = cx + Math.max(g.tot / 2, 103) + 30;
       cuerpo += `<g fill="#8d877b"><circle cx="${k(px)}" cy="${k(SUELO - 159)}" r="11"/><path d="M${k(px - 19)} ${k(SUELO - 144)}q19 -8 38 0l4 62h-9l-3 -30v112h-10v-70h-2v70h-10v-112l-3 30h-9z"/></g>`;
-      const [, , vw, vh] = g.S.vent, wy = top + MOLDURA + MARCO_PASPARTU, igual = g.G.hojas === 1 || g.G.sim;   // con el corte por los centros, todas las hojas son la misma
+      const [, , vw, vh] = g.S.vent, wy = top + MOLDURA + (g.P.eh - vh) / 2, igual = g.G.hojas === 1 || g.G.sim;   // con el corte por los centros, todas las hojas son la misma
       for (let i = 0; i < g.G.hojas; i++) {
-        const fx = cx - g.tot / 2 + i * (g.w + SEP_HOJAS), wx = fx + MOLDURA + MARCO_PASPARTU, cid = 'pared-c' + gi + '-' + i;
+        const fx = cx - g.tot / 2 + i * (g.w + SEP_HOJAS), wx = fx + MOLDURA + (g.P.ew - vw) / 2, cid = 'pared-c' + gi + '-' + i;
         const S = igual || i === g.G.hoja ? g.S : obraSVG(pat, obraGeo(pat, Object.assign({}, g.G.o, { hoja: i })), true, { suf: 'p' + gi + 'h' + i });
         cuerpo += `<rect x="${k(fx + 1.5)}" y="${k(top + 2)}" width="${k(g.w)}" height="${k(g.h)}" fill="#000" opacity="0.18"/><rect x="${k(fx)}" y="${k(top)}" width="${k(g.w)}" height="${k(g.h)}" fill="#33302b"/><rect x="${k(fx + MOLDURA)}" y="${k(top + MOLDURA)}" width="${k(g.P.ew)}" height="${k(g.P.eh)}" fill="#f4f0e6"/>`
           + (g.P.redonda ? `<defs><clipPath id="${cid}"><circle cx="${k(wx + vw / 2)}" cy="${k(wy + vh / 2)}" r="${k(vw / 2)}"/></clipPath></defs>` : '')
@@ -6842,9 +6883,108 @@ if (typeof module !== 'undefined') module.exports = HANKIN;
     $('va-ver').onclick = () => { $('va-cuerpo').innerHTML = valoresHTML(pat, obraGeo(pat)); };
   }
   const tamBi = (pat, R) => !enObra() ? tamTxt(pat, R, 'pieza de radio ') : !COL.sinRadio ? 'piece radius ' + nCm(R) + ' cm' : (() => { const L = ladosPieza(pat); return 'piece of ' + (L.length > 1 ? `${nCm(L[0] * R)} × ${nCm(L[L.length - 1] * R)} cm` : nCm(L[0] * R) + ' cm side'); })();
+  // 3.37 · Las propuestas para un marco: varias formas (con y sin título debajo); en cada una, las repeticiones que dejan la pieza
+  // a una medida cómoda (cerca de 4,5 cm) llenando lo más posible
+  function propuestasMarco(pat, K) {
+    const sl = suelto(pat), rotH = Math.max(2, Math.min(6, Math.round(Math.min(K.W, K.H) * 0.09 * 2) / 2));
+    const base = { p: 'medida', o: 'v', w: K.W, h: K.H, aire: K.aire, marco: 'cinta', corte: 'simetrico', centro: 'pieza', medio: true, hojas: 1, hoja: 0, comp: 'panel', rot: 'no', rotH, mk: K.mk };
+    const tit = tx('con el título debajo', 'with the title below');
+    const L = sl ? [['rect', 'no', tx('La estrella sola', 'The star on its own')], ['rect', 'abajo', tx('La estrella ' + tit, 'The star ' + tit)]]
+      : K.cuadrado ? [['cuadrado', 'no', tx('Cuadrado: llena el marco', 'Square: fills the frame')], ['rect', 'abajo', tx('Rectángulo ' + tit, 'Rectangle ' + tit)], ['tondo', 'no', tx('Círculo (tondo)', 'Circle (tondo)')], ['octogono', 'no', tx('Octógono', 'Octagon')], ['estrella8', 'no', tx('Estrella de ocho', 'Eight-pointed star')]]
+      : [['rect', 'no', K.o === 'h' ? tx('Horizontal: llena el marco', 'Landscape: fills the frame') : tx('Vertical: llena el marco', 'Portrait: fills the frame')], ['rect', 'abajo', (K.o === 'h' ? tx('Horizontal ', 'Landscape ') : tx('Vertical ', 'Portrait ')) + tit], ['cuadrado', 'no', tx('Un cuadrado centrado', 'A centred square')], ['cuadrado', 'abajo', tx('Cuadrado ' + tit, 'Square ' + tit)], ['herradura', 'no', tx('Arco de herradura', 'Horseshoe arch')], ['tondo', 'no', tx('Círculo (tondo)', 'Circle (tondo)')]];
+    const pieza = R => COL.sinRadio ? ladosPieza(pat)[0] * R : R, out = [];
+    for (const [forma, rot, nombre] of L) {
+      const ex = Object.assign({}, base, { forma, rot });
+      if (sl || !periodos(pat).Tx) { const G = obraGeo(pat, Object.assign(ex, { n: sl ? 0 : 1 })); if (G.ok) out.push({ nombre, ex, G }); continue; }
+      const C = [];
+      for (let n = 1; n <= 40; n++) {
+        const G = obraGeo(pat, Object.assign({}, ex, { n })); if (!G.ok) continue; const v = pieza(G.R); if (v < 1.5) break; if (v > 9 || G.falta) continue;
+        C.push({ n, G, v, area: 4 * G.hw * G.hh });
+      }
+      if (!C.length) continue;
+      const amax = Math.max(...C.map(c => c.area));
+      C.forEach(c => { c.nota = 0.5 * Math.abs(c.v - 4.5) + (c.v < 3 || c.v > 7.5 ? 3 : 0) + 10 * (1 - c.area / amax); });
+      const m = C.sort((a, b) => a.nota - b.nota)[0]; out.push({ nombre, ex: Object.assign(ex, { n: m.n }), G: m.G });
+    }
+    return out;
+  }
+  function marcoIkea(pat, modo, o) {
+    const sl = suelto(pat), sel = o.mkSel || (o.mkSel = o.mk ? Object.assign({}, o.mk) : {}), GR = ['mk-t', 'mk-t2', 'mk-t3'];
+    const num = id => parseFloat(String($(id).value).replace(',', '.'));
+    if (sel.t === 'otro') { $('mr-w').value = sel.w || ''; $('mr-h').value = sel.h || ''; }
+    let K = null, P = [];
+    const pintarMk = () => {
+      GR.forEach(g => $(g).querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === sel.t))));
+      const m = MARCOS_IKEA.find(x => x[0] === sel.t), conPas = !!(m && m[3]);
+      if (sel.t && !sel.pas) sel.pas = conPas ? 'ikea' : 'sin';
+      if (sel.pas === 'ikea' && !conPas) sel.pas = 'sin';
+      $('mk-otro').hidden = sel.t !== 'otro';
+      K = mkDatos(sel); $('mk-op').hidden = !K;
+      if ($('mr-ver')) $('mr-ver').closest('.ops').hidden = !K && sel.t !== 'otro';
+      if (!K) { $('mk-props').innerHTML = ''; return; }
+      $('mk-or').hidden = K.cuadrado || sel.t === 'otro';
+      $('mk-o').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === K.o)));
+      $('mk-pas').querySelectorAll('button').forEach(b => { b.hidden = b.dataset.v === 'ikea' && !conPas; b.setAttribute('aria-pressed', String(b.dataset.v === K.pas)); });
+      $('mk-txt').textContent = K.pas === 'ikea' ? tx(`Hoja de acuarela de ${nCm(K.W)} × ${nCm(K.H)} cm: se ve por la ventana del paspartú de IKEA (${K.v[0]} × ${K.v[1]} cm) y entra ${MK_SOLAPE} cm por debajo para sujetarla. Es lo más fácil: el paspartú viene con el marco.`, `A ${nCm(K.W)} × ${nCm(K.H)} cm watercolour sheet: it shows through the IKEA mat’s window (${K.v[0]} × ${K.v[1]} cm) and goes ${MK_SOLAPE} cm under it to hold it. The easiest way: the mat comes with the frame.`)
+        : K.pas === 'sin' ? tx(`Hoja de ${nCm(K.W)} × ${nCm(K.H)} cm, lo que mide el marco por dentro. El borde blanco del papel (${nCm(K.aire)} cm) hace de paspartú.`, `A ${nCm(K.W)} × ${nCm(K.H)} cm sheet, the size of the frame inside. The white edge of the paper (${nCm(K.aire)} cm) acts as the mat.`)
+        : tx(`Hoja de ${nCm(K.W)} × ${nCm(K.H)} cm, con un paspartú de 6 cm que hay que cortar o encargar (de ${nCm(K.w)} × ${nCm(K.h)} cm por fuera).`, `A ${nCm(K.W)} × ${nCm(K.H)} cm sheet, with a 6 cm mat to cut or order (${nCm(K.w)} × ${nCm(K.h)} cm outside).`);
+      P = propuestasMarco(pat, K);
+      const actual = o.mk && mkDatos(o.mk);
+      $('mk-props').innerHTML = P.length ? P.map((q, i) => {
+        const S = obraSVG(pat, q.G, true, { suf: 'mk' + i }), G = q.G, rep = !sl && G.sim ? tx(` · ${nCm(G.cols)} × ${nCm(G.filas)} repeticiones`, ` · ${nCm(G.cols)} × ${nCm(G.filas)} repeats`) : '';
+        const usada = actual && actual.t === K.t && actual.pas === K.pas && actual.o === K.o && o.forma === q.ex.forma && o.rot === q.ex.rot && +o.n === +q.ex.n && Math.abs(+o.w - K.W) < 0.06 && Math.abs(+o.h - K.H) < 0.06;
+        return `<li><img class="ob-mini" alt="${esc(q.nombre)}" src="${obraDato(S)}"><div><b>${esc(q.nombre)}</b><span>${esc(tamBi(pat, G.R) + rep)}</span><button data-i="${i}"${usada ? ' aria-pressed="true"' : ''}>${esc(usada ? tx('Es la que tienes', 'It’s the one you have') : tx('Usar esta', 'Use this one'))}</button></div></li>`;
+      }).join('') : `<li>${esc(tx('Con este marco no sale ninguna obra: elige uno mayor o quita el paspartú.', 'No work fits this frame: choose a bigger one or drop the mat.'))}</li>`;
+    };
+    const elegir = (k, v) => { sel[k] = v; if (k === 't') { delete sel.pas; if (v !== 'otro') delete sel.o; } guardar(); pintarMk(); };
+    GR.forEach(g => { $(g).onclick = e => { const b = e.target.closest('button'); if (b) elegir('t', b.dataset.v); }; });
+    $('mk-o').onclick = e => { const b = e.target.closest('button'); if (b) elegir('o', b.dataset.v); };
+    $('mk-pas').onclick = e => { const b = e.target.closest('button'); if (b) elegir('pas', b.dataset.v); };
+    ['mr-w', 'mr-h'].forEach(id => { $(id).oninput = () => { sel.w = num('mr-w'); sel.h = num('mr-h'); guardar(); pintarMk(); }; });
+    // Usar una propuesta (o un patrón de la lista): la obra toma la hoja, el aire, la forma y las repeticiones, y se vuelve a pintar la página
+    const usar = (pid, ex) => {
+      const q = PP(pid); q.obra = Object.assign({}, OBRA_DEF, q.obra || {}, ex, { mkSel: Object.assign({}, sel) }); delete q.obra.r; q.plan = 'obra'; guardar();
+      if (pid !== pat.id) { location.hash = '#e/' + pid + '/proyecto'; return; }
+      obra(pat, modo); const v = $('ob-vista'); if (v && v.scrollIntoView) v.scrollIntoView({ block: 'nearest' });
+      if ($('mk-msg')) $('mk-msg').textContent = tx('Hecho: la obra ya tiene esas medidas. Abajo, las medidas para dibujarla.', 'Done: the work now has those measurements. Below, the measurements to draw it.');
+    };
+    $('mk-props').onclick = e => { const b = e.target.closest('button[data-i]'); if (b && P[+b.dataset.i]) usar(pat.id, P[+b.dataset.i].ex); };
+    if ($('mr-ver')) $('mr-ver').onclick = () => {
+      const t = $('mr-txt'), ul = $('mr-lista'); ul.innerHTML = ''; t.hidden = false;
+      if (sel.t === 'otro') { sel.w = num('mr-w'); sel.h = num('mr-h'); pintarMk(); }
+      if (!K) { t.textContent = sel.t === 'otro' ? 'Escribe el ancho y el alto del marco por dentro, en centímetros (de 17 a 205).' : tx('Elige primero el marco.', 'Choose the frame first.'); return; }
+      const L = ajustesMarco(K.W, K.H, K.aire);
+      if (!L.length) { t.textContent = tx(`Con una hoja de ${nCm(K.W)} × ${nCm(K.H)} cm no sale ningún patrón con la pieza entre 3 y 7,5 cm.`, `With a ${nCm(K.W)} × ${nCm(K.H)} cm sheet no pattern comes out with a piece between 3 and 7.5 cm.`); return; }
+      t.textContent = tx(`La hoja ha de medir ${nCm(K.W)} × ${nCm(K.H)} cm. De los que mejor llenan el hueco a los que menos:`, `The sheet should measure ${nCm(K.W)} × ${nCm(K.H)} cm. From the best fit to the worst:`);
+      ul.innerHTML = L.map((c, i) => `<li><b>${esc(c.pat.nombre)}</b> <span>${esc(tx(`${COL.sinRadio ? 'lado corto de la pieza' : 'pieza de radio'} ${nCm(c.lado)} cm, ${c.n} repeticiones${c.sobra < 0.05 ? ', sin sobrante' : `, sobran ${nCm(c.sobra)} cm de aire`}`, `${COL.sinRadio ? 'short side of the piece' : 'piece radius'} ${nCm(c.lado)} cm, ${c.n} repetitions${c.sobra < 0.05 ? ', nothing left over' : `, ${nCm(c.sobra)} cm of extra margin`}`))}</span> <button data-i="${i}">${esc(tx('Usar este patrón', 'Use this pattern'))}</button></li>`).join('');
+      ul.onclick = e => { const b = e.target.closest('button[data-i]'); if (!b) return; const c = L[+b.dataset.i];
+        usar(c.pat.id, { p: 'medida', w: K.W, h: K.H, aire: K.aire, marco: 'cinta', corte: 'simetrico', centro: 'pieza', n: c.n, medio: true, forma: 'rect', rot: 'no', hojas: 1, hoja: 0, mk: K.mk }); };
+    };
+    pintarMk();
+  }
   function obra(pat, modo) {
     const st = PP(pat.id), o = obraSt(pat), sl = suelto(pat), pro = modo === 'proyecto', po = planObra(pat), cfg = pro || !po;
     const btn = (id, L, lab) => `<div class="ops" role="group" aria-label="${lab}" id="${id}">${L.map(([v, t]) => `<button data-v="${v}">${t}</button>`).join('')}</div>`;
+    // 3.37 · «Tu marco»: se elige el marco de IKEA (o se escribe otro) y el paspartú, y la app calcula la hoja y propone varias obras
+    const mkB = L => L.map(m => [m[0], m[0].replace('x', ' × ')]);
+    const MK = `          <section class="tarj" id="mr-tarj"><h2 style="margin-top:0">🖼 ${tx('Tu marco', 'Your frame')}</h2>
+            <p class="muted" style="margin:0 0 8px">${tx('Elige el marco y la app calcula la hoja, el corte y la pieza, y te propone varias obras. La medida es la del nombre del marco de IKEA: lo que cabe por dentro sin paspartú.', 'Choose the frame and the app works out the sheet, the cut and the piece, and suggests several works. The size is the one in the IKEA frame’s name: what fits inside without the mat.')}</p>
+            <p style="margin:0 0 4px">${tx('Rectangulares', 'Rectangular')}</p>${btn('mk-t', mkB(MARCOS_IKEA.slice(0, 7)), tx('Marcos rectangulares', 'Rectangular frames'))}
+            <p style="margin:12px 0 4px">${tx('Cuadrados', 'Square')}</p>${btn('mk-t2', mkB(MARCOS_IKEA.slice(7, 11)), tx('Marcos cuadrados', 'Square frames'))}
+            <p style="margin:12px 0 4px">${tx('De varias fotos (sin su paspartú) u otro', 'Multi-photo (without their mat) or another')}</p>${btn('mk-t3', [...mkB(MARCOS_IKEA.slice(11)), ['otro', tx('Otro marco', 'Another frame')]], tx('Otros marcos', 'Other frames'))}
+            <div class="ob-dos mt" id="mk-otro" hidden><label class="campo"><span>${tx('Marco por dentro: ancho (cm)', 'Frame inside: width (cm)')}</span><input type="number" id="mr-w" inputmode="decimal" min="17" max="205" step="0.5"></label><label class="campo"><span>${tx('Marco por dentro: alto (cm)', 'Frame inside: height (cm)')}</span><input type="number" id="mr-h" inputmode="decimal" min="17" max="205" step="0.5"></label></div>
+            <div id="mk-op" hidden>
+              <div id="mk-or"><p style="margin:12px 0 4px">${tx('Cómo lo cuelgas', 'How you hang it')}</p>${btn('mk-o', [['v', tx('Vertical', 'Portrait')], ['h', tx('Horizontal', 'Landscape')]], tx('Cómo lo cuelgas', 'How you hang it'))}</div>
+              <p style="margin:12px 0 4px">${tx('Paspartú', 'Mat')}</p>${btn('mk-pas', [['ikea', tx('El que trae el marco', 'The one it comes with')], ['sin', tx('Sin paspartú', 'No mat')], ['propio', tx('Uno a medida de 6 cm', 'A custom 6 cm one')]], tx('Paspartú', 'Mat'))}
+              <p id="mk-txt" style="margin:8px 0 0"></p>
+              <h3 style="margin:14px 0 6px;font-size:1rem">${tx('Elige tu obra', 'Choose your work')}</h3>
+              <ul class="mk-props" id="mk-props"></ul>
+              <p class="muted" id="mk-msg" role="status" style="margin:6px 0 0"></p>
+            </div>
+            ${sl ? '' : `<div class="ops mt"><button id="mr-ver">${tx('Ver qué patrones de la colección llenan mejor este marco', 'See which patterns in the collection fill this frame best')}</button></div>
+            <p id="mr-txt" role="status" style="margin:8px 0 0" hidden></p><ol class="ob-lista" id="mr-lista"></ol>`}
+          </section>
+`;
     const CFG = `          <section class="tarj"><h2 style="margin-top:0">Tu obra</h2>
             <p class="muted" style="margin:0 0 8px">Para colgarla, el patrón no se corta donde acaba el papel: se decide dónde se corta, se cierra con un marco y se deja aire alrededor. Los tamaños «Hoja» y «Pliego» son de blocs y pliegos de acuarela; los de «Marco», de marcos de tienda.</p>
             ${btn('ob-p', OBRA_TAM.map(t => [t[0], t[3]]), 'Tamaño de la hoja')}
@@ -6870,12 +7010,6 @@ if (typeof module !== 'undefined') module.exports = HANKIN;
             <label class="campo mt" id="ob-r-f" hidden><span>${COL.sinRadio ? 'Lado corto de la pieza (cm)' : 'Radio de la pieza (cm)'}</span><input type="number" id="ob-r" inputmode="decimal" min="0.5" max="60" step="0.1"></label>
             <p id="ob-txt" style="margin:8px 0 0"></p>
           </section>`}
-          ${pro && !sl ? `<section class="tarj" id="mr-tarj"><h2 style="margin-top:0">Ya tengo el marco</h2>
-            <p class="muted" style="margin:0 0 8px">Si ya tienes el marco, escribe lo que mide por dentro: te decimos qué hoja necesitas y qué patrones de esta colección se ajustan mejor. Se cuenta un paspartú de 6 cm, 5 cm de aire y una cinta de 0,6 cm.</p>
-            <div class="ob-dos"><label class="campo"><span>Marco por dentro: ancho (cm)</span><input type="number" id="mr-w" inputmode="decimal" min="17" max="205" step="0.5"></label><label class="campo"><span>Marco por dentro: alto (cm)</span><input type="number" id="mr-h" inputmode="decimal" min="17" max="205" step="0.5"></label></div>
-            <div class="ops mt"><button id="mr-ver">Ver qué patrones se ajustan</button></div>
-            <p id="mr-txt" role="status" style="margin:8px 0 0" hidden></p><ol class="ob-lista" id="mr-lista"></ol>
-          </section>` : ''}
           <section class="tarj"><h2 style="margin-top:0">El marco</h2>
             ${btn('ob-marco', Object.entries(OBRA_MARCO).map(([v, [t]]) => [v, t]), 'El marco')}
             <p class="muted" id="ob-marco-txt" style="margin:8px 0 0"></p>
@@ -6946,7 +7080,7 @@ if (typeof module !== 'undefined') module.exports = HANKIN;
     $('etapa').innerHTML = `
       <div class="cz">
         <div class="panel" style="order:2">
-${cfg ? CFG : RES}
+${cfg ? MK + CFG : RES}
           <section class="tarj"${po && !pro ? ' hidden' : ''}><h2 style="margin-top:0">Medidas para dibujarla</h2><ul class="medidas" id="ob-lista"></ul></section>
 ${VER}${pro && !Object.keys(st.colores || {}).length ? '' : VAL}
 ${pro ? PASOS : FIN + (po ? '' : PUENTE)}
@@ -6974,8 +7108,19 @@ ${pro ? PASOS : FIN + (po ? '' : PUENTE)}
       if (!sl && $('ob-txt')) $('ob-txt').textContent = G.sinRed ? 'La red de este patrón no tiene repeticiones en horizontal y en vertical: se llena el hueco.' : G.falta ? 'Con esta pieza no cabe ni media repetición: sube las repeticiones a lo ancho o elige una hoja mayor. Mientras, se llena el hueco.' : G.sim ? `Cada borde pasa por centros de piezas: ${nCm(G.cols)} repeticiones a lo ancho y ${nCm(G.filas)} a lo alto. Lo que sobra va al aire.` : 'El patrón llena todo el hueco y se corta donde caiga: los bordes pueden quedar distintos.';
       const { filas, P } = obraFilas(pat, G);
       $('ob-lista').innerHTML = filas.map(([a, b]) => `<li><span>${esc(a)}</span><b class="largo">${esc(b || '')}</b></li>`).join('');
-      if ($('ob-pres')) $('ob-pres').innerHTML = [['Ventana del paspartú (ancho × alto)', `${nCm(P.vw)} × ${nCm(P.vh)} cm`], ['Con un paspartú de 6 cm, el marco por dentro', `${nCm(P.ew)} × ${nCm(P.eh)} cm`], ['Marco de tienda que vale', P.tienda ? `${P.tienda[0]} × ${P.tienda[1]} cm` : 'a medida']].map(([a, b]) => `<li><span>${a}</span><b>${b}</b></li>`).join('');
-      if ($('ob-pres-txt')) $('ob-pres-txt').textContent = (P.redonda ? tx('Para el tondo, pide el paspartú con la ventana redonda, de ese diámetro. ', 'For the tondo, ask for a mat with a round window of that diameter. ') : '') + (P.corto ? '⚠️ Con menos de 2,5 cm de aire, el paspartú tapará el borde del marco o las marcas de la cinta de carrocero. ' : '') + `La ventana deja ${nCm(P.e)} cm de papel blanco alrededor del marco. Si el marco de tienda es mayor, ensancha el paspartú: mejor un poco más ancho abajo que arriba.`;
+      if ($('ob-pres')) {
+        const K = P.K, li = L => L.map(([a, b]) => `<li><span>${esc(a)}</span><b>${esc(b)}</b></li>`).join('');
+        if (K && K.pas === 'ikea') {
+          $('ob-pres').innerHTML = li([[tx('Marco', 'Frame'), mkNombre(K)], [tx('Paspartú', 'Mat'), tx(`el que trae el marco: ventana de ${K.v[0]} × ${K.v[1]} cm`, `the one that comes with it: ${K.v[0]} × ${K.v[1]} cm window`)], [tx('Hoja de acuarela', 'Watercolour sheet'), `${nCm(G.W)} × ${nCm(G.H)} cm`]]);
+          $('ob-pres-txt').textContent = tx(`La hoja entra ${MK_SOLAPE} cm por debajo del paspartú: sujétala por detrás con dos bisagras de papel japonés (o cinta de conservación) arriba, nunca con celo, y por la ventana se ven ${nCm(P.e)} cm de papel blanco alrededor del marco. Comprueba en la ficha de IKEA que tu modelo trae paspartú: FISKBO, HÄCKHAGTORN e YLLEVAD no lo traen.`, `The sheet goes ${MK_SOLAPE} cm under the mat: hinge it at the back along the top with Japanese paper (or conservation tape), never with sticky tape; the window shows ${nCm(P.e)} cm of white paper around the border. Check on the IKEA page that your model comes with a mat: FISKBO, HÄCKHAGTORN and YLLEVAD don’t.`);
+        } else if (K && K.pas === 'sin') {
+          $('ob-pres').innerHTML = li([[tx('Marco', 'Frame'), mkNombre(K)], [tx('Paspartú', 'Mat'), tx('ninguno: el borde blanco del papel hace de paspartú', 'none: the white edge of the paper acts as the mat')], [tx('Hoja de acuarela', 'Watercolour sheet'), `${nCm(G.W)} × ${nCm(G.H)} cm`]]);
+          $('ob-pres-txt').textContent = tx(`La hoja ocupa todo el marco por dentro; el marco tapa unos 0,5 cm por cada lado, así que se ven ${nCm(P.e)} cm de papel blanco alrededor. Si el marco trae paspartú, guárdalo: aquí no se usa.`, `The sheet fills the whole frame; the frame covers about 0.5 cm on each side, so ${nCm(P.e)} cm of white paper shows around it. If the frame comes with a mat, keep it aside: it is not used here.`);
+        } else {
+          $('ob-pres').innerHTML = [['Ventana del paspartú (ancho × alto)', `${nCm(P.vw)} × ${nCm(P.vh)} cm`], ['Con un paspartú de 6 cm, el marco por dentro', `${nCm(P.ew)} × ${nCm(P.eh)} cm`], [K ? tx('Marco', 'Frame') : tx('Marco de IKEA que vale', 'IKEA frame that fits'), K ? mkNombre(K) : P.tienda ? `${P.tienda[0]} × ${P.tienda[1]} cm` : tx('a medida', 'made to measure')]].map(([a, b]) => `<li><span>${a}</span><b>${b}</b></li>`).join('');
+          $('ob-pres-txt').textContent = (P.redonda ? tx('Para el tondo, pide el paspartú con la ventana redonda, de ese diámetro. ', 'For the tondo, ask for a mat with a round window of that diameter. ') : '') + (P.corto ? '⚠️ Con menos de 2,5 cm de aire, el paspartú tapará el borde del marco o las marcas de la cinta de carrocero. ' : '') + tx(`La ventana deja ${nCm(P.e)} cm de papel blanco alrededor del marco. El paspartú de 6 cm se corta o se encarga a medida: el que traen los marcos de IKEA tiene otra ventana. Si el marco es mayor, ensancha el paspartú: mejor un poco más ancho abajo que arriba.`, `The window leaves ${nCm(P.e)} cm of white paper around the border. The 6 cm mat is cut or ordered to measure: the one IKEA frames come with has a different window. If the frame is bigger, widen the mat: better a little wider at the bottom than at the top.`);
+        }
+      }
       const M = { w: G.W, h: G.H, m: Math.max(1, Math.min(G.aire, 2)) }; if ($('ob-a4')) $('ob-a4').hidden = DIBUJO.cabeEnA4(M);
       if ($('ct-med') && !$('ct-med').dataset.mano) $('ct-med').value = medObra(G);
       if ($('ob-res')) $('ob-res').textContent = `Hoja de ${nCm(G.W)} × ${nCm(G.H)} cm · mosaico de ${nCm(2 * G.hw)} × ${nCm(2 * G.hh)} cm · ${OBRA_MARCO[G.marco][0].toLowerCase()}`;
@@ -7001,7 +7146,7 @@ ${pro ? PASOS : FIN + (po ? '' : PUENTE)}
       if ($('pa-vista')) {
         const G2 = o.cmp && o.cmp !== o.p ? obraGeo(pat, { p: o.cmp }) : null, PR = paredSVG(pat, G2 && G2.ok ? [G, G2] : [G]);
         $('pa-vista').innerHTML = PR.svg;
-        const linea = (g, i) => { const T = OBRA_TAM.find(q => q[0] === g.G.o.p), nom = g.G.o.p === 'medida' ? tx('hoja a medida', 'custom sheet') : enT(T[3]); return `<li><b>${esc(PR.grupos.length > 1 ? (i ? tx('A la derecha', 'On the right') : tx('A la izquierda', 'On the left')) + ' · ' + nom : nom)}:</b> <span>${esc(tx(`colgada mide ${nCm(g.tot)} × ${nCm(g.h)} cm${g.G.hojas > 1 ? ` (${g.G.hojas} cuadros de ${nCm(g.w)} cm, con ${SEP_HOJAS} cm entre ellos)` : ''}, con paspartú de ${MARCO_PASPARTU} cm y moldura de ${MOLDURA} cm; ${tamBi(pat, g.G.R)}.`, `hung it measures ${nCm(g.tot)} × ${nCm(g.h)} cm${g.G.hojas > 1 ? ` (${g.G.hojas} frames of ${nCm(g.w)} cm, ${SEP_HOJAS} cm apart)` : ''}, with a ${MARCO_PASPARTU} cm mat and a ${MOLDURA} cm moulding; ${tamBi(pat, g.G.R)}.`))}</span></li>`; };
+        const linea = (g, i) => { const T = OBRA_TAM.find(q => q[0] === g.G.o.p), nom = g.G.o.p === 'medida' ? tx('hoja a medida', 'custom sheet') : enT(T[3]); return `<li><b>${esc(PR.grupos.length > 1 ? (i ? tx('A la derecha', 'On the right') : tx('A la izquierda', 'On the left')) + ' · ' + nom : nom)}:</b> <span>${esc(tx(`colgada mide ${nCm(g.tot)} × ${nCm(g.h)} cm${g.G.hojas > 1 ? ` (${g.G.hojas} cuadros de ${nCm(g.w)} cm, con ${SEP_HOJAS} cm entre ellos)` : ''}, ${pasTxt(g.P, true)} y moldura de ${MOLDURA} cm; ${tamBi(pat, g.G.R)}.`, `hung it measures ${nCm(g.tot)} × ${nCm(g.h)} cm${g.G.hojas > 1 ? ` (${g.G.hojas} frames of ${nCm(g.w)} cm, ${SEP_HOJAS} cm apart)` : ''}, ${pasTxt(g.P, false)} and a ${MOLDURA} cm moulding; ${tamBi(pat, g.G.R)}.`))}</span></li>`; };
         $('pa-txt').innerHTML = PR.grupos.map(linea).join('') + `<li>${esc(tx('La pared mide 250 cm de alto; el sofá, 190 cm de ancho; la persona, 170 cm. El centro del cuadro va a unos 150 cm del suelo, la altura de los ojos; sobre un sofá, el borde de abajo a unos 20 cm del respaldo.', 'The wall is 250 cm high; the sofa, 190 cm wide; the person, 170 cm tall. The centre of the picture goes about 150 cm from the floor, at eye level; above a sofa, the bottom edge about 20 cm above the back.'))}</li>`;
         $('ob-cmp').querySelectorAll('button').forEach(b => b.hidden = b.dataset.v === o.p);
       }
@@ -7024,23 +7169,7 @@ ${pro ? PASOS : FIN + (po ? '' : PUENTE)}
     [['ob-p', 'p'], ['ob-o', 'o'], ['ob-corte', 'corte'], ['ob-centro', 'centro'], ['ob-marco', 'marco'], ['ob-forma', 'forma'], ['ob-comp', 'comp'], ['ob-rot', 'rot'], ['ob-pauta', 'pauta'], ['ob-cmp', 'cmp'], ['ob-hojas', 'hojas'], ['ob-hoja', 'hoja']].forEach(([id, k]) => { if ($(id)) $(id).onclick = e => { const b = e.target.closest('button'); if (b) cambiar(k, b.dataset.v); }; });
     if ($('ob-rottxt')) { $('ob-rottxt').value = o.rotTxt || ''; $('ob-rottxt').oninput = e => cambiar('rotTxt', e.target.value.slice(0, 80)); }
     [['ob-w', 'w'], ['ob-h', 'h'], ['ob-aire', 'aire'], ['ob-n', 'n'], ['ob-roth', 'rotH']].forEach(([id, k]) => { const i = $(id); if (!i) return; if (i.tagName === 'SELECT' && ![...i.options].some(op => op.value === String(o[k]))) { const op = new Option(id === 'ob-aire' ? String(o[k]).replace('.', ',') + ' cm' : String(o[k]), String(o[k])); const sig = [...i.options].find(x => +x.value > +o[k]); i.add(op, sig || null); }  /* 3.28: un valor guardado que no está en el menú se añade en su sitio */ i.value = String(o[k]); i.onchange = () => { const v = parseFloat(String(i.value).replace(',', '.')); if (isFinite(v) && v >= 0) cambiar(k, v); else i.value = String(o[k]); }; });
-    if ($('mr-ver')) {
-      const num = id => parseFloat(String($(id).value).replace(',', '.'));
-      $('mr-ver').onclick = () => {
-        const ew = num('mr-w'), eh = num('mr-h'), t = $('mr-txt'), ul = $('mr-lista'); ul.innerHTML = ''; t.hidden = false;
-        if (!(ew >= 17 && eh >= 17 && ew <= 205 && eh <= 205)) { t.textContent = 'Escribe el ancho y el alto del marco por dentro, en centímetros (de 17 a 205).'; return; }
-        const [W, H] = hojaDeMarco(ew, eh), L = ajustesMarco(W, H);
-        if (!L.length) { t.textContent = tx(`Con una hoja de ${nCm(W)} × ${nCm(H)} cm no sale ningún patrón con la pieza entre 3 y 7,5 cm.`, `With a ${nCm(W)} × ${nCm(H)} cm sheet no pattern comes out with a piece between 3 and 7.5 cm.`); return; }
-        t.textContent = tx(`La hoja ha de medir ${nCm(W)} × ${nCm(H)} cm. De los que mejor llenan el hueco a los que menos:`, `The sheet should measure ${nCm(W)} × ${nCm(H)} cm. From the best fit to the worst:`);
-        ul.innerHTML = L.map((c, i) => `<li><b>${esc(c.pat.nombre)}</b> <span>${esc(tx(`${COL.sinRadio ? 'lado corto de la pieza' : 'pieza de radio'} ${nCm(c.lado)} cm, ${c.n} repeticiones${c.sobra < 0.05 ? ', sin sobrante' : `, sobran ${nCm(c.sobra)} cm de aire`}`, `${COL.sinRadio ? 'short side of the piece' : 'piece radius'} ${nCm(c.lado)} cm, ${c.n} repetitions${c.sobra < 0.05 ? ', nothing left over' : `, ${nCm(c.sobra)} cm of extra margin`}`))}</span> <button data-i="${i}">${esc(tx('Usar este patrón', 'Use this pattern'))}</button></li>`).join('');
-        ul.onclick = e => {
-          const b = e.target.closest('button[data-i]'); if (!b) return; const c = L[+b.dataset.i], q = PP(c.pat.id), oo = (q.obra = Object.assign({}, OBRA_DEF, q.obra || {}));
-          Object.assign(oo, { p: 'medida', w: W, h: H, aire: MARCO_AIRE, marco: 'cinta', corte: 'simetrico', centro: 'pieza', n: c.n, medio: true }); delete oo.r; q.plan = 'obra'; guardar();
-          if (c.pat.id === pat.id) { for (const [id, k] of [['ob-w', 'w'], ['ob-h', 'h'], ['ob-aire', 'aire'], ['ob-n', 'n']]) { const i = $(id); if (!i) continue; if (i.tagName === 'SELECT' && ![...i.options].some(op => op.value === String(oo[k]))) { const sig = [...i.options].find(x => +x.value > +oo[k]); i.add(new Option(id === 'ob-aire' ? String(oo[k]).replace('.', ',') + ' cm' : String(oo[k]), String(oo[k])), sig || null); } i.value = String(oo[k]); } if ($('ob-medio')) $('ob-medio').checked = true; pintar(); $('ob-vista').scrollIntoView && $('ob-vista').scrollIntoView({ block: 'nearest' }); }
-          else location.hash = '#e/' + c.pat.id + '/proyecto';
-        };
-      };
-    }
+    if ($('mr-tarj')) marcoIkea(pat, modo, o);
     if (pro) { $('ob-sig').onclick = () => { if (COL.trazarExterno) location.href = COL.trazarExterno(pat.id); else location.hash = '#e/' + pat.id + '/trazar'; }; pintar(); return; }
     const archivo = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^\w-]+/g, '-').replace(/-+/g, '-').replace(/^-|-$/g, '').toLowerCase();
     const pdf = async a4 => {
@@ -7120,6 +7249,7 @@ ${pro ? PASOS : FIN + (po ? '' : PUENTE)}
    herramientas/version.js añade aquí cada versión (en español y en inglés). */
 const NOV=(function(){
   const NOVEDADES_EN=[
+    ["3.37",["🖼 “Your frame”: choose your IKEA frame (20 × 25 to 70 × 100, square and multi-photo) or another, and the app works out the sheet, the cut and the piece","🪟 With the mat the IKEA frame comes with (its real window), without a mat, or with a custom 6 cm one","✨ It suggests several works with a preview: fill the frame, with the title below, a square, a horseshoe arch, a tondo…","🏷 “Present it” and “See it hung” use the frame’s real mat"]],
     ["3.36",["🎨 Palettes: “As in the original” apart from its variations, one-paint palettes (the white of the paper and three washes) and the strap in each palette’s colour","🎯 Dominant colour and accent, and compare two palettes side by side with each colour’s share","🖌 “My paints”: tick the ones you have; palettes say whether they work with them, the shopping list carries only the missing ones and “How much mix to prepare” says which paints make each colour","🏷 The label and the sheet list the paints used"]],
     ["3.35",["📱 Shorter screens: in every stage the drawing sits higher and the secondary cards come folded; opening one closes the other (Paint is little more than half as long)","✓ Finished stages show ✓ instead of their number: paper chosen, all steps drawn, drawn on paper and painted","🏠 Lighter home page and lists: “Explore” gathers By families, Map of places and More to know; each card shows only the difficulty; in Draw, the book details go below the drawing","💾 Backup (Settings on the home page): save your drawings, colours, papers and photos to a file and restore them on this or another device","⚡ Lighter: English is only downloaded if you use it, and going from Draw to the other stages no longer jumps"]],
     ["3.34",["🧭 An artwork to hang: under the stages a line says which one you are in and which is next; and from Draw, Tessellate, Transfer or Paint you can start one with “Make an artwork to hang”","📋 “1 · Your paper” with an artwork: the basics in view (sheet, cut and frame) and the rest folded (format, “I already have the frame”, lettering band, check measurements)","🧹 “6 · Artwork” no longer repeats the measurements or the hung view; “Transfer” gathers Cricut and laser cutting under “With a machine”; the value check sits next to the palettes","🔔 What’s new no longer covers a drawing when you open it: it shows on the home page, and inside a drawing the footer button carries a dot"]],
@@ -7204,6 +7334,7 @@ const NOV=(function(){
     ["1.1",["📲 Installs on your phone like an app","📶 Works offline","🔄 Updates itself"]],
   ];
   const NOVEDADES_ES=[
+    ["3.37",["🖼 «Tu marco»: elige tu marco de IKEA (20 × 25 a 70 × 100, cuadrados y de varias fotos) u otro, y la app calcula la hoja, el corte y la pieza","🪟 Con el paspartú que trae el marco de IKEA (su ventana real), sin paspartú o con uno a medida de 6 cm","✨ Te propone varias obras con su vista: llenar el marco, con el título debajo, un cuadrado, un arco de herradura, un tondo…","🏷 «Presentarla» y «Verla colgada» usan el paspartú de verdad del marco"]],
     ["3.36",["🎨 Paletas: «Como el original» aparte de sus variantes, paletas de una sola pintura (el blanco del papel y tres aguadas) y la cinta con el color de cada paleta","🎯 Color dominante y acento, y comparar dos paletas una al lado de la otra con la parte de cada color","🖌 «Mis pinturas»: marca las que tienes; las paletas dicen si salen con ellas, la lista de la compra lleva solo las que faltan y «Cuánta mezcla preparar» dice con qué pinturas hacer cada color","🏷 La cartela y la ficha llevan las pinturas usadas"]],
     ["3.35",["📱 Pantallas más cortas: en cada etapa el dibujo queda más arriba y las tarjetas secundarias salen plegadas; al abrir una se cierra la otra (Pintar ocupa poco más de la mitad)","✓ Las etapas hechas llevan ✓ en lugar del número: papel elegido, trazado completo, dibujado en papel y pintado","🏠 Portada y listas más ligeras: «Explorar» reúne Por familias, Mapa de lugares y Saber más; cada tarjeta lleva solo la dificultad; en Trazar, la ficha del libro va debajo del trazado","💾 Copia de seguridad (Ajustes de la portada): guarda tus dibujos, colores, papeles y fotos en un archivo y recupéralos en este u otro dispositivo","⚡ Más ligera: el inglés solo se descarga si se usa, y el paso de Trazar a las demás etapas ya no da un salto"]],
     ["3.34",["🧭 Una obra para colgar: bajo las etapas, una línea dice en cuál estás y cuál sigue; y desde Trazar, Teselar, Calcar o Pintar puedes empezar una obra con «Hacer una obra para colgar»","📋 «1 · Tu papel» con obra: lo básico a la vista (hoja, corte y marco) y lo demás plegado (formato, «Ya tengo el marco», banda para rotular, medidas de control)","🧹 «6 · Obra» ya no repite las medidas ni la obra colgada; «Calcar» recoge Cricut y corte láser en «Con máquina»; la prueba de valores va junto a las paletas","🔔 Las novedades ya no tapan un dibujo al abrirlo: salen en la portada, y dentro de un dibujo el botón del pie lleva un punto"]],

@@ -7,7 +7,7 @@
   Mosaicos · Lacería con regla y compás (Real Alcázar de Sevilla y la Alhambra)
   © 2026 Carlos Moreno Otto. Todos los derechos reservados.
 -->
-<meta name="app-version" content="3.34">
+<meta name="app-version" content="3.35">
 <meta name="theme-color" content="#1f5f5b" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#15191a" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -487,6 +487,21 @@ details.sab2[open]>summary::before{transform:rotate(90deg)}
 .din-barra i{position:absolute;top:0;bottom:0;background:var(--ink);opacity:.55;border-radius:4px;min-width:3px}
 .din-t,.din-x,.din-l{margin:3px 0}.din-l{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:.92rem}
 .din-l a{display:inline-flex;align-items:center;min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:22px;background:var(--btn);color:var(--accent);text-decoration:none}
+/* 3.35 · Portada: «Por familias», «Mapa de lugares» y «Saber más» van dentro de «Explorar» */
+.explorar{grid-column:1/-1}
+.explorar>summary{cursor:pointer;list-style:none}
+.explorar>summary::-webkit-details-marker{display:none}
+.explorar>summary::after{content:"";flex:none;margin-left:auto;margin-right:6px;width:10px;height:10px;border-right:2.5px solid currentColor;border-bottom:2.5px solid currentColor;transform:rotate(45deg) translate(-2px,-2px)}
+.explorar[open]>summary::after{transform:rotate(225deg) translate(-2px,-2px)}
+.explorar>summary:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.explorar #ic-explorar svg{width:40px;height:40px;padding:6px;border-radius:8px;background:var(--suave,var(--line));color:var(--accent)}
+.explorar-in{margin-top:10px}
+/* 3.35 · Ficha y presentación del alicatado, debajo del trazado */
+.sobre-ali{margin-top:18px;max-width:820px}
+.sobre-ali:empty{display:none}
+.sobre-ali{margin-left:28px;margin-right:28px}
+@media (max-width:760px){.sobre-ali{margin-left:14px;margin-right:14px}}
+.mp-ir{color:var(--accent);font-weight:600;text-underline-offset:3px}
 </style>
 <style>:root{--ik-accent:#1f5f5b}</style>
 <style>
@@ -717,6 +732,25 @@ input[type=checkbox],label.fila input[type=checkbox],.fila input[type=checkbox]{
 .prog{margin:8px 0 10px;font-size:.95rem}
 .prog a{font-weight:600;white-space:nowrap;display:inline-block;min-height:44px;line-height:44px}
 details.plegable.maq{margin-top:14px;border-top:1px solid var(--line,#d9d2c3);padding-top:4px}
+/* 3.35 · Etapas hechas: ✓ en lugar del número y aro más grueso (forma, no color) */
+.etapas button.hecha>span:first-child,.etapas button.hecha .n{background:transparent;box-shadow:inset 0 0 0 2px currentColor;font-weight:800}
+.etapas button.hecha[aria-selected="true"]>span:first-child,.etapas button.hecha.on>span:first-child{background:var(--accent-t);color:var(--accent);box-shadow:none}
+/* 3.35 · La invitación a hacer una obra va al pie de la etapa, no entre las pestañas y el dibujo */
+.prog-pie{margin:18px 0 0;padding-top:10px;border-top:1px solid var(--line,#d9d2c3)}
+/* 3.35 · Cabecera de cada dibujo más baja en el móvil: el dibujo sube */
+@media (max-width:560px){
+  .ficha-m{margin:0 0 4px}.ficha-m h1{font-size:22px;line-height:1.15}.ficha-m .sub{font-size:min(calc(13px * var(--esc,1)),17px);margin-top:1px}
+  .ficha-m+.etapas,.etapas:not(.tabs){margin-top:4px;margin-bottom:5px}
+  .prog:not(.prog-pie){margin:2px 0 6px;font-size:.85rem}
+  .cab-info h1{font-size:22px;line-height:1.15}.cab-info{padding-top:6px}
+}
+/* 3.35 · Paso entre páginas (de Trazar a las demás etapas, de la portada a una colección) sin salto: la cabecera y las etapas
+   se quedan en su sitio y lo demás se funde. Donde el navegador no lo admite, la página cambia como antes. */
+@view-transition{navigation:auto}
+#cab{view-transition-name:cab}
+.etapas{view-transition-name:etapas}
+::view-transition-group(*){animation-duration:.18s}
+@media (prefers-reduced-motion:reduce){@view-transition{navigation:none}}
 </style>
 <script>
 /* ===== Idioma (v1.5): español o inglés. «Automático» sigue al móvil (español, catalán, gallego y vasco → español) ===== */
@@ -954,6 +988,11 @@ const IK = (function(){
   }
   return {init, abrirInstalar, buscar, versionPublicada, verCmp, instalada, EN_WEB, autoActualizar};
 })();
+
+/* 3.35 · Paso entre páginas con fundido (@view-transition en comun.css): si el navegador lo corta a medias (se gira el móvil,
+   cambia el tamaño de la ventana…), la página cambia sin fundido y no queda ningún error en la consola. */
+addEventListener("pagereveal", e => { const v = e.viewTransition; if (v) { v.ready.catch(() => { }); v.finished.catch(() => { }); } });
+addEventListener("pageswap", e => { const v = e.viewTransition; if (v) { v.ready.catch(() => { }); v.finished.catch(() => { }); } });
 </script>
 </head>
 <body>
@@ -985,9 +1024,12 @@ const IK = (function(){
     <a class="acceso acceso-ancho" href="#recorrido"><span class="acc-ic" id="ic-recorrido" aria-hidden="true"></span><span><b>Recorrido para empezar</b><small id="n-recorrido"></small></span></a>
     <a class="acceso" href="#aprender"><span class="acc-ic" id="ic-aprender" aria-hidden="true"></span><span><b>Aprender a trazar</b><small id="n-aprender"></small></span></a>
     <a class="acceso" href="#mis"><span class="acc-ic" id="ic-mis" aria-hidden="true"></span><span><b>Mis dibujos</b><small id="n-mis"></small></span></a>
+    <details class="explorar acceso-ancho" id="explorar"><summary class="acceso"><span class="acc-ic" id="ic-explorar" aria-hidden="true"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5 13.6 13.6 8.5 15.5 10.4 10.4Z"/></svg></span><span><b>Explorar</b><small>Por familias, mapa de lugares y saber más</small></span></summary>
+     <div class="accesos explorar-in">
     <a class="acceso" href="#familias"><span class="acc-ic" id="ic-familias" aria-hidden="true"></span><span><b>Por familias</b><small id="n-familias"></small></span></a>
     <a class="acceso" href="#lugares"><span class="acc-ic" id="ic-lugares" aria-hidden="true"></span><span><b>Mapa de lugares</b><small id="n-lugares"></small></span></a>
     <a class="acceso acceso-ancho" href="#saber"><span class="acc-ic" id="ic-saber" aria-hidden="true"></span><span><b>Saber más</b><small id="n-saber"></small></span></a>
+     </div></details>
   </div>
   <p class="hint" id="hint-inicio">Basado en <i>El Real Alcázar de Sevilla con regla y compás</i>, <i>La Alhambra con regla y compás</i>, los libros de Eric Broug y los Tutorial Packs de Samira Mian. Funciona sin conexión.</p>
 </section>
@@ -1072,6 +1114,12 @@ const IK = (function(){
    <p style="margin-top:10px">Idioma · Language</p><div class="ops" data-op="idioma" role="group" aria-label="Idioma · Language"><button data-val="auto">Automático</button><button data-val="es" lang="es">Español</button><button data-val="en" lang="en">English</button></div></div>
   <div class="grupo"><h3>Instalar en el móvil</h3>
    <div class="ops"><button id="aj-instalar">📲 Cómo añadirla a la pantalla de inicio</button></div></div>
+  <div class="grupo"><h3>Copia de seguridad</h3>
+   <p class="muted">Tus dibujos, colores, papeles y fotos se guardan solo en este dispositivo. Guarda una copia en un archivo para no perderlos o para pasarlos a otro móvil.</p>
+   <div class="ops"><button id="aj-copia">💾 Guardar una copia</button><button id="aj-recuperar">📂 Recuperar una copia</button></div>
+   <input type="file" id="aj-copia-in" accept=".json,application/json" hidden aria-label="Archivo de la copia">
+   <p class="muted" id="aj-copia-msg" role="status" aria-live="polite" style="margin-top:8px"></p>
+   <div class="ops" id="aj-copia-conf" hidden><button id="aj-copia-si">Sustituir lo de este dispositivo</button><button id="aj-copia-no">Cancelar</button></div></div>
   <div class="grupo"><h3>Acerca de</h3>
    <div class="acerca"><img src="icon-192.png" alt=""><div><b>Mosaicos</b><br><span class="muted">Lacería con regla y compás</span><br><span class="muted">Versión <span id="aj-ver"></span></span></div></div>
    <p style="margin-top:10px">Creada por <b>Carlos Moreno Otto</b>.</p>
@@ -1118,6 +1166,15 @@ const IK = (function(){
 const ES_EN={
  "Saber más":"More to know",
  "Por familias":"By families",
+ "Explorar":"Explore",
+ "Copia de seguridad":"Backup",
+ "Tus dibujos, colores, papeles y fotos se guardan solo en este dispositivo. Guarda una copia en un archivo para no perderlos o para pasarlos a otro móvil.":"Your drawings, colours, papers and photos are kept only on this device. Save a backup file so you don't lose them, or to move them to another phone.",
+ "💾 Guardar una copia":"💾 Save a backup",
+ "📂 Recuperar una copia":"📂 Restore a backup",
+ "Sustituir lo de este dispositivo":"Replace what is on this device",
+ "Archivo de la copia":"Backup file",
+ "Cancelar":"Cancel",
+ "Por familias, mapa de lugares y saber más":"By families, map of places and learn more",
  "Mapa de lugares":"Map of places",
  "Ancho (cm)":"Width (cm)",
  "Alto (cm)":"Height (cm)",
@@ -1380,7 +1437,7 @@ const FOTOS = (function () {
     ul.onclick = async e => { const b = e.target.closest('[data-k]'); if (!b) return; await borrar(b.dataset.k); msg.textContent = 'Foto borrada.'; pintar(o, ul, null); };
     pintar(o, ul, msg);
   }
-  return { guardar, lista, borrar, tarjeta, enlazar, ETQ, fecha };
+  return { guardar, lista, borrar, restaurar: reg => tx('readwrite', s => s.put(reg)), tarjeta, enlazar, ETQ, fecha };
 })();
 // Shared renderer: builds the lazo SVG as a string (used in the page and with node for the PDFs)
 function renderLazo(D, o) {
@@ -3381,7 +3438,7 @@ function dificultad(p){const n=nPasos(p)+p.nombres.length/2;return n<=7?0:n<=11?
 function datosPat(p){const d=dificultad(p),DIF=[tr('Fácil','Easy'),tr('Media','Medium'),tr('Difícil','Hard')];
   const ref=p.coleccion==='alhambra'?tr(`n.º ${p.num}`,`no. ${p.num}`)+(p.pags?tr(` · págs. ${String(p.pags).replace(/ a /,'–')}`,` · pp. ${String(p.pags).replace(/ (a|y) /,'–')}`):''):tr(`págs. ${String(p.pags).replace(/ a /,'–')}`,`pp. ${String(p.pags).replace(/ (a|y) /,'–')}`);
   const pt=`<span class="dif" aria-hidden="true">${'●'.repeat(d+1)}${'○'.repeat(2-d)}</span>`;
-  return `<span class="pat-datos"><span>${icono('libro')}${ref}</span><span>${icono('pasos')}${tr(nPasos(p)+' pasos',nPasos(p)+' steps')}</span><span>${icono('piezas')}${tr(tiposPieza(p)+' piezas',tiposPieza(p)+' pieces')}</span><span>${pt}${DIF[d]}</span></span>`;}
+  return `<span class="pat-datos"><span>${pt}${DIF[d]}</span></span>`;}
 const ordenLibro=p=>p.coleccion==='alhambra'?p.num:parseInt(p.pags)||0;
 function pintarGaleria(col){contarGaleria();$('galeria').innerHTML=Object.values(PATS).filter(p=>!col||(p.coleccion||'alcazar')===col).sort((a,b)=>ordenLibro(a)-ordenLibro(b)).map(p=>`<button class="pat${p===PAT?' on':''}" data-pat="${p.id}" aria-pressed="${p===PAT}">${yaMini(p)?miniatura(p):`<span class="mini-hueco" data-mini="${p.id}"></span>`}<span><b>${p.nombre}</b><small>${p.lugar}</small>${datosPat(p)}${chipsHecho(p)}</span></button>`).join('');
   const huecos=[...$('galeria').querySelectorAll('[data-mini]')],sig=()=>{const h=huecos.shift();if(!h)return;if(h.isConnected){const t=document.createElement('span');t.innerHTML=miniatura(PATS[h.dataset.mini]);h.replaceWith(t.firstChild);}setTimeout(sig,0);};setTimeout(sig,30);}
@@ -3673,7 +3730,7 @@ document.querySelector('.tabs').addEventListener('keydown',e=>{if(e.key!=='Arrow
 document.addEventListener('keydown',e=>{if(e.target.closest&&(e.target.closest('.tabs')||e.target.closest('#svg')||e.target.closest('input,textarea,select')))return;if(!document.getElementById('tab-trazado').classList.contains('show')||document.querySelector('.dlg:not([hidden])')||document.getElementById('ik-sheet'))return;
   if(e.key==='ArrowRight'&&step<pasos().length){step++;show();}else if(e.key==='ArrowLeft'&&step>0){step--;show();}});
 function tab(n,sinHash){if(!MODO.c&&window.etapaNueva&&window.etapaNueva(PAT.id,n))return;document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('show',x.id==='tab-'+n));
-  document.querySelectorAll('[data-tab]').forEach(b=>{const on=b.dataset.tab===n;b.classList.toggle('on',on);b.setAttribute('aria-selected',on);b.tabIndex=on?0:-1;});
+  document.querySelectorAll('[data-tab]').forEach(b=>{const on=b.dataset.tab===n;b.classList.toggle('on',on);b.setAttribute('aria-selected',on);b.tabIndex=on?0:-1;});if(typeof marcarEtapas==='function')marcarEtapas();
   if(!sinHash&&!MODO.c){const h='#a/'+PAT.id+'/'+n;if(location.hash!==h)location.hash=h;}}
 window.tabEtapa=tab;
 window.trazadoCambio=()=>{leerPaso();show();};
@@ -3699,6 +3756,11 @@ function pintarHecho(ultimo){const on=!!(HECHO.d[PAT.id]||{}).p;
   const f=document.getElementById('tz-hecho-fila');if(f&&ultimo!==undefined)f.hidden=!ultimo;}
 for(const id of ['tz-hecho','pp-hecho']){const c=document.getElementById(id);if(c)c.addEventListener('change',()=>{HECHO.marca(PAT.id,'p',c.checked);pintarHecho();});}
 addEventListener('hashchange',()=>setTimeout(()=>pintarHecho(),0));
+// 3.35 · Etapas ya hechas: ✓ en lugar del número (como en las demás etapas, que viven en alicatados.html y guardan en «alicatados-v1»)
+function marcarEtapas(){if(typeof PAT==='undefined'||!PAT)return;let q={};try{q=((JSON.parse(localStorage.getItem('alicatados-v1')||'{}')||{}).p||{})[PAT.id]||{};}catch(e){}
+  const h=HECHO.d[PAT.id]||{},H={proyecto:!!(q.tam||q.radioMos||q.plan),trazado:!!h.t||!!q.trazada,imprimir:!!h.p||!!q.enPapel,colorear:hechoDe(PAT).c||(!!(q.colores&&Object.keys(q.colores).length)&&JSON.stringify(q.colores)!==q.colorAuto)};
+  document.querySelectorAll('#barra-etapas [data-tab]').forEach((b,i)=>{const on=!!H[b.dataset.tab],n=b.querySelector('span');b.classList.toggle('hecha',on);if(n){n.textContent=on?'✓':String(i+1);n.setAttribute('aria-hidden','true');}
+    let sr=b.querySelector('.sr');if(on&&!sr){sr=document.createElement('span');sr.className='sr';sr.textContent=' ('+tr('hecha','done')+')';b.appendChild(sr);}else if(!on&&sr)sr.remove();});}
 </script>
 
 <script>
@@ -4303,7 +4365,9 @@ function ficha(p){const pal=Object.values(p.paletas)[0],w=2*p.W,h=w/3.2;
   $('ficha').hidden=false;}
 // Tono de cada monumento (v2.9): verde para el Alcázar y azul para la Alhambra, siempre acompañado de su nombre
 const tono=col=>{if(col)document.documentElement.dataset.monu=col;else delete document.documentElement.dataset.monu;};
-function mostrar(v){tono(null);['inicio','aprender','alicatados','mis','recorrido','familias','lugares','saber'].forEach(n=>$('v-'+n).hidden=n!==v);
+// 3.35 · En un alicatado, la ficha del libro y la presentación van debajo del trazado (como en las demás etapas: título, etapas y dibujo)
+const SOBRE_ALI=document.createElement('div');SOBRE_ALI.id='sobre-ali';SOBRE_ALI.className='sobre-ali';$('tab-trazado').appendChild(SOBRE_ALI);
+function mostrar(v){tono(null);(v==='a'?SOBRE_ALI:$('cab-info')).append($('ficha'),$('intro'),$('intro-mas'));['inicio','aprender','alicatados','mis','recorrido','familias','lugares','saber'].forEach(n=>$('v-'+n).hidden=n!==v);
   const ali=v==='a',con=v==='c';$('barra-etapas').hidden=!ali;
   if(!ali&&!con)document.querySelectorAll('.tab').forEach(x=>x.classList.remove('show'));
   document.querySelector('footer #pie').hidden=!ali;}
@@ -4680,6 +4744,7 @@ velar();
    herramientas/version.js añade aquí cada versión (en español y en inglés). */
 const NOV=(function(){
   const NOVEDADES_EN=[
+    ["3.35",["📱 Shorter screens: in every stage the drawing sits higher and the secondary cards come folded; opening one closes the other (Paint is little more than half as long)","✓ Finished stages show ✓ instead of their number: paper chosen, all steps drawn, drawn on paper and painted","🏠 Lighter home page and lists: “Explore” gathers By families, Map of places and More to know; each card shows only the difficulty; in Draw, the book details go below the drawing","💾 Backup (Settings on the home page): save your drawings, colours, papers and photos to a file and restore them on this or another device","⚡ Lighter: English is only downloaded if you use it, and going from Draw to the other stages no longer jumps"]],
     ["3.34",["🧭 An artwork to hang: under the stages a line says which one you are in and which is next; and from Draw, Tessellate, Transfer or Paint you can start one with “Make an artwork to hang”","📋 “1 · Your paper” with an artwork: the basics in view (sheet, cut and frame) and the rest folded (format, “I already have the frame”, lettering band, check measurements)","🧹 “6 · Artwork” no longer repeats the measurements or the hung view; “Transfer” gathers Cricut and laser cutting under “With a machine”; the value check sits next to the palettes","🔔 What’s new no longer covers a drawing when you open it: it shows on the home page, and inside a drawing the footer button carries a dot"]],
     ["3.33",["All tile patterns reviewed: in Door jambs (no. 31) eight concave pieces came out black with the pattern's own colours; they are white now, as in the book.","Paint: no more 'blends with the strap' warning when you use the pattern's own colours; with several straps (Ladies' Tower, no. 36) each strap colour is compared.","Paint: straps and joints now reach the edge of the mosaic (they stopped short in Ladies' Tower, Hall of the Boat and others)."]],
     ["3.32",["Alhambra pinwheel (Broug): you now colour whole bird shapes, two per tile, instead of pieces of each hexagon.","Mustansiriya eight-pointed star: removed eight tiny stray triangles that appeared when colouring."]],
@@ -4762,6 +4827,7 @@ const NOV=(function(){
     ["1.1",["📲 Installs on your phone like an app","📶 Works offline","🔄 Updates itself"]],
   ];
   const NOVEDADES_ES=[
+    ["3.35",["📱 Pantallas más cortas: en cada etapa el dibujo queda más arriba y las tarjetas secundarias salen plegadas; al abrir una se cierra la otra (Pintar ocupa poco más de la mitad)","✓ Las etapas hechas llevan ✓ en lugar del número: papel elegido, trazado completo, dibujado en papel y pintado","🏠 Portada y listas más ligeras: «Explorar» reúne Por familias, Mapa de lugares y Saber más; cada tarjeta lleva solo la dificultad; en Trazar, la ficha del libro va debajo del trazado","💾 Copia de seguridad (Ajustes de la portada): guarda tus dibujos, colores, papeles y fotos en un archivo y recupéralos en este u otro dispositivo","⚡ Más ligera: el inglés solo se descarga si se usa, y el paso de Trazar a las demás etapas ya no da un salto"]],
     ["3.34",["🧭 Una obra para colgar: bajo las etapas, una línea dice en cuál estás y cuál sigue; y desde Trazar, Teselar, Calcar o Pintar puedes empezar una obra con «Hacer una obra para colgar»","📋 «1 · Tu papel» con obra: lo básico a la vista (hoja, corte y marco) y lo demás plegado (formato, «Ya tengo el marco», banda para rotular, medidas de control)","🧹 «6 · Obra» ya no repite las medidas ni la obra colgada; «Calcar» recoge Cricut y corte láser en «Con máquina»; la prueba de valores va junto a las paletas","🔔 Las novedades ya no tapan un dibujo al abrirlo: salen en la portada, y dentro de un dibujo el botón del pie lleva un punto"]],
     ["3.33",["Revisados todos los alicatados: en Jambas (n.º 31) ocho candilejos salían negros al pintar con los colores del alicatado; ya salen blancos, como en el libro.","Pintar: ya no avisa de que una pieza se confunde con la cinta o las juntas cuando usas los colores del propio alicatado; con varias cintas (Damas, n.º 36) compara con el color de cada una.","Pintar: la cinta y las juntas llegan hasta el borde del mosaico (antes se quedaban cortas en Damas, la Barca y otros)."]],
     ["3.32",["Molinillo de la Alhambra (Broug): se colorean las pajaritas enteras, dos por loseta, en lugar de trozos de cada hexágono.","Estrella de ocho de Mustansiriya: quitados ocho triangulitos sueltos que salían al colorear."]],
@@ -4936,6 +5002,70 @@ const NOV=(function(){
   const actualizar=IK.autoActualizar({version:VERSION,enDibujo:()=>/^#(a|c|e)\//.test(location.hash)});
   IK.init({nombre:'Mosaicos',clave:'laceria',version:VERSION,onNueva:v=>actualizar(v,true),esInicio:()=>!document.querySelector('.dlg:not([hidden])')&&/^#?(inicio)?$/.test(location.hash)});
   if(EN_WEB&&'serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').then(r=>r.update()).catch(()=>{}));
+})();
+/* ===== 3.35 · Copia de seguridad (Ajustes de la portada) =====
+   Todo lo tuyo vive solo en el navegador de este dispositivo: dibujos, colores, papeles, obras y ajustes (localStorage) y las
+   fotos de tu papel (IndexedDB «mosaicos-fotos»). COPIA.guardar() lo junta en un archivo «mosaicos-copia-AAAA-MM-DD.json»
+   (en el móvil, por «Compartir», para guardarlo en Archivos); COPIA.leer(file) lo comprueba y COPIA.poner(copia) lo recupera,
+   sustituyendo lo de este dispositivo. No se guardan las miniaturas ni las bandas de portada (mosaicos-mini-…, mosaicos-banda-…), que se vuelven a dibujar solas. */
+const COPIA = (function () {
+  const SI = /^(laceria-|mosaicos-|alicatados-|estrellas-|rosetas-)/, NO = /^mosaicos-(mini|banda)-/;
+  const claves = () => { const o = []; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (SI.test(k) && !NO.test(k)) o.push(k); } return o.sort(); };
+  const aTexto = b => new Promise((ok, mal) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = () => mal(r.error); r.readAsDataURL(b); });
+  const aBlob = u => { const m = /^data:([^;,]+)[^,]*,(.*)$/.exec(u); if (!m) throw new Error('foto'); const s = atob(m[2]), a = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) a[i] = s.charCodeAt(i); return new Blob([a], { type: m[1] }); };
+  async function hacer() {
+    const datos = {}; for (const k of claves()) datos[k] = localStorage.getItem(k);
+    const fotos = [];
+    try { for (const x of await FOTOS.lista()) { const m = Object.assign({}, x); delete m.blob; m.img = await aTexto(x.blob); fotos.push(m); } } catch (e) { }
+    const v = document.querySelector('meta[name="app-version"]');
+    return { app: 'mosaicos', copia: 1, version: v ? v.content : '', fecha: new Date().toISOString(), datos, fotos };
+  }
+  async function guardar() {
+    const c = await hacer(), nombre = 'mosaicos-copia-' + c.fecha.slice(0, 10) + '.json';
+    const f = new File([JSON.stringify(c)], nombre, { type: 'application/json' });
+    const movil = matchMedia('(pointer:coarse)').matches;
+    if (movil && navigator.canShare && navigator.canShare({ files: [f] })) { try { await navigator.share({ files: [f] }); return c; } catch (e) { if (e && e.name === 'AbortError') return null; } }
+    const u = URL.createObjectURL(f), a = document.createElement('a'); a.href = u; a.download = nombre; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000);
+    return c;
+  }
+  async function leer(file) {
+    const c = JSON.parse(await file.text());
+    if (!c || c.app !== 'mosaicos' || !c.datos || typeof c.datos !== 'object') throw new Error('no es una copia de Mosaicos');
+    for (const k of Object.keys(c.datos)) if (!SI.test(k) || typeof c.datos[k] !== 'string') delete c.datos[k];
+    c.fotos = Array.isArray(c.fotos) ? c.fotos.filter(x => x && typeof x.k === 'string' && typeof x.img === 'string' && /^data:image\//.test(x.img)) : [];
+    return c;
+  }
+  async function poner(c) {
+    for (const k of claves()) localStorage.removeItem(k);
+    for (const k of Object.keys(c.datos)) localStorage.setItem(k, c.datos[k]);
+    let n = 0;
+    for (const x of c.fotos) { try { const m = Object.assign({}, x); delete m.img; m.blob = aBlob(x.img); await FOTOS.restaurar(m); n++; } catch (e) { } }
+    return n;
+  }
+  return { hacer, guardar, leer, poner, claves };
+})();
+(function () {
+  const $ = id => document.getElementById(id), msg = $('aj-copia-msg'); if (!msg) return;
+  let pend = null;
+  const fecha = iso => { try { return new Date(iso).toLocaleDateString(EN ? 'en-GB' : 'es-ES', { day: 'numeric', month: 'long', year: 'numeric' }); } catch (e) { return ''; } };
+  const fin = () => { pend = null; $('aj-copia-conf').hidden = true; $('aj-copia-in').value = ''; };
+  $('aj-copia').onclick = async () => {
+    fin(); msg.textContent = tr('Preparando la copia…', 'Preparing the backup…');
+    try { const c = await COPIA.guardar(); msg.textContent = c ? tr(`Copia hecha (${c.fotos.length} ${c.fotos.length === 1 ? 'foto' : 'fotos'}). Guárdala en Archivos, en iCloud o en tu correo.`, `Backup made (${c.fotos.length} ${c.fotos.length === 1 ? 'photo' : 'photos'}). Keep it in Files, iCloud or your email.`) : ''; }
+    catch (e) { msg.textContent = tr('No se ha podido hacer la copia.', 'The backup could not be made.'); }
+  };
+  $('aj-recuperar').onclick = () => $('aj-copia-in').click();
+  $('aj-copia-in').onchange = async () => {
+    const f = $('aj-copia-in').files[0]; if (!f) return;
+    try { pend = await COPIA.leer(f); msg.textContent = tr(`Copia del ${fecha(pend.fecha)} (versión ${pend.version || '?'}), con ${pend.fotos.length} ${pend.fotos.length === 1 ? 'foto' : 'fotos'}. Al recuperarla se sustituye todo lo que hay ahora en este dispositivo.`, `Backup from ${fecha(pend.fecha)} (version ${pend.version || '?'}), with ${pend.fotos.length} ${pend.fotos.length === 1 ? 'photo' : 'photos'}. Restoring it replaces everything now on this device.`); $('aj-copia-conf').hidden = false; $('aj-copia-si').focus(); }
+    catch (e) { fin(); msg.textContent = tr('Ese archivo no es una copia de Mosaicos.', 'That file is not a Mosaicos backup.'); }
+  };
+  $('aj-copia-no').onclick = () => { fin(); msg.textContent = ''; $('aj-recuperar').focus(); };
+  $('aj-copia-si').onclick = async () => {
+    if (!pend) return; const c = pend; fin(); msg.textContent = tr('Recuperando…', 'Restoring…');
+    try { await COPIA.poner(c); msg.textContent = tr('Copia recuperada. La app se abre de nuevo…', 'Backup restored. The app is reopening…'); setTimeout(() => location.reload(), 900); }
+    catch (e) { msg.textContent = tr('No se ha podido recuperar la copia.', 'The backup could not be restored.'); }
+  };
 })();
 </script>
 </body>

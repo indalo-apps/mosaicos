@@ -2,7 +2,7 @@
 // y con el aviso amarillo de instalar puesto: dibujo fijo como mucho un tercio, texto del paso a la vista tras «Siguiente»,
 // nada de menos de 44 px, nada que se salga por la derecha (también con letra «Muy grande») y el aviso no tapa los botones.
 const { chromium } = require('playwright');
-const URL0 = 'http://localhost:8765/estrellas.html';
+const URL0 = (process.env.BASE_L || 'http://localhost:8765/') + 'estrellas.html';
 global.GEO = require('../../src/dibujo/geometria.js'); global.TRAZOS = require('../../src/estrellas/js/trazos.js');
 global.TRAZOS2 = require('../../src/estrellas/js/trazos2.js');
 const PAT = require('../../src/estrellas/js/patrones.js').concat(require('../../src/estrellas/js/losetas.js'));

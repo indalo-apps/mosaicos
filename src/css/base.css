@@ -451,3 +451,18 @@ details.sab2[open]>summary::before{transform:rotate(90deg)}
 .din-barra i{position:absolute;top:0;bottom:0;background:var(--ink);opacity:.55;border-radius:4px;min-width:3px}
 .din-t,.din-x,.din-l{margin:3px 0}.din-l{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:.92rem}
 .din-l a{display:inline-flex;align-items:center;min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:22px;background:var(--btn);color:var(--accent);text-decoration:none}
+/* 3.35 · Portada: «Por familias», «Mapa de lugares» y «Saber más» van dentro de «Explorar» */
+.explorar{grid-column:1/-1}
+.explorar>summary{cursor:pointer;list-style:none}
+.explorar>summary::-webkit-details-marker{display:none}
+.explorar>summary::after{content:"";flex:none;margin-left:auto;margin-right:6px;width:10px;height:10px;border-right:2.5px solid currentColor;border-bottom:2.5px solid currentColor;transform:rotate(45deg) translate(-2px,-2px)}
+.explorar[open]>summary::after{transform:rotate(225deg) translate(-2px,-2px)}
+.explorar>summary:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.explorar #ic-explorar svg{width:40px;height:40px;padding:6px;border-radius:8px;background:var(--suave,var(--line));color:var(--accent)}
+.explorar-in{margin-top:10px}
+/* 3.35 · Ficha y presentación del alicatado, debajo del trazado */
+.sobre-ali{margin-top:18px;max-width:820px}
+.sobre-ali:empty{display:none}
+.sobre-ali{margin-left:28px;margin-right:28px}
+@media (max-width:760px){.sobre-ali{margin-left:14px;margin-right:14px}}
+.mp-ir{color:var(--accent);font-weight:600;text-underline-offset:3px}

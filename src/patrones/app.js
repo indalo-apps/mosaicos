@@ -305,6 +305,13 @@
     pr.innerHTML = `${esc(tx('¿Quieres un cuadro para colgar?', 'Want a work to hang?'))} <a href="#e/${pat.id}/proyecto" id="prog-obra">${esc(tx('Hacer una obra para colgar ›', 'Make an artwork to hang ›'))}</a>`;
     $('prog-obra').onclick = e => { e.preventDefault(); ponerPlan(pat, 'obra'); history.replaceState(null, '', '#e/' + pat.id + '/proyecto'); verEstrella(pat, 'proyecto'); };
   }
+  // 3.35 · Etapas ya hechas (llevan ✓ en lugar del número): papel elegido, trazado completo, dibujado en papel y pintado con colores tuyos.
+  // En los alicatados, el trazado y «ya lo he dibujado» se apuntan en Mosaicos (mosaicos-hecho-v1).
+  function etapasHechas(pat) {
+    const s = EST.p[pat.id] || {}; let t = !!s.trazada, pp = !!s.enPapel;
+    if (COL.deMosaicos) { try { const h = (JSON.parse(localStorage.getItem('mosaicos-hecho-v1') || '{}') || {})[pat.id] || {}; t = t || !!h.t; pp = pp || !!h.p; } catch (e) { } }
+    return { proyecto: !!(s.tam || s.radioMos || s.plan), trazar: t, papel: pp, colorear: !!(s.colores && Object.keys(s.colores).length) && JSON.stringify(s.colores) !== s.colorAuto };
+  }
   function verEstrella(pat, etapa) {
     // 3.16: la flecha lleva a la colección del dibujo (en los alicatados, a la de Mosaicos: Alcázar o Alhambra), como en Trazar
     cabecera(COL.volverA ? COL.volverA(pat) : { t: COL.nombre, h: '#inicio' }); document.title = pat.nombre + ' · ' + (COL.deMosaicos ? 'Mosaicos' : COL.nombre);
@@ -312,12 +319,14 @@
     resumir({ h: '#e/' + pat.id + '/' + etapa, nombre: pat.nombre, etapa });
     // Orden del trabajo en papel (3.10): elegir la hoja, trazar, teselar con papel cebolla, calcar al papel de acuarela y pintar
     const ET = [['proyecto', 'Tu papel'], ['trazar', 'Trazar'], ...(suelto(pat) ? [] : [['teselar', 'Teselar']]), ['papel', 'Calcar'], ['colorear', 'Pintar'], ['obra', 'Obra']];
+    const HE = etapasHechas(pat);
     main.innerHTML = `
       ${COL.deMosaicos ? `<div class="ficha-m"><h1>${esc(pat.nombre)}<span class="sub"><a class="mapa-l" href="https://www.google.com/maps/search/?api=1&amp;query=${encodeURIComponent(pat.lugar + ', ' + pat.ciudad)}" target="_blank" rel="noopener">${esc(pat.lugar)}, ${esc(pat.ciudad)}<span class="sr-only"> (ver en Google Maps)</span></a> · ${esc(COL.fechaFicha(pat))}</span></h1></div>` : `<div class="ficha">${mini(pat)}<div><h1>${esc(pat.nombre)}</h1><a class="mapa" href="https://www.google.com/maps/search/?api=1&amp;query=${encodeURIComponent(pat.lugar + ', ' + pat.ciudad)}" target="_blank" rel="noopener"><span class="pin" aria-hidden="true">📍</span><span><u>${esc(pat.lugar)}, ${esc(pat.ciudad)}</u> · ${esc(COL.fechaFicha(pat))}<span class="sr-only"> (ver en Google Maps)</span></span></a></div></div>`}
       ${etapa === 'trazar' ? `<p class="intro">${esc(pat.intro)}</p>` : ''}
-      <div class="etapas" role="tablist" aria-label="Etapas">${ET.map(([k, t], i) => `<button role="tab" aria-selected="${k === etapa}" data-et="${k}"><span class="n">${i + 1}</span>${t}</button>`).join('')}</div>
-      <p class="muted prog" id="prog" role="status"></p>
-      <div id="etapa" role="tabpanel"></div>`;
+      <div class="etapas" role="tablist" aria-label="Etapas">${ET.map(([k, t], i) => `<button role="tab" aria-selected="${k === etapa}" data-et="${k}"${HE[k] ? ' class="hecha"' : ''}><span class="n" aria-hidden="true">${HE[k] ? '✓' : i + 1}</span>${t}${HE[k] ? `<span class="sr-only"> (${tx('hecha', 'done')})</span>` : ''}</button>`).join('')}</div>
+      ${planObra(pat) ? '<p class="muted prog" id="prog" role="status"></p>' : ''}
+      <div id="etapa" role="tabpanel"></div>
+      ${planObra(pat) ? '' : '<p class="muted prog prog-pie" id="prog"></p>'}`;
     progresoObra(pat, etapa, ET);
     // Alicatados (adaptador): Trazar sigue en Mosaicos, con los pasos del libro
     main.querySelectorAll('[data-et]').forEach(b => b.onclick = () => { if (b.dataset.et === 'trazar' && COL.trazarExterno) { location.href = COL.trazarExterno(pat.id); return; } if (b.dataset.et !== etapa) { history.replaceState(null, '', '#e/' + pat.id + '/' + b.dataset.et); verEstrella(pat, b.dataset.et); main.querySelector('[aria-selected="true"]').focus(); } });
@@ -331,7 +340,7 @@
     plegar(etapa);
   }
   // 3.17 · Tarjetas que se pliegan (Calcar y Pintar eran de 6 a 8 pantallas): se abren al tocar el título y se recuerda
-  const PLEGAR = { proyecto: ['Formato y composición', 'Format and composition', 'Ya tengo el marco', 'Banda para rotular', 'Lettering band', 'Medidas de control', 'Control measurements'], papel: ['Marcapáginas calado', 'Compara tu dibujo', 'Pasar al papel de acuarela'], colorear: ['Al pintar con acuarela', 'Cuánta mezcla preparar'], obra: ['Presentarla', 'Cartela de la obra', 'Acabar y exponer', 'Medidas de control', 'Control measurements'], '*': ['Tu dibujo en fotos'] };
+  const PLEGAR = { teselar: ['Por qué así', 'Why this way', 'Teselar con papel cebolla', 'Tessellating with tracing paper'], proyecto: ['Tu hoja de acuarela', 'Your watercolour sheet', 'Formato y composición', 'Format and composition', 'Ya tengo el marco', 'Banda para rotular', 'Lettering band', 'Medidas de control', 'Control measurements'], papel: ['Marcapáginas calado', 'Compara tu dibujo', 'Pasar al papel de acuarela'], colorear: ['Retocar pieza a pieza', 'Touch up piece by piece', 'Carta de acuarela', 'Watercolour chart', 'Orden para pintar', 'Painting order', 'Más opciones', 'More options', 'Tandas de pintura', 'Painting batches', 'Al pintar con acuarela', 'When painting with watercolour', 'Cuánta mezcla preparar', 'How much mix to prepare'], obra: ['Formato y composición', 'Format and composition', 'Dónde se corta el patrón', 'Where the pattern is cut', 'El marco', 'The border', 'Banda para rotular', 'Lettering band', 'Verla colgada', 'See it hung', 'Prueba de valores', 'Value check', 'Presentarla', 'Cartela de la obra', 'Acabar y exponer', 'Medidas de control', 'Control measurements'], '*': ['Tu dibujo en fotos'] };
   function plegar(etapa) {
     const tit = [...(PLEGAR[etapa] || []), ...PLEGAR['*']], ab = EST.abiertas || (EST.abiertas = {});
     $('etapa').querySelectorAll('section.tarj').forEach(sec => {
@@ -342,6 +351,8 @@
       while (sec.firstChild) d.appendChild(sec.firstChild);
       d.insertBefore(sm, d.firstChild); sec.appendChild(d); d.open = !!ab[k];
       d.addEventListener('toggle', () => { ab[k] = d.open; guardar(); });
+      // 3.35 · al abrir una con el dedo se cierran las demás de la etapa: una sola abierta cada vez
+      sm.addEventListener('click', () => { if (!d.open) $('etapa').querySelectorAll('details.plegable[open]').forEach(o => { if (o !== d && !o.contains(d) && !o.classList.contains('maq')) o.open = false; }); });
     });
   }
 

@@ -15,3 +15,8 @@ function pintarHecho(ultimo){const on=!!(HECHO.d[PAT.id]||{}).p;
   const f=document.getElementById('tz-hecho-fila');if(f&&ultimo!==undefined)f.hidden=!ultimo;}
 for(const id of ['tz-hecho','pp-hecho']){const c=document.getElementById(id);if(c)c.addEventListener('change',()=>{HECHO.marca(PAT.id,'p',c.checked);pintarHecho();});}
 addEventListener('hashchange',()=>setTimeout(()=>pintarHecho(),0));
+// 3.35 · Etapas ya hechas: ✓ en lugar del número (como en las demás etapas, que viven en alicatados.html y guardan en «alicatados-v1»)
+function marcarEtapas(){if(typeof PAT==='undefined'||!PAT)return;let q={};try{q=((JSON.parse(localStorage.getItem('alicatados-v1')||'{}')||{}).p||{})[PAT.id]||{};}catch(e){}
+  const h=HECHO.d[PAT.id]||{},H={proyecto:!!(q.tam||q.radioMos||q.plan),trazado:!!h.t||!!q.trazada,imprimir:!!h.p||!!q.enPapel,colorear:hechoDe(PAT).c||(!!(q.colores&&Object.keys(q.colores).length)&&JSON.stringify(q.colores)!==q.colorAuto)};
+  document.querySelectorAll('#barra-etapas [data-tab]').forEach((b,i)=>{const on=!!H[b.dataset.tab],n=b.querySelector('span');b.classList.toggle('hecha',on);if(n){n.textContent=on?'✓':String(i+1);n.setAttribute('aria-hidden','true');}
+    let sr=b.querySelector('.sr');if(on&&!sr){sr=document.createElement('span');sr.className='sr';sr.textContent=' ('+tr('hecha','done')+')';b.appendChild(sr);}else if(!on&&sr)sr.remove();});}

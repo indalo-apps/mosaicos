@@ -2,7 +2,7 @@
 // Uso: node pruebas/con-servidor.js pruebas/auditoria.js
 const { chromium, devices } = require('playwright');
 const fs = require('fs'), path = require('path');
-const URL0 = 'http://localhost:8765/';
+const URL0 = (process.env.BASE_L || 'http://localhost:8765/');
 let mal = 0; const ok = (c, t) => { console.log((c ? '✓ ' : '✗ ') + t); if (!c) mal++; };
 (async () => {
   const b = await chromium.launch({ executablePath: process.env.CHROME || undefined, args: ['--no-sandbox'] });

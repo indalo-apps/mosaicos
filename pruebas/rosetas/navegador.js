@@ -2,10 +2,10 @@
 // sin errores ni avisos de accesibilidad; recorre los pasos, pinta una pieza y prepara la plantilla en PDF.
 // Uso: node pruebas/con-servidor.js pruebas/rosetas/navegador.js
 // Con COLECCION=estrellas (pruebas/estrellas/motor.js), lo mismo con las losetas de Eric Broug en estrellas.html (motor común, 3.1)
-const { chromium } = require('playwright'), fs = require('fs'), path = require('path');
+const { chromium } = require('playwright'), fs = require('fs'), path = require('path'); require('../abrir-plegables')(chromium);
 const AXE = fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
 const ALIC = process.env.COLECCION === 'alicatados', EST = process.env.COLECCION === 'estrellas' || ALIC;
-const URL0 = `http://127.0.0.1:8765/${ALIC ? 'alicatados' : EST ? 'estrellas' : 'rosetas'}.html`;
+const URL0 = `${process.env.BASE || 'http://127.0.0.1:8765/'}${ALIC ? 'alicatados' : EST ? 'estrellas' : 'rosetas'}.html`;
 global.GEO = require('../../src/dibujo/geometria.js');
 if (EST) { global.TRAZOS = require('../../src/estrellas/js/trazos.js'); global.PATRONES = require('../../src/estrellas/js/patrones.js'); global.TRAZOS2 = require('../../src/estrellas/js/trazos2.js'); global.LOSETAS = require('../../src/estrellas/js/losetas.js'); }
 if (ALIC) { const vm = require('vm'), fs0 = require('fs'), S = require('path').join(__dirname, '../../src/'); for (const f of ['js/motor.js', 'js/patrones.js']) vm.runInThisContext(fs0.readFileSync(S + f, 'utf8') + '\n;globalThis.MOTOR = typeof MOTOR !== "undefined" ? MOTOR : globalThis.MOTOR; globalThis.PATRONES = typeof PATRONES !== "undefined" ? PATRONES : globalThis.PATRONES;'); }
@@ -38,6 +38,7 @@ async function axe(p, donde) {
         // El paso de repetir enseña la pieza repetida con su borde (los packs de Samira Mian tienen ese paso)
         if (!EST) { await p.click('#ant'); const vb = await p.getAttribute('#dib', 'viewBox'), nb = await p.$$eval('#dib .borde', x => x.length);
         if (!(nb >= 4) || !/^-2/.test(vb)) fallo(`${id}: el paso de repetir no enseña el mosaico (${nb} bordes, viewBox ${vb})`); else ok++;
+        await p.evaluate(() => scrollTo(0, 0));   // 3.35: con la cabecera más baja, las etapas quedaban a medias bajo la cabecera fija y axe las daba por tapadas
         await axe(p, `${id}/repetir (${nombre})`); }
       }
       if (et === 'teselar' && tema === 'light') {

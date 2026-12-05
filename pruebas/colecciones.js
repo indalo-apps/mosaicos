@@ -273,7 +273,7 @@ for (const f of precache.filter(f => f !== './')) comprobar(fs.existsSync(path.j
   }
   // 3.8: el lazo de 8 por el adaptador, con entrelazado, y el SVG para rotulador
   await p.goto(URL0 + 'alicatados.html#e/lazo8/colorear'); await p.waitForTimeout(600);
-  comprobar(await p.$$eval('#dib .puente', x => x.length) > 50, 'Lazo de 8: Colorear sin entrelazado');
+  comprobar(await p.$$eval('#dib .puente', x => x.reduce((n, e) => n + (e.getAttribute('d') || '').split('M').length - 1, 0)) > 50, 'Lazo de 8: Colorear sin entrelazado');
   await p.goto(URL0 + 'alicatados.html#e/zaguan/colorear'); await p.waitForTimeout(500);
   comprobar(await p.$$eval('#dib .puente', x => x.length) === 0, 'Zaguán (juntas): sale con entrelazado');
   await p.goto(URL0 + 'alicatados.html#e/lazo8/papel'); await p.waitForTimeout(500); await p.evaluate(() => { const m = document.getElementById('maq'); if (m) m.open = true; });

@@ -167,19 +167,23 @@
     const segs = CARAS.motivo(pat), bs = CARAS.bordes(pat), D = CARAS.desplazamientos(pat, h * 1.5 + 1.5), M = GEO.mapE;
     if (o.giro) h *= Math.SQRT2;
     h += o.pad || 0;
-    let t = '', b = ''; const lados = new Set();
+    let t = '', b = ''; const lados = new Set(), rectas = {};
     for (const d of D) {
       const mueve = q => GEO.add(q, d), ve = segs.filter(([a, c]) => cajaVe([Math.min(a.x, c.x) + d.x, Math.max(a.x, c.x) + d.x, Math.min(a.y, c.y) + d.y, Math.max(a.y, c.y) + d.y], h));
       if (!ve.length) continue;
       const cls = o.resaltar && (d.x || d.y) ? 't1' + (o.anim ? ' nuevo' : '') : 't0', ex = o.anim && cls !== 't0' && !REDUCIR.matches ? ' pathLength="1"' : '';
-      t += ve.map(([a, c]) => el(GEO.seg(mueve(a), mueve(c)), cls, ex)).join('');
+      // 3.38 · Las rectas, en un solo trazo por clase (antes un <line> cada una: con una obra grande eran más de cien mil y Safari cerraba la página)
+      for (const [a, c] of ve) {
+        if (ex) { t += el(GEO.seg(mueve(a), mueve(c)), cls, ex); continue; }
+        const p1 = mueve(a), p2 = mueve(c); (rectas[cls] = rectas[cls] || []).push('M' + f(p1.x) + ' ' + f(-p1.y) + 'L' + f(p2.x) + ' ' + f(-p2.y));
+      }
       if (o.bordes) bs.forEach(x => x.v.forEach((p, k) => {
         // cada lado, una sola vez y siempre en el mismo sentido: así dos losetas vecinas no pisan sus rayas (3.8)
         let p1 = mueve(p), p2 = mueve(x.v[(k + 1) % x.v.length]); if (p1.x > p2.x + 1e-9 || (Math.abs(p1.x - p2.x) <= 1e-9 && p1.y > p2.y)) [p1, p2] = [p2, p1];
         const kk = f(p1.x) + ',' + f(p1.y) + ',' + f(p2.x) + ',' + f(p2.y); if (!lados.has(kk)) { lados.add(kk); b += el(GEO.seg(p1, p2), 'borde'); }
       }));
     }
-    return b + t;
+    return b + Object.keys(rectas).map(k => `<path class="${k}" d="${rectas[k].join('')}"/>`).join('') + t;
   }
   function capas(pat, i, o) { return capasDe(pat.pasos, i, o); }
   const nombrePieza = pat => ({ 'hexágono': 'el hexágono', cuadrado: 'el cuadrado', 'rectángulo': 'el rectángulo' }[pat.pieza] || 'la pieza');
@@ -916,12 +920,14 @@
       // Entrelazado (3.8): en cada cruce se vuelve a dibujar un trozo de la cinta que pasa por encima, con su contorno
       let puentes = '';
       if (pat.cruces && pat.cruces.length) {
-        const Wt = pat.cinta.w + 2 * pat.cinta.o, kk = pat.cinta.k || 1, ln = (p, d, l, col, w) => `<line class="puente" x1="${f(p.x - d.x * l)}" y1="${f(-(p.y - d.y * l))}" x2="${f(p.x + d.x * l)}" y2="${f(-(p.y + d.y * l))}" stroke="${col}" stroke-width="${f(w)}"/>`;
+        // 3.38 · Un solo trazo por color y grosor (antes un <line> por cruce: decenas de miles en una obra grande)
+        const Wt = pat.cinta.w + 2 * pat.cinta.o, kk = pat.cinta.k || 1, trazos = new Map(), ln = (p, d, l, col, w) => { const k = col + '|' + f(w); if (!trazos.has(k)) trazos.set(k, []); trazos.get(k).push(`M${f(p.x - d.x * l)} ${f(-(p.y - d.y * l))}L${f(p.x + d.x * l)} ${f(-(p.y + d.y * l))}`); return ''; };
         for (const d of D) for (const c of pat.cruces) {
           const p = GEO.add(c.p, d); if (!cajaVe([p.x, p.x, p.y, p.y], hv + padC)) continue;
           const l = (Wt / c.sn + Wt * Math.sqrt(Math.max(0, 1 - c.sn * c.sn)) / c.sn + 0.02 * kk) / 2;
           puentes += (pat.cinta.o ? ln(p, c.d, l, out, Wt) : '') + ln(p, c.d, l + 0.03 * kk, ribDe(c.c), pat.cinta.w);
         }
+        puentes = [...trazos].map(([k, v]) => { const [col, w] = k.split('|'); return `<path class="puente" d="${v.join('')}" fill="none" stroke="${col}" stroke-width="${w}"/>`; }).join('');
       }
       return fondo + fin(gGiro(g, o + (pat.cinta.o ? `<g class="cinta-g" style="--d-tinta:${out};--cw:${f(pat.cinta.w + 2 * pat.cinta.o)}">${m}</g>` : '') + (varias ? [-1, ...tipos.map((_, k) => k)].map(k => `<g class="cinta-g" style="--d-tinta:${ribDe(k)};--cw:${f(pat.cinta.w)}">${mDe(k)}</g>`).join('') : `<g class="cinta-g" style="--d-tinta:${rib};--cw:${f(pat.cinta.w)}">${m}</g>`) + (puentes ? `<g class="puentes" pointer-events="none">${puentes}</g>` : '')));
     }
@@ -2135,10 +2141,17 @@
   // persona de 170 cm. El centro del cuadro, a 150 cm del suelo; sobre el sofá, el borde de abajo a 20 cm del respaldo. L: una o dos obras [G, …]
   // La obra como imagen suelta (un SVG en una dirección data:), recortada a la ventana del paspartú y, si se pide, en grises.
   // Las vistas pequeñas (la pared y la prueba de valores) van así, para no llenar la página de miles de piezas.
-  function obraDato(S, gris) {
+  // 3.38 · Para las vistas pequeñas: coordenadas con dos decimales y, si aun así pesa mucho, sin el relleno de las piezas (en 100 píxeles no se ve)
+  function aligerar(svg) {
+    svg = svg.replace(/ d="([^"]*)"/g, (m, d) => ' d="' + d.replace(/(-?\d+\.\d\d)\d+/g, '$1') + '"');
+    if (svg.length > 1200000) svg = svg.replace(/<path class="cara"[^>]*\/>/g, '');
+    if (svg.length > 1200000 && (svg.match(/<g class="cinta-g"/g) || []).length > 1) svg = svg.replace(/<g class="cinta-g"[^>]*>.*?<\/g>/, '');   // el contorno de la cinta, que repite su trazado
+    return svg;
+  }
+  function obraDato(S, gris, mini) {
     const [vx, vy, vw, vh] = S.vent, vb = [S.x0 + vx / S.R, S.y0 + vy / S.R, vw / S.R, vh / S.R].map(v => v.toFixed(4)).join(' ');
     const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb}"><style>.t0{fill:none;stroke:var(--d-tinta,#1f1d1a);stroke-width:${(S.trazo * 0.8).toFixed(5)};stroke-linejoin:round;stroke-linecap:round}.cinta-g .t0{stroke-width:var(--cw)}.cara{stroke:none}</style>${S.cuerpo}</svg>`;
-    return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(gris ? enGris(svg) : svg);
+    return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(mini ? aligerar(gris ? enGris(svg) : svg) : gris ? enGris(svg) : svg);
   }
   const pasTxt = (P, es) => !P.K || P.K.pas === 'propio' ? (es ? `con paspartú de ${MARCO_PASPARTU} cm` : `with a ${MARCO_PASPARTU} cm mat`) : P.K.pas === 'ikea' ? (es ? 'con el paspartú del marco IKEA' : 'with the IKEA frame’s mat') : (es ? 'sin paspartú' : 'without a mat');
   function paredSVG(pat, L) {
@@ -2299,7 +2312,7 @@
       $('mk-props').innerHTML = P.length ? P.map((q, i) => {
         const S = obraSVG(pat, q.G, true, { suf: 'mk' + i }), G = q.G, rep = !sl && G.sim ? tx(` · ${nCm(G.cols)} × ${nCm(G.filas)} repeticiones`, ` · ${nCm(G.cols)} × ${nCm(G.filas)} repeats`) : '';
         const usada = actual && actual.t === K.t && actual.pas === K.pas && actual.o === K.o && o.forma === q.ex.forma && o.rot === q.ex.rot && +o.n === +q.ex.n && Math.abs(+o.w - K.W) < 0.06 && Math.abs(+o.h - K.H) < 0.06;
-        return `<li><img class="ob-mini" alt="${esc(q.nombre)}" src="${obraDato(S)}"><div><b>${esc(q.nombre)}</b><span>${esc(tamBi(pat, G.R) + rep)}</span><button data-i="${i}"${usada ? ' aria-pressed="true"' : ''}>${esc(usada ? tx('Es la que tienes', 'It’s the one you have') : tx('Usar esta', 'Use this one'))}</button></div></li>`;
+        return `<li><img class="ob-mini" alt="${esc(q.nombre)}" src="${obraDato(S, false, true)}"><div><b>${esc(q.nombre)}</b><span>${esc(tamBi(pat, G.R) + rep)}</span><button data-i="${i}"${usada ? ' aria-pressed="true"' : ''}>${esc(usada ? tx('Es la que tienes', 'It’s the one you have') : tx('Usar esta', 'Use this one'))}</button></div></li>`;
       }).join('') : `<li>${esc(tx('Con este marco no sale ninguna obra: elige uno mayor o quita el paspartú.', 'No work fits this frame: choose a bigger one or drop the mat.'))}</li>`;
     };
     const elegir = (k, v) => { sel[k] = v; if (k === 't') { delete sel.pas; if (v !== 'otro') delete sel.o; } guardar(); pintarMk(); };

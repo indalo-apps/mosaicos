@@ -108,7 +108,7 @@ async function axe(p, donde) {
         if (id === IDS[0]) await axe(p, `${id}/colorear con la carta (${nombre})`);
         // 2.5 · Kit de dibujo: paletas en tres grupos, «Lista de la compra» y sin «Otro color» (descartado en Estrellas)
         const kd = await p.evaluate(() => ({ g: new Set([...document.querySelectorAll('#paletas .grupo-pal')].map(x => x.textContent)).size, t: [...document.querySelectorAll('#paletas button')].every(b => b.querySelectorAll('.pal-tira i').length >= 4), compra: !!document.getElementById('compra') && !document.getElementById('compra').disabled, otro: !!document.getElementById('otro') }));
-        if (kd.g !== 3 || !kd.t || !kd.compra || kd.otro) fallo(`${id}: colorear del kit (${JSON.stringify(kd)})`); else ok++;
+        if (kd.g !== 4 ||   /* 3.36: cuatro grupos, con «De una sola pintura» */ !kd.t || !kd.compra || kd.otro) fallo(`${id}: colorear del kit (${JSON.stringify(kd)})`); else ok++;
         await p.click('#cartas button[data-cv=""]');
         await p.click('#borrar');
       }

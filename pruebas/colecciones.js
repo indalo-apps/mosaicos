@@ -125,7 +125,7 @@ for (const f of precache.filter(f => f !== './')) comprobar(fs.existsSync(path.j
     const z = await p.evaluate(() => { const st = JSON.parse(localStorage.getItem('alicatados-v1')).p.zaguan; return { n: Object.keys(st.colores).length, rib: (document.getElementById('cc-rib') || {}).value, g: [...document.querySelectorAll('#dib .cinta-g')].map(x => x.getAttribute('style')).join('|') }; });
     comprobar(z.n > 10 && z.rib === '#ff0000' && /#ff0000/.test(z.g), `Alicatados: no toman los colores guardados en Mosaicos (${JSON.stringify(z)})`);
     await p.goto(URL0 + 'alicatados.html#e/damas36/colorear'); await p.waitForTimeout(1000);
-    await p.evaluate(() => { const b = [...document.querySelectorAll('[data-p]')].find(x => /^\s*Alhambra/.test(x.textContent) || /Alhambra/.test(x.getAttribute('aria-label') || '')); if (b) b.click(); }); await p.waitForTimeout(400);
+    await p.evaluate(() => { const b = [...document.querySelectorAll('[data-p]')].find(x => /^\s*Como en la Alhambra/.test(x.textContent)); if (b) b.click(); }); await p.waitForTimeout(400);
     const d = await p.evaluate(() => ({ t: [...document.querySelectorAll('#cinta-col input')].map(i => i.value), g: [...document.querySelectorAll('#dib .cinta-g')].length }));
     comprobar(d.t.length === 4 && d.t[2] !== d.t[3] && d.g >= 3, `Damas 36: las dos cintas no salen de colores distintos (${JSON.stringify(d)})`);
     await p.evaluate(() => { const i = document.getElementById('cc-rib'); i.value = '#123456'; i.dispatchEvent(new Event('input', { bubbles: true })); }); await p.waitForTimeout(300);

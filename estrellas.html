@@ -8,7 +8,7 @@
   © 2026 Carlos Moreno Otto. Todos los derechos reservados.
 -->
 <!-- Colección de la app Mosaicos (indalo-apps/mosaicos), antes app aparte (indalo-apps/estrellas). -->
-<meta name="app-version" content="3.35">
+<meta name="app-version" content="3.36">
 <meta name="theme-color" content="#24466e" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#13171d" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -305,6 +305,24 @@ details summary{min-height:44px;display:flex;align-items:center;cursor:pointer}
 /* kit 1.7: más paletas plegadas; casillas y filas de 44 px */
 .mas-pal{margin-top:8px}.mas-pal>summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:600}
 label.fila{min-height:44px}label.fila input[type=checkbox]{width:28px;height:28px;flex:none}
+
+/* Kit 1.10 (Mosaicos 3.36): Mis pinturas, dominante y acento, comparar dos paletas */
+.kit-mas>summary{font-weight:600}
+.kit-dos{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.kit-campo{display:grid;gap:4px;font-size:calc(14px * var(--esc))}
+.kit-campo select{min-height:44px;width:100%;font:inherit;padding:6px 8px;border-radius:10px;border:1px solid var(--line);background:var(--card,#fff);color:var(--ink)}
+.mias{max-height:min(320px,45vh);overflow-y:auto;padding:4px 8px;border:1px solid var(--line);border-radius:10px;display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));column-gap:10px}
+.mias .fila{margin:0;min-height:44px;display:flex;align-items:center;gap:8px;font-size:calc(14px * var(--esc))}
+.mias i{width:22px;height:22px;border-radius:5px;border:1px solid rgba(0,0,0,.25);flex:none}
+.cmp2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.cmp2-l{display:flex;flex-direction:column;gap:6px;min-width:0}
+.cmp2-v svg.dib{display:block;width:100%;height:auto;max-height:none;aspect-ratio:1;border-radius:8px;background:#fffdf8;border:1px solid var(--line);pointer-events:none;touch-action:auto}
+.prop-barra{display:flex;gap:2px;height:22px;border-radius:6px;overflow:hidden;border:1px solid rgba(0,0,0,.3);background:var(--card,#fff)}
+.prop-barra i{min-width:3px}
+.prop-l{list-style:none;margin:0;padding:0;display:grid;gap:3px;font-size:calc(13px * var(--esc))}
+.prop-l li{display:flex;align-items:center;gap:6px}
+.prop-l i{width:16px;height:16px;border-radius:4px;border:1px solid rgba(0,0,0,.25);flex:none}
+.receta{display:block;margin-top:2px}
 </style>
 <style>:root{--ik-accent:#24466e}</style>
 <style>
@@ -2040,7 +2058,72 @@ const ACUARELA = (function () {
   }
   // El nombre que se enseña: exacto en la lista, el más parecido (≈) o la descripción; nunca solo «color»
   const nombreLibre = (h, lista) => parecido(h, lista || []) || describir(h);
-  return { pintura, nombre, ordenada, claridad: h => labc(h)[0], describir, parecido, nombreLibre };
+  // ---- Kit 1.10 (Mosaicos 3.36) · Aguadas de una sola pintura y recetas de mezcla ----
+  // Una pintura con más o menos agua sobre el papel blanco: de la pintura tal cual (w = 0) al blanco del papel (w = 1).
+  // Es un modelo sencillo (la capa deja pasar más luz cuanta más agua lleva); en el papel hay que probarlo.
+  const PAPEL = '#fffdf8';
+  const lin = h => hexRgb(h).map(v => { v /= 255; return v > 0.04045 ? Math.pow((v + 0.055) / 1.055, 2.4) : v / 12.92; });
+  const hexDe = L => '#' + L.map(v => { v = Math.max(0, Math.min(1, v)); v = v > 0.0031308 ? 1.055 * Math.pow(v, 1 / 2.4) - 0.055 : 12.92 * v; return Math.round(v * 255).toString(16).padStart(2, '0'); }).join('');
+  const PL = lin(PAPEL), piso = v => Math.max(v, 0.002);
+  const aguar = (L, w) => L.map((v, i) => Math.pow(piso(v), 1 - w) * Math.pow(PL[i], w));
+  const labLin = ([r, g, b]) => { const f = t => t > 0.008856 ? Math.cbrt(t) : 7.787 * t + 16 / 116; const x = f((r * 0.4124 + g * 0.3576 + b * 0.1805) / 0.95047), y = f(r * 0.2126 + g * 0.7152 + b * 0.0722), z = f((r * 0.0193 + g * 0.1192 + b * 0.9505) / 1.08883); return [116 * y - 16, 500 * (x - y), 200 * (y - z)]; };
+  const AGUAS = [[0.78, 'con mucha agua'], [0.5, 'a media agua'], [0, 'con poca agua']];
+  const AG = new Map([[PAPEL, { papel: true, n: 'Blanco del papel' }]]);
+  // Las cuatro aguadas de una pintura, de clara a oscura: [nombre, color]. La primera es el blanco del papel (no se pinta).
+  function aguadas(nombre, hex) {
+    hex = hex.toLowerCase(); const L = lin(hex), o = [['Blanco del papel', PAPEL]];
+    // Las tres aguadas quedan a la misma distancia de claridad entre el papel y la pintura (así se distinguen en el papel)
+    const L0 = labc(hex)[0], Lp = labc(PAPEL)[0], conL = Lt => { let a = 0, b = 1; for (let i = 0; i < 24; i++) { const m = (a + b) / 2; if (labLin(aguar(L, m))[0] < Lt) a = m; else b = m; } return (a + b) / 2; };
+    AGUAS.forEach(([, t], i) => { const h = i < 2 ? hexDe(aguar(L, conL(L0 + (Lp - L0) * (2 - i) / 3))) : hex, n = `${nombre}, ${t}`; if (h !== PAPEL) AG.set(h, { base: hex, n, agua: t }); o.push([n, h]); });
+    return o;
+  }
+  // La pintura oscura de una carta que más se parece a un color (para las paletas de una sola pintura): lo bastante oscura
+  // para que sus aguadas se distingan, y contando más el tono que la claridad
+  function oscura(carta, h) {
+    if (!CARTAS[carta]) return null; const a = labc(h); let m = null, d0 = 1e9;
+    for (const c of CARTAS[carta].colores) { if (/^Crep/.test(c[1])) continue; const b = labc(c[3]); if (b[0] > 54) continue; const Ca = Math.hypot(a[1], a[2]), Cb = Math.hypot(b[1], b[2]), dH = Math.sqrt(Math.max(0, (a[1] - b[1]) ** 2 + (a[2] - b[2]) ** 2 - (Ca - Cb) ** 2)), d = Math.hypot(0.3 * (a[0] - b[0]), 0.5 * (Ca - Cb), dH); if (d < d0) { d0 = d; m = c; } }
+    return m || pintura(carta, h)[0];
+  }
+  // Si un color es una aguada de las de arriba: { base, n, agua } o { papel }; si no, null
+  const aguada = h => AG.get(String(h || '').toLowerCase()) || null;
+  // El nombre de una aguada: el suyo o, con una carta, el de su pintura («≈» si es la más parecida) y el agua; null si no es una aguada
+  function nombreAguada(carta, h) { const a = aguada(h); if (!a) return null; if (a.papel || !CARTAS[carta]) return a.n; const q = pintura(carta, a.base); return `${q[1] ? '' : '≈ '}${nombre(q[0])}, ${a.agua}`; }
+  // Receta de un color con las pinturas de una carta (o solo con las de «mias», si hay al menos dos):
+  // una pintura con más o menos agua o, si no llega, dos pinturas mezcladas (las partes) y el agua.
+  // La mezcla se calcula como la de dos filtros (lo que deja pasar una por lo que deja pasar la otra): es una orientación.
+  const DIL = [[0, 'con poca agua'], [0.3, 'con algo de agua'], [0.55, 'con bastante agua'], [0.78, 'con mucha agua']];
+  const RC = new Map();
+  function receta(carta, h, mias) {
+    if (!CARTAS[carta] || !/^#[0-9a-f]{6}$/i.test(h || '')) return null;
+    const ag = aguada(h);
+    if (ag) { if (ag.papel) return { t: 'papel' }; const r = pintura(carta, ag.base); return { t: 'una', a: r[0], d: r[1] ? 0 : 10, agua: ag.agua }; }
+    let P = CARTAS[carta].colores.filter(c => !/^Crep/.test(c[1]) && labc(c[3])[0] < 93);
+    const M = mias && mias.size >= 2 ? P.filter(c => mias.has(c[3].toLowerCase())) : [];
+    if (M.length >= 2) P = M;
+    const k = [carta, h.toLowerCase(), M.length >= 2 ? M.map(c => c[3]).join() : ''].join('|'); if (RC.has(k)) return RC.get(k);
+    const T = labc(h), dE = A => Math.hypot(A[0] - T[0], A[1] - T[1], A[2] - T[2]);
+    const prueba = Lm => { let m = null; for (const [w, t] of DIL) { const d = dE(labLin(aguar(Lm, w))); if (!m || d < m.d) m = { d, agua: t }; } return m; };
+    const S = P.map(c => { const L = lin(c[3]); return Object.assign({ c, L }, prueba(L)); }).sort((x, y) => x.d - y.d);
+    let r = { t: 'una', a: S[0].c, d: S[0].d, agua: S[0].agua };
+    if (r.d > 5) {
+      const C = S.slice(0, 20); let m = null;
+      for (let i = 0; i < C.length; i++) for (let j = i + 1; j < C.length; j++) for (const [pa, pb] of [[1, 1], [2, 1], [1, 2], [3, 1], [1, 3]]) {
+        const q = pa / (pa + pb), e = prueba(C[i].L.map((v, n) => Math.pow(piso(v), q) * Math.pow(piso(C[j].L[n]), 1 - q)));
+        if (!m || e.d < m.d) m = pa >= pb ? { t: 'mezcla', a: C[i].c, b: C[j].c, pa, pb, d: e.d, agua: e.agua } : { t: 'mezcla', a: C[j].c, b: C[i].c, pa: pb, pb: pa, d: e.d, agua: e.agua };
+      }
+      if (m && m.d < r.d - 2.5) r = m;
+    }
+    RC.set(k, r); return r;
+  }
+  // La receta en palabras («≈» si se queda lejos del color)
+  function recetaTxt(r) {
+    if (!r) return '';
+    if (r.t === 'papel') return 'el blanco del papel (no se pinta)';
+    const lejos = r.d > 9 ? '≈ ' : '';
+    if (r.t === 'una') return `${lejos}${nombre(r.a)}, ${r.agua}`;
+    return `${lejos}${nombre(r.a)} + ${nombre(r.b)} (${r.pa === r.pb ? 'a partes iguales' : `${r.pa} partes y ${r.pb === 1 ? '1 parte' : r.pb + ' partes'}`}), ${r.agua}`;
+  }
+  return { pintura, nombre, ordenada, claridad: h => labc(h)[0], describir, parecido, nombreLibre, PAPEL, aguadas, aguada, nombreAguada, oscura, receta, recetaTxt };
 })();
 if (typeof module !== 'undefined') module.exports = { CARTAS, ACUARELA };
 /* ===== Kit de dibujo · PDF vectorial sin librerías (funciona sin conexión) =====
@@ -2384,7 +2467,8 @@ const DIBUJO = (function () {
 const GRUPOS_PAL = [
   ['historicas', 'Paletas históricas'],
   ['mosaicos', 'Paletas de Mosaicos'],
-  ['sencillas', 'Paletas sencillas']];
+  ['sencillas', 'Paletas sencillas'],
+  ['una', 'De una sola pintura']];
 const PALETAS = [
   // De los dos PDF del usuario: «Paletas de color para patrones geométricos islámicos» y «Paletas para patrones geométricos islámicos» (Estrellas 1.5 y 1.8)
   { g: 'historicas', n: 'Nazarí', d: 'Alicatados de la Alhambra. La que más encaja con la lacería andalusí: cinta en blanco y huecos en verde, azul, melado y negro.', c: [['Blanco cal', '#f2ebdd'], ['Negro manganeso', '#2b1e2a'], ['Verde', '#2e6e4e'], ['Azul cobalto', '#24418f'], ['Melado', '#c08a2e']] },
@@ -2411,10 +2495,20 @@ const PALETAS = [
   { g: 'sencillas', n: 'Azulejo', c: [['Blanco hueso', '#f4eddc'], ['Azul cobalto', '#1f4e9c'], ['Turquesa', '#2a9d8f'], ['Ocre', '#d9a441'], ['Verde', '#3f7d3a'], ['Negro', '#222120']] },
   { g: 'sencillas', n: 'Tierra y granate', c: [['Marfil', '#f2e8d0'], ['Arena', '#d8b98a'], ['Terracota', '#b85a35'], ['Oliva', '#7a7a3a'], ['Marrón', '#5b3a24'], ['Granate', '#7d2330']] },
   { g: 'sencillas', n: 'Noche', c: [['Crema', '#efe3c2'], ['Oro', '#c9a13b'], ['Azul noche', '#1b2a4a'], ['Pizarra', '#4a5866'], ['Azul cielo', '#7fa7d6'], ['Granate', '#8a2a3a']] },
-  { g: 'sencillas', n: 'Claros y oscuros', c: [['Blanco', '#ffffff'], ['Gris muy claro', '#dcdcdc'], ['Gris claro', '#b0b0b0'], ['Gris medio', '#7d7d7d'], ['Gris oscuro', '#4a4a4a'], ['Negro', '#1a1a1a']] }];
+  { g: 'sencillas', n: 'Claros y oscuros', c: [['Blanco', '#ffffff'], ['Gris muy claro', '#dcdcdc'], ['Gris claro', '#b0b0b0'], ['Gris medio', '#7d7d7d'], ['Gris oscuro', '#4a4a4a'], ['Negro', '#1a1a1a']] },
+  // Kit 1.10 (Mosaicos 3.36) · Una sola pintura en tres aguadas, más el blanco del papel: se distinguen por la claridad, no por el color.
+  // «una» es el color de la pintura; los cuatro colores los pone ACUARELA.aguadas (con una carta elegida, los de su pintura más parecida).
+  ...[['Añil', '#2c3e6b'], ['Sepia', '#4a3526'], ['Siena tostada', '#8a4526'], ['Gris de Payne', '#36414d'], ['Verde oscuro', '#3a5529'], ['Carmín', '#8c1f33']]
+    .map(([n, h]) => ({ g: 'una', n, una: h, d: 'Una sola pintura: el blanco del papel y tres aguadas, de más a menos agua. La más fácil de pintar; se lee por el claro y el oscuro.', c: (typeof ACUARELA !== 'undefined' ? ACUARELA : require('./acuarela.js').ACUARELA).aguadas(n, h) }))];
+// Con cada carta, las aguadas de la pintura oscura que toca a cada una de esas paletas quedan apuntadas desde el principio
+// (así su nombre y su mezcla salen bien en cualquier pantalla, no solo en Pintar)
+{ const A = typeof ACUARELA !== 'undefined' ? ACUARELA : require('./acuarela.js').ACUARELA, C = typeof CARTAS !== 'undefined' ? CARTAS : require('./acuarela.js').CARTAS;
+  for (const k of Object.keys(C)) for (const P of PALETAS) if (P.una) { const c = A.oscura(k, P.una); A.aguadas(A.nombre(c), c[3]); } }
+// Color de la cinta o de las juntas con cada paleta (kit 1.10): el suyo si lo dice («j») y, si no, su color más claro
+const JUNTAS_PAL = { 'Manuscrito': '#c9a24a', 'Añil y oro': '#d5ad56', 'Noche': '#c9a13b', 'Verde y oro': '#f8f3e6' };
 // Colores de las líneas del dibujo terminado
 const LINEAS = { tinta: ['Negras', '#1f1d1a'], blanca: ['Blancas', '#ffffff'], oro: ['Doradas', '#b8902f'] };
-if (typeof module !== 'undefined') module.exports = { GRUPOS_PAL, PALETAS, LINEAS };
+if (typeof module !== 'undefined') module.exports = { GRUPOS_PAL, PALETAS, LINEAS, JUNTAS_PAL };
 /* ===== Kit de dibujo · piezas vecinas y colores sin choques (© 2026 Carlos Moreno Otto) =====
    «Dos piezas que se tocan no van del mismo color» (la regla del alicatado).
    pv[i] son las piezas que tocan la pieza i (comparten un lado). Si i está en pv[i], la pieza toca su propia copia
@@ -2563,15 +2657,35 @@ if (typeof module !== 'undefined') module.exports = VECINAS;
    Piezas vecinas (kit 1.1): las paletas dicen si cumplen «dos piezas que se tocan no llevan el mismo color» y reparten
    sus colores sin choques; «Completar» añade los colores que faltan; al retocar, Permitir / Avisar / No dejar (prefs.vecinas),
    pincel con los colores que chocan tachados, «Ver choques» y «Arreglar choques». Ver vecinas.js.
+   Kit 1.10 (Mosaicos 3.36): paletas de una sola pintura (aguadas), «Mis pinturas» (las que ya tienes de la carta),
+   color dominante y acento, comparar dos paletas con la parte de cada color, el color de la cinta o de las juntas de
+   cada paleta (st.junta), y las paletas del dibujo en dos grupos: la del original (original: true) y sus variantes.
+     tituloOriginal       (opcional) título del grupo de la paleta del original
+     reserva              (opcional) true: el color de la cinta de la paleta no se reparte entre las piezas (si quedan bastantes)
    Devuelve { pintar, deseleccionar }. */
 DIBUJO.colorear = function (o) {
   const $ = id => document.getElementById(id), { esc, anunciar } = DIBUJO;
   // Paletas propias del dibujo (kit 1.2): se quitan las del dibujo anterior y se ponen las de este, al final de PALETAS
-  for (let i = PALETAS.length - 1; i >= 0; i--) if (PALETAS[i].g === 'propias') PALETAS.splice(i, 1);
-  if (o.propias && o.propias.length) { PALETAS.push(...o.propias.map(p => Object.assign({ g: 'propias' }, p))); const t = o.tituloPropias || 'Colores del original', G0 = GRUPOS_PAL.findIndex(x => x[0] === 'propias'); if (G0 >= 0) GRUPOS_PAL[G0][1] = t; else GRUPOS_PAL.unshift(['propias', t]); }
+  const DEL_DIBUJO = ['propias', 'original'], delDibujo = p => DEL_DIBUJO.includes(p.g);
+  for (let i = PALETAS.length - 1; i >= 0; i--) if (delDibujo(PALETAS[i])) PALETAS.splice(i, 1);
+  for (let i = GRUPOS_PAL.length - 1; i >= 0; i--) if (DEL_DIBUJO.includes(GRUPOS_PAL[i][0])) GRUPOS_PAL.splice(i, 1);
+  const N_KIT = PALETAS.length;
+  if (o.propias && o.propias.length) {
+    // kit 1.10: primero la paleta del original (si la hay), luego sus variantes; los índices siguen el orden de o.propias
+    PALETAS.push(...o.propias.map(p => Object.assign({ g: p.original ? 'original' : 'propias' }, p)));
+    if (o.propias.some(p => !p.original)) GRUPOS_PAL.unshift(['propias', o.propias.some(p => p.original) ? (o.tituloVariantes || 'Variantes') : (o.tituloPropias || 'Colores del original')]);
+    if (o.propias.some(p => p.original)) GRUPOS_PAL.unshift(['original', o.tituloOriginal || 'Como el original']);
+  }
   const st = o.st, prefs = o.prefs, caras = o.caras, ng = Math.max(1, o.ngrupos || 1), T = o.textos;
   st.colores = st.colores || {};
+  // kit 1.10: la paleta se guarda también por su nombre (st.palN): las del dibujo van detrás de las del kit y cambian de
+  // número cuando el kit añade paletas (en la 1.10, las de una sola pintura)
+  { const U0 = PALETAS.findIndex(p => p.una), nU = PALETAS.filter(p => p.una).length;
+    if (st.palN == null && U0 >= 0 && st.paleta >= U0 && st.paleta + nU < PALETAS.length) st.paleta += nU;
+    else if (st.palN != null && !(PALETAS[st.paleta] && PALETAS[st.paleta].n === st.palN)) { const k = PALETAS.findIndex(p => p.n === st.palN); if (k >= 0) st.paleta = k; } }
   let pal = PALETAS[st.paleta] ? st.paleta : 0, sel = -1, aqui = null, deshacer = [];
+  if (PALETAS[st.paleta]) st.palN = PALETAS[st.paleta].n;
+  const ponPal = p => { pal = st.paleta = p; st.palN = PALETAS[p].n; };
   st.extra = st.extra || {}; st.regla = st.regla === 'vecinas' ? 'vecinas' : 'familia';
   const PV = o.vecinas || VECINAS.deLados(caras);
   // Colores parecidos: con poca diferencia de claridad (L* < 15) no se distinguen bien en el papel
@@ -2581,10 +2695,18 @@ DIBUJO.colorear = function (o) {
   const modo = () => ['permitir', 'avisar', 'no'].includes(prefs.vecinas) ? prefs.vecinas : 'avisar';
   let marca = new Set(), cambio = new Set(), verChoques = false;
   const carta = () => (CARTAS[prefs.carta] ? prefs.carta : '');
-  const aPintura = h => { const r = ACUARELA.pintura(carta(), h); return r ? r[0][3].toLowerCase() : h; };
-  // Colores del pincel: los de la paleta o, con una marca elegida, toda su carta de claro a oscuro
-  const pincel = () => carta() ? ACUARELA.ordenada(carta()).map(c => [ACUARELA.nombre(c), c[3].toLowerCase()]) : PALETAS[pal].c.concat(st.extra[pal] || []);
-  let col = st.color || PALETAS[pal].c[1][1];
+  // kit 1.10 · Paletas de una sola pintura: sin carta, sus aguadas; con una carta, las de su pintura oscura más parecida
+  const UNA = {}, pintUna = p => { const k = carta() + '|' + p; return UNA[k] || (UNA[k] = ACUARELA.oscura(carta(), PALETAS[p].una)); };
+  const cDe = p => { const P = PALETAS[p]; if (!P.una || !carta()) return P.c; const c = pintUna(p); return ACUARELA.aguadas(ACUARELA.nombre(c), c[3]); };
+  const nomPal = p => PALETAS[p].una && carta() ? pintUna(p)[1] : PALETAS[p].n;
+  // La pintura de un color: [pintura, exacta]. Una aguada es de su pintura; el blanco del papel no lleva pintura
+  const pint = h => { const a = ACUARELA.aguada(h); return a ? (a.papel ? null : ACUARELA.pintura(carta(), a.base)) : ACUARELA.pintura(carta(), h); };
+  const aPintura = h => { if (ACUARELA.aguada(h)) return h.toLowerCase(); const r = ACUARELA.pintura(carta(), h); return r ? r[0][3].toLowerCase() : h; };
+  // kit 1.10 · Mis pinturas: las que ya tienes de la carta elegida (prefs.mias[carta], para todos los dibujos)
+  const mias = () => new Set(((prefs.mias || {})[carta()] || []).map(h => String(h).toLowerCase()));
+  // Colores del pincel: los de la paleta o, con una marca elegida, toda su carta de claro a oscuro (con una sola pintura, sus aguadas)
+  const pincel = () => carta() && !PALETAS[pal].una ? ACUARELA.ordenada(carta()).map(c => [ACUARELA.nombre(c), c[3].toLowerCase()]) : cDe(pal).concat(st.extra[pal] || []);
+  let col = st.color || cDe(pal)[1][1];
   const igual = () => st.igual !== false;
   const tira = c => `<span class="pal-tira" aria-hidden="true">${c.map(x => `<i style="background:${x[1]}"></i>`).join('')}</span>`;
   const grupos = GRUPOS_PAL.filter(([g]) => PALETAS.some(p => p.g === g));
@@ -2598,6 +2720,8 @@ DIBUJO.colorear = function (o) {
             <p class="vec-nota" id="vec-nota" style="margin:0 0 6px"></p>
             <div id="regla" hidden><p style="margin:0 0 4px" id="h-regla"></p><div class="ops" role="group" aria-labelledby="h-regla"><button data-r="familia">Cada familia, de un color</button><button data-r="vecinas">Que no se toquen</button></div></div>
             <label class="fila" id="fila-solo" hidden><input type="checkbox" id="solo"> Solo las paletas que cumplen</label>
+            <label class="fila" id="fila-mias" hidden><input type="checkbox" id="mias-solo"> Solo las paletas que salen con mis pinturas</label>
+            <p class="muted" id="mias-nota" style="margin:0 0 6px" hidden>Ninguna paleta sale solo con las pinturas que has marcado: se enseñan todas, con las que faltan en cada una.</p>
             <div id="paletas"></div>
             <p class="muted mt" id="pal-nota" aria-live="polite" style="margin-bottom:0"></p>
             <div class="ops mt" id="pal-arreglo" hidden><button id="completar"></button><button id="quitar-extra">Quitar los colores añadidos</button></div>
@@ -2612,6 +2736,13 @@ DIBUJO.colorear = function (o) {
             <div class="ops mt"><button id="girar">🔄 Cambiar los colores de sitio</button><button id="probar">🎲 Otra combinación</button>${o.otroColor ? '<button id="otro">🎨 Otro color</button>' : ''}<button id="borrar">Borrar colores</button></div>
             <label class="fila mt"><input type="checkbox" id="grises"> Ver en claro y oscuro (en grises)</label>
             <p class="muted" style="margin:4px 0 0">Si dos piezas que se tocan se confunden en gris, también se confundirán en el papel: cambia una por un color más claro o más oscuro.</p>
+            <details class="mt kit-mas" id="dya"><summary>🎯 Color dominante y acento</summary>
+              <p class="muted" style="margin:0 0 6px">Elige qué color manda (irá a la mayor parte del dibujo) y cuál es el acento (solo a las piezas más pequeñas). Los demás se reparten entre el resto.</p>
+              <div class="kit-dos"><label class="kit-campo"><span>Dominante</span><select id="dya-d"></select></label><label class="kit-campo"><span>Acento</span><select id="dya-a"></select></label></div>
+              <div class="ops mt"><button id="dya-ok">Repartir así</button></div><p class="msg" id="dya-msg" role="status" aria-live="polite"></p></details>
+            <details class="mt kit-mas" id="cmp2"><summary>🪞 Comparar dos paletas</summary>
+              <p class="muted" style="margin:0 0 6px">El mismo dibujo con dos paletas, una al lado de la otra. Debajo, la parte del dibujo que lleva cada color, de claro a oscuro.</p>
+              <div class="cmp2" id="cmp2-caja"></div><p class="msg" id="cmp2-msg" role="status" aria-live="polite"></p></details>
           </section>
           <section class="tarj"><h3 style="margin-top:0">Retocar pieza a pieza</h3>
             <p class="muted" id="col-estado" aria-live="polite" style="margin:0 0 8px"></p>
@@ -2625,6 +2756,10 @@ DIBUJO.colorear = function (o) {
           <section class="tarj"><h3 style="margin-top:0" id="h-carta">Carta de acuarela</h3>
             <div class="ops" role="group" aria-labelledby="h-carta" id="cartas"><button data-cv="">Ninguna</button>${Object.entries(CARTAS).map(([k, v]) => `<button data-cv="${k}">${v.nombre}${k === 'wn' ? ' (W&amp;N)' : ''}</button>`).join('')}</div>
             <p class="muted mt" style="margin-bottom:0">Elige la marca con la que vas a pintar: los colores pasan a sus pinturas, con el nombre y la referencia de cada una, y el pincel muestra su carta. En pantalla los colores son aproximados.</p>
+            <details class="mt kit-mas" id="mias-d" hidden><summary id="mias-s">🎨 Mis pinturas</summary>
+              <p class="muted" style="margin:0 0 6px">Marca las pinturas que ya tienes de esta marca. Cada paleta dirá si sale con ellas, la lista de la compra llevará solo las que te faltan y las mezclas se calcularán con las tuyas.</p>
+              <div class="mias" id="mias" role="group" aria-labelledby="mias-s"></div>
+              <div class="ops mt"><button id="mias-dib">Marcar las de este dibujo</button><button id="mias-nada">Quitar todas</button></div></details>
             <div id="con-que" hidden><h4 class="mt" style="margin-bottom:4px">Con qué pintar</h4><p class="muted" id="carta-marca" style="margin:0 0 6px"></p><ul class="pinturas" id="lista-pint"></ul>
               <div class="ops"><button id="compra">🛒 Lista de la compra</button></div></div>
           </section>
@@ -2639,26 +2774,28 @@ DIBUJO.colorear = function (o) {
           </section>
         </div>
       </div>`;
-  const guardar = () => o.guardar();
+  // kit 1.10: con una carta, se guardan también las pinturas usadas (para la cartela de la obra)
+  const guardar = () => { st.pinturas = carta() ? { carta: carta(), l: lista().map(e => (e.exacta ? '' : '≈ ') + ACUARELA.nombre(e.c)) } : null; o.guardar(); };
   const dib = $('dib'), lz = $('lz'); DIBUJO.fijar(lz); DIBUJO.zoomable(lz);
   $('grises').onchange = e => dib.classList.toggle('grises', e.target.checked);   // kit 1.3: el dibujo en grises, para juzgar el claro y el oscuro
   $('igual').checked = igual(); $('igual').onchange = e => { st.igual = e.target.checked; guardar(); };
   const nombreDe = hex => {
+    const a = ACUARELA.nombreAguada(carta(), hex); if (a) return a;
     const r = ACUARELA.pintura(carta(), hex); if (r) return (r[1] ? '' : '≈ ') + ACUARELA.nombre(r[0]);
     return ACUARELA.nombreLibre(hex, [PALETAS[pal], ...PALETAS].flatMap(p => p.c));   // kit 1.9: exacto, ≈ el más parecido o su descripción, nunca solo «color»
   };
   // Pinturas que usa el coloreado: [pintura, exacta, piezas]
   function lista() {
     const M = new Map();
-    for (const h of Object.values(st.colores)) { const r = ACUARELA.pintura(carta(), h); if (!r) continue; const e = M.get(r[0][3]) || { c: r[0], exacta: true, n: 0 }; e.n++; if (!r[1]) e.exacta = false; M.set(r[0][3], e); }
-    return [...M.values()].sort((a, b) => b.n - a.n);
+    for (const h of Object.values(st.colores)) { const r = pint(h); if (!r) continue; const e = M.get(r[0][3]) || { c: r[0], exacta: true, n: 0 }; e.n++; if (!r[1]) e.exacta = false; M.set(r[0][3], e); }
+    const T = mias(); return [...M.values()].map(e => Object.assign(e, { tengo: T.has(e.c[3].toLowerCase()) })).sort((a, b) => b.n - a.n);
   }
   function muestras() {
     $('paletas').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.p === pal && Object.keys(st.colores).length > 0));
     const P = pincel(); if (!P.some(x => x[1] === col)) col = st.color = P[Math.min(1, P.length - 1)][1];
     const caja = $('muestras'), sc = caja.scrollTop;
-    caja.classList.toggle('carta', !!carta());
-    caja.setAttribute('aria-label', carta() ? 'Colores de la carta ' + CARTAS[carta()].nombre : 'Colores de la paleta ' + PALETAS[pal].n);
+    caja.classList.toggle('carta', !!carta() && !PALETAS[pal].una);
+    caja.setAttribute('aria-label', carta() && !PALETAS[pal].una ? 'Colores de la carta ' + CARTAS[carta()].nombre : 'Colores de la paleta ' + nomPal(pal));
     caja.innerHTML = P.map(([n, h]) => { const x = sel >= 0 && choca(sel, h); return `<button data-c="${h}" aria-pressed="${h === col}"${x ? ` class="choca" aria-label="${esc(n)} (choca con una pieza vecina)"` : ''}><i style="background:${h}"></i>${esc(n)}</button>`; }).join('');
     caja.scrollTop = sc;
     $('lineas').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.l === (st.lineas || 'tinta')));
@@ -2667,7 +2804,7 @@ DIBUJO.colorear = function (o) {
     $('regla').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.r === st.regla));
     $('ver-choques').hidden = modo() === 'permitir'; $('ver-choques').setAttribute('aria-pressed', verChoques && modo() !== 'permitir');
     $('igual-nota').textContent = st.regla === 'vecinas' && U().juntas.length ? ' (las que no se tocan)' : '';
-    notaPaleta();
+    notaPaleta(); llenarDya(); pintarMias();
   }
   function pintar() {
     dib.setAttribute('viewBox', o.vb());
@@ -2690,7 +2827,7 @@ DIBUJO.colorear = function (o) {
     if (carta()) {
       const K = CARTAS[carta()], L = lista();
       $('carta-marca').textContent = `${K.marca === K.nombre ? K.nombre : K.nombre + ' (' + K.marca + ')'} · ${K.colores.length} colores. ≈ quiere decir que es la pintura más parecida.`;
-      $('lista-pint').innerHTML = L.length ? L.map(e => `<li><i style="background:${e.c[3]}" aria-hidden="true"></i><span>${e.exacta ? '' : '≈ '}<b>${esc(ACUARELA.nombre(e.c))}</b> · ${e.n} ${e.n === 1 ? 'pieza' : 'piezas'}</span></li>`).join('') : `<li class="muted">${T.pinta} y aquí saldrán las pinturas que usas.</li>`;
+      $('lista-pint').innerHTML = L.length ? L.map(e => `<li><i style="background:${e.c[3]}" aria-hidden="true"></i><span>${e.exacta ? '' : '≈ '}<b>${esc(ACUARELA.nombre(e.c))}</b> · ${e.n} ${e.n === 1 ? 'pieza' : 'piezas'}${mias().size ? (e.tengo ? ' · ✓ la tienes' : ' · ☐ te falta') : ''}</span></li>`).join('') : `<li class="muted">${T.pinta} y aquí saldrán las pinturas que usas.</li>`;
       $('compra').disabled = !L.length;
     }
     if (o.alPintar) o.alPintar();
@@ -2721,8 +2858,23 @@ DIBUJO.colorear = function (o) {
   }
 
   // ---- Repartir los colores de una paleta sin que dos piezas que se tocan lleven el mismo (vecinas.js) ----
-  const colsPal = p => PALETAS[p].c.concat(st.extra[p] || []);
-  const unicos = p => [...new Set(colsPal(p).map(x => aPintura(x[1])))];
+  const colsPal = p => cDe(p).concat(st.extra[p] || []);
+  // kit 1.10 · El color de la cinta o de las juntas con cada paleta: el que diga JUNTAS_PAL o su color más claro
+  const juntaPal = p => { const P = PALETAS[p]; if (P.porGrupo) return null; const j = (typeof JUNTAS_PAL !== 'undefined' && !P.una && JUNTAS_PAL[P.n]) || [...cDe(p)].sort((x, y) => ACUARELA.claridad(y[1]) - ACUARELA.claridad(x[1]))[0][1]; return aPintura(j); };
+  const ponJunta = p => { const j = p == null ? null : juntaPal(p); if (j) st.junta = j; else delete st.junta; };
+  const unicos = p => {
+    const c = [...new Set(colsPal(p).map(x => aPintura(x[1])))];
+    // Con «reserva», el color de la cinta no va a las piezas (si quedan colores bastantes para que no se toquen dos iguales)
+    if (o.reserva && !PALETAS[p].porGrupo) { const j = juntaPal(p), r = c.filter(x => x !== j); if (r.length >= Math.max(2, minimo().k)) return r; }
+    return c;
+  };
+  // Las pinturas de una paleta y cuántas faltan entre las tuyas (los blancos no cuentan: son el blanco del papel)
+  const pintsPal = p => [...new Set(colsPal(p).filter(x => ACUARELA.claridad(x[1]) < 93).map(x => pint(x[1])).filter(Boolean).map(r => r[0][3].toLowerCase()))];
+  const FM = {}, faltanMias = p => { const M = mias(); if (!M.size) return 0; const k = [carta(), p, JSON.stringify(st.extra[p] || []), M.size, [...M].join()].join('|'); return FM[k] != null ? FM[k] : (FM[k] = pintsPal(p).filter(h => !M.has(h)).length); };
+  // Paletas que no se enseñan: las del kit que se llaman como una del dibujo (manda la del dibujo, con cada pieza en su color)
+  // y, con una carta, las de una sola pintura que caen en la misma pintura que otra anterior
+  const visible = i => { const P = PALETAS[i]; if (!delDibujo(P) && PALETAS.some(q => delDibujo(q) && q.n === P.n)) return false; if (P.una && carta()) { const h = pintUna(i)[3]; for (let k = 0; k < i; k++) if (PALETAS[k].una && pintUna(k)[3] === h) return false; } return true; };
+  const VIS = () => PALETAS.map((x, i) => i).filter(visible);
   // Reparto voraz por unidades (si la búsqueda no encuentra uno sin choques): el color menos usado entre los que no tienen las vecinas
   function voraz(c) {
     const u = U(), porU = [], usos = c.map(() => 0), orden = [...Array(u.n).keys()].sort((a, b) => u.area[b] - u.area[a]);
@@ -2750,6 +2902,15 @@ DIBUJO.colorear = function (o) {
   const colores = porU => { const r = {}; caras.forEach((x, n) => r[n] = porU[U().de[n]]); return r; };
   const repartir = c => { const e = c.length >= minimo().k && (reparto(c, true) || reparto(c, false)); return e || voraz(c); };
   const conPaleta = p => colores(repartos(p)[0]);
+  // Los colores de cada pieza con una paleta (las del dibujo, cada grupo de piezas con el suyo)
+  const colsDe = p => { const PG = PALETAS[p].porGrupo; if (!PG) return conPaleta(p); const r = {}; caras.forEach((x, k) => r[k] = aPintura(PG[x.g] || PG[0])); return r; };
+  // La parte del dibujo de cada color, de claro a oscuro: [{ h, a, n, pct }]
+  const areaCara = c => c.A != null ? Math.abs(c.A) : Math.abs(c.v.reduce((s, p, i) => { const q = c.v[(i + 1) % c.v.length]; return s + p.x * q.y - q.x * p.y; }, 0) / 2);
+  function partes(cols) {
+    const tot = caras.reduce((s, c) => s + areaCara(c), 0) || 1, por = new Map();
+    caras.forEach((c, i) => { const h = cols[i]; if (!h) return; const k = h.toLowerCase(), e = por.get(k) || { h, a: 0, n: 0 }; e.a += areaCara(c); e.n++; por.set(k, e); });
+    return [...por.values()].sort((a, b) => ACUARELA.claridad(b.h) - ACUARELA.claridad(a.h)).map(e => Object.assign(e, { pct: Math.max(1, Math.round(100 * e.a / tot)) }));
+  }
   // Los repartos distintos de los colores de una paleta: primero en el orden de la paleta, luego alternando claros y oscuros,
   // los giros de ese orden y unos cuantos órdenes más (siempre los mismos). Se quitan los que se verían igual.
   const REP = {};
@@ -2771,12 +2932,13 @@ DIBUJO.colorear = function (o) {
   const rango = e => ({ cumple: 0, parecidos: 1 }[e.t] ?? 2);
   function listaPaletas() {
     const solo = prefs.soloCumplen && PALETAS.some((x, i) => estado(i).t === 'faltan');
+    const conMias = !!carta() && mias().size > 0, haySalen = conMias && VIS().some(i => !faltanMias(i)), soloM = conMias && prefs.soloMias && haySalen;
     // kit 1.7 (Mosaicos 3.16): a la vista, solo las cuatro primeras paletas; las demás, en «Ver más paletas», para que Pintar no sea tan largo
     const VISTAS = 4, abierto = $('mas-pal') ? $('mas-pal').open : false; let vistas = 0, resto = 0;
     const bloques = grupos.map(([g, t], k) => {
-      const l = PALETAS.map((x, i) => i).filter(i => PALETAS[i].g === g && !(solo && estado(i).t === 'faltan'))
-        .sort((a, b) => rango(estado(a)) - rango(estado(b)) || estado(a).sobran - estado(b).sobran || a - b);
-      const boton = i => { const e = estado(i); return `<button data-p="${i}"${e.t === 'faltan' ? ' class="corta"' : ''}><span class="pal-n">${esc(PALETAS[i].n)}</span>${tira(colsPal(i))}<span class="pal-est">${textoEstado(e)}</span></button>`; };
+      const l = VIS().filter(i => PALETAS[i].g === g && !(solo && estado(i).t === 'faltan') && !(soloM && faltanMias(i)))
+        .sort((a, b) => (conMias ? (faltanMias(a) > 0) - (faltanMias(b) > 0) : 0) || rango(estado(a)) - rango(estado(b)) || estado(a).sobran - estado(b).sobran || a - b);
+      const boton = i => { const e = estado(i), f = conMias ? faltanMias(i) : 0; return `<button data-p="${i}"${e.t === 'faltan' ? ' class="corta"' : ''}><span class="pal-n">${esc(nomPal(i))}</span>${tira(colsPal(i))}<span class="pal-est">${textoEstado(e)}</span>${conMias ? `<span class="pal-est">${f ? (f === 1 ? '✗ Te falta 1 pintura' : `✗ Te faltan ${f} pinturas`) : '🎨 Sale con tus pinturas'}</span>` : ''}</button>`; };
       const grupo = (L, id, suf) => L.length ? `<p class="grupo-pal" id="gp-${k}${suf}">${t}</p><div class="paletas" role="group" aria-labelledby="gp-${k}${suf}">${L.map(boton).join('')}</div>` : '';
       const n = Math.max(0, Math.min(l.length, VISTAS - vistas)); vistas += n; resto += l.length - n;
       return [grupo(l.slice(0, n), k, ''), grupo(l.slice(n), k, 'm')];
@@ -2785,6 +2947,7 @@ DIBUJO.colorear = function (o) {
     $('paletas').innerHTML = bloques.map(b => b[0]).join('') + (resto ? `<details class="mas-pal" id="mas-pal"${abrir ? ' open' : ''}><summary>Ver más paletas (${resto})</summary>${bloques.map(b => b[1]).join('')}</details>` : '');
     const hay = PALETAS.some((x, i) => estado(i).t === 'faltan');
     $('fila-solo').hidden = !hay; $('solo').checked = !!prefs.soloCumplen;
+    $('fila-mias').hidden = !conMias; $('mias-solo').checked = !!prefs.soloMias; $('mias-nota').hidden = !(conMias && prefs.soloMias && !haySalen);
     const m = minimo(), u = U(), fam = UC.familia || VECINAS.unidades(caras, PV, 'familia');
     $('vec-nota').textContent = `Para que dos piezas que se tocan no lleven el mismo color hacen falta ${m.exacto ? 'al menos' : 'unos'} ${m.k} ${m.k === 1 ? 'color' : 'colores'}.`
       + (u.copia ? ' Alguna pieza toca su propia copia: ahí siempre habrá dos vecinas del mismo color.' : '');
@@ -2793,7 +2956,7 @@ DIBUJO.colorear = function (o) {
   }
   function notaPaleta() {
     const P = PALETAS[pal], e = estado(pal), ex = (st.extra[pal] || []).length;
-    $('pal-nota').textContent = `${P.n}: ${textoEstado(e).replace(/^[✓✗] /, '').toLowerCase()} con este patrón (${unicos(pal).length} colores${ex ? `, ${ex} ${ex === 1 ? 'añadido' : 'añadidos'}` : ''}).` + (P.d ? ' ' + P.d : '');
+    $('pal-nota').textContent = `${nomPal(pal)}: ${textoEstado(e).replace(/^[✓✗] /, '').toLowerCase()} con este patrón (${unicos(pal).length} colores${ex ? `, ${ex} ${ex === 1 ? 'añadido' : 'añadidos'}` : ''}).` + (P.d ? ' ' + P.d : '');
     $('pal-arreglo').hidden = e.t === 'cumple' && !ex;
     $('completar').hidden = e.t === 'cumple'; $('completar').textContent = e.t === 'faltan' ? '＋ Completar la paleta' : '＋ Añadir un color que se distinga';
     $('quitar-extra').hidden = !ex;
@@ -2812,9 +2975,9 @@ DIBUJO.colorear = function (o) {
   }
   const pulsada = () => Object.keys(st.colores).length > 0 && st.giro != null;
   function girar(n) {
-    if (PALETAS[pal].porGrupo) { const PG = PALETAS[pal].porGrupo; st.giro = 0; recordar(); st.colores = {}; caras.forEach((x, k) => st.colores[k] = aPintura(PG[x.g] || PG[0])); guardar(); muestras(); pintar(); $('girar').disabled = true; return 1; }
+    if (PALETAS[pal].porGrupo) { const PG = PALETAS[pal].porGrupo; st.giro = 0; recordar(); st.colores = {}; caras.forEach((x, k) => st.colores[k] = aPintura(PG[x.g] || PG[0])); ponJunta(null); guardar(); muestras(); pintar(); $('girar').disabled = true; return 1; }
     const L = repartos(pal); st.giro = ((n % L.length) + L.length) % L.length;
-    recordar(); st.colores = colores(L[st.giro]); guardar(); muestras(); pintar();
+    recordar(); st.colores = colores(L[st.giro]); ponJunta(pal); guardar(); muestras(); pintar();
     $('girar').disabled = L.length < 2;
     return L.length;
   }
@@ -2827,42 +2990,48 @@ DIBUJO.colorear = function (o) {
     if (ng >= 2 && new Set(porG).size < 2) porG[0] = el.find(x => x !== porG[1]) || porG[0];
     const r = {}; caras.forEach((x, k) => r[k] = porG[x.g]); return r;
   }
+  const elegir = p => { ponPal(p); col = st.color = aPintura(cDe(pal)[1][1]); marca = new Set(); cambio = new Set(); girar(0); };
   $('paletas').onclick = e => {
     const b = e.target.closest('button'); if (!b) return; const p = +b.dataset.p;
-    if (p === pal && pulsada()) { const t = girar(st.giro + 1); anunciar(`Colores de ${PALETAS[pal].n} cambiados de sitio: combinación ${st.giro + 1} de ${t}`); return; }
-    pal = st.paleta = p; col = st.color = aPintura(PALETAS[pal].c[1][1]); marca = new Set(); cambio = new Set(); girar(0);
-    const est = estado(pal); anunciar(`${T.pintada} con la paleta ${PALETAS[pal].n}. ${textoEstado(est).replace(/^[✓✗] /, '')}. Puedes deshacerlo.`);
+    if (p === pal && pulsada()) { const t = girar(st.giro + 1); anunciar(`Colores de ${nomPal(pal)} cambiados de sitio: combinación ${st.giro + 1} de ${t}`); return; }
+    elegir(p);
+    const est = estado(pal); anunciar(`${T.pintada} con la paleta ${nomPal(pal)}. ${textoEstado(est).replace(/^[✓✗] /, '')}. Puedes deshacerlo.`);
   };
-  $('girar').onclick = () => { const t = girar(pulsada() ? st.giro + 1 : 0); $('col-msg').textContent = `${PALETAS[pal].n}: combinación ${st.giro + 1} de ${t}.`; };
-  $('probar').onclick = () => { recordar(); st.giro = null; st.colores = alAzar(); guardar(); muestras(); pintar(); $('col-msg').textContent = `Una combinación al azar con los colores de ${PALETAS[pal].n}.`; };
+  $('girar').onclick = () => { const t = girar(pulsada() ? st.giro + 1 : 0); $('col-msg').textContent = `${nomPal(pal)}: combinación ${st.giro + 1} de ${t}.`; };
+  $('probar').onclick = () => { recordar(); st.giro = null; st.colores = alAzar(); ponJunta(pal); guardar(); muestras(); pintar(); $('col-msg').textContent = `Una combinación al azar con los colores de ${nomPal(pal)}.`; };
   $('muestras').onclick = e => { const b = e.target.closest('button'); if (!b) return; col = st.color = b.dataset.c; guardar(); muestras(); pintar(); };
   $('lineas').onclick = e => { const b = e.target.closest('button'); if (!b) return; st.lineas = b.dataset.l; guardar(); muestras(); pintar(); };
   $('cartas').onclick = e => {
     const b = e.target.closest('button'); if (!b) return; prefs.carta = b.dataset.cv;
-    if (carta()) { recordar(); for (const k in st.colores) st.colores[k] = aPintura(st.colores[k]); col = st.color = aPintura(col); anunciar(`Colores pasados a la carta ${CARTAS[carta()].nombre}.`); }
-    guardar(); listaPaletas(); muestras(); pintar();
+    if (carta()) { recordar(); for (const k in st.colores) st.colores[k] = aPintura(st.colores[k]); col = st.color = aPintura(col); if (st.junta) st.junta = aPintura(st.junta); anunciar(`Colores pasados a la carta ${CARTAS[carta()].nombre}.`); }
+    miasDe = null; guardar(); listaPaletas();
+    // Con una paleta de una sola pintura puesta, sus aguadas pasan a ser las de la pintura de la carta nueva
+    if (PALETAS[pal].una && pulsada()) { deshacer.pop(); girar(st.giro); } else { muestras(); pintar(); }
   };
   // Lista de la compra: se comparte (móvil) o se copia, con casillas para ir marcando
   $('compra').onclick = async () => {
     const K = CARTAS[carta()], L = lista();
-    const t = `🛒 Lista de la compra · ${o.app.nombre}\n${o.nombre}\n${K.marca === K.nombre ? K.nombre : K.nombre + ' (' + K.marca + ')'} · acuarela · ${L.length} ${L.length === 1 ? 'tubo' : 'tubos'}\n\n` +
-      L.map(e => `☐ ${ACUARELA.nombre(e.c)}${e.exacta ? '' : ' (≈)'} — ${e.n} ${e.n === 1 ? 'pieza' : 'piezas'}`).join('\n') + `\n\nColores aproximados · ${o.app.web}`;
+    // kit 1.10: con «Mis pinturas», solo las que faltan; las que ya tienes van aparte, al final
+    const hay = mias().size > 0, F = hay ? L.filter(e => !e.tengo) : L, Y = hay ? L.filter(e => e.tengo) : [];
+    const t = `🛒 Lista de la compra · ${o.app.nombre}\n${o.nombre}\n${K.marca === K.nombre ? K.nombre : K.nombre + ' (' + K.marca + ')'} · acuarela · ${F.length} ${F.length === 1 ? 'tubo' : 'tubos'}\n\n` +
+      (F.length ? F.map(e => `☐ ${ACUARELA.nombre(e.c)}${e.exacta ? '' : ' (≈)'} — ${e.n} ${e.n === 1 ? 'pieza' : 'piezas'}`).join('\n') : 'Ya tienes todas las pinturas de este dibujo.') +
+      (Y.length ? `\n\nYa tienes: ${Y.map(e => ACUARELA.nombre(e.c)).join(', ')}` : '') + `\n\nColores aproximados · ${o.app.web}`;
     $('col-msg').textContent = await DIBUJO.compartirTexto('Lista de la compra', t);
   };
   // ---- Otro color: el mismo dibujo pintado de varias maneras, para comparar y elegir ----
   if (o.otroColor) {
     let OPC = [];
     const opciones = nuevas => {
-      if (!nuevas || !OPC.length) OPC = [{ n: 'El tuyo', cols: { ...st.colores } }, ...PALETAS.map((p, i) => ({ n: p.n, cols: conPaleta(i) })).filter(x => modo() === 'permitir' || !VECINAS.choques(x.cols, PV).some(([i, j]) => U().de[i] !== U().de[j]))];
+      if (!nuevas || !OPC.length) OPC = [{ n: 'El tuyo', cols: { ...st.colores } }, ...VIS().map(i => ({ n: nomPal(i), cols: colsDe(i), p: i })).filter(x => modo() === 'permitir' || !VECINAS.choques(x.cols, PV).some(([i, j]) => U().de[i] !== U().de[j]))];
       OPC = OPC.filter(x => !x.azar); for (let i = 1; i <= 4; i++) OPC.push({ n: 'Combinación ' + i, cols: alAzar(), azar: true });
       $('cmp-grid').innerHTML = OPC.map((x, i) => `<button class="cmp-op" data-i="${i}" aria-pressed="${i === 0}">${o.mini(x.cols)}<small>${esc(x.n)}</small></button>`).join('');
     };
-    $('otro').onclick = () => { $('cmp-sub').textContent = `Las combinaciones al azar usan los colores de la paleta ${PALETAS[pal].n}${carta() ? ', pasados a la carta ' + CARTAS[carta()].nombre : ''}.`; opciones(false); abrirDlg('dlg-comparar'); };
+    $('otro').onclick = () => { $('cmp-sub').textContent = `Las combinaciones al azar usan los colores de la paleta ${nomPal(pal)}${carta() ? ', pasados a la carta ' + CARTAS[carta()].nombre : ''}.`; opciones(false); abrirDlg('dlg-comparar'); };
     $('cmp-otras').onclick = () => opciones(true);
     $('cmp-x').onclick = $('cmp-cerrar').onclick = () => cerrarDlg('dlg-comparar');
     $('cmp-grid').onclick = e => {
       const b = e.target.closest('.cmp-op'); if (!b) return; const x = OPC[+b.dataset.i];
-      recordar(); st.giro = null; st.colores = { ...x.cols }; guardar(); muestras(); pintar();
+      recordar(); st.giro = null; st.colores = { ...x.cols }; if (x.p != null) ponJunta(x.p); else if (x.azar) ponJunta(pal); guardar(); muestras(); pintar();
       $('cmp-grid').querySelectorAll('.cmp-op').forEach(y => y.setAttribute('aria-pressed', y === b));
       anunciar(`Elegido: ${x.n}.`);
     };
@@ -2876,10 +3045,10 @@ DIBUJO.colorear = function (o) {
   $('solo').onchange = e => { prefs.soloCumplen = e.target.checked; guardar(); listaPaletas(); muestras(); };
   $('completar').onclick = () => {
     const n = completar(); guardar(); listaPaletas(); girar(0);
-    $('col-msg').textContent = n ? `Añadidos a ${PALETAS[pal].n}: ${st.extra[pal].slice(-n).map(x => x[0]).join(', ')}. ${textoEstado(estado(pal)).replace(/^[✓✗] /, '')}.` : 'No hay más colores que añadir.';
+    $('col-msg').textContent = n ? `Añadidos a ${nomPal(pal)}: ${st.extra[pal].slice(-n).map(x => x[0]).join(', ')}. ${textoEstado(estado(pal)).replace(/^[✓✗] /, '')}.` : 'No hay más colores que añadir.';
     anunciar($('col-msg').textContent);
   };
-  $('quitar-extra').onclick = () => { delete st.extra[pal]; guardar(); listaPaletas(); girar(0); $('col-msg').textContent = `${PALETAS[pal].n}: quitados los colores añadidos.`; };
+  $('quitar-extra').onclick = () => { delete st.extra[pal]; guardar(); listaPaletas(); girar(0); $('col-msg').textContent = `${nomPal(pal)}: quitados los colores añadidos.`; };
   $('vec-modo').onclick = e => {
     const b = e.target.closest('button'); if (!b) return; prefs.vecinas = b.dataset.m; guardar(); marca = new Set();
     $('vec-msg').textContent = { permitir: 'Puedes pintar dos piezas vecinas del mismo color sin avisos.', avisar: 'Si pintas una pieza del color de una vecina, se marca y se avisa.', no: 'No se pinta una pieza del color de una vecina.' }[modo()];
@@ -2895,6 +3064,75 @@ DIBUJO.colorear = function (o) {
     $('vec-msg').textContent = (nc ? `${nc === 1 ? 'Cambiada 1 pieza' : `Cambiadas ${nc} piezas`} (borde de puntos). ` : 'No se ha cambiado ninguna pieza. ') + (q ? `${q === 1 ? 'Queda 1 choque' : `Quedan ${q} choques`} (borde grueso a rayas): ${f === q ? 'son piezas iguales que se tocan y se pintan a la vez; elige la regla «Que no se toquen» o quita «Pintar a la vez todas las piezas iguales»' : 'faltan colores; prueba «Completar la paleta»'}.` : 'Ya no hay piezas vecinas del mismo color.') + (nc ? ' Puedes deshacerlo.' : '');
     anunciar($('vec-msg').textContent);
   };
+  // ---- kit 1.10 · Mis pinturas: marcar las que ya tienes de la carta ----
+  let miasDe = null;
+  function pintarMias() {
+    const k = carta(); $('mias-d').hidden = !k; if (!k) return;
+    const M = mias(), K = CARTAS[k];
+    $('mias-s').textContent = '🎨 Mis pinturas' + (M.size ? ` (${M.size} de ${K.colores.length})` : '');
+    if (miasDe !== k) { miasDe = k; $('mias').innerHTML = ACUARELA.ordenada(k).map(c => `<label class="fila"><input type="checkbox" data-h="${c[3].toLowerCase()}"><i style="background:${c[3]}" aria-hidden="true"></i><span>${esc(ACUARELA.nombre(c))}</span></label>`).join(''); }
+    $('mias').querySelectorAll('input').forEach(x => { x.checked = M.has(x.dataset.h); });
+    $('mias-nada').disabled = !M.size; $('mias-dib').disabled = !lista().some(e => !e.tengo);
+  }
+  const ponMias = L => { prefs.mias = Object.assign({}, prefs.mias, { [carta()]: [...new Set(L)] }); guardar(); listaPaletas(); muestras(); pintar(); };
+  $('mias').onchange = e => { const x = e.target; if (!x.dataset || !x.dataset.h) return; const M = mias(); if (x.checked) M.add(x.dataset.h); else M.delete(x.dataset.h); ponMias([...M]); anunciar(`${M.size === 1 ? '1 pintura marcada' : M.size + ' pinturas marcadas'}.`); };
+  $('mias-dib').onclick = () => { const M = mias(); lista().forEach(e => M.add(e.c[3].toLowerCase())); ponMias([...M]); anunciar('Marcadas las pinturas de este dibujo.'); };
+  $('mias-nada').onclick = () => { ponMias([]); anunciar('Ninguna pintura marcada.'); };
+  $('mias-solo').onchange = e => { prefs.soloMias = e.target.checked; guardar(); listaPaletas(); muestras(); };
+  // ---- kit 1.10 · Color dominante y acento: el dominante, a la mayor parte del dibujo; el acento, solo a lo más pequeño ----
+  function llenarDya() {
+    const fijo = !!PALETAS[pal].porGrupo, c = fijo ? [] : unicos(pal);
+    $('dya').hidden = fijo || c.length < 3 || U().n < 3; if ($('dya').hidden) return;
+    let [d, a] = st.dya || []; if (!c.includes(d)) d = c[Math.min(1, c.length - 1)]; if (!c.includes(a) || a === d) a = [...c].reverse().find(x => x !== d);
+    st.dya = [d, a];
+    const op = v => c.map(h => `<option value="${h}"${h === v ? ' selected' : ''}>${esc(nombreDe(h))}</option>`).join('');
+    $('dya-d').innerHTML = op(d); $('dya-a').innerHTML = op(a);
+  }
+  function dominar(d, a) {
+    const u = U(), base = unicos(pal), resto = base.filter(x => x !== d && x !== a), e = estado(pal);
+    const una = c => (e.t === 'cumple' && reparto(c, true)) || (e.t !== 'faltan' && reparto(c, false)) || voraz(c);
+    const AU = u.piezas.map(l => l.reduce((s, i) => s + areaCara(caras[i]), 0)), tot = AU.reduce((s, x) => s + x, 0) || 1;
+    const areaDe = (g, c) => g.reduce((s, x, n) => s + (x === c ? AU[n] : 0), 0);
+    const ordenes = [resto]; for (let i = 1; i < resto.length; i++) ordenes.push(resto.slice(i).concat(resto.slice(0, i))); if (resto.length > 2) ordenes.push([...resto].reverse());
+    let g = null, m = -1e9;
+    for (const r of ordenes) for (const c of [[d, ...r, a], [d, a, ...r]]) { const x = una(c), v = areaDe(x, d) - 2 * areaDe(x, a); if (v > m) { m = v; g = x.slice(); } }
+    const libre = (n, c) => ![...u.ady[n]].some(k => g[k] === c), usos = c => g.filter(x => x === c).length;
+    const deMenor = [...g.keys()].sort((x, y) => AU[x] - AU[y]);
+    // El acento se queda solo en su unidad más pequeña (si no ha salido, en la más pequeña que pueda llevarlo)
+    const A = deMenor.filter(n => g[n] === a);
+    if (!A.length) { const n = deMenor.find(n => g[n] !== d && usos(g[n]) > 1 && libre(n, a)); if (n != null) g[n] = a; }
+    else A.slice(1).forEach(n => { const c = [d, ...resto].filter(c => libre(n, c)).sort((x, y) => (x === d ? -1 : y === d ? 1 : areaDe(g, x) - areaDe(g, y)))[0]; if (c) g[n] = c; });
+    // El dominante pasa a las unidades más grandes que no lo tocan, hasta la mitad del dibujo, sin dejar ningún color sin usar
+    for (const n of [...deMenor].reverse()) { if (areaDe(g, d) / tot >= 0.5) break; if (g[n] === d || g[n] === a || usos(g[n]) < 2 || !libre(n, d)) continue; g[n] = d; }
+    return { g, pd: Math.round(100 * areaDe(g, d) / tot), pa: Math.round(100 * areaDe(g, a) / tot) };
+  }
+  $('dya-d').onchange = $('dya-a').onchange = () => { st.dya = [$('dya-d').value, $('dya-a').value]; };
+  $('dya-ok').onclick = () => {
+    const d = $('dya-d').value, a = $('dya-a').value;
+    if (d === a) { $('dya-msg').textContent = 'Elige dos colores distintos para el dominante y el acento.'; anunciar($('dya-msg').textContent); return; }
+    st.dya = [d, a]; const r = dominar(d, a);
+    recordar(); st.giro = null; marca = new Set(); cambio = new Set(); st.colores = colores(r.g); ponJunta(pal); guardar(); muestras(); pintar();
+    $('dya-msg').textContent = `Dominante: ${nombreDe(d)}, ${r.pd} % del dibujo. Acento: ${nombreDe(a)}, ${r.pa} %. Puedes deshacerlo.`; anunciar($('dya-msg').textContent);
+  };
+  // ---- kit 1.10 · Comparar dos paletas: el mismo dibujo con cada una y la parte de cada color ----
+  const barra = P => `<div class="prop-barra" role="img" aria-label="Parte del dibujo de cada color: ${esc(P.map(e => `${nombreDe(e.h)} ${e.pct} %`).join(', '))}">${P.map(e => `<i style="flex:${e.a.toFixed(4)};background:${e.h}"></i>`).join('')}</div>`;
+  function comparar2() {
+    if (!$('cmp2').open) return;
+    const V = VIS(); let [a, b] = st.cmp2 || []; if (!V.includes(a)) a = V.includes(pal) ? pal : V[0];
+    if (!V.includes(b) || b === a) { b = V.find(i => i !== a && estado(i).t !== 'faltan'); if (b == null) b = V.find(i => i !== a); }
+    st.cmp2 = [a, b];
+    const lado = (p, k) => {
+      const cols = colsDe(p), P = partes(cols), L = 'AB'[k];
+      return `<div class="cmp2-l"><label class="kit-campo"><span>Paleta ${L}</span><select data-k="${k}">${V.map(i => `<option value="${i}"${i === p ? ' selected' : ''}>${esc(nomPal(i))}</option>`).join('')}</select></label>
+        <div class="cmp2-v"><svg class="dib" viewBox="${o.vb()}" aria-hidden="true" focusable="false">${o.svg(cols, st.lineas, -1)}</svg></div>
+        ${barra(P)}<ul class="prop-l">${P.map(e => `<li><i style="background:${e.h}" aria-hidden="true"></i><span>${esc(nombreDe(e.h))} · ${e.pct} %</span></li>`).join('')}</ul>
+        <button data-q="${p}">Quedarme con la ${L}</button></div>`;
+    };
+    $('cmp2-caja').innerHTML = lado(a, 0) + (b != null ? lado(b, 1) : '');
+  }
+  $('cmp2').addEventListener('toggle', comparar2);
+  $('cmp2-caja').onchange = e => { const x = e.target.closest('select'); if (!x) return; st.cmp2[+x.dataset.k] = +x.value; if (st.cmp2[0] === st.cmp2[1]) st.cmp2[1 - +x.dataset.k] = null; comparar2(); };
+  $('cmp2-caja').onclick = e => { const b = e.target.closest('button[data-q]'); if (!b) return; elegir(+b.dataset.q); $('cmp2-msg').textContent = `${T.pintada} con la paleta ${nomPal(pal)}. Puedes deshacerlo.`; anunciar($('cmp2-msg').textContent); };
   // ---- Teclado: con «nav», las flechas llevan a la pieza de al lado; si no, a la siguiente o la anterior ----
   const decir = () => anunciar(`Pieza ${sel + 1} de ${caras.length}${st.colores[sel] ? ', pintada de ' + nombreDe(st.colores[sel]) : ', sin pintar'}`);
   dib.addEventListener('click', e => { const p = e.target.closest('.cara'); if (p && p.dataset.i != null) { sel = -1; aqui = null; pintarPieza(+p.dataset.i); } });
@@ -2909,7 +3147,7 @@ DIBUJO.colorear = function (o) {
   });
   dib.addEventListener('blur', () => { if (sel >= 0) { sel = -1; aqui = null; pintar(); } });
   $('desh').onclick = () => { if (!deshacer.length) return; st.giro = null; st.colores = JSON.parse(deshacer.pop()); marca = new Set(); cambio = new Set(); guardar(); muestras(); pintar(); };
-  $('borrar').onclick = () => { recordar(); st.giro = null; st.colores = {}; marca = new Set(); cambio = new Set(); guardar(); muestras(); pintar(); };
+  $('borrar').onclick = () => { recordar(); st.giro = null; st.colores = {}; ponJunta(null); marca = new Set(); cambio = new Set(); guardar(); muestras(); pintar(); };
   $('bajar').onclick = async () => {
     $('col-msg').textContent = 'Preparando la imagen…';
     try { const im = o.imagen(); if ($('grises').checked) im.cuerpo = `<filter id="kit-gris"><feColorMatrix type="saturate" values="0"/></filter><g filter="url(#kit-gris)">${im.cuerpo}</g>`;   // en grises, si así se está viendo
@@ -2918,6 +3156,16 @@ DIBUJO.colorear = function (o) {
   $('a-papel').onclick = () => { location.hash = o.papel; };
   listaPaletas(); $('girar').disabled = U().n < 2; muestras(); pintar();
   return { pintar, deseleccionar() { sel = -1; aqui = null; } };
+};
+// kit 1.10 · Las pinturas con las que está pintado un dibujo, en una línea (para la cartela): «Van Gogh: 506 · Ultramar oscuro, …»
+DIBUJO.pinturasDe = function (st, prefs) {
+  let P = st && st.pinturas;
+  if (!(P && CARTAS[P.carta] && P.l && P.l.length) && prefs && CARTAS[prefs.carta] && st && st.colores) {
+    const M = new Map();
+    for (const h of Object.values(st.colores)) { const a = ACUARELA.aguada(h); if (a && a.papel) continue; const r = ACUARELA.pintura(prefs.carta, a ? a.base : h); if (!r) continue; const e = M.get(r[0][3]) || { c: r[0], n: 0, x: true }; e.n++; if (!r[1]) e.x = false; M.set(r[0][3], e); }
+    P = { carta: prefs.carta, l: [...M.values()].sort((a, b) => b.n - a.n).map(e => (e.x ? '' : '≈ ') + ACUARELA.nombre(e.c)) };
+  }
+  return P && CARTAS[P.carta] && P.l && P.l.length ? `${CARTAS[P.carta].nombre}: ${P.l.join(', ')}` : '';
 };
 /* ===== Piezas para colorear de un patrón suelto (rosetón, sin repetir; antes CARAS de Estrellas): las caras que forman las líneas de rotulador (y el borde) =====
    Se parten todas las líneas en sus cruces, se hace un grafo plano y se recorren sus caras.
@@ -5235,7 +5483,8 @@ if (typeof module !== 'undefined') module.exports = HANKIN;
   function palDe(pat, cols) { const { caras } = CARAS.calcular(pat); return (pat.propias || []).find(p => caras.every((c, i) => String(cols[i] || '').toLowerCase() === String(p.porGrupo[c.g] || '').toLowerCase())); }
   function cintaColores(pat, cols, L) {
     L = L || LINEAS.tinta; const pal = palDe(pat, cols), u = PP(pat.id).cintaUsr || {};
-    const rib = u.rib || (pal ? pal.cinta : pat.cinta.o ? '#ffffff' : L[1]), out = u.out || (pal ? pal.contorno : L[1]);
+    // 3.36: con una paleta que no es del alicatado, la cinta (o las juntas) lleva el color que le toca con esa paleta (st.junta, del kit)
+    const jun = PP(pat.id).junta, rib = u.rib || (pal ? pal.cinta : /^#[0-9a-f]{6}$/i.test(jun || '') ? jun : pat.cinta.o ? '#ffffff' : L[1]), out = u.out || (pal ? pal.contorno : L[1]);
     const tipos = (pat.cintas || []).map((_, k) => (u.tipos && u.tipos[k]) || (u.rib ? u.rib : pal && pal.cintas ? pal.cintas[k] : rib));
     return { rib, out, tipos };
   }
@@ -5314,6 +5563,7 @@ if (typeof module !== 'undefined') module.exports = HANKIN;
   // ---------- 3.11 · Tandas de pintura y plantilla numerada ----------
   // Nombre de un color: la pintura de la carta elegida (si hay) o el nombre en su paleta
   function nombreColor(h) {
+    const ag = ACUARELA.nombreAguada(EST.carta, h); if (ag) return ag;   // 3.36: las aguadas de una sola pintura
     const r = CARTAS[EST.carta] && ACUARELA.pintura(EST.carta, h); if (r) return (r[1] ? '' : '≈ ') + ACUARELA.nombre(r[0]);
     return ACUARELA.nombreLibre(h, PALETAS.flatMap(P => P.c));   // 3.21: nunca solo «color» (salía con los colores de «Otro color» o de versiones viejas)
   }
@@ -5451,7 +5701,10 @@ if (typeof module !== 'undefined') module.exports = HANKIN;
     const el = $('mezcla'); if (!el) return; const L = mezclaDe(pat, st);
     $('tarj-mezcla').hidden = !L;
     if (!L) return;
-    el.innerHTML = L.map(e => `<li><i style="background:${e.h}" aria-hidden="true"></i><span><b>${e.n}</b> · ${esc(e.nombre)}: ${Math.round(e.cm2)} cm² · prepara ${ml(e.cm2 * 0.02 * 1.3)}${e.cm2 * 0.02 * 1.3 >= 5 ? ` (unas ${Math.ceil(e.cm2 * 0.02 * 1.3 / 5)} cucharaditas)` : ''}</span></li>`).join('');
+    // 3.36 · Con una carta elegida, con qué pinturas se hace cada color (las tuyas, si has marcado «Mis pinturas»): una sola con más o menos agua, o dos mezcladas
+    const K = CARTAS[EST.carta] ? EST.carta : '', M = new Set((((EST.mias || {})[K]) || []).map(h => String(h).toLowerCase()));
+    $('mezcla-como').textContent = K ? `Debajo de cada color, cómo sacarlo con ${M.size >= 2 ? 'tus pinturas de ' : 'las pinturas de '}${CARTAS[K].nombre}: una sola con más o menos agua o, si no llega, dos mezcladas (≈ si se queda algo lejos). Está calculado con los colores de la carta en pantalla: prueba la mezcla en un papel aparte antes de pintar.` : 'Elige una carta de acuarela (más arriba) y aquí saldrá también con qué pinturas hacer cada color.';
+    el.innerHTML = L.map(e => `<li><i style="background:${e.h}" aria-hidden="true"></i><span><b>${e.n}</b> · ${esc(e.nombre)}: ${Math.round(e.cm2)} cm² · prepara ${ml(e.cm2 * 0.02 * 1.3)}${e.cm2 * 0.02 * 1.3 >= 5 ? ` (unas ${Math.ceil(e.cm2 * 0.02 * 1.3 / 5)} cucharaditas)` : ''}${K ? `<span class="receta">${(r => !r ? '' : r.t === 'papel' ? 'No se pinta: es el blanco del papel' : r.t === 'una' && r.d < 1 ? `Sin mezclar: la pintura sola, ${r.agua}` : `Mezcla: ${esc(ACUARELA.recetaTxt(r))}`)(ACUARELA.receta(K, e.h, M))}</span>` : ''}</span></li>`).join('');
   }
   function consejosPintar(st, pv, pat) {
     const ap = $('a-papel'); if (ap) ap.hidden = true;
@@ -5468,6 +5721,7 @@ if (typeof module !== 'undefined') module.exports = HANKIN;
           </section>
           <section class="tarj" id="tarj-mezcla" hidden><h2 style="margin-top:0">Cuánta mezcla preparar</h2>
             <p class="muted" style="margin-top:0">Para tu papel y el tamaño de pieza que elegiste: la superficie de cada color y cuánta mezcla líquida conviene preparar de una vez (lo que empapa una aguada en papel de 300 g, más un 30 % de reserva). Es una orientación: con papel más fino o capas más secas hace falta menos.</p>
+            <p class="muted" id="mezcla-como" style="margin-top:0"></p>
             <ul class="orden-pintar" id="mezcla"></ul>
           </section>`);
     if (pat) { pintarMezcla(pat, st); $('etapa').addEventListener('click', () => setTimeout(() => pintarMezcla(pat, st), 0)); }
@@ -5538,7 +5792,7 @@ if (typeof module !== 'undefined') module.exports = HANKIN;
       svg: (cols, lin, sel, aqui) => svgColor(pat, cols, lin, sel, 0, aqui),
       vb: () => vbP(H),
       imagen: () => ({ cuerpo: svgColor(pat, st.colores, st.lineas, -1, H), vb: vbP(H), nombre: `mosaico-${pat.id}.png` }),
-      nav, otroColor: !!COL.otroColor, vecinas: PVm, alPintar: () => pintarTandas(st, PVm || VECINAS.deLados(caras)), propias: pat.propias, tituloPropias: 'Colores del alicatado',
+      nav, otroColor: !!COL.otroColor, vecinas: PVm, alPintar: () => pintarTandas(st, PVm || VECINAS.deLados(caras)), propias: pat.propias, tituloPropias: 'Colores del alicatado', tituloOriginal: 'Como el original', tituloVariantes: 'Variantes de este alicatado', reserva: cintaDoble(pat),
       mini: cols => `<svg viewBox="${vbP(H * 0.7)}" aria-hidden="true" focusable="false">${svgColor(pat, cols, st.lineas, -1, H * 0.7)}</svg>`
     });
     cintaEnlazar(pat, st, () => api.pintar());
@@ -6671,6 +6925,8 @@ if (typeof module !== 'undefined') module.exports = HANKIN;
             <label class="campo mt"><span>Autor o autora</span><input type="text" id="ct-autor" autocomplete="name"></label>
             <div class="ob-dos mt"><label class="campo"><span>Año</span><input type="text" id="ct-anio" inputmode="numeric"></label><label class="campo"><span>Medidas (alto × ancho)</span><input type="text" id="ct-med"></label></div>
             <label class="campo mt"><span>Técnica</span><input type="text" id="ct-tec"></label>
+            <label class="campo mt"><span>Pinturas</span><textarea id="ct-pint" rows="2" aria-describedby="ct-pint-n"></textarea></label>
+            <p class="muted" id="ct-pint-n" style="margin:4px 0 0">Las pinturas con las que has pintado el dibujo (las pone la app si elegiste una carta de acuarela en «5 · Pintar»). Salen en la cartela y en la ficha; si lo dejas vacío, no salen.</p>
             <label class="campo mt"><span>Sobre el patrón (para la ficha)</span><textarea id="ct-texto" rows="4"></textarea></label>
             <div class="ops mt"><button id="ct-pdf">🏷 Cartela (10 × 6,5 cm)</button><button id="ct-ficha">📄 Ficha A5 con la construcción</button><button id="ct-rehacer">Volver a los textos de la app</button></div>
             <p class="muted" id="ct-msg" role="status" style="margin:6px 0 0"></p>
@@ -6803,12 +7059,13 @@ ${pro ? PASOS : FIN + (po ? '' : PUENTE)}
     const textoApp = () => tx(`Patrón de ${pat.lugar} (${pat.ciudad})${COL.fechaObra ? ', ' + COL.fechaObra(pat) : ''}.${fam ? ' ' + fam.titulo + '.' : ''} Trazado a mano con regla y compás y pintado a la acuarela. Fuente: ${fuente}.`,
       `Pattern from ${pat.lugar} (${pat.ciudad})${COL.fechaObra ? ', ' + COL.fechaObra(pat) : ''}. Drawn by hand with ruler and compass and painted in watercolour. Source: ${fuente}.`);
     const C = st.cartela = Object.assign({}, st.cartela || {});
-    const valores = () => ({ titulo: C.titulo || pat.nombre, autor: EST.autorObra || '', anio: C.anio || String(new Date().getFullYear()), med: C.med || '', tec: C.tec || tx('Acuarela y tinta sobre papel de 300 g', 'Watercolour and ink on 300 gsm paper'), texto: C.texto || textoApp() });
-    const llenar = () => { const v = valores(); $('ct-titulo').value = v.titulo; $('ct-autor').value = v.autor; $('ct-anio').value = v.anio; $('ct-tec').value = v.tec; $('ct-texto').value = v.texto; if (v.med) { $('ct-med').value = v.med; $('ct-med').dataset.mano = '1'; } else delete $('ct-med').dataset.mano; };
+    const valores = () => ({ titulo: C.titulo || pat.nombre, autor: EST.autorObra || '', anio: C.anio || String(new Date().getFullYear()), med: C.med || '', tec: C.tec || tx('Acuarela y tinta sobre papel de 300 g', 'Watercolour and ink on 300 gsm paper'), pint: C.pint != null ? C.pint : DIBUJO.pinturasDe(st, EST), texto: C.texto || textoApp() });
+    const llenar = () => { const v = valores(); $('ct-titulo').value = v.titulo; $('ct-autor').value = v.autor; $('ct-anio').value = v.anio; $('ct-tec').value = v.tec; $('ct-pint').value = v.pint; $('ct-texto').value = v.texto; if (v.med) { $('ct-med').value = v.med; $('ct-med').dataset.mano = '1'; } else delete $('ct-med').dataset.mano; };
     [['ct-titulo', 'titulo'], ['ct-anio', 'anio'], ['ct-tec', 'tec'], ['ct-texto', 'texto'], ['ct-med', 'med']].forEach(([id, k]) => { $(id).onchange = () => { C[k] = $(id).value.trim(); if (k === 'med') { if (C.med) $(id).dataset.mano = '1'; else delete $(id).dataset.mano; } st.cartela = C; guardar(); if (k === 'med' && !C.med) pintar(); }; });
+    $('ct-pint').onchange = () => { C.pint = $('ct-pint').value.trim(); st.cartela = C; guardar(); };   // 3.36: vacío a propósito = sin pinturas en la cartela
     $('ct-autor').onchange = () => { EST.autorObra = $('ct-autor').value.trim(); guardar(); };
-    $('ct-rehacer').onclick = () => { for (const k of ['titulo', 'anio', 'tec', 'texto', 'med']) delete C[k]; st.cartela = C; guardar(); llenar(); pintar(); $('ct-msg').textContent = 'Textos de la app puestos de nuevo (el autor se queda).'; };
-    const leer = () => ({ titulo: $('ct-titulo').value.trim() || pat.nombre, autor: $('ct-autor').value.trim(), anio: $('ct-anio').value.trim(), med: $('ct-med').value.trim(), tec: $('ct-tec').value.trim(), texto: $('ct-texto').value.trim() });
+    $('ct-rehacer').onclick = () => { for (const k of ['titulo', 'anio', 'tec', 'texto', 'med', 'pint']) delete C[k]; st.cartela = C; guardar(); llenar(); pintar(); $('ct-msg').textContent = 'Textos de la app puestos de nuevo (el autor se queda).'; };
+    const leer = () => ({ titulo: $('ct-titulo').value.trim() || pat.nombre, autor: $('ct-autor').value.trim(), anio: $('ct-anio').value.trim(), med: $('ct-med').value.trim(), tec: $('ct-tec').value.trim(), pint: $('ct-pint').value.trim(), texto: $('ct-texto').value.trim() });
     $('ct-pdf').onclick = async () => { const G = obraGeo(pat); $('ct-msg').textContent = await DIBUJO.entregar(cartelaPDF(pat, G, leer(), false), `cartela-${pat.id}.pdf`); };
     $('ct-ficha').onclick = async () => { const G = obraGeo(pat); $('ct-msg').textContent = await DIBUJO.entregar(cartelaPDF(pat, G, leer(), true), `ficha-${pat.id}.pdf`); };
     llenar(); pintar();
@@ -6831,6 +7088,8 @@ ${pro ? PASOS : FIN + (po ? '' : PUENTE)}
     if (c.autor || c.anio) lin([c.autor, c.anio].filter(Boolean).join(', '), ficha ? 11 : 9, 0.1);
     if (c.tec) lin(c.tec, ficha ? 10 : 8, 0.3);
     if (c.med) lin(c.med, ficha ? 10 : 8, 0.3);
+    // 3.36: las pinturas; en la cartela, tres líneas como mucho
+    if (c.pint) { const pt = ficha ? 9 : 7, P = partir(tx('Pinturas: ', 'Paints: ') + c.pint, ww, pt), n = ficha ? P.length : Math.min(3, P.length); P.slice(0, n).forEach((l, i) => { doc.texto(x0 + m, y, i === n - 1 && n < P.length ? l.replace(/[ ,.;:]*\S*$/, '…') : l, pt, 0.3, true); y += pt * 0.045; }); }
     if (!ficha) { if (c.texto) { y += 0.15; lin(partir(c.texto, 999, 7).join(' ').split('. ')[0].replace(/\.?$/, '.'), 7, 0.4); } return doc.blob(); }
     y += 0.4; doc.linea(x0 + m, y, x0 + w - m, y, 0.6, 0.15); y += 0.6;
     if (c.texto) { lin(c.texto, 9, 0.2); y += 0.3; }
@@ -6861,6 +7120,7 @@ ${pro ? PASOS : FIN + (po ? '' : PUENTE)}
    herramientas/version.js añade aquí cada versión (en español y en inglés). */
 const NOV=(function(){
   const NOVEDADES_EN=[
+    ["3.36",["🎨 Palettes: “As in the original” apart from its variations, one-paint palettes (the white of the paper and three washes) and the strap in each palette’s colour","🎯 Dominant colour and accent, and compare two palettes side by side with each colour’s share","🖌 “My paints”: tick the ones you have; palettes say whether they work with them, the shopping list carries only the missing ones and “How much mix to prepare” says which paints make each colour","🏷 The label and the sheet list the paints used"]],
     ["3.35",["📱 Shorter screens: in every stage the drawing sits higher and the secondary cards come folded; opening one closes the other (Paint is little more than half as long)","✓ Finished stages show ✓ instead of their number: paper chosen, all steps drawn, drawn on paper and painted","🏠 Lighter home page and lists: “Explore” gathers By families, Map of places and More to know; each card shows only the difficulty; in Draw, the book details go below the drawing","💾 Backup (Settings on the home page): save your drawings, colours, papers and photos to a file and restore them on this or another device","⚡ Lighter: English is only downloaded if you use it, and going from Draw to the other stages no longer jumps"]],
     ["3.34",["🧭 An artwork to hang: under the stages a line says which one you are in and which is next; and from Draw, Tessellate, Transfer or Paint you can start one with “Make an artwork to hang”","📋 “1 · Your paper” with an artwork: the basics in view (sheet, cut and frame) and the rest folded (format, “I already have the frame”, lettering band, check measurements)","🧹 “6 · Artwork” no longer repeats the measurements or the hung view; “Transfer” gathers Cricut and laser cutting under “With a machine”; the value check sits next to the palettes","🔔 What’s new no longer covers a drawing when you open it: it shows on the home page, and inside a drawing the footer button carries a dot"]],
     ["3.33",["All tile patterns reviewed: in Door jambs (no. 31) eight concave pieces came out black with the pattern's own colours; they are white now, as in the book.","Paint: no more 'blends with the strap' warning when you use the pattern's own colours; with several straps (Ladies' Tower, no. 36) each strap colour is compared.","Paint: straps and joints now reach the edge of the mosaic (they stopped short in Ladies' Tower, Hall of the Boat and others)."]],
@@ -6944,6 +7204,7 @@ const NOV=(function(){
     ["1.1",["📲 Installs on your phone like an app","📶 Works offline","🔄 Updates itself"]],
   ];
   const NOVEDADES_ES=[
+    ["3.36",["🎨 Paletas: «Como el original» aparte de sus variantes, paletas de una sola pintura (el blanco del papel y tres aguadas) y la cinta con el color de cada paleta","🎯 Color dominante y acento, y comparar dos paletas una al lado de la otra con la parte de cada color","🖌 «Mis pinturas»: marca las que tienes; las paletas dicen si salen con ellas, la lista de la compra lleva solo las que faltan y «Cuánta mezcla preparar» dice con qué pinturas hacer cada color","🏷 La cartela y la ficha llevan las pinturas usadas"]],
     ["3.35",["📱 Pantallas más cortas: en cada etapa el dibujo queda más arriba y las tarjetas secundarias salen plegadas; al abrir una se cierra la otra (Pintar ocupa poco más de la mitad)","✓ Las etapas hechas llevan ✓ en lugar del número: papel elegido, trazado completo, dibujado en papel y pintado","🏠 Portada y listas más ligeras: «Explorar» reúne Por familias, Mapa de lugares y Saber más; cada tarjeta lleva solo la dificultad; en Trazar, la ficha del libro va debajo del trazado","💾 Copia de seguridad (Ajustes de la portada): guarda tus dibujos, colores, papeles y fotos en un archivo y recupéralos en este u otro dispositivo","⚡ Más ligera: el inglés solo se descarga si se usa, y el paso de Trazar a las demás etapas ya no da un salto"]],
     ["3.34",["🧭 Una obra para colgar: bajo las etapas, una línea dice en cuál estás y cuál sigue; y desde Trazar, Teselar, Calcar o Pintar puedes empezar una obra con «Hacer una obra para colgar»","📋 «1 · Tu papel» con obra: lo básico a la vista (hoja, corte y marco) y lo demás plegado (formato, «Ya tengo el marco», banda para rotular, medidas de control)","🧹 «6 · Obra» ya no repite las medidas ni la obra colgada; «Calcar» recoge Cricut y corte láser en «Con máquina»; la prueba de valores va junto a las paletas","🔔 Las novedades ya no tapan un dibujo al abrirlo: salen en la portada, y dentro de un dibujo el botón del pie lleva un punto"]],
     ["3.33",["Revisados todos los alicatados: en Jambas (n.º 31) ocho candilejos salían negros al pintar con los colores del alicatado; ya salen blancos, como en el libro.","Pintar: ya no avisa de que una pieza se confunde con la cinta o las juntas cuando usas los colores del propio alicatado; con varias cintas (Damas, n.º 36) compara con el color de cada una.","Pintar: la cinta y las juntas llegan hasta el borde del mosaico (antes se quedaban cortas en Damas, la Barca y otros)."]],

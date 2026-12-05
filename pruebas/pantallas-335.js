@@ -15,7 +15,7 @@ let mal = 0; const ok = (c, t) => { console.log((c ? '✓ ' : '✗ ') + t); if (
   const m = await p.evaluate(() => ({ alto: document.documentElement.scrollHeight, top: Math.round(document.getElementById('etapa').getBoundingClientRect().top + scrollY),
     pleg: [...document.querySelectorAll('#etapa details.plegable')].map(d => d.querySelector('summary').textContent.trim() + (d.open ? '*' : '')) }));
   ok(m.top <= 220, `Pintar: el dibujo empieza a ${m.top} px (antes, a 295)`);
-  ok(m.alto < 2700, `Pintar: la página mide ${m.alto} px en el móvil (antes, casi 4.000)`);
+  ok(m.alto < 2800, `Pintar: la página mide ${m.alto} px en el móvil (antes, casi 4.000)`);   // 3.36: 2.800 (antes 2.700): hay un grupo más de paletas y «Comparar dos paletas», plegado
   for (const t of ['Retocar pieza a pieza', 'Carta de acuarela', 'Orden para pintar', 'Más opciones', 'Tandas de pintura']) ok(m.pleg.includes(t), `Pintar: «${t}» sale plegada`);
   // una sola abierta al tocar
   await p.click('#etapa details.plegable summary:has-text("Carta de acuarela")'); await p.waitForTimeout(150);

@@ -4,7 +4,7 @@
    relleno, negrita o marca. */
 
 /* --- Cabecera: el mismo botón de volver (texto con flecha) y los mismos botones redondos --- */
-.btn-volver,.volver{border:0;background:none;color:var(--accent);font:600 calc(16px * var(--esc,1))/1.2 Inter,system-ui,sans-serif;padding:8px 6px;min-height:44px;border-radius:10px}
+.btn-volver,.volver{border:0;background:none;color:var(--accent);font:600 calc(16px * var(--esc,1))/1.2 "Alegreya Sans",system-ui,sans-serif;padding:8px 6px;min-height:44px;border-radius:10px}
 .btn-volver:hover,.volver:hover{background:var(--suave,var(--tipbg))}
 .btn-redondo,.redondo{border:1px solid var(--line);background:var(--btn);color:var(--ink)}
 
@@ -31,7 +31,7 @@
 #v-alicatados .pat>svg,#v-alicatados .pat>.mini-hueco,.tarjeta>svg{width:104px;height:104px;aspect-ratio:1;border-radius:10px;flex:none}
 .tarjeta>svg{background:var(--d-fondo,#fffdf8);border:1px solid var(--line)}
 #v-alicatados .pat>span{padding:0;min-width:0}
-#v-alicatados .pat b,.tarjeta b,.reco-txt>b{font:600 calc(20px * var(--esc,1))/1.15 "Cormorant Garamond",Georgia,serif;letter-spacing:.1px}
+#v-alicatados .pat b,.tarjeta b,.reco-txt>b{font:600 calc(20px * var(--esc,1))/1.15 Alegreya,Georgia,serif;letter-spacing:.1px}
 #v-alicatados .pat:hover,.tarjeta:hover{border-color:var(--accent)}
 .tarjeta .num{vertical-align:2px}
 
@@ -250,11 +250,11 @@ html.ml-abierta,html.ml-abierta body{overflow:hidden}
   main#principal{padding-top:6px}
 }
 /* 3.42 · El botón «Glosario» con su nombre, igual en las cuatro páginas */
-#cab a#btn-glo.btn-pill{display:inline-grid;place-items:center;min-height:44px;padding:0 16px;border-radius:22px;border:1px solid var(--line);background:var(--btn,var(--card));color:var(--ink);font:500 calc(15px * var(--esc,1)) Inter,system-ui,sans-serif;flex:none;text-decoration:none}
+#cab a#btn-glo.btn-pill{display:inline-grid;place-items:center;min-height:44px;padding:0 16px;border-radius:22px;border:1px solid var(--line);background:var(--btn,var(--card));color:var(--ink);font:500 calc(15px * var(--esc,1)) "Alegreya Sans",system-ui,sans-serif;flex:none;text-decoration:none}
 /* 3.42 · Enlace con aspecto de botón (Ajustes › Copia de seguridad) y aviso de copia en la portada (con borde grueso, no solo color) */
 .ops a.btn-enlace{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:12px;background:var(--btn,var(--card));color:var(--ink);text-decoration:none;font-weight:500}
 .aviso-copia{margin:12px 0;padding:12px 14px;border:2px solid var(--ink);border-radius:14px;background:var(--card)}
-.aviso-copia h2{font:700 calc(16px * var(--esc,1))/1.3 Inter,system-ui,sans-serif;margin:0 0 4px}
+.aviso-copia h2{font:700 calc(16px * var(--esc,1))/1.3 "Alegreya Sans",system-ui,sans-serif;margin:0 0 4px}
 .aviso-copia p{margin:0 0 8px}
 
 /* 3.43 · Botón que pide un segundo toque antes de borrar: borde grueso y negrita (no depende del color) */
@@ -266,4 +266,4 @@ button.peligro{border:3px solid currentColor;font-weight:800}
 /* 3.44 · En inglés, las etapas pueden ir en dos líneas («Your / paper», «Tessel-/late» con su guion) antes que salirse del botón */
 @media (max-width:560px){:root:lang(en) .etapas button{white-space:normal;hyphens:manual;overflow-wrap:normal;line-height:1.05}}
 @media (max-width:359px){:root:lang(en):not([data-letra="grande"]):not([data-letra="muy-grande"]) .etapas button{font-size:11.5px;letter-spacing:-.035em}}
-@media (max-width:400px){.pp-pest:has(>:nth-child(5)) button{flex-basis:30%}} /* con cinco pestañas en un móvil estrecho, tres y dos, no cuatro y una sola */
+@media (max-width:400px){.pp-pest:has(>:nth-child(5)) button{min-width:30%}} /* con cinco pestañas en un móvil estrecho, tres y dos, no cuatro y una sola */

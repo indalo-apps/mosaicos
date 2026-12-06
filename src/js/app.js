@@ -72,7 +72,7 @@ function layers(step){
   for(const c of [0,5,12,17,24,29]){g+=`<line x1="${c-2.5}" y1="-2.5" x2="${c-2.5}" y2="26.5" stroke="#2b4f73" stroke-width="0.09"/><line x1="-2.5" y1="${c-2.5}" x2="26.5" y2="${c-2.5}" stroke="#2b4f73" stroke-width="0.09"/>`;}
   g+='</g>';
   if(step===1){ // cotas 5-7-5-7-5
-    const m=[0,5,12,17,24,29];for(let i=0;i<5;i++)g+=`<text x="${(m[i]+m[i+1])/2-2.5}" y="-3" font-size="1.2" text-anchor="middle" fill="#2b4f73" font-family="Inter,sans-serif">${m[i+1]-m[i]}</text>`;
+    const m=[0,5,12,17,24,29];for(let i=0;i<5;i++)g+=`<text x="${(m[i]+m[i+1])/2-2.5}" y="-3" font-size="1.2" text-anchor="middle" fill="#2b4f73" font-family="'Alegreya Sans',sans-serif">${m[i+1]-m[i]}</text>`;
   }
   L.push(g);
   // 2 estrellas

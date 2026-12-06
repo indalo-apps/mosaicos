@@ -171,7 +171,7 @@ Colección Rosetas:
 
 En las dos, los dibujos y textos están rehechos a partir de las construcciones; no se ha copiado ninguna imagen ni texto. Aún no se ha pedido permiso a los autores para la salida pública.
 
-Tipos de letra: Inter y Cormorant Garamond, incluidos en `fonts/` con licencia SIL Open Font License (`fonts/OFL.txt`).
+Tipos de letra: Alegreya y Alegreya Sans (Huerta Tipográfica), incluidos en `fonts/` con licencia SIL Open Font License (`fonts/OFL.txt`).
 
 ## Desde la 3.35
 

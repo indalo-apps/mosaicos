@@ -1,12 +1,18 @@
 /* ===== Rosetas · estilos (© 2026 Carlos Moreno Otto) ===== */
-@font-face{font-family:"Inter";font-style:normal;font-weight:400;font-display:swap;src:url(fonts/inter-latin-400-normal.woff2) format("woff2")}
-@font-face{font-family:"Inter";font-style:normal;font-weight:500;font-display:swap;src:url(fonts/inter-latin-500-normal.woff2) format("woff2")}
-@font-face{font-family:"Inter";font-style:normal;font-weight:600;font-display:swap;src:url(fonts/inter-latin-600-normal.woff2) format("woff2")}
-@font-face{font-family:"Inter";font-style:normal;font-weight:700;font-display:swap;src:url(fonts/inter-latin-700-normal.woff2) format("woff2")}
-@font-face{font-family:"Cormorant Garamond";font-style:normal;font-weight:500;font-display:swap;src:url(fonts/cormorant-garamond-latin-500-normal.woff2) format("woff2")}
-@font-face{font-family:"Cormorant Garamond";font-style:normal;font-weight:600;font-display:swap;src:url(fonts/cormorant-garamond-latin-600-normal.woff2) format("woff2")}
-@font-face{font-family:"Cormorant Garamond";font-style:italic;font-weight:500;font-display:swap;src:url(fonts/cormorant-garamond-latin-500-italic.woff2) format("woff2")}
-:root{--paper:#f6f2ea;--ink:#1f1d1a;--muted:#5c574f;--line:#d8d0c1;--card:#fffdf8;--accent:#1e5a4f;--accent-t:#fff;--btn:#fff;--btn-on:#1f1d1a;--btn-on-t:#fff;--suave:#efe8db;
+/* ===== 3.45 · Tipos de letra dentro de la app: Alegreya (títulos) y Alegreya Sans (texto y medidas, con cifras tabulares). Licencia SIL OFL (fonts/OFL.txt). Cada archivo cubre un margen de pesos, para no descargar más de seis ===== */
+@font-face{font-family:"Alegreya";font-style:normal;font-weight:500 600;font-display:swap;src:url(fonts/alegreya-latin-500-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Alegreya";font-style:normal;font-weight:500 600;font-display:swap;src:url(fonts/alegreya-latin-ext-500-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Alegreya";font-style:italic;font-weight:400 600;font-display:swap;src:url(fonts/alegreya-latin-500-italic.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Alegreya";font-style:italic;font-weight:400 600;font-display:swap;src:url(fonts/alegreya-latin-ext-500-italic.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Alegreya Sans";font-style:normal;font-weight:400;font-display:swap;size-adjust:114%;src:url(fonts/alegreya-sans-latin-400-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Alegreya Sans";font-style:normal;font-weight:400;font-display:swap;size-adjust:114%;src:url(fonts/alegreya-sans-latin-ext-400-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Alegreya Sans";font-style:italic;font-weight:400;font-display:swap;size-adjust:114%;src:url(fonts/alegreya-sans-latin-400-italic.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Alegreya Sans";font-style:italic;font-weight:400;font-display:swap;size-adjust:114%;src:url(fonts/alegreya-sans-latin-ext-400-italic.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Alegreya Sans";font-style:normal;font-weight:500 600;font-display:swap;size-adjust:114%;src:url(fonts/alegreya-sans-latin-500-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Alegreya Sans";font-style:normal;font-weight:500 600;font-display:swap;size-adjust:114%;src:url(fonts/alegreya-sans-latin-ext-500-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Alegreya Sans";font-style:normal;font-weight:700 900;font-display:swap;size-adjust:114%;src:url(fonts/alegreya-sans-latin-700-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Alegreya Sans";font-style:normal;font-weight:700 900;font-display:swap;size-adjust:114%;src:url(fonts/alegreya-sans-latin-ext-700-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+:root{--paper:#f7f7f4;--ink:#1f1d1a;--muted:#595752;--line:#d6d5ce;--card:#ffffff;--accent:#1e5a4f;--accent-t:#fff;--btn:#fff;--btn-on:#1f1d1a;--btn-on-t:#fff;--suave:#ededea;
   --d-cons:#a39d91;--d-tinta:#1f1d1a;--d-act:#1c5bc8;--d-marca:#b3261e;--d-fondo:#fffdf8;--esc:1;color-scheme:light}
 :root[data-tema="oscuro"]{--paper:#13171d;--ink:#ece7dc;--muted:#aaa499;--line:#303845;--card:#1b2129;--accent:#8fd0bf;--accent-t:#0b201b;--btn:#232b35;--btn-on:#ece7dc;--btn-on-t:#13171d;--suave:#232b35;
   --d-cons:#5f6876;--d-tinta:#ece7dc;--d-act:#7fb0ff;--d-marca:#ff8a80;--d-fondo:#1b2129;color-scheme:dark}
@@ -16,7 +22,7 @@
 @media (pointer:coarse){:root{--esc:var(--esc-sis,1.2)}:root[data-letra="grande"]{--esc:calc(var(--esc-sis,1.2) * 1.15)}:root[data-letra="muy-grande"]{--esc:calc(var(--esc-sis,1.2) * 1.3)}}
 *{box-sizing:border-box}
 html{scroll-padding-top:calc(var(--cab,60px) + var(--fijo,0px) + 8px)}
-body{margin:0;background:var(--paper);color:var(--ink);font:calc(14px * var(--esc))/1.5 Inter,system-ui,sans-serif;padding:0 env(safe-area-inset-right) calc(env(safe-area-inset-bottom) + var(--ik-alto,0px)) env(safe-area-inset-left);-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:calc(14px * var(--esc))/1.5 "Alegreya Sans",system-ui,sans-serif;padding:0 env(safe-area-inset-right) calc(env(safe-area-inset-bottom) + var(--ik-alto,0px)) env(safe-area-inset-left);-webkit-text-size-adjust:100%}
 [hidden]{display:none!important}
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 .saltar{position:absolute;left:8px;top:-60px;background:var(--accent);color:var(--accent-t);padding:10px 14px;border-radius:8px;z-index:100}
@@ -35,14 +41,14 @@ button:disabled{opacity:.45;cursor:default}
 .cab{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:8px;padding:calc(6px + env(safe-area-inset-top)) 14px 6px;background:color-mix(in srgb,var(--paper) 92%,transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
 .cab .hueco{flex:1}
 .volver{flex:0 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:none;border:0;color:var(--accent);font-weight:600;padding:8px 6px}
-.marca{display:flex;align-items:center;gap:8px;color:var(--ink);text-decoration:none;font:600 calc(22px * var(--esc))/1 "Cormorant Garamond",Georgia,serif;min-height:44px}
+.marca{display:flex;align-items:center;gap:8px;color:var(--ink);text-decoration:none;font:600 calc(22px * var(--esc))/1 Alegreya,Georgia,serif;min-height:44px}
 .marca svg{width:26px;height:26px;color:var(--accent)}
 .redondo{flex:none;border-radius:50%;width:44px;height:44px;padding:0;display:grid;place-items:center}
 .redondo svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
 main{max-width:1180px;margin:0 auto;padding:14px 16px 30px}
 .pie{text-align:center;padding:8px 0 24px}
-h1{font:600 calc(32px * var(--esc))/1.1 "Cormorant Garamond",Georgia,serif;margin:6px 0 4px}
-h2{font:600 calc(24px * var(--esc))/1.15 "Cormorant Garamond",Georgia,serif;margin:18px 0 8px}
+h1{font:600 calc(32px * var(--esc))/1.1 Alegreya,Georgia,serif;margin:6px 0 4px}
+h2{font:600 calc(24px * var(--esc))/1.15 Alegreya,Georgia,serif;margin:18px 0 8px}
 h3{font-size:calc(15px * var(--esc));margin:14px 0 6px}
 /* Portada */
 .banda{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:center;background:var(--accent);color:var(--accent-t);border-radius:18px;padding:18px 20px;margin-top:6px}
@@ -57,7 +63,7 @@ h3{font-size:calc(15px * var(--esc));margin:14px 0 6px}
 .tarjeta{display:grid;grid-template-columns:96px minmax(0,1fr);gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;color:var(--ink);text-decoration:none;height:100%}
 .tarjeta:hover{border-color:var(--accent)}
 .tarjeta svg{width:96px;height:96px}
-.tarjeta b{display:block;font:600 calc(19px * var(--esc))/1.15 "Cormorant Garamond",Georgia,serif}
+.tarjeta b{display:block;font:600 calc(19px * var(--esc))/1.15 Alegreya,Georgia,serif}
 .tarjeta .lugar{color:var(--muted);display:block;overflow-wrap:anywhere}
 .datos{display:flex;flex-wrap:wrap;gap:4px 10px;margin-top:4px;color:var(--muted);font-size:calc(13px * var(--esc))}
 .hechos{display:flex;flex-wrap:wrap;gap:4px 8px;margin-top:4px;font-size:calc(12.5px * var(--esc))}
@@ -117,7 +123,7 @@ label.fila{cursor:pointer}
 .dib .mp{fill:var(--d-marca)}
 .dib .mt{fill:var(--d-marca)}
 .dib .borde{fill:none;stroke:var(--d-marca);stroke-width:1.5;stroke-dasharray:5 4;vector-effect:non-scaling-stroke;opacity:.8}
-.dib .rot{fill:var(--d-marca);font-family:Inter,system-ui,sans-serif;font-weight:700;paint-order:stroke;stroke:var(--d-fondo);stroke-width:.03px}
+.dib .rot{fill:var(--d-marca);font-family:"Alegreya Sans",system-ui,sans-serif;font-weight:700;paint-order:stroke;stroke:var(--d-fondo);stroke-width:.03px}
 @media (prefers-reduced-motion:no-preference){.dib .nuevo{stroke-dasharray:1;stroke-dashoffset:1;animation:trazo 1.1s ease-out forwards}@keyframes trazo{to{stroke-dashoffset:0}}}
 /* Colorear, En papel, zoom y «Otro color»: en el kit de dibujo (dibujo/dibujo.css) */
 .ts-ley{display:flex;flex-wrap:wrap;gap:6px 16px;margin:8px 0 0;padding:0;list-style:none;font-size:calc(14px * var(--esc))}
@@ -183,10 +189,10 @@ label.fila{cursor:pointer}
 .dib .ts-halo{fill:none;stroke:var(--d-fondo,#fffdf8);stroke-width:5;stroke-linejoin:round;vector-effect:non-scaling-stroke;opacity:.9}
 
 /* 3.27 · La misma cabecera que Trazar (index.html): título con su lugar debajo, «Glosario» con texto y el mismo ancho de página */
-.btn-pill{display:inline-grid;place-items:center;min-height:44px;padding:0 16px;border-radius:22px;border:1px solid var(--line);background:var(--btn);color:var(--ink);font:500 calc(15px * var(--esc,1)) Inter,system-ui,sans-serif;flex:none;text-decoration:none}
+.btn-pill{display:inline-grid;place-items:center;min-height:44px;padding:0 16px;border-radius:22px;border:1px solid var(--line);background:var(--btn);color:var(--ink);font:500 calc(15px * var(--esc,1)) "Alegreya Sans",system-ui,sans-serif;flex:none;text-decoration:none}
 .ficha-m{margin:4px 0 10px}
 .ficha-m h1{font-size:30px;margin:0;letter-spacing:.2px}
-.ficha-m .sub{display:block;font:500 calc(15px * var(--esc))/1.3 Inter,system-ui,sans-serif;color:var(--accent);margin-top:4px;letter-spacing:0}
+.ficha-m .sub{display:block;font:500 calc(15px * var(--esc))/1.3 "Alegreya Sans",system-ui,sans-serif;color:var(--accent);margin-top:4px;letter-spacing:0}
 .ficha-m .mapa-l{color:inherit;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px;display:inline-block;min-height:24px}
 @media (max-width:520px){.ficha-m h1{font-size:25px}}
 @media (min-width:761px){main{max-width:none;padding-left:28px;padding-right:28px}}
@@ -199,3 +205,6 @@ label.fila{cursor:pointer}
   .lienzo.fijo #vista svg,.lienzo.fijo #ob-vista svg{width:auto;max-width:100%;max-height:calc(36vh - 30px)}
   .lienzo.fijo .ob-ley{font-size:12px;margin:4px 2px 0;line-height:1.3}
 }
+
+/* 3.45 · Cifras de altura de mayúscula y del mismo ancho (las medidas en cm quedan en columna); los títulos en Alegreya conservan las suyas */
+body{font-variant-numeric:lining-nums tabular-nums}

@@ -14,10 +14,33 @@ let mal=0;
 {const r=require('child_process').spawnSync(process.execPath,[path.join(__dirname,'precalcular.js'),...(process.argv.includes('--ver')?['--ver']:[])],{stdio:'inherit'});if(r.status)mal++;}
 // 3.14: el índice de familias y lugares de la portada
 {const r=require('child_process').spawnSync(process.execPath,[path.join(__dirname,'indice.js'),...(process.argv.includes('--ver')?['--ver']:[])],{stdio:'inherit'});if(r.status)mal++;}
+// 3.42 · El código común de Estrellas, Rosetas y los alicatados va en archivos aparte (comun/), que el móvil descarga y guarda
+// una sola vez para las tres páginas (antes iba copiado dentro de cada una: unos 700 KB repetidos tres veces).
+// En la plantilla, la línea <!--@comun comun/x.js--> se cambia por su <script src> (o <link> si es .css) con ?r=versión,
+// para que una versión nueva no use nunca un archivo común de la anterior.
+const COMUN={
+  'comun/cabeza.js':['patrones/idioma.js','js/kit.js'],
+  'comun/inicio.js':['patrones/ingles.js','js/iconos.js','js/fotos.js','dibujo/geometria.js'],
+  'comun/kit.js':['dibujo/acuarela.js','dibujo/pdf.js','dibujo/dibujo.js','dibujo/paletas.js','dibujo/vecinas.js','dibujo/colorear.js','patrones/caras-suelto.js','patrones/caras.js','patrones/modulos.js','patrones/obra-formas.js','patrones/recorte.js','patrones/familias.js','patrones/comparar.js'],
+  'comun/motor.js':['patrones/terminar.js','patrones/app.js'],
+  'comun/ajustes.js':['js/novedades.js','patrones/ajustes.js'],
+  'comun/estilos.css':['dibujo/dibujo.css','css/kit.css','css/comun.css']
+};
+const versionDe=html=>(html.match(/<meta name="app-version" content="([^"]+)"/)||[])[1]||'0';
+{ const dir=path.join(raiz,'comun'); if(!process.argv.includes('--ver'))fs.mkdirSync(dir,{recursive:true});
+  for(const [dest,L] of Object.entries(COMUN)){
+    const txt=`/* Mosaicos · ${dest} · © 2026 Carlos Moreno Otto. Se construye desde src/ (${L.join(', ')}): no se edita a mano. */\n`+L.map(f=>fs.readFileSync(path.join(src,f),'utf8').replace(/\n$/,'')).join('\n')+'\n';
+    const df=path.join(raiz,dest);
+    if(process.argv.includes('--ver')){const ok=fs.existsSync(df)&&fs.readFileSync(df,'utf8')===txt;if(!ok)mal++;console.log(ok?dest+' al día':dest+' NO está al día: ejecuta node herramientas/construir.js');}
+    else{fs.writeFileSync(df,txt);console.log(dest+' construido:',(txt.length/1024).toFixed(0),'KB');}
+  }
+}
 for(const [tplRel,destRel] of PAGINAS){
   const tplF=path.join(src,tplRel),base=path.dirname(tplF);
-  const html=fs.readFileSync(tplF,'utf8').split('\n').map(l=>{const m=l.match(/^(?:\/\*|<!--)@incluir (\S+?)(?:\*\/|-->)$/);
-    return m?fs.readFileSync(path.join(base,m[1]),'utf8').replace(/\n$/,''):l;}).join('\n');
+  const html0=fs.readFileSync(tplF,'utf8').split('\n').map(l=>{const m=l.match(/^(?:\/\*|<!--)@incluir (\S+?)(?:\*\/|-->)$/);
+    return m?fs.readFileSync(path.join(base,m[1]),'utf8').replace(/\n$/,''):l;}).join('\n')
+    .replace(/<!--@comun (\S+?)-->/g,(x,f)=>{if(!COMUN[f])throw new Error('No hay archivo común '+f);return f.endsWith('.css')?`<link rel="stylesheet" href="${f}?r=@V">`:`<script src="${f}?r=@V"></script>`;});
+  const html=html0.replace(/\?r=@V/g,'?r='+versionDe(html0));
   const dest=path.join(raiz,destRel);
   if(process.argv.includes('--ver')){const ok=fs.existsSync(dest)&&fs.readFileSync(dest,'utf8')===html;if(!ok)mal++;console.log(ok?destRel+' al día':destRel+' NO está al día: ejecuta node herramientas/construir.js');}
   else{fs.writeFileSync(dest,html);console.log(destRel+' construido:',(html.length/1024).toFixed(0),'KB');}

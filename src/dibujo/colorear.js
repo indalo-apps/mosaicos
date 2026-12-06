@@ -43,7 +43,8 @@ DIBUJO.colorear = function (o) {
   st.colores = st.colores || {};
   // kit 1.10: la paleta se guarda también por su nombre (st.palN): las del dibujo van detrás de las del kit y cambian de
   // número cuando el kit añade paletas (en la 1.10, las de una sola pintura)
-  { const U0 = PALETAS.findIndex(p => p.una), nU = PALETAS.filter(p => p.una).length;
+  // (kit 1.11: y las de época, que van justo después de las de una sola pintura)
+  { const U0 = PALETAS.findIndex(p => p.una), nU = PALETAS.filter(p => p.una).length + PALETAS.filter(p => p.g === 'epoca').length;
     if (st.palN == null && U0 >= 0 && st.paleta >= U0 && st.paleta + nU < PALETAS.length) st.paleta += nU;
     else if (st.palN != null && !(PALETAS[st.paleta] && PALETAS[st.paleta].n === st.palN)) { const k = PALETAS.findIndex(p => p.n === st.palN); if (k >= 0) st.paleta = k; } }
   let pal = PALETAS[st.paleta] ? st.paleta : 0, sel = -1, aqui = null, deshacer = [];

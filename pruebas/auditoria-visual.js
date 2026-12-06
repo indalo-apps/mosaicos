@@ -1,5 +1,5 @@
 // 3.27 · Lo que encontró la auditoría visual de la 3.26 (no debe volver a pasar).
-// Uso: node pruebas/con-servidor.js pruebas/auditoria-327.js
+// Uso: node pruebas/con-servidor.js pruebas/auditoria-visual.js
 const { chromium } = require('playwright'); require('./abrir-plegables')(chromium);
 const URL0 = (process.env.BASE_L || 'http://localhost:8765/');
 let mal = 0; const ok = (c, t) => { console.log((c ? '✓ ' : '✗ ') + t); if (!c) mal++; };
@@ -14,7 +14,7 @@ let mal = 0; const ok = (c, t) => { console.log((c ? '✓ ' : '✗ ') + t); if (
   await ir('alicatados.html#e/zaguan/calcar'); ok(/#e\/zaguan\/papel$/.test(p.url()), '«calcar» lleva a la etapa Calcar');
   await ir('alicatados.html#e/zaguan/pintar'); ok(/#e\/zaguan\/colorear$/.test(p.url()), '«pintar» lleva a la etapa Pintar');
   await ir('alicatados.html'); ok(await p.evaluate(() => !/\d+ pasos|Fácil|En papel de Estrellas/.test(document.body.innerText)), 'la lista de alicatados.html no da pasos ni dificultad que no son los del libro');
-  await ir('alicatados.html#e/no-existe/teselar'); ok(/index\.html#inicio$/.test(p.url()), 'un dibujo que no existe lleva a la portada');
+  await ir('alicatados.html#e/no-existe/teselar'); await p.waitForURL(/index\.html#inicio$/, { timeout: 6000 }).catch(() => {}); ok(/index\.html#inicio$/.test(p.url()), 'un dibujo que no existe lleva a la portada');
   ok(await p.evaluate(() => !document.body.innerText.includes('1 pasos')), 'nunca «1 pasos»');
 
   // 4 · Calcar: la medida de una pieza rectangular, con sus dos lados

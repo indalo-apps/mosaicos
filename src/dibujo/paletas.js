@@ -2,6 +2,7 @@
    Cada paleta: grupo (g), nombre (n), consejo (d, si lo tiene) y colores [nombre, color]. El primer color va a las piezas más grandes. */
 const GRUPOS_PAL = [
   ['historicas', 'Paletas históricas'],
+  ['epoca', 'De época, con pocos colores'],   // kit 1.11: detrás de las históricas (la primera paleta de la lista es la de partida en Pintar)
   ['mosaicos', 'Paletas de Mosaicos'],
   ['sencillas', 'Paletas sencillas'],
   ['una', 'De una sola pintura']];
@@ -35,7 +36,16 @@ const PALETAS = [
   // Kit 1.10 (Mosaicos 3.36) · Una sola pintura en tres aguadas, más el blanco del papel: se distinguen por la claridad, no por el color.
   // «una» es el color de la pintura; los cuatro colores los pone ACUARELA.aguadas (con una carta elegida, los de su pintura más parecida).
   ...[['Añil', '#2c3e6b'], ['Sepia', '#4a3526'], ['Siena tostada', '#8a4526'], ['Gris de Payne', '#36414d'], ['Verde oscuro', '#3a5529'], ['Carmín', '#8c1f33']]
-    .map(([n, h]) => ({ g: 'una', n, una: h, d: 'Una sola pintura: el blanco del papel y tres aguadas, de más a menos agua. La más fácil de pintar; se lee por el claro y el oscuro.', c: (typeof ACUARELA !== 'undefined' ? ACUARELA : require('./acuarela.js').ACUARELA).aguadas(n, h) }))];
+    .map(([n, h]) => ({ g: 'una', n, una: h, d: 'Una sola pintura: el blanco del papel y tres aguadas, de más a menos agua. La más fácil de pintar; se lee por el claro y el oscuro.', c: (typeof ACUARELA !== 'undefined' ? ACUARELA : require('./acuarela.js').ACUARELA).aguadas(n, h) })),
+  // Kit 1.11 (Mosaicos 3.42), al final para no cambiar el número de las demás (hay paletas guardadas por número): de época y con pocos colores, para que la obra no quede apelotonada. Colores aproximados a los de
+  // la cerámica de cada época (no salen de un libro), ordenados de claro a oscuro y con mucha diferencia de claridad entre ellos.
+  { g: 'epoca', n: 'Taifa en blanco y negro', d: 'Solo dos tintas, como los primeros alicatados: se lee todo por el claro y el oscuro. Ideal para la primera obra.', c: [['Blanco cal', '#f1eadb'], ['Negro manganeso', '#241c1f']] },
+  { g: 'epoca', n: 'Meriní de Fez', d: 'Tres tintas del zellige de las madrasas de Fez: blanco, verde y negro. Sobria y elegante en un marco grande.', c: [['Blanco', '#f2eee4'], ['Verde Fez', '#1f6b4f'], ['Negro', '#1c1c1c']] },
+  { g: 'epoca', n: 'Almohade de Sevilla', d: 'Tres tintas: el blanco en la cinta, el verde en las piezas grandes y el negro en las pequeñas.', c: [['Blanco cal', '#f1eadb'], ['Verde', '#2c6a4c'], ['Negro manganeso', '#241c1f']] },
+  { g: 'epoca', n: 'Cobalto de Kashan', d: 'Tres tintas frías: marfil de fondo, turquesa en las piezas de enlace y cobalto en las estrellas.', c: [['Marfil', '#f5efe1'], ['Turquesa', '#3f9c98'], ['Cobalto', '#234492']] },
+  { g: 'epoca', n: 'Mudéjar del Alcázar', d: 'Cuatro tintas de los zócalos mudéjares: blanco, melado, verde y negro, cada una bien distinta en claridad.', c: [['Blanco cal', '#f1eadb'], ['Melado', '#c08a3e'], ['Verde', '#2c6a4c'], ['Negro manganeso', '#241c1f']] },
+  { g: 'epoca', n: 'Nazarí sobria', d: 'Cuatro tintas de la Alhambra, sin el verde: blanco, melado, azul y negro.', c: [['Blanco cal', '#f2ebdd'], ['Melado', '#c58d3a'], ['Azul cobalto', '#24418f'], ['Negro manganeso', '#241c1f']] },
+];
 // Con cada carta, las aguadas de la pintura oscura que toca a cada una de esas paletas quedan apuntadas desde el principio
 // (así su nombre y su mezcla salen bien en cualquier pantalla, no solo en Pintar)
 { const A = typeof ACUARELA !== 'undefined' ? ACUARELA : require('./acuarela.js').ACUARELA, C = typeof CARTAS !== 'undefined' ? CARTAS : require('./acuarela.js').CARTAS;

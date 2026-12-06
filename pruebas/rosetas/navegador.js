@@ -130,7 +130,7 @@ async function axe(p, donde) {
       if (et === 'colorear' && tema === 'light') {
         // Las paletas de Estrellas y de Mosaicos, cada una con su tira de colores (1.5)
         const tiras = await p.$$eval('#paletas button', x => x.map(b => b.querySelectorAll('.pal-tira i').length));
-        if (!(tiras.length >= 23 && tiras.every(n => n >= (ALIC ? 2 : 4)) && (n => ALIC ? n === 5 || n === 6 : n === 4)(new Set(await p.$$eval('#paletas .grupo-pal', x => x.map(g => g.textContent))).size)))   /* 3.36: «De una sola pintura» y, en los alicatados, «Como el original» y sus variantes */ fallo(`${id}: faltan paletas o su tira de colores (${tiras})`); else ok++;
+        if (!(tiras.length >= 23 && tiras.every(n => n >= 2) && (n => ALIC ? n === 6 || n === 7 : n === 5)(new Set(await p.$$eval('#paletas .grupo-pal', x => x.map(g => g.textContent))).size)))   /* 3.36: «De una sola pintura» y, en los alicatados, «Como el original» y sus variantes */ fallo(`${id}: faltan paletas o su tira de colores (${tiras})`); else ok++;
         // Al elegir una paleta de Mosaicos (Alhambra) se pinta todo el mosaico con sus colores
         await p.evaluate(() => { const d = document.getElementById('mas-pal'); if (d) d.open = true; }); await p.click(await p.evaluate(() => `#paletas button[data-p="${PALETAS.findIndex(x => x.n === 'Alhambra (Mosaicos)')}"]`));
         const pint = await p.evaluate(() => { const l = [...document.querySelectorAll('#dib path.cara')].map(x => x.getAttribute('fill')); return [l.length, l.filter(f => f !== '#fffdf8').length, new Set(l).size]; });

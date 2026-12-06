@@ -8,7 +8,7 @@
   © 2026 Carlos Moreno Otto. Todos los derechos reservados.
 -->
 <!-- Colección de la app Mosaicos (indalo-apps/mosaicos), antes app aparte (indalo-apps/rosetas). -->
-<meta name="app-version" content="3.41">
+<meta name="app-version" content="3.42">
 <meta name="theme-color" content="#1e5a4f" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#13171d" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -37,53 +37,24 @@
 <style>
 /*@incluir css/base.css*/
 </style>
-<style>
-/*@incluir ../dibujo/dibujo.css*/
-</style>
+<!--@comun comun/estilos.css-->
 <style>:root{--ik-accent:#1e5a4f}</style>
-<style>
-/*@incluir ../css/kit.css*/
-</style>
-<style>
-/*@incluir ../css/comun.css*/
-</style>
-<script>
-/*@incluir ../patrones/idioma.js*/
-</script>
-<script>
-/*@incluir ../js/kit.js*/
-</script>
+<!--@comun comun/cabeza.js-->
 </head>
 <body>
 <!--@incluir cuerpo.html-->
 <!--@incluir ../dibujo/dialogos.html-->
 <script>if(EN)document.write('<script src="en-textos.js?v='+(document.querySelector('meta[name="app-version"]')||{content:""}).content+'"><\/script>')</script>
+<!--@comun comun/inicio.js-->
 <script>
-/*@incluir ../patrones/ingles.js*/
-/*@incluir ../js/iconos.js*/
-/*@incluir ../js/fotos.js*/
-/*@incluir ../dibujo/geometria.js*/
 /*@incluir js/patrones.js*/
-/*@incluir ../dibujo/acuarela.js*/
-/*@incluir ../dibujo/pdf.js*/
-/*@incluir ../dibujo/dibujo.js*/
-/*@incluir ../dibujo/paletas.js*/
-/*@incluir ../dibujo/vecinas.js*/
-/*@incluir ../dibujo/colorear.js*/
-/*@incluir ../patrones/caras-suelto.js*/
-/*@incluir ../patrones/caras.js*/
-/*@incluir ../patrones/modulos.js*/
-/*@incluir ../patrones/obra-formas.js*/
-/*@incluir ../patrones/recorte.js*/
-/*@incluir ../patrones/familias.js*/
-/*@incluir ../patrones/comparar.js*/
+</script>
+<!--@comun comun/kit.js-->
+<script>
 /*@incluir js/coleccion.js*/
 /*@incluir ../patrones/hankin.js*/
-/*@incluir ../patrones/app.js*/
 </script>
-<script>
-/*@incluir ../js/novedades.js*/
-/*@incluir ../patrones/ajustes.js*/
-</script>
+<!--@comun comun/motor.js-->
+<!--@comun comun/ajustes.js-->
 </body>
 </html>

@@ -205,6 +205,7 @@ for (const f of precache.filter(f => f !== './')) comprobar(fs.existsSync(path.j
     const url = await p.evaluate(() => { const s = 20, o = COMPARAR.ultimo, c = document.createElement('canvas'); c.width = o.w * s + 80; c.height = o.h * s + 80; const x = c.getContext('2d');
       x.fillStyle = '#556'; x.fillRect(0, 0, c.width, c.height); x.fillStyle = '#fbfaf3'; x.fillRect(40, 40, o.w * s, o.h * s); x.strokeStyle = '#222'; x.lineWidth = 3;
       o.segs().forEach(([a, b]) => { x.beginPath(); x.moveTo(40 + a.x * s, 40 + a.y * s); x.lineTo(40 + b.x * s, 40 + b.y * s); x.stroke(); }); return [c.toDataURL('image/png'), o.w * s, o.h * s]; });
+    await p.evaluate(() => { document.querySelectorAll('.lienzo.fijo').forEach(l => { l.style.position = 'static'; }); document.documentElement.style.scrollPaddingTop = '0px'; });   // 3.41: los clics van por coordenadas: nada pegado arriba que tape la foto
     await p.setInputFiles('#cmp-in', { name: 'f.png', mimeType: 'image/png', buffer: Buffer.from(url[0].split(',')[1], 'base64') }); await p.waitForTimeout(800);
     for (const [cx, cy] of [[40, 40], [40 + url[1], 40], [40 + url[1], 40 + url[2]], [40, 40 + url[2]]]) { const bb = await p.$eval('#cmp-cv', c => { c.scrollIntoView({ block: 'center' }); const r = c.getBoundingClientRect(); return [r.x, r.y, r.width / c.width]; }); await p.mouse.click(bb[0] + cx * bb[2], bb[1] + cy * bb[2]); await p.waitForTimeout(100); }
     await p.waitForTimeout(500);

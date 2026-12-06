@@ -62,7 +62,7 @@ const num = s => +String(s).replace(',', '.');
       }
       // Calcar: el mismo mosaico que en la obra, con su marco, y las plantillas
       await ir('papel');
-      await p.evaluate(() => document.querySelectorAll('details.plegable').forEach(d => d.open = true));
+      await p.evaluate(() => { document.querySelectorAll('details.plegable').forEach(d => d.open = true); document.querySelectorAll('.pp-panel').forEach(d => { d.hidden = false; }); });   // 3.41: y todas las pestañas
       if (tipo !== 'suelto') {
         const lc = await p.evaluate(() => Object.fromEntries([...document.querySelectorAll('#lista li')].map(l => [l.firstElementChild.textContent, l.lastElementChild.textContent])));
         comp(lc[es ? 'El mosaico (ancho × alto)' : 'The mosaic (width × height)'] === mosaico, `${T}: el mosaico de Calcar (${lc[es ? 'El mosaico (ancho × alto)' : 'The mosaic (width × height)']}) no es el de la obra (${mosaico})`);
@@ -83,16 +83,16 @@ const num = s => +String(s).replace(',', '.');
         comp(cm2 > 0 && cm2 <= w * h * 1.03 + 3, `${T}: la mezcla (${cm2} cm²) no sale del mosaico de la obra (${Math.round(w * h)} cm²)`);
       }
       // Obra: ya compuesta; aquí, la plantilla, el paspartú y la cartela
-      await ir('obra');
+      await ir('obra'); await p.evaluate(() => document.querySelectorAll('.pp-panel').forEach(d => { d.hidden = false; }));
       comp(await p.isVisible('#ob-res') && !(await p.$('#ob-p')) && !(await p.$('#ob-plan')) && await p.isVisible('.ob-dib'), `${T}: «6 · Obra» vuelve a pedir la hoja`);
-      await p.evaluate(() => document.querySelectorAll('details.plegable').forEach(d => d.open = true));
+      await p.evaluate(() => { document.querySelectorAll('details.plegable').forEach(d => d.open = true); document.querySelectorAll('.pp-panel').forEach(d => { d.hidden = false; }); });   // 3.41: y todas las pestañas
       const [d2] = await Promise.all([p.waitForEvent('download', { timeout: 8000 }).catch(() => null), p.click('#ob-pdf')]);
       comp(d2 && /^obra-.*\.pdf$/.test(d2.suggestedFilename()), `${T}: la plantilla de «6 · Obra» no se descarga`);
       if (!es) { const f = await p.evaluate(() => INGLES ? [...INGLES.faltan] : ['sin INGLES']); comp(!f.filter(x => !/El Partal/.test(x)).length, `${T}: textos sin traducir: ${f.slice(0, 5).join(' | ')}`); }
       // Vuelta a «Una pieza para aprender», y el puente desde «6 · Obra»
       await ir('proyecto'); await p.click('#plan [data-v="pieza"]'); await p.waitForTimeout(400);
       comp(await p.isVisible('#pp') && !(await p.$('.ob-dib')), `${T}: no se vuelve a «Una pieza para aprender»`);
-      await ir('obra');
+      await ir('obra'); await p.evaluate(() => document.querySelectorAll('.pp-panel').forEach(d => { d.hidden = false; }));
       comp(await p.isVisible('#ob-p') && await p.isVisible('#ob-plan'), `${T}: sin el plan de obra, «6 · Obra» no deja componerla`);
       await p.click('#ob-plan'); await p.waitForTimeout(600);
       comp(/\/proyecto$/.test(p.url()) && await p.getAttribute('#plan [data-v="obra"]', 'aria-pressed') === 'true', `${T}: «Trazar con las medidas de la obra» no lleva a «Tu papel» con la obra`);

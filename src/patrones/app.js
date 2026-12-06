@@ -344,44 +344,59 @@
     if (etapa === 'colorear' && planObra(pat)) obraEnPintar(pat);
     // 3.14 · Fotos de tu papel, por etapas (también en «Mis dibujos» de la portada)
     if (typeof FOTOS !== 'undefined') { const fo = { pag: COL.pagina, id: pat.id, nombre: pat.nombre, etapa }, pf = $('etapa').querySelector('.panel') || $('etapa'); pf.insertAdjacentHTML('beforeend', FOTOS.tarjeta(fo)); FOTOS.enlazar(fo, pf); }
-    document.documentElement.style.setProperty('--pp-alto', '0px'); if (etapa === 'colorear') pestanasPintar();
+    document.documentElement.style.setProperty('--pp-alto', '0px'); pestanas(etapa);
     plegar(etapa);
   }
-  // 3.40 · Pintar en pestañas, debajo del dibujo fijo: Paletas · Pincel · Mis acuarelas · Plan (antes, unas 6 pantallas de
-  // tarjetas una debajo de otra). Se recuerda la última pestaña (EST.pestPintar). Los avisos de las paletas (#col-msg) van
-  // encima de las pestañas, para que se vean desde cualquiera.
-  const PEST_PINTAR = [['paletas', 'Paletas', 'Palettes'], ['pincel', 'Pincel', 'Brush'], ['acuarelas', 'Mis acuarelas', 'My watercolours'], ['plan', 'Plan', 'Plan']];
-  function pestanasPintar() {
-    const panel = $('etapa').querySelector('.panel'); if (!panel || panel.querySelector('.pp-pest')) return;
-    const sec = el => el ? el.closest('section.tarj') : null;
-    const DE = { paletas: [sec($('paletas')), $('va-tarj')], pincel: [sec($('muestras')), sec($('lineas'))], acuarelas: [sec($('cartas')), $('tarj-mezcla')], plan: [$('tarj-orden'), $('tarj-tandas'), $('tarj-pintar')] };
-    const usadas = new Set(Object.values(DE).flat().filter(Boolean));
-    // Lo que no tenga sitio (otra tarjeta que añada la app), al Plan; «Tu dibujo en fotos», al final del Plan
-    panel.querySelectorAll(':scope > section.tarj').forEach(x => { if (!usadas.has(x)) DE.plan.push(x); });
-    let act = PEST_PINTAR.some(t => t[0] === EST.pestPintar) ? EST.pestPintar : 'paletas';
-    const barra = document.createElement('div');
-    barra.className = 'pp-pest'; barra.setAttribute('role', 'tablist'); barra.setAttribute('aria-label', tx('Partes de Pintar', 'Parts of Paint'));
-    barra.innerHTML = PEST_PINTAR.map(([k, es, en]) => `<button role="tab" id="pp-t-${k}" data-pp="${k}" aria-controls="pp-${k}" aria-selected="${k === act}" tabindex="${k === act ? 0 : -1}">${tx(es, en)}</button>`).join('');
+  // 3.40 · Pintar en pestañas, debajo del dibujo fijo (antes, unas 6 pantallas de tarjetas una debajo de otra).
+  // 3.41 · También Calcar y Obra. Cada tarjeta va a la pestaña del primer selector que encaja con ella (ella misma o algo de
+  // dentro); las que no encajan, a la pestaña «resto». Las tarjetas sin título de la etapa (el resumen de Calcar) y el aviso
+  // de las paletas (#col-msg) quedan encima de las pestañas, a la vista desde todas. Se recuerda la última de cada etapa
+  // (EST.pestPintar, EST.pestPapel, EST.pestObra). Las tarjetas de la otra etapa del papel (data-m distinto) no se tocan.
+  const PESTANAS = {
+    colorear: { clave: 'pestPintar', aria: ['Partes de Pintar', 'Parts of Paint'], resto: 'plan', arriba: '#col-msg',
+      t: [['paletas', 'Paletas', 'Palettes', '#paletas, #va-tarj'], ['pincel', 'Pincel', 'Brush', '#muestras, #lineas'], ['acuarelas', 'Mis acuarelas', 'My watercolours', '#cartas, #tarj-mezcla'], ['plan', 'Plan', 'Plan', '#tarj-orden, #tarj-tandas, #tarj-pintar']] },
+    papel: { clave: 'pestPapel', aria: ['Partes de Calcar', 'Parts of Trace'], resto: 'plantillas', modo: 'calcar',
+      t: [['medidas', 'Medidas', 'Measurements', '#lista'], ['plantillas', 'Plantillas', 'Templates', '#pq, #marca-tarj'], ['acuarela', 'Al papel', 'To paper', '#cc-sig, #cmp-tarj, #fotos-tarj']] },
+    obra: { clave: 'pestObra', aria: ['Partes de la obra', 'Parts of the work'], resto: 'diseno',
+      t: [['diseno', 'Diseño', 'Design', '#mr-tarj, #ob-p, #ob-res, #fo-tarj, #ob-corte, #ob-marco, #ro-tarj, #ob-pasos'], ['medidas', 'Medidas', 'Measurements', '#ob-lista, #co-tarj, #ob-pdf'], ['ver', 'Verla', 'See it', '#pa-tarj, #va-tarj'], ['exponer', 'Exponer', 'Display', '#ob-pres, #ct-pdf, a[href$="#saber"], #fotos-tarj']] }
+  };
+  function pestanas(etapa) {
+    const D = PESTANAS[etapa], panel = $('etapa').querySelector('.panel'); if (!D || !panel || panel.querySelector(':scope > .pp-pest')) return;
+    const DE = Object.fromEntries(D.t.map(([k]) => [k, []])), arriba = [];
+    panel.querySelectorAll(':scope > section.tarj').forEach(x => {
+      if (D.modo && x.dataset.m && x.dataset.m !== D.modo) return;
+      if (!x.querySelector(':scope > h2, :scope > h3, :scope > details > summary')) { arriba.push(x); return; }
+      const t = D.t.find(([, , , sel]) => x.matches(sel) || x.querySelector(sel)); DE[t ? t[0] : D.resto].push(x);
+    });
+    // Dentro de cada pestaña, en el orden de sus selectores (en Calcar, la plantilla antes que el marcapáginas)
+    for (const [k, , , sel] of D.t) { const L = sel.split(',').map(x => x.trim()), pos = x => { const i = L.findIndex(q => x.matches(q) || x.querySelector(q)); return i < 0 ? L.length : i; }; DE[k] = DE[k].map((x, n) => [x, pos(x), n]).sort((a, b) => a[1] - b[1] || a[2] - b[2]).map(a => a[0]); }
     // El título «Paletas» de la tarjeta repite el de su pestaña: queda solo para el lector de pantalla
-    { const h = sec($('paletas')) && sec($('paletas')).querySelector(':scope > h2'); if (h) h.classList.add('sr-only'); }
-    const msg = $('col-msg'); if (msg) { msg.classList.add('pp-msg'); }
-    panel.prepend(barra); if (msg) barra.after(msg);
+    if (etapa === 'colorear') { const h = $('paletas') && $('paletas').closest('section.tarj').querySelector(':scope > h2'); if (h) h.classList.add('sr-only'); }
+    let act = D.t.some(t => t[0] === EST[D.clave]) ? EST[D.clave] : D.t[0][0];
+    const barra = document.createElement('div');
+    barra.className = 'pp-pest'; barra.setAttribute('role', 'tablist'); barra.setAttribute('aria-label', tx(...D.aria));
+    barra.style.setProperty('--n', D.t.length);
+    barra.innerHTML = D.t.map(([k, es, en]) => `<button role="tab" id="pp-t-${k}" data-pp="${k}" aria-controls="pp-${k}" aria-selected="${k === act}" tabindex="${k === act ? 0 : -1}">${tx(es, en)}</button>`).join('');
+    const msg = D.arriba && panel.querySelector(D.arriba); if (msg) msg.classList.add('pp-msg');
+    const primera = panel.firstElementChild; arriba.forEach(x => panel.insertBefore(x, primera));
+    const ant = arriba.length ? arriba[arriba.length - 1] : null; if (ant) ant.after(barra); else panel.prepend(barra);
+    if (msg) barra.after(msg);
     let ult = msg || barra;
-    for (const [k] of PEST_PINTAR) {
+    for (const [k] of D.t) {
       const d = document.createElement('div'); d.className = 'pp-panel'; d.id = 'pp-' + k; d.setAttribute('role', 'tabpanel'); d.setAttribute('aria-labelledby', 'pp-t-' + k); d.hidden = k !== act;
-      DE[k].filter(Boolean).forEach(x => d.appendChild(x)); ult.after(d); ult = d;
+      DE[k].forEach(x => d.appendChild(x)); ult.after(d); ult = d;
     }
     // Lo que se queda pegado arriba no tapa el elemento con el foco (WCAG 2.4.11): la barra se suma al margen de desplazamiento
     { const alto = () => document.documentElement.style.setProperty('--pp-alto', (barra.isConnected && getComputedStyle(barra).position === 'sticky' ? barra.offsetHeight + 8 : 0) + 'px');
       try { new ResizeObserver(alto).observe(barra); } catch (e) { } alto(); }
     const BT = [...barra.querySelectorAll('[data-pp]')];
     const ir = (k, foco, quieto) => {
-      act = k; EST.pestPintar = k; guardar();
+      act = k; EST[D.clave] = k; guardar();
       BT.forEach(b => { const si = b.dataset.pp === k; b.setAttribute('aria-selected', si); b.tabIndex = si ? 0 : -1; if (si && foco) b.focus(); });
-      PEST_PINTAR.forEach(([x]) => { $('pp-' + x).hidden = x !== k; });
+      D.t.forEach(([x]) => { $('pp-' + x).hidden = x !== k; });
+      if (quieto) return;   // al tocar una pieza no se mueve la página: se está mirando el dibujo
       // Si la barra ha subido por encima de lo que se ve, se vuelve a ella (en el móvil queda pegada bajo el dibujo)
       // (y si lo de dentro empieza por encima de la barra, se sube hasta su principio)
-      if (quieto) return;   // al tocar una pieza no se mueve la página: se está mirando el dibujo
       const r = barra.getBoundingClientRect(), t = $('pp-' + k).getBoundingClientRect().top;
       if (r.top < 0 || r.top > innerHeight) barra.scrollIntoView({ block: 'nearest' });
       else if (t < r.bottom) scrollBy(0, t - r.bottom - 10);
@@ -392,11 +407,11 @@
       const j = { ArrowRight: i + 1, ArrowLeft: i - 1 + n, Home: 0, End: n - 1 }[e.key]; if (j == null) return;
       e.preventDefault(); ir(BT[j % n].dataset.pp, true);
     };
-    // Al tocar una pieza del dibujo se está retocando: se pasa a Pincel, donde están sus colores y los avisos de las vecinas
-    const dib = $('dib'); if (dib) dib.addEventListener('click', e => { if (act !== 'pincel' && e.target.closest('.cara[data-i]')) ir('pincel', false, true); });
+    // Pintar: al tocar una pieza del dibujo se está retocando: se pasa a Pincel, donde están sus colores y los avisos de las vecinas
+    const dib = etapa === 'colorear' && $('dib'); if (dib) dib.addEventListener('click', e => { if (act !== 'pincel' && e.target.closest('.cara[data-i]')) ir('pincel', false, true); });
   }
   // 3.17 · Tarjetas que se pliegan (Calcar y Pintar eran de 6 a 8 pantallas): se abren al tocar el título y se recuerda
-  const PLEGAR = { teselar: ['Por qué así', 'Why this way', 'Teselar con papel cebolla', 'Tessellating with tracing paper'], proyecto: ['Tu hoja de acuarela', 'Your watercolour sheet', 'Formato y composición', 'Format and composition', 'Banda para rotular', 'Lettering band', 'Medidas de control', 'Control measurements'], papel: ['Marcapáginas calado', 'Compara tu dibujo', 'Pasar al papel de acuarela'], colorear: ['Al pintar con acuarela', 'When painting with watercolour'], obra: ['Formato y composición', 'Format and composition', 'Dónde se corta el patrón', 'Where the pattern is cut', 'El marco', 'The border', 'Banda para rotular', 'Lettering band', 'Verla colgada', 'See it hung', 'Prueba de valores', 'Value check', 'Presentarla', 'Cartela de la obra', 'Acabar y exponer', 'Medidas de control', 'Control measurements'], '*': ['Tu dibujo en fotos'] };
+  const PLEGAR = { teselar: ['Por qué así', 'Why this way', 'Teselar con papel cebolla', 'Tessellating with tracing paper'], proyecto: ['Tu hoja de acuarela', 'Your watercolour sheet', 'Formato y composición', 'Format and composition', 'Banda para rotular', 'Lettering band', 'Medidas de control', 'Control measurements'], papel: ['Marcapáginas calado', 'Compara tu dibujo'], colorear: ['Al pintar con acuarela', 'When painting with watercolour'], obra: ['Formato y composición', 'Format and composition', 'Dónde se corta el patrón', 'Where the pattern is cut', 'El marco', 'The border', 'Banda para rotular', 'Lettering band', 'Acabar y exponer'], '*': ['Tu dibujo en fotos'] };
   function plegar(etapa) {
     const tit = [...(PLEGAR[etapa] || []), ...PLEGAR['*']], ab = EST.abiertas || (EST.abiertas = {});
     $('etapa').querySelectorAll('section.tarj').forEach(sec => {
@@ -2380,7 +2395,8 @@
     const usar = (pid, ex) => {
       const q = PP(pid); q.obra = Object.assign({}, OBRA_DEF, q.obra || {}, ex, { mkSel: Object.assign({}, sel) }); delete q.obra.r; q.plan = 'obra'; guardar();
       if (pid !== pat.id) { location.hash = '#e/' + pid + '/proyecto'; return; }
-      obra(pat, modo); const v = $('ob-vista'); if (v && v.scrollIntoView) v.scrollIntoView({ block: 'nearest' });
+      obra(pat, modo); if (modo === 'obra') { pestanas('obra'); plegar('obra'); }   // 3.41: la obra se vuelve a pintar entera: sus pestañas también
+      const v = $('ob-vista'); if (v && v.scrollIntoView) v.scrollIntoView({ block: 'nearest' });
       if ($('mk-msg')) $('mk-msg').textContent = tx('Hecho: la obra ya tiene esas medidas. Abajo, las medidas para dibujarla.', 'Done: the work now has those measurements. Below, the measurements to draw it.');
     };
     $('mk-props').onclick = e => { const b = e.target.closest('button[data-i]'); if (b && P[+b.dataset.i]) usar(pat.id, P[+b.dataset.i].ex); };

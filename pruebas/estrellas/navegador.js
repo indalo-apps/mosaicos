@@ -13,6 +13,7 @@ const IDS = TODOS_N.map(p => p.id), LOS_IDS = TODOS_N.filter(p => p.libro === 2 
 const PATRONES_LUGAR = Object.fromEntries(TODOS_N.map(p => [p.id, p.lugar]));
 let ok = 0, mal = 0; const fallo = m => { mal++; console.log('✗ ' + m); };
 async function axe(p, donde) {
+  await p.evaluate(() => scrollTo(0, 0));   // 3.40: target-size depende de qué tapa lo pegado arriba; se mira siempre desde arriba
   await p.addScriptTag({ content: AXE });
   const r = await p.evaluate(() => axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'] }).then(r => r.violations.map(v => v.id + ' (' + v.nodes.length + '): ' + v.nodes.slice(0, 2).map(n => n.target.join(' ')).join(', '))));
   if (r.length) fallo(`axe en ${donde}: ${r.join(' | ')}`); else ok++;

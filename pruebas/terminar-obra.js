@@ -75,7 +75,8 @@ const AXE = fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
   // Paletas de época (kit 1.11)
   await ir('alicatados.html#e/zaguan/colorear');
   const pal = await p.evaluate(() => PALETAS.filter(x => x.g === 'epoca').map(x => x.n + ':' + x.c.length));
-  ok(pal.length === 6 && pal.every(x => +x.split(':')[1] <= 4), `Paletas de época: seis, de 2 a 4 tintas (${pal.join(', ')})`);
+  ok(pal.length === 6 && pal.every(x => +x.split(':')[1] <= 5), `Paletas de época: seis, de 2 a 5 tintas (${pal.join(', ')})`);
+  ok(await p.evaluate(() => PALETAS.filter(x => x.g === 'epoca').every(x => /Fuente: /.test(x.d))), 'Paletas de época: cada una dice su fuente');
   const L = await p.evaluate(() => PALETAS.filter(x => x.g === 'epoca').map(x => x.c.map(c => ACUARELA.claridad(c[1]))));
   ok(L.every(v => v.every((x, i) => !i || Math.abs(x - v[i - 1]) >= 15)), 'Paletas de época: de claro a oscuro, con al menos 15 de claridad entre una tinta y la siguiente');
 

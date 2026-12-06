@@ -460,7 +460,7 @@ const DIBUJO = (function () {
    Cada paleta: grupo (g), nombre (n), consejo (d, si lo tiene) y colores [nombre, color]. El primer color va a las piezas más grandes. */
 const GRUPOS_PAL = [
   ['historicas', 'Paletas históricas'],
-  ['epoca', 'De época, con pocos colores'],   // kit 1.11: detrás de las históricas (la primera paleta de la lista es la de partida en Pintar)
+  ['epoca', 'De época, con fuentes'],   // kit 1.11: detrás de las históricas (la primera paleta de la lista es la de partida en Pintar)
   ['mosaicos', 'Paletas de Mosaicos'],
   ['sencillas', 'Paletas sencillas'],
   ['una', 'De una sola pintura']];
@@ -495,14 +495,15 @@ const PALETAS = [
   // «una» es el color de la pintura; los cuatro colores los pone ACUARELA.aguadas (con una carta elegida, los de su pintura más parecida).
   ...[['Añil', '#2c3e6b'], ['Sepia', '#4a3526'], ['Siena tostada', '#8a4526'], ['Gris de Payne', '#36414d'], ['Verde oscuro', '#3a5529'], ['Carmín', '#8c1f33']]
     .map(([n, h]) => ({ g: 'una', n, una: h, d: 'Una sola pintura: el blanco del papel y tres aguadas, de más a menos agua. La más fácil de pintar; se lee por el claro y el oscuro.', c: (typeof ACUARELA !== 'undefined' ? ACUARELA : require('./acuarela.js').ACUARELA).aguadas(n, h) })),
-  // Kit 1.11 (Mosaicos 3.42), al final para no cambiar el número de las demás (hay paletas guardadas por número): de época y con pocos colores, para que la obra no quede apelotonada. Colores aproximados a los de
-  // la cerámica de cada época (no salen de un libro), ordenados de claro a oscuro y con mucha diferencia de claridad entre ellos.
-  { g: 'epoca', n: 'Taifa en blanco y negro', d: 'Solo dos tintas, como los primeros alicatados: se lee todo por el claro y el oscuro. Ideal para la primera obra.', c: [['Blanco cal', '#f1eadb'], ['Negro manganeso', '#241c1f']] },
-  { g: 'epoca', n: 'Meriní de Fez', d: 'Tres tintas del zellige de las madrasas de Fez: blanco, verde y negro. Sobria y elegante en un marco grande.', c: [['Blanco', '#f2eee4'], ['Verde Fez', '#1f6b4f'], ['Negro', '#1c1c1c']] },
-  { g: 'epoca', n: 'Almohade de Sevilla', d: 'Tres tintas: el blanco en la cinta, el verde en las piezas grandes y el negro en las pequeñas.', c: [['Blanco cal', '#f1eadb'], ['Verde', '#2c6a4c'], ['Negro manganeso', '#241c1f']] },
-  { g: 'epoca', n: 'Cobalto de Kashan', d: 'Tres tintas frías: marfil de fondo, turquesa en las piezas de enlace y cobalto en las estrellas.', c: [['Marfil', '#f5efe1'], ['Turquesa', '#3f9c98'], ['Cobalto', '#234492']] },
-  { g: 'epoca', n: 'Mudéjar del Alcázar', d: 'Cuatro tintas de los zócalos mudéjares: blanco, melado, verde y negro, cada una bien distinta en claridad.', c: [['Blanco cal', '#f1eadb'], ['Melado', '#c08a3e'], ['Verde', '#2c6a4c'], ['Negro manganeso', '#241c1f']] },
-  { g: 'epoca', n: 'Nazarí sobria', d: 'Cuatro tintas de la Alhambra, sin el verde: blanco, melado, azul y negro.', c: [['Blanco cal', '#f2ebdd'], ['Melado', '#c58d3a'], ['Azul cobalto', '#24418f'], ['Negro manganeso', '#241c1f']] },
+  // Kit 1.11 (Mosaicos 3.42), al final para no cambiar el número de las demás (hay paletas guardadas por número): de época, con los
+  // colores que citan estudios y museos (la fuente va en el consejo de cada una). Los tonos exactos son aproximados: se han ajustado
+  // para que vayan de claro a oscuro con al menos 15 de claridad L* entre una tinta y la siguiente.
+  { g: 'epoca', n: 'Alicatado en blanco y negro', d: 'Hay alicatados de solo dos colores, y entonces son blanco y negro. Fuente: Junta de Andalucía, «Alicatados árabes» (Blog Averroes, 2018).', c: [['Blanco', '#f1eadb'], ['Negro manganeso', '#241c1f']] },
+  { g: 'epoca', n: 'Almohade', d: 'Blanco y verde turquesa, como en los alminares de la Kutubiyya y de la alcazaba de Marrakech y en la Torre del Oro de Sevilla. Fuente: M. E. Díez Jorge, «Alicatados de la Alhambra» (Universidad de Granada).', c: [['Blanco', '#f1eadb'], ['Verde turquesa', '#2f7f78']] },
+  { g: 'epoca', n: 'Fachada de Pedro I (Alcázar)', d: 'Negro, verde y azul: la gama austera de la cerámica de la fachada del palacio de Pedro I en el Alcázar de Sevilla (1364-65). Fuente: estudio en CORE (core.ac.uk/download/51386393.pdf).', c: [['Verde', '#5c9a72'], ['Azul cobalto', '#24418f'], ['Negro manganeso', '#241c1f']] },
+  { g: 'epoca', n: 'Kashan (siglo XIII)', d: 'Los azulejos de Kashan: fondo blanco, turquesa y azul cobalto, y el reflejo dorado. Fuente: Victoria and Albert Museum, azulejos de Kashan del siglo XIII.', c: [['Blanco', '#f5efe1'], ['Turquesa', '#52b2ad'], ['Reflejo dorado', '#9a6a2e'], ['Azul cobalto', '#24418f']] },
+  { g: 'epoca', n: 'Meriní (siglo XIV)', d: 'Los cinco esmaltes del zellige meriní: blanco, melado (hierro), verde (cobre), azul (cobalto) y negro (hierro y manganeso). Fuente: zelliges de las madrasas Filalia y Bou Inania de Mequinez, Journal de Physique IV (2005).', c: [['Blanco', '#f2eee4'], ['Melado', '#d6a852'], ['Verde', '#4a8f69'], ['Azul cobalto', '#2a4a94'], ['Negro manganeso', '#1f1a1c']] },
+  { g: 'epoca', n: 'Nazarí (siglo XIV)', d: 'Los cinco colores de los alicatados nazaríes: blanco, melado, verde turquesa, azul y negro. Fuente: análisis arqueométrico de la cerámica arquitectónica nazarí, Boletín de la Sociedad Española de Cerámica y Vidrio (2025).', c: [['Blanco', '#f1eadb'], ['Melado', '#c58d3a'], ['Verde turquesa', '#337a71'], ['Azul cobalto', '#24418f'], ['Negro manganeso', '#241c1f']] },
 ];
 // Con cada carta, las aguadas de la pintura oscura que toca a cada una de esas paletas quedan apuntadas desde el principio
 // (así su nombre y su mezcla salen bien en cualquier pantalla, no solo en Pintar)

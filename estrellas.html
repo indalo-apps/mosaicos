@@ -8,7 +8,7 @@
   © 2026 Carlos Moreno Otto. Todos los derechos reservados.
 -->
 <!-- Colección de la app Mosaicos (indalo-apps/mosaicos), antes app aparte (indalo-apps/estrellas). -->
-<meta name="app-version" content="3.42">
+<meta name="app-version" content="3.43">
 <meta name="theme-color" content="#24466e" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#13171d" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -236,9 +236,9 @@ label.fila{cursor:pointer}
 /* 3.16: banda clara bajo los bordes de Teselar (se distinguen por claridad y grosor, no solo por el color) */
 .dib .ts-halo{fill:none;stroke:var(--d-fondo,#fffdf8);stroke-width:5;stroke-linejoin:round;vector-effect:non-scaling-stroke;opacity:.9}
 </style>
-<link rel="stylesheet" href="comun/estilos.css?r=3.42">
+<link rel="stylesheet" href="comun/estilos.css?r=3.43">
 <style>:root{--ik-accent:#24466e}</style>
-<script src="comun/cabeza.js?r=3.42"></script>
+<script src="comun/cabeza.js?r=3.43"></script>
 </head>
 <body>
 <a class="saltar" href="#principal">Saltar al contenido</a>
@@ -312,7 +312,7 @@ label.fila{cursor:pointer}
 <div class="barra-act" id="barra-act" hidden role="status">Actualizando a la versión nueva…</div>
 <p class="sr-only" id="anuncio" aria-live="polite"></p>
 <script>if(EN)document.write('<script src="en-textos.js?v='+(document.querySelector('meta[name="app-version"]')||{content:""}).content+'"><\/script>')</script>
-<script src="comun/inicio.js?r=3.42"></script>
+<script src="comun/inicio.js?r=3.43"></script>
 <script>
 /* Tramos que se repasan con rotulador en las estrellas 6 y 7, sacados de las figuras del libro y ajustados a los cruces
    exactos de las líneas de construcción (la prueba de geometría comprueba que cada extremo es un cruce).
@@ -1149,7 +1149,7 @@ const LOSETAS = (function () {
 })();
 if (typeof module !== 'undefined') module.exports = LOSETAS;
 </script>
-<script src="comun/kit.js?r=3.42"></script>
+<script src="comun/kit.js?r=3.43"></script>
 <script>
 /* ===== Estrellas · el porqué escrito a mano para cada paso (3.18) · © 2026 Carlos Moreno Otto =====
    Un texto propio por paso, en español e inglés, para los patrones de los dos libros de Eric Broug. Explica la geometría
@@ -1675,7 +1675,7 @@ const HANKIN = (function () {
 })();
 if (typeof module !== 'undefined') module.exports = HANKIN;
 </script>
-<script src="comun/motor.js?r=3.42"></script>
-<script src="comun/ajustes.js?r=3.42"></script>
+<script src="comun/motor.js?r=3.43"></script>
+<script src="comun/ajustes.js?r=3.43"></script>
 </body>
 </html>

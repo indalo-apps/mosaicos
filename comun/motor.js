@@ -2463,6 +2463,61 @@ const TERMINAR = (function () {
             <div class="ops" role="group" aria-label="Qué vas a hacer" id="plan"><button data-v="pieza" aria-pressed="${!ob}">Una pieza para aprender</button><button data-v="obra" aria-pressed="${ob}">Una obra para colgar</button></div>
             <p class="muted" style="margin:8px 0 0">${ob ? 'Empiezas por la obra terminada: eliges la hoja, dónde se corta el patrón y el marco, y de ahí sale el tamaño de la pieza. Con esas medidas se traza, se tesela, se calca y se pinta.' : 'Eliges el papel y el tamaño de la pieza y practicas el trazado. Si lo que quieres es un cuadro para colgar, empieza por la obra: el tamaño de la pieza sale de la hoja y del marco.'}</p></section>`);
     $('plan').onclick = e => { const b = e.target.closest('button'); if (!b || (b.dataset.v === 'obra') === ob) return; ponerPlan(pat, b.dataset.v); verEstrella(pat, 'proyecto'); const x = document.querySelector('#plan [aria-pressed="true"]'); if (x) x.focus(); };
+    tarjetaCero(pat, ob);
+  }
+  // 3.43 · «Empezar de cero» (al final de «1 · Tu papel»): deja este dibujo como la primera vez (el papel, la obra, el trazado,
+  // los colores, los trazos a mano, el paso de Trazar y el «Paso a paso»). Pide un segundo toque y se puede deshacer.
+  // No toca los demás dibujos, las fotos guardadas ni la escala de la mesa de luz.
+  let ultimoCero = null; // { id, previo }: lo que había antes, para «Deshacer»
+  function clavesCero(id) {
+    const ls = ['laceria-estado-v2', 'laceria-practica-v1', 'mosaicos-hecho-v1', 'mosaicos-papel-trazar'];
+    if (COL.deMosaicos) { ls.push(id === 'lazo8' ? 'laceria-paso' : 'laceria-paso-' + id, 'laceria-paso-' + id + '-B'); if (id === 'lazo8') ls.push('laceria-estado-v1'); }
+    return ls;
+  }
+  function borrarDibujo(pat) {
+    const id = pat.id, previo = { p: EST.p[id] ? JSON.stringify(EST.p[id]) : null, ls: {} };
+    for (const k of clavesCero(id)) { try { previo.ls[k] = localStorage.getItem(k); } catch (e) { previo.ls[k] = null; } }
+    const quitar = (k, fn) => { try { const v = JSON.parse(localStorage.getItem(k) || 'null'); if (v && typeof v === 'object') { fn(v); localStorage.setItem(k, JSON.stringify(v)); } } catch (e) { } };
+    quitar('mosaicos-papel-trazar', v => { delete v[id]; });
+    if (COL.deMosaicos) {
+      // Los alicatados guardan también en Trazar (index.html): sus colores, los trazos a mano, el paso y «ya lo he trazado»
+      quitar('laceria-estado-v2', v => { if (v.p) delete v.p[id]; });
+      quitar('laceria-practica-v1', v => { delete v[id]; delete v[id + '-B']; });
+      quitar('mosaicos-hecho-v1', v => { delete v[id]; });
+      clavesCero(id).filter(k => /^laceria-(paso|estado-v1)/.test(k)).forEach(k => { try { localStorage.removeItem(k); } catch (e) { } });
+    }
+    delete EST.p[id]; guardar();
+    return previo;
+  }
+  function recuperarDibujo(pat, previo) {
+    for (const [k, v] of Object.entries(previo.ls)) { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { } }
+    if (previo.p) EST.p[pat.id] = JSON.parse(previo.p); else delete EST.p[pat.id];
+    guardar();
+  }
+  function tarjetaCero(pat, ob) {
+    const que = ob ? 'esta obra' : 'este dibujo', hecho = ultimoCero && ultimoCero.id === pat.id;
+    ($('etapa').querySelector('.panel') || $('etapa')).insertAdjacentHTML('beforeend', `<section class="tarj" id="cero-tarj"><h2 style="margin-top:0">Empezar de cero</h2>
+            <p class="muted" style="margin:0 0 8px">Deja ${que} como la primera vez: el papel, la obra, el trazado, los colores, los trazos a mano y el «Paso a paso». No toca los demás dibujos, tus fotos ni el ajuste de la mesa de luz.</p>
+            <div class="ops"><button type="button" id="cero">↺ Empezar ${que} de cero</button>${hecho ? '<button type="button" id="cero-des">↶ Deshacer</button>' : ''}</div>
+            <p class="muted" id="cero-msg" role="status" style="margin:8px 0 0">${hecho ? 'Hecho: está como la primera vez. Si te has equivocado, toca «Deshacer».' : ''}</p></section>`);
+    const b = $('cero'); let armado = 0, reloj = null;
+    const desarmar = () => { armado = 0; b.classList.remove('peligro'); b.textContent = `↺ Empezar ${que} de cero`; };
+    b.onclick = () => {
+      if (Date.now() - armado > 4000) {
+        armado = Date.now(); b.classList.add('peligro'); b.textContent = '¿Borrarlo todo? Toca otra vez';
+        anunciar('¿Borrarlo todo? Toca otra vez para empezar de cero.'); clearTimeout(reloj); reloj = setTimeout(desarmar, 4000); return;
+      }
+      clearTimeout(reloj); ultimoCero = { id: pat.id, previo: borrarDibujo(pat) };
+      verEstrella(pat, 'proyecto');
+      const d = $('cero-des'); if (d) { d.focus(); anunciar($('cero-msg').textContent); }
+    };
+    const d = $('cero-des');
+    if (d) d.onclick = () => {
+      const u = ultimoCero; ultimoCero = null; if (!u || u.id !== pat.id) return;
+      recuperarDibujo(pat, u.previo); verEstrella(pat, 'proyecto');
+      const m = $('cero-msg'); if (m) { m.textContent = 'Recuperado: está como antes.'; anunciar(m.textContent); }
+      const c = $('cero'); if (c) c.focus();
+    };
   }
   // Las piezas de la obra: cuántas quedan enteras dentro del corte y cuántas las corta el borde
   function obraPiezas(pat, G) {

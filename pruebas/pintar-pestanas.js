@@ -78,7 +78,7 @@ const AXE = fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
   const c2 = await b.newContext({ viewport: { width: 390, height: 844 }, locale: 'en-GB', hasTouch: true, isMobile: true }), q = await c2.newPage();
   await q.goto(U + 'rosetas.html#e/malaga/colorear'); await q.waitForTimeout(1500);
   const en = await q.evaluate(() => [...document.querySelectorAll('.pp-pest [role=tab]')].map(x => x.textContent).join());
-  ok(en === 'Palettes,Brush,My watercolours,Plan', `En inglés: ${en}`);
+  ok(en === 'Palettes,Brush,Watercolours,Plan', `En inglés: ${en}`);
 
   ok(!errs.length, 'Sin errores en la página' + (errs.length ? ': ' + errs.slice(0, 3).join(' | ') : ''));
   await b.close(); process.exit(mal ? 1 : 0);

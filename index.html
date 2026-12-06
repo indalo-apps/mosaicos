@@ -7,7 +7,7 @@
   Mosaicos · Lacería con regla y compás (Real Alcázar de Sevilla y la Alhambra)
   © 2026 Carlos Moreno Otto. Todos los derechos reservados.
 -->
-<meta name="app-version" content="3.45">
+<meta name="app-version" content="3.46">
 <meta name="theme-color" content="#1f5f5b" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#15191a" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -31,7 +31,7 @@
 <meta property="og:image" content="https://indalo-apps.github.io/mosaicos/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<link rel="preload" href="fonts/cormorant-garamond-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/alegreya-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/alegreya-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <style>
 /* ===== 3.45 · Tipos de letra dentro de la app: Alegreya (títulos) y Alegreya Sans (texto y medidas, con cifras tabulares). Licencia SIL OFL (fonts/OFL.txt). Cada archivo cubre un margen de pesos, para no descargar más de seis ===== */
@@ -180,11 +180,6 @@ button.peligro{border-color:#b5444b;color:#b5444b}
 /* v2.4: portada con los monumentos */
 .btn-pill{min-height:44px;padding:0 16px;border-radius:22px;border:1px solid var(--line);background:var(--btn);color:var(--ink);font:500 calc(15px * var(--esc,1)) "Alegreya Sans",system-ui,sans-serif;flex:none}
 .cab-fija:has(.en-inicio)+.cab-info{padding:0}.cab-fija:has(.en-inicio)+.cab-info h1{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-.portada{position:relative;border-radius:18px;overflow:hidden;margin-bottom:14px;background:#161616}
-.portada-img svg{display:block;width:100%;height:clamp(150px,30vw,260px)}
-.portada-txt{position:absolute;left:0;right:0;bottom:0;top:0;justify-content:flex-end;padding:28px 18px 14px;background:linear-gradient(rgba(10,10,10,0) 15%,rgba(10,10,10,.55) 50%,rgba(10,10,10,.9));color:#fff;display:flex;flex-direction:column}
-.portada-t{font:600 calc(42px * var(--esc,1))/1 Alegreya,Georgia,serif;text-shadow:0 1px 8px rgba(0,0,0,.6)}
-.portada-s{font-size:calc(15px * var(--esc,1));opacity:.92;margin-top:4px}
 .monus{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin-bottom:14px}
 .monu{display:flex;flex-direction:column;border-radius:16px;overflow:hidden;background:var(--card);border:1px solid var(--line);text-decoration:none;color:var(--ink)}
 .monu:hover{border-color:#b8b6ad}
@@ -514,6 +509,41 @@ details.sab2[open]>summary::before{transform:rotate(90deg)}
 
 /* 3.45 · Cifras de altura de mayúscula y del mismo ancho (las medidas en cm quedan en columna); los títulos en Alegreya conservan las suyas */
 body{font-variant-numeric:lining-nums tabular-nums}
+
+/* 3.46 · Portada: el trazado con regla y compás en lugar de la foto oscurecida. Líneas de construcción finas y discontinuas;
+   los dos cuadrados de la estrella de ocho, gruesos (se distinguen por grosor, no por color). Un solo dibujo animado, al abrir */
+.portada{display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px;margin:6px 0 20px}
+.portada .pc{flex:none;width:clamp(96px,28vw,132px);height:auto;overflow:visible}
+.pc-c{fill:none;stroke:var(--muted);stroke-width:.9}
+.pc-d{stroke:var(--muted);stroke-width:.7;stroke-dasharray:2.5 2.5}
+.pc-p{fill:var(--ink)}
+.pc-q{fill:none;stroke:var(--ink);stroke-width:2.6;stroke-linejoin:miter}
+.pc-e{fill:color-mix(in srgb,var(--accent) 30%,var(--paper))}
+.portada-txt{display:flex;flex-direction:column;min-width:0;flex:1 1 170px}
+.portada-t{font:500 min(calc(46px * var(--esc,1)),13vw)/1 Alegreya,Georgia,serif;color:var(--ink);letter-spacing:-.01em}
+.portada-s{font-size:calc(17px * var(--esc,1));color:var(--muted);margin-top:6px}
+@media (prefers-reduced-motion:no-preference){
+  .portada.anim .pc-c{stroke-dasharray:100;stroke-dashoffset:100;animation:pc-traza .9s ease-out forwards}
+  .portada.anim .pc-d{opacity:0;animation:pc-sale .4s ease-out .8s forwards}
+  .portada.anim .pc-p{opacity:0;transform-box:fill-box;transform-origin:center;animation:pc-punto .3s ease-out calc(1.05s + var(--i) * 60ms) forwards}
+  .portada.anim .pc-q{stroke-dasharray:100;stroke-dashoffset:100;animation:pc-traza .9s ease-in-out 1.6s forwards}
+  .portada.anim .pc-q2{animation-delay:2.1s}
+  .portada.anim .pc-e{opacity:0;animation:pc-sale .6s ease-out 2.9s forwards}
+}
+@keyframes pc-traza{to{stroke-dashoffset:0}}
+@keyframes pc-sale{to{opacity:1}}
+@keyframes pc-punto{from{opacity:0;transform:scale(.2)}to{opacity:1;transform:scale(1)}}
+
+/* 3.46 · Accesos de Inicio en filas, sin caja: separadas por una línea fina; «Explorar» igual */
+.accesos{display:flex;flex-direction:column;gap:0;border-top:1px solid var(--line);margin-top:6px}
+.acceso{background:none;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:10px 2px;min-height:64px;gap:14px}
+.acceso:hover{background:var(--suave,var(--tipbg));border-color:var(--line)}
+.acceso>span:last-child{flex:1;min-width:0}
+a.acceso::after{content:"";flex:none;width:9px;height:9px;margin-right:8px;border-right:2px solid var(--muted);border-top:2px solid var(--muted);transform:rotate(45deg)}
+.acceso b{font-size:calc(17px * var(--esc,1))}
+.explorar>summary.acceso{border-bottom:1px solid var(--line)}
+.explorar-in{margin:0 0 0 54px;border-top:0}
+.explorar-in .acceso:last-child{border-bottom:0}
 </style>
 <style>:root{--ik-accent:#1f5f5b}</style>
 <style>
@@ -619,10 +649,6 @@ body{font-variant-numeric:lining-nums tabular-nums}
 .sobre-col{margin:0 0 8px;color:var(--muted)}
 
 /* --- Portada de Mosaicos: las cuatro colecciones en cuadrícula de 2 × 2 (cuatro en fila en pantallas anchas) --- */
-.portada-img svg{height:clamp(120px,26vw,240px)}
-.portada-txt{background:linear-gradient(rgba(10,10,10,.18) 0%,rgba(10,10,10,.62) 48%,rgba(10,10,10,.94))}
-.portada-t{text-shadow:0 2px 10px rgba(0,0,0,.85)}
-.portada-s{opacity:1;text-shadow:0 1px 6px rgba(0,0,0,.85)}
 .monus{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 @media (min-width:900px){.monus{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .monu-img svg,.monu-col{height:clamp(72px,17vw,110px)}
@@ -832,6 +858,14 @@ button.peligro{border:3px solid currentColor;font-weight:800}
 @media (max-width:560px){:root:lang(en) .etapas button{white-space:normal;hyphens:manual;overflow-wrap:normal;line-height:1.05}}
 @media (max-width:359px){:root:lang(en):not([data-letra="grande"]):not([data-letra="muy-grande"]) .etapas button{font-size:11.5px;letter-spacing:-.035em}}
 @media (max-width:400px){.pp-pest:has(>:nth-child(5)) button{min-width:30%}} /* con cinco pestañas en un móvil estrecho, tres y dos, no cuatro y una sola */
+
+/* 3.46 · Dentro de una pestaña (Pintar, Calcar, Obra), las partes ya van agrupadas por la barra: sin caja alrededor de cada una,
+   separadas por una línea fina. Lo que se elige (paletas, marcos, papeles) sigue en tarjeta */
+.pp-panel>section.tarj{background:none;border:0;border-radius:0;padding:6px 2px 16px;margin:0}
+.pp-panel>section.tarj+section.tarj{border-top:1px solid var(--line);padding-top:16px}
+/* 3.46 · Los enlaces sueltos de una línea («Cambiar el papel o el tamaño de la pieza ›») con su zona de toque de 44 px */
+.tarj p>a:only-child{display:inline-flex;align-items:center;min-height:44px}
+.a-col{min-width:44px}
 </style>
 <script>
 /* ===== Idioma (v1.5): español o inglés. «Automático» sigue al móvil (español, catalán, gallego y vasco → español) ===== */
@@ -1092,7 +1126,7 @@ addEventListener("pageswap", e => { const v = e.viewTransition; if (v) { v.ready
 </div>
 <main id="app">
 <section id="v-inicio" class="vista" aria-labelledby="titulo" hidden>
-  <div class="portada" aria-hidden="true"><div class="portada-img" id="portada-img"></div><div class="portada-txt"><span class="portada-t">Mosaicos</span><span class="portada-s">Lacería con regla y compás</span></div></div>
+  <div class="portada" id="portada" aria-hidden="true"><svg class="pc" viewBox="-58 -58 116 116" width="116" height="116" focusable="false"><circle class="pc-c" r="50" pathLength="100"/><line class="pc-d" x1="-50" y1="-0" x2="50" y2="0"/><line class="pc-d" x1="-35.36" y1="-35.36" x2="35.36" y2="35.36"/><line class="pc-d" x1="-0" y1="-50" x2="0" y2="50"/><line class="pc-d" x1="35.36" y1="-35.36" x2="-35.36" y2="35.36"/><polygon class="pc-e" points="50,0 35.36,14.64 35.36,35.36 14.64,35.36 0,50 -14.64,35.36 -35.36,35.36 -35.36,14.64 -50,0 -35.36,-14.64 -35.36,-35.36 -14.64,-35.36 -0,-50 14.64,-35.36 35.36,-35.36 35.36,-14.64"/><polygon class="pc-q" points="50,0 0,50 -50,0 -0,-50" pathLength="100"/><polygon class="pc-q pc-q2" points="35.36,35.36 -35.36,35.36 -35.36,-35.36 35.36,-35.36" pathLength="100"/><circle class="pc-p" style="--i:0" cx="50" cy="0" r="2.6"/><circle class="pc-p" style="--i:1" cx="35.36" cy="35.36" r="2.6"/><circle class="pc-p" style="--i:2" cx="0" cy="50" r="2.6"/><circle class="pc-p" style="--i:3" cx="-35.36" cy="35.36" r="2.6"/><circle class="pc-p" style="--i:4" cx="-50" cy="0" r="2.6"/><circle class="pc-p" style="--i:5" cx="-35.36" cy="-35.36" r="2.6"/><circle class="pc-p" style="--i:6" cx="-0" cy="-50" r="2.6"/><circle class="pc-p" style="--i:7" cx="35.36" cy="-35.36" r="2.6"/></svg><div class="portada-txt"><span class="portada-t">Mosaicos</span><span class="portada-s">Lacería con regla y compás</span></div></div>
   <a class="seguir" id="seguir" href="#inicio" hidden></a>
   <section class="aviso-copia" id="aviso-copia" hidden aria-labelledby="aviso-copia-t"><h2 id="aviso-copia-t">💾 Haz una copia de tus dibujos</h2><p>Tus dibujos, colores, obras y fotos están solo en este dispositivo. Guarda una copia en Archivos o en iCloud Drive (al compartir, «Guardar en Archivos»).</p><div class="ops"><button id="aviso-copia-si">Hacer la copia</button><button id="aviso-copia-no">Ahora no</button></div><p class="muted" id="aviso-copia-msg" role="status" aria-live="polite"></p></section>
   <div id="ik-sitio"></div>
@@ -4480,7 +4514,8 @@ function inicio(){mostrar('inicio');cab('Mosaicos',tr('Lacería con regla y comp
   const banda=(p,x0,y0,w,h)=>{const kk='mosaicos-banda-'+VMINI+'-'+[p.id,x0,y0,w,h].join('_');try{const g=localStorage.getItem(kk);if(g)return g;}catch(e){}
     const sv=banda0(p,x0,y0,w,h);try{for(const k of Object.keys(localStorage))if(k.startsWith('mosaicos-banda-')&&!k.startsWith('mosaicos-banda-'+VMINI+'-'))localStorage.removeItem(k);if(sv.length<200000)localStorage.setItem(kk,sv);}catch(e){}return sv;};
   const banda0=(p,x0,y0,w,h)=>{const pal=Object.values(p.paletas)[0];return renderLazo(datos(p),{x0,y0,w,h,cols:pal.cols,over:{},ribbon:pal.ribbon,outline:pal.outline,rw:p.rw,ow:p.ow,interlace:p.tipo!=='mosaico'}).replace('width="100%"','width="100%" aria-hidden="true" focusable="false"').replace('xMidYMid meet','xMidYMid slice');};
-  if(!$('portada-img').firstChild)$('portada-img').innerHTML=banda(PATS.felipe,0,4,72,27);
+  // 3.46 · La portada es el trazado con compás (círculo, ocho puntos y los dos cuadrados de la estrella de ocho). Se dibuja solo la primera vez de cada visita; con movimiento reducido sale ya hecho
+  {const P=$('portada');if(P&&!P.dataset.visto){P.dataset.visto=1;let ya=false;try{ya=sessionStorage.getItem('mosaicos-portada')==='1';sessionStorage.setItem('mosaicos-portada','1');}catch(e){}if(!ya)P.classList.add('anim');}}
   if(!$('im-alcazar').firstChild)$('im-alcazar').innerHTML=banda(PATS.zaguan2,0,2,24,9);
   if(!$('im-alhambra').firstChild&&PATS.barca)$('im-alhambra').innerHTML=banda(PATS.barca,0,0,24,9);
   const na=deCol('alcazar').length,nh=deCol('alhambra').length;
@@ -4836,6 +4871,7 @@ velar();
    herramientas/version.js añade aquí cada versión (en español y en inglés). */
 const NOV=(function(){
   const NOVEDADES_EN=[
+    ["3.46",["🧭 New home: the ruler-and-compass construction of the eight-pointed star, drawn as it opens (still if the phone asks for less motion)","📋 The Home shortcuts are rows, without boxes","🗂 In Paint, Transfer and Artwork, fewer boxes inside boxes: the parts of each tab are separated by a line"]],
     ["3.45",["🔤 New type: Alegreya for titles and Alegreya Sans for text, with measurements in same-width figures that line up","📄 A whiter drawing-paper background instead of cream","⚙️ “Settings · Version · What’s new” the same at the foot of every page"]],
     ["3.44",["🗂 The Artwork tabs no longer overlap on small phones: if they don’t fit, they go onto two rows","🌐 In English, the stage bar fits and the place is written the same in Draw and the other stages","🔤 No more all-caps labels: groups are in normal type"]],
     ["3.43",["↺ “Start from scratch” at the end of “1 · Your paper”: puts the artwork or drawing back as it was the first time (paper, artwork, drawing, colours, tracing and “Step by step”). It asks for a second tap and can be undone; your other drawings and photos are kept"]],
@@ -4929,6 +4965,7 @@ const NOV=(function(){
     ["1.1",["📲 Installs on your phone like an app","📶 Works offline","🔄 Updates itself"]],
   ];
   const NOVEDADES_ES=[
+    ["3.46",["🧭 Portada nueva: el trazado con regla y compás de la estrella de ocho, que se dibuja al abrir (quieto si el móvil pide menos movimiento)","📋 Los accesos de Inicio van en filas, sin caja","🗂 En Pintar, Calcar y la Obra, menos cajas dentro de cajas: las partes de cada pestaña van separadas por una línea"]],
     ["3.45",["🔤 Letra nueva: Alegreya en los títulos y Alegreya Sans en el texto, con las medidas en cifras del mismo ancho, en columna","📄 Fondo de papel de dibujo, más blanco, en lugar del crema","⚙️ «Ajustes · Versión · Novedades» igual en el pie de todas las páginas"]],
     ["3.44",["🗂 Las pestañas de la Obra ya no se pisan en móviles pequeños: si no caben, pasan a dos filas","🌐 En inglés, la barra de etapas cabe entera y el lugar se escribe igual en Trazar y en las demás etapas","🔤 Fuera las etiquetas en mayúsculas: los grupos van en letra normal"]],
     ["3.43",["↺ «Empezar de cero» al final de «1 · Tu papel»: deja la obra o el dibujo como la primera vez (papel, obra, trazado, colores, trazos y «Paso a paso»). Pide un segundo toque y se puede deshacer; no toca los demás dibujos ni tus fotos"]],

@@ -36,7 +36,7 @@ comp(ACUARELA.nombreLibre('#2F7D5B', [['Verde', '#2f7d5b']]) === 'Verde', 'mayú
       for (const m of ['nada', 'filete', 'cinta', 'doble', 'ajedrez', 'sierra']) { await p.click(`#ob-marco [data-v="${m}"]`); await p.waitForTimeout(60); }
       await p.click('#ob-p [data-v="h5676"]'); await p.waitForTimeout(150);
       comp(await p.isVisible('#ob-a4'), `${id}: con un pliego no sale «En hojas A4»`);
-      await p.evaluate(() => document.querySelectorAll('details.plegable').forEach(d => d.open = true));
+      await p.evaluate(() => { document.querySelectorAll('details.plegable').forEach(d => d.open = true); document.querySelectorAll('.pp-panel').forEach(d => { d.hidden = false; }); });   // 3.41: y todas las pestañas
       for (const [sel, re] of [['#ob-pdf', /^obra-.*\.pdf$/], ['#ob-a4', /hojas-A4\.pdf$/], ['#ob-img', /^obra-.*\.png$/], ['#ct-pdf', /^cartela-.*\.pdf$/], ['#ct-ficha', /^ficha-.*\.pdf$/]]) {
         const [d] = await Promise.all([p.waitForEvent('download', { timeout: 8000 }).catch(() => null), p.click(sel)]);
         comp(d && re.test(d.suggestedFilename()), `${id} ${idioma}: ${sel} no descarga (${d && d.suggestedFilename()})`);

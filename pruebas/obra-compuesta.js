@@ -96,7 +96,7 @@ const num = s => +String(s).replace(',', '.');
         comp(await p.isHidden('#fo-hoja') && !(await fila('^(Obra en varias|Work on several)')), `${T}: no se vuelve a una sola hoja`);
       }
       // ---- 2 · Prueba de valores: sin colores, el aviso (en Obra); con colores, las dos vistas, la escala y el veredicto
-      await p.goto(U + pg + '#e/' + id + '/obra'); await p.waitForTimeout(600);
+      await p.goto(U + pg + '#e/' + id + '/obra'); await p.waitForTimeout(600); await p.click('[data-pp="ver"]').catch(() => {});   // 3.41: en la pestaña «Verla»
       comp(await p.isVisible('#va-tarj') && !(await p.$('.ob-valores img')), `${T}: sin colores debe salir el aviso de la prueba de valores`);
       await p.goto(U + pg + '#e/' + id + '/colorear'); await p.waitForTimeout(900);
       comp(await p.isVisible('#va-ver'), `${T}: Pintar no ofrece la prueba de valores`);
@@ -128,7 +128,7 @@ const num = s => +String(s).replace(',', '.');
       // 3.26 · Con otras formas: el polígono de la forma (el mosaico, centrado en la hoja: sin marcos que lo muevan) y, para ver si algo se sale, el mismo 0,65 cm más grande
       const Fo = forma === 'estrella8' ? O.estrella8(hw / 2, hh / 2, r) : forma === 'herradura' ? O.herradura(hw / 2, hh / 2, r, mh / 2) : null, Fg = Fo && O.crecer(Fo, 0.65), fueraDe = (x, y) => Fo ? !O.dentro(O.P(x, y), Fg) : Math.hypot(x - hw / 2, y - hh / 2) > r + 0.65;
       comp(/\d+ piezas? enteras? y \d+ cortadas?/.test(piezas), `${T}: no cuenta las piezas enteras y las cortadas`);
-      await ir('papel'); await p.evaluate(() => document.querySelectorAll('details.plegable').forEach(d => d.open = true));
+      await ir('papel'); await p.evaluate(() => { document.querySelectorAll('details.plegable').forEach(d => d.open = true); document.querySelectorAll('.pp-panel').forEach(d => { d.hidden = false; }); });   // 3.41: y todas las pestañas
       await p.click('#pq [data-v="mosaico"]'); await p.waitForTimeout(200);
       for (const [sel, nom, mas] of [['#svg-rot', 'rotulador', 0.65], ['#svg-las', 'láser · piezas', 0.65], ['#svg-cel', 'láser · celosía', 0.65]]) {
         const svg = await bajar(sel); comp(!!svg, `${T}: ${nom}: no se descarga`); if (!svg) continue;
@@ -138,12 +138,12 @@ const num = s => +String(s).replace(',', '.');
           comp(P.filter(([x, y]) => Math.abs(x - hw / 2) > r * 0.8 && Math.abs(y - hh / 2) > r * 0.8).length === 0, `${T}: ${nom}: hay dibujo en las esquinas, fuera del círculo`); }
         else comp(P.some(([x, y]) => O.dentro(O.P(x, y), Fo) && !O.dentro(O.P(x, y), O.crecer(Fo, -0.6))), `${T}: ${nom}: no llega al borde de la forma`);
       }
-      await ir('colorear'); await p.waitForTimeout(700); await ir('papel'); await p.evaluate(() => document.querySelectorAll('details.plegable').forEach(d => d.open = true));
+      await ir('colorear'); await p.waitForTimeout(700); await ir('papel'); await p.evaluate(() => { document.querySelectorAll('details.plegable').forEach(d => d.open = true); document.querySelectorAll('.pp-panel').forEach(d => { d.hidden = false; }); });   // 3.41: y todas las pestañas
       await p.click('#pq [data-v="numerada"]'); await p.waitForTimeout(400);
       const N = await p.evaluate(() => { const sv = document.querySelector('#vista svg'), vb = sv.viewBox.baseVal; return { vw: vb.width, vh: vb.height, t: [...sv.querySelectorAll('text')].filter(t => /^\d+$/.test(t.textContent)).map(t => [+t.getAttribute('x'), +t.getAttribute('y')]) }; });
       const sc = (N.vw - 8) / hw, fn = N.t.filter(([x, y]) => Fo ? !O.dentro(O.P(x / sc, y / sc), Fo, 0.05) : Math.hypot(x / sc - hw / 2, y / sc - hh / 2) > r + 0.05).length;   // la vista lleva 4 de margen a cada lado
       comp(N.t.length > 3 && !fn, `${T}: la numerada lleva ${fn} números fuera del tondo (de ${N.t.length})`);
-      await ir('obra'); const [d] = await Promise.all([p.waitForEvent('download', { timeout: 10000 }).catch(() => null), p.click('#ob-pdf')]);
+      await ir('obra'); await p.evaluate(() => document.querySelectorAll('.pp-panel').forEach(d => { d.hidden = false; })); const [d] = await Promise.all([p.waitForEvent('download', { timeout: 10000 }).catch(() => null), p.click('#ob-pdf')]);
       comp(d && /\.pdf$/.test(d.suggestedFilename()) && fs.statSync(await d.path()).size > 2000, `${T}: la plantilla de la obra no se descarga`);
       if (forma === 'tondo') comp(/redonda/.test(await p.textContent('#ob-pres-txt')), `${T}: no avisa de la ventana redonda del paspartú`);
       comp(!errores.length, `${T}: errores en la página: ${errores.slice(0, 3).join(' | ')}`);

@@ -10,18 +10,20 @@ let mal = 0; const ok = (c, t) => { console.log((c ? '✓ ' : '✗ ') + t); if (
   const p = await ctx.newPage(); p.on('pageerror', e => errs.push(e.message));
   const ir = async (u, ms = 700) => { await p.goto(U + u); await p.waitForTimeout(ms); };
 
-  // 1 · Pintar en el móvil: el dibujo arriba, las paletas a la vista y lo demás plegado
+  // 1 · Pintar en el móvil: el dibujo arriba y, debajo, las pestañas (3.40; antes, las tarjetas plegadas)
   await ir('alicatados.html#e/toledanos/colorear');
   const m = await p.evaluate(() => ({ alto: document.documentElement.scrollHeight, top: Math.round(document.getElementById('etapa').getBoundingClientRect().top + scrollY),
-    pleg: [...document.querySelectorAll('#etapa details.plegable')].map(d => d.querySelector('summary').textContent.trim() + (d.open ? '*' : '')) }));
+    pest: [...document.querySelectorAll('.pp-pest [role=tab]')].map(b => b.textContent), vis: [...document.querySelectorAll('.pp-panel')].filter(d => !d.hidden).map(d => d.id) }));
   ok(m.top <= 220, `Pintar: el dibujo empieza a ${m.top} px (antes, a 295)`);
-  ok(m.alto < 2800, `Pintar: la página mide ${m.alto} px en el móvil (antes, casi 4.000)`);   // 3.36: 2.800 (antes 2.700): hay un grupo más de paletas y «Comparar dos paletas», plegado
-  for (const t of ['Retocar pieza a pieza', 'Carta de acuarela', 'Orden para pintar', 'Más opciones', 'Tandas de pintura']) ok(m.pleg.includes(t), `Pintar: «${t}» sale plegada`);
-  // una sola abierta al tocar
-  await p.click('#etapa details.plegable summary:has-text("Carta de acuarela")'); await p.waitForTimeout(150);
-  await p.click('#etapa details.plegable summary:has-text("Orden para pintar")'); await p.waitForTimeout(150);
+  ok(m.alto < 2400, `Pintar: la página mide ${m.alto} px en el móvil (antes, casi 4.000; con las tarjetas plegadas, 2.725)`);
+  ok(m.pest.join() === 'Paletas,Pincel,Mis acuarelas,Plan' && m.vis.join() === 'pp-paletas', `Pintar en pestañas, con Paletas a la vista (${m.pest} · ${m.vis})`);
+  // una sola abierta al tocar (en el Plan quedan plegadas «Al pintar con acuarela» y «Tu dibujo en fotos»)
+  await p.click('[data-pp="plan"]'); await p.waitForTimeout(150);
+  await p.click('#etapa details.plegable summary:has-text("Al pintar con acuarela")'); await p.waitForTimeout(150);
+  await p.click('#etapa details.plegable summary:has-text("Tu dibujo en fotos")'); await p.waitForTimeout(150);
   const ab = await p.evaluate(() => [...document.querySelectorAll('#etapa details.plegable[open]')].map(d => d.querySelector('summary').textContent.trim()));
-  ok(ab.join() === 'Orden para pintar', `Al abrir una tarjeta se cierra la otra (abiertas: ${ab})`);
+  ok(ab.length === 1 && /Tu dibujo en fotos/.test(ab[0]), `Al abrir una tarjeta se cierra la otra (abiertas: ${ab})`);
+  await p.click('[data-pp="paletas"]'); await p.waitForTimeout(150);
   // la invitación a la obra, al pie
   ok(await p.evaluate(() => { const a = document.getElementById('prog-obra'), e = document.getElementById('etapa'); return !!a && !!(e.compareDocumentPosition(a) & Node.DOCUMENT_POSITION_FOLLOWING); }), '«Hacer una obra para colgar» va al pie de la etapa');
   // con obra, la línea de progreso sigue arriba

@@ -22,7 +22,7 @@ jobs:
     strategy:
       fail-fast: true
       matrix:
-        prueba: [ci-rapido, ci-mosaicos-navegador, ci-mosaicos-resto, ci-colecciones, ci-estrellas, ci-rosetas]
+        prueba: [ci-rapido, ci-mosaicos-navegador, ci-mosaicos-resto, ci-colecciones, ci-obra, ci-estrellas, ci-rosetas]
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5

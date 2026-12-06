@@ -1,5 +1,5 @@
 // 3.41 · Calcar y Obra en pestañas, como Pintar (3.40) (no debe volver atrás).
-// Uso: node pruebas/con-servidor.js pruebas/pestanas-341.js     (sin «abrir-plegables»: aquí se prueban las pestañas de verdad)
+// Uso: node pruebas/con-servidor.js pruebas/pestanas.js     (sin «abrir-plegables»: aquí se prueban las pestañas de verdad)
 const { chromium } = require('playwright'), fs = require('fs');
 const U = process.env.BASE || 'http://127.0.0.1:8765/';
 let mal = 0; const ok = (c, t) => { console.log((c ? '✓ ' : '✗ ') + t); if (!c) mal++; };
@@ -32,14 +32,15 @@ const AXE = fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
     ok(e.alto < 2500, `${n} · Calcar mide ${e.alto} px en Medidas`);
     // Obra
     await ir(u + '/obra'); e = await estado();
-    ok(e.tabs.join() === 'Diseño,Medidas,Verla,Exponer' && e.vis.join() === 'diseno', `${n} · Obra: cuatro pestañas, empieza en Diseño`);
+    ok(e.tabs.join() === 'Paso a paso,Diseño,Medidas,Verla,Exponer' && e.vis.join() === 'camino', `${n} · Obra: cinco pestañas (3.42: «Paso a paso» delante), empieza en Paso a paso`);
+    ok(tiene(e.tarj.camino, 'Mi obra, paso a paso') && tiene(e.tarj.camino, 'Lo que necesitas'), `${n} · Obra: el camino y la lista de materiales en Paso a paso`);
     ok(e.sueltas === 0, `${n} · Obra: ninguna tarjeta con título fuera de las pestañas`);
     ok(tiene(e.tarj.diseno, 'Tu marco') && tiene(e.tarj.diseno, 'Tu obra') && tiene(e.tarj.diseno, 'El marco'), `${n} · Obra: Tu marco, Tu obra y el marco en Diseño`);
     ok(tiene(e.tarj.medidas, 'Medidas para dibujarla') && tiene(e.tarj.medidas, 'Medidas de control') && tiene(e.tarj.medidas, 'Plantilla e imagen'), `${n} · Obra: medidas, control y plantilla en Medidas`);
     ok(tiene(e.tarj.ver, 'Verla colgada') && tiene(e.tarj.ver, 'Prueba de valores'), `${n} · Obra: verla colgada y prueba de valores en Verla`);
     ok(tiene(e.tarj.exponer, 'Presentarla') && tiene(e.tarj.exponer, 'Cartela') && tiene(e.tarj.exponer, 'Acabar y exponer') && /Tu dibujo en fotos/.test(e.tarj.exponer.slice(-1)[0]), `${n} · Obra: presentarla, cartela, acabar y fotos en Exponer`);
     const altos = [];
-    for (const k of ['diseno', 'medidas', 'ver', 'exponer']) { await p.click(`[data-pp="${k}"]`); await p.waitForTimeout(150); altos.push((await estado()).alto); }
+    for (const k of ['camino', 'diseno', 'medidas', 'ver', 'exponer']) { await p.click(`[data-pp="${k}"]`); await p.waitForTimeout(150); altos.push((await estado()).alto); }
     ok(Math.max(...altos) < 3200, `${n} · Obra: cada pestaña mide menos de 3.200 px (${altos.join(', ')}; antes, más de 4.100 con casi todo plegado)`);
   }
 
@@ -55,17 +56,17 @@ const AXE = fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
   if (await p.$('#mk-props li button')) {
     await p.click('#mk-props li:nth-child(1) button'); await p.waitForTimeout(900);
     const e = await estado();
-    ok(e.tabs.length === 4 && e.sueltas === 0 && !!(await p.$('#ob-res')), 'Tras «Usar esta», la obra se vuelve a pintar y sigue en pestañas');
+    ok(e.tabs.length === 5 && e.sueltas === 0 && !!(await p.$('#ob-res')), 'Tras «Usar esta», la obra se vuelve a pintar y sigue en pestañas');
   } else ok(false, 'Tu marco no tiene propuestas');
 
   // Teclado
-  await p.focus('[data-pp="diseno"]'); await p.keyboard.press('ArrowLeft'); await p.waitForTimeout(150);
+  await p.click('[data-pp="camino"]'); await p.focus('[data-pp="camino"]'); await p.keyboard.press('ArrowLeft'); await p.waitForTimeout(150);
   ok((await estado()).vis.join() === 'exponer' && await p.evaluate(() => document.activeElement.dataset.pp === 'exponer'), 'Flecha izquierda en la primera: a la última, con el foco');
 
   // axe en claro y en oscuro, en cada pestaña de Calcar y de Obra
   for (const tema of ['light', 'dark']) {
     await p.emulateMedia({ colorScheme: tema });
-    for (const [et, L] of [['papel', ['medidas', 'plantillas', 'acuarela']], ['obra', ['diseno', 'medidas', 'ver', 'exponer']]]) {
+    for (const [et, L] of [['papel', ['medidas', 'plantillas', 'acuarela']], ['obra', ['camino', 'diseno', 'medidas', 'ver', 'exponer']]]) {
       await ir('estrellas.html#e/fez/' + et, 900);
       for (const k of L) {
         await p.click(`[data-pp="${k}"]`); await p.waitForTimeout(150); await p.evaluate(() => scrollTo(0, 0));
@@ -81,7 +82,7 @@ const AXE = fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
   const en = await q.evaluate(() => [...document.querySelectorAll('.pp-pest [role=tab]')].map(x => x.textContent).join());
   await q.goto(U + 'rosetas.html#e/malaga/papel'); await q.waitForTimeout(1500);
   const en2 = await q.evaluate(() => [...document.querySelectorAll('.pp-pest [role=tab]')].map(x => x.textContent).join());
-  ok(en === 'Design,Measurements,See it,Display' && en2 === 'Measurements,Templates,To paper', `En inglés: ${en} · ${en2}`);
+  ok(en === 'Step by step,Design,Measurements,See it,Display' && en2 === 'Measurements,Templates,To paper', `En inglés: ${en} · ${en2}`);
 
   ok(!errs.length, 'Sin errores en la página' + (errs.length ? ': ' + errs.slice(0, 3).join(' | ') : ''));
   await b.close(); process.exit(mal ? 1 : 0);

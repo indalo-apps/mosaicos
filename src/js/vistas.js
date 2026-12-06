@@ -98,7 +98,7 @@ function entradaAlic(id){if(papelTrazar(id))return 'trazado';const h=PATS[id]&&h
 function alicatado(id,etapa){if(!PATS[id]){location.hash='#alicatados';return;}if(window.etapaNueva(id,etapa))return;if(!ETAPAS.includes(etapa))etapa='trazado';
   const antes=MODO.c;MODO.c=null;mostrar('a');tono(PATS[id].coleccion||'alcazar');
   if(PAT.id!==id)cambiarPatron(id);else if(antes||!$('dots').children.length)window.trazadoCambio();
-  cab(PAT.nombre,`${PAT.lugar} · ${monu(PAT)}`,PAT.coleccion==='alhambra'?'#alhambra':'#alicatados',etapa==='trazado'?PAT.intro:''); // el texto largo, solo al empezar: en las demás etapas el dibujo queda más arriba
+  cab(PAT.nombre,subFicha(PAT),PAT.coleccion==='alhambra'?'#alhambra':'#alicatados',etapa==='trazado'?PAT.intro:''); // el texto largo, solo al empezar: en las demás etapas el dibujo queda más arriba
   document.querySelector('footer #pie').hidden=etapa!=='trazado';if(etapa==='trazado'){ficha(PAT);plegarIntro(matchMedia('(max-width:760px)').matches);}
   window.tabEtapa(etapa,true);store.set(ULT,'a/'+id+'/'+etapa);store.set(ULT+'-t',Date.now());}
 // ---- Recorrido para empezar (v2.18): siete alicatados del más fácil al más difícil; cada uno enseña algo nuevo

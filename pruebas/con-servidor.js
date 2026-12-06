@@ -10,7 +10,7 @@ const srv = http.createServer((req, res) => {
   let f = decodeURIComponent(req.url.split('?')[0]); if (f.endsWith('/')) f += 'index.html';
   const p = path.join(RAIZ, path.normalize(f));
   if (!p.startsWith(RAIZ)) { res.writeHead(403); return res.end(); }
-  fs.readFile(p, (e, d) => { if (e) { res.writeHead(404); return res.end('no'); } res.writeHead(200, { 'Content-Type': TIPOS[path.extname(p)] || 'application/octet-stream', 'Cache-Control': 'no-store' }); res.end(d); });
+  fs.readFile(p, (e, d) => { if (e) { res.writeHead(404); return res.end('no'); } res.writeHead(200, { 'Content-Type': TIPOS[path.extname(p)] || 'application/octet-stream', 'Cache-Control': /\/comun\//.test(f) ? 'max-age=600' : 'no-store' }); /* 3.42: el código común (con ?r=versión) se guarda, como en la web */ res.end(d); });
 });
 srv.listen(+process.env.PUERTO || 0, '127.0.0.1', async () => {
   const BASE = `http://127.0.0.1:${srv.address().port}/`, { spawn } = require('child_process'), R = [];

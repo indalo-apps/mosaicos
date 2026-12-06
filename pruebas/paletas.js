@@ -1,6 +1,6 @@
 // 3.36 · Paletas: una sola pintura, «Como el original» y variantes, color de la cinta, dominante y acento, comparar dos
 // paletas, «Mis pinturas», mezclas y las pinturas en la cartela (no debe volver atrás).
-// Uso: node pruebas/con-servidor.js pruebas/paletas-336.js
+// Uso: node pruebas/con-servidor.js pruebas/paletas.js
 const { chromium } = require('playwright'), path = require('path');
 const U = process.env.BASE || 'http://127.0.0.1:8765/';
 let mal = 0; const ok = (c, t) => { console.log((c ? '✓ ' : '✗ ') + t); if (!c) mal++; };

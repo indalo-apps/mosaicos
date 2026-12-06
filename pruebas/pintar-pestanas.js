@@ -1,5 +1,5 @@
 // 3.40 · Pintar en pestañas (Paletas · Pincel · Mis acuarelas · Plan), debajo del dibujo fijo (no debe volver atrás).
-// Uso: node pruebas/con-servidor.js pruebas/pintar-340.js     (sin «abrir-plegables»: aquí se prueban las pestañas de verdad)
+// Uso: node pruebas/con-servidor.js pruebas/pintar-pestanas.js     (sin «abrir-plegables»: aquí se prueban las pestañas de verdad)
 const { chromium } = require('playwright'), fs = require('fs'), path = require('path');
 const U = process.env.BASE || 'http://127.0.0.1:8765/';
 let mal = 0; const ok = (c, t) => { console.log((c ? '✓ ' : '✗ ') + t); if (!c) mal++; };

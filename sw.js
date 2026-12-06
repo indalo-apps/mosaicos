@@ -1,10 +1,13 @@
 // © 2026 Carlos Moreno Otto. Todos los derechos reservados.
 // Service worker de Mosaicos (Alcázar y Alhambra, Estrellas de Eric Broug y Rosetas de Samira Mian): permite usarla sin conexión.
 // Al subir una versión nueva, cambia el nombre de la caché y se borra la anterior.
-const CACHE = "mosaicos-3.41";
+const CACHE = "mosaicos-3.42";
 const PAGINAS = ["index.html", "estrellas.html", "rosetas.html", "alicatados.html"];
 // 3.16: PRECACHE lleva también las miniaturas de «Por familias» (miniaturas/, herramientas/miniaturas.js), para que salgan sin conexión
-const PRECACHE = ["./", ...PAGINAS, "en-textos.js", "miniaturas/estrellas-abd-al-samad.webp", "miniaturas/estrellas-ak-medrese.webp", "miniaturas/estrellas-al-fahidi.webp", "miniaturas/estrellas-alcazar.webp", "miniaturas/estrellas-alhambra.webp", "miniaturas/estrellas-bagdad.webp", "miniaturas/estrellas-ben-yusuf.webp", "miniaturas/estrellas-cairo-hasan.webp", "miniaturas/estrellas-cairo-qaytbay.webp", "miniaturas/estrellas-chella.webp", "miniaturas/estrellas-cordoba.webp", "miniaturas/estrellas-damasco.webp", "miniaturas/estrellas-delhi.webp", "miniaturas/estrellas-esrefoglu.webp", "miniaturas/estrellas-fez.webp", "miniaturas/estrellas-herat.webp", "miniaturas/estrellas-ibn-tulun.webp", "miniaturas/estrellas-itimad.webp", "miniaturas/estrellas-jarraqan.webp", "miniaturas/estrellas-kairuan.webp", "miniaturas/estrellas-konya.webp", "miniaturas/estrellas-mustansiriya.webp", "miniaturas/estrellas-omeyas.webp", "miniaturas/estrellas-palatina.webp", "miniaturas/estrellas-shah-jahan.webp", "miniaturas/rosetas-alhambra-barca.webp", "miniaturas/rosetas-el-cairo.webp", "miniaturas/rosetas-karakhanid.webp", "miniaturas/rosetas-lisboa-rabat.webp", "miniaturas/rosetas-magrebi.webp", "miniaturas/rosetas-malaga.webp", "miniaturas/rosetas-samarcanda.webp", "miniaturas/rosetas-thatta.webp", "estrellas-icono.svg", "rosetas-icono.svg", "manifest.webmanifest", "icon.svg", "apple-touch-icon.png", "icon-192.png", "icon-512.png", "icon-152.png", "icon-167.png", "icon-maskable-512.png", "favicon-32.png",
+// 3.42: el código común de Estrellas, Rosetas y los alicatados va aparte (comun/), con ?r=versión: se guarda con esa dirección
+// exacta, para que una página nueva nunca use el archivo común de la versión anterior
+const COMUN = ["comun/cabeza.js", "comun/inicio.js", "comun/kit.js", "comun/motor.js", "comun/ajustes.js", "comun/estilos.css"].map(f => f + "?r=" + CACHE.replace("mosaicos-", ""));
+const PRECACHE = ["./", ...PAGINAS, ...COMUN, "en-textos.js", "miniaturas/estrellas-abd-al-samad.webp", "miniaturas/estrellas-ak-medrese.webp", "miniaturas/estrellas-al-fahidi.webp", "miniaturas/estrellas-alcazar.webp", "miniaturas/estrellas-alhambra.webp", "miniaturas/estrellas-bagdad.webp", "miniaturas/estrellas-ben-yusuf.webp", "miniaturas/estrellas-cairo-hasan.webp", "miniaturas/estrellas-cairo-qaytbay.webp", "miniaturas/estrellas-chella.webp", "miniaturas/estrellas-cordoba.webp", "miniaturas/estrellas-damasco.webp", "miniaturas/estrellas-delhi.webp", "miniaturas/estrellas-esrefoglu.webp", "miniaturas/estrellas-fez.webp", "miniaturas/estrellas-herat.webp", "miniaturas/estrellas-ibn-tulun.webp", "miniaturas/estrellas-itimad.webp", "miniaturas/estrellas-jarraqan.webp", "miniaturas/estrellas-kairuan.webp", "miniaturas/estrellas-konya.webp", "miniaturas/estrellas-mustansiriya.webp", "miniaturas/estrellas-omeyas.webp", "miniaturas/estrellas-palatina.webp", "miniaturas/estrellas-shah-jahan.webp", "miniaturas/rosetas-alhambra-barca.webp", "miniaturas/rosetas-el-cairo.webp", "miniaturas/rosetas-karakhanid.webp", "miniaturas/rosetas-lisboa-rabat.webp", "miniaturas/rosetas-magrebi.webp", "miniaturas/rosetas-malaga.webp", "miniaturas/rosetas-samarcanda.webp", "miniaturas/rosetas-thatta.webp", "estrellas-icono.svg", "rosetas-icono.svg", "manifest.webmanifest", "icon.svg", "apple-touch-icon.png", "icon-192.png", "icon-512.png", "icon-152.png", "icon-167.png", "icon-maskable-512.png", "favicon-32.png",
   "fonts/inter-latin-400-normal.woff2", "fonts/inter-latin-500-normal.woff2", "fonts/inter-latin-600-normal.woff2", "fonts/inter-latin-700-normal.woff2",
   "fonts/cormorant-garamond-latin-500-normal.woff2", "fonts/cormorant-garamond-latin-600-normal.woff2", "fonts/cormorant-garamond-latin-500-italic.woff2",
   "fonts/inter-latin-ext-400-normal.woff2", "fonts/inter-latin-ext-500-normal.woff2", "fonts/inter-latin-ext-600-normal.woff2", "fonts/inter-latin-ext-700-normal.woff2",
@@ -29,6 +32,11 @@ self.addEventListener("fetch", e => {
     const pag = PAGINAS.find(n => url.pathname.endsWith("/" + n)) || "index.html";
     e.respondWith(fetch(req, { cache: "no-store" }).then(r => { if (r.ok) { const cp = r.clone(); caches.open(CACHE).then(c => c.put(pag, cp)); } return r; })
       .catch(() => caches.match(pag).then(r => r || caches.match("./"))));
+    return;
+  }
+  // El código común: la copia guardada solo si es de la misma versión (?r=); si no, la red
+  if (url.origin === location.origin && url.pathname.includes("/comun/")) {
+    e.respondWith(caches.match(req).then(hit => hit || fetch(req).then(r => { if (r.ok) { const cp = r.clone(); caches.open(CACHE).then(c => c.put(req, cp)); } return r; })));
     return;
   }
   // Lo demás (letras, iconos): primero la copia guardada y, si no está, la red

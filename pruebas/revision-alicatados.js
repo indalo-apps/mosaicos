@@ -1,5 +1,5 @@
 // 3.33 · Revisión de todos los alicatados con el criterio de la auditoría de la 3.27 (no debe volver a pasar).
-// Uso: node pruebas/con-servidor.js pruebas/revision-333.js
+// Uso: node pruebas/con-servidor.js pruebas/revision-alicatados.js
 const { chromium } = require('playwright');
 const URL0 = (process.env.BASE_L || 'http://localhost:8765/');
 let mal = 0; const ok = (c, t) => { console.log((c ? '✓ ' : '✗ ') + t); if (!c) mal++; };

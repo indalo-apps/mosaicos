@@ -7,6 +7,8 @@
   const $ = id => document.getElementById(id), main = $('principal');
   const store = { get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } } };
   const EST = store.get(COL.clave, {}); EST.p = EST.p || {};
+  // 3.42 · «Mi primera obra» (portada): la obra se abre en la pestaña «Paso a paso»
+  if (/[?&]camino\b/.test(location.search)) { EST.pestObra = 'camino'; try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) { } }
   // Resumen para la portada de Mosaicos (3.2): el último dibujo abierto y lo hecho en cada colección, con su nombre,
   // para «Seguir donde lo dejaste» y «Mis dibujos» de todas las colecciones juntas
   const RESUMEN = 'mosaicos-colecciones-v1';
@@ -358,7 +360,7 @@
     papel: { clave: 'pestPapel', aria: ['Partes de Calcar', 'Parts of Trace'], resto: 'plantillas', modo: 'calcar',
       t: [['medidas', 'Medidas', 'Measurements', '#lista'], ['plantillas', 'Plantillas', 'Templates', '#pq, #marca-tarj'], ['acuarela', 'Al papel', 'To paper', '#cc-sig, #cmp-tarj, #fotos-tarj']] },
     obra: { clave: 'pestObra', aria: ['Partes de la obra', 'Parts of the work'], resto: 'diseno',
-      t: [['diseno', 'Diseño', 'Design', '#mr-tarj, #ob-p, #ob-res, #fo-tarj, #ob-corte, #ob-marco, #ro-tarj, #ob-pasos'], ['medidas', 'Medidas', 'Measurements', '#ob-lista, #co-tarj, #ob-pdf'], ['ver', 'Verla', 'See it', '#pa-tarj, #va-tarj'], ['exponer', 'Exponer', 'Display', '#ob-pres, #ct-pdf, a[href$="#saber"], #fotos-tarj']] }
+      t: [['camino', 'Paso a paso', 'Step by step', '#cm-tarj, #mt-tarj'], ['diseno', 'Diseño', 'Design', '#mr-tarj, #ob-p, #ob-res, #fo-tarj, #ob-corte, #ob-marco, #ro-tarj, #ob-pasos'], ['medidas', 'Medidas', 'Measurements', '#ob-lista, #co-tarj, #ob-pdf'], ['ver', 'Verla', 'See it', '#pa-tarj, #va-tarj'], ['exponer', 'Exponer', 'Display', '#ob-pres, #ct-pdf, a[href$="#saber"], #fotos-tarj']] }
   };
   function pestanas(etapa) {
     const D = PESTANAS[etapa], panel = $('etapa').querySelector('.panel'); if (!D || !panel || panel.querySelector(':scope > .pp-pest')) return;
@@ -411,7 +413,7 @@
     const dib = etapa === 'colorear' && $('dib'); if (dib) dib.addEventListener('click', e => { if (act !== 'pincel' && e.target.closest('.cara[data-i]')) ir('pincel', false, true); });
   }
   // 3.17 · Tarjetas que se pliegan (Calcar y Pintar eran de 6 a 8 pantallas): se abren al tocar el título y se recuerda
-  const PLEGAR = { teselar: ['Por qué así', 'Why this way', 'Teselar con papel cebolla', 'Tessellating with tracing paper'], proyecto: ['Tu hoja de acuarela', 'Your watercolour sheet', 'Formato y composición', 'Format and composition', 'Banda para rotular', 'Lettering band', 'Medidas de control', 'Control measurements'], papel: ['Marcapáginas calado', 'Compara tu dibujo'], colorear: ['Al pintar con acuarela', 'When painting with watercolour'], obra: ['Formato y composición', 'Format and composition', 'Dónde se corta el patrón', 'Where the pattern is cut', 'El marco', 'The border', 'Banda para rotular', 'Lettering band', 'Acabar y exponer'], '*': ['Tu dibujo en fotos'] };
+  const PLEGAR = { teselar: ['Por qué así', 'Why this way', 'Teselar con papel cebolla', 'Tessellating with tracing paper'], proyecto: ['Tu hoja de acuarela', 'Your watercolour sheet', 'Formato y composición', 'Format and composition', 'Banda para rotular', 'Lettering band', 'Medidas de control', 'Control measurements'], papel: ['Marcapáginas calado', 'Compara tu dibujo'], colorear: ['Al pintar con acuarela', 'When painting with watercolour'], obra: ['Lo que necesitas', 'What you need', 'Formato y composición', 'Format and composition', 'Dónde se corta el patrón', 'Where the pattern is cut', 'El marco', 'The border', 'Banda para rotular', 'Lettering band', 'Acabar y exponer'], '*': ['Tu dibujo en fotos'] };
   function plegar(etapa) {
     const tit = [...(PLEGAR[etapa] || []), ...PLEGAR['*']], ab = EST.abiertas || (EST.abiertas = {});
     $('etapa').querySelectorAll('section.tarj').forEach(sec => {
@@ -1558,6 +1560,10 @@
     const titulo = M => `${pat.nombre} · radio ${cm(M.R)} · ${COL.credito(pat)}`;
     $('pdf').onclick = async () => { const M = medidas(pat); $('pdf-msg').textContent = await DIBUJO.entregar(DIBUJO.pdfPapel(M, doc => dibujar(doc, M), titulo(M)), `estrella-${pat.id}-${M.P.p}.pdf`); };
     $('pdf-a4').onclick = async () => { const M = medidas(pat); $('pdf-msg').textContent = await DIBUJO.entregar(DIBUJO.pdfA4(M, doc => dibujar(doc, M), titulo(M)), `estrella-${pat.id}-${M.P.p}-hojas-A4.pdf`); };
+    // 3.42 · También en los rosetones sueltos: calcar en la pantalla y la hoja de práctica
+    $('pdf').parentElement.insertAdjacentHTML('beforeend', `<button id="pdf-luz">💡 ${tx('Calcar en la pantalla', 'Trace on the screen')}</button><button id="pdf-pr">✏️ ${tx('Hoja de práctica (A4)', 'Practice sheet (A4)')}</button>`);
+    $('pdf-luz').onclick = () => { const M = medidas(pat); if (!M.ok) return; TERMINAR.mesaLuz({ titulo: titulo(M), w: M.w, h: M.h, dibujar: d => dibujar(d, M) }); };
+    $('pdf-pr').onclick = async () => { $('pdf-msg').textContent = await DIBUJO.entregar(hojaPractica(pat), `practica-${pat.id}.pdf`); };
     pintar();
     if (modo !== 'proyecto' && typeof COMPARAR !== 'undefined') { const pn = $('etapa').querySelector('.panel') || $('etapa'); pn.insertAdjacentHTML('beforeend', COMPARAR.tarjeta());
       COMPARAR.enlazar({ get w() { return medidas(pat).w; }, get h() { return medidas(pat).h; }, segs: () => { const M = medidas(pat), X = q => GEO.P(M.cx + q.x * M.R, M.cy - q.y * M.R); return pat.pasos.flatMap(p => (p.tinta || []).flatMap(e => CARAS.segsDe(e))).map(([a, b]) => [X(a), X(b)]); } }); }
@@ -1705,6 +1711,10 @@
       $('pdf-msg').textContent = await DIBUJO.entregar((a4 ? DIBUJO.pdfA4 : DIBUJO.pdfPapel)(M, doc => dibujar(doc, M), titulo(M)), `${nombre(M)}${a4 ? '-hojas-A4' : ''}.pdf`);
     };
     $('pdf').onclick = () => hacer(false); $('pdf-a4').onclick = () => hacer(true);
+    // 3.42 · La misma plantilla en la pantalla, a tamaño real (mesa de luz), y una hoja A4 para practicar antes de la buena
+    $('pdf').parentElement.insertAdjacentHTML('beforeend', `<button id="pdf-luz">💡 ${tx('Calcar en la pantalla', 'Trace on the screen')}</button><button id="pdf-pr">✏️ ${tx('Hoja de práctica (A4)', 'Practice sheet (A4)')}</button>`);
+    $('pdf-luz').onclick = () => { const M = medidas(pat); if (que !== 'mosaico' && que !== 'numerada' && !M.cabe) { $('pdf-msg').textContent = tx('La pieza no cabe en este papel.', 'The piece does not fit on this paper.'); return; } TERMINAR.mesaLuz({ titulo: titulo(M), w: M.w, h: M.h, dibujar: d => dibujar(d, M) }); };
+    $('pdf-pr').onclick = async () => { $('pdf-msg').textContent = await DIBUJO.entregar(hojaPractica(pat), `practica-${pat.id}.pdf`); };
     // Rotulador para Cricut (3.8): el mosaico de la plantilla, solo líneas, en mm y con el tamaño del papel
     $('svg-rot').onclick = async () => {
       const M = medidas(pat); if (!M.ok) { $('pdf-msg').textContent = 'El margen es demasiado grande para este papel.'; return; }
@@ -2413,6 +2423,86 @@
     };
     pintarMk();
   }
+  // 3.42 · Hoja de práctica: la pieza terminada en pequeño (cabe en 8 cm) y, al lado, el mismo hueco con el centro y el borde
+  function hojaPractica(pat) {
+    const R = 3.8 / (pat.vista || 1), ps = pat.pasos || [];
+    const en = (cx, cy) => [p => cx + p.x * R, p => cy - p.y * R];
+    return TERMINAR.practica({ titulo: `${pat.nombre} · ${COL.credito(pat)}`, medida: tamTxt(pat, R),
+      modelo: (doc, cx, cy) => { const [X, Y] = en(cx, cy); ps.forEach(p => (p.tinta || []).forEach(e => DIBUJO.poner(doc, e, X, Y, R, 0.1, 0.3))); },
+      guia: (doc, cx, cy) => { const [X, Y] = en(cx, cy); if (pat.borde) CARAS.segsDe(pat.borde).forEach(([a, b]) => doc.linea(X(a), Y(a), X(b), Y(b), 0.75, 0.15, [1.5, 1.5])); } });
+  }
+  // 3.42 · «Mi obra, paso a paso»: los doce pasos de una obra terminada, con lo que suele tardar cada uno en esta obra
+  const CAMINO = [
+    ['marco', 'Elige el marco y la obra', 'Choose the frame and the work', 'En «Diseño»: el marco, la hoja y el corte.', 'In «Design»: the frame, the sheet and the cut.', ['obra', 'diseno']],
+    ['compra', 'Compra lo que necesitas', 'Buy what you need', 'La lista está debajo; compártela.', 'The list is below; share it.', null],
+    ['practica', 'Practica en papel barato', 'Practise on cheap paper', '«Hoja de práctica» en «4 · Calcar»: tres intentos pequeños.', '«Practice sheet» in «4 · Trace»: three small tries.', ['papel', 'plantillas']],
+    ['trazar', 'Traza a lápiz en la hoja buena', 'Draw in pencil on the good sheet', 'Con regla y compás («2 · Trazar») o calcando la plantilla («4 · Calcar»).', 'With ruler and compass («2 · Draw») or tracing the template («4 · Trace»).', ['trazar']],
+    ['control', 'Comprueba que el dibujo cierra', 'Check that the drawing closes', '«Medidas de control», antes de entintar.', '«Control measurements», before inking.', ['obra', 'medidas']],
+    ['tinta', 'Entinta y deja secar', 'Ink it and let it dry', 'Rotulador pigmentado o plumilla; una hora de secado.', 'Pigment pen or dip pen; one hour to dry.', null],
+    ['limpiar', 'Quita el lápiz', 'Remove the pencil', 'Goma moldeable, a toques y sin frotar.', 'Kneaded eraser, dabbing, without rubbing.', null],
+    ['pintar', 'Pinta por tandas, de claro a oscuro', 'Paint in rounds, light to dark', 'El orden y las tandas están en «5 · Pintar › Plan».', 'The order and the rounds are in «5 · Paint › Plan».', ['colorear', 'plan']],
+    ['aplanar', 'Aplana y deja secar un día', 'Flatten it and let it dry for a day', 'Bajo peso, entre papeles secantes.', 'Under weight, between blotting papers.', null],
+    ['firmar', 'Firma y pon tu sello', 'Sign it and add your seal', 'A lápiz, abajo a la derecha dentro de la ventana del paspartú; el sello en seco, si lo usas, en la esquina.', 'In pencil, bottom right inside the mat window; the embossed seal, if you use one, in the corner.', null],
+    ['cartela', 'Imprime la cartela', 'Print the label', '«Cartela de la obra», en «Exponer».', '«Label for the work», in «Display».', ['obra', 'exponer']],
+    ['enmarcar', 'Enmarca, cuelga y hazle una foto', 'Frame it, hang it and take a photo', 'Bisagras de papel japonés, nunca celo; la foto, en «Tu dibujo en fotos».', 'Japanese paper hinges, never sticky tape; the photo, in «Your drawing in photos».', ['obra', 'exponer']]
+  ];
+  const durTxt = m => { m = m > 180 ? Math.round(m / 30) * 30 : Math.max(5, Math.round(m / 5) * 5); const h = Math.floor(m / 60), r = m % 60; return '≈ ' + (h ? `${h} h` + (r ? ` ${r} min` : '') : `${r} min`); };
+  function irA(pat, et, pest) {
+    const CL = { colorear: 'pestPintar', papel: 'pestPapel', obra: 'pestObra' };
+    if (pest && CL[et]) { EST[CL[et]] = pest; guardar(); }
+    if (et === 'obra' && pest) { const b = $('pp-t-' + pest); if (b) { b.click(); b.focus(); return; } }
+    if (et === 'trazar' && COL.trazarExterno) { location.href = COL.trazarExterno(pat.id); return; }
+    location.hash = '#e/' + pat.id + '/' + et;
+  }
+  function caminoObra(pat, G) {
+    const st = PP(pat.id), hecho = st.camino = st.camino || {}, sl = suelto(pat);
+    // Cuánto trabajo es: piezas de la obra (las cortadas, media) × huecos de cada pieza
+    let piezas = 1; if (!sl) { try { const N = obraPiezas(pat, G); piezas = Math.max(1, N.enteras + N.cortadas / 2); } catch (e) { } }
+    let huecos = 8; try { huecos = Math.max(1, CARAS.calcular(pat).caras.length); } catch (e) { }
+    const F = piezas * huecos * (G.hojas || 1);
+    const MIN = { marco: 10, compra: 0, practica: 45, trazar: 20 + piezas * 4 * (G.hojas || 1), control: 10, tinta: 15 + F * 0.35, limpiar: 10, pintar: 20 + F * 0.6, aplanar: 0, firmar: 5, cartela: 10, enmarcar: 20 };
+    const n = CAMINO.filter(c => hecho[c[0]]).length;
+    $('cm-prog').textContent = n === CAMINO.length ? tx('¡Obra terminada! Los doce pasos hechos.', 'Work finished! All twelve steps done.') : tx(`${n} de ${CAMINO.length} pasos hechos · el trabajo de mesa de esta obra: ${durTxt(Object.values(MIN).reduce((a, b) => a + b, 0))}, en varias sesiones`, `${n} of ${CAMINO.length} steps done · the hands-on work for this work: ${durTxt(Object.values(MIN).reduce((a, b) => a + b, 0))}, over several sessions`);
+    $('cm-barra').max = CAMINO.length; $('cm-barra').value = n;
+    const sig = CAMINO.findIndex(c => !hecho[c[0]]);
+    $('cm-lista').innerHTML = CAMINO.map(([k, es, en, des, desEn, ir], i) => { const si = !!hecho[k], m = MIN[k], extra = k === 'aplanar' ? tx('1 día', '1 day') : k === 'tinta' ? durTxt(m) + tx(' + 1 h de secado', ' + 1 h to dry') : m ? durTxt(m) : '';
+      return `<li class="cm-paso${si ? ' hecho' : ''}${i === sig ? ' ahora' : ''}"><label class="fila"><input type="checkbox" data-cm="${k}"${si ? ' checked' : ''}> <span><b>${esc(tx(es, en))}</b>${i === sig ? ` <span class="cm-ahora">${tx('· ahora', '· now')}</span>` : ''}${si ? `<span class="sr-only"> (${tx('hecho', 'done')})</span>` : ''}<br><span class="muted">${esc(tx(des, desEn))}${extra ? ' · ' + extra : ''}</span></span></label>${ir ? `<button type="button" class="cm-ir" data-ir="${i}" aria-label="${esc(tx('Ir a: ', 'Go to: ') + tx(es, en))}">${tx('Ir', 'Go')} ›</button>` : ''}</li>`; }).join('');
+    $('cm-lista').onchange = e => { const c = e.target.closest('[data-cm]'); if (!c) return; if (c.checked) hecho[c.dataset.cm] = new Date().toISOString().slice(0, 10); else delete hecho[c.dataset.cm]; guardar(); caminoObra(pat, G); const v = $('cm-lista').querySelector(`[data-cm="${c.dataset.cm}"]`); if (v) v.focus(); };
+    $('cm-lista').onclick = e => { const b = e.target.closest('[data-ir]'); if (!b) return; const ir = CAMINO[+b.dataset.ir][5]; irA(pat, ir[0], ir[1]); };
+    materialesObra(pat, G);
+  }
+  // 3.42 · Lo que hay que comprar para esta obra, en grupos; también como texto para compartir
+  function materialesObra(pat, G) {
+    const st = PP(pat.id), { P } = obraFilas(pat, G), K = P && P.K, lado = Math.max(G.W, G.H);
+    const hoja = G.o && G.o.p !== 'medida' ? (OBRA_TAM.find(q => q[0] === G.o.p) || [])[3] : '';
+    const compra = OBRA_TAM.filter(q => q[1] && ((q[1] >= G.W - 0.01 && q[2] >= G.H - 0.01) || (q[2] >= G.W - 0.01 && q[1] >= G.H - 0.01))).sort((a, b) => a[1] * a[2] - b[1] * b[2])[0];
+    const ley = leyenda(st.colores || {}), mez = (() => { try { return mezclaDe(pat, st); } catch (e) { return null; } })(), pint = DIBUJO.pinturasDe(st, EST);
+    const radioGrande = G.R * (pat.vista || 1) > 12;
+    const grupos = [
+      [tx('Papel y marco', 'Paper and frame'), [
+        tx(`Papel de acuarela de 300 g/m², 100 % algodón y grano fino: una hoja de ${nCm(G.W)} × ${nCm(G.H)} cm${hoja ? ` (${hoja})` : compra ? ` (córtala de una «${compra[3]}»)` : ' (de un pliego mayor)'}${G.hojas > 1 ? `, ${G.hojas} hojas` : ''}, y algo más para probar colores.`, `Watercolour paper, 300 gsm, 100 % cotton, hot-pressed: a ${nCm(G.W)} × ${nCm(G.H)} cm sheet${hoja ? ` (${hoja})` : compra ? ` (cut from a «${compra[3]}»)` : ' (from a larger sheet)'}${G.hojas > 1 ? `, ${G.hojas} sheets` : ''}, plus some to test colours.`),
+        K ? tx(`El marco: ${mkNombre(K)}${G.hojas > 1 ? ` (${G.hojas})` : ''}.`, `The frame: ${mkNombre(K)}${G.hojas > 1 ? ` (${G.hojas})` : ''}.`) : P && P.tienda ? tx(`Un marco de ${P.tienda[0]} × ${P.tienda[1]} cm y un paspartú con ventana de ${nCm(P.vw)} × ${nCm(P.vh)} cm.`, `A ${P.tienda[0]} × ${P.tienda[1]} cm frame and a mat with a ${nCm(P.vw)} × ${nCm(P.vh)} cm window.`) : tx('Un marco a medida (las medidas, en «Exponer › Presentarla»).', 'A made-to-measure frame (sizes in «Display › Present it»).'),
+        tx('Papel para la hoja de práctica (vale el de impresora).', 'Paper for the practice sheet (printer paper will do).')]],
+      [tx('Para trazar', 'To draw'), [
+        tx('Lápices 2H (construcción) y HB, y sacapuntas.', '2H (construction) and HB pencils, and a sharpener.'),
+        radioGrande ? tx('Compás con alargadera o compás de barra: hay circunferencias de más de 12 cm de radio.', 'Compass with an extension bar or a beam compass: some circles are over 12 cm in radius.') : tx('Compás con bigotera (que no se abra solo).', 'A screw-adjust compass (so it does not slip open).'),
+        lado > 30 ? tx(`Regla de 60 cm y escuadra y cartabón (la hoja mide ${nCm(lado)} cm de lado).`, `A 60 cm ruler and set squares (the sheet is ${nCm(lado)} cm on its long side).`) : tx('Regla de 30 cm y escuadra y cartabón.', 'A 30 cm ruler and set squares.'),
+        tx('Cinta de carrocero (para sujetar la hoja y la plantilla) y goma moldeable.', 'Masking tape (to hold the sheet and the template) and a kneaded eraser.')]],
+      [tx('Para entintar', 'To ink'), [
+        G.R < 2.5 ? tx('Rotulador de tinta pigmentada resistente al agua de 0,1 y 0,3 mm (piezas pequeñas).', 'Waterproof pigment pens, 0.1 and 0.3 mm (small pieces).') : tx('Rotulador de tinta pigmentada resistente al agua de 0,3 y 0,5 mm, o plumilla y tinta china.', 'Waterproof pigment pens, 0.3 and 0.5 mm, or a dip pen and Indian ink.')]],
+      [tx('Para pintar', 'To paint'), [
+        pint ? tx(`Pinturas: ${pint}.`, `Paints: ${pint}.`) : ley.length ? tx(`Acuarelas de estos colores: ${ley.map(e => e.nombre).join(', ')}.`, `Watercolours in these colours: ${ley.map(e => e.nombre).join(', ')}.`) : tx('Acuarelas: elige antes los colores en «5 · Pintar» y aquí saldrán.', 'Watercolours: choose the colours in «5 · Paint» first and they will show here.'),
+        mez && mez.length ? tx(`Mezcla que preparar: ${mez.map(e => `${e.nombre} ${ml(e.cm2 * 0.02 * 1.3)}`).join('; ')}.`, `Mix to prepare: ${mez.map(e => `${e.nombre} ${ml(e.cm2 * 0.02 * 1.3).replace(',', '.')}`).join('; ')}.`) : '',
+        tx('Pinceles redondos n.º 2 y n.º 6, dos vasos de agua, paleta y papel de cocina.', 'Round brushes no. 2 and no. 6, two water jars, a palette and kitchen paper.')].filter(Boolean)],
+      [tx('Para acabar', 'To finish'), [
+        tx('Papel japonés o cinta de conservación para las bisagras (nunca celo).', 'Japanese paper or conservation tape for the hinges (never sticky tape).'),
+        tx('Papel secante o de cocina y algo plano y pesado para aplanar.', 'Blotting or kitchen paper and something flat and heavy to flatten it.'),
+        tx('Cartulina o papel de 200 g para la cartela.', '200 gsm card or paper for the label.')]]
+    ];
+    $('mt-cuerpo').innerHTML = grupos.map(([h, L]) => `<h3 class="mt-h">${esc(h)}</h3><ul class="ob-lista">${L.map(x => `<li>${esc(x)}</li>`).join('')}</ul>`).join('');
+    const texto = `${tx('Para la obra', 'For the work')} «${pat.nombre}» (${nCm(G.W)} × ${nCm(G.H)} cm)\n\n` + grupos.map(([h, L]) => `${h}:\n` + L.map(x => '• ' + x).join('\n')).join('\n\n');
+    $('mt-comp').onclick = async () => { $('mt-msg').textContent = await DIBUJO.compartirTexto(tx('Lo que necesitas', 'What you need'), texto); };
+  }
   function obra(pat, modo) {
     const st = PP(pat.id), o = obraSt(pat), sl = suelto(pat), pro = modo === 'proyecto', po = planObra(pat), cfg = pro || !po;
     const btn = (id, L, lab) => `<div class="ops" role="group" aria-label="${lab}" id="${id}">${L.map(([v, t]) => `<button data-v="${v}">${t}</button>`).join('')}</div>`;
@@ -2499,7 +2589,7 @@
             <div class="ops mt"><button class="prim" id="ob-sig">Siguiente: trazar ›</button></div></section>`;
     const FIN = `          <section class="tarj"><h2 style="margin-top:0">Plantilla e imagen de la obra</h2>
             <p class="muted" style="margin:0 0 8px">La plantilla es un PDF a tamaño real con el patrón ya cortado y el marco: imprímelo al 100 % y cálcalo a la hoja buena, como en «4 · Calcar». La imagen lleva tus colores de «5 · Pintar».</p>
-            <div class="ops"><button id="ob-pdf">📄 Plantilla de la obra (PDF)</button><button id="ob-a4" hidden>📄 En hojas A4</button><button id="ob-img">🖼 Guardar la imagen</button></div>
+            <div class="ops"><button id="ob-pdf">📄 Plantilla de la obra (PDF)</button><button id="ob-a4" hidden>📄 En hojas A4</button><button id="ob-img">🖼 Guardar la imagen</button><button id="ob-luz">💡 ${tx('Calcar en la pantalla', 'Trace on the screen')}</button></div>
             <p class="muted" id="ob-msg" role="status" style="margin:6px 0 0"></p>
           </section>
           <section class="tarj"><h2 style="margin-top:0">Presentarla</h2><ul class="medidas" id="ob-pres"></ul>
@@ -2528,10 +2618,22 @@
             </ul>
             <p style="margin:8px 0 0"><a href="index.html#saber">Más en «Saber más › Acabar, enmarcar y exponer»</a></p>
           </section>`;
+    // 3.42 · Mi obra, paso a paso (con lo que suele tardar) y lo que hay que comprar
+    const CAM = pro ? '' : `          <section class="tarj" id="cm-tarj"><h2 style="margin-top:0">${tx('Mi obra, paso a paso', 'My work, step by step')}</h2>
+            <p class="muted" style="margin:0 0 8px">${tx('Todo lo que hay que hacer, de elegir el marco a colgarla, en orden. Marca cada paso al acabarlo; los tiempos son una orientación para esta obra.', 'Everything to do, from choosing the frame to hanging it, in order. Tick each step when done; the times are a guide for this work.')}</p>
+            <p id="cm-prog" style="margin:0 0 4px"></p><progress id="cm-barra" max="12" value="0" aria-labelledby="cm-prog"></progress>
+            <ol class="cm-lista" id="cm-lista"></ol>
+          </section>
+          <section class="tarj" id="mt-tarj"><h2 style="margin-top:0">${tx('Lo que necesitas', 'What you need')}</h2>
+            <p class="muted" style="margin:0 0 8px">${tx('Sale de tu obra: el tamaño de la hoja, el marco, la pieza y los colores de «5 · Pintar». Compártela para llevarla a la tienda o pedirla.', 'It comes from your work: the sheet size, the frame, the piece and the colours from «5 · Paint». Share it to take to the shop or to order it.')}</p>
+            <div id="mt-cuerpo"></div>
+            <div class="ops mt"><button id="mt-comp">${tx('Compartir la lista', 'Share the list')}</button></div><p class="muted" id="mt-msg" role="status" style="margin:6px 0 0"></p>
+          </section>
+`;
     $('etapa').innerHTML = `
       <div class="cz">
         <div class="panel" style="order:2">
-${cfg ? MK + CFG : RES}
+${CAM}${cfg ? MK + CFG : RES}
           <section class="tarj"${po && !pro ? ' hidden' : ''}><h2 style="margin-top:0">Medidas para dibujarla</h2><ul class="medidas" id="ob-lista"></ul></section>
 ${VER}${pro && !Object.keys(st.colores || {}).length ? '' : VAL}
 ${pro ? PASOS : FIN + (po ? '' : PUENTE)}
@@ -2551,6 +2653,7 @@ ${pro ? PASOS : FIN + (po ? '' : PUENTE)}
       const BOT = ['ob-pdf', 'ob-a4', 'ob-img', 'ct-pdf', 'ct-ficha', 'ob-sig'].map(i => $(i)).filter(Boolean);
       if (!G.ok) { $('ob-vista').innerHTML = ''; $('ob-lista').innerHTML = '<li>Con tanto aire no queda sitio para el mosaico: baja el aire o elige una hoja mayor.</li>'; if ($('ob-pres')) { $('ob-pres').innerHTML = ''; $('ob-pres-txt').textContent = ''; } $('ob-ley').textContent = ''; if ($('ob-pasos')) $('ob-pasos').innerHTML = ''; if ($('ob-res')) $('ob-res').textContent = ''; BOT.forEach(b => b.disabled = true); return; }
       BOT.forEach(b => b.disabled = false);
+      if ($('ob-luz')) $('ob-luz').disabled = false;
       const S = obraSVG(pat, G);
       $('ob-vista').innerHTML = `<svg class="dib ob-dib" viewBox="${S.vb}" role="img" aria-label="${esc(`Vista de la obra: ${pat.nombre} en una hoja de ${nCm(G.W)} × ${nCm(G.H)} cm, con ${OBRA_MARCO[G.marco][0].toLowerCase()}`)}">${S.cuerpo}</svg>`;
       $('ob-ley').textContent = (Object.keys(st.colores || {}).length ? '' : 'Aún no has pintado: la vista saldrá con tus colores de «5 · Pintar». ') + 'A rayas, la ventana del paspartú; en cursiva, dónde firmar.';
@@ -2602,6 +2705,7 @@ ${pro ? PASOS : FIN + (po ? '' : PUENTE)}
         $('ob-cmp').querySelectorAll('button').forEach(b => b.hidden = b.dataset.v === o.p);
       }
       if ($('va-cuerpo')) $('va-cuerpo').innerHTML = valoresHTML(pat, G);
+      if ($('cm-lista')) caminoObra(pat, G);
       // Cómo se hace esta obra: lo que sale de ella para cada etapa
       if ($('ob-pasos')) {
         const Mo = medidasObra(pat), L = [];
@@ -2629,6 +2733,7 @@ ${pro ? PASOS : FIN + (po ? '' : PUENTE)}
       $('ob-msg').textContent = await DIBUJO.entregar((a4 ? DIBUJO.pdfA4 : DIBUJO.pdfPapel)(M, doc => obraDibujar(pat, G, doc), tit), `obra-${pat.id}-${nCm(G.W).replace(',', '.')}x${nCm(G.H).replace(',', '.')}${a4 ? '-hojas-A4' : ''}.pdf`);
     };
     $('ob-pdf').onclick = () => pdf(false); $('ob-a4').onclick = () => pdf(true);
+    $('ob-luz').onclick = () => { const G = obraGeo(pat); if (!G.ok) return; TERMINAR.mesaLuz({ titulo: `${pat.nombre} · ${tx('obra de', 'work of')} ${nCm(G.W)} × ${nCm(G.H)} cm`, w: G.W, h: G.H, dibujar: d => obraDibujar(pat, G, d) }); };
     $('ob-img').onclick = async () => {
       const G = obraGeo(pat); if (!G.ok) return;
       try { const S = obraSVG(pat, G, true), b = await DIBUJO.imagen(S.cuerpo, S.vb, { trazo: S.trazo }); $('ob-msg').textContent = await DIBUJO.entregar(b, `obra-${pat.id}.png`); } catch (e) { $('ob-msg').textContent = 'No se ha podido crear la imagen.'; }

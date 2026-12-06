@@ -2,7 +2,7 @@
   <div class="cab-top">
     <a class="btn-volver" id="volver" href="#inicio" hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg><span id="volver-txt">Inicio</span></a>
     
-    <span class="hueco" aria-hidden="true"></span><a class="btn-redondo btn-casa" id="casa" href="#inicio" aria-label="Inicio" title="Inicio" hidden><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 11.5L12 4l8.5 7.5"/><path d="M6 9.8V20h4.5v-5.5h3V20H18V9.8"/></svg></a><button class="btn-pill btn-glo" id="btn-glosario" title="Glosario"><svg class="ic solo glo-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5.5c2.5-1 5.5-1 8 .5 2.5-1.5 5.5-1.5 8-.5V19c-2.5-1-5.5-1-8 .5-2.5-1.5-5.5-1.5-8-.5z"/><path d="M12 6v13.5"/></svg><span class="glo-txt">Glosario</span></button>
+    <span class="hueco" aria-hidden="true"></span><a class="btn-redondo btn-casa" id="casa" href="#inicio" aria-label="Inicio de Mosaicos" title="Inicio" hidden><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 11.5L12 4l8.5 7.5"/><path d="M6 9.8V20h4.5v-5.5h3V20H18V9.8"/></svg></a><button class="btn-pill btn-glo" id="btn-glosario" title="Glosario"><svg class="ic solo glo-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5.5c2.5-1 5.5-1 8 .5 2.5-1.5 5.5-1.5 8-.5V19c-2.5-1-5.5-1-8 .5-2.5-1.5-5.5-1.5-8-.5z"/><path d="M12 6v13.5"/></svg><span class="glo-txt">Glosario</span></button>
     <button class="btn-redondo btn-ajustes" id="btn-ajustes" aria-label="Ajustes" title="Ajustes"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></svg></button>
   </div>
 </header>
@@ -15,6 +15,7 @@
 <section id="v-inicio" class="vista" aria-labelledby="titulo" hidden>
   <div class="portada" aria-hidden="true"><div class="portada-img" id="portada-img"></div><div class="portada-txt"><span class="portada-t">Mosaicos</span><span class="portada-s">Lacería con regla y compás</span></div></div>
   <a class="seguir" id="seguir" href="#inicio" hidden></a>
+  <section class="aviso-copia" id="aviso-copia" hidden aria-labelledby="aviso-copia-t"><h2 id="aviso-copia-t">💾 Haz una copia de tus dibujos</h2><p>Tus dibujos, colores, obras y fotos están solo en este dispositivo. Guarda una copia en Archivos o en iCloud Drive (al compartir, «Guardar en Archivos»).</p><div class="ops"><button id="aviso-copia-si">Hacer la copia</button><button id="aviso-copia-no">Ahora no</button></div><p class="muted" id="aviso-copia-msg" role="status" aria-live="polite"></p></section>
   <div id="ik-sitio"></div>
   <div class="monus">
     <a class="monu" href="#alicatados"><span class="monu-img" id="im-alcazar" aria-hidden="true"></span><span class="monu-txt"><h2>Real Alcázar de Sevilla</h2><small id="n-alcazar"></small></span></a>
@@ -24,6 +25,7 @@
   </div>
   <div class="accesos">
     <a class="acceso acceso-ancho" href="#recorrido"><span class="acc-ic" id="ic-recorrido" aria-hidden="true"></span><span><b>Recorrido para empezar</b><small id="n-recorrido"></small></span></a>
+    <a class="acceso acceso-ancho" id="primera-obra" href="alicatados.html?camino#e/toledanos/obra"><span class="acc-ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><rect x="3.5" y="3.5" width="17" height="17" rx="1"/><rect x="7" y="7" width="10" height="10"/><path d="M12 8.5 15.5 12 12 15.5 8.5 12Z"/></svg></span><span><b>Mi primera obra</b><small>De la hoja en blanco al cuadro colgado, paso a paso</small></span></a>
     <a class="acceso" href="#aprender"><span class="acc-ic" id="ic-aprender" aria-hidden="true"></span><span><b>Aprender a trazar</b><small id="n-aprender"></small></span></a>
     <a class="acceso" href="#mis"><span class="acc-ic" id="ic-mis" aria-hidden="true"></span><span><b>Mis dibujos</b><small id="n-mis"></small></span></a>
     <details class="explorar acceso-ancho" id="explorar"><summary class="acceso"><span class="acc-ic" id="ic-explorar" aria-hidden="true"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5 13.6 13.6 8.5 15.5 10.4 10.4Z"/></svg></span><span><b>Explorar</b><small>Por familias, mapa de lugares y saber más</small></span></summary>
@@ -119,6 +121,7 @@
   <div class="grupo"><h3>Copia de seguridad</h3>
    <p class="muted">Tus dibujos, colores, papeles y fotos se guardan solo en este dispositivo. Guarda una copia en un archivo para no perderlos o para pasarlos a otro móvil.</p>
    <div class="ops"><button id="aj-copia">💾 Guardar una copia</button><button id="aj-recuperar">📂 Recuperar una copia</button></div>
+ <p class="muted" id="aj-copia-ult"></p>
    <input type="file" id="aj-copia-in" accept=".json,application/json" hidden aria-label="Archivo de la copia">
    <p class="muted" id="aj-copia-msg" role="status" aria-live="polite" style="margin-top:8px"></p>
    <div class="ops" id="aj-copia-conf" hidden><button id="aj-copia-si">Sustituir lo de este dispositivo</button><button id="aj-copia-no">Cancelar</button></div></div>

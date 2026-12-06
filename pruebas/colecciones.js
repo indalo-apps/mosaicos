@@ -15,7 +15,7 @@ const leer = f => fs.readFileSync(path.join(RAIZ, f), 'utf8');
 // Sin navegador: versión, caché y archivos
 const sw = leer('sw.js'), cache = (sw.match(/const CACHE = "mosaicos-([^"]+)"/) || [])[1];
 comprobar(cache, 'sw.js sin CACHE');
-const precache = eval('[' + sw.match(/const PAGINAS = \[([^\]]*)\]/)[1] + ']').concat(eval('[' + sw.match(/const PRECACHE = \["\.\/", \.\.\.PAGINAS, ([^\]]*)\]/)[1] + ']'));
+const precache = eval('[' + sw.match(/const PAGINAS = \[([^\]]*)\]/)[1] + ']').concat(eval('[' + sw.match(/const PRECACHE = \["\.\/", \.\.\.PAGINAS, (?:\.\.\.COMUN, )?([^\]]*)\]/)[1] + ']'));   // 3.42: …COMUN, el código común (lo mira pruebas/cabeceras.js)
 for (const pag of Object.keys(PAGINAS)) {
   const h = leer(pag), v = (h.match(/<meta name="app-version" content="([^"]+)">/) || [])[1];
   comprobar(v === cache, `${pag}: versión ${v} y caché ${cache} distintas`);
@@ -68,7 +68,7 @@ for (const f of precache.filter(f => f !== './')) comprobar(fs.existsSync(path.j
   await p.evaluate(() => localStorage.removeItem('estrellas-v1'));
   // 3.2 · Un solo «Seguir donde lo dejaste» y «Mis dibujos»: lo último de Estrellas o Rosetas sale en la portada de Mosaicos
   await p.evaluate(() => localStorage.clear());
-  await p.goto(URL0 + 'rosetas.html#e/malaga/colorear'); await p.waitForTimeout(400);
+  await p.goto(URL0 + 'rosetas.html#e/malaga/colorear'); await p.waitForSelector('#dib path.cara', { timeout: 8000 }).catch(() => {}); await p.waitForTimeout(400);   // 3.42: el código común va aparte (en la prueba, sin caché)
   await p.evaluate(() => document.querySelector('#dib path.cara').dispatchEvent(new MouseEvent('click', { bubbles: true }))); await p.waitForTimeout(100);
   await p.goto(URL0 + '#inicio'); await p.waitForTimeout(400);
   const sg = await p.evaluate(() => { const a = document.getElementById('seguir'); return { v: !a.hidden, h: a.getAttribute('href'), t: a.textContent }; });
@@ -107,7 +107,7 @@ for (const f of precache.filter(f => f !== './')) comprobar(fs.existsSync(path.j
     }
     // Los alicatados del motor común también en «Mis dibujos» y en «Seguir donde lo dejaste»
     await p.evaluate(() => localStorage.clear());
-    await p.goto(URL0 + 'alicatados.html#e/zaguan/colorear'); await p.waitForTimeout(500);
+    await p.goto(URL0 + 'alicatados.html#e/zaguan/colorear'); await p.waitForSelector('#dib path.cara', { timeout: 8000 }).catch(() => {}); await p.waitForTimeout(500);
     await p.evaluate(() => document.querySelector('#dib path.cara').dispatchEvent(new MouseEvent('click', { bubbles: true }))); await p.waitForTimeout(100);
     await p.goto(URL0 + '#inicio'); await p.waitForTimeout(400);
     const sa = await p.evaluate(() => { const a = document.getElementById('seguir'); return { v: !a.hidden, h: a.getAttribute('href'), i: (a.querySelector('img') || {}).src || '' }; });
@@ -275,7 +275,7 @@ for (const f of precache.filter(f => f !== './')) comprobar(fs.existsSync(path.j
   // 3.8: el lazo de 8 por el adaptador, con entrelazado, y el SVG para rotulador
   await p.goto(URL0 + 'alicatados.html#e/lazo8/colorear'); await p.waitForTimeout(600);
   comprobar(await p.$$eval('#dib .puente', x => x.reduce((n, e) => n + (e.getAttribute('d') || '').split('M').length - 1, 0)) > 50, 'Lazo de 8: Colorear sin entrelazado');
-  await p.goto(URL0 + 'alicatados.html#e/zaguan/colorear'); await p.waitForTimeout(500);
+  await p.goto(URL0 + 'alicatados.html#e/zaguan/colorear'); await p.waitForSelector('#dib path.cara', { timeout: 8000 }).catch(() => {}); await p.waitForTimeout(500);
   comprobar(await p.$$eval('#dib .puente', x => x.length) === 0, 'Zaguán (juntas): sale con entrelazado');
   await p.goto(URL0 + 'alicatados.html#e/lazo8/papel'); await p.waitForTimeout(500); await p.evaluate(() => { const m = document.getElementById('maq'); if (m) m.open = true; });
   { const [dl] = await Promise.all([p.waitForEvent('download'), p.click('#svg-rot')]), f = require('path').join(require('os').tmpdir(), 'rot-prueba.svg'); await dl.saveAs(f);

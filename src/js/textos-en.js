@@ -1,5 +1,11 @@
 // ---------- Inglés (v1.5): textos fijos de la página ----------
 const ES_EN={
+ "💾 Haz una copia de tus dibujos":"💾 Back up your drawings",
+ "Tus dibujos, colores, obras y fotos están solo en este dispositivo. Guarda una copia en Archivos o en iCloud Drive (al compartir, «Guardar en Archivos»).":"Your drawings, colours, works and photos are only on this device. Save a backup in Files or iCloud Drive (when sharing, «Save to Files»).",
+ "Hacer la copia":"Make the backup",
+ "Ahora no":"Not now",
+ "Mi primera obra":"My first work",
+ "De la hoja en blanco al cuadro colgado, paso a paso":"From the blank sheet to the framed picture, step by step",
  "Saber más":"More to know",
  "Por familias":"By families",
  "Explorar":"Explore",

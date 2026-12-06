@@ -108,8 +108,8 @@ async function axe(p, donde) {
         if (c.fuera || !c.lista || c.pincel !== 60) fallo(`${id}: la carta Van Gogh no se aplica (${c.fuera} colores fuera, ${c.lista} en la lista, ${c.pincel} en el pincel)`); else ok++;
         if (id === IDS[0]) await axe(p, `${id}/colorear con la carta (${nombre})`);
         // 2.5 · Kit de dibujo: paletas en tres grupos, «Lista de la compra» y sin «Otro color» (descartado en Estrellas)
-        const kd = await p.evaluate(() => ({ g: new Set([...document.querySelectorAll('#paletas .grupo-pal')].map(x => x.textContent)).size, t: [...document.querySelectorAll('#paletas button')].every(b => b.querySelectorAll('.pal-tira i').length >= 4), compra: !!document.getElementById('compra') && !document.getElementById('compra').disabled, otro: !!document.getElementById('otro') }));
-        if (kd.g !== 4 ||   /* 3.36: cuatro grupos, con «De una sola pintura» */ !kd.t || !kd.compra || kd.otro) fallo(`${id}: colorear del kit (${JSON.stringify(kd)})`); else ok++;
+        const kd = await p.evaluate(() => ({ g: new Set([...document.querySelectorAll('#paletas .grupo-pal')].map(x => x.textContent)).size, t: [...document.querySelectorAll('#paletas button')].every(b => b.querySelectorAll('.pal-tira i').length >= (/(Taifa|Meriní|Almohade|Kashan|Mudéjar|Nazarí sobria)/.test(b.textContent) ? 2 : 4)), compra: !!document.getElementById('compra') && !document.getElementById('compra').disabled, otro: !!document.getElementById('otro') }));
+        if (kd.g !== 5 ||   /* 3.36: cuatro grupos, con «De una sola pintura»; 3.42: cinco, con «De época» */ !kd.t || !kd.compra || kd.otro) fallo(`${id}: colorear del kit (${JSON.stringify(kd)})`); else ok++;
         await p.click('#cartas button[data-cv=""]');
         await p.click('#borrar');
       }

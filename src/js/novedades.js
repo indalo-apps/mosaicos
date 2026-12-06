@@ -4,6 +4,7 @@
    herramientas/version.js añade aquí cada versión (en español y en inglés). */
 const NOV=(function(){
   const NOVEDADES_EN=[
+    ["3.40",["🎨 Paint in tabs under the drawing: Palettes, Brush, My watercolours and Plan (order, batches and tips); the last one is remembered and tapping a piece opens the Brush"]],
     ["3.39",["🛠 Fix: the Tile and Trace views are much lighter with very detailed tilings and large frames (jambs, Felipe II…), and the “Your frame” previews are lighter still"]],
     ["3.38",["🛠 Fix: “Your frame” no longer freezes the page on iPhone with large tilings (Twelve-fold wheel, Damas 37): the previews are about seven times lighter"]],
     ["3.37",["🖼 “Your frame”: choose your IKEA frame (20 × 25 to 70 × 100, square and multi-photo) or another, and the app works out the sheet, the cut and the piece","🪟 With the mat the IKEA frame comes with (its real window), without a mat, or with a custom 6 cm one","✨ It suggests several works with a preview: fill the frame, with the title below, a square, a horseshoe arch, a tondo…","🏷 “Present it” and “See it hung” use the frame’s real mat"]],
@@ -91,6 +92,7 @@ const NOV=(function(){
     ["1.1",["📲 Installs on your phone like an app","📶 Works offline","🔄 Updates itself"]],
   ];
   const NOVEDADES_ES=[
+    ["3.40",["🎨 Pintar en pestañas bajo el dibujo: Paletas, Pincel, Mis acuarelas y Plan (orden, tandas y consejos); se recuerda la última y, al tocar una pieza, se abre el Pincel"]],
     ["3.39",["🛠 Arreglo: las vistas de Teselar y Calcar pesan mucho menos con alicatados muy detallados y marcos grandes (jambas, Felipe II…), y las vistas previas de «Tu marco» se aligeran más"]],
     ["3.38",["🛠 Arreglo: «Tu marco» ya no cuelga la página en el iPhone con alicatados grandes (Rueda de doce, Damas 37): las vistas previas pesan unas siete veces menos"]],
     ["3.37",["🖼 «Tu marco»: elige tu marco de IKEA (20 × 25 a 70 × 100, cuadrados y de varias fotos) u otro, y la app calcula la hoja, el corte y la pieza","🪟 Con el paspartú que trae el marco de IKEA (su ventana real), sin paspartú o con uno a medida de 6 cm","✨ Te propone varias obras con su vista: llenar el marco, con el título debajo, un cuadrado, un arco de herradura, un tondo…","🏷 «Presentarla» y «Verla colgada» usan el paspartú de verdad del marco"]],

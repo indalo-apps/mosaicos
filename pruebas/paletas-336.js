@@ -117,7 +117,7 @@ ok(Object.keys(JUNTAS_PAL).every(n => PALETAS.some(p => p.n === n && p.c.some(c 
   await ir('alicatados.html#e/zaguan/colorear');
   await p.evaluate(() => localStorage.setItem('laceria-pref-v1', JSON.stringify({ idioma: 'en' })));
   await p.reload(); await p.waitForTimeout(900); await pal('Nasrid');
-  await p.evaluate(() => { for (const d of document.querySelectorAll('#etapa details')) d.open = true; document.getElementById('cmp2').dispatchEvent(new Event('toggle')); document.getElementById('dya-ok').click(); }); await p.waitForTimeout(600);
+  await p.evaluate(() => { for (const d of document.querySelectorAll('#etapa details')) d.open = true; for (const d of document.querySelectorAll('.pp-panel')) d.hidden = false; document.getElementById('cmp2').dispatchEvent(new Event('toggle')); document.getElementById('dya-ok').click(); }); await p.waitForTimeout(600);
   const en = await p.evaluate(() => ({ t: document.getElementById('etapa').innerText, f: INGLES ? [...INGLES.faltan] : ['sin INGLES'] }));
   ok(/Dominant colour and accent/.test(en.t) && /Compare two palettes/.test(en.t) && /My paints/.test(en.t) && /One paint only/.test(en.t), 'en inglés: las tarjetas nuevas salen traducidas');
   ok(!en.f.length, 'en inglés no quedan textos sin traducir' + (en.f.length ? ': ' + en.f.slice(0, 8).join(' | ') : ''));

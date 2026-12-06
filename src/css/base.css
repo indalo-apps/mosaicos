@@ -20,7 +20,7 @@ button:hover{border-color:#bfb4a0}
 button.on{background:var(--btn-on);color:var(--btn-on-t);border-color:var(--btn-on)}
 aside{display:flex;flex-direction:column;gap:14px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px}
-.card h2{font:600 13px Inter;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:0 0 10px}
+.card h2{font:600 calc(15px * var(--esc)) Inter,system-ui,sans-serif;color:var(--ink);margin:0 0 10px} /* 3.44: sin mayúsculas espaciadas */
 
 input[type=color]{width:30px;height:28px;border:1px solid var(--line);border-radius:6px;padding:1px;background:var(--btn);cursor:pointer}
 .row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:7px 0}
@@ -65,7 +65,7 @@ input[type=range]{width:130px;accent-color:var(--accent)}
 .seguir svg{width:44px;height:44px;border-radius:8px;flex:none;background:#fff}
 .seguir small{display:block;opacity:.85}
 .seguir b{font-size:calc(17px * var(--esc))}
-.grupo-t{font:600 calc(13px * var(--esc)) Inter;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:20px 0 8px}
+.grupo-t{font:600 calc(15px * var(--esc)) Inter,system-ui,sans-serif;color:var(--ink);margin:20px 0 8px}
 .lista-c{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:8px}
 .lista-c a{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 12px;text-decoration:none;color:var(--ink);min-height:56px}
 .lista-c a:hover{border-color:#bfb4a0}
@@ -106,9 +106,9 @@ section.tab.show{display:block}
 @media (max-width:760px){.tz{grid-template-columns:1fr}}
 .tzside{display:flex;flex-direction:column;gap:12px}
 .dots{display:flex;gap:4px;flex-wrap:wrap}
-.dots-tit{margin:0 0 6px;font-size:.82rem;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)} /* 3.16: que no se confundan con las etapas 1 a 5 */
+.dots-tit{margin:0 0 6px;font-size:1rem;font-weight:600;color:var(--muted)} /* 3.16: que no se confundan con las etapas 1 a 5 */
 .dots button{width:30px;height:30px;padding:0;border-radius:50%;font-size:12px}
-.stepn{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.stepn{font-size:13px;color:var(--muted)}
 .card h3,.card h2.steph{font:600 calc(23px * var(--esc))/1.15 "Cormorant Garamond",Georgia,serif;margin:4px 0 8px;text-transform:none;letter-spacing:0;color:var(--ink)}
 h1 .sub{display:block;font:500 calc(15px * var(--esc))/1.3 Inter,system-ui,sans-serif;color:var(--muted);margin-top:4px;letter-spacing:0}
 
@@ -125,7 +125,7 @@ h1 .sub{display:block;font:500 calc(15px * var(--esc))/1.3 Inter,system-ui,sans-
 button.peligro{border-color:#b5444b;color:#b5444b}
 /* Carta de acuarela (v1.6) */
 
-.card h3.sub-h{font:600 calc(12px * var(--esc)) Inter;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:14px 0 8px}
+.card h3.sub-h{font:600 calc(15px * var(--esc)) Inter,system-ui,sans-serif;color:var(--ink);margin:14px 0 8px}
 .pintura{display:block;color:var(--muted);font-size:calc(12px * var(--esc));line-height:1.3}
 
 .draw line,.draw polygon,.draw path{stroke-dasharray:1;stroke-dashoffset:1;animation:dr .9s ease forwards}
@@ -213,7 +213,7 @@ button:disabled{opacity:.55}
 .hoja h2{font:600 calc(26px * var(--esc))/1.1 "Cormorant Garamond",Georgia,serif;margin:0 50px 6px 0}
 .hoja .x{position:absolute;top:12px;right:12px;width:44px;height:44px;border-radius:50%;padding:0;font-size:16px}
 .grupo{border-top:1px solid var(--line);padding:12px 0}
-.grupo h3{font:600 calc(12px * var(--esc)) Inter;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:0 0 8px}
+.grupo h3{font:600 calc(15px * var(--esc)) Inter,system-ui,sans-serif;color:var(--ink);margin:0 0 8px}
 .grupo p{margin:0 0 8px}
 .ops{display:flex;gap:6px;flex-wrap:wrap}
 .ops button{min-height:44px;padding:8px 14px}
@@ -467,3 +467,6 @@ details.sab2[open]>summary::before{transform:rotate(90deg)}
 .sobre-ali{margin-left:28px;margin-right:28px}
 @media (max-width:760px){.sobre-ali{margin-left:14px;margin-right:14px}}
 .mp-ir{color:var(--accent);font-weight:600;text-underline-offset:3px}
+
+/* 3.44 · Texto solo para el lector de pantalla (faltaba aquí: en Trazar se veía «(ver en Google Maps)») */
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}

@@ -7,7 +7,7 @@
   Mosaicos · Lacería con regla y compás (Real Alcázar de Sevilla y la Alhambra)
   © 2026 Carlos Moreno Otto. Todos los derechos reservados.
 -->
-<meta name="app-version" content="3.43">
+<meta name="app-version" content="3.44">
 <meta name="theme-color" content="#1f5f5b" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#15191a" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -56,7 +56,7 @@ button:hover{border-color:#bfb4a0}
 button.on{background:var(--btn-on);color:var(--btn-on-t);border-color:var(--btn-on)}
 aside{display:flex;flex-direction:column;gap:14px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px}
-.card h2{font:600 13px Inter;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:0 0 10px}
+.card h2{font:600 calc(15px * var(--esc)) Inter,system-ui,sans-serif;color:var(--ink);margin:0 0 10px} /* 3.44: sin mayúsculas espaciadas */
 
 input[type=color]{width:30px;height:28px;border:1px solid var(--line);border-radius:6px;padding:1px;background:var(--btn);cursor:pointer}
 .row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:7px 0}
@@ -101,7 +101,7 @@ input[type=range]{width:130px;accent-color:var(--accent)}
 .seguir svg{width:44px;height:44px;border-radius:8px;flex:none;background:#fff}
 .seguir small{display:block;opacity:.85}
 .seguir b{font-size:calc(17px * var(--esc))}
-.grupo-t{font:600 calc(13px * var(--esc)) Inter;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:20px 0 8px}
+.grupo-t{font:600 calc(15px * var(--esc)) Inter,system-ui,sans-serif;color:var(--ink);margin:20px 0 8px}
 .lista-c{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:8px}
 .lista-c a{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 12px;text-decoration:none;color:var(--ink);min-height:56px}
 .lista-c a:hover{border-color:#bfb4a0}
@@ -142,9 +142,9 @@ section.tab.show{display:block}
 @media (max-width:760px){.tz{grid-template-columns:1fr}}
 .tzside{display:flex;flex-direction:column;gap:12px}
 .dots{display:flex;gap:4px;flex-wrap:wrap}
-.dots-tit{margin:0 0 6px;font-size:.82rem;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)} /* 3.16: que no se confundan con las etapas 1 a 5 */
+.dots-tit{margin:0 0 6px;font-size:1rem;font-weight:600;color:var(--muted)} /* 3.16: que no se confundan con las etapas 1 a 5 */
 .dots button{width:30px;height:30px;padding:0;border-radius:50%;font-size:12px}
-.stepn{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.stepn{font-size:13px;color:var(--muted)}
 .card h3,.card h2.steph{font:600 calc(23px * var(--esc))/1.15 "Cormorant Garamond",Georgia,serif;margin:4px 0 8px;text-transform:none;letter-spacing:0;color:var(--ink)}
 h1 .sub{display:block;font:500 calc(15px * var(--esc))/1.3 Inter,system-ui,sans-serif;color:var(--muted);margin-top:4px;letter-spacing:0}
 
@@ -161,7 +161,7 @@ h1 .sub{display:block;font:500 calc(15px * var(--esc))/1.3 Inter,system-ui,sans-
 button.peligro{border-color:#b5444b;color:#b5444b}
 /* Carta de acuarela (v1.6) */
 
-.card h3.sub-h{font:600 calc(12px * var(--esc)) Inter;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:14px 0 8px}
+.card h3.sub-h{font:600 calc(15px * var(--esc)) Inter,system-ui,sans-serif;color:var(--ink);margin:14px 0 8px}
 .pintura{display:block;color:var(--muted);font-size:calc(12px * var(--esc));line-height:1.3}
 
 .draw line,.draw polygon,.draw path{stroke-dasharray:1;stroke-dashoffset:1;animation:dr .9s ease forwards}
@@ -249,7 +249,7 @@ button:disabled{opacity:.55}
 .hoja h2{font:600 calc(26px * var(--esc))/1.1 "Cormorant Garamond",Georgia,serif;margin:0 50px 6px 0}
 .hoja .x{position:absolute;top:12px;right:12px;width:44px;height:44px;border-radius:50%;padding:0;font-size:16px}
 .grupo{border-top:1px solid var(--line);padding:12px 0}
-.grupo h3{font:600 calc(12px * var(--esc)) Inter;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:0 0 8px}
+.grupo h3{font:600 calc(15px * var(--esc)) Inter,system-ui,sans-serif;color:var(--ink);margin:0 0 8px}
 .grupo p{margin:0 0 8px}
 .ops{display:flex;gap:6px;flex-wrap:wrap}
 .ops button{min-height:44px;padding:8px 14px}
@@ -503,6 +503,9 @@ details.sab2[open]>summary::before{transform:rotate(90deg)}
 .sobre-ali{margin-left:28px;margin-right:28px}
 @media (max-width:760px){.sobre-ali{margin-left:14px;margin-right:14px}}
 .mp-ir{color:var(--accent);font-weight:600;text-underline-offset:3px}
+
+/* 3.44 · Texto solo para el lector de pantalla (faltaba aquí: en Trazar se veía «(ver en Google Maps)») */
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 </style>
 <style>:root{--ik-accent:#1f5f5b}</style>
 <style>
@@ -813,6 +816,14 @@ html.ml-abierta,html.ml-abierta body{overflow:hidden}
 
 /* 3.43 · Botón que pide un segundo toque antes de borrar: borde grueso y negrita (no depende del color) */
 button.peligro{border:3px solid currentColor;font-weight:800}
+
+/* 3.44 · Pestañas que no caben (la Obra a 320 px, o en inglés): cada una entera, en una sola línea; si no caben todas, pasan a una segunda fila */
+.pp-pest{display:flex;flex-wrap:wrap}
+.pp-pest button{flex:1 1 auto;white-space:nowrap}
+/* 3.44 · En inglés, las etapas pueden ir en dos líneas («Your / paper», «Tessel-/late» con su guion) antes que salirse del botón */
+@media (max-width:560px){:root:lang(en) .etapas button{white-space:normal;hyphens:manual;overflow-wrap:normal;line-height:1.05}}
+@media (max-width:359px){:root:lang(en):not([data-letra="grande"]):not([data-letra="muy-grande"]) .etapas button{font-size:11.5px;letter-spacing:-.035em}}
+@media (max-width:400px){.pp-pest:has(>:nth-child(5)) button{flex-basis:30%}} /* con cinco pestañas en un móvil estrecho, tres y dos, no cuatro y una sola */
 </style>
 <script>
 /* ===== Idioma (v1.5): español o inglés. «Automático» sigue al móvil (español, catalán, gallego y vasco → español) ===== */
@@ -1311,7 +1322,7 @@ const ES_EN={
  "📖 Glosario de términos":"📖 Glossary of terms",
  "Etapas":"Stages",
  "Trazar":"Draw",
- "Teselar":"Tessellate",
+ "Teselar":"Tessel­late",
  "Imprimir":"Print",
  "Columnas":"Columns",
  "Filas":"Rows",
@@ -3142,7 +3153,7 @@ const monu=p=>tr(...MONU[p.coleccion||'alcazar']);
 const LIBRO_EN='<em>El Real Alcázar de Sevilla con regla y compás</em> (“The Royal Alcázar of Seville with ruler and compass”)';
 const PAL_EN={'Granate y oro':'Garnet & gold','Tierra':'Earth','Noche':'Night','Pastel':'Pastel','Grises':'Grays','Alcázar':'Alcázar','Alhambra':'Alhambra','Yesería':'Plasterwork','Azul y oro':'Blue & gold','Melado y cobalto':'Honey & cobalt','Terracota':'Terracotta','Azulejo portugués':'Portuguese azulejo','Verde y oro':'Green & gold','Para colorear':'For coloring','Azul y blanco':'Blue & white','Cobalto':'Cobalt','Dos azules':'Two blues','Melado':'Honey','Grises':'Grays','Verde y negro':'Green & black','Azul':'Blue','Verde y melado':'Green & honey'};
 const PAT_EN={
- lazo8:{nombre:'Eight-fold knot',lugar:'Patio de las Muñecas',
+ lazo8:{nombre:'Eight-fold knot',lugar:'Courtyard of the Dolls',
   nombres:['Corner star','Small piece by the star','Alfardón (long hexagon)','Side V piece','Triangle by the alfardón','Triangle by the central star','Edge star','Central V piece','Central star'],
   intro:'The module on pages 133–136 of '+LIBRO_EN+', drawn on the 5-7-5-7 grid.',
   pie:'The geometry comes from the book’s grid: eight-pointed stars every 12 squares, with a square of 5 and a rhombus of radius 3.5, extended and inked as in step 3 on page 136. The dashed red lines are the construction diagonals and the dark blue ones, the 5-7 divisions.',
@@ -3156,7 +3167,7 @@ const PAT_EN={
    {h:'Give the strap its width',t:'Turn each line into a strap: draw a parallel on each side of the line, at the same distance. Then erase the center line and the construction lines.',c:'A strap a little over half a square wide matches the tilework. Work out the width with the box on page 134.'},
    {h:'Interlace',t:'At each crossing one strap goes over and the other under. Follow each strap alternating: over, under, over… and erase the parts of the strap that goes under.',c:'If you alternate correctly along one strap, the others fall into place.'},
    {h:'The original colors',t:'Now you can paint. Stars and alfardones in black and the V pieces in green reproduce the dado of the patio.',c:'Try out combinations first in «5 · Paint».'}]},
- zaguan:{nombre:'Squares and straps',lugar:'Zaguán (entrance hall)',
+ zaguan:{nombre:'Squares and straps',lugar:'Entrance hall',
   nombres:['Black square','Green square','Honey square','Small black square','Small green square','Small honey square','Strap (rectangle)'],
   resumen:'White straps crossing at right angles, large squares in the gaps and small squares at the crossings.',
   pie:'It all comes from a grid turned 45°: the lines are inked with the rhythm 1-2-1-2, a one-square lane for the strap and a two-square gap for the square.',
@@ -3165,7 +3176,7 @@ const PAT_EN={
    {h:'The 1-2 rhythm',t:'Ink the lines with the rhythm 1-2-1-2…: a one-square lane and a two-square gap, in both directions. The lanes will be the straps; the gaps, the large squares.',c:'Count under your breath: ink, ink, skip two.'},
    {h:'The pieces',t:'Three pieces appear: 2 × 2 squares in the gaps, 1 × 1 squares where the lanes cross and 1 × 2 rectangles that make the straps.',c:'On the dado the straps are white and the squares black, green and honey.'},
    {h:'The original colors',t:'The black and honey squares are grouped in fours around a small square of the same color, in alternating rows. Everything else is green and the straps, white.',c:'Try other combinations in «5 · Paint».'}]},
- munecas17:{nombre:'Octagons and squares',lugar:'Patio de las Muñecas',
+ munecas17:{nombre:'Octagons and squares',lugar:'Courtyard of the Dolls',
   nombres:['Central band rectangle','Trapezium','Square between octagons'],
   resumen:'Octagons with unequal sides split into three bands, turning 90° from one to the next, with green squares between them.',
   pie:'Each tile is a 3 × 3 square with an octagon joining the points that divide its sides into thirds; the tile repeats turned 90° around a corner.',
@@ -3175,7 +3186,7 @@ const PAT_EN={
    {h:'Turn 90°',t:'Repeat the tile turning it 90° around one of its corners. The bands alternate, horizontal and vertical, and four tiles make the repeating module.',c:'Notice that a square standing on its corner is left between four octagons.'},
    {h:'The pieces',t:'There are three pieces: the rectangle of the central band, two trapeziums beside it and the square left between four octagons.',c:'All of them have sides of one square or one square’s diagonal.'},
    {h:'The original colors',t:'On the dado the rectangles are black, the trapeziums white and the squares green. The drawing looks like a weave of crossing straps.',c:'Try other combinations in «5 · Paint».'}]},
- toledanos:{nombre:'Hexagons and triangles',lugar:'Toledanos and Sevillanos rooms',
+ toledanos:{nombre:'Hexagons and triangles',lugar:'Halls of the Toledanos and Sevillanos',
   nombres:['Black hexagon','Green hexagon','Honey hexagon','Triangle'],
   resumen:'Hexagons touching at their corners with white triangles between them; the colors are grouped in rhombuses.',
   pie:'The whole drawing sits on a network of equilateral triangles: the hexagons are groups of six triangles and one triangle is left free between every three hexagons.',
@@ -3212,7 +3223,7 @@ const PAT_EN={
    {h:'Ink',t:'Ink the long stars: around one circle, lying down (with one point up and one down); around its neighbors, standing. A small square is left between four stars; draw its diagonals.',c:'Each long star fits its neighbors with no gaps: the point of one goes into the notch of the other.'},
    {h:'The pieces',t:'There are two pieces: the long star, the same lying down or standing, and the triangle of the small square split in a cross.',c:'At the edges of the panel the stars are cut.'},
    {h:'The original colors',t:'The standing stars are white. The lying ones go in rows: one of honey stars and another alternating blue and black. In the small squares, the top and bottom triangles are dark.',c:'Try other combinations in «5 · Paint».'}]},
- alfardones:{nombre:'Four-pointed stars and alfardones',lugar:'Patio de las Muñecas',
+ alfardones:{nombre:'Four-pointed stars and alfardones',lugar:'Courtyard of the Dolls',
   nombres:['Lying alfardón','Standing alfardón','Four-pointed star'],
   resumen:'Alfardones (long hexagons) lying and standing that interweave like a fabric, with white four-pointed stars between them.',
   pie:'It comes from second-crossing eight-pointed stars drawn on a grid with the rhythm 3.5-5-3.5: from each star only the strokes forming the alfardones and the four-pointed star are inked.',
@@ -3231,7 +3242,7 @@ const PAT_EN={
    {h:'Octagons',t:'Join in order the eight points where the axes and diagonals cut each circle: you get a regular octagon with one point up. Neighboring octagons touch at their points.',c:'The gaps left between four octagons are four-pointed stars.'},
    {h:'The pieces',t:'Two pieces: the octagon and the four-pointed star.',c:'At the edges of the panel half stars and quarter stars are used.'},
    {h:'The original colors',t:'The rows of octagons alternate green and black, and the stars are always white.',c:'Try other combinations in «5 · Paint».'}]},
- arrayanes:{nombre:'Twelve-pointed stars',lugar:'Entrance to the Court of the Myrtles · plasterwork of the hall',
+ arrayanes:{nombre:'Twelve-pointed stars',lugar:'Entrance to the Court of the Myrtles · plasterwork of the entrance hall',
   nombres:['Twelve-pointed star','Zafate (pentagon)','Four-sided piece','Triangle'],
   resumen:'Twelve-pointed stars inscribed in circles that touch one another, ringed by zafates, on a network of hexagons and another of equilateral triangles.',
   pie:'It all comes from a circle divided into twelve parts: an inscribed hexagon, the circle touching its sides and two six-pointed stars, whose extended sides make the twelve-pointed star.',
@@ -3262,7 +3273,7 @@ const PAT_EN={
    {h:'The harp zafates',t:'In the middle of each side the candilejos and zafates change: the zafates become harp-shaped to fit an eight-pointed star.',c:'On each side four zafates meet around the star: the one going to the center, the one on the other side and two along the edge.'},
    {h:'The side star',t:'The star is made of two squares turned 45°, with sides equal to the width of the zafates. From it the other lines of the harp zafates are drawn.',c:'The side star is the same as the sino of the wheels of eight.'},
    {h:'The original colors',t:'Blue for the sinos, black for the zafates of the large wheel and green and honey for those of the small ones. The harp zafates and the small squares are black; the other zafates in between, violet. The candilejos and almendrillas, white.',c:'The wheels of eight alternate green and honey around the central one.'}]},
- reyes29:{nombre:'Wheels of twelve zafates',lugar:'Dadoes · Hall of the Kings · Palace of the Lions',
+ reyes29:{nombre:'Wheels of twelve zafates',lugar:'Dados · Hall of the Kings · Palace of the Lions',
   nombres:['Sino (twelve-pointed star)','Honey notched zafate','Green notched zafate','Blue round zafate','Black round zafate','Hexagon','Almendrilla (kite)','White piece'],
   resumen:'Wheels of twelve zafates, round and notched, centered on a black sino and with white almendrillas. They decorate the lower part of the other walls of the Hall of the Kings, in dadoes lower than the adjoining ones.',
   pie:'The composition rests on a network of regular hexagons with the sinos of the wheels at their centers. Everything comes from dividing a circle into twelve: two hexagons, four triangles and a twelve-pointed star.',
@@ -3320,7 +3331,7 @@ const PAT_EN={
    {h:'The straps cross',t:'Once the outline is drawn, just extend some of its sides to create the interlace effect: some straps seem to pass over others in turn.',c:'Each strap goes over at one crossing and under at the next.'},
    {h:'Repeat the module',t:'Repeating the module by translation covers the plane.',c:'Looking only at the outline, the module can be divided into eight equal, symmetrical parts.'},
    {h:'Turn 45°',t:'To place the design as it appears on the wall, turn it 45°. On the dado the sinos are blue, black and honey, the alfardones green and the Y pieces black.',c:'Try other combinations in «5 · Paint».'}]},
- felipe:{nombre:'Skewed eight-fold rosette',lugar:'Hall of the Philip II Ceiling',
+ felipe:{nombre:'Skewed eight-fold rosette',lugar:'Hall of the Ceiling of Philip II',
   nombres:['Black sino (central star)','Green sino (central star)','Blue zafate','Green zafate','Arrow','Small corner star','Piece between two rosettes','Small piece'],
   resumen:'An eight-fold rosette whose central star is “skewed”: its points cross as they turn, ringed by eight zafates, with small stars and arrows between the rosettes.',
   pie:'It all comes from a circle divided into eight parts: two star octagons give the eight turned lines of the star, and eight small circles give the frame. The module repeats by translation.',
@@ -3341,7 +3352,7 @@ const PAT_EN={
    {h:'Repeat the module',t:'The module repeats by translation in the direction of the square’s sides.',c:'When it repeats, a small star appears where four rosettes meet, and an arrow on each side between two of them.'},
    {h:'The strap',t:'The strap is drawn with parallels equidistant from the axes defined in step 6. The inner line of the strap passes through the midpoints of the sides of the first squares.',c:'The red dots are those midpoints: they set the width of the strap.'},
    {h:'Parallels and crossings',t:'At that same distance, draw parallels to the rest of the axes. Ink the right strokes so that, at the crossings, the straps pass over and under in turn.',c:'On the dado the sinos alternate black and green; the zafates are green beside the black sino and blue beside the green one, and the arrows are black. The same design is on some door jambs in the Patio de las Doncellas.'}]},
- zaguan2:{nombre:'Six- and eight-pointed stars',lugar:'Zaguán, second room',
+ zaguan2:{nombre:'Six- and eight-pointed stars',lugar:'Entrance hall, second room',
   nombres:['Six-pointed star','Large piece','Honey four-pointed star','Green four-pointed star','Black eight-pointed star','Honey eight-pointed star','V piece','Small piece'],
   resumen:'Eight-pointed stars at the corners of the module, six-pointed ones at the middle of its sides and a four-pointed one in the center, joined by an interlacing white strap.',
   pie:'It all comes from an 8 × 8 square with five circles of radius 2: the sides of four equilateral triangles, eight lines from the edges and a 45° line at each corner.',
@@ -3514,7 +3525,7 @@ const ordenLibro=p=>p.coleccion==='alhambra'?p.num:parseInt(p.pags)||0;
 function pintarGaleria(col){contarGaleria();$('galeria').innerHTML=Object.values(PATS).filter(p=>!col||(p.coleccion||'alcazar')===col).sort((a,b)=>ordenLibro(a)-ordenLibro(b)).map(p=>`<button class="pat${p===PAT?' on':''}" data-pat="${p.id}" aria-pressed="${p===PAT}">${yaMini(p)?miniatura(p):`<span class="mini-hueco" data-mini="${p.id}"></span>`}<span><b>${p.nombre}</b><small>${p.lugar}</small>${datosPat(p)}${chipsHecho(p)}</span></button>`).join('');
   const huecos=[...$('galeria').querySelectorAll('[data-mini]')],sig=()=>{const h=huecos.shift();if(!h)return;if(h.isConnected){const t=document.createElement('span');t.innerHTML=miniatura(PATS[h.dataset.mini]);h.replaceWith(t.firstChild);}setTimeout(sig,0);};setTimeout(sig,30);}
 // 3.42 · El subtítulo de la ficha, como en las demás etapas: lugar y ciudad (con enlace al mapa) · páginas del libro
-function subFicha(P){const ciu=P.coleccion==='alhambra'?'Granada':'Sevilla',fe=P.coleccion==='alhambra'?`n.º ${P.num}`+(P.pags?` · ${tr('págs.','pp.')} ${P.pags}`:''):P.pags?`${tr('págs.','pp.')} ${P.pags}`:'';return `<a class="mapa-l" href="https://www.google.com/maps/search/?api=1&amp;query=${encodeURIComponent(P.lugar+', '+ciu)}" target="_blank" rel="noopener">${P.lugar}, ${ciu}<span class="sr-only"> (${tr('ver en Google Maps','see on Google Maps')})</span></a>${fe?' · '+fe:''}`;}
+function subFicha(P){const ciu=P.coleccion==='alhambra'?'Granada':tr('Sevilla','Seville'),pg=P.pags?`${tr('págs.','pp.')} ${tr(P.pags,String(P.pags).replace(' a ',' to '))}`:'',fe=P.coleccion==='alhambra'?`${tr('n.º','no.')} ${P.num}`+(pg?' · '+pg:''):pg; /* 3.44: en inglés, «Seville» y «pp. 29 to 31», como en las otras etapas */return `<a class="mapa-l" href="https://www.google.com/maps/search/?api=1&amp;query=${encodeURIComponent(P.lugar+', '+ciu)}" target="_blank" rel="noopener">${P.lugar}, ${ciu}<span class="sr-only"> (${tr('ver en Google Maps','see on Google Maps')})</span></a>${fe?' · '+fe:''}`;}
 function cabecera(){$('titulo').innerHTML=PAT.nombre+`<span class="sub">${subFicha(PAT)}</span>`;document.title=PAT.nombre+' · Lacería';$('intro').innerHTML=PAT.intro;$('pie').textContent=PAT.pie;
   document.querySelectorAll('[data-pat]').forEach(b=>{const on=b.dataset.pat===PAT.id;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);});}
 function cambiarPatron(id){if(id===PAT.id)return;guardar();cargar(id);guardar();cabecera();if(window.trazadoCambio)window.trazadoCambio();}
@@ -4817,6 +4828,7 @@ velar();
    herramientas/version.js añade aquí cada versión (en español y en inglés). */
 const NOV=(function(){
   const NOVEDADES_EN=[
+    ["3.44",["🗂 The Artwork tabs no longer overlap on small phones: if they don’t fit, they go onto two rows","🌐 In English, the stage bar fits and the place is written the same in Draw and the other stages","🔤 No more all-caps labels: groups are in normal type"]],
     ["3.43",["↺ “Start from scratch” at the end of “1 · Your paper”: puts the artwork or drawing back as it was the first time (paper, artwork, drawing, colours, tracing and “Step by step”). It asks for a second tap and can be undone; your other drawings and photos are kept"]],
     ["3.42",["🖼 «My first work» on the home page and a «Step by step» tab in Artwork: the twelve steps of a finished work, with tick boxes and how long each usually takes","🛒 «What you need»: the paper, frame, tools and paints for your work, in a list to share","✏️ A4 practice sheet (Trace › Templates): the model in small and three spaces to try before the good sheet","💡 Trace on the screen: the full-size template on the iPad or phone, with the scale set with a ruler, the screen kept on and touch locked","🎨 Period palettes with sources (studies and museums): black and white, Almohad, Peter I façade, Kashan, Marinid and Nasrid, light to dark and clearly different in lightness","💾 A reminder to back up if the last backup is over a month old, and a link to the backup from Stars, Rosettes and the tile patterns","🧭 Draw and the other stages look the same at the top: the same subtitle with the map, «Glossary» spelled out and the same sizes","⚡ Stars, Rosettes and the tile patterns load less: their shared code is downloaded only once"]],
     ["3.41",["🗂 Trace and Work in tabs, like Paint: Trace in Measurements, Templates and To paper; the work in Design, Measurements, See it and Display. Each stage remembers its own"]],
@@ -4908,6 +4920,7 @@ const NOV=(function(){
     ["1.1",["📲 Installs on your phone like an app","📶 Works offline","🔄 Updates itself"]],
   ];
   const NOVEDADES_ES=[
+    ["3.44",["🗂 Las pestañas de la Obra ya no se pisan en móviles pequeños: si no caben, pasan a dos filas","🌐 En inglés, la barra de etapas cabe entera y el lugar se escribe igual en Trazar y en las demás etapas","🔤 Fuera las etiquetas en mayúsculas: los grupos van en letra normal"]],
     ["3.43",["↺ «Empezar de cero» al final de «1 · Tu papel»: deja la obra o el dibujo como la primera vez (papel, obra, trazado, colores, trazos y «Paso a paso»). Pide un segundo toque y se puede deshacer; no toca los demás dibujos ni tus fotos"]],
     ["3.42",["🖼 «Mi primera obra» en la portada y la pestaña «Paso a paso» en Obra: los doce pasos de una obra terminada, con casillas y lo que suele tardar cada uno","🛒 «Lo que necesitas»: el papel, el marco, los útiles y las pinturas de tu obra, en una lista para compartir","✏️ Hoja de práctica en A4 (Calcar › Plantillas): el modelo pequeño y tres huecos para probar antes de la hoja buena","💡 Calcar en la pantalla: la plantilla a tamaño real en el iPad o el móvil, con la escala ajustada con una regla, la pantalla encendida y el toque bloqueado","🎨 Paletas de época con fuentes (estudios y museos): blanco y negro, almohade, fachada de Pedro I, Kashan, meriní y nazarí, de claro a oscuro y bien distintas en claridad","💾 Aviso para hacer copia de seguridad si hace más de un mes de la última, y enlace a la copia desde Estrellas, Rosetas y los alicatados","🧭 Trazar y las demás etapas, iguales arriba: el mismo subtítulo con el mapa, «Glosario» con su nombre y los mismos tamaños","⚡ Estrellas, Rosetas y los alicatados cargan menos: su código común se descarga una sola vez"]],
     ["3.41",["🗂 Calcar y Obra en pestañas, como Pintar: Calcar en Medidas, Plantillas y Al papel; la obra en Diseño, Medidas, Verla y Exponer. Cada etapa recuerda la suya"]],

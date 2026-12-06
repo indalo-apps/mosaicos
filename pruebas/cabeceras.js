@@ -30,6 +30,26 @@ let mal = 0; const ok = (c, t) => { console.log((c ? '✓ ' : '✗ ') + t); if (
     ok(E.h1 === A.h1, `${pg.split('.')[0]}: el título del dibujo del mismo tamaño en el móvil (${E.h1})`);
   }
 
+  // 3.44 · Ninguna pestaña cortada ni pisada (barra de etapas y pestañas de cada etapa), a 320 y 390 px, en castellano e inglés.
+  // Y el subtítulo del lugar, igual en Trazar y en las demás etapas también en inglés, sin «(ver en Google Maps)» a la vista.
+  for (const [loc, w] of [['es-ES', 320], ['es-ES', 390], ['en-GB', 320], ['en-GB', 390]]) {
+    const c2 = await b.newContext({ viewport: { width: w, height: 844 }, locale: loc }), q = await c2.newPage();
+    const malas = [];
+    for (const u of ['index.html#a/zaguan/trazar', 'alicatados.html#e/zaguan/colorear', 'alicatados.html#e/zaguan/papel', 'estrellas.html#e/fez/obra', 'estrellas.html#e/fez/colorear', 'rosetas.html#e/malaga/obra']) {
+      await q.goto(U + u); await q.waitForTimeout(1200);
+      malas.push(...await q.evaluate(u => [...document.querySelectorAll('.etapas button, .pp-pest button, [role=tablist] button')].filter(x => x.offsetParent)
+        .filter(x => x.scrollWidth > x.clientWidth + 1 || [...x.parentNode.children].some(y => y !== x && y.offsetParent && (() => { const A = x.getBoundingClientRect(), B = y.getBoundingClientRect(); return A.left < B.right - 1 && B.left < A.right - 1 && A.top < B.bottom - 1 && B.top < A.bottom - 1; })()))
+        .map(x => u.split('#')[1] + ': ' + x.textContent.trim()), u));
+    }
+    ok(!malas.length, `${loc} a ${w} px: ninguna pestaña cortada ni pisada${malas.length ? ' (' + malas.slice(0, 4).join(' · ') + ')' : ''}`);
+    if (w === 390) {
+      const sub = async u => { await q.goto(U + u); await q.waitForTimeout(1200); return q.evaluate(() => { const s = [...document.querySelectorAll('h1 .sub')].find(x => x.offsetParent); if (!s) return ''; const c = s.cloneNode(true), o = s.querySelector('.sr-only'); c.querySelectorAll('.sr-only').forEach(x => x.remove()); return (o && getComputedStyle(o).position !== 'absolute' ? 'VISIBLE ' : '') + c.textContent.replace(/\s+/g, ' ').trim(); }); };
+      const s1 = await sub('index.html#a/zaguan/trazar'), s2 = await sub('alicatados.html#e/zaguan/colorear');
+      ok(s1 === s2 && !/VISIBLE/.test(s1 + s2), `${loc}: el lugar igual en Trazar y en Pintar («${s1}» · «${s2}»)`);
+    }
+    await c2.close();
+  }
+
   // El código común va aparte: las páginas lo piden con ?r=versión, y cabe sin conexión
   const v = (fs.readFileSync(path.join(__dirname, '..', 'src/plantilla.html'), 'utf8').match(/app-version" content="([^"]+)"/) || [])[1];
   for (const f of ['estrellas.html', 'rosetas.html', 'alicatados.html']) {

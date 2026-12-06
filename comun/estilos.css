@@ -390,3 +390,11 @@ html.ml-abierta,html.ml-abierta body{overflow:hidden}
 
 /* 3.43 · Botón que pide un segundo toque antes de borrar: borde grueso y negrita (no depende del color) */
 button.peligro{border:3px solid currentColor;font-weight:800}
+
+/* 3.44 · Pestañas que no caben (la Obra a 320 px, o en inglés): cada una entera, en una sola línea; si no caben todas, pasan a una segunda fila */
+.pp-pest{display:flex;flex-wrap:wrap}
+.pp-pest button{flex:1 1 auto;white-space:nowrap}
+/* 3.44 · En inglés, las etapas pueden ir en dos líneas («Your / paper», «Tessel-/late» con su guion) antes que salirse del botón */
+@media (max-width:560px){:root:lang(en) .etapas button{white-space:normal;hyphens:manual;overflow-wrap:normal;line-height:1.05}}
+@media (max-width:359px){:root:lang(en):not([data-letra="grande"]):not([data-letra="muy-grande"]) .etapas button{font-size:11.5px;letter-spacing:-.035em}}
+@media (max-width:400px){.pp-pest:has(>:nth-child(5)) button{flex-basis:30%}} /* con cinco pestañas en un móvil estrecho, tres y dos, no cuatro y una sola */

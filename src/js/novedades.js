@@ -4,6 +4,7 @@
    herramientas/version.js añade aquí cada versión (en español y en inglés). */
 const NOV=(function(){
   const NOVEDADES_EN=[
+    ["3.47",["📖 A glossary with many more drawings: 25 illustrated terms (6 before). Costadillos and aspillas marked on a zafate; alicatado, mosaic, tessera, tessellate and strapwork shown with the app’s tile patterns; and alfarje, artesonado, armadura, alhanía, qubba, iwan, muqarnas, arista tile, ataujerado, sebka and plasterwork as simple diagrams"]],
     ["3.46",["🧭 New home: the ruler-and-compass construction of the eight-pointed star, drawn as it opens (still if the phone asks for less motion)","📋 The Home shortcuts are rows, without boxes","🗂 In Paint, Transfer and Artwork, fewer boxes inside boxes: the parts of each tab are separated by a line"]],
     ["3.45",["🔤 New type: Alegreya for titles and Alegreya Sans for text, with measurements in same-width figures that line up","📄 A whiter drawing-paper background instead of cream","⚙️ “Settings · Version · What’s new” the same at the foot of every page"]],
     ["3.44",["🗂 The Artwork tabs no longer overlap on small phones: if they don’t fit, they go onto two rows","🌐 In English, the stage bar fits and the place is written the same in Draw and the other stages","🔤 No more all-caps labels: groups are in normal type"]],
@@ -98,6 +99,7 @@ const NOV=(function(){
     ["1.1",["📲 Installs on your phone like an app","📶 Works offline","🔄 Updates itself"]],
   ];
   const NOVEDADES_ES=[
+    ["3.47",["📖 Glosario con muchos más dibujos: 25 términos ilustrados (antes 6). Los costadillos y las aspillas, marcados sobre un zafate; el alicatado, el mosaico, la tesela, teselar y la lacería, con alicatados de la app; y alfarje, artesonado, armadura, alhanía, qubba, iwán, mocárabe, azulejo de arista, ataujerado, sebka y yesería, con esquemas propios"]],
     ["3.46",["🧭 Portada nueva: el trazado con regla y compás de la estrella de ocho, que se dibuja al abrir (quieto si el móvil pide menos movimiento)","📋 Los accesos de Inicio van en filas, sin caja","🗂 En Pintar, Calcar y la Obra, menos cajas dentro de cajas: las partes de cada pestaña van separadas por una línea"]],
     ["3.45",["🔤 Letra nueva: Alegreya en los títulos y Alegreya Sans en el texto, con las medidas en cifras del mismo ancho, en columna","📄 Fondo de papel de dibujo, más blanco, en lugar del crema","⚙️ «Ajustes · Versión · Novedades» igual en el pie de todas las páginas"]],
     ["3.44",["🗂 Las pestañas de la Obra ya no se pisan en móviles pequeños: si no caben, pasan a dos filas","🌐 En inglés, la barra de etapas cabe entera y el lugar se escribe igual en Trazar y en las demás etapas","🔤 Fuera las etiquetas en mayúsculas: los grupos van en letra normal"]],

@@ -7,7 +7,7 @@
   Mosaicos · Lacería con regla y compás (Real Alcázar de Sevilla y la Alhambra)
   © 2026 Carlos Moreno Otto. Todos los derechos reservados.
 -->
-<meta name="app-version" content="3.53">
+<meta name="app-version" content="3.54">
 <meta name="theme-color" content="#1f5f5b" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#15191a" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -3963,6 +3963,15 @@ function medPaso(){const el=document.getElementById('stepm');if(!el)return;
   el.innerHTML=`<p class="mp-t">${icono('regla')}<b>${tr('Tu papel','Your paper')}</b> <span>· ${P.desc}</span></p><ul>`+L.map(([t,v])=>`<li>${t}: <b>${v}</b></li>`).join('')+'</ul>'+notaPieza+`<p class="mp-mas"><button type="button" class="enlace" id="mp-cambiar">${tr('Cambiar en «1 · Tu papel»','Change it in «1 · Your paper»')}</button></p>`;
   el.hidden=false;
   document.getElementById('mp-cambiar').onclick=()=>{location.replace('alicatados.html#e/'+PAT.id+'/proyecto');};}
+let vistaObj='mosaico'; // 3.54: en el objetivo, «Mosaico» (2 × 2) o «Módulo» (la pieza que se repite, grande)
+function pintarVistaObj(){
+  let g=document.getElementById('vista-obj');
+  if(!g){const m=document.getElementById('metodo');if(!m)return;g=document.createElement('div');g.className='ops metodo';g.id='vista-obj';g.setAttribute('role','group');g.setAttribute('aria-label',tr('Qué ver del objetivo','What to see of the goal'));
+    g.innerHTML=`<button type="button" data-vo="mosaico">▦ ${tr('Mosaico','Tiling')}</button><button type="button" data-vo="modulo">◻ ${tr('Módulo','Module')}</button>`;
+    g.addEventListener('click',e=>{const b=e.target.closest('[data-vo]');if(!b)return;vistaObj=b.dataset.vo;show();b.focus();});
+    m.parentNode.insertBefore(g,m);}
+  g.hidden=!(step===0&&!MODO.c);
+  g.querySelectorAll('[data-vo]').forEach(b=>{const on=b.dataset.vo===vistaObj;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);});}
 let tinta=false; // v2.18: «Entintar» enseña qué se repasa con tinta; cualquier cambio de paso vuelve al trazado
 function show(){
   tinta=false;pintarTintaUI();
@@ -3970,6 +3979,7 @@ function show(){
   try{localStorage.setItem(clave(),step)}catch(e){}
   if(!MODO.c&&step===N)HECHO.marca(PAT.id,'t');pintarHecho(!MODO.c&&step===N);
   const obj={h:tr('El objetivo','The goal'),t:MODO.c?tr('Esta es la figura que vas a construir. Pulsa «Empezar» para ver el primer paso.','This is the figure you are going to construct. Tap “Start” to see the first step.'):tr(`Este es el mosaico que vas a dibujar, con los colores ${PAT.coleccion==='alhambra'?'de la Alhambra':'del Alcázar'}. Pulsa «Empezar» para ver el primer paso.`,`This is the mosaic you are going to draw, in the ${PAT.coleccion==='alhambra'?'Alhambra':'Alcázar'} colors. Tap “Start” to see the first step.`),c:matchMedia('(pointer:coarse)').matches?tr('También puedes deslizar el dibujo para cambiar de paso.','You can also swipe the drawing to change step.'):''} // v2.15: con ratón no se desliza; ahí ya está el aviso de las flechas del teclado;
+  if(step===0&&!MODO.c&&vistaObj==='modulo')obj.t=tr('Este es el módulo: la pieza mínima que se repite (su contorno va a rayas). Dibujando solo esta pieza y repitiéndola, sale todo el mosaico. Pulsa «Empezar» para ver el primer paso.','This is the module: the smallest piece that repeats (its outline is dashed). Draw only this piece and repeat it, and the whole tiling appears. Tap “Start” to see the first step.');
   const s=step===0?obj:PS[step-1];
   const etq=step===0?tr('Objetivo','Goal'):tr(`Paso ${step} de ${N}`,`Step ${step} of ${N}`);
   document.getElementById('stepn').textContent=etq;
@@ -3978,8 +3988,11 @@ function show(){
   let svg;
   if(step===0){
     if(MODO.c)svg=consSvg(MODO.c,0,true);
-    else{const pal=Object.values(PAT.paletas)[0],[vx,vy,vw,vh]=PAT.vistas['2x2'];
-      svg=`<div class="fade">${renderLazo(datos(PAT),{x0:vx,y0:vy,w:vw,h:vh,cols:pal.cols,over:{},ribbon:pal.ribbon,outline:pal.outline,rw:PAT.rw,ow:PAT.ow,interlace:PAT.tipo!=='mosaico'}).replace('<svg ','<svg style="pointer-events:none" ')}</div>`;}}
+    else{const mod=vistaObj==='modulo',pal=Object.values(PAT.paletas)[0],[vx,vy,vw,vh]=PAT.vistas[mod?'mod':'2x2'];
+      let lz=renderLazo(datos(PAT),{x0:vx,y0:vy,w:vw,h:vh,cols:pal.cols,over:{},ribbon:pal.ribbon,outline:pal.outline,rw:PAT.rw,ow:PAT.ow,interlace:PAT.tipo!=='mosaico'}).replace('<svg ','<svg style="pointer-events:none" ');
+      // 3.54: «Módulo» enseña la pieza mínima que se repite, grande, con su contorno a rayas (el módulo va de 0,0 a W,H; la vista lleva un margen)
+      if(mod){const i=lz.lastIndexOf('</svg>');lz=lz.slice(0,i)+`<rect x="0" y="0" width="${vw+2*vx}" height="${vh+2*vy}" fill="none" stroke="#c0392b" stroke-width="2" stroke-dasharray="6 4" vector-effect="non-scaling-stroke"/>`+lz.slice(i);}
+      svg=`<div class="fade">${lz}</div>`;}}
   else if(MODO.c)svg=consSvg(MODO.c,step);
   else if(PAT.id!=='lazo8')svg=PATRONES.dibujarPaso(PAT,step,renderLazo,PS);
   else if(step<=6){svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="-3.5 -4.5 31 31.5" width="100%"><rect x="-2.5" y="-2.5" width="29" height="29" fill="#fffefa"/><defs><clipPath id="tzclip"><rect x="-2.5" y="-2.5" width="29" height="29"/></clipPath></defs>${layers(step)}</svg>`;}
@@ -3996,7 +4009,7 @@ function show(){
   document.getElementById('dots').innerHTML=`<button data-step="0" class="${step===0?'on':''}" title="${obj.h}" aria-label="${obj.h}"${step===0?' aria-current="step"':''}>★</button>`+PS.map((_,i)=>`<button data-step="${i+1}" class="${i+1===step?'on':''}" title="${PS[i].h}" aria-label="${tr('Paso','Step')} ${i+1}: ${PS[i].h}"${i+1===step?' aria-current="step"':''}>${i+1}</button>`).join('');
   {const ds=document.getElementById('dots'),on=ds.querySelector('.on');if(on&&ds.scrollWidth>ds.clientWidth)ds.scrollLeft=on.offsetLeft-ds.offsetLeft-(ds.clientWidth-on.offsetWidth)/2;} // 3.8: en el móvil los pasos van en una fila; el actual queda a la vista
   {const m=document.getElementById('metodo'),hay=!MODO.c&&!!PAT.pasosB;m.hidden=!hay;if(hay)m.querySelectorAll('[data-met]').forEach(b=>{const on=(b.dataset.met==='B')===!!metB();b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);});}
-  marcarPaso();
+  pintarVistaObj();marcarPaso();
   document.getElementById('tzsvg').setAttribute('aria-label',step===0?obj.h:tr(`Dibujo del paso ${step}: ${s.h}`,`Drawing for step ${step}: ${s.h}`));
   document.getElementById('prev').disabled=step===0;
   document.getElementById('next').textContent=step===0?tr('Empezar ›','Start ›'):tr('Siguiente ›','Next ›');
@@ -4146,24 +4159,24 @@ const FAMILIAS = (function () {
     otras: ['Otras redes', 'red rectangular o en rombo']
   };
   const PORQUE = {
-    f8: 'La red cuadrada vuelve a coincidir consigo misma al girarla un cuarto de vuelta (90°). Una estrella de 8 tiene una punta cada 45°, la mitad de 90°: sus puntas caen sobre los lados y las diagonales de la cuadrícula, y encaja con sus vecinas en las cuatro direcciones rectas y en las cuatro diagonales. Los huecos que quedan entre ellas dan las cruces y los octógonos tan típicos del Alcázar.',
-    f6: 'La red hexagonal (o triangular) vuelve a coincidir consigo misma al girarla un sexto de vuelta (60°): cada nudo tiene seis vecinos a la misma distancia. La estrella de 6 apunta a esos seis vecinos; la de 12, que es el doble, añade una punta entre cada dos. Las filas van desplazadas medio paso, y por eso el dibujo parece ir «en diagonal».',
-    f10: 'Ninguna red que llene el plano admite giros de 5, 10 o 7 (solo de 2, 3, 4 y 6: es la «restricción cristalográfica»). Por eso las estrellas de 10 no forman una red por sí solas: se combinan con otras figuras o se colocan en celdas rectangulares o en rombo, y la estrella se adapta un poco.',
+    f8: 'La red cuadrada vuelve a coincidir consigo misma al girarla un cuarto de vuelta (90°). Una estrella de 8 tiene una punta cada 45°, la mitad de 90°: sus puntas caen sobre los lados y las diagonales de la cuadrícula, y encaja con sus vecinas en las cuatro direcciones rectas y en las cuatro diagonales. Como 8 es múltiplo de 4, el giro de un cuarto de vuelta de la red también es un giro de la estrella. La estrella conserva ella sola sus 8 puntas iguales; lo que la red limita es el mosaico entero, que solo repite el giro de un cuarto de vuelta. Los huecos que quedan entre ellas dan las cruces y los octógonos tan típicos del Alcázar.',
+    f6: 'La red hexagonal (o triangular) vuelve a coincidir consigo misma al girarla un sexto de vuelta (60°): cada nudo tiene seis vecinos a la misma distancia. La estrella de 6 apunta a esos seis vecinos; la de 12, que es el doble, añade una punta entre cada dos. Las filas van desplazadas medio paso, y por eso el dibujo parece ir «en diagonal». Como 12 es múltiplo de 6, el giro de un sexto de vuelta de la red también es un giro de la estrella, que conserva ella sola sus 12 puntas iguales; lo que la red limita es el mosaico entero. Las estrellas de 9 puntas, que son múltiplo de 3 pero no de 6, solo repiten el giro de un tercio de vuelta.',
+    f10: 'Una red que llena el plano solo admite giros de media vuelta, un tercio, un cuarto o un sexto (de orden 2, 3, 4 o 6): es la «restricción cristalográfica». Una estrella de n puntas solo cabe en una red si n es múltiplo de alguno de esos órdenes. El 10 solo es múltiplo de 2, y el 5 y el 7 no lo son de ninguno. Por eso las estrellas de 10 solo repiten el giro de media vuelta: se combinan con otras figuras o se colocan en celdas rectangulares o en rombo, y la estrella se adapta un poco; las de 5 y las de 7 no tienen red propia.',
     otras: 'Este patrón se repite en una red rectangular o en rombo: al girarlo, solo vuelve a coincidir con media vuelta (o con ninguna). Lo que manda aquí son las filas y columnas, no un giro de la estrella.'
   };
   // 3.17: los alicatados no siempre tienen estrellas ni rosetas: textos propios
   const PORQUE_ALIC = {
     f8: 'La red cuadrada vuelve a coincidir consigo misma al girarla un cuarto de vuelta (90°). Por eso este alicatado se repite en filas y columnas iguales, y sus piezas se ordenan alrededor de centros de giro de cuarto de vuelta: cuadrados, cruces u octógonos, y estrellas de 8 cuando las hay.',
     f6: 'La red hexagonal (o triangular) vuelve a coincidir consigo misma al girarla un sexto de vuelta (60°): las filas van desplazadas medio paso. Las piezas se ordenan alrededor de centros de giro de tercio o de sexto de vuelta: triángulos y hexágonos, y estrellas de 6 o de 12 cuando las hay.',
-    f10: 'Ninguna red que llene el plano admite giros de 5, 10 o 7 (solo de 2, 3, 4 y 6: es la «restricción cristalográfica»). Las figuras de 5 o de 10 se combinan con otras piezas para poder repetirse.',
+    f10: 'Una red que llena el plano solo admite giros de media vuelta, un tercio, un cuarto o un sexto (de orden 2, 3, 4 o 6): es la «restricción cristalográfica». Las figuras de 5 o de 10 se combinan con otras piezas para poder repetirse.',
     otras: 'Este alicatado se repite en una red rectangular o en rombo: al girarlo, solo vuelve a coincidir con media vuelta (o con ninguna). Lo que manda aquí son las filas y las columnas, no un giro.'
   };
   // En inglés, para la portada de Mosaicos
   const NOMBRES_EN = { f8: ['Stars of 4, 8 and 16', 'square grid'], f6: ['Stars of 6 and 12', 'hexagonal grid'], f10: ['Stars of 5 and 10', 'no grid of their own'], otras: ['Other grids', 'rectangular or rhombic grid'] };
   const PORQUE_EN = {
-    f8: 'A square grid matches itself when turned a quarter turn (90°). An 8-pointed star has a point every 45°, half of 90°: its points fall on the sides and diagonals of the grid, and it fits its neighbours in the four straight and the four diagonal directions. The gaps between them give the crosses and octagons so typical of the Alcázar.',
-    f6: 'A hexagonal (or triangular) grid matches itself when turned a sixth of a turn (60°): every node has six neighbours at the same distance. The 6-pointed star points at them; the 12-pointed one, twice as many, adds a point between each two. Rows are shifted by half a step, which is why the design seems to run diagonally.',
-    f10: 'No grid that fills the plane allows turns of 5, 10 or 7 (only 2, 3, 4 and 6: the “crystallographic restriction”). So 10-pointed stars cannot form a grid on their own: they are combined with other shapes or placed in rectangular or rhombic cells, and the star adapts a little.',
+    f8: 'A square grid matches itself when turned a quarter turn (90°). An 8-pointed star has a point every 45°, half of 90°: its points fall on the sides and diagonals of the grid, and it fits its neighbours in the four straight and the four diagonal directions. Since 8 is a multiple of 4, the quarter turn of the grid is also a turn of the star. The star keeps its 8 equal points on its own; what the grid limits is the whole tiling, which only repeats the quarter turn. The gaps between them give the crosses and octagons so typical of the Alcázar.',
+    f6: 'A hexagonal (or triangular) grid matches itself when turned a sixth of a turn (60°): every node has six neighbours at the same distance. The 6-pointed star points at them; the 12-pointed one, twice as many, adds a point between each two. Rows are shifted by half a step, which is why the design seems to run diagonally. Since 12 is a multiple of 6, the sixth of a turn of the grid is also a turn of the star, which keeps its 12 equal points on its own; what the grid limits is the whole tiling. Stars with 9 points, which are a multiple of 3 but not of 6, only repeat the third of a turn.',
+    f10: 'A grid that fills the plane only allows half, third, quarter or sixth turns (of order 2, 3, 4 or 6): the “crystallographic restriction”. An n-pointed star only fits a grid if n is a multiple of one of those orders. 10 is only a multiple of 2, and 5 and 7 are a multiple of none of them. So 10-pointed stars only repeat the half turn: they are combined with other shapes or placed in rectangular or rhombic cells, and the star adapts a little; those with 5 or 7 points have no grid of their own.',
     otras: 'This pattern repeats on a rectangular or rhombic grid: when turned, it only matches itself with a half turn (or not at all). Rows and columns rule here, not the turn of a star.'
   };
   const textos = en => ({ nombres: en ? NOMBRES_EN : NOMBRES, porque: en ? PORQUE_EN : PORQUE });
@@ -5163,6 +5176,7 @@ velar();
    herramientas/version.js añade aquí cada versión (en español y en inglés). */
 const NOV=(function(){
   const NOVEDADES_EN=[
+    ["3.54",["📐 Stars and tilings: the “why” of the grids now explains the full rule (an n-pointed star fits a grid if n is a multiple of 2, 3, 4 or 6) and that the star keeps its points even if the grid only repeats the smallest turn","◻ Alcázar and Alhambra: on the goal of Draw, the “Module” button shows the smallest repeating piece large, with its dashed outline","📏 Stars and Rosettes: on Draw, the stage bar no longer drops down; the introduction of the drawing goes below it"]],
     ["3.53",["✏️ Stars and Rosettes: each drawing in the list now shows as ink on paper, just its fine lines, the way you will draw it"]],
     ["3.52",["🕌 Rosettes: two new patterns from Samira Mian’s December 2026 pack: the classic eight-pointed star (16 steps) and Bayt Kritliya, from the fountain of the Gayer-Anderson Museum in Cairo (22 steps), a tilted star with four arms that repeats reflected, like a chessboard","🖼 Thumbnails of mosaics with a long repeating block no longer leave gaps at the edge"]],
     ["3.51.1",["🌍 English texts for the Gateway of the Mexuar"]],
@@ -5265,6 +5279,7 @@ const NOV=(function(){
     ["1.1",["📲 Installs on your phone like an app","📶 Works offline","🔄 Updates itself"]],
   ];
   const NOVEDADES_ES=[
+    ["3.54",["📐 Estrellas y alicatados: el «por qué» de las redes explica ahora la regla completa (una estrella de n puntas cabe en una red si n es múltiplo de 2, 3, 4 o 6) y que la estrella conserva sus puntas aunque la red solo repita el giro más pequeño","◻ Alcázar y Alhambra: en el objetivo de Trazar, el botón «Módulo» enseña grande la pieza mínima que se repite, con su contorno a rayas","📏 Estrellas y Rosetas: en Trazar, la barra de etapas ya no baja; la presentación del dibujo va debajo"]],
     ["3.53",["✏️ Estrellas y Rosetas: cada dibujo de la lista sale ahora a tinta sobre papel, solo con sus líneas finas, como lo vas a trazar tú"]],
     ["3.52",["🕌 Rosetas: dos patrones nuevos del pack de diciembre de 2026 de Samira Mian: la estrella de ocho clásica (16 pasos) y Bayt Kritliya, de la fuente del Museo Gayer-Anderson de El Cairo (22 pasos), una estrella torcida con cuatro brazos que se repite reflejada, como en un tablero de ajedrez","🖼 Las miniaturas de los mosaicos de bloque alargado ya no dejan huecos en el borde"]],
     ["3.51.1",["🌍 Textos en inglés de la portada del Mexuar"]],

@@ -4,6 +4,7 @@
    herramientas/version.js añade aquí cada versión (en español y en inglés). */
 const NOV=(function(){
   const NOVEDADES_EN=[
+    ["3.54",["📐 Stars and tilings: the “why” of the grids now explains the full rule (an n-pointed star fits a grid if n is a multiple of 2, 3, 4 or 6) and that the star keeps its points even if the grid only repeats the smallest turn","◻ Alcázar and Alhambra: on the goal of Draw, the “Module” button shows the smallest repeating piece large, with its dashed outline","📏 Stars and Rosettes: on Draw, the stage bar no longer drops down; the introduction of the drawing goes below it"]],
     ["3.53",["✏️ Stars and Rosettes: each drawing in the list now shows as ink on paper, just its fine lines, the way you will draw it"]],
     ["3.52",["🕌 Rosettes: two new patterns from Samira Mian’s December 2026 pack: the classic eight-pointed star (16 steps) and Bayt Kritliya, from the fountain of the Gayer-Anderson Museum in Cairo (22 steps), a tilted star with four arms that repeats reflected, like a chessboard","🖼 Thumbnails of mosaics with a long repeating block no longer leave gaps at the edge"]],
     ["3.51.1",["🌍 English texts for the Gateway of the Mexuar"]],
@@ -106,6 +107,7 @@ const NOV=(function(){
     ["1.1",["📲 Installs on your phone like an app","📶 Works offline","🔄 Updates itself"]],
   ];
   const NOVEDADES_ES=[
+    ["3.54",["📐 Estrellas y alicatados: el «por qué» de las redes explica ahora la regla completa (una estrella de n puntas cabe en una red si n es múltiplo de 2, 3, 4 o 6) y que la estrella conserva sus puntas aunque la red solo repita el giro más pequeño","◻ Alcázar y Alhambra: en el objetivo de Trazar, el botón «Módulo» enseña grande la pieza mínima que se repite, con su contorno a rayas","📏 Estrellas y Rosetas: en Trazar, la barra de etapas ya no baja; la presentación del dibujo va debajo"]],
     ["3.53",["✏️ Estrellas y Rosetas: cada dibujo de la lista sale ahora a tinta sobre papel, solo con sus líneas finas, como lo vas a trazar tú"]],
     ["3.52",["🕌 Rosetas: dos patrones nuevos del pack de diciembre de 2026 de Samira Mian: la estrella de ocho clásica (16 pasos) y Bayt Kritliya, de la fuente del Museo Gayer-Anderson de El Cairo (22 pasos), una estrella torcida con cuatro brazos que se repite reflejada, como en un tablero de ajedrez","🖼 Las miniaturas de los mosaicos de bloque alargado ya no dejan huecos en el borde"]],
     ["3.51.1",["🌍 Textos en inglés de la portada del Mexuar"]],

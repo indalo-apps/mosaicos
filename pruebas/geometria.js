@@ -167,6 +167,20 @@ const LIBRO={
       ok(cerca(Math.hypot(1-h,1-h),rc,1e-12),'N.º 37: la circunferencia de la esquina pasa por el cruce de los lados prolongados de los hexágonos');
       ok(cerca(w,A/4,1e-12)&&cerca(p.rw,w*p.k,1e-3),'N.º 37: la cinta mide A/4 (cuerda y calle en proporción 1/3)');},
     simetria:{centro:p=>[p.k,p.k],estrella:12,giros:[[4,p=>0.95*p.k],[12,p=>0.6*p.k]]}},
+  mexuar:{pasos:7,pasosB:7,modulo:5*s2+2,
+    extra(p){const {X,XB,c}=p.Gm,T=p.modBase(),en=v=>X.some(x=>cerca(x,v,1e-9))||cerca(v,c,1e-9);
+      ok(cerca(X[1],s2,1e-12)&&cerca(X[3]-X[2],1,1e-12)&&cerca(X[4]-X[3],s2,1e-12)&&cerca(X[7],5*s2+2,1e-12),'Mexuar: red A√2, A√2, A, A√2, A, A√2, A√2');
+      ok(T.every(([x,y,X2,Y2])=>(cerca(x,X2,1e-9)&&en(x))||(cerca(y,Y2,1e-9)&&en(y))||cerca(Math.abs(X2-x),Math.abs(Y2-y),1e-9)),'Mexuar: cada trazo es de la red o una diagonal a 45°');
+      // la estrella: puntas del cuadrado de pico y del derecho a A + A√2 del centro (regular)
+      const est=MOTOR.preparar(p).piezas.find(([k])=>k===0)[1].map(v=>[v[0]/p.k,v[1]/p.k]),cc=centro(est),r=est.map(v=>Math.hypot(v[0]-cc[0],v[1]-cc[1])),R=Math.max(...r);
+      ok(cerca(R,1+s2,1e-6)&&r.filter(v=>cerca(v,R,1e-6)).length===8,'Mexuar: las ocho puntas de la estrella están a A + A√2 del centro');
+      ok(XB.join()==='0,3,6,8,11,13,16,19','Mexuar: cuadrícula 3-3-2-3-2-3-3 (19 cuadros)');
+      ok(cerca(Math.hypot(7,7),9.8995,1e-4),'Mexuar: en la cuadrícula, CD = √(7² + 7²) = 9,8994… y AB = 10');
+      // sin espejo (las líneas quebradas giran siempre en el mismo sentido): reflejar en la vertical del centro no deja el dibujo igual
+      const Q=T.map(s=>s.map(v=>+v.toFixed(6)).join()),Mi=T.map(([x,y,X2,Y2])=>[2*c-x,y,2*c-X2,Y2]).map(s=>s.map(v=>+v.toFixed(6)).join()),
+        mismo=(a,L)=>{const [x,y,X2,Y2]=a.split(',').map(Number),b=[X2,Y2,x,y].join();return L.includes(a)||L.includes(b);};
+      ok(!Mi.every(s=>mismo(s,Q)),'Mexuar: el módulo no tiene espejo (el paño de la izquierda es el simétrico)');},
+    simetria:{centro:p=>[p.Gm.c*p.k,p.Gm.c*p.k],estrella:8,giros:[[4,p=>p.W*0.45]]}},
   zaguan2:{pasos:7,modulo:8},
   zaguan:{pasos:4},toledanos:{pasos:4},cenador6:{pasos:4},munecas17:{pasos:5},
   cubos:{pasos:4},alargadas:{pasos:5},alfardones:{pasos:5},octogonos:{pasos:4},

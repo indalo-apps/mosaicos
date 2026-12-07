@@ -6,7 +6,7 @@ globalThis.GEO = require(S + 'dibujo/geometria.js');
 for (const f of ['js/motor.js', 'js/patrones.js', 'js/lazo8-dibujo.js', 'js/lazo8.js']) vm.runInThisContext(fs.readFileSync(S + f, 'utf8') + '\n;globalThis.MOTOR = typeof MOTOR !== "undefined" ? MOTOR : globalThis.MOTOR; globalThis.PATRONES = typeof PATRONES !== "undefined" ? PATRONES : globalThis.PATRONES;');
 const COL = require(S + 'alicatados/js/coleccion.js'), PAT = COL.todos(), G = GEO;
 let ok = 0, mal = 0; const comprobar = (c, m) => c ? ok++ : (mal++, console.log('✗ ' + m));
-comprobar(PAT[0].id === 'lazo8' && PAT.length === 19, 'Falta el lazo de 8 (o algún alicatado): ' + PAT.length);
+comprobar(PAT[0].id === 'lazo8' && PAT.length === 20, 'Falta el lazo de 8 (o algún alicatado): ' + PAT.length);
 const L8 = PAT[0];
 comprobar(L8.nombres.length === 9 && L8.propias.length >= 5, 'Lazo de 8: nombres o paletas');
 let conCruces = 0;

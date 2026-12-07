@@ -5,6 +5,7 @@
    herramientas/version.js añade aquí cada versión (en español y en inglés). */
 const NOV=(function(){
   const NOVEDADES_EN=[
+    ["3.58",["🔧 Internal fix to the automatic tests"]],
     ["3.57",["🧰 New “Utilities” section on Home: paper sizes (A0 to A6, B, watercolour, frames and squares, and your own), module calculator, scaler and actual-size template","📐 The calculator tells you how many repetitions fit, how big they come out and how many cm from the edge to start so it is centred; it also works for frames with a mat","📄 The PDF template comes with the grid already drawn (with diagonals and measurements) and, if your paper does not fit on A4, it is cut into A4 sheets with a 1 cm overlap"]],
     ["3.56",["🔧 The Tessellate “Module” button shows its line icon again instead of a bare symbol"]],
     ["3.55",["🧮 New “Mathematics” section on the home page, with six topics: dividing the circle (with the chord for your radius), the 17 ways to add up to 360°, the contact angle, the compass ratios, turns and mirrors of a star and why there are no five-fold mosaics"]],
@@ -111,6 +112,7 @@ const NOV=(function(){
     ["1.1",["📲 Installs on your phone like an app","📶 Works offline","🔄 Updates itself"]],
   ];
   const NOVEDADES_ES=[
+    ["3.58",["🔧 Arreglo interno de las pruebas automáticas"]],
     ["3.57",["🧰 Nuevo apartado «Utilidades» en Inicio: tamaños de papel (A0 a A6, B, acuarela, marcos y cuadrados, y los tuyos), calculadora de módulos, escalador y plantilla a tamaño real","📐 La calculadora dice cuántas repeticiones caben, de qué tamaño salen y a cuántos cm del borde empezar para que quede centrado; sirve también para marcos con paspartú","📄 La plantilla en PDF lleva la rejilla ya trazada (con diagonales y medidas) y, si tu papel no cabe en un A4, se trocea en hojas A4 con 1 cm de solape"]],
     ["3.56",["🔧 El botón «Módulo» de Teselar vuelve a llevar su icono de trazo en lugar del símbolo suelto"]],
     ["3.55",["🧮 Nuevo apartado «Matemáticas» en Inicio, con seis temas: dividir la circunferencia (con la cuerda para tu radio), las 17 maneras de sumar 360°, el ángulo de contacto, las razones del compás, giros y espejos de una estrella y por qué no hay mosaicos de cinco puntas"]],

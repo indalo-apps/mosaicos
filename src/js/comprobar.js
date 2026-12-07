@@ -3,6 +3,9 @@
 // antes de pasar al paso siguiente. No vienen de los libros: salen de la propia construcción (lo que tiene que cumplirse si está bien hecha).
 // COMPROBAR[id][paso] = [español, inglés]; COMPROBAR_B, para el segundo método (con cuadrícula).
 const COMPROBAR={
+  mexuar:{1:['Las siete franjas suman 5A√2 + 2A y la red es simétrica: la franja del centro mide A√2 y las dos de al lado, A.','The seven strips add up to 5A√2 + 2A and the grid is symmetrical: the middle strip measures A√2 and the two beside it, A.'],
+    2:['Cada diagonal pasa por cuatro cruces de la red y acaba en la segunda paralela de cada lado.','Each diagonal passes through four crossings of the grid and ends on the second parallel on each side.'],
+    3:['Las ocho puntas de la estrella están a la misma distancia del centro, y los lados del cuadrado derecho van sobre líneas de la red.','The eight points of the star are the same distance from the center, and the sides of the upright square lie on lines of the grid.']},
   damas36:{1:['Los dos cuadrados son iguales y sus ocho vértices reparten la circunferencia en partes iguales.','The two squares are equal and their eight vertices divide the circle into equal parts.'],
     4:['Las cuatro barras tienen el mismo ancho y se cruzan justo en el centro.','The four bars are equally wide and cross exactly at the center.'],
     6:['La circunferencia menor pasa por las ocho puntas de la estrella que forman las barras.','The smaller circle passes through the eight points of the star made by the bars.'],
@@ -55,6 +58,9 @@ const COMPROBAR={
   jambas31:{1:['Los dos cuadrados son iguales y sus ocho vértices reparten la circunferencia en partes iguales.','The two squares are equal and their eight vertices divide the circle into equal parts.'],
     7:['Cada estrella y cada octógono tienen sus ocho vértices sobre su circunferencia.','Each star and each octagon has its eight vertices on its circle.']}};
 const COMPROBAR_B={
+  mexuar:{1:['Cada lado del módulo mide 19 cuadros: 3 + 3 + 2 + 3 + 2 + 3 + 3.','Each side of the module measures 19 squares: 3 + 3 + 2 + 3 + 2 + 3 + 3.'],
+    2:['Cada diagonal va de cruce en cruce: 8 cuadros en horizontal y 8 en vertical.','Each diagonal runs from crossing to crossing: 8 squares across and 8 down.'],
+    3:['AB mide 10 cuadros; CD, casi lo mismo (unos 9,9).','AB measures 10 squares; CD, almost the same (about 9.9).']},
   felipe:{1:['Cada lado del módulo mide 28 cuadros: 5 + 9 + 9 + 5.','Each side of the module measures 28 squares: 5 + 9 + 9 + 5.'],
     2:['La circunferencia pasa por un vértice de cada una de las cuatro estrellas; si no, el centro no está bien puesto.','The circle passes through one vertex of each of the four stars; if it does not, the center is misplaced.'],
     3:['Los ocho radios quedan repartidos por igual, cada 45°.','The eight radii are evenly spaced, every 45°.']}};

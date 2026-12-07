@@ -82,7 +82,7 @@ const EMOJI = /[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{25A0}-\u
   comprobar(!sinPorque.length, 'Estrellas: pasos sin porqué propio: ' + sinPorque.slice(0, 4).join(', '));
   // 10 · Alicatados: la geometría viene ya calculada (no se cargan el motor ni los patrones de Mosaicos)
   await p.goto(URL0 + 'alicatados.html#inicio'); await p.waitForTimeout(300);
-  comprobar(await p.evaluate(() => typeof ALICATADOS_PRE !== 'undefined' && typeof MOTOR === 'undefined' && COLECCION.patrones.length === 19), 'Alicatados: la geometría no viene precalculada');
+  comprobar(await p.evaluate(() => typeof ALICATADOS_PRE !== 'undefined' && typeof MOTOR === 'undefined' && COLECCION.patrones.length === 20), 'Alicatados: la geometría no viene precalculada');
   // 9 · Marcapáginas calado y rotulador con los dos bordes de la cinta
   for (const id of ['felipe', 'zaguan']) {
     await p.goto(URL0 + `alicatados.html#e/${id}/papel`); await p.waitForTimeout(900);

@@ -517,6 +517,35 @@ Object.assign(P.damas37,{rw:+(w*P.damas37.k).toFixed(4),ow:0.06,G37:{h,dE,rc,A,w
   modulo:{m:2*P.damas37.k,cx:P.damas37.k,cy:P.damas37.k,giro:0}});
 })();
 
+// ===== LA ALHAMBRA · Portada del Mexuar, paños de yesería (n.º 1, págs. 36 a 39) =====
+// Red dinámica (paso 1): paralelas separadas A√2, A√2, A, A√2, A, A√2, A√2, con A el lado del cuadrado unidad. Salen cuadrados de dos
+// tamaños y rectángulos. Las diagonales de los cuadrados (paso 2) dan la estrella de ocho: el cuadrado derecho va sobre la red y el de pico,
+// por esas diagonales. Alrededor, la llave nazarí; donde se juntan cuatro módulos, la esvástica. Simetría de giro de 4 (sin espejo):
+// el cuarto de arriba (CUARTO, en índices de la red; 'c' es el centro) da todo el módulo girándolo 90° tres veces.
+// Paso 1A: la red estática 3-3-2-3-2-3-3 (19 cuadros), con √2 ≈ 3/2: el dibujo sale aproximado (AB = 10, CD = 9,899…).
+(function(){const s2=Math.SQRT2,X=[0];for(const v of [s2,s2,1,s2,1,s2,s2])X.push(X[X.length-1]+v);
+const XB=[0,3,6,8,11,13,16,19],M=X[7],c=M/2;
+const CUARTO=[[[0,0],[0,1],[3,1]],[[3,1],[4,2]],[[3,2],[4,1]],[[4,2],[5,2],[5,3]],[[4,1],[5,1],[5,0],['c',0]]];
+// tramos del módulo con la red XX (X: dinámica; XB: estática); 'que' elige polilíneas del cuarto (índices de CUARTO)
+function modulo(XX=X,que=[0,1,2,3,4]){const m=XX[7]/2,pos=i=>i==='c'?m:XX[i],L=[];
+  for(let r=0;r<4;r++)for(const n of que){const P=CUARTO[n].map(([i,j])=>{let x=pos(i),y=pos(j);for(let q=0;q<r;q++)[x,y]=[2*m-y,x];return[x,y];});
+    for(let q=0;q+1<P.length;q++)L.push([...P[q],...P[q+1]]);}
+  return L;}
+P.mexuar=escalar({id:'mexuar',coleccion:'alhambra',num:1,pags:'36 a 39',nombre:'Estrellas de ocho y llaves nazaríes',lugar:'Portada del Mexuar · yesería',tipo:'mosaico',
+  W:M,H:M,
+  lineas(){return modulo();},
+  clase(Q){return Q.length===16?0:1;},
+  nombres:['Estrella de ocho','Llave nazarí'],
+  paletas:{
+    'Yesería':{cols:['#e4d5b0','#f6efdf'],ribbon:'#6f5f45',outline:'#6f5f45'},
+    'Como en el libro':{cols:['#d9b44a','#f4eccb'],ribbon:'#2b2b2b',outline:'#2b2b2b'},
+    'Azul y oro':{cols:['#e0b04a','#24407a'],ribbon:'#fbfaf5',outline:'#fbfaf5'},
+    'Para colorear':{cols:Array(2).fill('#ffffff'),ribbon:'#222222',outline:'#222222'}}
+});
+Object.assign(P.mexuar,{rw:0.14,ow:0,Gm:{X,XB,M,c,s2},modBase:modulo,
+  modulo:{m:M*P.mexuar.k,cx:c*P.mexuar.k,cy:c*P.mexuar.k,giro:0}}); // módulo: el cuadrado de la red, con la estrella en el centro
+})();
+
 // ---------- Textos y pasos del trazado ----------
 const T={u:'<em>El Real Alcázar de Sevilla con regla y compás</em>'};
 const ln=(s,attr)=>`<line x1="${+s[0].toFixed(3)}" y1="${+s[1].toFixed(3)}" x2="${+s[2].toFixed(3)}" y2="${+s[3].toFixed(3)}"${attr?' '+attr:''}/>`;
@@ -989,6 +1018,51 @@ Object.assign(P.zaguan2,{vt:[0,0,12,12],
     {h:'Color',t:'El sino y los zafates están esmaltados en negro; las almendrillas y los candilejos, en verde turquesa. La lacería es una cinta blanca.',c:'Prueba otras combinaciones en «5 · Pintar».',tipo:'color',vt:vtM}]});
 })();
 
+(function(){const p=P.mexuar,{X,XB,M,c,s2}=p.Gm,k=p.k,g=24/19;
+  const E=(L,u)=>L.map(s=>s.map(v=>v*u)),dyn=L=>E(L,k),est=L=>E(L,g);
+  const red=(XX,u)=>XX.flatMap(v=>[[v*u,0,v*u,24],[0,v*u,24,v*u]]);
+  const marcas=(P,u)=>`<g fill="#1b1b1b">`+P.map(([x,y])=>`<rect x="${+(x*u-0.28).toFixed(3)}" y="${+(y*u-0.28).toFixed(3)}" width="0.56" height="0.56" transform="rotate(45 ${+(x*u).toFixed(3)} ${+(y*u).toFixed(3)})"/>`).join('')+'</g>';
+  // las cuatro diagonales del paso 2 (lados del cuadrado de pico, prolongados hasta la segunda paralela) y sus extremos
+  const diag=XX=>{const [,b,,d,e,,f]=XX;return[[b,e,e,b],[d,b,f,e],[f,d,d,f],[e,f,b,d]];};
+  const extremos=XX=>{const I=[[3,1],[4,1],[6,3],[6,4],[4,6],[3,6],[1,4],[1,3]];return I.map(([i,j])=>[XX[i],XX[j]]);};
+  const cuadro=(XX,u)=>{const a=XX[2]*u,b=XX[5]*u;return[[a,a,b,a],[b,a,b,b],[b,b,a,b],[a,b,a,a]];};
+  const cota=(XX,u,y)=>XX.slice(1).map((v,i)=>{const m=(v+XX[i])/2*u,n=Math.round((v-XX[i])*u/g);return `<text x="${+m.toFixed(3)}" y="${y}" font-size="0.9" text-anchor="middle" fill="#2b4f73" font-family="'Alegreya Sans',sans-serif">${n}</text>`;}).join('');
+  const rot=(cx,cy,r,a0)=>{const P=a=>[+(cx+r*Math.cos(rad(a))).toFixed(3),+(cy+r*Math.sin(rad(a))).toFixed(3)];const [x1,y1]=P(a0),[x2,y2]=P(a0+50);
+    return `<path d="M${x1} ${y1} A${r} ${r} 0 0 1 ${x2} ${y2}" fill="none" stroke="#2b2b2b" stroke-width="0.09"/><circle cx="${x2}" cy="${y2}" r="0.22" fill="#2b2b2b"/>`;};
+  const vt=[0,0,24,24],vtG=[-0.5,-0.5,49,49],C=c*k;
+  Object.assign(p,{vt,
+  resumen:'Dos paños de yesería a los lados de la puerta del Mexuar, la primera sala de los palacios nazaríes. Estrellas de ocho puntas enlazadas por un haz de líneas quebradas que, al cruzarse, dibujan la esvástica. Las piezas que rodean las estrellas son una de las versiones de la llave nazarí.',
+  pie:'Todo sale de una red dinámica: paralelas separadas por el lado de un cuadrado y por su diagonal. Las diagonales de sus cuadrados dan la estrella de ocho, y el resto de las líneas son tramos de la propia red. El módulo se repite por traslación.',
+  pasos:[
+    {h:'La red dinámica',t:'Dibuja un cuadrado y divídelo con paralelas horizontales y verticales separadas, por este orden, A√2, A√2, A, A√2, A, A√2 y A√2. A es el lado del cuadrado que tomas como unidad y A√2, su diagonal: llévala con el compás.',c:'Al cruzarse las paralelas salen cuadrados de dos tamaños y rectángulos. El lado del módulo mide 5A√2 + 2A, unas 9,07 veces A.',anim:'fade',
+     guia(){const a=X[2]*k,b=X[3]*k,d=X[4]*k,r=s2*k;
+       return guia(red(X,k),RO,0.07)+`<g fill="none" stroke="#2b2b2b" stroke-width="0.1"><rect x="${+a.toFixed(3)}" y="${+a.toFixed(3)}" width="${+(b-a).toFixed(3)}" height="${+(b-a).toFixed(3)}"/><rect x="${+b.toFixed(3)}" y="${+b.toFixed(3)}" width="${+(d-b).toFixed(3)}" height="${+(d-b).toFixed(3)}" stroke-dasharray="0.35 0.2"/></g>`
+         +guia([[a,a,b,b]],'#2b2b2b',0.07)+`<path class="draw" pathLength="1" d="M${+a.toFixed(3)} ${+a.toFixed(3)} A${+r.toFixed(3)} ${+r.toFixed(3)} 0 0 1 ${+d.toFixed(3)} ${+b.toFixed(3)}" fill="none" stroke="#2b4f73" stroke-width="0.08"/>`;}},
+    {h:'Las diagonales',t:'Traza las diagonales de los cuadrados indicados. Son cuatro rectas a 45° que forman un cuadrado de pico y llegan hasta la segunda paralela de cada lado.',c:'Cada recta pasa justo por cruces de la red: por eso la estrella sale bien sin medir ángulos.',anim:'draw',
+     guia(){return animar(dyn(diag(X)),RO,0.08)+marcas(extremos(X),k);}},
+    {h:'La estrella de ocho',t:'Con un trazo más grueso, destaca la estrella de ocho puntas central y la prolongación de sus lados oblicuos. La estrella la forman el cuadrado de pico del paso anterior y un cuadrado derecho, que va sobre la red.',c:'Las ocho puntas quedan a la misma distancia del centro, A + A√2: la estrella es regular.',anim:'draw',
+     guia(){return guia(cuadro(X,k),'#2b4f73',0.05,'0.3 0.2')+animar(dyn(p.modBase(X,[1,2,3])),'#1b1b1b',0.14);}},
+    {h:'Remarcar',t:'Remarca a continuación el resto de los trazos de la red indicados en el dibujo. Son tramos horizontales y verticales que rodean la estrella y llegan al borde del módulo.',c:'Las líneas se quiebran en ángulo recto; en las esquinas del módulo, al juntarse cuatro, dibujarán la esvástica.',tipo:'remarcar'},
+    {h:'Un cuarto y cuatro giros',t:'Los ejes del cuadrado lo dividen en cuatro partes iguales. Cada una resulta de girar la de al lado 90° alrededor del centro. Uno de estos cuartos es la unidad básica mínima: la forma más pequeña con la que se genera la composición completa.',c:'Gira el papel un cuarto de vuelta: el dibujo queda igual. En un espejo, no: el módulo no tiene ejes de simetría.',tipo:'piezas',
+     guia(){return `<rect x="0" y="0" width="${+C.toFixed(3)}" height="${+C.toFixed(3)}" fill="#1b1b1b" fill-opacity="0.12"/>`+guia([[C,0,C,24],[0,C,24,C]],'#b5444b',0.08,'0.5 0.25')
+       +rot(C,C,C*0.92,-112)+rot(C,C,C*0.92,-22)+rot(C,C,C*0.92,68)+rot(C,C,C*0.92,158);}},
+    {h:'Repetir el módulo',t:'Repite el módulo por traslación, en la dirección de los lados del cuadrado, como si fuera una baldosa, hasta cubrir la superficie que quieras.',c:'Donde se juntan cuatro módulos, las líneas quebradas se cruzan y dibujan la esvástica: una cruz con los brazos doblados en ángulo recto.',tipo:'piezas',vt:vtG},
+    {h:'Las dos formas',t:'El paño se compone de solo dos formas: la estrella de ocho puntas y la llave nazarí. En la yesería las estrellas están talladas por dentro, con lazo unas y gallonadas otras; las llaves son planas y se distinguen por líneas rehundidas en el estuco.',c:'Los dos paños de la portada parecen iguales, pero son simétricos respecto al eje de la puerta. Aquí se dibuja el de la derecha. Prueba colores en «5 · Pintar».',tipo:'color',vt:vtG}]});
+  // Segundo método (pág. 38): una cuadrícula de 19 × 19 cuadros con la secuencia 3-3-2-3-2-3-3 (√2 se toma como 3/2). Resultado aproximado.
+  const fino=[];for(let i=0;i<=19;i++)if(!XB.includes(i))fino.push([i*g,0,i*g,24],[0,i*g,24,i*g]);
+  p.pasosB=[
+    {h:'Cuadrícula 3-3-2-3-2-3-3',t:'En lugar de la red dinámica, que tiene un valor irracional (√2), usa una cuadrícula de 19 × 19 cuadros y remarca las líneas con la secuencia 3-3-2-3-2-3-3.',c:'A son 2 cuadros y A√2 se aproxima con 3. El resultado es aproximado, pero merece la pena por lo fácil que es el trazado.',anim:'fade',vt:[-1.6,-1.6,25.6,25.6],
+     guia(){return guia(fino,AZ,0.035)+guia(red(XB,g),RO,0.08)+cota(XB,g,-0.35);}},
+    {h:'Las diagonales',t:'Como en la red dinámica, traza las diagonales indicadas: cuatro rectas a 45° que forman un cuadrado de pico y llegan hasta la segunda línea remarcada de cada lado.',c:'Cada recta va de cruce en cruce de la cuadrícula: 8 cuadros en horizontal y 8 en vertical.',anim:'draw',
+     guia(){return animar(est(diag(XB)),RO,0.08)+marcas(extremos(XB),g);}},
+    {h:'La estrella de ocho',t:'Con un trazo más grueso, destaca la estrella de ocho puntas central y el resto de las líneas indicadas. La estrella la forman dos cuadrados, pero sus diagonales no son exactamente iguales: AB mide 10 cuadros y CD, 9,8994…',c:'Por el teorema de Pitágoras, CD² = CE² + ED²: CD es la raíz cuadrada de 7² + 7². La diferencia no se ve en el papel.',anim:'draw',
+     guia(){const m=9.5*g,lt=(t,x,y)=>`<text x="${+(x*g).toFixed(3)}" y="${+(y*g).toFixed(3)}" font-size="0.85" text-anchor="middle" fill="#b5444b" font-family="'Alegreya Sans',sans-serif">${t}</text>`;
+       return guia(cuadro(XB,g),'#2b4f73',0.05,'0.3 0.2')+animar(est(p.modBase(XB,[1,2,3])),'#1b1b1b',0.14)+guia([[4.5*g,m,14.5*g,m],[6*g,6*g,13*g,13*g]],'#b5444b',0.06)
+         +lt('A',4,9.2)+lt('B',15,9.2)+lt('C',5.7,5.8)+lt('D',13.4,13.9)+lt('E',5.6,13.9);}},
+    {h:'Remarcar',t:'Remarca el resto de los trazos de la cuadrícula indicados en el dibujo para completar el módulo.',c:'Es el mismo módulo que con la red dinámica: la cuadrícula da una aproximación muy buena.',tipo:'remarcar'},
+    ...p.pasos.slice(4)];
+})();
+
 // Dibuja un paso del trazado de un patrón nuevo
 function dibujarPaso(p,n,render,lista){const PS=lista||p.pasos,s=PS[n-1],vt=s.vt||p.vt,[x0,y0,w,h]=vt,pad=w*0.03;
   // p.giro: el alicatado está girado en el muro; los pasos lo enseñan derecho, como en el libro (salvo s.sinGiro)
@@ -1000,7 +1074,8 @@ function dibujarPaso(p,n,render,lista){const PS=lista||p.pasos,s=PS[n-1],vt=s.vt
   if(s.tipo==='piezas'||s.tipo==='color'){
     const pal=s.tipo==='color'?Object.values(p.paletas)[0]:{cols:Array(p.nombres.length).fill('#ffffff'),ribbon:'#222222',outline:'#222222'};
     const o={x0,y0,w,h,cols:pal.cols,over:{},ribbon:pal.ribbon,outline:pal.outline,rw:s.tipo==='color'?p.rw:0.1,ow:s.tipo==='color'?p.ow:0,interlace:p.tipo!=='mosaico',frame:true,giro};
-    return `<div class="fade">${render(p.D,o).replace('<svg ','<svg style="pointer-events:none" ')}</div>`;}
+    const sv=render(p.D,o).replace('<svg ','<svg style="pointer-events:none" '); // 3.49: un paso de piezas puede llevar una guía encima (los ejes del Mexuar)
+    return `<div class="fade">${s.guia?sv.replace(/<\/svg>\s*$/,`<g class="fade">${s.guia(p,vt)}</g></svg>`):sv}</div>`;}
   let g='';
   PS.slice(0,n).forEach((q,i)=>{if(!q.guia)return;const cur=i===n-1;let gq=q.guia(p,vt);
     // los pasos anteriores ya están dibujados: sin animación, solo el paso actual se traza

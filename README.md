@@ -61,6 +61,7 @@ Alicatados de *La Alhambra con regla y compás* (colección `alhambra`, `#alhamb
 
 | Alicatado | Lugar | N.º en el libro |
 | --- | --- | --- |
+| Estrellas de ocho y llaves nazaríes (yesería) | Portada del Mexuar, paños a los lados de la puerta (págs. 36 a 39) | 1 |
 | Estrellas de doce (yesería) | Acceso al Patio de los Arrayanes, zaguán | 7 |
 | Estrellas de ocho y piezas en Y | Sala de la Barca (Palacio de Comares) | 16 |
 | Estrellas de ocho y zafates | Tacas de la Torre de Comares | 15 |

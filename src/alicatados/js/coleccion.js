@@ -8,7 +8,7 @@
 const ALICATADOS_COL = (function () {
   const G = GEO;
   // Los alicatados que ya pasan por el adaptador
-  const PRUEBA = ['zaguan', 'toledanos', 'cenador6', 'munecas17', 'cubos', 'alargadas', 'alfardones', 'octogonos', 'zaguan2', 'felipe', 'barca', 'arrayanes', 'taca', 'reyes28', 'reyes29', 'jambas31', 'damas36', 'damas37'];
+  const PRUEBA = ['zaguan', 'toledanos', 'cenador6', 'munecas17', 'cubos', 'alargadas', 'alfardones', 'octogonos', 'zaguan2', 'felipe', 'barca', 'arrayanes', 'taca', 'reyes28', 'reyes29', 'jambas31', 'damas36', 'damas37', 'mexuar'];
   // El centro de la pieza: un punto del periodo con la mayor simetría de las líneas (giro de 6, 4, 3 o 2 y, si puede ser, espejo),
   // para que el módulo mínimo y las simetrías salgan como en Estrellas y Rosetas (el periodo del libro empieza en una esquina)
   function centrar(m, todas) {

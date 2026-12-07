@@ -23,7 +23,7 @@ const ciudadDe = c => { const n = String(c || '').split(/[,·]| y /)[0].trim(); 
 const SITIOS = [
   // 3.27: Lisboa antes que Chella («Ocho de Lisboa a Rabat» nombra los dos sitios; la ciudad del patrón es Lisboa)
   [/Lisboa/, 'Centro Ismaelita', 'Ismaili Centre', 38.7511, -9.1701, 'Waymarking'],
-  [/Alhambra|Comares|Leones|Partal|Arrayanes|Barca/, 'La Alhambra', 'The Alhambra', 37.1775, -3.5900, 'Wikipedia'],
+  [/Alhambra|Comares|Leones|Partal|Arrayanes|Barca|Mexuar/, 'La Alhambra', 'The Alhambra', 37.1775, -3.5900, 'Wikipedia'],
   [/Sevilla/, 'Real Alcázar', 'Royal Alcázar', 37.3839, -5.9914, 'Wikipedia'],
   [/Córdoba/, 'Mezquita-catedral', 'Mosque-Cathedral', 37.8792, -4.7797, 'Wikipedia'],
   [/Málaga/, 'Alcazaba', 'Alcazaba', 36.7214, -4.4156, 'Wikipedia'],

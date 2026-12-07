@@ -3,7 +3,7 @@
 const { chromium } = require('playwright');
 const URL0 = (process.env.BASE_L || 'http://localhost:8765/');
 let mal = 0; const ok = (c, t) => { console.log((c ? '✓ ' : '✗ ') + t); if (!c) mal++; };
-const IDS = ['lazo8', 'zaguan', 'toledanos', 'cenador6', 'munecas17', 'cubos', 'alargadas', 'alfardones', 'octogonos', 'zaguan2', 'felipe', 'barca', 'arrayanes', 'taca', 'reyes28', 'reyes29', 'jambas31', 'damas36', 'damas37'];
+const IDS = ['lazo8', 'zaguan', 'toledanos', 'cenador6', 'munecas17', 'cubos', 'alargadas', 'alfardones', 'octogonos', 'zaguan2', 'felipe', 'barca', 'arrayanes', 'taca', 'reyes28', 'reyes29', 'jambas31', 'damas36', 'damas37', 'mexuar'];
 (async () => {
   const b = await chromium.launch({ executablePath: process.env.CHROME || undefined, args: ['--no-sandbox'] });
   const errs = [], ctx = await b.newContext({ viewport: { width: 1280, height: 860 }, locale: 'es-ES' });

@@ -126,6 +126,8 @@ function marcarPaso(){const raiz=document.querySelector('#tzsvg .capas>.nuevo')|
 // ---------- Medidas en papel en cada paso (v2.9): en cm, según el papel y los módulos elegidos en Teselar › En papel ----------
 // [texto, texto en inglés, medida en unidades del libro]; 'rw' = ancho de la cinta
 const MEDPASO={
+  mexuar:{1:[['A (lado del cuadrado pequeño)','A (side of the small square)',1],['A√2 (su diagonal)','A√2 (its diagonal)',Math.SQRT2],['Lado del módulo','Side of the module',5*Math.SQRT2+2]],
+    3:[['Puntas de la estrella, desde el centro (A + A√2)','Points of the star, from the center (A + A√2)',1+Math.SQRT2]]},
   damas36:{1:[['Radio de la circunferencia','Radius of the circle',Math.SQRT2],['Lado del cuadrado (el módulo)','Side of the square (the module)',2]],
     3:[['Distancia de las paralelas al centro','Distance of the parallels from the center',Math.SQRT1_2]],
     4:[['Distancia de cada recta al centro','Distance of each line from the center',3*Math.SQRT1_2-2],['Ancho de cada barra (A)','Width of each bar (A)',6*Math.SQRT1_2-4]],

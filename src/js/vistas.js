@@ -244,7 +244,8 @@ window.altoFijo=()=>{const R=document.documentElement,c=document.getElementById(
 addEventListener('resize',altoFijo);addEventListener('hashchange',()=>setTimeout(altoFijo,50));setTimeout(altoFijo,300);altoFijo();
 // ---- Medidas en el papel para Trazar (v2.9; 3.18: las de «1 · Tu papel», en alicatados.html)
 // Figura de partida de cada alicatado, en unidades del libro: [texto, texto en inglés, medida]. La primera es la principal.
-const BASE={damas36:[['Lado del cuadrado (el módulo)','Side of the square (the module)',2],['Radio de la circunferencia inicial','Radius of the starting circle',Math.SQRT2]],
+const BASE={mexuar:[['Lado del módulo (5A√2 + 2A)','Side of the module (5A√2 + 2A)',5*Math.SQRT2+2],['A, lado del cuadrado pequeño de la red','A, side of the small square of the grid',1]],
+  damas36:[['Lado del cuadrado (el módulo)','Side of the square (the module)',2],['Radio de la circunferencia inicial','Radius of the starting circle',Math.SQRT2]],
   damas37:[['Lado del cuadrado','Side of the square',2],['Radio de la circunferencia inscrita','Radius of the inscribed circle',1]],
   lazo8:[['Lado de cada cuadro de la cuadrícula','Side of each grid square',1]],
   zaguan:[['Lado de cada cuadro (el ancho de la cinta)','Side of each square (the strap width)',1]],

@@ -333,7 +333,10 @@ for (const f of precache.filter(f => f !== './')) comprobar(fs.existsSync(path.j
   for (const pag of ['estrellas.html', 'rosetas.html', 'alicatados.html']) {
     await p.goto(URL0 + pag + '#inicio'); await p.waitForFunction(() => !document.querySelector('.tarjeta svg[data-mini]'), null, { timeout: 20000 }).catch(() => { });
     const m = await p.evaluate(() => ({ pend: document.querySelectorAll('.tarjeta svg[data-mini]').length, vacias: [...document.querySelectorAll('.tarjeta svg')].filter(s => !s.querySelector('path[class^="mf"],path[fill]')).length, n: document.querySelectorAll('.tarjeta').length }));
-    comprobar(m.n > 0 && !m.pend && !m.vacias, `${pag}: ${m.vacias} de ${m.n} miniaturas sin rellenar (${m.pend} pendientes)`);
+    // 3.53: en Estrellas y Rosetas las miniaturas son «tinta sobre papel» (solo líneas, sin relleno); en los alicatados siguen rellenas
+    if (pag === 'alicatados.html') comprobar(m.n > 0 && !m.pend && !m.vacias, `${pag}: ${m.vacias} de ${m.n} miniaturas sin rellenar (${m.pend} pendientes)`);
+    else { const t = await p.evaluate(() => { const S = [...document.querySelectorAll('.tarjeta svg')]; return { tinta: S.filter(s => s.classList.contains('mini-tinta') && s.querySelector('.t0') && !s.querySelector('path[class^="mf"]')).length, n: S.length }; });
+      comprobar(t.n > 0 && t.tinta === t.n, `${pag}: ${t.n - t.tinta} de ${t.n} miniaturas no salen a tinta sobre papel`); }
   }
   await p.goto(URL0 + 'estrellas.html#e/cordoba/trazar'); await p.waitForTimeout(400);
   const lados = await p.$$eval('#dib .borde', L => { const k = L.map(l => ['x1', 'y1', 'x2', 'y2'].map(a => (+l.getAttribute(a)).toFixed(3)).join()); return { n: k.length, distintos: new Set(k).size }; });

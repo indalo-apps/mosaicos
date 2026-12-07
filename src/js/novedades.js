@@ -4,6 +4,7 @@
    herramientas/version.js añade aquí cada versión (en español y en inglés). */
 const NOV=(function(){
   const NOVEDADES_EN=[
+    ["3.54",["🧰 New “Utilities” section on Home: paper sizes (A0 to A6, B, watercolour, frames and squares, and your own), module calculator, scaler and actual-size template","📐 The calculator tells you how many repetitions fit, how big they come out and how many cm from the edge to start so it is centred; it also works for frames with a mat","📄 The PDF template comes with the grid already drawn (with diagonals and measurements) and, if your paper does not fit on A4, it is cut into A4 sheets with a 1 cm overlap"]],
     ["3.53",["✏️ Stars and Rosettes: each drawing in the list now shows as ink on paper, just its fine lines, the way you will draw it"]],
     ["3.52",["🕌 Rosettes: two new patterns from Samira Mian’s December 2026 pack: the classic eight-pointed star (16 steps) and Bayt Kritliya, from the fountain of the Gayer-Anderson Museum in Cairo (22 steps), a tilted star with four arms that repeats reflected, like a chessboard","🖼 Thumbnails of mosaics with a long repeating block no longer leave gaps at the edge"]],
     ["3.51.1",["🌍 English texts for the Gateway of the Mexuar"]],
@@ -106,6 +107,7 @@ const NOV=(function(){
     ["1.1",["📲 Installs on your phone like an app","📶 Works offline","🔄 Updates itself"]],
   ];
   const NOVEDADES_ES=[
+    ["3.54",["🧰 Nuevo apartado «Utilidades» en Inicio: tamaños de papel (A0 a A6, B, acuarela, marcos y cuadrados, y los tuyos), calculadora de módulos, escalador y plantilla a tamaño real","📐 La calculadora dice cuántas repeticiones caben, de qué tamaño salen y a cuántos cm del borde empezar para que quede centrado; sirve también para marcos con paspartú","📄 La plantilla en PDF lleva la rejilla ya trazada (con diagonales y medidas) y, si tu papel no cabe en un A4, se trocea en hojas A4 con 1 cm de solape"]],
     ["3.53",["✏️ Estrellas y Rosetas: cada dibujo de la lista sale ahora a tinta sobre papel, solo con sus líneas finas, como lo vas a trazar tú"]],
     ["3.52",["🕌 Rosetas: dos patrones nuevos del pack de diciembre de 2026 de Samira Mian: la estrella de ocho clásica (16 pasos) y Bayt Kritliya, de la fuente del Museo Gayer-Anderson de El Cairo (22 pasos), una estrella torcida con cuatro brazos que se repite reflejada, como en un tablero de ajedrez","🖼 Las miniaturas de los mosaicos de bloque alargado ya no dejan huecos en el borde"]],
     ["3.51.1",["🌍 Textos en inglés de la portada del Mexuar"]],

@@ -10,6 +10,14 @@ let mal = 0; const ok = (c, t) => { console.log((c ? '✓ ' : '✗ ') + t); if (
   const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message));
   const ir = async (u, ms = 1800) => { await p.goto(URL0 + u); await p.waitForTimeout(ms); };
 
+  // El recorrido conserva su contexto y las etapas de las colecciones admiten flechas.
+  await ir('index.html#recorrido'); await p.locator('.reco-a').first().click(); await p.waitForTimeout(500);
+  ok(await p.locator('#volver').getAttribute('href') === '#recorrido', 'desde el recorrido, volver regresa al recorrido');
+  await p.click('[data-tab="proyecto"]'); await p.waitForTimeout(1000);
+  ok((await p.locator('#volver').getAttribute('aria-label')).includes('Recorrido'), 'el origen se conserva al cambiar de página y etapa');
+  await p.locator('[data-et="proyecto"]').focus(); await p.keyboard.press('ArrowRight');
+  ok(await p.locator('[data-et="trazar"]').evaluate(el => el === document.activeElement), 'las flechas mueven el foco entre etapas');
+
   // 1 · 3.51: un alicatado se abre siempre por Trazar, también la primera vez (antes, por «1 · Tu papel»)
   await ir('index.html#a/zaguan');
   ok(/index\.html#a\/zaguan$/.test(p.url()) && await p.evaluate(() => document.getElementById('tab-trazado').classList.contains('show')), 'primera vez: entra por Trazar (' + p.url().split('/').pop() + ')');

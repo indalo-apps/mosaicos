@@ -169,7 +169,7 @@ const FOTOS = (function () {
   const abrir = () => bd || (bd = new Promise((ok, mal) => {
     try { const r = indexedDB.open(BD, 1); r.onupgradeneeded = () => r.result.createObjectStore(TABLA, { keyPath: 'k' }); r.onsuccess = () => ok(r.result); r.onerror = () => mal(r.error); } catch (e) { mal(e); }
   }));
-  const tx = (modo, f) => abrir().then(db => new Promise((ok, mal) => { const t = db.transaction(TABLA, modo), s = t.objectStore(TABLA), r = f(s); t.oncomplete = () => ok(r && r.result); t.onerror = () => mal(t.error); }));
+  const tx = (modo, f) => abrir().then(db => new Promise((ok, mal) => { const t = db.transaction(TABLA, modo), s = t.objectStore(TABLA), r = f(s); t.oncomplete = () => ok(r && r.result); t.onerror = t.onabort = () => mal(t.error || new Error('Transacción cancelada')); }));
   function reducir(file) {
     return new Promise((ok, mal) => {
       const u = URL.createObjectURL(file), im = new Image();
@@ -179,8 +179,10 @@ const FOTOS = (function () {
     });
   }
   async function guardar(file, m) { const blob = await reducir(file), t = Date.now(); const reg = Object.assign({ k: m.pag + '|' + m.id + '|' + t, t, blob }, m); await tx('readwrite', s => s.put(reg)); return reg; }
-  const lista = (f) => tx('readonly', s => s.getAll()).then(L => (L || []).filter(x => (!f || ((!f.pag || x.pag === f.pag) && (!f.id || x.id === f.id)))).sort((a, b) => a.t - b.t)).catch(() => []);
+  const lista = (f, estricta = false) => { const p = tx('readonly', s => s.getAll()).then(L => (L || []).filter(x => (!f || ((!f.pag || x.pag === f.pag) && (!f.id || x.id === f.id)))).sort((a, b) => a.t - b.t)); return estricta ? p : p.catch(() => []); };
   const borrar = k => tx('readwrite', s => s.delete(k));
+  const sustituir = fotos => tx('readwrite', s => { s.clear(); fotos.forEach(x => s.put(x)); });
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const ETQ = { proyecto: 'Tu papel', trazar: 'Trazar', trazado: 'Trazar', teselar: 'Teselar', papel: 'Calcar', imprimir: 'Calcar', colorear: 'Pintar', obra: 'Obra' };
   const fecha = t => new Date(t).toLocaleDateString('es-ES', { day: 'numeric', month: 'short' });
   const tarjeta = o => `<section class="tarj fotos-tarj" id="fotos-tarj"><h2 style="margin-top:0">📷 Tu dibujo en fotos</h2>
@@ -191,7 +193,7 @@ const FOTOS = (function () {
   async function pintar(o, ul, msg) {
     const L = await lista({ pag: o.pag, id: o.id });
     ul.querySelectorAll('img').forEach(i => URL.revokeObjectURL(i.src));
-    ul.innerHTML = L.map(x => `<li><figure><img src="${URL.createObjectURL(x.blob)}" alt="Foto de ${ETQ[x.etapa] || x.etapa}, ${fecha(x.t)}"><figcaption>${ETQ[x.etapa] || x.etapa} · ${fecha(x.t)}</figcaption></figure><button data-k="${x.k}" aria-label="Borrar la foto de ${ETQ[x.etapa] || x.etapa}, ${fecha(x.t)}">Borrar</button></li>`).join('');
+    ul.innerHTML = L.map(x => `<li><figure><img src="${URL.createObjectURL(x.blob)}" alt="Foto de ${esc(ETQ[x.etapa] || x.etapa)}, ${esc(fecha(x.t))}"><figcaption>${esc(ETQ[x.etapa] || x.etapa)} · ${esc(fecha(x.t))}</figcaption></figure><button data-k="${esc(x.k)}" aria-label="Borrar la foto de ${esc(ETQ[x.etapa] || x.etapa)}, ${esc(fecha(x.t))}">Borrar</button></li>`).join('');
     ul.hidden = !L.length; if (msg && !msg.textContent) msg.textContent = L.length ? `${L.length} ${L.length === 1 ? 'foto' : 'fotos'} de este dibujo.` : '';
   }
   function enlazar(o, raiz) {
@@ -200,10 +202,10 @@ const FOTOS = (function () {
     inp.onchange = async () => { const f = inp.files && inp.files[0]; if (!f) return; msg.textContent = 'Guardando…';
       try { await guardar(f, { pag: o.pag, id: o.id, nombre: o.nombre, etapa: o.etapa }); msg.textContent = 'Foto guardada.'; } catch (e) { msg.textContent = 'No se ha podido guardar la foto.'; }
       inp.value = ''; pintar(o, ul, null); };
-    ul.onclick = async e => { const b = e.target.closest('[data-k]'); if (!b) return; await borrar(b.dataset.k); msg.textContent = 'Foto borrada.'; pintar(o, ul, null); };
+    ul.onclick = async e => { const b = e.target.closest('[data-k]'); if (!b || !confirm(tr('¿Borrar esta foto? No se puede deshacer.', 'Delete this photo? This cannot be undone.'))) return; try { await borrar(b.dataset.k); msg.textContent = tr('Foto borrada.', 'Photo deleted.'); pintar(o, ul, null); } catch (e) { msg.textContent = tr('No se ha podido borrar la foto.', 'The photo could not be deleted.'); } };
     pintar(o, ul, msg);
   }
-  return { guardar, lista, borrar, restaurar: reg => tx('readwrite', s => s.put(reg)), tarjeta, enlazar, ETQ, fecha };
+  return { guardar, lista, borrar, sustituir, restaurar: reg => tx('readwrite', s => s.put(reg)), tarjeta, enlazar, ETQ, fecha };
 })();
 /* ===== Kit de dibujo · geometría con regla y compás (© 2026 Carlos Moreno Otto) =====
    Todo se calcula con regla y compás: cada punto es el corte de dos líneas o de una línea y una circunferencia,

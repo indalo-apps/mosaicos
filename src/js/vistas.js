@@ -32,7 +32,7 @@ function ficha(p){const pal=Object.values(p.paletas)[0],w=2*p.W,h=w/3.2;
 const tono=col=>{if(col)document.documentElement.dataset.monu=col;else delete document.documentElement.dataset.monu;};
 // 3.35 · En un alicatado, la ficha del libro y la presentación van debajo del trazado (como en las demás etapas: título, etapas y dibujo)
 const SOBRE_ALI=document.createElement('div');SOBRE_ALI.id='sobre-ali';SOBRE_ALI.className='sobre-ali';$('tab-trazado').appendChild(SOBRE_ALI);
-function mostrar(v){tono(null);(v==='a'?SOBRE_ALI:$('cab-info')).append($('ficha'),$('intro'),$('intro-mas'));['inicio','aprender','alicatados','mis','recorrido','familias','lugares','saber'].forEach(n=>$('v-'+n).hidden=n!==v);
+function mostrar(v){tono(null);(v==='a'?SOBRE_ALI:$('cab-info')).append($('ficha'),$('intro'),$('intro-mas'));['inicio','aprender','alicatados','mis','recorrido','familias','lugares','saber','matematicas'].forEach(n=>$('v-'+n).hidden=n!==v);
   const ali=v==='a',con=v==='c';$('barra-etapas').hidden=!ali;
   if(!ali&&!con)document.querySelectorAll('.tab').forEach(x=>x.classList.remove('show'));
   document.querySelector('footer #pie').hidden=!ali;}
@@ -67,6 +67,8 @@ function inicio(){mostrar('inicio');cab('Mosaicos',tr('Lacería con regla y comp
   // 3.14: familias y mapa
   $('n-saber').textContent=tr('Teselaciones, girih, proporciones, historia, errores típicos y más','Tilings, girih, proportions, history, common mistakes and more');
   $('ic-saber').innerHTML=`<svg viewBox="0 0 40 40" width="40" height="40" aria-hidden="true"><rect width="40" height="40" rx="8" fill="#c98b2b"/><path d="M20 7l11 6.5v13L20 33 9 26.5v-13z" fill="none" stroke="#fbf4e2" stroke-width="2.4"/><path d="M20 7v26M9 13.5l22 13M31 13.5l-22 13" stroke="#fbf4e2" stroke-width="1.4"/></svg>`;
+  $('n-mates').textContent=tr('Dividir la circunferencia, simetría, ángulos, razones del compás…','Dividing the circle, symmetry, angles, compass ratios…');
+  $('ic-mates').innerHTML=`<svg viewBox="0 0 40 40" width="40" height="40" aria-hidden="true"><rect width="40" height="40" rx="8" fill="#2f4fa3"/><circle cx="20" cy="20" r="12.5" fill="none" stroke="#fbf4e2" stroke-width="1.6"/><path d="M20 7.5l10.8 18.75H9.2z" fill="none" stroke="#fbf4e2" stroke-width="2.2" stroke-linejoin="round"/><path d="M20 20V7.5" stroke="#e2a93b" stroke-width="2" stroke-linecap="round"/><circle cx="20" cy="20" r="2" fill="#e2a93b"/></svg>`;
   $('n-familias').textContent=tr('De 8, de 6 y 12, de 10…','Of 8, of 6 and 12, of 10…');$('n-lugares').textContent=tr(`${new Set(INDICE.filter(x=>x.ll).map(x=>x.ciudad)).size} ciudades`,`${new Set(INDICE.filter(x=>x.ll).map(x=>x.ciudad)).size} cities`);
   $('ic-familias').innerHTML=`<svg viewBox="0 0 40 40" width="40" height="40" aria-hidden="true"><rect width="40" height="40" rx="8" fill="#2f4fa3"/><path d="M20 6l3.5 8.5L32 11l-3.5 8.5L37 23l-8.5 3.5L32 35l-8.5-3.5L20 40l-3.5-8.5L8 35l3.5-8.5L3 23l8.5-3.5L8 11l8.5 3.5Z" transform="translate(20 20) scale(.62) translate(-20 -23)" fill="#fbf4e2"/></svg>`;
   $('ic-lugares').innerHTML=`<svg viewBox="0 0 40 40" width="40" height="40" aria-hidden="true"><rect width="40" height="40" rx="8" fill="#1f5f5b"/><path d="M20 8c-5 0-9 4-9 9 0 7 9 15 9 15s9-8 9-15c0-5-4-9-9-9z" fill="#fbf4e2"/><circle cx="20" cy="17" r="3.5" fill="#1f5f5b"/></svg>`;
@@ -211,6 +213,9 @@ function saber(){mostrar('saber');
   $('saber-girih').innerHTML=girihSvg();$('saber-tiempo').innerHTML=lineaTiempo();pintarReto();if(typeof SABER2!=='undefined')SABER2.pintar();
   ['primaria','eso'].forEach(n=>{$('ficha-'+n).onclick=async()=>{const b=fichaPDF(n),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=EN?`mosaicos-worksheet-${n==='eso'?'secondary':'primary'}.pdf`:`mosaicos-ficha-${n}.pdf`;document.body.appendChild(a);a.click();a.remove();$('ficha-msg').textContent=tr('Ficha descargada.','Worksheet downloaded.');};});
   $('saber-hk').onclick=()=>HANKIN.abrir();$('saber-tu').onclick=()=>HANKIN.abrir('tu');}
+function matematicas(){mostrar('matematicas');
+  cab(tr('Matemáticas','Mathematics'),tr('La matemática que hay debajo de cada dibujo','The mathematics beneath every drawing'),'#inicio',tr('Seis temas para ir más allá de la regla y el compás: por qué unas estrellas se pueden construir y otras no, cómo se suman los ángulos, qué simetría tiene cada dibujo y por qué no se repiten los de cinco puntas. Todo lo que se calcula aquí sale de la misma geometría que usa la app.','Six topics to go beyond ruler and compass: why some stars can be built and others cannot, how angles add up, what symmetry each drawing has and why five-pointed ones do not repeat. Everything calculated here comes from the same geometry the app uses.'));
+  MATES.pintar();}
 // ---- Mis dibujos
 // v2.15: abrir un alicatado guarda su estado (vista, paso…); «Coloreado» solo si los colores no son los de partida
 const pintado=pintadoPat; // v2.17: la misma regla sirve para el progreso de la galería (progreso.js)
@@ -351,7 +356,7 @@ function ruta(){let h=decodeURIComponent(location.hash.slice(1));
   if(h==='trazado'||h==='colorear'){location.replace('#a/'+PAT.id+'/'+h);return;}
   if(!h||h==='inicio')return inicio();
   if(h==='glosario'){inicio();setTimeout(abrirGlo,60);return;} // 3.5: enlace al glosario desde Estrellas y Rosetas
-  if(h==='aprender')return aprender();if(h==='alicatados')return alicatados('alcazar');if(h==='alhambra')return alicatados('alhambra');if(h==='mis')return mis();if(h==='recorrido')return recorrido();if(h==='familias')return familias();if(h==='saber')return saber();if(h==='lugares')return lugares();
+  if(h==='aprender')return aprender();if(h==='alicatados')return alicatados('alcazar');if(h==='alhambra')return alicatados('alhambra');if(h==='mis')return mis();if(h==='recorrido')return recorrido();if(h==='familias')return familias();if(h==='saber')return saber();if(h==='matematicas')return matematicas();if(h==='lugares')return lugares();
   let m=h.match(/^c\/([\w-]+)$/);if(m)return construccion(m[1]);
   m=h.match(/^a\/([\w-]+)(?:\/(\w+))?$/);if(m)return alicatado(m[1],m[2]||entradaAlic(m[1]));
   inicio();}

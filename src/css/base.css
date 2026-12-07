@@ -442,6 +442,12 @@ details.sab2[open]>summary::before{transform:rotate(90deg)}
 .sab2-error .sab2-svg{flex:0 0 110px}.sab2-error figcaption{font-size:.92rem}
 .sab2-dl dt{font-weight:700;margin-top:10px}.sab2-dl dd{margin:2px 0 0}.sab2-lista li,.sab2-salas li{margin:4px 0}
 .sab2-salas{list-style:none;padding:0;margin:4px 0}.sab2-salas li{margin:0 0 10px;padding-bottom:8px;border-bottom:1px solid var(--line)}.sab2-sala{display:block;font-weight:600;font-size:.95rem}.sab2-pats{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}.sab2-pats a{display:inline-flex;align-items:center;min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:999px;background:var(--btn);color:var(--ink);text-decoration:none}
+/* 3.54 · Matemáticas */
+.mat-campo{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:8px 0}.mat-campo button{min-width:44px;min-height:44px}
+.mat-campo output{min-width:5.5em;text-align:center;font-weight:700}.mat-r{margin-left:10px;display:inline-flex;align-items:center;gap:8px;white-space:nowrap}.mat-campo input{min-height:44px;width:5.5em;box-sizing:border-box}
+.mat-chips{list-style:none;padding:0;margin:8px 0;display:flex;flex-wrap:wrap;gap:8px}.mat-chips li{border:2px solid var(--ink);border-radius:10px;padding:6px 10px;background:var(--card);display:flex;flex-direction:column;min-width:0}
+.mat-chips .mat-no{border-style:dashed;border-color:var(--muted)}.mat-chips span{font-size:.88rem;color:var(--muted)}
+.mat-tabla{border-collapse:collapse;width:100%;margin:8px 0;font-size:.95rem}.mat-tabla th,.mat-tabla td{border:1px solid var(--line);padding:6px 8px;text-align:left;overflow-wrap:break-word}.mat-tabla caption{text-align:left;font-weight:600;padding-bottom:4px}
 .sab2 a.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:10px;background:var(--btn);color:var(--ink);text-decoration:none}
 .mp-ir{display:inline-flex;align-items:center;min-height:44px}
 

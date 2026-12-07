@@ -39,7 +39,7 @@ let mal=0,bien=0;const ok=(c,msg)=>{if(c)bien++;else{mal++;console.log('  ✗',m
         if(r.stuck)ok(r.fijo<=0.36,`${id}: el dibujo fijo de Trazar llega al ${Math.round(r.fijo*100)} % de la pantalla`);}
       }
     // cabecera, toques, desbordes y final de página sobre el aviso
-    for(const r of ['#inicio','#alicatados','#alhambra','#aprender','#mis','#c/movimientos','#a/jambas31/trazado','#saber','#lugares','#familias']){
+    for(const r of ['#inicio','#alicatados','#alhambra','#aprender','#mis','#c/movimientos','#a/jambas31/trazado','#saber','#matematicas','#lugares','#familias']){
       await p.goto(U+r);await p.waitForTimeout(350);
       const x=await p.evaluate(()=>{const fila=[...document.querySelectorAll('.cab-top>a,.cab-top>button')].filter(e=>!e.hidden&&e.offsetParent).map(e=>Math.round(e.getBoundingClientRect().top));
         const peq=[...document.querySelectorAll('button,a[href],input,select,summary')].filter(e=>{if(!e.offsetParent||e.closest('.dlg'))return false;let r=e.getBoundingClientRect();const l=e.closest('.row');if(/checkbox|color|range/.test(e.type)&&l)r=l.getBoundingClientRect();return r.width>0&&(r.width<43.5||r.height<43.5);}).map(e=>(e.id||e.className||e.tagName)+' '+(e.innerText||'').trim().slice(0,15));

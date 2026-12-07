@@ -9,6 +9,7 @@ const ES_EN={
  "Saber más":"More to know",
  "Por familias":"By families",
  "Explorar":"Explore",
+ "Matemáticas":"Mathematics",
  "Copia de seguridad":"Backup",
  "Tus dibujos, colores, papeles y fotos se guardan solo en este dispositivo. Guarda una copia en un archivo para no perderlos o para pasarlos a otro móvil.":"Your drawings, colours, papers and photos are kept only on this device. Save a backup file so you don't lose them, or to move them to another phone.",
  "💾 Guardar una copia":"💾 Save a backup",

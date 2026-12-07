@@ -34,6 +34,8 @@ const SITIOS = [
   [/Palatina/, 'Capilla Palatina', 'Palatine Chapel', 38.1108, 13.3536, 'Wikipedia y UNESCO'],
   [/Ibn Tulun/, 'Mezquita de Ibn Tulun', 'Mosque of Ibn Tulun', 30.0289, 31.2494, 'Wikipedia'],
   [/Hasán/, 'Mezquita del sultán Hasán', 'Mosque of Sultan Hasan', 30.0319, 31.2567, 'Wikipedia'],
+  [/Azhar/, 'Mezquita de al-Azhar', 'Al-Azhar Mosque', 30.0458, 31.2625, 'Wikipedia'],
+  [/Kritliya/, 'Casa Kritliya (Museo Gayer-Anderson)', 'Bayt al-Kritliya (Gayer-Anderson Museum)', 30.0283, 31.2500, 'Wikipedia (junto a la mezquita de Ibn Tulun)'],
   [/Rifa/, 'Mezquita de Al-Rifa’i', 'Al-Rifa’i Mosque', 30.0326, 31.2579, 'aproximada: frente a la del sultán Hasán (Wikipedia la sitúa por error en Heliópolis)'],
   [/Qaytbay/, 'Wikala del sultán Qaytbay', 'Wikala of Sultan Qaytbay', 30.0460, 31.2628, 'aproximada: El Cairo islámico (el libro no dice cuál de las dos wikalas de Qaytbay es)'],
   [/Omeyas/, 'Mezquita de los Omeyas', 'Umayyad Mosque', 33.5114, 36.3067, 'Wikipedia'],

@@ -12,7 +12,7 @@ Mosaicos es ahora la app unificada de patrones geométricos islámicos (plan «L
 | --- | --- | --- | --- |
 | `index.html` | Real Alcázar de Sevilla y la Alhambra | Mosaicos 2.24 | `src/` (`src/js`, `src/css`, `src/cuerpo.html`) |
 | `estrellas.html` | Estrellas de Eric Broug (dos libros) | app Estrellas 2.5 (`indalo-apps/estrellas`) | `src/estrellas/` (datos) y `src/patrones/` (motor común); su README antiguo en `src/estrellas/LEEME.md` |
-| `rosetas.html` | Rosetas de Samira Mian (Tutorial Packs) | app Rosetas 1.16 (`indalo-apps/rosetas`) | `src/rosetas/` (datos) y `src/patrones/` (motor común); su README antiguo en `src/rosetas/LEEME.md` |
+| `rosetas.html` | Rosetas de Samira Mian (Tutorial Packs) | app Rosetas 1.16 (`indalo-apps/rosetas`) | `src/rosetas/` (datos) y `src/patrones/` (motor común); su README antiguo en `src/rosetas/LEEME.md`; desde la 3.52, 10 patrones (con la estrella de ocho y Bayt Kritliya, pack de diciembre de 2026) |
 
 - La portada de Mosaicos lleva a las cuatro colecciones; desde el inicio de Estrellas y de Rosetas, «‹ Mosaicos» vuelve a la portada.
 - Todo está en `indalo-apps.github.io`, así que los colores y el progreso guardados en las apps viejas siguen (mismas claves).

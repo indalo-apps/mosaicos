@@ -1449,7 +1449,9 @@ const MODULOS = (function () {
     samarcanda: null,                                            // ninguna: la pieza ya es el módulo mínimo
     'el-cairo': { tipo: 'd', n: 6, a0: 0, a1: 0 },
     magrebi: { tipo: 'magreb' },
-    'lisboa-rabat': { tipo: 'd', n: 4, a0: 0, a1: 0 }
+    'lisboa-rabat': { tipo: 'd', n: 4, a0: 0, a1: 0 },
+    'estrella-ocho': { tipo: 'd', n: 4, a0: 0, a1: 0 },
+    'bayt-kritliya': { tipo: 'c', n: 4, a1: 0 }                  // solo giros de un cuarto de vuelta, sin espejos
   };
   // Simetrías calculadas: el giro más pequeño alrededor del centro que deja igual la tinta y el borde de la pieza
   // y, si lo hay, un espejo por el centro (se prueban direcciones cada 3,75°)

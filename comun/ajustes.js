@@ -5,6 +5,7 @@
    herramientas/version.js añade aquí cada versión (en español y en inglés). */
 const NOV=(function(){
   const NOVEDADES_EN=[
+    ["3.52",["🕌 Rosettes: two new patterns from Samira Mian’s December 2026 pack: the classic eight-pointed star (16 steps) and Bayt Kritliya, from the fountain of the Gayer-Anderson Museum in Cairo (22 steps), a tilted star with four arms that repeats reflected, like a chessboard","🖼 Thumbnails of mosaics with a long repeating block no longer leave gaps at the edge"]],
     ["3.51.1",["🌍 English texts for the Gateway of the Mexuar"]],
     ["3.51",["🧭 Easier to use: “Back” returns to the collection, the header is the same on every page, and nothing spills off small phones in Stars and Rosettes","🚪 Drawings open on Draw, “Start here” on the home page, and a slimmer install banner","🎨 Drawing buttons sit at the sides instead of covering it; Paint and Artwork tabs in even rows"]],
     ["3.50",["🕌 New Alhambra pattern: Gateway of the Mexuar (no. 1, plasterwork). Eight-pointed stars and Nasrid keys, with the book’s two methods: the dynamic grid (A√2 and A) or the 3-3-2-3-2-3-3 grid"]],
@@ -105,6 +106,7 @@ const NOV=(function(){
     ["1.1",["📲 Installs on your phone like an app","📶 Works offline","🔄 Updates itself"]],
   ];
   const NOVEDADES_ES=[
+    ["3.52",["🕌 Rosetas: dos patrones nuevos del pack de diciembre de 2026 de Samira Mian: la estrella de ocho clásica (16 pasos) y Bayt Kritliya, de la fuente del Museo Gayer-Anderson de El Cairo (22 pasos), una estrella torcida con cuatro brazos que se repite reflejada, como en un tablero de ajedrez","🖼 Las miniaturas de los mosaicos de bloque alargado ya no dejan huecos en el borde"]],
     ["3.51.1",["🌍 Textos en inglés de la portada del Mexuar"]],
     ["3.51",["🧭 Más fácil de usar: «Atrás» vuelve a la colección, la cabecera es igual en todas las páginas y en Estrellas y Rosetas ya no se sale nada en un móvil pequeño","🚪 Los dibujos se abren por Trazar, «Empieza aquí» en la portada y el aviso de instalar ocupa una franja baja","🎨 Los botones del dibujo van a los lados y no lo tapan; las pestañas de Pintar y Obra, en filas iguales"]],
     ["3.50",["🕌 Alicatado nuevo de la Alhambra: Portada del Mexuar (n.º 1, yesería). Estrellas de ocho y llaves nazaríes, con los dos métodos del libro: la red dinámica (A√2 y A) o la cuadrícula 3-3-2-3-2-3-3"]],

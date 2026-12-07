@@ -18,6 +18,7 @@ const num = s => +String(s).replace(',', '.');
       comp(await p.isVisible('#plan') && await p.getAttribute('#plan [data-v="pieza"]', 'aria-pressed') === 'true' && await p.isVisible('#pp'), `${T}: «Tu papel» no empieza con «Una pieza para aprender»`);
       await p.click('#plan [data-v="obra"]'); await p.waitForSelector('.ob-dib', { timeout: 8000 }).catch(() => {});
       comp(await p.isVisible('.ob-dib') && await p.getAttribute('#plan [data-v="obra"]', 'aria-pressed') === 'true' && !(await p.$('#pp')), `${T}: al elegir la obra no sale la obra`);
+      comp(await p.isVisible('#ob-res') && /\d+.*×.*cm/.test(await p.textContent('#ob-res')), `${T}: falta el resumen de medidas en Tu papel`);
       comp(await p.evaluate(() => document.activeElement && document.activeElement.dataset.v === 'obra'), `${T}: el foco no se queda en «Una obra para colgar»`);
       const pasos = await p.evaluate(() => [...document.querySelectorAll('#ob-pasos li')].map(l => l.textContent));
       comp(pasos.length === (tipo === 'suelto' ? 4 : 5), `${T}: «Cómo se hace esta obra» lleva ${pasos.length} pasos`);
@@ -85,6 +86,9 @@ const num = s => +String(s).replace(',', '.');
       // Obra: ya compuesta; aquí, la plantilla, el paspartú y la cartela
       await ir('obra'); await p.evaluate(() => document.querySelectorAll('.pp-panel').forEach(d => { d.hidden = false; }));
       comp(await p.isVisible('#ob-res') && !(await p.$('#ob-p')) && !(await p.$('#ob-plan')) && await p.isVisible('.ob-dib'), `${T}: «6 · Obra» vuelve a pedir la hoja`);
+      await p.click('#cm-lista [data-ir="0"]');
+      comp(/\/proyecto$/.test(p.url()) && await p.getAttribute('#pp-t-diseno', 'aria-selected') === 'true', `${T}: el primer paso de Obra no lleva al diseño en Tu papel`);
+      await ir('obra');
       await p.evaluate(() => { document.querySelectorAll('details.plegable').forEach(d => d.open = true); document.querySelectorAll('.pp-panel').forEach(d => { d.hidden = false; }); });   // 3.41: y todas las pestañas
       const [d2] = await Promise.all([p.waitForEvent('download', { timeout: 8000 }).catch(() => null), p.click('#ob-pdf')]);
       comp(d2 && /^obra-.*\.pdf$/.test(d2.suggestedFilename()), `${T}: la plantilla de «6 · Obra» no se descarga`);
@@ -92,10 +96,12 @@ const num = s => +String(s).replace(',', '.');
       // Vuelta a «Una pieza para aprender», y el puente desde «6 · Obra»
       await ir('proyecto'); await p.click('#plan [data-v="pieza"]'); await p.waitForTimeout(400);
       comp(await p.isVisible('#pp') && !(await p.$('.ob-dib')), `${T}: no se vuelve a «Una pieza para aprender»`);
-      await ir('obra'); await p.evaluate(() => document.querySelectorAll('.pp-panel').forEach(d => { d.hidden = false; }));
+      await ir('obra');
+      comp(await p.isVisible('#ob-plan') && (await p.textContent('#ob-propuesta')).includes(es ? 'Propuesta de cuadro' : 'Artwork proposal'), `${T}: la propuesta de cuadro no se distingue de la hoja de práctica`);
+      await p.click('#pp-t-diseno');
       comp(await p.isVisible('#ob-p') && await p.isVisible('#ob-plan'), `${T}: sin el plan de obra, «6 · Obra» no deja componerla`);
       await p.click('#ob-plan'); await p.waitForTimeout(600);
-      comp(/\/proyecto$/.test(p.url()) && await p.getAttribute('#plan [data-v="obra"]', 'aria-pressed') === 'true', `${T}: «Trazar con las medidas de la obra» no lleva a «Tu papel» con la obra`);
+      comp(/\/proyecto$/.test(p.url()) && await p.getAttribute('#plan [data-v="obra"]', 'aria-pressed') === 'true' && await p.getAttribute('#pp-t-diseno', 'aria-selected') === 'true', `${T}: «Planificar el cuadro» no abre el diseño en Tu papel`);
     }
     // Mosaicos (index.html): Trazar enseña dónde va la primera pieza de la obra
     await p.goto(U + 'index.html#a/felipe/trazado'); await p.waitForTimeout(900);

@@ -318,9 +318,9 @@
     const pr = $('prog'); if (!pr) return;
     const i = ET.findIndex(([k]) => k === etapa), sig = ET[i + 1], nom = { proyecto: tx('Tu papel', 'Your paper'), trazar: tx('Trazar', 'Draw'), teselar: tx('Teselar', 'Tessellate'), papel: tx('Calcar', 'Transfer'), colorear: tx('Pintar', 'Paint'), obra: tx('Obra', 'Artwork') };
     if (planObra(pat)) { pr.textContent = tx(`Tu obra para colgar · etapa ${i + 1} de ${ET.length}` + (sig ? ` · siguiente: ${nom[sig[0]] || sig[1]}` : ' · es la última'), `Your artwork to hang · stage ${i + 1} of ${ET.length}` + (sig ? ` · next: ${nom[sig[0]] || sig[1]}` : ' · the last one')); return; }
-    if (etapa === 'proyecto') { pr.hidden = true; return; }
+    if (etapa === 'proyecto' || etapa === 'obra') { pr.hidden = true; return; }
     pr.innerHTML = `${esc(tx('¿Quieres un cuadro para colgar?', 'Want a work to hang?'))} <a href="#e/${pat.id}/proyecto" id="prog-obra">${esc(tx('Hacer una obra para colgar ›', 'Make an artwork to hang ›'))}</a>`;
-    $('prog-obra').onclick = e => { e.preventDefault(); ponerPlan(pat, 'obra'); history.replaceState(null, '', '#e/' + pat.id + '/proyecto'); verEstrella(pat, 'proyecto'); };
+    $('prog-obra').onclick = e => { e.preventDefault(); abrirPlanObra(pat); };
   }
   // 3.35 · Etapas ya hechas (llevan ✓ en lugar del número): papel elegido, trazado completo, dibujado en papel y pintado con colores tuyos.
   // En los alicatados, el trazado y «ya lo he dibujado» se apuntan en Mosaicos (mosaicos-hecho-v1).
@@ -2321,13 +2321,30 @@
     } else delete st.plan;
     guardar();
   }
+  function abrirPlanObra(pat) {
+    if (!planObra(pat)) ponerPlan(pat, 'obra');
+    EST.pestProyectoObra = 'diseno';
+    history.replaceState(null, '', '#e/' + pat.id + '/proyecto');
+    verEstrella(pat, 'proyecto');
+    $('pp-t-diseno').focus();
+  }
   function proyecto(pat) {
     const ob = planObra(pat);
     if (ob) obra(pat, 'proyecto'); else papel(pat, 'proyecto');
     ($('etapa').querySelector('.panel') || $('etapa')).insertAdjacentHTML('afterbegin', `<section class="tarj" id="plan-tarj"><h2 style="margin-top:0">¿Qué vas a hacer?</h2>
             <div class="ops" role="group" aria-label="Qué vas a hacer" id="plan"><button data-v="pieza" aria-pressed="${!ob}">Una pieza para aprender</button><button data-v="obra" aria-pressed="${ob}">Una obra para colgar</button></div>
-            <p class="muted" style="margin:8px 0 0">${ob ? 'Empiezas por la obra terminada: eliges la hoja, dónde se corta el patrón y el marco, y de ahí sale el tamaño de la pieza. Con esas medidas se traza, se tesela, se calca y se pinta.' : 'Eliges el papel y el tamaño de la pieza y practicas el trazado. Si lo que quieres es un cuadro para colgar, empieza por la obra: el tamaño de la pieza sale de la hoja y del marco.'}</p></section>`);
-    $('plan').onclick = e => { const b = e.target.closest('button'); if (!b || (b.dataset.v === 'obra') === ob) return; ponerPlan(pat, b.dataset.v); verEstrella(pat, 'proyecto'); const x = document.querySelector('#plan [aria-pressed="true"]'); if (x) x.focus(); };
+            <p class="muted" style="margin:8px 0 0">${ob ? tx('Decide aquí la hoja, el corte y el marco antes de trazar. Las demás etapas usarán estas medidas. En «Obra» tienes la lista de pasos y la ayuda para enmarcar y exponer.', 'Choose the sheet, cut and frame here before drawing. The other stages will use these measurements. In «Artwork» you’ll find the checklist and help with framing and display.') : tx('Para practicar, elige el papel y el tamaño de la pieza. Si quieres hacer un cuadro, elige «Una obra para colgar» antes de trazar y prepara aquí sus medidas.', 'To practise, choose the paper and the piece size. To make a framed work, choose «An artwork to hang» before drawing and set its measurements here.')}</p>
+            ${ob ? '<p id="ob-res" style="margin:8px 0 0"></p>' : ''}</section>`);
+    $('plan').onclick = e => {
+      const b = e.target.closest('button');
+      if (!b || (b.dataset.v === 'obra') === ob) return;
+      ponerPlan(pat, b.dataset.v);
+      if (ob) EST.pestProyecto = 'papel';
+      else EST.pestProyectoObra = 'diseno';
+      verEstrella(pat, 'proyecto');
+      document.querySelector('#plan [aria-pressed="true"]').focus();
+    };
+    if (ob) resumenObra(obraGeo(pat));
     tarjetaCero(pat, ob);
   }
   // 3.43 · «Empezar de cero» (al final de «1 · Tu papel»): deja este dibujo como la primera vez (el papel, la obra, el trazado,
@@ -2545,9 +2562,16 @@
     $('cm-barra').max = CAMINO.length; $('cm-barra').value = n;
     const sig = CAMINO.findIndex(c => !hecho[c[0]]);
     $('cm-lista').innerHTML = CAMINO.map(([k, es, en, des, desEn, ir], i) => { const si = !!hecho[k], m = MIN[k], extra = k === 'aplanar' ? tx('1 día', '1 day') : k === 'tinta' ? durTxt(m) + tx(' + 1 h de secado', ' + 1 h to dry') : m ? durTxt(m) : '';
-      return `<li class="cm-paso${si ? ' hecho' : ''}${i === sig ? ' ahora' : ''}"><label class="fila"><input type="checkbox" data-cm="${k}"${si ? ' checked' : ''}> <span><b>${esc(tx(es, en))}</b>${i === sig ? ` <span class="cm-ahora">${tx('· ahora', '· now')}</span>` : ''}${si ? `<span class="sr-only"> (${tx('hecho', 'done')})</span>` : ''}<br><span class="muted">${esc(tx(des, desEn))}${extra ? ' · ' + extra : ''}</span></span></label>${ir ? `<button type="button" class="cm-ir" data-ir="${i}" aria-label="${esc(tx('Ir a: ', 'Go to: ') + tx(es, en))}">${tx('Ir', 'Go')} ›</button>` : ''}</li>`; }).join('');
+      const texto = k === 'marco' && planObra(pat) ? tx('En «Tu papel › Diseño»: el marco, la hoja y el corte.', 'In «Your paper › Design»: the frame, sheet and cut.') : tx(des, desEn);
+      return `<li class="cm-paso${si ? ' hecho' : ''}${i === sig ? ' ahora' : ''}"><label class="fila"><input type="checkbox" data-cm="${k}"${si ? ' checked' : ''}> <span><b>${esc(tx(es, en))}</b>${i === sig ? ` <span class="cm-ahora">${tx('· ahora', '· now')}</span>` : ''}${si ? `<span class="sr-only"> (${tx('hecho', 'done')})</span>` : ''}<br><span class="muted">${esc(texto)}${extra ? ' · ' + extra : ''}</span></span></label>${ir ? `<button type="button" class="cm-ir" data-ir="${i}" aria-label="${esc(tx('Ir a: ', 'Go to: ') + tx(es, en))}">${tx('Ir', 'Go')} ›</button>` : ''}</li>`; }).join('');
     $('cm-lista').onchange = e => { const c = e.target.closest('[data-cm]'); if (!c) return; if (c.checked) hecho[c.dataset.cm] = new Date().toISOString().slice(0, 10); else delete hecho[c.dataset.cm]; guardar(); caminoObra(pat, G); const v = $('cm-lista').querySelector(`[data-cm="${c.dataset.cm}"]`); if (v) v.focus(); };
-    $('cm-lista').onclick = e => { const b = e.target.closest('[data-ir]'); if (!b) return; const ir = CAMINO[+b.dataset.ir][5]; irA(pat, ir[0], ir[1]); };
+    $('cm-lista').onclick = e => {
+      const b = e.target.closest('[data-ir]');
+      if (!b) return;
+      const [k, , , , , ir] = CAMINO[+b.dataset.ir];
+      if (k === 'marco' && planObra(pat)) abrirPlanObra(pat);
+      else irA(pat, ir[0], ir[1]);
+    };
     materialesObra(pat, G);
   }
   // 3.42 · Lo que hay que comprar para esta obra, en grupos; también como texto para compartir
@@ -2582,6 +2606,12 @@
     const texto = `${tx('Para la obra', 'For the work')} «${pat.nombre}» (${nCm(G.W)} × ${nCm(G.H)} cm)\n\n` + grupos.map(([h, L]) => `${h}:\n` + L.map(x => '• ' + x).join('\n')).join('\n\n');
     $('mt-comp').onclick = async () => { $('mt-msg').textContent = await DIBUJO.compartirTexto(tx('Lo que necesitas', 'What you need'), texto); };
   }
+  function resumenObra(G) {
+    const res = $('ob-res');
+    if (!res) return;
+    const hoja = `${nCm(G.W)} × ${nCm(G.H)} cm`, mosaico = `${nCm(2 * G.hw)} × ${nCm(2 * G.hh)} cm`;
+    res.textContent = G.ok ? tx(`Hoja de ${hoja} · mosaico de ${mosaico} · ${OBRA_MARCO[G.marco][0].toLowerCase()}`, `Sheet: ${hoja} · mosaic: ${mosaico} · ${enT(OBRA_MARCO[G.marco][0]).toLowerCase()}`) : '';
+  }
   function obra(pat, modo) {
     const st = PP(pat.id), o = obraSt(pat), sl = suelto(pat), pro = modo === 'proyecto', po = planObra(pat), cfg = pro || !po;
     const btn = (id, L, lab) => `<div class="ops" role="group" aria-label="${lab}" id="${id}">${L.map(([v, t]) => `<button data-v="${v}">${t}</button>`).join('')}</div>`;
@@ -2605,7 +2635,7 @@
             <p id="mr-txt" role="status" style="margin:8px 0 0" hidden></p><ol class="ob-lista" id="mr-lista"></ol>`}
           </section>
 `;
-    const CFG = `          <section class="tarj"><h2 style="margin-top:0">Tu obra</h2>
+    const CFG = `          <section class="tarj"><h2 style="margin-top:0">${pro ? tx('Hoja de la obra', 'Artwork sheet') : tx('Hoja de la propuesta', 'Proposed sheet')}</h2>
             <p class="muted" style="margin:0 0 8px">Para colgarla, el patrón no se corta donde acaba el papel: se decide dónde se corta, se cierra con un marco y se deja aire alrededor. Los tamaños «Hoja» y «Pliego» son de blocs y pliegos de acuarela; los de «Marco», de marcos de tienda.</p>
             ${btn('ob-p', OBRA_TAM.map(t => [t[0], t[3]]), 'Tamaño de la hoja')}
             <div class="mt" id="ob-or">${btn('ob-o', [['v', 'Vertical'], ['h', 'Horizontal']], 'Orientación')}</div>
@@ -2660,10 +2690,10 @@
             <div id="va-cuerpo"></div>
           </section>`;
     const RES = `          <section class="tarj"><h2 style="margin-top:0">Tu obra</h2><p id="ob-res" style="margin:0"></p>
-            <p style="margin:6px 0 0"><a href="#e/${pat.id}/proyecto">Cambiar la hoja, el corte o el marco, o ver cómo queda colgada, en «1 · Tu papel» ›</a></p></section>`;
-    const PUENTE = `          <section class="tarj"><h2 style="margin-top:0">Empezar por la obra</h2>
-            <p class="muted" style="margin:0 0 8px">Aquí la obra se compone al final. Si quieres trazar, teselar, calcar y pintar ya con sus medidas, empieza por ella.</p>
-            <div class="ops"><button id="ob-plan">Trazar con las medidas de la obra</button></div></section>`;
+            <p style="margin:6px 0 0"><a id="ob-editar" href="#e/${pat.id}/proyecto">Cambiar la hoja, el corte o el marco, o ver cómo queda colgada, en «1 · Tu papel» ›</a></p></section>`;
+    const PUENTE = `          <section class="tarj" id="ob-propuesta" aria-label="${tx('Propuesta de cuadro', 'Artwork proposal')}">
+            <p style="margin:0 0 8px"><strong>${tx('Propuesta de cuadro', 'Artwork proposal')}</strong><br>${tx('Esta vista tiene su propia hoja. Tu papel de práctica conserva sus medidas.', 'This preview has its own sheet. Your practice paper keeps its measurements.')}</p>
+            <div class="ops"><button class="prim" id="ob-plan">${tx('Planificar el cuadro en «Tu papel»', 'Plan the artwork in «Your paper»')}</button></div></section>`;
     const PASOS = `          <section class="tarj"><h2 style="margin-top:0">Cómo se hace esta obra</h2><ul class="ob-lista" id="ob-pasos"></ul>
             <div class="ops mt"><button class="prim" id="ob-sig">Siguiente: trazar ›</button></div></section>`;
     const FIN = `          <section class="tarj"><h2 style="margin-top:0">Plantilla e imagen de la obra</h2>
@@ -2712,10 +2742,10 @@
     $('etapa').innerHTML = `
       <div class="cz">
         <div class="panel" style="order:2">
-${CAM}${cfg ? MK + CFG : RES}
+${po ? '' : PUENTE}${CAM}${cfg ? MK + CFG : RES}
           <section class="tarj"${po && !pro ? ' hidden' : ''}><h2 style="margin-top:0">Medidas para dibujarla</h2><ul class="medidas" id="ob-lista"></ul></section>
 ${VER}${pro && !Object.keys(st.colores || {}).length ? '' : VAL}
-${pro ? PASOS : FIN + (po ? '' : PUENTE)}
+${pro ? PASOS : FIN}
         </div>
         <div class="lienzo fijo" style="order:1"><div class="papel-vista" id="ob-vista"></div><p class="muted ob-ley" id="ob-ley"></p></div>
       </div>`;
@@ -2734,8 +2764,10 @@ ${pro ? PASOS : FIN + (po ? '' : PUENTE)}
       BOT.forEach(b => b.disabled = false);
       if ($('ob-luz')) $('ob-luz').disabled = false;
       const S = obraSVG(pat, G);
-      $('ob-vista').innerHTML = `<svg class="dib ob-dib" viewBox="${S.vb}" role="img" aria-label="${esc(`Vista de la obra: ${pat.nombre} en una hoja de ${nCm(G.W)} × ${nCm(G.H)} cm, con ${OBRA_MARCO[G.marco][0].toLowerCase()}`)}">${S.cuerpo}</svg>`;
-      $('ob-ley').textContent = (Object.keys(st.colores || {}).length ? '' : 'Aún no has pintado: la vista saldrá con tus colores de «5 · Pintar». ') + 'A rayas, la ventana del paspartú; en cursiva, dónde firmar.';
+      const tituloVista = po ? tx('Vista de la obra', 'Artwork preview') : tx('Propuesta de cuadro', 'Artwork proposal');
+      const hoja = `${nCm(G.W)} × ${nCm(G.H)} cm`;
+      $('ob-vista').innerHTML = `<svg class="dib ob-dib" viewBox="${S.vb}" role="img" aria-label="${esc(`${tituloVista}: ${pat.nombre} · ${hoja}`)}">${S.cuerpo}</svg>`;
+      $('ob-ley').textContent = (po ? '' : `${tituloVista} · ${hoja}. `) + (Object.keys(st.colores || {}).length ? '' : 'Aún no has pintado: la vista saldrá con tus colores de «5 · Pintar». ') + 'A rayas, la ventana del paspartú; en cursiva, dónde firmar.';
       if ($('ob-r-f')) $('ob-r-f').hidden = !(po && G.sinRed);
       if ($('ob-medio')) $('ob-medio').closest('label').hidden = !!G.sinRed || !(+o.n > 0);
       if (!sl && $('ob-txt')) $('ob-txt').textContent = G.sinRed ? 'La red de este patrón no tiene repeticiones en horizontal y en vertical: se llena el hueco.' : G.falta ? 'Con esta pieza no cabe ni media repetición: sube las repeticiones a lo ancho o elige una hoja mayor. Mientras, se llena el hueco.' : G.sim ? `Cada borde pasa por centros de piezas: ${nCm(G.cols)} repeticiones a lo ancho y ${nCm(G.filas)} a lo alto. Lo que sobra va al aire.` : 'El patrón llena todo el hueco y se corta donde caiga: los bordes pueden quedar distintos.';
@@ -2756,7 +2788,7 @@ ${pro ? PASOS : FIN + (po ? '' : PUENTE)}
       }
       const M = { w: G.W, h: G.H, m: Math.max(1, Math.min(G.aire, 2)) }; if ($('ob-a4')) $('ob-a4').hidden = DIBUJO.cabeEnA4(M);
       if ($('ct-med') && !$('ct-med').dataset.mano) $('ct-med').value = medObra(G);
-      if ($('ob-res')) $('ob-res').textContent = `Hoja de ${nCm(G.W)} × ${nCm(G.H)} cm · mosaico de ${nCm(2 * G.hw)} × ${nCm(2 * G.hh)} cm · ${OBRA_MARCO[G.marco][0].toLowerCase()}`;
+      resumenObra(G);
       if (po) enviarTrazar(pat, medidas(pat));
       // 3.24 · La forma y la composición, la banda, la obra colgada, las medidas de control y la prueba de valores
       if ($('fo-txt')) $('fo-txt').textContent = [
@@ -2799,7 +2831,8 @@ ${pro ? PASOS : FIN + (po ? '' : PUENTE)}
     const cambiar = (k, v) => { if (k === 'n' && po && !(v >= 1)) { v = 1; if ($('ob-n')) $('ob-n').value = '1'; } if (k === 'hojas' || k === 'hoja') v = +v; if (k === 'hojas') o.hoja = 0; o[k] = v; guardar(); pintar(); };
     if ($('ob-medio')) { $('ob-medio').checked = !!o.medio; $('ob-medio').onchange = e => cambiar('medio', e.target.checked); }
     if ($('ob-r')) { $('ob-r').value = o.r > 0 ? String(o.r) : ''; $('ob-r').onchange = e => { const v = parseFloat(String(e.target.value).replace(',', '.')); if (v > 0) cambiar('r', Math.min(60, v)); }; }
-    if ($('ob-plan')) $('ob-plan').onclick = () => { ponerPlan(pat, 'obra'); location.replace('#e/' + pat.id + '/proyecto'); };
+    if ($('ob-plan')) $('ob-plan').onclick = () => abrirPlanObra(pat);
+    if ($('ob-editar')) $('ob-editar').onclick = e => { e.preventDefault(); abrirPlanObra(pat); };
     [['ob-p', 'p'], ['ob-o', 'o'], ['ob-corte', 'corte'], ['ob-centro', 'centro'], ['ob-marco', 'marco'], ['ob-forma', 'forma'], ['ob-comp', 'comp'], ['ob-rot', 'rot'], ['ob-pauta', 'pauta'], ['ob-cmp', 'cmp'], ['ob-hojas', 'hojas'], ['ob-hoja', 'hoja']].forEach(([id, k]) => { if ($(id)) $(id).onclick = e => { const b = e.target.closest('button'); if (b) cambiar(k, b.dataset.v); }; });
     if ($('ob-rottxt')) { $('ob-rottxt').value = o.rotTxt || ''; $('ob-rottxt').oninput = e => cambiar('rotTxt', e.target.value.slice(0, 80)); }
     [['ob-w', 'w'], ['ob-h', 'h'], ['ob-aire', 'aire'], ['ob-n', 'n'], ['ob-roth', 'rotH']].forEach(([id, k]) => { const i = $(id); if (!i) return; if (i.tagName === 'SELECT' && ![...i.options].some(op => op.value === String(o[k]))) { const op = new Option(id === 'ob-aire' ? String(o[k]).replace('.', ',') + ' cm' : String(o[k]), String(o[k])); const sig = [...i.options].find(x => +x.value > +o[k]); i.add(op, sig || null); }  /* 3.28: un valor guardado que no está en el menú se añade en su sitio */ i.value = String(o[k]); i.onchange = () => { const v = parseFloat(String(i.value).replace(',', '.')); if (isFinite(v) && v >= 0) cambiar(k, v); else i.value = String(o[k]); }; });

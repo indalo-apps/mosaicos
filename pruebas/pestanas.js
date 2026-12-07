@@ -35,7 +35,7 @@ const AXE = fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
     ok(e.tabs.join() === 'Paso a paso,Diseño,Medidas,Verla,Exponer' && e.vis.join() === 'camino', `${n} · Obra: cinco pestañas (3.42: «Paso a paso» delante), empieza en Paso a paso`);
     ok(tiene(e.tarj.camino, 'Mi obra, paso a paso') && tiene(e.tarj.camino, 'Lo que necesitas'), `${n} · Obra: el camino y la lista de materiales en Paso a paso`);
     ok(e.sueltas === 0, `${n} · Obra: ninguna tarjeta con título fuera de las pestañas`);
-    ok(tiene(e.tarj.diseno, 'Tu marco') && tiene(e.tarj.diseno, 'Tu obra') && tiene(e.tarj.diseno, 'El marco'), `${n} · Obra: Tu marco, Tu obra y el marco en Diseño`);
+    ok(tiene(e.tarj.diseno, 'Tu marco') && tiene(e.tarj.diseno, 'Hoja de la propuesta') && tiene(e.tarj.diseno, 'El marco'), `${n} · Obra: el marco y la hoja de la propuesta se ajustan en Diseño`);
     ok(tiene(e.tarj.medidas, 'Medidas para dibujarla') && tiene(e.tarj.medidas, 'Medidas de control') && tiene(e.tarj.medidas, 'Plantilla e imagen'), `${n} · Obra: medidas, control y plantilla en Medidas`);
     ok(tiene(e.tarj.ver, 'Verla colgada') && tiene(e.tarj.ver, 'Prueba de valores'), `${n} · Obra: verla colgada y prueba de valores en Verla`);
     ok(tiene(e.tarj.exponer, 'Presentarla') && tiene(e.tarj.exponer, 'Cartela') && tiene(e.tarj.exponer, 'Acabar y exponer') && /Tu dibujo en fotos/.test(e.tarj.exponer.slice(-1)[0]), `${n} · Obra: presentarla, cartela, acabar y fotos en Exponer`);

@@ -165,6 +165,9 @@ label.fila{min-height:44px}label.fila input[type=checkbox]{width:28px;height:28p
 #v-alicatados .pat,.tarjeta{display:grid;grid-template-columns:104px minmax(0,1fr);gap:12px;align-items:center;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px;min-height:0;height:100%;color:var(--ink)}
 #v-alicatados .pat>svg,#v-alicatados .pat>.mini-hueco,.tarjeta>svg{width:104px;height:104px;aspect-ratio:1;border-radius:10px;flex:none}
 .tarjeta>svg{background:var(--d-fondo,#fffdf8);border:1px solid var(--line)}
+/* 3.51: miniatura «tinta sobre papel» de Estrellas y Rosetas: papel crema y tinta oscura también en modo oscuro */
+svg.dib.mini-tinta{background:#fbf7ee;border:1px solid #e0d8c6;color:#2a2620;--line:#d9d0bd}
+svg.dib.mini-tinta .t0{stroke:#2a2620}
 #v-alicatados .pat>span{padding:0;min-width:0}
 #v-alicatados .pat b,.tarjeta b,.reco-txt>b{font:600 calc(20px * var(--esc,1))/1.15 Alegreya,Georgia,serif;letter-spacing:.1px}
 #v-alicatados .pat:hover,.tarjeta:hover{border-color:var(--accent)}

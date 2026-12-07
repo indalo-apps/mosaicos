@@ -9,7 +9,7 @@ window.COLECCION = {
   piezaTxt: p => `Pieza: ${p.pieza}`,
   fechaLista: p => `pack de ${p.fecha}`, fechaFicha: p => p.fecha,
   credito: p => `Rosetas (Samira Mian, ${p.pack})`,
-  autor: 'Samira Mian', dePieza: 'del pack', otroColor: true, rotulosAntes: false,
+  autor: 'Samira Mian', dePieza: 'del pack', otroColor: true, rotulosAntes: false, miniTinta: true,
   consejos: () => `<li><b>Qué necesitas:</b> compás, regla, lápiz, goma y un rotulador o lápiz de color para el dibujo final.</li>
         <li><b>Cada patrón tiene cuatro etapas:</b> trazar la pieza paso a paso, teselar (ver cómo se repite), colorear el mosaico en la pantalla y pasarlo al papel con las medidas de tu hoja.</li>
         <li><b>Una pieza que se repite:</b> se dibuja una sola pieza (un hexágono, un cuadrado…) y se calca en papel vegetal para repetirla. Las líneas pasan de una pieza a la siguiente.</li>

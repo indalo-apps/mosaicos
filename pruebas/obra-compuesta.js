@@ -1,7 +1,7 @@
 // 3.24 · La obra compuesta: verla colgada, prueba de valores, medidas de control, zócalo con almenillas, cinta entrelazada,
 // otros formatos (cuadrado, tondo, octógono, arco, díptico y tríptico) y banda para rotular, en las tres colecciones y en los dos idiomas.
 // Uso: node pruebas/con-servidor.js pruebas/obra-compuesta.js   (FOTOS=/carpeta guarda capturas)
-const { chromium } = require('playwright');
+const { chromium } = require('playwright'); require('./abrir-pestanas-nuevas')(chromium);   // 3.54: Tu papel en pestañas
 let ok = 0, mal = 0; const comp = (c, m) => c ? ok++ : (mal++, console.log('✗ ' + m));
 const num = s => +String(s).replace(',', '.');
 (async () => {
@@ -21,7 +21,7 @@ const num = s => +String(s).replace(',', '.');
       await p.goto(U + pg + '#e/' + id + '/proyecto'); await p.waitForTimeout(500);
       await clic('#plan [data-v="obra"]'); await p.waitForSelector('#fo-tarj', { timeout: 8000 }).catch(() => {});
       const suelto = !(await p.$('#fo-tarj'));
-      comp(await p.isVisible('#pa-tarj') && await p.isVisible('#co-tarj') && await p.isVisible('#ro-tarj'), `${T}: faltan las tarjetas nuevas`);
+      comp(!!(await p.$('#pa-tarj')) && !!(await p.$('#co-tarj')) && !!(await p.$('#ro-tarj')), `${T}: faltan las tarjetas nuevas`);
       // ---- 1 · Verla colgada: una pared con el cuadro; al comparar, dos
       comp(await p.$$eval('#pa-vista .ob-ventana', l => l.length) === 1 && await p.$$eval('#pa-vista image.ob-cuadro', l => l.length && l.every(i => /^data:image\/svg/.test(i.getAttribute('href'))))  && await p.$$eval('#pa-txt li', l => l.length) === 2, `${T}: la pared no lleva un cuadro y su texto`);
       const colg = (await p.textContent('#pa-txt li')).match(/[\d.,]+ × [\d.,]+/)[0].split(' × ').map(num);

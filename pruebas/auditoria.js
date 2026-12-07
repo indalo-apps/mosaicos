@@ -24,7 +24,7 @@ let mal = 0; const ok = (c, t) => { console.log((c ? '✓ ' : '✗ ') + t); if (
   const ir = async (u, ms = 1600) => { await p.goto(URL0 + u); await p.waitForTimeout(ms); };
 
   // 6 y 8 · Tu papel: dónde va la pieza en la hoja, y sin marcapáginas (va en Calcar)
-  await ir('alicatados.html#e/zaguan/proyecto');
+  await ir('alicatados.html#e/zaguan/proyecto'); await p.click('[data-pp="medidas"]');   // 3.54: las medidas, en su pestaña
   const tp = await p.evaluate(() => ({ lista: document.getElementById('lista').checkVisibility() ? document.getElementById('lista').innerText : '', marca: document.getElementById('mp-a').checkVisibility(), bordes: document.querySelectorAll('#vista .borde-pieza').length }));
   ok(/La pieza del centro, en el centro del papel[\s\S]*10,5 cm del borde izquierdo/.test(tp.lista), 'Tu papel dice dónde va la pieza del centro');
   ok(!tp.marca, 'el marcapáginas no sale en Tu papel');

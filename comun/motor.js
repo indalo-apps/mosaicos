@@ -497,8 +497,8 @@ const TERMINAR = (function () {
     const HE = etapasHechas(pat);
     main.innerHTML = `
       ${COL.deMosaicos ? `<div class="ficha-m"><h1>${esc(pat.nombre)}<span class="sub"><a class="mapa-l" href="https://www.google.com/maps/search/?api=1&amp;query=${encodeURIComponent(pat.lugar + ', ' + pat.ciudad)}" target="_blank" rel="noopener">${esc(pat.lugar)}, ${esc(pat.ciudad)}<span class="sr-only"> (ver en Google Maps)</span></a> · ${esc(COL.fechaFicha(pat))}</span></h1></div>` : `<div class="ficha">${mini(pat)}<div><h1>${esc(pat.nombre)}</h1><a class="mapa" href="https://www.google.com/maps/search/?api=1&amp;query=${encodeURIComponent(pat.lugar + ', ' + pat.ciudad)}" target="_blank" rel="noopener"><span class="pin" aria-hidden="true">📍</span><span><u>${esc(pat.lugar)}, ${esc(pat.ciudad)}</u> · ${esc(COL.fechaFicha(pat))}<span class="sr-only"> (ver en Google Maps)</span></span></a></div></div>`}
-      ${etapa === 'trazar' ? `<p class="intro">${esc(pat.intro)}</p>` : ''}
       <div class="etapas" role="tablist" aria-label="Etapas">${ET.map(([k, t], i) => `<button role="tab" aria-selected="${k === etapa}" data-et="${k}"${HE[k] ? ' class="hecha"' : ''}><span class="n" aria-hidden="true">${HE[k] ? '✓' : i + 1}</span>${t}${HE[k] ? `<span class="sr-only"> (${tx('hecha', 'done')})</span>` : ''}</button>`).join('')}</div>
+      ${etapa === 'trazar' ? `<p class="intro">${esc(pat.intro)}</p>` : ''}
       ${planObra(pat) ? '<p class="muted prog" id="prog" role="status"></p>' : ''}
       <div id="etapa" role="tabpanel"></div>
       ${planObra(pat) ? '' : '<p class="muted prog prog-pie" id="prog"></p>'}`;

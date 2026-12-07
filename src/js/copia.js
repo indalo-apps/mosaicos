@@ -11,7 +11,7 @@ const COPIA = (function () {
   async function hacer() {
     const datos = {}; for (const k of claves()) datos[k] = localStorage.getItem(k);
     const fotos = [];
-    try { for (const x of await FOTOS.lista()) { const m = Object.assign({}, x); delete m.blob; m.img = await aTexto(x.blob); fotos.push(m); } } catch (e) { }
+    for (const x of await FOTOS.lista(null, true)) { const m = Object.assign({}, x); delete m.blob; m.img = await aTexto(x.blob); fotos.push(m); }
     const v = document.querySelector('meta[name="app-version"]');
     return { app: 'mosaicos', copia: 1, version: v ? v.content : '', fecha: new Date().toISOString(), datos, fotos };
   }
@@ -30,17 +30,27 @@ const COPIA = (function () {
   }
   async function leer(file) {
     const c = JSON.parse(await file.text());
-    if (!c || c.app !== 'mosaicos' || !c.datos || typeof c.datos !== 'object') throw new Error('no es una copia de Mosaicos');
-    for (const k of Object.keys(c.datos)) if (!SI.test(k) || typeof c.datos[k] !== 'string') delete c.datos[k];
-    c.fotos = Array.isArray(c.fotos) ? c.fotos.filter(x => x && typeof x.k === 'string' && typeof x.img === 'string' && /^data:image\//.test(x.img)) : [];
+    if (!c || c.app !== 'mosaicos' || !c.datos || typeof c.datos !== 'object' || Array.isArray(c.datos)) throw new Error('no es una copia de Mosaicos');
+    for (const k of Object.keys(c.datos)) if (!SI.test(k) || NO.test(k) || typeof c.datos[k] !== 'string') throw new Error('datos inválidos');
+    if (!Array.isArray(c.fotos) || c.fotos.some(x => !x || typeof x.k !== 'string' || typeof x.img !== 'string' || !/^data:image\/[^;,]+;base64,/.test(x.img) || typeof x.pag !== 'string' || typeof x.id !== 'string' || typeof x.etapa !== 'string' || !Number.isFinite(x.t))) throw new Error('fotos inválidas');
+    if (c.fotos.some(x => !['index.html', 'alicatados.html', 'estrellas.html', 'rosetas.html'].includes(x.pag) || !/^[\w-]+$/.test(x.id) || !Object.hasOwn(FOTOS.ETQ, x.etapa) || typeof x.nombre !== 'string')) throw new Error('datos de foto inválidos');
+    if (new Set(c.fotos.map(x => x.k)).size !== c.fotos.length) throw new Error('fotos duplicadas');
     return c;
   }
   async function poner(c) {
-    for (const k of claves()) localStorage.removeItem(k);
-    for (const k of Object.keys(c.datos)) localStorage.setItem(k, c.datos[k]);
-    let n = 0;
-    for (const x of c.fotos) { try { const m = Object.assign({}, x); delete m.img; m.blob = aBlob(x.img); await FOTOS.restaurar(m); n++; } catch (e) { } }
-    return n;
+    // Preparar todas las imágenes antes de tocar los datos y guardar las claves actuales para deshacer un fallo.
+    const fotos = c.fotos.map(x => { const m = Object.assign({}, x); delete m.img; m.blob = aBlob(x.img); return m; });
+    const anterior = {}; for (const k of claves()) anterior[k] = localStorage.getItem(k);
+    try {
+      for (const k of claves()) localStorage.removeItem(k);
+      for (const k of Object.keys(c.datos)) localStorage.setItem(k, c.datos[k]);
+      await FOTOS.sustituir(fotos); // IndexedDB aplica el borrado y la escritura en una sola transacción.
+    } catch (e) {
+      for (const k of claves()) localStorage.removeItem(k);
+      for (const k of Object.keys(anterior)) localStorage.setItem(k, anterior[k]);
+      throw e;
+    }
+    return fotos.length;
   }
   // ¿Toca avisar? Hay algo tuyo (más de 2 KB guardados) y nunca se ha hecho copia o la última tiene más de 30 días;
   // «Ahora no» lo calla 14 días

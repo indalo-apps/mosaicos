@@ -17,7 +17,7 @@ const enRecta = ([a, b], p, tol = 1e-6) => { const d = G.sub(b, a); return Math.
 const enCirc = (c, p) => Math.abs(G.dist(c.c, p) - c.r) < 1e-6;
 const enArco = (k, p) => { if (Math.abs(G.dist(k.c, p) - k.r) > 1e-6) return false; let a = Math.atan2(p.y - k.c.y, p.x - k.c.x) / G.R; while (a < k.a1 - 1e-6) a += 360; return a <= k.a2 + 1e-6; };
 // Número de pasos de cada pack (sin la portada) y lo que se ha juntado en la app
-const PASOS = { malaga: 12, 'alhambra-barca': 22, thatta: 25, karakhanid: 16, samarcanda: 29, 'el-cairo': 30, magrebi: 28, 'lisboa-rabat': 30 };
+const PASOS = { malaga: 12, 'alhambra-barca': 22, thatta: 25, karakhanid: 16, samarcanda: 29, 'el-cairo': 30, magrebi: 28, 'lisboa-rabat': 30, 'estrella-ocho': 16, 'bayt-kritliya': 22 };
 comprobar(PAT.length >= (ALIC ? 1 : 3), 'Faltan patrones');
 for (const pat of PAT) {
   const n = pat.id;
@@ -221,7 +221,7 @@ if (!EST) {
 {
   const muestras2 = segs => segs.flatMap(([a, b]) => { const n = Math.max(2, Math.ceil(G.dist(a, b) / 0.03)); return [...Array(n + 1)].map((_, i) => G.add(a, G.mul(G.sub(b, a), i / n))); });
   const sobre2 = (S, p) => S.some(([a, b]) => { const d = G.sub(b, a), L = G.len(d); if (L < 1e-12 || Math.abs(G.crs(d, G.sub(p, a))) / L > 1e-5) return false; const t = G.dot(G.sub(p, a), d) / (L * L); return t > -1e-5 && t < 1 + 1e-5; });
-  const esperado = { malaga: [3, [3]], 'alhambra-barca': [4, [2, 4]], thatta: [2, [2]], karakhanid: [2, [2]], samarcanda: [1, []], 'el-cairo': [6, [2, 3, 6]], magrebi: [4, [2, 4]], 'lisboa-rabat': [4, [2, 4]] };
+  const esperado = { malaga: [3, [3]], 'alhambra-barca': [4, [2, 4]], thatta: [2, [2]], karakhanid: [2, [2]], samarcanda: [1, []], 'el-cairo': [6, [2, 3, 6]], magrebi: [4, [2, 4]], 'lisboa-rabat': [4, [2, 4]], 'estrella-ocho': [4, [2, 4]], 'bayt-kritliya': [2, [2, 4]] };
   for (const pat of PAT) {
     const n = pat.id, base = CARAS.motivo(pat), todo = CARAS.desplazamientos(pat, 7).flatMap(d => base.map(([a, b]) => [G.add(a, d), G.add(b, d)]));
     const cerca = p => todo.filter(([a, b]) => Math.hypot(Math.min(a.x, b.x) - p.x, 0) < 9 && G.dist(a, p) + G.dist(b, p) < G.dist(a, b) + 0.2);

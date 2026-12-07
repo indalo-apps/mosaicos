@@ -485,6 +485,101 @@ const PATRONES = (function () {
     });
   })();
 
+  // ---------- 9 y 10 · Pack de diciembre de 2026 (Bayt Kritliya Eightfold) ----------
+  // Las dos salen de la misma construcción (pasos 1 a 12 del pack «Bayt Kritliya 1 unit»), radio 1 = medio lado de la pieza:
+  // cuadrado circunscrito y ocho rectas de la estrella, cada una del punto medio de un lado al punto de la circunferencia
+  // en la diagonal del otro lado (a 22,5° del eje), con t = tan 22,5° = √2 − 1. La estrella de ocho se queda ahí;
+  // Bayt Kritliya sigue con cuatro circunferencias pequeñas (centro en el cruce de dos rectas de la estrella, C = (−t/2, ½),
+  // hasta el cruce con el eje, (0, t)), cuatro rectas a 22,5° que forman un cuadrado inclinado y los tramos de las esquinas.
+  // Tinta de Bayt Kritliya: medida en las figuras 17 a 22 del pack y ajustada al cruce exacto de la construcción.
+  const BAYT = {
+    p17: [[0.207106781, 0.5, 0.292893219, 0.292893219], [0.414213562, 0.0, 0.5, -0.207106781], [-0.5, 0.207106781, -0.414213562, 0.0], [-0.292893219, -0.292893219, -0.207106781, -0.5], [0.292893219, -0.292893219, 0.5, -0.207106781], [-0.207106781, -0.5, 0.0, -0.414213562], [0.0, 0.414213562, 0.207106781, 0.5], [-0.5, 0.207106781, -0.292893219, 0.292893219]],
+    p18: [[-0.414213562, 0.585786438, 0.0, 0.414213562], [0.292893219, 0.292893219, 0.707106781, 0.121320344], [-0.292893219, 0.292893219, -0.121320344, 0.707106781], [-0.585786438, -0.414213562, -0.414213562, 0.0], [-0.707106781, -0.121320344, -0.292893219, -0.292893219], [0.0, -0.414213562, 0.414213562, -0.585786438], [0.414213562, 0.0, 0.585786438, 0.414213562], [0.121320344, -0.707106781, 0.292893219, -0.292893219]],
+    p19: [[-0.828427125, 1.0, -1.0, 0.585786438], [-0.828427125, 1.0, -0.621320344, 0.5], [0.585786438, 1.0, 1.0, 0.828427125], [-0.121320344, 0.707106781, 0.585786438, 1.0], [-0.621320344, 0.5, -0.414213562, 0.585786438]],
+    p20: [[0.828427125, -1.0, 1.0, -0.585786438], [0.585786438, 0.414213562, 0.5, 0.621320344], [1.0, -0.585786438, 0.707106781, 0.121320344], [1.0, 0.828427125, 0.5, 0.621320344]],
+    p21: [[0.828427125, -1.0, 0.621320344, -0.5], [0.121320344, -0.707106781, -0.585786438, -1.0], [0.621320344, -0.5, 0.414213562, -0.585786438], [-1.0, -0.828427125, -0.585786438, -1.0]],
+    p22: [[-1.0, -0.828427125, -0.5, -0.621320344], [-0.5, -0.621320344, -0.585786438, -0.414213562], [-1.0, 0.585786438, -0.707106781, -0.121320344]]
+  };
+  const OCHO = (function () {
+    const O = P(0, 0), E = cp(0), W = cp(180), N = cp(90), S = cp(270), Q2 = Math.SQRT2;
+    const t = Q2 - 1, s = 1 / Q2;
+    const sq = [P(-1, -1), P(1, -1), P(1, 1), P(-1, 1)], lados = cadena(sq, true);
+    const g4 = els => giros(els, 4, 90, 0);
+    const marcaAbajo = (c, q2) => marca(c, dist(c, q2), q2, 10);
+    const hc = P(0, 1.2), hc2 = P(0, -1.2);
+    // Las dos rectas de la estrella que salen del punto medio de un lado (k: 0 abajo, 1 derecha, 2 arriba, 3 izquierda)
+    const estrella = k => [rotE(seg(S, P(-2 * t, 1)), 90 * k), rotE(seg(S, P(2 * t, 1)), 90 * k)];
+    const dondeEst = ['de abajo', 'de la derecha', 'de arriba', 'de la izquierda'], ladoEst = ['de arriba', 'de la izquierda', 'de abajo', 'de la derecha'];
+    const pasoEst = k => ({ txt: `Donde las diagonales cortan la circunferencia, en el lado ${ladoEst[k]} hay dos puntos. Une el punto medio ${dondeEst[k]} con cada uno de ellos y prolonga las dos líneas hasta el lado ${ladoEst[k]} del cuadrado.`,
+      cons: estrella(k), cuadros: [P(-s, s), P(s, s), P(-2 * t, 1), P(2 * t, 1)].map(p => rotP(p, 90 * k)) });
+    const base = [
+      { txt: 'Traza una línea horizontal y marca el centro. Pincha el compás en él y traza una circunferencia: corta la línea a la derecha y a la izquierda. Su radio es la mitad del lado de la pieza.', cons: [seg(P(-1.15, 0), P(1.15, 0)), circ(O, 1)], compas: [O], cuadros: [E, W] },
+      { txt: 'Con la misma abertura (el radio), pincha en el punto de la izquierda y traza dos arcos largos que corten la circunferencia, uno arriba y otro abajo. Haz lo mismo desde el punto de la derecha.', cons: [arco(W, 1, 45, 100), arco(W, 1, 260, 315), arco(E, 1, 80, 135), arco(E, 1, 225, 280)], compas: [W, E], cuadros: [60, 120, 240, 300].map(a => cp(a)) },
+      { txt: 'Desde los dos puntos marcados de arriba, con la misma abertura, traza dos arcos que se crucen encima de la circunferencia. Haz lo mismo abajo.', cons: [marcaAbajo(cp(60), hc), marcaAbajo(cp(120), hc), marcaAbajo(cp(240), hc2), marcaAbajo(cp(300), hc2)], compas: [60, 120, 240, 300].map(a => cp(a)), cuadros: [hc, hc2] },
+      { txt: 'Une los dos cruces con la regla: es el diámetro vertical, que corta la circunferencia arriba y abajo.', cons: [seg(hc2, hc)], cuadros: [N, S] },
+      { txt: 'Con el radio, pincha en el punto de arriba y traza dos arcos hacia los lados; haz lo mismo desde el de abajo. Se cruzan con los arcos del paso 2 en cuatro puntos, fuera de la circunferencia.', cons: [arco(N, 1, -45, 5), arco(N, 1, 175, 225), arco(S, 1, -5, 45), arco(S, 1, 135, 185)], compas: [N, S], cuadros: sq },
+      { txt: 'Une con la regla cada uno de esos cruces con el de enfrente, pasando por el centro: son las dos diagonales.', cons: [seg(P(-1, -1), P(1, 1)), seg(P(-1, 1), P(1, -1))], cuadros: [P(s, s), P(-s, s), P(-s, -s), P(s, -s)] },
+      { txt: 'Une los cuatro cruces: es un cuadrado que toca la circunferencia en el centro de cada lado. Este cuadrado es la pieza que se repite.', cons: lados, cuadros: [N, E, S, W] },
+      pasoEst(0), pasoEst(1), pasoEst(2), pasoEst(3)
+    ];
+    return { O, E, W, N, S, t, s, sq, lados, g4, base, estrella };
+  })();
+
+  // ---------- 9 · Estrella de ocho (la del pack, de camino a Bayt Kritliya) ----------
+  (function () {
+    const { t, s, sq, g4, base } = OCHO;
+    const h = t / (1 + t);                       // cruce de una recta de la estrella con la diagonal: (−h, h), h = 1 − 1/√2
+    // Por fuera: del borde (−2t, 1) al eje horizontal (−t, 0), y su reflejo hacia abajo; por dentro: de la punta (0, 1) a la diagonal
+    const fuera = k => [seg(P(-2 * t, 1), P(-t, 0)), seg(P(-t, 0), P(-2 * t, -1))].map(x => rotE(x, 90 * k));
+    const dentro = [seg(P(0, 1), P(-h, h)), seg(P(0, 1), P(h, h))];
+    const tramos = els => ({ tinta: els, cuadros: els.flatMap(x => [x.a, x.b]) });
+    L.push({
+      id: 'estrella-ocho', n: 9, nombre: 'Estrella de ocho', lugar: 'Mezquita de al-Azhar (y en Mashhad y Fez)', ciudad: 'El Cairo', fecha: 'diciembre de 2026', pack: '2026 12',
+      div: 8, giro: 90, dificultad: 1, radio: 4.5, vista: 1.3, vistaRep: 2.4,
+      pieza: 'cuadrado', borde: poli(sq, true), rep: { v1: P(2, 0), v2: P(0, 2) },
+      intro: 'La estrella de ocho clásica, que sale de camino a Bayt Kritliya. Un cuadrado que se repite.',
+      pasos: [...base,
+        { txt: 'Ya están todas las líneas de construcción; el cuadrado es el borde de la pieza. Con el rotulador, repasa a la izquierda y a la derecha dos tramos en forma de «<» y de «>»: cada uno va desde donde una línea de la estrella toca el lado de arriba o de abajo hasta donde cruza la línea horizontal.', ...tramos([...fuera(0), ...fuera(2)]) },
+        { txt: 'Haz lo mismo arriba y abajo: dos tramos en forma de «V», desde donde las líneas tocan los lados de la izquierda y de la derecha hasta donde cruzan el diámetro vertical.', ...tramos([...fuera(1), ...fuera(3)]) },
+        { txt: 'Por último, repasa la estrella del centro: desde el punto medio de cada lado, dos tramos hasta donde las líneas cruzan las diagonales.', ...tramos(g4(dentro)) },
+        { rep: true, txt: 'La pieza está terminada. Cálcala en papel vegetal y repítela en filas y columnas (deja marcadas las esquinas para encajarla y bórralas antes de pintar): las líneas pasan de una pieza a otra y entre cuatro estrellas aparecen otras figuras.' },
+        { fin: true, txt: 'El dibujo está terminado.' }]
+    });
+  })();
+
+  // ---------- 10 · Bayt Kritliya (Museo Gayer-Anderson, El Cairo) ----------
+  (function () {
+    const { t, sq, lados, g4, base } = OCHO;
+    const C = P(-t / 2, 0.5), r = dist(C, P(0, t));                 // circunferencia pequeña de arriba
+    const centros = [0, 1, 2, 3].map(k => rotP(C, 90 * k)), ejes = [0, 1, 2, 3].map(k => rotP(P(0, t), 90 * k));
+    const toques = k => [add(C, pol(r, 157.5)), add(C, pol(r, 67.5))].map(p => rotP(p, 90 * k));
+    const incl = k => rotE(cortada(toques(0)[0], 22.5, lados), 90 * k);
+    const esquina = k => rotE(seg(P(-1, 2 - Math.SQRT2), P(-2 * t, 1)), 90 * k);
+    const de = L => L.map(x => seg(P(x[0], x[1]), P(x[2], x[3])));
+    const ext = L => L.flatMap(x => [P(x[0], x[1]), P(x[2], x[3])]);
+    const pasoT = (n, txt) => ({ txt, tinta: de(BAYT['p' + n]), cuadros: ext(BAYT['p' + n]) });
+    L.push({
+      id: 'bayt-kritliya', n: 10, nombre: 'Ocho de Bayt Kritliya', lugar: 'Casa Kritliya (Museo Gayer-Anderson)', ciudad: 'El Cairo', fecha: 'diciembre de 2026', pack: '2026 12',
+      div: 8, giro: 90, dificultad: 3, radio: 7, vista: 1.3, vistaRep: 2.4,
+      pieza: 'cuadrado', borde: poli(sq, true),
+      // La pieza y su reflejo se alternan como en un tablero de ajedrez
+      rep: { v1: P(4, 0), v2: P(2, 2), copias: [[1, 0, 0, 1, 0, 0], [-1, 0, 0, 1, 2, 0]] },
+      intro: 'Una estrella de ocho torcida y cuatro brazos que giran, de la fuente de una casa del siglo XVII. Un cuadrado que se repite reflejado.',
+      pasos: [...base,
+        { txt: 'Hay cuatro puntos donde se cruzan dos líneas de la estrella, cerca del centro y alrededor de él (uno arriba a la izquierda y los demás girando). Pincha el compás en cada uno, ábrelo hasta el cruce más cercano de una de esas líneas con el diámetro y traza una circunferencia pequeña.', cons: centros.map(c => circ(c, r)), compas: centros, cuadros: ejes },
+        { txt: 'Cada circunferencia pequeña corta las dos líneas que pasan por su centro. Une los dos cortes de fuera (los que quedan más lejos del centro de la pieza) y prolonga la línea de lado a lado de la pieza. Las cuatro líneas forman un cuadrado inclinado.', cons: [0, 1, 2, 3].map(incl), cuadros: [0, 1, 2, 3].flatMap(toques) },
+        { txt: 'En cada esquina, une el punto donde una línea del paso anterior toca un lado de la pieza con el punto donde una línea de la estrella toca el lado de al lado, como en la figura.', cons: [0, 1, 2, 3].map(esquina), cuadros: [0, 1, 2, 3].flatMap(k => [esquina(k).a, esquina(k).b]) },
+        pasoT(17, 'Ya están todas las líneas de construcción; el cuadrado es el borde de la pieza. Con el rotulador, repasa cuatro esquinas pequeñas alrededor del centro: son el principio de la estrella de ocho torcida.'),
+        pasoT(18, 'Termina la estrella de ocho torcida con los tramos que pasan por el centro de las circunferencias pequeñas.'),
+        pasoT(19, 'Repasa el brazo de arriba: sale de la estrella, sigue por las líneas inclinadas y las de la estrella y llega al borde de la pieza.'),
+        pasoT(20, 'Repasa el brazo de la derecha: es igual que el de arriba, girado un cuarto de vuelta.'),
+        pasoT(21, 'Repasa el brazo de abajo, girado otro cuarto de vuelta.'),
+        pasoT(22, 'Por último, repasa el brazo de la izquierda: los cuatro brazos giran alrededor de la estrella, sin espejos.'),
+        { rep: true, txt: 'La pieza está terminada. No tiene espejos, solo giros, así que hacen falta dos calcos: uno tal cual y otro dado la vuelta (reflejado). Samira Mian lo calca de un papel vegetal a otro o en un papel doblado. La pieza y su reflejo se alternan como en un tablero de ajedrez; si dibujas directamente 2 × 2 piezas, ese bloque ya se repite sin darle la vuelta.' },
+        { fin: true, txt: 'El dibujo está terminado.' }]
+    });
+  })();
+
   // El porqué de cada paso (3.5, prueba con Málaga): la razón de cada línea, además de dónde va
   const PORQUE = {
     malaga: [
@@ -505,6 +600,7 @@ const PATRONES = (function () {
   const MED = 'Los dos cruces están a la misma distancia de los dos extremos del diámetro: la línea que los une es su mediatriz, que pasa por el centro y es perpendicular, sin usar escuadra.';
   const SEIS = 'El radio cabe exactamente seis veces en la circunferencia: los dos extremos del diámetro y los cuatro cortes de los arcos son seis puntos iguales, sin medir ningún ángulo.';
   const ESQ = 'Cada cruce queda a un radio de distancia de dos puntos vecinos de la circunferencia: por eso es una esquina del cuadrado que la rodea.';
+  const OCHO_PQ = { 1: 'La circunferencia fija el tamaño de la pieza: el cuadrado que la rodea tiene el lado igual a su diámetro.', 3: 'Los dos puntos de arriba están a la misma altura, uno a cada lado: dos arcos iguales trazados desde ellos se cruzan justo encima del centro.', 4: 'Los dos cruces están encima y debajo del centro: la línea que los une es perpendicular a la primera.', 5: ESQ, 6: 'Las diagonales pasan por el centro y parten cada cuarto por la mitad: con los dos diámetros, ocho direcciones iguales.', 7: 'El cuadrado cubre el plano sin huecos, y por eso sirve de pieza.', 8: 'La línea forma con el diámetro vertical un ángulo de 22,5°, la mitad de 45°, sin medirlo: las ocho líneas iguales, dos por lado, hacen la estrella de ocho.' };
   const PORQUE_BASE = {
     'alhambra-barca': { 1: 'La circunferencia fija el tamaño de todo el dibujo; el diámetro da los dos primeros puntos.', 2: MED, 3: 'Con los dos diámetros perpendiculares, la circunferencia queda dividida en cuatro partes iguales.', 4: ESQ,
       6: 'El cuadrado en punta es el que une los cuatro puntos de la circunferencia: repetido punta con punta cubre el plano sin huecos.', 8: 'Los puntos marcados son los cortes de las diagonales con la circunferencia: con los cuatro del principio la dividen en ocho partes iguales, y de ahí sale el octógono.' },
@@ -515,6 +611,8 @@ const PATRONES = (function () {
     samarcanda: { 1: SEIS, 2: 'Los cuatro cortes forman un rectángulo cuyos lados están en la proporción 1 : √3 (el lado corto mide lo mismo que el radio).' },
     'el-cairo': { 1: 'La circunferencia fija el tamaño de la pieza: su radio será también el lado del hexágono.', 2: SEIS, 3: 'Uniendo los seis puntos uno sí y otro no salen dos triángulos iguales cruzados: la estrella de seis.', 5: 'El hexágono cubre el plano sin huecos, y por eso sirve de pieza.', 6: 'Es la circunferencia inscrita en el hexágono: su radio es la distancia del centro a la mitad de un lado, y por eso toca los seis.' },
     magrebi: { 2: 'La circunferencia fija el tamaño de la pieza; la línea da los dos primeros puntos.', 4: 'Los dos puntos de arriba están a la misma altura, uno a cada lado: dos arcos iguales trazados desde ellos se cruzan justo encima del centro.', 5: 'Los dos cruces están encima y debajo del centro: la línea que los une es perpendicular a la primera.', 6: ESQ, 8: 'El cuadrado cubre el plano sin huecos, y por eso sirve de pieza.' },
+    'estrella-ocho': OCHO_PQ,
+    'bayt-kritliya': { ...OCHO_PQ, 12: 'El centro de cada circunferencia es un cruce de dos líneas de la estrella y el radio llega a un cruce con el diámetro: así las cuatro salen iguales, giradas un cuarto de vuelta, sin medir.', 13: 'Las dos líneas que pasan por el centro forman un ángulo recto, así que la recta que une sus cortes va a 22,5°, como las de la estrella: el cuadrado inclinado queda girado y sin espejos, solo con giros.' },
     'lisboa-rabat': { 1: 'La circunferencia fija el tamaño del dibujo; la línea da los dos primeros puntos.', 3: 'Los dos puntos de arriba están a la misma altura, uno a cada lado: dos arcos iguales trazados desde ellos se cruzan justo encima del centro.', 4: 'Los dos cruces están encima y debajo del centro: la línea que los une es perpendicular a la primera.', 5: ESQ, 6: 'Las diagonales pasan por el centro y parten cada cuarto por la mitad: con los dos diámetros, ocho direcciones iguales.' }
   };
   for (const p of L) for (const [k, t] of Object.entries(PORQUE_BASE[p.id] || {})) if (p.pasos[k - 1]) p.pasos[k - 1].porque = t;

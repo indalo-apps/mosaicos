@@ -73,6 +73,9 @@
   const bordeSVG = (p, attrs) => p.borde && p.borde.length ? `<polygon points="${p.borde.map(q => f(q.x) + ',' + f(-q.y)).join(' ')}" ${attrs}/>` : `<circle cx="0" cy="0" r="1" ${attrs}/>`;
   // Mosaico: la tinta de la pieza repetida alrededor (solo lo que cae en la vista de ±h)
   const dentro = (q, h) => Math.abs(q.x) <= h && Math.abs(q.y) <= h;
+  // 3.52 · Lo que se aleja del centro una figura de la pieza de referencia (el paralelogramo de v1 y v2): con piezas reflejadas
+  // de bloque alargado (Bayt Kritliya, 4 × 2), sin esto quedaban huecos en el borde de las miniaturas
+  const alcRep = pat => { const r = pat.rep; if (!r || !r.v1 || !r.v2) return 0; return Math.max(GEO.len(GEO.add(r.v1, r.v2)), GEO.len(GEO.sub(r.v1, r.v2))) / 2; };
   const cajaVe = (c, h) => c[1] >= -h && c[0] <= h && c[3] >= -h && c[2] <= h;
   // Giro del mosaico (1.12): grados en sentido contrario a las agujas del reloj; vale para Teselar, Colorear y la plantilla del mosaico
   // 3.22 · «Empezar por la obra»: con st.plan === 'obra', la hoja, el corte y el tamaño de la pieza salen de la obra (obraGeo) en todas las etapas
@@ -171,7 +174,7 @@
   const pathR = (rr, cls) => rr.length ? `<path class="${cls}" d="${rr.join('')}"/>` : '';
   function mosaico(pat, h, o) {
     o = o || {};
-    const segs = CARAS.motivo(pat), bs = CARAS.bordes(pat), D = CARAS.desplazamientos(pat, h * 1.5 + 1.5), M = GEO.mapE;
+    const segs = CARAS.motivo(pat), bs = CARAS.bordes(pat), D = CARAS.desplazamientos(pat, h * 1.5 + 1.5 + alcRep(pat)), M = GEO.mapE;
     if (o.giro) h *= Math.SQRT2;
     h += o.pad || 0;
     let t = '', b = ''; const lados = new Set(), rectas = {};
@@ -215,7 +218,7 @@
     let r;
     if (suelto(pat)) r = { vb: VB, cuerpo: caras.map(c => camino(c, { x: 0, y: 0 })).join('') + bordeSVG(pat, 'fill="none" stroke="var(--line)" stroke-width="1" vector-effect="non-scaling-stroke"') + tintaFinal(pat).replace(/class="t0"/g, 'class="t0" style="stroke-width:1.5"') };
     else {
-      const h = pat.cinta ? 1 : 1.6, D = CARAS.desplazamientos(pat, h * 1.5 + 1.5); let o = '';
+      const h = pat.cinta ? 1 : 1.6, D = CARAS.desplazamientos(pat, h * 1.5 + 1.5 + alcRep(pat)); let o = '';
       for (const d of D) for (const c of caras) if (cajaVe([c.caja[0] + d.x, c.caja[1] + d.x, c.caja[2] + d.y, c.caja[3] + d.y], h)) o += camino(c, d);
       const m = mosaico(pat, h);
       if (pat.cinta) o += (pat.cinta.o ? `<g class="cinta-g" style="--d-tinta:${pal ? pal.contorno : '#1f1d1a'};--cw:${f(pat.cinta.w + 2 * pat.cinta.o)}">${m}</g>` : '') + `<g class="cinta-g" style="--d-tinta:${pal ? pal.cinta : '#ffffff'};--cw:${f(pat.cinta.w)}">${m}</g>`;
@@ -976,7 +979,7 @@
       return gGiro(g, Rc.lista.map(t => `<path class="cara${t.i === sel ? (mismo(t.d) ? ' sel aqui' : ' sel') : ''}" data-i="${t.i}" d="M${t.v.map(p => f(p.x) + ' ' + f(-p.y)).join('L')}Z" fill="${colorDe(pat, cols, t.i)}"/>`).join('')
         + `<g style="--d-tinta:${L[1]}">${Rc.lista.map(t => el(GEO.poli(t.v, true), 't0')).join('')}</g>`);
     }
-    const D = CARAS.desplazamientos(pat, h * 1.5 + 1.5), fondo = `<rect x="${f(-h)}" y="${f(-h)}" width="${f(2 * h)}" height="${f(2 * h)}" fill="none"/>`;
+    const D = CARAS.desplazamientos(pat, h * 1.5 + 1.5 + alcRep(pat)), fondo = `<rect x="${f(-h)}" y="${f(-h)}" width="${f(2 * h)}" height="${f(2 * h)}" fill="none"/>`;
     let o = '';
     for (const d of D) caras.forEach((c, i) => {
       if (!cajaVe([c.caja[0] + d.x, c.caja[1] + d.x, c.caja[2] + d.y, c.caja[3] + d.y], hv)) return;
@@ -1208,7 +1211,7 @@
     if (ngrupos === 1 && !st.regla) st.regla = 'vecinas';
     // Teclado: las flechas llevan a la pieza de al lado en esa dirección (una copia concreta, la «aquí»)
     const centro = c => GEO.P(c.v.reduce((s, p) => s + p.x, 0) / c.v.length, c.v.reduce((s, p) => s + p.y, 0) / c.v.length);
-    const CO = corteObra(pat), CEN = caras.map(centro), Rc = !CO && recorte(pat), DV = CARAS.desplazamientos(pat, (CO ? CO.h : H) * 1.5 + 1.5);
+    const CO = corteObra(pat), CEN = caras.map(centro), Rc = !CO && recorte(pat), DV = CARAS.desplazamientos(pat, (CO ? CO.h : H) * 1.5 + 1.5 + alcRep(pat));
     // Con el recorte en rombo, solo se va a las figuras de dentro
     const gC = CO ? 0 : giroDe(pat), cajaR = Rc && (gC ? cajaPts(Rc.lista.flatMap(t => t.v.map(q => girar(q, gC)))) : Rc.caja);
     const kR = (i, d) => i + '|' + f(d.x) + ',' + f(d.y), SR = Rc && new Set(Rc.lista.map(t => kR(t.i, t.d))), dentroR = (i, d) => CO ? dentroPoli(GEO.add(CEN[i], d), CO.v) : !Rc || SR.has(kR(i, d));

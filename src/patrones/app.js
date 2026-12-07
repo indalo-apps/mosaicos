@@ -227,7 +227,9 @@
     }
     return llenaCache[pat.id] = r;
   }
+  // 3.51: en Estrellas y Rosetas (COL.miniTinta) la miniatura es «tinta sobre papel»: solo las líneas, finas y oscuras, sin relleno
   function mini(pat) {
+    if (COL.miniTinta) return miniLineas(pat).replace('class="dib"', 'class="dib mini-tinta"').replace(/stroke-width:1\.[46]/g, 'stroke-width:1.35');
     const m = llenaCache[pat.id];
     return m ? `<svg class="dib" viewBox="${m.vb}" aria-hidden="true" style="--d-tinta:currentColor">${m.cuerpo}</svg>` : miniLineas(pat).replace('class="dib"', `class="dib" data-mini="${pat.id}"`);
   }

@@ -331,8 +331,8 @@ function gloImg(t){const m=GLO_IMG[t];if(!m)return '';if(GLO_CACHE[t])return GLO
   const cols=claro?P.nombres.map((_,i)=>m.ks&&m.ks.includes(i)?'#1f5f5b':'#e6dfcf'):pal.cols,over={};if(LN)over[LN.i]='#bdb39c';
   sv=renderLazo(D,{x0,y0,w,h:w,cols,over,ribbon:'#ffffff',outline:'#555',rw:P.rw,ow:P.ow,interlace:P.tipo!=='mosaico'}).replace('width="100%"','width="100%" aria-hidden="true" focusable="false"');
   let extra=LN?LN.svg(w*0.035):'';
-  // el módulo que se repite: recuadro blanco debajo y oscuro a trazos encima, para que se vea sobre cualquier color
-  if(m.modulo){const r=`x="0" y="0" width="${P.W}" height="${P.H}" fill="none"`;extra+=`<rect ${r} stroke="#ffffff" stroke-width="${(w*0.04).toFixed(3)}"/><rect ${r} stroke="#1d2726" stroke-width="${(w*0.022).toFixed(3)}" stroke-dasharray="${(w*0.045).toFixed(3)} ${(w*0.025).toFixed(3)}"/>`;}
+  // el módulo del centro, el que se repite: recuadro blanco debajo y oscuro a trazos encima, para que se vea sobre cualquier color
+  if(m.modulo){const mx=Math.floor((x0+w/2)/P.W)*P.W,my=Math.floor((y0+w/2)/P.H)*P.H,r=`x="${mx}" y="${my}" width="${P.W}" height="${P.H}" fill="none"`;extra+=`<rect ${r} stroke="#ffffff" stroke-width="${(w*0.04).toFixed(3)}"/><rect ${r} stroke="#1d2726" stroke-width="${(w*0.022).toFixed(3)}" stroke-dasharray="${(w*0.045).toFixed(3)} ${(w*0.025).toFixed(3)}"/>`;}
   if(extra)sv=sv.replace(/<\/svg>$/,extra+'</svg>');
   const pie=(m.pie?pie0:tr('Las piezas oscuras, en {n} ({l}).','The dark pieces, in {n} ({l}).')).replace('{n}',P.nombre).replace('{l}',P.lugar);
   return GLO_CACHE[t]=`<figure class="glo-fig"><div class="glo-img">${sv}</div><figcaption>${pie}</figcaption></figure>`;}

@@ -1,0 +1,61 @@
+/* ===== 3.54 · Utilidades (tamaños de papel, calculadora de módulos, escalador y plantilla a tamaño real) ===== */
+.u-wrap{display:flex;flex-direction:column;gap:12px;max-width:820px}
+.u-papel h2{margin:0 0 6px}
+.u-resumen{margin:0 0 10px;font-weight:600}
+.u-fila{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:flex-end}
+.u-c{display:flex;flex-direction:column;gap:4px;min-width:0;font-size:calc(13px * var(--esc,1));color:var(--muted)}
+.u-c input,.u-c select{font:inherit;font-size:calc(15px * var(--esc,1));color:var(--ink);background:var(--btn);border:1px solid var(--line);border-radius:10px;padding:8px 10px;min-height:44px;width:100%;min-width:0}
+.u-c input[type=text]{max-width:170px}
+.u-c select{max-width:100%}
+.u-ancho input{max-width:240px}
+.u-et{display:block;margin:0 0 4px;font-size:calc(13px * var(--esc,1));color:var(--muted)}
+.u-wrap .hint{margin:10px 0 0}
+.u-wrap .msg{margin:0;min-height:0}
+.u-wrap .mt{margin-top:10px}
+.u-wrap button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-t);font-weight:600}
+.u-wrap button:disabled{opacity:.55;cursor:default}
+
+/* Cada herramienta, plegable, con su número */
+.u-tool{background:var(--card);border:1px solid var(--line);border-radius:12px}
+.u-tool>summary{display:flex;align-items:center;gap:12px;min-height:56px;padding:8px 14px;cursor:pointer;list-style:none;border-radius:12px}
+.u-tool>summary::-webkit-details-marker{display:none}
+.u-tool>summary::after{content:"";margin-left:auto;flex:none;width:9px;height:9px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);transition:transform .15s}
+.u-tool[open]>summary::after{transform:rotate(-135deg)}
+.u-tool>summary:hover{background:var(--suave,var(--tipbg))}
+.u-n{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;flex:none;border-radius:50%;border:2px solid var(--accent);color:var(--accent);font-weight:700}
+.u-st{font:600 calc(19px * var(--esc,1))/1.15 Alegreya,Georgia,serif}
+.u-cuerpo{padding:2px 14px 16px}
+.u-cuerpo>.muted:first-child{margin-top:4px}
+@media (prefers-reduced-motion:reduce){.u-tool>summary::after{transition:none}}
+
+/* 1 · La lista de tamaños */
+.u-serie{display:flex;justify-content:center;margin:8px 0 0;color:var(--muted)}
+.u-serie svg{max-width:100%;height:auto;background:#fffdf8;border:1px solid var(--line);color:#6a665c}
+.u-lista{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.u-it{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;align-items:center;padding:6px 2px;border-bottom:1px solid var(--line);min-height:56px}
+.u-nom{font-weight:600;grid-column:1;overflow-wrap:anywhere}
+.u-med{grid-column:1;font-variant-numeric:tabular-nums;color:var(--ink)}
+.u-mm{display:none}
+.u-it button{grid-column:2;grid-row:1/span 2;min-height:44px;min-width:88px;padding:6px 12px}
+.u-it .u-quitar{grid-column:3;background:none}
+.u-it:has(.u-quitar){grid-template-columns:minmax(0,1fr) auto auto}
+@media (min-width:560px){.u-it{grid-template-columns:150px 150px 1fr auto}.u-it:has(.u-quitar){grid-template-columns:150px 150px 1fr auto auto}.u-nom,.u-med{grid-column:auto}.u-mm{display:block;color:var(--muted);font-variant-numeric:tabular-nums}.u-it button{grid-column:auto;grid-row:auto}.u-it .u-quitar{grid-column:auto}}
+.u-nuevo{margin-top:6px}
+
+/* 2, 3 y 4 · Resultados */
+.u-res{margin:12px 0 0}
+.u-dl{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;margin:12px 0 0;padding:10px 12px;background:var(--tipbg);border-radius:10px}
+.u-dl dt{color:var(--muted);font-weight:600}
+.u-dl dd{margin:0;overflow-wrap:anywhere}
+.u-marcas{margin:8px 0 0;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.u-vista{margin-top:12px;display:flex;justify-content:center}
+.u-vista svg{max-width:100%;height:auto;background:var(--card)}
+.u-vista .muted{margin:0}
+.u-otras{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.u-otras li{display:flex;align-items:flex-end;gap:12px}
+.u-fl{align-self:center;padding-top:18px;color:var(--muted)}
+.u-sal{align-self:flex-end;min-height:44px;display:inline-flex;align-items:center;font-weight:600;font-variant-numeric:tabular-nums}
+.u-checks{display:flex;flex-direction:column;gap:2px}
+.u-chk{display:flex;align-items:center;gap:10px;min-height:44px}
+.u-chk input{width:28px;height:28px;flex:none;accent-color:var(--accent)}
+@media (max-width:420px){.u-c input[type=text]{max-width:none}.u-fila>.u-c{flex:1 1 130px}}

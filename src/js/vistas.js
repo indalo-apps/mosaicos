@@ -92,10 +92,11 @@ function alicatados(col){col=col||'alcazar';mostrar('alicatados');tono(col);cons
 // 3.15: Tu papel, Teselar, Calcar y Pintar de los alicatados son ya los del motor común (alicatados.html), como en Estrellas y Rosetas.
 // Aquí queda Trazar (con los pasos del libro, comprobar, entintar y el taller). 3.18: el código de las etapas viejas, borrado.
 const ETAPA_NUEVA={proyecto:'proyecto',teselar:'teselar',imprimir:'papel',colorear:'colorear',obra:'obra'};
-window.etapaNueva=(id,etapa)=>{if(!ETAPA_NUEVA[etapa])return false;location.href='alicatados.html#e/'+id+'/'+ETAPA_NUEVA[etapa];return true;};
+window.etapaNueva=(id,etapa)=>{if(!ETAPA_NUEVA[etapa])return false;location.replace('alicatados.html#e/'+id+'/'+ETAPA_NUEVA[etapa]);return true;};
 // 3.16: abrir un alicatado sin etapa lleva la primera vez a «1 · Tu papel» (el orden del trabajo en papel); después, a Trazar
 const papelTrazar=id=>{try{return (JSON.parse(localStorage.getItem('mosaicos-papel-trazar')||'{}'))[id]||null;}catch(e){return null;}};
-function entradaAlic(id){if(papelTrazar(id))return 'trazado';const h=PATS[id]&&hechoDe(PATS[id]);return h&&(h.t||h.c||h.p)?'trazado':'proyecto';}
+// 3.51 · Un alicatado se abre siempre por el dibujo (Trazar); «Tu papel» queda para la obra o para Calcar
+function entradaAlic(id){return 'trazado';}
 function alicatado(id,etapa){if(!PATS[id]){location.hash='#alicatados';return;}if(window.etapaNueva(id,etapa))return;if(!ETAPAS.includes(etapa))etapa='trazado';
   const antes=MODO.c;MODO.c=null;mostrar('a');tono(PATS[id].coleccion||'alcazar');
   if(PAT.id!==id)cambiarPatron(id);else if(antes||!$('dots').children.length)window.trazadoCambio();

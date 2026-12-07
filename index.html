@@ -7,7 +7,7 @@
   Mosaicos · Lacería con regla y compás (Real Alcázar de Sevilla y la Alhambra)
   © 2026 Carlos Moreno Otto. Todos los derechos reservados.
 -->
-<meta name="app-version" content="3.50">
+<meta name="app-version" content="3.51">
 <meta name="theme-color" content="#1f5f5b" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#15191a" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -544,6 +544,19 @@ a.acceso::after{content:"";flex:none;width:9px;height:9px;margin-right:8px;borde
 .explorar>summary.acceso{border-bottom:1px solid var(--line)}
 .explorar-in{margin:0 0 0 54px;border-top:0}
 .explorar-in .acceso:last-child{border-bottom:0}
+
+/* ===== 3.51 · Arreglos de la auditoría de usabilidad de la 3.47 ===== */
+/* Cabecera igual en las cuatro páginas: con «‹ volver», el Glosario es el libro en cualquier móvil (antes solo por debajo de 350 px) */
+@media (max-width:760px){
+  .cab-top.con-volver .btn-glo{width:44px;padding:0;border-radius:50%;display:flex;align-items:center;justify-content:center}
+  .cab-top.con-volver .btn-glo .glo-ic{display:block;width:22px;height:22px}
+  .cab-top.con-volver .btn-glo .glo-txt{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}}
+/* El último alicatado que abriste ya no lleva borde en la lista de la colección (parecía recomendado) */
+:root[data-monu] #v-alicatados .pat.on{border-color:var(--line);box-shadow:none}
+/* «Empieza aquí»: el recorrido, destacado con borde grueso (no solo color) y antes de las colecciones */
+.accesos.accesos-inicio{margin:0 0 14px;border-top:0}
+.accesos-inicio .acceso{border:2px solid var(--ink);border-radius:14px;padding:10px 12px;background:var(--card)}
+.empieza{display:inline-block;font:700 calc(12px * var(--esc,1))/1.2 "Alegreya Sans",system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;margin-bottom:2px}
 </style>
 <style>:root{--ik-accent:#1f5f5b}</style>
 <style>
@@ -591,6 +604,10 @@ a.acceso::after{content:"";flex:none;width:9px;height:9px;margin-right:8px;borde
 @media (prefers-reduced-motion:no-preference){.ik-nueva{animation:ik-sube .25s ease-out}@keyframes ik-sube{from{transform:translate(-50%,20px);opacity:0}}}
 
 .ik-banner.ik-en-linea{position:static;transform:none;width:auto;max-width:none;margin:0 0 14px;box-shadow:none}
+/* 3.51 (Mosaicos) · El aviso, en una franja baja y con la letra de la app: en un móvil estrecho, sin icono ni la segunda frase */
+.ik-banner{font-family:"Alegreya Sans",system-ui,-apple-system,sans-serif}
+.ik-banner b{font-size:16px}
+@media (max-width:480px){.ik-banner img,.ik-banner .ik-sub{display:none}.ik-banner{padding:4px 2px 4px 14px;gap:6px}}
 </style>
 <style>
 /* ===== Aspecto común de las cuatro páginas (v3.8, © 2026 Carlos Moreno Otto) =====
@@ -866,6 +883,32 @@ button.peligro{border:3px solid currentColor;font-weight:800}
 /* 3.46 · Los enlaces sueltos de una línea («Cambiar el papel o el tamaño de la pieza ›») con su zona de toque de 44 px */
 .tarj p>a:only-child{display:inline-flex;align-items:center;min-height:44px}
 .a-col{min-width:44px}
+
+/* ===== 3.51 · Arreglos de la auditoría de usabilidad de la 3.47 ===== */
+/* Cabecera igual en las cuatro páginas: con «‹ volver», el Glosario es el libro (con su nombre para el lector de pantalla), como en Trazar.
+   Así «‹ Alcázar» cabe entero y en Estrellas y Rosetas nada se sale a 320 px */
+#cab #btn-glo .glo-ic{display:none;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round}
+@media (max-width:760px){
+  #cab:has(#volver:not([hidden])) a#btn-glo.btn-pill,#cab:has(#a-col:not([hidden])) a#btn-glo.btn-pill{width:44px;padding:0;border-radius:50%;display:inline-flex;align-items:center;justify-content:center}
+  #cab:has(#volver:not([hidden])) #btn-glo .glo-ic,#cab:has(#a-col:not([hidden])) #btn-glo .glo-ic{display:block}
+  #cab:has(#volver:not([hidden])) #btn-glo .glo-txt,#cab:has(#a-col:not([hidden])) #btn-glo .glo-txt{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  #cab .volver{flex:0 0 auto}
+}
+/* En la portada de Estrellas y Rosetas, el nombre ya va en grande debajo: en un móvil estrecho la cabecera lleva solo «‹ Mosaicos» */
+@media (max-width:420px){#cab:has(#a-col:not([hidden])) .marca{display:none}}
+/* Subpestañas (Pintar, Calcar, Obra) en una fila y del mismo ancho; si un nombre no cabe, en dos líneas, como las etapas.
+   En inglés los nombres son más largos y siguen pasando a otra fila (3.44) */
+:root:lang(es) .pp-pest{display:grid;grid-template-columns:repeat(var(--n,4),minmax(0,1fr))}
+:root:lang(es) .pp-pest button{white-space:normal;min-width:0;overflow-wrap:normal;hyphens:manual;padding-left:2px;padding-right:2px}
+@media (max-width:340px){:root:lang(es) .pp-pest button{font-size:min(calc(13px * var(--esc,1)),17px)}}
+/* Con cinco en un móvil estrecho no caben en una fila: tres y dos, cada fila a todo lo ancho y con botones iguales */
+@media (max-width:400px){:root:lang(es) .pp-pest:has(>:nth-child(5)){grid-template-columns:repeat(6,minmax(0,1fr))}:root:lang(es) .pp-pest:has(>:nth-child(5))>*{grid-column:span 2;min-width:0}:root:lang(es) .pp-pest:has(>:nth-child(5))>:nth-child(n+4){grid-column:span 3}}
+/* Los botones del dibujo (Deshacer, claro y oscuro, zoom) en una franja debajo: ya no tapan el mosaico */
+/* Los botones del dibujo (Deshacer, claro y oscuro, zoom) ya no tapan el mosaico: van en dos franjas a los lados (Deshacer arriba
+   a la izquierda, zoom abajo a la derecha) y el dibujo, en medio, mide lo mismo de alto que antes */
+.lienzo:has(>.zoom-ui),.lienzo:has(>.sobre){padding-left:56px;padding-right:56px}
+.lienzo>.sobre{top:8px;left:5px;right:auto;flex-direction:column}
+.lienzo>.zoom-ui{bottom:8px;right:5px;flex-direction:column-reverse;align-items:flex-end}
 </style>
 <script>
 /* ===== Idioma (v1.5): español o inglés. «Automático» sigue al móvil (español, catalán, gallego y vasco → español) ===== */
@@ -1011,7 +1054,7 @@ const IK = (function(){
     if (viejo) return;
     const b = document.createElement("div");
     b.id = "ik-banner"; b.className = "ik-banner"; b.setAttribute("role", "region"); b.setAttribute("aria-label", tr("Instalar la app", "Install the app"));
-    b.innerHTML = `<img src="icon-192.png" alt=""><div><b>📲 ${tr("Instálala en tu", "Install it on your")} ${IS_IPAD ? "iPad" : tr("móvil", "phone")}</b>${tr("Tenla en la pantalla de inicio, como una app.", "Keep it on your Home Screen, like an app.")}</div>
+    b.innerHTML = `<img src="icon-192.png" alt=""><div><b>📲 ${tr("Instálala en tu", "Install it on your")} ${IS_IPAD ? "iPad" : tr("móvil", "phone")}</b><span class="ik-sub">${tr("Tenla en la pantalla de inicio, como una app.", "Keep it on your Home Screen, like an app.")}</span></div>
       <button class="ik-btn" data-b="ver">${deferred && !IS_IOS ? tr("Instalar", "Install") : tr("Ver cómo", "Show me how")}</button><button class="ik-bx" data-b="x" aria-label="${tr("No mostrar más", "Don't show again")}">×</button>`;
     b.addEventListener("click", ev => {
       const t = ev.target.closest("[data-b]"); if (!t) return;
@@ -1130,6 +1173,7 @@ addEventListener("pageswap", e => { const v = e.viewTransition; if (v) { v.ready
   <a class="seguir" id="seguir" href="#inicio" hidden></a>
   <section class="aviso-copia" id="aviso-copia" hidden aria-labelledby="aviso-copia-t"><h2 id="aviso-copia-t">💾 Haz una copia de tus dibujos</h2><p>Tus dibujos, colores, obras y fotos están solo en este dispositivo. Guarda una copia en Archivos o en iCloud Drive (al compartir, «Guardar en Archivos»).</p><div class="ops"><button id="aviso-copia-si">Hacer la copia</button><button id="aviso-copia-no">Ahora no</button></div><p class="muted" id="aviso-copia-msg" role="status" aria-live="polite"></p></section>
   <div id="ik-sitio"></div>
+  <div class="accesos accesos-inicio"><a class="acceso acceso-ancho" href="#recorrido"><span class="acc-ic" id="ic-recorrido" aria-hidden="true"></span><span><span class="empieza">Empieza aquí</span><b>Recorrido para empezar</b><small id="n-recorrido"></small></span></a></div>
   <div class="monus">
     <a class="monu" href="#alicatados"><span class="monu-img" id="im-alcazar" aria-hidden="true"></span><span class="monu-txt"><h2>Real Alcázar de Sevilla</h2><small id="n-alcazar"></small></span></a>
     <a class="monu" href="#alhambra"><span class="monu-img" id="im-alhambra" aria-hidden="true"></span><span class="monu-txt"><h2>La Alhambra de Granada</h2><small id="n-alhambra"></small></span></a>
@@ -1137,7 +1181,6 @@ addEventListener("pageswap", e => { const v = e.viewTransition; if (v) { v.ready
     <a class="monu" href="rosetas.html"><span class="monu-img monu-col" style="--col:url(rosetas-icono.svg)" aria-hidden="true"></span><span class="monu-txt"><h2 id="h-mian">Rosetas de Samira Mian</h2><small id="n-mian">Tutorial Packs: rosetas y mosaicos</small></span></a>
   </div>
   <div class="accesos">
-    <a class="acceso acceso-ancho" href="#recorrido"><span class="acc-ic" id="ic-recorrido" aria-hidden="true"></span><span><b>Recorrido para empezar</b><small id="n-recorrido"></small></span></a>
     <a class="acceso acceso-ancho" id="primera-obra" href="alicatados.html?camino#e/toledanos/obra"><span class="acc-ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><rect x="3.5" y="3.5" width="17" height="17" rx="1"/><rect x="7" y="7" width="10" height="10"/><path d="M12 8.5 15.5 12 12 15.5 8.5 12Z"/></svg></span><span><b>Mi primera obra</b><small>De la hoja en blanco al cuadro colgado, paso a paso</small></span></a>
     <a class="acceso" href="#aprender"><span class="acc-ic" id="ic-aprender" aria-hidden="true"></span><span><b>Aprender a trazar</b><small id="n-aprender"></small></span></a>
     <a class="acceso" href="#mis"><span class="acc-ic" id="ic-mis" aria-hidden="true"></span><span><b>Mis dibujos</b><small id="n-mis"></small></span></a>
@@ -1421,7 +1464,7 @@ const ES_EN={
  'Elige la marca de acuarela: la paleta se pasa a sus colores, con el nombre y la referencia de cada uno para comprarlos. El pincel mostrará su carta. Los colores en pantalla son aproximados.':'Choose a watercolor brand: the palette switches to its colors, with the name and reference of each one so you can buy them. The brush will show its chart. On-screen colors are approximate.','Ninguna':'None','Con qué pintar':'What to paint with',
  'Elige tu caja de acuarelas: el pincel mostrará sus colores con su nombre y verás con qué pintura va cada pieza. Los colores en pantalla son aproximados.':'Choose your watercolor set: the brush will show its colors with their names and you will see which paint goes on each piece. On-screen colors are approximate.',
  '🎨 Pasar mis colores a la carta':'🎨 Switch my colors to the chart','Añadir la lista de pinturas de la carta':'Add the list of paints from the chart','⬇️ Descargar':'⬇️ Download','Copiar SVG':'Copy SVG','Actualizando a la versión nueva…':'Updating to the new version…',
- 'Recorrido para empezar':'A path to get started','🖋 Entintar':'🖋 Inking',
+ 'Recorrido para empezar':'A path to get started','Empieza aquí':'Start here','🖋 Entintar':'🖋 Inking',
  'Ya lo he dibujado en papel':'I have drawn it on paper','Pasos del trazado':'Drawing steps','Mantener la pantalla encendida mientras trazo':'Keep the screen on while I draw'
 };
 function traducirPagina(){
@@ -3916,7 +3959,7 @@ function medPaso(){const el=document.getElementById('stepm');if(!el)return;
   let notaPieza='';if(step>0&&P.R&&P.R.red){const a=Math.hypot(...P.R.red.A),b=Math.hypot(...P.R.red.B);if(Math.abs(a-b)>1e-6*Math.max(a,b))notaPieza=`<p class="mp-nota">${tr('Los pasos siguen el recuadro del libro; la pieza que se repite (un rectángulo) la ves marcada en «3 · Teselar».','The steps follow the book’s frame; the repeating piece (a rectangle) is marked in «3 · Tessellate».')}</p>`;}
   el.innerHTML=`<p class="mp-t">${icono('regla')}<b>${tr('Tu papel','Your paper')}</b> <span>· ${P.desc}</span></p><ul>`+L.map(([t,v])=>`<li>${t}: <b>${v}</b></li>`).join('')+'</ul>'+notaPieza+`<p class="mp-mas"><button type="button" class="enlace" id="mp-cambiar">${tr('Cambiar en «1 · Tu papel»','Change it in «1 · Your paper»')}</button></p>`;
   el.hidden=false;
-  document.getElementById('mp-cambiar').onclick=()=>{location.href='alicatados.html#e/'+PAT.id+'/proyecto';};}
+  document.getElementById('mp-cambiar').onclick=()=>{location.replace('alicatados.html#e/'+PAT.id+'/proyecto');};}
 let tinta=false; // v2.18: «Entintar» enseña qué se repasa con tinta; cualquier cambio de paso vuelve al trazado
 function show(){
   tinta=false;pintarTintaUI();
@@ -4744,10 +4787,11 @@ function alicatados(col){col=col||'alcazar';mostrar('alicatados');tono(col);cons
 // 3.15: Tu papel, Teselar, Calcar y Pintar de los alicatados son ya los del motor común (alicatados.html), como en Estrellas y Rosetas.
 // Aquí queda Trazar (con los pasos del libro, comprobar, entintar y el taller). 3.18: el código de las etapas viejas, borrado.
 const ETAPA_NUEVA={proyecto:'proyecto',teselar:'teselar',imprimir:'papel',colorear:'colorear',obra:'obra'};
-window.etapaNueva=(id,etapa)=>{if(!ETAPA_NUEVA[etapa])return false;location.href='alicatados.html#e/'+id+'/'+ETAPA_NUEVA[etapa];return true;};
+window.etapaNueva=(id,etapa)=>{if(!ETAPA_NUEVA[etapa])return false;location.replace('alicatados.html#e/'+id+'/'+ETAPA_NUEVA[etapa]);return true;};
 // 3.16: abrir un alicatado sin etapa lleva la primera vez a «1 · Tu papel» (el orden del trabajo en papel); después, a Trazar
 const papelTrazar=id=>{try{return (JSON.parse(localStorage.getItem('mosaicos-papel-trazar')||'{}'))[id]||null;}catch(e){return null;}};
-function entradaAlic(id){if(papelTrazar(id))return 'trazado';const h=PATS[id]&&hechoDe(PATS[id]);return h&&(h.t||h.c||h.p)?'trazado':'proyecto';}
+// 3.51 · Un alicatado se abre siempre por el dibujo (Trazar); «Tu papel» queda para la obra o para Calcar
+function entradaAlic(id){return 'trazado';}
 function alicatado(id,etapa){if(!PATS[id]){location.hash='#alicatados';return;}if(window.etapaNueva(id,etapa))return;if(!ETAPAS.includes(etapa))etapa='trazado';
   const antes=MODO.c;MODO.c=null;mostrar('a');tono(PATS[id].coleccion||'alcazar');
   if(PAT.id!==id)cambiarPatron(id);else if(antes||!$('dots').children.length)window.trazadoCambio();
@@ -5116,6 +5160,7 @@ velar();
    herramientas/version.js añade aquí cada versión (en español y en inglés). */
 const NOV=(function(){
   const NOVEDADES_EN=[
+    ["3.51",["🧭 Easier to use: “Back” returns to the collection, the header is the same on every page, and nothing spills off small phones in Stars and Rosettes","🚪 Drawings open on Draw, “Start here” on the home page, and a slimmer install banner","🎨 Drawing buttons sit at the sides instead of covering it; Paint and Artwork tabs in even rows"]],
     ["3.50",["🕌 New Alhambra pattern: Gateway of the Mexuar (no. 1, plasterwork). Eight-pointed stars and Nasrid keys, with the book’s two methods: the dynamic grid (A√2 and A) or the 3-3-2-3-2-3-3 grid"]],
     ["3.49",["📖 The Alhambra tile pattern cards now give the book’s pages: Court of the Myrtles (58–61), Comares Tower niches (86–89), Hall of the Boat (91–94), Hall of the Kings no. 28 (142–145) and jambs no. 31 (155–160)"]],
     ["3.48",["📖 A glossary with many more drawings: 25 illustrated terms (6 before). Costadillos and aspillas marked on a zafate; alicatado, mosaic, tessera, tessellate and strapwork shown with the app’s tile patterns; and alfarje, artesonado, armadura, alhanía, qubba, iwan, muqarnas, arista tile, ataujerado, sebka and plasterwork as simple diagrams"]],
@@ -5214,6 +5259,7 @@ const NOV=(function(){
     ["1.1",["📲 Installs on your phone like an app","📶 Works offline","🔄 Updates itself"]],
   ];
   const NOVEDADES_ES=[
+    ["3.51",["🧭 Más fácil de usar: «Atrás» vuelve a la colección, la cabecera es igual en todas las páginas y en Estrellas y Rosetas ya no se sale nada en un móvil pequeño","🚪 Los dibujos se abren por Trazar, «Empieza aquí» en la portada y el aviso de instalar ocupa una franja baja","🎨 Los botones del dibujo van a los lados y no lo tapan; las pestañas de Pintar y Obra, en filas iguales"]],
     ["3.50",["🕌 Alicatado nuevo de la Alhambra: Portada del Mexuar (n.º 1, yesería). Estrellas de ocho y llaves nazaríes, con los dos métodos del libro: la red dinámica (A√2 y A) o la cuadrícula 3-3-2-3-2-3-3"]],
     ["3.49",["📖 Las fichas de los alicatados de la Alhambra dicen ya las páginas del libro: Arrayanes (58–61), tacas de Comares (86–89), la Barca (91–94), Sala de los Reyes n.º 28 (142–145) y jambas n.º 31 (155–160)"]],
     ["3.48",["📖 Glosario con muchos más dibujos: 25 términos ilustrados (antes 6). Los costadillos y las aspillas, marcados sobre un zafate; el alicatado, el mosaico, la tesela, teselar y la lacería, con alicatados de la app; y alfarje, artesonado, armadura, alhanía, qubba, iwán, mocárabe, azulejo de arista, ataujerado, sebka y yesería, con esquemas propios"]],

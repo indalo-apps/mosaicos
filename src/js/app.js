@@ -196,7 +196,7 @@ function medPaso(){const el=document.getElementById('stepm');if(!el)return;
   let notaPieza='';if(step>0&&P.R&&P.R.red){const a=Math.hypot(...P.R.red.A),b=Math.hypot(...P.R.red.B);if(Math.abs(a-b)>1e-6*Math.max(a,b))notaPieza=`<p class="mp-nota">${tr('Los pasos siguen el recuadro del libro; la pieza que se repite (un rectángulo) la ves marcada en «3 · Teselar».','The steps follow the book’s frame; the repeating piece (a rectangle) is marked in «3 · Tessellate».')}</p>`;}
   el.innerHTML=`<p class="mp-t">${icono('regla')}<b>${tr('Tu papel','Your paper')}</b> <span>· ${P.desc}</span></p><ul>`+L.map(([t,v])=>`<li>${t}: <b>${v}</b></li>`).join('')+'</ul>'+notaPieza+`<p class="mp-mas"><button type="button" class="enlace" id="mp-cambiar">${tr('Cambiar en «1 · Tu papel»','Change it in «1 · Your paper»')}</button></p>`;
   el.hidden=false;
-  document.getElementById('mp-cambiar').onclick=()=>{location.href='alicatados.html#e/'+PAT.id+'/proyecto';};}
+  document.getElementById('mp-cambiar').onclick=()=>{location.replace('alicatados.html#e/'+PAT.id+'/proyecto');};}
 let tinta=false; // v2.18: «Entintar» enseña qué se repasa con tinta; cualquier cambio de paso vuelve al trazado
 function show(){
   tinta=false;pintarTintaUI();

@@ -678,7 +678,7 @@ Object.assign(P.zaguan2,{vt:[0,0,12,12],
   // Segundo método (pág. 113): con una cuadrícula de 28 cuadros, con la secuencia 5-9-9-5. El módulo va de centro a centro de las estrellas de las esquinas (23 cuadros).
   const g=1/11.5,ln2=(a,b2)=>[X(a[0]),Y(a[1]),X(b2[0]),Y(b2[1])],caja2=[X(-14*g),Y(-14*g),X(14*g),Y(14*g)];
   const rejilla=()=>{const L=[],F=[];for(let i=-14;i<=14;i++){const v=i*g;(Math.abs(i)===14||Math.abs(i)===9||i===0?F:L).push(ln2([v,-14*g],[v,14*g]),ln2([-14*g,v],[14*g,v]));}
-    const cot=[[-14,-9,5],[-9,0,9],[0,9,9],[9,14,5]].map(([a,b2,n])=>`<text x="${X((a+b2)/2*g)}" y="${Y(-15.3*g)}" font-size="0.75" text-anchor="middle" fill="#2b4f73" font-family="Inter,sans-serif">${n}</text>`).join('');
+    const cot=[[-14,-9,5],[-9,0,9],[0,9,9],[9,14,5]].map(([a,b2,n])=>`<text x="${X((a+b2)/2*g)}" y="${Y(-15.3*g)}" font-size="0.75" text-anchor="middle" fill="#2b4f73" font-family="'Alegreya Sans',sans-serif">${n}</text>`).join('');
     return guia(L,AZ,0.03)+guia(F,'#2b4f73',0.07)+cot;};
   const esquinas=()=>{const L=[],h=2.5*g,r=2.5*s2*g;for(const [cx,cy] of [[1,1],[1,-1],[-1,1],[-1,-1]]){const Q=[[cx-h,cy-h],[cx+h,cy-h],[cx+h,cy+h],[cx-h,cy+h]],D=[[cx+r,cy],[cx,cy+r],[cx-r,cy],[cx,cy-r]];for(const P of [Q,D])for(let i=0;i<4;i++)L.push(ln2(P[i],P[(i+1)%4]));}return L;};
   const RB=9*s2*g,rc=2.5*s2*g;
@@ -720,7 +720,7 @@ Object.assign(P.zaguan2,{vt:[0,0,12,12],
      guia(){return an(ejes(c3),RO,0.07);}},
     {h:'La estructura del módulo',t:'Con los trazos anteriores ya puedes dibujar la estructura lineal del módulo que genera la composición.',c:'Una estrella de ocho en el centro, rodeada de octógonos que se superponen, y un brazo hacia cada esquina.',tipo:'remarcar'},
     {h:'La cinta',t:'Para dibujar la cinta, cuya anchura es 2B, traza paralelas a ambos lados del eje a una distancia B = A/10, siendo A la distancia entre las dos rectas del paso 4. La proporción entre cuerda y calle es 1/4.',c:'La raya azul marca A.',tipo:'cinta',
-     guia(){return `<g stroke="#2b4f73" stroke-width="0.06" fill="#2b4f73">${[[X(-a),Y(-a)-0.25,X(a),Y(-a)-0.25]].map(s=>ln_(s)).join('')}<text x="${X(0)}" y="${Y(-a)-0.45}" font-size="0.55" text-anchor="middle" font-family="Inter,sans-serif" stroke="none">A</text></g>`;}},
+     guia(){return `<g stroke="#2b4f73" stroke-width="0.06" fill="#2b4f73">${[[X(-a),Y(-a)-0.25,X(a),Y(-a)-0.25]].map(s=>ln_(s)).join('')}<text x="${X(0)}" y="${Y(-a)-0.45}" font-size="0.55" text-anchor="middle" font-family="'Alegreya Sans',sans-serif" stroke="none">A</text></g>`;}},
     {h:'Las cintas se cruzan',t:'Una vez obtenido el contorno, solo queda prolongar algunos de sus lados para generar el efecto de lazo: unas cintas parecen pasar sobre otras en un ritmo alterno.',c:'Cada cinta pasa por encima en un cruce y por debajo en el siguiente.',tipo:'cinta',entrelazar:true},
     {h:'Repetir el módulo',t:'La repetición por traslación del módulo permite cubrir el plano.',c:'Si se mira solo el contorno, el módulo se puede dividir en ocho partes iguales y simétricas.',tipo:'piezas',vt:vtG},
     {h:'Girar 45°',t:'Para colocar el diseño en la posición en que aparece en el muro hay que girarlo 45°. En el zócalo los sinos son azules, negros y melados, los alfardones verdes y las piezas en Y, negras.',c:'Prueba otras combinaciones en «5 · Pintar».',tipo:'color',vt:vtG,sinGiro:true}]});

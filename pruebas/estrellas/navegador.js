@@ -30,7 +30,7 @@ async function axe(p, donde) {
     if (tema === 'light' && w < 700) {
       const r = await p.evaluate(async () => {
         const texto = [...new Set(PATS.map(x => [x.nombre, x.lugar, x.ciudad].join('')).join(''))].join(''), mal = [];
-        for (const fam of ['600 32px "Cormorant Garamond"', '500 16px "Inter"']) { await document.fonts.load(fam, texto); if (!document.fonts.check(fam, texto)) mal.push(fam); }
+        for (const fam of ['600 32px "Alegreya"', '500 16px "Alegreya Sans"']) { await document.fonts.load(fam, texto); if (!document.fonts.check(fam, texto)) mal.push(fam); }
         const faces = [...document.fonts].filter(f => f.status === 'loaded' && /latin-ext|0?100-/i.test(f.unicodeRange)).length;
         return { mal, faces };
       });

@@ -223,7 +223,7 @@ function consSvg(c,n,soloFinal){const [x0,y0,w,h]=c.vb,u=w/100,lt=t=>EN?t[1]:t[0
     if(e.k==='P'){const d='M'+e.pts.map(p=>f(p[0])+' '+f(p[1])).join('L')+(e.cerr?'Z':'');
       if(s==='f')return `<path d="${d}" fill="${e.col}" stroke="#7a5a10" stroke-width="${f(0.25*u)}"${estado==='cur'?' class="fade"':''}/>`;
       return `<path d="${d}" pathLength="1" ${st}/>`;}
-    if(e.k==='p'){if(estado==='fin')return '';const r=0.9*u;return `<g${estado==='cur'?' class="fade"':''}><rect x="${f(e.p[0]-r)}" y="${f(e.p[1]-r)}" width="${f(2*r)}" height="${f(2*r)}" transform="rotate(45 ${f(e.p[0])} ${f(e.p[1])})" fill="#e6f0c8" stroke="#3d7a3a" stroke-width="${f(0.2*u)}"/>${e.l?`<text x="${f(e.p[0]+e.dx*u/1.6)}" y="${f(e.p[1]+e.dy*u/1.6)}" font-size="${f(3.6*u)}" font-family="Inter,sans-serif" font-weight="600" fill="#22201c">${e.l}</text>`:''}</g>`;}
+    if(e.k==='p'){if(estado==='fin')return '';const r=0.9*u;return `<g${estado==='cur'?' class="fade"':''}><rect x="${f(e.p[0]-r)}" y="${f(e.p[1]-r)}" width="${f(2*r)}" height="${f(2*r)}" transform="rotate(45 ${f(e.p[0])} ${f(e.p[1])})" fill="#e6f0c8" stroke="#3d7a3a" stroke-width="${f(0.2*u)}"/>${e.l?`<text x="${f(e.p[0]+e.dx*u/1.6)}" y="${f(e.p[1]+e.dy*u/1.6)}" font-size="${f(3.6*u)}" font-family="'Alegreya Sans',sans-serif" font-weight="600" fill="#22201c">${e.l}</text>`:''}</g>`;}
     return '';};
   let g='';const ps=c.pasos;
   if(soloFinal){ // objetivo: la tinta de todos los pasos (o el último paso si es «solo»)

@@ -82,7 +82,7 @@ const ES_EN={
  "📖 Glosario de términos":"📖 Glossary of terms",
  "Etapas":"Stages",
  "Trazar":"Draw",
- "Teselar":"Tessellate",
+ "Teselar":"Tessel­late",
  "Imprimir":"Print",
  "Columnas":"Columns",
  "Filas":"Rows",

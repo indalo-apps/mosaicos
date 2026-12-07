@@ -36,7 +36,7 @@ const ordenLibro=p=>p.coleccion==='alhambra'?p.num:parseInt(p.pags)||0;
 function pintarGaleria(col){contarGaleria();$('galeria').innerHTML=Object.values(PATS).filter(p=>!col||(p.coleccion||'alcazar')===col).sort((a,b)=>ordenLibro(a)-ordenLibro(b)).map(p=>`<button class="pat${p===PAT?' on':''}" data-pat="${p.id}" aria-pressed="${p===PAT}">${yaMini(p)?miniatura(p):`<span class="mini-hueco" data-mini="${p.id}"></span>`}<span><b>${p.nombre}</b><small>${p.lugar}</small>${datosPat(p)}${chipsHecho(p)}</span></button>`).join('');
   const huecos=[...$('galeria').querySelectorAll('[data-mini]')],sig=()=>{const h=huecos.shift();if(!h)return;if(h.isConnected){const t=document.createElement('span');t.innerHTML=miniatura(PATS[h.dataset.mini]);h.replaceWith(t.firstChild);}setTimeout(sig,0);};setTimeout(sig,30);}
 // 3.42 · El subtítulo de la ficha, como en las demás etapas: lugar y ciudad (con enlace al mapa) · páginas del libro
-function subFicha(P){const ciu=P.coleccion==='alhambra'?'Granada':'Sevilla',fe=P.coleccion==='alhambra'?`n.º ${P.num}`+(P.pags?` · ${tr('págs.','pp.')} ${P.pags}`:''):P.pags?`${tr('págs.','pp.')} ${P.pags}`:'';return `<a class="mapa-l" href="https://www.google.com/maps/search/?api=1&amp;query=${encodeURIComponent(P.lugar+', '+ciu)}" target="_blank" rel="noopener">${P.lugar}, ${ciu}<span class="sr-only"> (${tr('ver en Google Maps','see on Google Maps')})</span></a>${fe?' · '+fe:''}`;}
+function subFicha(P){const ciu=P.coleccion==='alhambra'?'Granada':tr('Sevilla','Seville'),pg=P.pags?`${tr('págs.','pp.')} ${tr(P.pags,String(P.pags).replace(' a ',' to '))}`:'',fe=P.coleccion==='alhambra'?`${tr('n.º','no.')} ${P.num}`+(pg?' · '+pg:''):pg; /* 3.44: en inglés, «Seville» y «pp. 29 to 31», como en las otras etapas */return `<a class="mapa-l" href="https://www.google.com/maps/search/?api=1&amp;query=${encodeURIComponent(P.lugar+', '+ciu)}" target="_blank" rel="noopener">${P.lugar}, ${ciu}<span class="sr-only"> (${tr('ver en Google Maps','see on Google Maps')})</span></a>${fe?' · '+fe:''}`;}
 function cabecera(){$('titulo').innerHTML=PAT.nombre+`<span class="sub">${subFicha(PAT)}</span>`;document.title=PAT.nombre+' · Lacería';$('intro').innerHTML=PAT.intro;$('pie').textContent=PAT.pie;
   document.querySelectorAll('[data-pat]').forEach(b=>{const on=b.dataset.pat===PAT.id;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);});}
 function cambiarPatron(id){if(id===PAT.id)return;guardar();cargar(id);guardar();cabecera();if(window.trazadoCambio)window.trazadoCambio();}
@@ -72,7 +72,7 @@ function layers(step){
   for(const c of [0,5,12,17,24,29]){g+=`<line x1="${c-2.5}" y1="-2.5" x2="${c-2.5}" y2="26.5" stroke="#2b4f73" stroke-width="0.09"/><line x1="-2.5" y1="${c-2.5}" x2="26.5" y2="${c-2.5}" stroke="#2b4f73" stroke-width="0.09"/>`;}
   g+='</g>';
   if(step===1){ // cotas 5-7-5-7-5
-    const m=[0,5,12,17,24,29];for(let i=0;i<5;i++)g+=`<text x="${(m[i]+m[i+1])/2-2.5}" y="-3" font-size="1.2" text-anchor="middle" fill="#2b4f73" font-family="Inter,sans-serif">${m[i+1]-m[i]}</text>`;
+    const m=[0,5,12,17,24,29];for(let i=0;i<5;i++)g+=`<text x="${(m[i]+m[i+1])/2-2.5}" y="-3" font-size="1.2" text-anchor="middle" fill="#2b4f73" font-family="'Alegreya Sans',sans-serif">${m[i+1]-m[i]}</text>`;
   }
   L.push(g);
   // 2 estrellas

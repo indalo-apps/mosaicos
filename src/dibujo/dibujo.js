@@ -217,7 +217,7 @@ const DIBUJO = (function () {
   }
   // La circunferencia de partida en la vista: el radio en rojo con su medida
   const radioEnVista = (cx, cy, R, texto) => `<line x1="${cx}" y1="${cy}" x2="${cx - R * 0.7071}" y2="${cy - R * 0.7071}" stroke="#b3261e" stroke-width="1.5"/>
-        <text x="${cx - R * 0.36}" y="${cy - R * 0.36 - 8}" font-size="13" font-family="Inter,sans-serif" fill="#b3261e" text-anchor="middle" transform="rotate(45 ${cx - R * 0.36} ${cy - R * 0.36 - 8})" paint-order="stroke" stroke="#fff" stroke-width="4">${texto}</text>`;
+        <text x="${cx - R * 0.36}" y="${cy - R * 0.36 - 8}" font-size="13" font-family="'Alegreya Sans',sans-serif" fill="#b3261e" text-anchor="middle" transform="rotate(45 ${cx - R * 0.36} ${cy - R * 0.36 - 8})" paint-order="stroke" stroke="#fff" stroke-width="4">${texto}</text>`;
   // Un elemento del dibujo en el PDF (cm del papel): X, Y pasan de unidades del dibujo a cm
   function poner(doc, e, X, Y, R, g, w, rayas) {
     if (e.t === 'l') doc.linea(X(e.a), Y(e.a), X(e.b), Y(e.b), g, w, rayas);

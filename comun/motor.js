@@ -23,7 +23,7 @@ const TERMINAR = (function () {
       linea(x1, y1, x2, y2, g = 0, wmm = 0.25, rayas) { P.push(`<line x1="${n2(x1 + ox)}" y1="${n2(y1 + oy)}" x2="${n2(x2 + ox)}" y2="${n2(y2 + oy)}" ${tr(g, wmm, rayas)}/>`); },
       circulo(cx, cy, r, g = 0, wmm = 0.25, rayas) { P.push(`<circle cx="${n2(cx + ox)}" cy="${n2(cy + oy)}" r="${n2(r)}" fill="none" ${tr(g, wmm, rayas)}/>`); },
       relleno(pts, g) { if (pts && pts.length > 2) P.push(`<path d="M${pts.map(q => n2(q.x + ox) + ' ' + n2(q.y + oy)).join('L')}Z" fill="${gris(g)}" stroke="none"/>`); },
-      texto(x, y, s, pt = 9, g = 0.25) { P.push(`<text x="${n2(x + ox)}" y="${n2(y + oy)}" font-size="${n2(pt * 2.54 / 72)}" fill="${gris(g)}" font-family="Inter, system-ui, sans-serif">${escX(s)}</text>`); },
+      texto(x, y, s, pt = 9, g = 0.25) { P.push(`<text x="${n2(x + ox)}" y="${n2(y + oy)}" font-size="${n2(pt * 2.54 / 72)}" fill="${gris(g)}" font-family="'Alegreya Sans', system-ui, sans-serif">${escX(s)}</text>`); },
       blob() { return null; },
       // Para la mesa de luz: líneas más gruesas y en negro, que se vean bien a través del papel
       estilo(o) { grueso = o.grueso || 1; negro = !!o.negro; },
@@ -513,7 +513,7 @@ const TERMINAR = (function () {
   // (EST.pestPintar, EST.pestPapel, EST.pestObra). Las tarjetas de la otra etapa del papel (data-m distinto) no se tocan.
   const PESTANAS = {
     colorear: { clave: 'pestPintar', aria: ['Partes de Pintar', 'Parts of Paint'], resto: 'plan', arriba: '#col-msg',
-      t: [['paletas', 'Paletas', 'Palettes', '#paletas, #va-tarj'], ['pincel', 'Pincel', 'Brush', '#muestras, #lineas'], ['acuarelas', 'Mis acuarelas', 'My watercolours', '#cartas, #tarj-mezcla'], ['plan', 'Plan', 'Plan', '#tarj-orden, #tarj-tandas, #tarj-pintar']] },
+      t: [['paletas', 'Paletas', 'Palettes', '#paletas, #va-tarj'], ['pincel', 'Pincel', 'Brush', '#muestras, #lineas'], ['acuarelas', 'Mis acuarelas', 'Watercolours', '#cartas, #tarj-mezcla'], ['plan', 'Plan', 'Plan', '#tarj-orden, #tarj-tandas, #tarj-pintar']] },
     papel: { clave: 'pestPapel', aria: ['Partes de Calcar', 'Parts of Trace'], resto: 'plantillas', modo: 'calcar',
       t: [['medidas', 'Medidas', 'Measurements', '#lista'], ['plantillas', 'Plantillas', 'Templates', '#pq, #marca-tarj'], ['acuarela', 'Al papel', 'To paper', '#cc-sig, #cmp-tarj, #fotos-tarj']] },
     obra: { clave: 'pestObra', aria: ['Partes de la obra', 'Parts of the work'], resto: 'diseno',

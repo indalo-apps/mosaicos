@@ -7,7 +7,7 @@
   Mosaicos · Lacería con regla y compás (Real Alcázar de Sevilla y la Alhambra)
   © 2026 Carlos Moreno Otto. Todos los derechos reservados.
 -->
-<meta name="app-version" content="3.43">
+<meta name="app-version" content="3.46">
 <meta name="theme-color" content="#1f5f5b" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#15191a" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -31,32 +31,37 @@
 <meta property="og:image" content="https://indalo-apps.github.io/mosaicos/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<link rel="preload" href="fonts/cormorant-garamond-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/alegreya-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/alegreya-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <style>
-/* ===== Tipos de letra dentro de la app (v2.8): sin depender de Google y desde el primer uso sin conexión. Licencia SIL OFL (fonts/OFL.txt) ===== */
-@font-face{font-family:"Inter";font-style:normal;font-weight:400;font-display:swap;src:url(fonts/inter-latin-400-normal.woff2) format("woff2")}
-@font-face{font-family:"Inter";font-style:normal;font-weight:500;font-display:swap;src:url(fonts/inter-latin-500-normal.woff2) format("woff2")}
-@font-face{font-family:"Inter";font-style:normal;font-weight:600;font-display:swap;src:url(fonts/inter-latin-600-normal.woff2) format("woff2")}
-@font-face{font-family:"Inter";font-style:normal;font-weight:700;font-display:swap;src:url(fonts/inter-latin-700-normal.woff2) format("woff2")}
-@font-face{font-family:"Cormorant Garamond";font-style:normal;font-weight:500;font-display:swap;src:url(fonts/cormorant-garamond-latin-500-normal.woff2) format("woff2")}
-@font-face{font-family:"Cormorant Garamond";font-style:normal;font-weight:600;font-display:swap;src:url(fonts/cormorant-garamond-latin-600-normal.woff2) format("woff2")}
-@font-face{font-family:"Cormorant Garamond";font-style:italic;font-weight:500;font-display:swap;src:url(fonts/cormorant-garamond-latin-500-italic.woff2) format("woff2")}
-:root{--paper:#f6f2ea;--ink:#22201c;--muted:#6f685d;--line:#ddd5c6;--card:#fffdf8;--accent:#1f5f5b;--btn:#fff;--btn-on:#22201c;--btn-on-t:#fff;--tipbg:#f1ebdf;--tipt:#4d463b;--accent-t:#fff;--esc:1;color-scheme:light}
+/* ===== 3.45 · Tipos de letra dentro de la app: Alegreya (títulos) y Alegreya Sans (texto y medidas, con cifras tabulares). Licencia SIL OFL (fonts/OFL.txt). Cada archivo cubre un margen de pesos, para no descargar más de seis ===== */
+@font-face{font-family:"Alegreya";font-style:normal;font-weight:500 600;font-display:swap;src:url(fonts/alegreya-latin-500-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Alegreya";font-style:normal;font-weight:500 600;font-display:swap;src:url(fonts/alegreya-latin-ext-500-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Alegreya";font-style:italic;font-weight:400 600;font-display:swap;src:url(fonts/alegreya-latin-500-italic.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Alegreya";font-style:italic;font-weight:400 600;font-display:swap;src:url(fonts/alegreya-latin-ext-500-italic.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Alegreya Sans";font-style:normal;font-weight:400;font-display:swap;size-adjust:114%;src:url(fonts/alegreya-sans-latin-400-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Alegreya Sans";font-style:normal;font-weight:400;font-display:swap;size-adjust:114%;src:url(fonts/alegreya-sans-latin-ext-400-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Alegreya Sans";font-style:italic;font-weight:400;font-display:swap;size-adjust:114%;src:url(fonts/alegreya-sans-latin-400-italic.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Alegreya Sans";font-style:italic;font-weight:400;font-display:swap;size-adjust:114%;src:url(fonts/alegreya-sans-latin-ext-400-italic.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Alegreya Sans";font-style:normal;font-weight:500 600;font-display:swap;size-adjust:114%;src:url(fonts/alegreya-sans-latin-500-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Alegreya Sans";font-style:normal;font-weight:500 600;font-display:swap;size-adjust:114%;src:url(fonts/alegreya-sans-latin-ext-500-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Alegreya Sans";font-style:normal;font-weight:700 900;font-display:swap;size-adjust:114%;src:url(fonts/alegreya-sans-latin-700-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Alegreya Sans";font-style:normal;font-weight:700 900;font-display:swap;size-adjust:114%;src:url(fonts/alegreya-sans-latin-ext-700-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+:root{--paper:#f7f7f4;--ink:#22201c;--muted:#63615b;--line:#dad9d3;--card:#ffffff;--accent:#1f5f5b;--btn:#fff;--btn-on:#22201c;--btn-on-t:#fff;--tipbg:#ededea;--tipt:#46453f;--accent-t:#fff;--esc:1;color-scheme:light}
 *{box-sizing:border-box}
-body{margin:0;background:var(--paper);color:var(--ink);font:calc(14px * var(--esc))/1.45 Inter,system-ui,sans-serif;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
-h1{font:600 30px/1.1 "Cormorant Garamond",Georgia,serif;margin:0;letter-spacing:.2px}
+body{margin:0;background:var(--paper);color:var(--ink);font:calc(14px * var(--esc))/1.45 "Alegreya Sans",system-ui,sans-serif;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+h1{font:600 30px/1.1 Alegreya,Georgia,serif;margin:0;letter-spacing:.2px}
 .cab-info p{margin:6px 0 0;color:var(--muted);max-width:820px}
 
 .stage{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;position:sticky;top:calc(var(--alto-tabs,60px) + 10px)}
 .stage svg{display:block;max-height:calc(100vh - 260px);cursor:crosshair}
 
 button,.chip{font:inherit;border:1px solid var(--line);background:var(--btn);border-radius:7px;padding:6px 10px;cursor:pointer;color:var(--ink)}
-button:hover{border-color:#bfb4a0}
+button:hover{border-color:#b8b6ad}
 button.on{background:var(--btn-on);color:var(--btn-on-t);border-color:var(--btn-on)}
 aside{display:flex;flex-direction:column;gap:14px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px}
-.card h2{font:600 13px Inter;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:0 0 10px}
+.card h2{font:600 calc(15px * var(--esc)) "Alegreya Sans",system-ui,sans-serif;color:var(--ink);margin:0 0 10px} /* 3.44: sin mayúsculas espaciadas */
 
 input[type=color]{width:30px;height:28px;border:1px solid var(--line);border-radius:6px;padding:1px;background:var(--btn);cursor:pointer}
 .row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:7px 0}
@@ -79,7 +84,7 @@ input[type=range]{width:130px;accent-color:var(--accent)}
 .btn-redondo[hidden]{display:none}
 .cab-top .btn-casa{color:var(--accent)}
 
-.btn-volver{display:inline-flex;align-items:center;gap:2px;min-height:44px;max-width:62%;padding:0 14px 0 6px;border-radius:22px;border:1px solid var(--line);background:var(--btn);color:var(--accent);text-decoration:none;font:500 calc(16px * var(--esc,1))/1.2 Inter,system-ui,sans-serif;flex:none;order:0}
+.btn-volver{display:inline-flex;align-items:center;gap:2px;min-height:44px;max-width:62%;padding:0 14px 0 6px;border-radius:22px;border:1px solid var(--line);background:var(--btn);color:var(--accent);text-decoration:none;font:500 calc(16px * var(--esc,1))/1.2 "Alegreya Sans",system-ui,sans-serif;flex:none;order:0}
 .btn-volver svg{flex:none}
 .btn-volver span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .btn-volver[hidden]{display:none}
@@ -90,9 +95,9 @@ input[type=range]{width:130px;accent-color:var(--accent)}
 .vista[hidden]{display:none}
 
 .camino{display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;text-decoration:none;color:var(--ink);font:inherit;cursor:pointer;min-height:44px}
-.camino:hover{border-color:#bfb4a0}
+.camino:hover{border-color:#b8b6ad}
 .camino.ancho{grid-column:1/-1}
-.camino h2{font:600 calc(23px * var(--esc))/1.15 "Cormorant Garamond",Georgia,serif;margin:0;color:var(--ink)}
+.camino h2{font:600 calc(23px * var(--esc))/1.15 Alegreya,Georgia,serif;margin:0;color:var(--ink)}
 .camino p{margin:0;color:var(--muted)}
 .cam-n{font-weight:600;color:var(--accent);margin-top:auto}
 .cam-ic svg{width:64px;height:64px;display:block;border-radius:10px}
@@ -101,10 +106,10 @@ input[type=range]{width:130px;accent-color:var(--accent)}
 .seguir svg{width:44px;height:44px;border-radius:8px;flex:none;background:#fff}
 .seguir small{display:block;opacity:.85}
 .seguir b{font-size:calc(17px * var(--esc))}
-.grupo-t{font:600 calc(13px * var(--esc)) Inter;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:20px 0 8px}
+.grupo-t{font:600 calc(15px * var(--esc)) "Alegreya Sans",system-ui,sans-serif;color:var(--ink);margin:20px 0 8px}
 .lista-c{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:8px}
 .lista-c a{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 12px;text-decoration:none;color:var(--ink);min-height:56px}
-.lista-c a:hover{border-color:#bfb4a0}
+.lista-c a:hover{border-color:#b8b6ad}
 .lista-c svg{width:48px;height:48px;flex:none;border-radius:6px}
 .lista-c span{flex:1;min-width:0;overflow-wrap:break-word}
 .lista-c small.idx-l{white-space:normal;display:block} /* 3.16: los lugares largos ya no ensanchan la página */
@@ -142,11 +147,11 @@ section.tab.show{display:block}
 @media (max-width:760px){.tz{grid-template-columns:1fr}}
 .tzside{display:flex;flex-direction:column;gap:12px}
 .dots{display:flex;gap:4px;flex-wrap:wrap}
-.dots-tit{margin:0 0 6px;font-size:.82rem;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)} /* 3.16: que no se confundan con las etapas 1 a 5 */
+.dots-tit{margin:0 0 6px;font-size:1rem;font-weight:600;color:var(--muted)} /* 3.16: que no se confundan con las etapas 1 a 5 */
 .dots button{width:30px;height:30px;padding:0;border-radius:50%;font-size:12px}
-.stepn{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
-.card h3,.card h2.steph{font:600 calc(23px * var(--esc))/1.15 "Cormorant Garamond",Georgia,serif;margin:4px 0 8px;text-transform:none;letter-spacing:0;color:var(--ink)}
-h1 .sub{display:block;font:500 calc(15px * var(--esc))/1.3 Inter,system-ui,sans-serif;color:var(--muted);margin-top:4px;letter-spacing:0}
+.stepn{font-size:13px;color:var(--muted)}
+.card h3,.card h2.steph{font:600 calc(23px * var(--esc))/1.15 Alegreya,Georgia,serif;margin:4px 0 8px;text-transform:none;letter-spacing:0;color:var(--ink)}
+h1 .sub{display:block;font:500 calc(15px * var(--esc))/1.3 "Alegreya Sans",system-ui,sans-serif;color:var(--muted);margin-top:4px;letter-spacing:0}
 
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .card p{margin:0 0 8px}
@@ -161,7 +166,7 @@ h1 .sub{display:block;font:500 calc(15px * var(--esc))/1.3 Inter,system-ui,sans-
 button.peligro{border-color:#b5444b;color:#b5444b}
 /* Carta de acuarela (v1.6) */
 
-.card h3.sub-h{font:600 calc(12px * var(--esc)) Inter;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:14px 0 8px}
+.card h3.sub-h{font:600 calc(15px * var(--esc)) "Alegreya Sans",system-ui,sans-serif;color:var(--ink);margin:14px 0 8px}
 .pintura{display:block;color:var(--muted);font-size:calc(12px * var(--esc));line-height:1.3}
 
 .draw line,.draw polygon,.draw path{stroke-dasharray:1;stroke-dashoffset:1;animation:dr .9s ease forwards}
@@ -170,23 +175,18 @@ button.peligro{border-color:#b5444b;color:#b5444b}
 @keyframes fd{to{opacity:1}}
 .dim{opacity:.4}
 
-.metodo{margin-bottom:10px}.tesela{border-top:1px solid var(--line);margin-top:12px;padding-top:10px}.grupo-ts{font:600 calc(15px * var(--esc,1)) Inter,system-ui,sans-serif;margin:0 0 4px}.tsw{display:inline-block;width:20px;height:20px;border-radius:50%;vertical-align:middle}#tssvg.dibujando{touch-action:none;cursor:crosshair}.metodo[hidden]{display:none}.metodo button{flex:1}
+.metodo{margin-bottom:10px}.tesela{border-top:1px solid var(--line);margin-top:12px;padding-top:10px}.grupo-ts{font:600 calc(15px * var(--esc,1)) "Alegreya Sans",system-ui,sans-serif;margin:0 0 4px}.tsw{display:inline-block;width:20px;height:20px;border-radius:50%;vertical-align:middle}#tssvg.dibujando{touch-action:none;cursor:crosshair}.metodo[hidden]{display:none}.metodo button{flex:1}
 
 /* v2.4: portada con los monumentos */
-.btn-pill{min-height:44px;padding:0 16px;border-radius:22px;border:1px solid var(--line);background:var(--btn);color:var(--ink);font:500 calc(15px * var(--esc,1)) Inter,system-ui,sans-serif;flex:none}
+.btn-pill{min-height:44px;padding:0 16px;border-radius:22px;border:1px solid var(--line);background:var(--btn);color:var(--ink);font:500 calc(15px * var(--esc,1)) "Alegreya Sans",system-ui,sans-serif;flex:none}
 .cab-fija:has(.en-inicio)+.cab-info{padding:0}.cab-fija:has(.en-inicio)+.cab-info h1{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-.portada{position:relative;border-radius:18px;overflow:hidden;margin-bottom:14px;background:#161616}
-.portada-img svg{display:block;width:100%;height:clamp(150px,30vw,260px)}
-.portada-txt{position:absolute;left:0;right:0;bottom:0;top:0;justify-content:flex-end;padding:28px 18px 14px;background:linear-gradient(rgba(10,10,10,0) 15%,rgba(10,10,10,.55) 50%,rgba(10,10,10,.9));color:#fff;display:flex;flex-direction:column}
-.portada-t{font:600 calc(42px * var(--esc,1))/1 "Cormorant Garamond",Georgia,serif;text-shadow:0 1px 8px rgba(0,0,0,.6)}
-.portada-s{font-size:calc(15px * var(--esc,1));opacity:.92;margin-top:4px}
 .monus{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin-bottom:14px}
 .monu{display:flex;flex-direction:column;border-radius:16px;overflow:hidden;background:var(--card);border:1px solid var(--line);text-decoration:none;color:var(--ink)}
-.monu:hover{border-color:#bfb4a0}
+.monu:hover{border-color:#b8b6ad}
 .monu-img svg{display:block;width:100%;height:110px}
 .monu-col{display:block;height:110px;background:var(--col) center/110px 110px repeat-x}
 .monu-txt{padding:12px 14px 14px;display:flex;flex-direction:column;gap:2px}
-.monu-txt h2{font:600 calc(24px * var(--esc,1))/1.1 "Cormorant Garamond",Georgia,serif;margin:0}
+.monu-txt h2{font:600 calc(24px * var(--esc,1))/1.1 Alegreya,Georgia,serif;margin:0}
 .monu-txt small{color:var(--muted);font-size:calc(14px * var(--esc,1))}
 .accesos{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .acceso{display:flex;align-items:center;gap:10px;min-height:64px;padding:10px 12px;border-radius:14px;background:var(--card);border:1px solid var(--line);text-decoration:none;color:var(--ink)}
@@ -197,7 +197,7 @@ button.peligro{border-color:#b5444b;color:#b5444b}
 .lp-prev,.lp-act{display:inline-block;width:28px;border-radius:2px}.lp-prev{height:2px;background:#a7a196}.lp-act{height:5px;background:#1d4ed8;margin-left:10px}
 .capas{display:grid}
 
-details.tesela>summary{list-style:none;cursor:pointer;min-height:44px;display:flex;align-items:center;gap:8px;font:600 calc(15px * var(--esc,1)) Inter,system-ui,sans-serif}
+details.tesela>summary{list-style:none;cursor:pointer;min-height:44px;display:flex;align-items:center;gap:8px;font:600 calc(15px * var(--esc,1)) "Alegreya Sans",system-ui,sans-serif}
 details.tesela>summary::-webkit-details-marker{display:none}
 details.tesela>summary::after{content:"›";margin-left:auto;font-size:22px;transition:transform .2s;color:var(--muted)}
 details.tesela[open]>summary::after{transform:rotate(90deg)}
@@ -230,7 +230,7 @@ button:focus-visible,input:focus-visible{outline:3px solid #e0a526;outline-offse
 @media (prefers-reduced-motion:reduce){.draw line,.draw polygon,.draw path,.fade{animation:none!important;stroke-dashoffset:0!important;opacity:1!important}}
 /* ===== Cabecera con Ajustes ===== */
 .cab-fija{position:sticky}
-.pie-ajustes{display:inline-block;margin-top:10px}
+.pie-ajustes{display:inline-flex;align-items:center;margin-top:10px;min-height:44px;background:none;border:0;padding:0 2px;color:var(--muted);text-decoration:underline;text-underline-offset:3px} /* 3.45: como en las demás páginas, enlace y no caja */
 /* ===== Ventanas (Ajustes y novedades) ===== */
 .dlg{position:fixed;inset:0;z-index:50;background:rgba(10,15,15,.55);display:flex;align-items:flex-end;justify-content:center}
 .dlg[hidden]{display:none}
@@ -246,10 +246,10 @@ button:disabled{opacity:.55}
 .hoja{position:relative;background:var(--card);color:var(--ink);width:100%;max-width:520px;max-height:90vh;overflow:auto;border-radius:18px 18px 0 0;padding:22px 20px calc(18px + env(safe-area-inset-bottom));box-shadow:0 -10px 40px rgba(0,0,0,.25)}
 @media (min-width:640px){.hoja{border-radius:18px}}
 @media (prefers-reduced-motion:no-preference){.hoja{animation:sube .22s ease-out}@keyframes sube{from{transform:translateY(30px);opacity:0}}}
-.hoja h2{font:600 calc(26px * var(--esc))/1.1 "Cormorant Garamond",Georgia,serif;margin:0 50px 6px 0}
+.hoja h2{font:600 calc(26px * var(--esc))/1.1 Alegreya,Georgia,serif;margin:0 50px 6px 0}
 .hoja .x{position:absolute;top:12px;right:12px;width:44px;height:44px;border-radius:50%;padding:0;font-size:16px}
 .grupo{border-top:1px solid var(--line);padding:12px 0}
-.grupo h3{font:600 calc(12px * var(--esc)) Inter;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:0 0 8px}
+.grupo h3{font:600 calc(15px * var(--esc)) "Alegreya Sans",system-ui,sans-serif;color:var(--ink);margin:0 0 8px}
 .grupo p{margin:0 0 8px}
 .ops{display:flex;gap:6px;flex-wrap:wrap}
 .ops button{min-height:44px;padding:8px 14px}
@@ -282,7 +282,7 @@ button:disabled{opacity:.55}
   }
 ul.libros{margin:6px 0 8px;padding-left:1.1em}ul.libros li{margin:4px 0}
 /* ===== Galería con datos (v2.8) ===== */
-#v-alicatados .pat b{font:600 calc(20px * var(--esc,1))/1.15 "Cormorant Garamond",Georgia,serif}
+#v-alicatados .pat b{font:600 calc(20px * var(--esc,1))/1.15 Alegreya,Georgia,serif}
 .pat-datos{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:6px;font-size:calc(12.5px * var(--esc,1));color:var(--muted)}
 .pat-datos>span{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
 .pat .pat-datos svg.ic,#v-alicatados .pat .pat-datos svg.ic{width:1.1em;height:1.1em;margin:0;aspect-ratio:auto;border-radius:0;background:none;flex:none}
@@ -295,7 +295,7 @@ ul.libros{margin:6px 0 8px;padding-left:1.1em}ul.libros li{margin:4px 0}
 #tzsvg{overflow:hidden;touch-action:pan-y}
 #tzsvg.ampliado{touch-action:none;cursor:grab}
 .zoom-ui{display:flex;justify-content:flex-end;gap:6px;margin:-48px 6px 8px 0;position:relative;z-index:3;pointer-events:none;height:40px}
-.zoom-ui button{pointer-events:auto;min-width:40px;height:40px;padding:0 12px;border-radius:20px;font:600 calc(15px * var(--esc,1)) Inter,system-ui,sans-serif;background:var(--card);border:1px solid var(--line);box-shadow:0 2px 6px rgba(0,0,0,.15);color:var(--ink)}
+.zoom-ui button{pointer-events:auto;min-width:40px;height:40px;padding:0 12px;border-radius:20px;font:600 calc(15px * var(--esc,1)) "Alegreya Sans",system-ui,sans-serif;background:var(--card);border:1px solid var(--line);box-shadow:0 2px 6px rgba(0,0,0,.15);color:var(--ink)}
 .zoom-ui button[data-z=mas],.zoom-ui button[data-z=menos]{font-size:20px;padding:0;width:40px}
 @media (pointer:coarse){.zoom-ui{height:44px;margin-top:-52px}.zoom-ui button{min-width:44px;height:44px;border-radius:22px}.zoom-ui button[data-z=mas],.zoom-ui button[data-z=menos]{width:44px}}
 .pat.on .pat-datos,.pat.on .pat-datos .dif{color:inherit}
@@ -415,7 +415,7 @@ html{scroll-padding-top:var(--fijo,0px)}
 .reco-a>svg{width:64px;height:64px;border-radius:8px;flex:none;background:#fff}
 .reco-txt{display:flex;flex-direction:column;gap:2px;min-width:0}
 .reco-txt>small{color:var(--muted);font-size:calc(12.5px * var(--esc,1))}.reco-sig{color:var(--ink)}
-.reco-txt>b{font:600 calc(20px * var(--esc,1))/1.15 "Cormorant Garamond",Georgia,serif}
+.reco-txt>b{font:600 calc(20px * var(--esc,1))/1.15 Alegreya,Georgia,serif}
 .reco-que{font-size:calc(14px * var(--esc,1))}
 .reco .pat-datos svg.ic,.reco .pat-hecho svg.ic{width:1.1em;height:1.1em;margin:0;flex:none}
 .reco-antes{margin:0;padding:8px 12px 10px;border-top:1px solid var(--line);font-size:calc(13.5px * var(--esc,1));color:var(--muted)}
@@ -467,7 +467,7 @@ details.sab2[open]>summary::before{transform:rotate(90deg)}
 .sab2-fila figcaption{font-size:.9rem;margin-top:4px}.sab2-fila>div{flex:1 1 220px}
 .sab2-svg{max-width:100%;height:auto;display:block;background:var(--card);border:1px solid var(--line);border-radius:10px;color:var(--ink)}
 .sab2-svg .l1{fill:none;stroke:currentColor;stroke-width:1.6}.sab2-svg .l2{fill:none;stroke:var(--muted);stroke-width:1;stroke-dasharray:4 3}
-.sab2-svg .l3{fill:none;stroke:currentColor;stroke-width:2.6}.sab2-svg .pt{fill:currentColor}.sab2-svg .tx{fill:currentColor;font:600 12px Inter,system-ui,sans-serif}
+.sab2-svg .l3{fill:none;stroke:currentColor;stroke-width:2.6}.sab2-svg .pt{fill:currentColor}.sab2-svg .tx{fill:currentColor;font:600 12px "Alegreya Sans",system-ui,sans-serif}
 .sab2-svg .sab2-a{fill:rgba(47,79,163,.14)}.sab2-svg .sab2-b{fill:rgba(201,139,43,.18)}.sab2-svg .sab2-ang{font-size:10px;text-anchor:middle;paint-order:stroke;stroke:var(--card);stroke-width:3px}
 .sab2-svg .sab2-hueco{fill:none;stroke:currentColor;stroke-width:1.2;stroke-dasharray:2 3}
 .sab2-svg .sab2-c1{fill:var(--card);stroke:currentColor;stroke-width:1}.sab2-svg .sab2-c2{fill:url(#sab2-tr);stroke:currentColor;stroke-width:1}
@@ -503,6 +503,47 @@ details.sab2[open]>summary::before{transform:rotate(90deg)}
 .sobre-ali{margin-left:28px;margin-right:28px}
 @media (max-width:760px){.sobre-ali{margin-left:14px;margin-right:14px}}
 .mp-ir{color:var(--accent);font-weight:600;text-underline-offset:3px}
+
+/* 3.44 · Texto solo para el lector de pantalla (faltaba aquí: en Trazar se veía «(ver en Google Maps)») */
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+
+/* 3.45 · Cifras de altura de mayúscula y del mismo ancho (las medidas en cm quedan en columna); los títulos en Alegreya conservan las suyas */
+body{font-variant-numeric:lining-nums tabular-nums}
+
+/* 3.46 · Portada: el trazado con regla y compás en lugar de la foto oscurecida. Líneas de construcción finas y discontinuas;
+   los dos cuadrados de la estrella de ocho, gruesos (se distinguen por grosor, no por color). Un solo dibujo animado, al abrir */
+.portada{display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px;margin:6px 0 20px}
+.portada .pc{flex:none;width:clamp(96px,28vw,132px);height:auto;overflow:visible}
+.pc-c{fill:none;stroke:var(--muted);stroke-width:.9}
+.pc-d{stroke:var(--muted);stroke-width:.7;stroke-dasharray:2.5 2.5}
+.pc-p{fill:var(--ink)}
+.pc-q{fill:none;stroke:var(--ink);stroke-width:2.6;stroke-linejoin:miter}
+.pc-e{fill:color-mix(in srgb,var(--accent) 30%,var(--paper))}
+.portada-txt{display:flex;flex-direction:column;min-width:0;flex:1 1 170px}
+.portada-t{font:500 min(calc(46px * var(--esc,1)),13vw)/1 Alegreya,Georgia,serif;color:var(--ink);letter-spacing:-.01em}
+.portada-s{font-size:calc(17px * var(--esc,1));color:var(--muted);margin-top:6px}
+@media (prefers-reduced-motion:no-preference){
+  .portada.anim .pc-c{stroke-dasharray:100;stroke-dashoffset:100;animation:pc-traza .9s ease-out forwards}
+  .portada.anim .pc-d{opacity:0;animation:pc-sale .4s ease-out .8s forwards}
+  .portada.anim .pc-p{opacity:0;transform-box:fill-box;transform-origin:center;animation:pc-punto .3s ease-out calc(1.05s + var(--i) * 60ms) forwards}
+  .portada.anim .pc-q{stroke-dasharray:100;stroke-dashoffset:100;animation:pc-traza .9s ease-in-out 1.6s forwards}
+  .portada.anim .pc-q2{animation-delay:2.1s}
+  .portada.anim .pc-e{opacity:0;animation:pc-sale .6s ease-out 2.9s forwards}
+}
+@keyframes pc-traza{to{stroke-dashoffset:0}}
+@keyframes pc-sale{to{opacity:1}}
+@keyframes pc-punto{from{opacity:0;transform:scale(.2)}to{opacity:1;transform:scale(1)}}
+
+/* 3.46 · Accesos de Inicio en filas, sin caja: separadas por una línea fina; «Explorar» igual */
+.accesos{display:flex;flex-direction:column;gap:0;border-top:1px solid var(--line);margin-top:6px}
+.acceso{background:none;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:10px 2px;min-height:64px;gap:14px}
+.acceso:hover{background:var(--suave,var(--tipbg));border-color:var(--line)}
+.acceso>span:last-child{flex:1;min-width:0}
+a.acceso::after{content:"";flex:none;width:9px;height:9px;margin-right:8px;border-right:2px solid var(--muted);border-top:2px solid var(--muted);transform:rotate(45deg)}
+.acceso b{font-size:calc(17px * var(--esc,1))}
+.explorar>summary.acceso{border-bottom:1px solid var(--line)}
+.explorar-in{margin:0 0 0 54px;border-top:0}
+.explorar-in .acceso:last-child{border-bottom:0}
 </style>
 <style>:root{--ik-accent:#1f5f5b}</style>
 <style>
@@ -542,11 +583,11 @@ details.sab2[open]>summary::before{transform:rotate(90deg)}
 @media (prefers-reduced-motion:no-preference){.ik-sheet{animation:ik-up .22s ease-out}@keyframes ik-up{from{transform:translateY(30px);opacity:0}}}
 
 /* 3.10: aviso de versión nueva dentro de un dibujo (abajo, sin tapar la cabecera) */
-.ik-nueva{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom));z-index:70;width:min(560px,calc(100% - 24px));display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;padding:12px 12px 12px 16px;border-radius:16px;background:var(--ink,#22201c);color:var(--paper,#f6f2ea);box-shadow:0 10px 30px -10px rgba(0,0,0,.5);font:inherit}
+.ik-nueva{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom));z-index:70;width:min(560px,calc(100% - 24px));display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;padding:12px 12px 12px 16px;border-radius:16px;background:var(--ink,#22201c);color:var(--paper,#f7f7f4);box-shadow:0 10px 30px -10px rgba(0,0,0,.5);font:inherit}
 .ik-nueva-t{flex:1 1 100%;min-width:0}.ik-nueva-no{margin-left:auto}.ik-nueva-t small{display:block;opacity:.85;font-size:.9em}
-.ik-nueva button{min-height:44px;padding:0 16px;border-radius:22px;font:600 calc(15px * var(--esc,1)) Inter,system-ui,sans-serif;cursor:pointer}
-.ik-nueva-si{background:var(--paper,#f6f2ea);color:var(--ink,#22201c);border:0}
-.ik-nueva-no{background:transparent;color:var(--paper,#f6f2ea);border:1px solid currentColor}
+.ik-nueva button{min-height:44px;padding:0 16px;border-radius:22px;font:600 calc(15px * var(--esc,1)) "Alegreya Sans",system-ui,sans-serif;cursor:pointer}
+.ik-nueva-si{background:var(--paper,#f7f7f4);color:var(--ink,#22201c);border:0}
+.ik-nueva-no{background:transparent;color:var(--paper,#f7f7f4);border:1px solid currentColor}
 @media (prefers-reduced-motion:no-preference){.ik-nueva{animation:ik-sube .25s ease-out}@keyframes ik-sube{from{transform:translate(-50%,20px);opacity:0}}}
 
 .ik-banner.ik-en-linea{position:static;transform:none;width:auto;max-width:none;margin:0 0 14px;box-shadow:none}
@@ -558,7 +599,7 @@ details.sab2[open]>summary::before{transform:rotate(90deg)}
    relleno, negrita o marca. */
 
 /* --- Cabecera: el mismo botón de volver (texto con flecha) y los mismos botones redondos --- */
-.btn-volver,.volver{border:0;background:none;color:var(--accent);font:600 calc(16px * var(--esc,1))/1.2 Inter,system-ui,sans-serif;padding:8px 6px;min-height:44px;border-radius:10px}
+.btn-volver,.volver{border:0;background:none;color:var(--accent);font:600 calc(16px * var(--esc,1))/1.2 "Alegreya Sans",system-ui,sans-serif;padding:8px 6px;min-height:44px;border-radius:10px}
 .btn-volver:hover,.volver:hover{background:var(--suave,var(--tipbg))}
 .btn-redondo,.redondo{border:1px solid var(--line);background:var(--btn);color:var(--ink)}
 
@@ -585,7 +626,7 @@ details.sab2[open]>summary::before{transform:rotate(90deg)}
 #v-alicatados .pat>svg,#v-alicatados .pat>.mini-hueco,.tarjeta>svg{width:104px;height:104px;aspect-ratio:1;border-radius:10px;flex:none}
 .tarjeta>svg{background:var(--d-fondo,#fffdf8);border:1px solid var(--line)}
 #v-alicatados .pat>span{padding:0;min-width:0}
-#v-alicatados .pat b,.tarjeta b,.reco-txt>b{font:600 calc(20px * var(--esc,1))/1.15 "Cormorant Garamond",Georgia,serif;letter-spacing:.1px}
+#v-alicatados .pat b,.tarjeta b,.reco-txt>b{font:600 calc(20px * var(--esc,1))/1.15 Alegreya,Georgia,serif;letter-spacing:.1px}
 #v-alicatados .pat:hover,.tarjeta:hover{border-color:var(--accent)}
 .tarjeta .num{vertical-align:2px}
 
@@ -608,10 +649,6 @@ details.sab2[open]>summary::before{transform:rotate(90deg)}
 .sobre-col{margin:0 0 8px;color:var(--muted)}
 
 /* --- Portada de Mosaicos: las cuatro colecciones en cuadrícula de 2 × 2 (cuatro en fila en pantallas anchas) --- */
-.portada-img svg{height:clamp(120px,26vw,240px)}
-.portada-txt{background:linear-gradient(rgba(10,10,10,.18) 0%,rgba(10,10,10,.62) 48%,rgba(10,10,10,.94))}
-.portada-t{text-shadow:0 2px 10px rgba(0,0,0,.85)}
-.portada-s{opacity:1;text-shadow:0 1px 6px rgba(0,0,0,.85)}
 .monus{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 @media (min-width:900px){.monus{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .monu-img svg,.monu-col{height:clamp(72px,17vw,110px)}
@@ -804,15 +841,31 @@ html.ml-abierta,html.ml-abierta body{overflow:hidden}
   main#principal{padding-top:6px}
 }
 /* 3.42 · El botón «Glosario» con su nombre, igual en las cuatro páginas */
-#cab a#btn-glo.btn-pill{display:inline-grid;place-items:center;min-height:44px;padding:0 16px;border-radius:22px;border:1px solid var(--line);background:var(--btn,var(--card));color:var(--ink);font:500 calc(15px * var(--esc,1)) Inter,system-ui,sans-serif;flex:none;text-decoration:none}
+#cab a#btn-glo.btn-pill{display:inline-grid;place-items:center;min-height:44px;padding:0 16px;border-radius:22px;border:1px solid var(--line);background:var(--btn,var(--card));color:var(--ink);font:500 calc(15px * var(--esc,1)) "Alegreya Sans",system-ui,sans-serif;flex:none;text-decoration:none}
 /* 3.42 · Enlace con aspecto de botón (Ajustes › Copia de seguridad) y aviso de copia en la portada (con borde grueso, no solo color) */
 .ops a.btn-enlace{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:12px;background:var(--btn,var(--card));color:var(--ink);text-decoration:none;font-weight:500}
 .aviso-copia{margin:12px 0;padding:12px 14px;border:2px solid var(--ink);border-radius:14px;background:var(--card)}
-.aviso-copia h2{font:700 calc(16px * var(--esc,1))/1.3 Inter,system-ui,sans-serif;margin:0 0 4px}
+.aviso-copia h2{font:700 calc(16px * var(--esc,1))/1.3 "Alegreya Sans",system-ui,sans-serif;margin:0 0 4px}
 .aviso-copia p{margin:0 0 8px}
 
 /* 3.43 · Botón que pide un segundo toque antes de borrar: borde grueso y negrita (no depende del color) */
 button.peligro{border:3px solid currentColor;font-weight:800}
+
+/* 3.44 · Pestañas que no caben (la Obra a 320 px, o en inglés): cada una entera, en una sola línea; si no caben todas, pasan a una segunda fila */
+.pp-pest{display:flex;flex-wrap:wrap}
+.pp-pest button{flex:1 1 auto;white-space:nowrap}
+/* 3.44 · En inglés, las etapas pueden ir en dos líneas («Your / paper», «Tessel-/late» con su guion) antes que salirse del botón */
+@media (max-width:560px){:root:lang(en) .etapas button{white-space:normal;hyphens:manual;overflow-wrap:normal;line-height:1.05}}
+@media (max-width:359px){:root:lang(en):not([data-letra="grande"]):not([data-letra="muy-grande"]) .etapas button{font-size:11.5px;letter-spacing:-.035em}}
+@media (max-width:400px){.pp-pest:has(>:nth-child(5)) button{min-width:30%}} /* con cinco pestañas en un móvil estrecho, tres y dos, no cuatro y una sola */
+
+/* 3.46 · Dentro de una pestaña (Pintar, Calcar, Obra), las partes ya van agrupadas por la barra: sin caja alrededor de cada una,
+   separadas por una línea fina. Lo que se elige (paletas, marcos, papeles) sigue en tarjeta */
+.pp-panel>section.tarj{background:none;border:0;border-radius:0;padding:6px 2px 16px;margin:0}
+.pp-panel>section.tarj+section.tarj{border-top:1px solid var(--line);padding-top:16px}
+/* 3.46 · Los enlaces sueltos de una línea («Cambiar el papel o el tamaño de la pieza ›») con su zona de toque de 44 px */
+.tarj p>a:only-child{display:inline-flex;align-items:center;min-height:44px}
+.a-col{min-width:44px}
 </style>
 <script>
 /* ===== Idioma (v1.5): español o inglés. «Automático» sigue al móvil (español, catalán, gallego y vasco → español) ===== */
@@ -1073,7 +1126,7 @@ addEventListener("pageswap", e => { const v = e.viewTransition; if (v) { v.ready
 </div>
 <main id="app">
 <section id="v-inicio" class="vista" aria-labelledby="titulo" hidden>
-  <div class="portada" aria-hidden="true"><div class="portada-img" id="portada-img"></div><div class="portada-txt"><span class="portada-t">Mosaicos</span><span class="portada-s">Lacería con regla y compás</span></div></div>
+  <div class="portada" id="portada" aria-hidden="true"><svg class="pc" viewBox="-58 -58 116 116" width="116" height="116" focusable="false"><circle class="pc-c" r="50" pathLength="100"/><line class="pc-d" x1="-50" y1="-0" x2="50" y2="0"/><line class="pc-d" x1="-35.36" y1="-35.36" x2="35.36" y2="35.36"/><line class="pc-d" x1="-0" y1="-50" x2="0" y2="50"/><line class="pc-d" x1="35.36" y1="-35.36" x2="-35.36" y2="35.36"/><polygon class="pc-e" points="50,0 35.36,14.64 35.36,35.36 14.64,35.36 0,50 -14.64,35.36 -35.36,35.36 -35.36,14.64 -50,0 -35.36,-14.64 -35.36,-35.36 -14.64,-35.36 -0,-50 14.64,-35.36 35.36,-35.36 35.36,-14.64"/><polygon class="pc-q" points="50,0 0,50 -50,0 -0,-50" pathLength="100"/><polygon class="pc-q pc-q2" points="35.36,35.36 -35.36,35.36 -35.36,-35.36 35.36,-35.36" pathLength="100"/><circle class="pc-p" style="--i:0" cx="50" cy="0" r="2.6"/><circle class="pc-p" style="--i:1" cx="35.36" cy="35.36" r="2.6"/><circle class="pc-p" style="--i:2" cx="0" cy="50" r="2.6"/><circle class="pc-p" style="--i:3" cx="-35.36" cy="35.36" r="2.6"/><circle class="pc-p" style="--i:4" cx="-50" cy="0" r="2.6"/><circle class="pc-p" style="--i:5" cx="-35.36" cy="-35.36" r="2.6"/><circle class="pc-p" style="--i:6" cx="-0" cy="-50" r="2.6"/><circle class="pc-p" style="--i:7" cx="35.36" cy="-35.36" r="2.6"/></svg><div class="portada-txt"><span class="portada-t">Mosaicos</span><span class="portada-s">Lacería con regla y compás</span></div></div>
   <a class="seguir" id="seguir" href="#inicio" hidden></a>
   <section class="aviso-copia" id="aviso-copia" hidden aria-labelledby="aviso-copia-t"><h2 id="aviso-copia-t">💾 Haz una copia de tus dibujos</h2><p>Tus dibujos, colores, obras y fotos están solo en este dispositivo. Guarda una copia en Archivos o en iCloud Drive (al compartir, «Guardar en Archivos»).</p><div class="ops"><button id="aviso-copia-si">Hacer la copia</button><button id="aviso-copia-no">Ahora no</button></div><p class="muted" id="aviso-copia-msg" role="status" aria-live="polite"></p></section>
   <div id="ik-sitio"></div>
@@ -1311,7 +1364,7 @@ const ES_EN={
  "📖 Glosario de términos":"📖 Glossary of terms",
  "Etapas":"Stages",
  "Trazar":"Draw",
- "Teselar":"Tessellate",
+ "Teselar":"Tessel­late",
  "Imprimir":"Print",
  "Columnas":"Columns",
  "Filas":"Rows",
@@ -1835,7 +1888,7 @@ function consSvg(c,n,soloFinal){const [x0,y0,w,h]=c.vb,u=w/100,lt=t=>EN?t[1]:t[0
     if(e.k==='P'){const d='M'+e.pts.map(p=>f(p[0])+' '+f(p[1])).join('L')+(e.cerr?'Z':'');
       if(s==='f')return `<path d="${d}" fill="${e.col}" stroke="#7a5a10" stroke-width="${f(0.25*u)}"${estado==='cur'?' class="fade"':''}/>`;
       return `<path d="${d}" pathLength="1" ${st}/>`;}
-    if(e.k==='p'){if(estado==='fin')return '';const r=0.9*u;return `<g${estado==='cur'?' class="fade"':''}><rect x="${f(e.p[0]-r)}" y="${f(e.p[1]-r)}" width="${f(2*r)}" height="${f(2*r)}" transform="rotate(45 ${f(e.p[0])} ${f(e.p[1])})" fill="#e6f0c8" stroke="#3d7a3a" stroke-width="${f(0.2*u)}"/>${e.l?`<text x="${f(e.p[0]+e.dx*u/1.6)}" y="${f(e.p[1]+e.dy*u/1.6)}" font-size="${f(3.6*u)}" font-family="Inter,sans-serif" font-weight="600" fill="#22201c">${e.l}</text>`:''}</g>`;}
+    if(e.k==='p'){if(estado==='fin')return '';const r=0.9*u;return `<g${estado==='cur'?' class="fade"':''}><rect x="${f(e.p[0]-r)}" y="${f(e.p[1]-r)}" width="${f(2*r)}" height="${f(2*r)}" transform="rotate(45 ${f(e.p[0])} ${f(e.p[1])})" fill="#e6f0c8" stroke="#3d7a3a" stroke-width="${f(0.2*u)}"/>${e.l?`<text x="${f(e.p[0]+e.dx*u/1.6)}" y="${f(e.p[1]+e.dy*u/1.6)}" font-size="${f(3.6*u)}" font-family="'Alegreya Sans',sans-serif" font-weight="600" fill="#22201c">${e.l}</text>`:''}</g>`;}
     return '';};
   let g='';const ps=c.pasos;
   if(soloFinal){ // objetivo: la tinta de todos los pasos (o el último paso si es «solo»)
@@ -2738,7 +2791,7 @@ Object.assign(P.zaguan2,{vt:[0,0,12,12],
   // Segundo método (pág. 113): con una cuadrícula de 28 cuadros, con la secuencia 5-9-9-5. El módulo va de centro a centro de las estrellas de las esquinas (23 cuadros).
   const g=1/11.5,ln2=(a,b2)=>[X(a[0]),Y(a[1]),X(b2[0]),Y(b2[1])],caja2=[X(-14*g),Y(-14*g),X(14*g),Y(14*g)];
   const rejilla=()=>{const L=[],F=[];for(let i=-14;i<=14;i++){const v=i*g;(Math.abs(i)===14||Math.abs(i)===9||i===0?F:L).push(ln2([v,-14*g],[v,14*g]),ln2([-14*g,v],[14*g,v]));}
-    const cot=[[-14,-9,5],[-9,0,9],[0,9,9],[9,14,5]].map(([a,b2,n])=>`<text x="${X((a+b2)/2*g)}" y="${Y(-15.3*g)}" font-size="0.75" text-anchor="middle" fill="#2b4f73" font-family="Inter,sans-serif">${n}</text>`).join('');
+    const cot=[[-14,-9,5],[-9,0,9],[0,9,9],[9,14,5]].map(([a,b2,n])=>`<text x="${X((a+b2)/2*g)}" y="${Y(-15.3*g)}" font-size="0.75" text-anchor="middle" fill="#2b4f73" font-family="'Alegreya Sans',sans-serif">${n}</text>`).join('');
     return guia(L,AZ,0.03)+guia(F,'#2b4f73',0.07)+cot;};
   const esquinas=()=>{const L=[],h=2.5*g,r=2.5*s2*g;for(const [cx,cy] of [[1,1],[1,-1],[-1,1],[-1,-1]]){const Q=[[cx-h,cy-h],[cx+h,cy-h],[cx+h,cy+h],[cx-h,cy+h]],D=[[cx+r,cy],[cx,cy+r],[cx-r,cy],[cx,cy-r]];for(const P of [Q,D])for(let i=0;i<4;i++)L.push(ln2(P[i],P[(i+1)%4]));}return L;};
   const RB=9*s2*g,rc=2.5*s2*g;
@@ -2780,7 +2833,7 @@ Object.assign(P.zaguan2,{vt:[0,0,12,12],
      guia(){return an(ejes(c3),RO,0.07);}},
     {h:'La estructura del módulo',t:'Con los trazos anteriores ya puedes dibujar la estructura lineal del módulo que genera la composición.',c:'Una estrella de ocho en el centro, rodeada de octógonos que se superponen, y un brazo hacia cada esquina.',tipo:'remarcar'},
     {h:'La cinta',t:'Para dibujar la cinta, cuya anchura es 2B, traza paralelas a ambos lados del eje a una distancia B = A/10, siendo A la distancia entre las dos rectas del paso 4. La proporción entre cuerda y calle es 1/4.',c:'La raya azul marca A.',tipo:'cinta',
-     guia(){return `<g stroke="#2b4f73" stroke-width="0.06" fill="#2b4f73">${[[X(-a),Y(-a)-0.25,X(a),Y(-a)-0.25]].map(s=>ln_(s)).join('')}<text x="${X(0)}" y="${Y(-a)-0.45}" font-size="0.55" text-anchor="middle" font-family="Inter,sans-serif" stroke="none">A</text></g>`;}},
+     guia(){return `<g stroke="#2b4f73" stroke-width="0.06" fill="#2b4f73">${[[X(-a),Y(-a)-0.25,X(a),Y(-a)-0.25]].map(s=>ln_(s)).join('')}<text x="${X(0)}" y="${Y(-a)-0.45}" font-size="0.55" text-anchor="middle" font-family="'Alegreya Sans',sans-serif" stroke="none">A</text></g>`;}},
     {h:'Las cintas se cruzan',t:'Una vez obtenido el contorno, solo queda prolongar algunos de sus lados para generar el efecto de lazo: unas cintas parecen pasar sobre otras en un ritmo alterno.',c:'Cada cinta pasa por encima en un cruce y por debajo en el siguiente.',tipo:'cinta',entrelazar:true},
     {h:'Repetir el módulo',t:'La repetición por traslación del módulo permite cubrir el plano.',c:'Si se mira solo el contorno, el módulo se puede dividir en ocho partes iguales y simétricas.',tipo:'piezas',vt:vtG},
     {h:'Girar 45°',t:'Para colocar el diseño en la posición en que aparece en el muro hay que girarlo 45°. En el zócalo los sinos son azules, negros y melados, los alfardones verdes y las piezas en Y, negras.',c:'Prueba otras combinaciones en «5 · Pintar».',tipo:'color',vt:vtG,sinGiro:true}]});
@@ -3142,7 +3195,7 @@ const monu=p=>tr(...MONU[p.coleccion||'alcazar']);
 const LIBRO_EN='<em>El Real Alcázar de Sevilla con regla y compás</em> (“The Royal Alcázar of Seville with ruler and compass”)';
 const PAL_EN={'Granate y oro':'Garnet & gold','Tierra':'Earth','Noche':'Night','Pastel':'Pastel','Grises':'Grays','Alcázar':'Alcázar','Alhambra':'Alhambra','Yesería':'Plasterwork','Azul y oro':'Blue & gold','Melado y cobalto':'Honey & cobalt','Terracota':'Terracotta','Azulejo portugués':'Portuguese azulejo','Verde y oro':'Green & gold','Para colorear':'For coloring','Azul y blanco':'Blue & white','Cobalto':'Cobalt','Dos azules':'Two blues','Melado':'Honey','Grises':'Grays','Verde y negro':'Green & black','Azul':'Blue','Verde y melado':'Green & honey'};
 const PAT_EN={
- lazo8:{nombre:'Eight-fold knot',lugar:'Patio de las Muñecas',
+ lazo8:{nombre:'Eight-fold knot',lugar:'Courtyard of the Dolls',
   nombres:['Corner star','Small piece by the star','Alfardón (long hexagon)','Side V piece','Triangle by the alfardón','Triangle by the central star','Edge star','Central V piece','Central star'],
   intro:'The module on pages 133–136 of '+LIBRO_EN+', drawn on the 5-7-5-7 grid.',
   pie:'The geometry comes from the book’s grid: eight-pointed stars every 12 squares, with a square of 5 and a rhombus of radius 3.5, extended and inked as in step 3 on page 136. The dashed red lines are the construction diagonals and the dark blue ones, the 5-7 divisions.',
@@ -3156,7 +3209,7 @@ const PAT_EN={
    {h:'Give the strap its width',t:'Turn each line into a strap: draw a parallel on each side of the line, at the same distance. Then erase the center line and the construction lines.',c:'A strap a little over half a square wide matches the tilework. Work out the width with the box on page 134.'},
    {h:'Interlace',t:'At each crossing one strap goes over and the other under. Follow each strap alternating: over, under, over… and erase the parts of the strap that goes under.',c:'If you alternate correctly along one strap, the others fall into place.'},
    {h:'The original colors',t:'Now you can paint. Stars and alfardones in black and the V pieces in green reproduce the dado of the patio.',c:'Try out combinations first in «5 · Paint».'}]},
- zaguan:{nombre:'Squares and straps',lugar:'Zaguán (entrance hall)',
+ zaguan:{nombre:'Squares and straps',lugar:'Entrance hall',
   nombres:['Black square','Green square','Honey square','Small black square','Small green square','Small honey square','Strap (rectangle)'],
   resumen:'White straps crossing at right angles, large squares in the gaps and small squares at the crossings.',
   pie:'It all comes from a grid turned 45°: the lines are inked with the rhythm 1-2-1-2, a one-square lane for the strap and a two-square gap for the square.',
@@ -3165,7 +3218,7 @@ const PAT_EN={
    {h:'The 1-2 rhythm',t:'Ink the lines with the rhythm 1-2-1-2…: a one-square lane and a two-square gap, in both directions. The lanes will be the straps; the gaps, the large squares.',c:'Count under your breath: ink, ink, skip two.'},
    {h:'The pieces',t:'Three pieces appear: 2 × 2 squares in the gaps, 1 × 1 squares where the lanes cross and 1 × 2 rectangles that make the straps.',c:'On the dado the straps are white and the squares black, green and honey.'},
    {h:'The original colors',t:'The black and honey squares are grouped in fours around a small square of the same color, in alternating rows. Everything else is green and the straps, white.',c:'Try other combinations in «5 · Paint».'}]},
- munecas17:{nombre:'Octagons and squares',lugar:'Patio de las Muñecas',
+ munecas17:{nombre:'Octagons and squares',lugar:'Courtyard of the Dolls',
   nombres:['Central band rectangle','Trapezium','Square between octagons'],
   resumen:'Octagons with unequal sides split into three bands, turning 90° from one to the next, with green squares between them.',
   pie:'Each tile is a 3 × 3 square with an octagon joining the points that divide its sides into thirds; the tile repeats turned 90° around a corner.',
@@ -3175,7 +3228,7 @@ const PAT_EN={
    {h:'Turn 90°',t:'Repeat the tile turning it 90° around one of its corners. The bands alternate, horizontal and vertical, and four tiles make the repeating module.',c:'Notice that a square standing on its corner is left between four octagons.'},
    {h:'The pieces',t:'There are three pieces: the rectangle of the central band, two trapeziums beside it and the square left between four octagons.',c:'All of them have sides of one square or one square’s diagonal.'},
    {h:'The original colors',t:'On the dado the rectangles are black, the trapeziums white and the squares green. The drawing looks like a weave of crossing straps.',c:'Try other combinations in «5 · Paint».'}]},
- toledanos:{nombre:'Hexagons and triangles',lugar:'Toledanos and Sevillanos rooms',
+ toledanos:{nombre:'Hexagons and triangles',lugar:'Halls of the Toledanos and Sevillanos',
   nombres:['Black hexagon','Green hexagon','Honey hexagon','Triangle'],
   resumen:'Hexagons touching at their corners with white triangles between them; the colors are grouped in rhombuses.',
   pie:'The whole drawing sits on a network of equilateral triangles: the hexagons are groups of six triangles and one triangle is left free between every three hexagons.',
@@ -3212,7 +3265,7 @@ const PAT_EN={
    {h:'Ink',t:'Ink the long stars: around one circle, lying down (with one point up and one down); around its neighbors, standing. A small square is left between four stars; draw its diagonals.',c:'Each long star fits its neighbors with no gaps: the point of one goes into the notch of the other.'},
    {h:'The pieces',t:'There are two pieces: the long star, the same lying down or standing, and the triangle of the small square split in a cross.',c:'At the edges of the panel the stars are cut.'},
    {h:'The original colors',t:'The standing stars are white. The lying ones go in rows: one of honey stars and another alternating blue and black. In the small squares, the top and bottom triangles are dark.',c:'Try other combinations in «5 · Paint».'}]},
- alfardones:{nombre:'Four-pointed stars and alfardones',lugar:'Patio de las Muñecas',
+ alfardones:{nombre:'Four-pointed stars and alfardones',lugar:'Courtyard of the Dolls',
   nombres:['Lying alfardón','Standing alfardón','Four-pointed star'],
   resumen:'Alfardones (long hexagons) lying and standing that interweave like a fabric, with white four-pointed stars between them.',
   pie:'It comes from second-crossing eight-pointed stars drawn on a grid with the rhythm 3.5-5-3.5: from each star only the strokes forming the alfardones and the four-pointed star are inked.',
@@ -3231,7 +3284,7 @@ const PAT_EN={
    {h:'Octagons',t:'Join in order the eight points where the axes and diagonals cut each circle: you get a regular octagon with one point up. Neighboring octagons touch at their points.',c:'The gaps left between four octagons are four-pointed stars.'},
    {h:'The pieces',t:'Two pieces: the octagon and the four-pointed star.',c:'At the edges of the panel half stars and quarter stars are used.'},
    {h:'The original colors',t:'The rows of octagons alternate green and black, and the stars are always white.',c:'Try other combinations in «5 · Paint».'}]},
- arrayanes:{nombre:'Twelve-pointed stars',lugar:'Entrance to the Court of the Myrtles · plasterwork of the hall',
+ arrayanes:{nombre:'Twelve-pointed stars',lugar:'Entrance to the Court of the Myrtles · plasterwork of the entrance hall',
   nombres:['Twelve-pointed star','Zafate (pentagon)','Four-sided piece','Triangle'],
   resumen:'Twelve-pointed stars inscribed in circles that touch one another, ringed by zafates, on a network of hexagons and another of equilateral triangles.',
   pie:'It all comes from a circle divided into twelve parts: an inscribed hexagon, the circle touching its sides and two six-pointed stars, whose extended sides make the twelve-pointed star.',
@@ -3262,7 +3315,7 @@ const PAT_EN={
    {h:'The harp zafates',t:'In the middle of each side the candilejos and zafates change: the zafates become harp-shaped to fit an eight-pointed star.',c:'On each side four zafates meet around the star: the one going to the center, the one on the other side and two along the edge.'},
    {h:'The side star',t:'The star is made of two squares turned 45°, with sides equal to the width of the zafates. From it the other lines of the harp zafates are drawn.',c:'The side star is the same as the sino of the wheels of eight.'},
    {h:'The original colors',t:'Blue for the sinos, black for the zafates of the large wheel and green and honey for those of the small ones. The harp zafates and the small squares are black; the other zafates in between, violet. The candilejos and almendrillas, white.',c:'The wheels of eight alternate green and honey around the central one.'}]},
- reyes29:{nombre:'Wheels of twelve zafates',lugar:'Dadoes · Hall of the Kings · Palace of the Lions',
+ reyes29:{nombre:'Wheels of twelve zafates',lugar:'Dados · Hall of the Kings · Palace of the Lions',
   nombres:['Sino (twelve-pointed star)','Honey notched zafate','Green notched zafate','Blue round zafate','Black round zafate','Hexagon','Almendrilla (kite)','White piece'],
   resumen:'Wheels of twelve zafates, round and notched, centered on a black sino and with white almendrillas. They decorate the lower part of the other walls of the Hall of the Kings, in dadoes lower than the adjoining ones.',
   pie:'The composition rests on a network of regular hexagons with the sinos of the wheels at their centers. Everything comes from dividing a circle into twelve: two hexagons, four triangles and a twelve-pointed star.',
@@ -3320,7 +3373,7 @@ const PAT_EN={
    {h:'The straps cross',t:'Once the outline is drawn, just extend some of its sides to create the interlace effect: some straps seem to pass over others in turn.',c:'Each strap goes over at one crossing and under at the next.'},
    {h:'Repeat the module',t:'Repeating the module by translation covers the plane.',c:'Looking only at the outline, the module can be divided into eight equal, symmetrical parts.'},
    {h:'Turn 45°',t:'To place the design as it appears on the wall, turn it 45°. On the dado the sinos are blue, black and honey, the alfardones green and the Y pieces black.',c:'Try other combinations in «5 · Paint».'}]},
- felipe:{nombre:'Skewed eight-fold rosette',lugar:'Hall of the Philip II Ceiling',
+ felipe:{nombre:'Skewed eight-fold rosette',lugar:'Hall of the Ceiling of Philip II',
   nombres:['Black sino (central star)','Green sino (central star)','Blue zafate','Green zafate','Arrow','Small corner star','Piece between two rosettes','Small piece'],
   resumen:'An eight-fold rosette whose central star is “skewed”: its points cross as they turn, ringed by eight zafates, with small stars and arrows between the rosettes.',
   pie:'It all comes from a circle divided into eight parts: two star octagons give the eight turned lines of the star, and eight small circles give the frame. The module repeats by translation.',
@@ -3341,7 +3394,7 @@ const PAT_EN={
    {h:'Repeat the module',t:'The module repeats by translation in the direction of the square’s sides.',c:'When it repeats, a small star appears where four rosettes meet, and an arrow on each side between two of them.'},
    {h:'The strap',t:'The strap is drawn with parallels equidistant from the axes defined in step 6. The inner line of the strap passes through the midpoints of the sides of the first squares.',c:'The red dots are those midpoints: they set the width of the strap.'},
    {h:'Parallels and crossings',t:'At that same distance, draw parallels to the rest of the axes. Ink the right strokes so that, at the crossings, the straps pass over and under in turn.',c:'On the dado the sinos alternate black and green; the zafates are green beside the black sino and blue beside the green one, and the arrows are black. The same design is on some door jambs in the Patio de las Doncellas.'}]},
- zaguan2:{nombre:'Six- and eight-pointed stars',lugar:'Zaguán, second room',
+ zaguan2:{nombre:'Six- and eight-pointed stars',lugar:'Entrance hall, second room',
   nombres:['Six-pointed star','Large piece','Honey four-pointed star','Green four-pointed star','Black eight-pointed star','Honey eight-pointed star','V piece','Small piece'],
   resumen:'Eight-pointed stars at the corners of the module, six-pointed ones at the middle of its sides and a four-pointed one in the center, joined by an interlacing white strap.',
   pie:'It all comes from an 8 × 8 square with five circles of radius 2: the sides of four equilateral triangles, eight lines from the edges and a 45° line at each corner.',
@@ -3514,7 +3567,7 @@ const ordenLibro=p=>p.coleccion==='alhambra'?p.num:parseInt(p.pags)||0;
 function pintarGaleria(col){contarGaleria();$('galeria').innerHTML=Object.values(PATS).filter(p=>!col||(p.coleccion||'alcazar')===col).sort((a,b)=>ordenLibro(a)-ordenLibro(b)).map(p=>`<button class="pat${p===PAT?' on':''}" data-pat="${p.id}" aria-pressed="${p===PAT}">${yaMini(p)?miniatura(p):`<span class="mini-hueco" data-mini="${p.id}"></span>`}<span><b>${p.nombre}</b><small>${p.lugar}</small>${datosPat(p)}${chipsHecho(p)}</span></button>`).join('');
   const huecos=[...$('galeria').querySelectorAll('[data-mini]')],sig=()=>{const h=huecos.shift();if(!h)return;if(h.isConnected){const t=document.createElement('span');t.innerHTML=miniatura(PATS[h.dataset.mini]);h.replaceWith(t.firstChild);}setTimeout(sig,0);};setTimeout(sig,30);}
 // 3.42 · El subtítulo de la ficha, como en las demás etapas: lugar y ciudad (con enlace al mapa) · páginas del libro
-function subFicha(P){const ciu=P.coleccion==='alhambra'?'Granada':'Sevilla',fe=P.coleccion==='alhambra'?`n.º ${P.num}`+(P.pags?` · ${tr('págs.','pp.')} ${P.pags}`:''):P.pags?`${tr('págs.','pp.')} ${P.pags}`:'';return `<a class="mapa-l" href="https://www.google.com/maps/search/?api=1&amp;query=${encodeURIComponent(P.lugar+', '+ciu)}" target="_blank" rel="noopener">${P.lugar}, ${ciu}<span class="sr-only"> (${tr('ver en Google Maps','see on Google Maps')})</span></a>${fe?' · '+fe:''}`;}
+function subFicha(P){const ciu=P.coleccion==='alhambra'?'Granada':tr('Sevilla','Seville'),pg=P.pags?`${tr('págs.','pp.')} ${tr(P.pags,String(P.pags).replace(' a ',' to '))}`:'',fe=P.coleccion==='alhambra'?`${tr('n.º','no.')} ${P.num}`+(pg?' · '+pg:''):pg; /* 3.44: en inglés, «Seville» y «pp. 29 to 31», como en las otras etapas */return `<a class="mapa-l" href="https://www.google.com/maps/search/?api=1&amp;query=${encodeURIComponent(P.lugar+', '+ciu)}" target="_blank" rel="noopener">${P.lugar}, ${ciu}<span class="sr-only"> (${tr('ver en Google Maps','see on Google Maps')})</span></a>${fe?' · '+fe:''}`;}
 function cabecera(){$('titulo').innerHTML=PAT.nombre+`<span class="sub">${subFicha(PAT)}</span>`;document.title=PAT.nombre+' · Lacería';$('intro').innerHTML=PAT.intro;$('pie').textContent=PAT.pie;
   document.querySelectorAll('[data-pat]').forEach(b=>{const on=b.dataset.pat===PAT.id;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);});}
 function cambiarPatron(id){if(id===PAT.id)return;guardar();cargar(id);guardar();cabecera();if(window.trazadoCambio)window.trazadoCambio();}
@@ -3550,7 +3603,7 @@ function layers(step){
   for(const c of [0,5,12,17,24,29]){g+=`<line x1="${c-2.5}" y1="-2.5" x2="${c-2.5}" y2="26.5" stroke="#2b4f73" stroke-width="0.09"/><line x1="-2.5" y1="${c-2.5}" x2="26.5" y2="${c-2.5}" stroke="#2b4f73" stroke-width="0.09"/>`;}
   g+='</g>';
   if(step===1){ // cotas 5-7-5-7-5
-    const m=[0,5,12,17,24,29];for(let i=0;i<5;i++)g+=`<text x="${(m[i]+m[i+1])/2-2.5}" y="-3" font-size="1.2" text-anchor="middle" fill="#2b4f73" font-family="Inter,sans-serif">${m[i+1]-m[i]}</text>`;
+    const m=[0,5,12,17,24,29];for(let i=0;i<5;i++)g+=`<text x="${(m[i]+m[i+1])/2-2.5}" y="-3" font-size="1.2" text-anchor="middle" fill="#2b4f73" font-family="'Alegreya Sans',sans-serif">${m[i+1]-m[i]}</text>`;
   }
   L.push(g);
   // 2 estrellas
@@ -4461,7 +4514,8 @@ function inicio(){mostrar('inicio');cab('Mosaicos',tr('Lacería con regla y comp
   const banda=(p,x0,y0,w,h)=>{const kk='mosaicos-banda-'+VMINI+'-'+[p.id,x0,y0,w,h].join('_');try{const g=localStorage.getItem(kk);if(g)return g;}catch(e){}
     const sv=banda0(p,x0,y0,w,h);try{for(const k of Object.keys(localStorage))if(k.startsWith('mosaicos-banda-')&&!k.startsWith('mosaicos-banda-'+VMINI+'-'))localStorage.removeItem(k);if(sv.length<200000)localStorage.setItem(kk,sv);}catch(e){}return sv;};
   const banda0=(p,x0,y0,w,h)=>{const pal=Object.values(p.paletas)[0];return renderLazo(datos(p),{x0,y0,w,h,cols:pal.cols,over:{},ribbon:pal.ribbon,outline:pal.outline,rw:p.rw,ow:p.ow,interlace:p.tipo!=='mosaico'}).replace('width="100%"','width="100%" aria-hidden="true" focusable="false"').replace('xMidYMid meet','xMidYMid slice');};
-  if(!$('portada-img').firstChild)$('portada-img').innerHTML=banda(PATS.felipe,0,4,72,27);
+  // 3.46 · La portada es el trazado con compás (círculo, ocho puntos y los dos cuadrados de la estrella de ocho). Se dibuja solo la primera vez de cada visita; con movimiento reducido sale ya hecho
+  {const P=$('portada');if(P&&!P.dataset.visto){P.dataset.visto=1;let ya=false;try{ya=sessionStorage.getItem('mosaicos-portada')==='1';sessionStorage.setItem('mosaicos-portada','1');}catch(e){}if(!ya)P.classList.add('anim');}}
   if(!$('im-alcazar').firstChild)$('im-alcazar').innerHTML=banda(PATS.zaguan2,0,2,24,9);
   if(!$('im-alhambra').firstChild&&PATS.barca)$('im-alhambra').innerHTML=banda(PATS.barca,0,0,24,9);
   const na=deCol('alcazar').length,nh=deCol('alhambra').length;
@@ -4817,6 +4871,9 @@ velar();
    herramientas/version.js añade aquí cada versión (en español y en inglés). */
 const NOV=(function(){
   const NOVEDADES_EN=[
+    ["3.46",["🧭 New home: the ruler-and-compass construction of the eight-pointed star, drawn as it opens (still if the phone asks for less motion)","📋 The Home shortcuts are rows, without boxes","🗂 In Paint, Transfer and Artwork, fewer boxes inside boxes: the parts of each tab are separated by a line"]],
+    ["3.45",["🔤 New type: Alegreya for titles and Alegreya Sans for text, with measurements in same-width figures that line up","📄 A whiter drawing-paper background instead of cream","⚙️ “Settings · Version · What’s new” the same at the foot of every page"]],
+    ["3.44",["🗂 The Artwork tabs no longer overlap on small phones: if they don’t fit, they go onto two rows","🌐 In English, the stage bar fits and the place is written the same in Draw and the other stages","🔤 No more all-caps labels: groups are in normal type"]],
     ["3.43",["↺ “Start from scratch” at the end of “1 · Your paper”: puts the artwork or drawing back as it was the first time (paper, artwork, drawing, colours, tracing and “Step by step”). It asks for a second tap and can be undone; your other drawings and photos are kept"]],
     ["3.42",["🖼 «My first work» on the home page and a «Step by step» tab in Artwork: the twelve steps of a finished work, with tick boxes and how long each usually takes","🛒 «What you need»: the paper, frame, tools and paints for your work, in a list to share","✏️ A4 practice sheet (Trace › Templates): the model in small and three spaces to try before the good sheet","💡 Trace on the screen: the full-size template on the iPad or phone, with the scale set with a ruler, the screen kept on and touch locked","🎨 Period palettes with sources (studies and museums): black and white, Almohad, Peter I façade, Kashan, Marinid and Nasrid, light to dark and clearly different in lightness","💾 A reminder to back up if the last backup is over a month old, and a link to the backup from Stars, Rosettes and the tile patterns","🧭 Draw and the other stages look the same at the top: the same subtitle with the map, «Glossary» spelled out and the same sizes","⚡ Stars, Rosettes and the tile patterns load less: their shared code is downloaded only once"]],
     ["3.41",["🗂 Trace and Work in tabs, like Paint: Trace in Measurements, Templates and To paper; the work in Design, Measurements, See it and Display. Each stage remembers its own"]],
@@ -4908,6 +4965,9 @@ const NOV=(function(){
     ["1.1",["📲 Installs on your phone like an app","📶 Works offline","🔄 Updates itself"]],
   ];
   const NOVEDADES_ES=[
+    ["3.46",["🧭 Portada nueva: el trazado con regla y compás de la estrella de ocho, que se dibuja al abrir (quieto si el móvil pide menos movimiento)","📋 Los accesos de Inicio van en filas, sin caja","🗂 En Pintar, Calcar y la Obra, menos cajas dentro de cajas: las partes de cada pestaña van separadas por una línea"]],
+    ["3.45",["🔤 Letra nueva: Alegreya en los títulos y Alegreya Sans en el texto, con las medidas en cifras del mismo ancho, en columna","📄 Fondo de papel de dibujo, más blanco, en lugar del crema","⚙️ «Ajustes · Versión · Novedades» igual en el pie de todas las páginas"]],
+    ["3.44",["🗂 Las pestañas de la Obra ya no se pisan en móviles pequeños: si no caben, pasan a dos filas","🌐 En inglés, la barra de etapas cabe entera y el lugar se escribe igual en Trazar y en las demás etapas","🔤 Fuera las etiquetas en mayúsculas: los grupos van en letra normal"]],
     ["3.43",["↺ «Empezar de cero» al final de «1 · Tu papel»: deja la obra o el dibujo como la primera vez (papel, obra, trazado, colores, trazos y «Paso a paso»). Pide un segundo toque y se puede deshacer; no toca los demás dibujos ni tus fotos"]],
     ["3.42",["🖼 «Mi primera obra» en la portada y la pestaña «Paso a paso» en Obra: los doce pasos de una obra terminada, con casillas y lo que suele tardar cada uno","🛒 «Lo que necesitas»: el papel, el marco, los útiles y las pinturas de tu obra, en una lista para compartir","✏️ Hoja de práctica en A4 (Calcar › Plantillas): el modelo pequeño y tres huecos para probar antes de la hoja buena","💡 Calcar en la pantalla: la plantilla a tamaño real en el iPad o el móvil, con la escala ajustada con una regla, la pantalla encendida y el toque bloqueado","🎨 Paletas de época con fuentes (estudios y museos): blanco y negro, almohade, fachada de Pedro I, Kashan, meriní y nazarí, de claro a oscuro y bien distintas en claridad","💾 Aviso para hacer copia de seguridad si hace más de un mes de la última, y enlace a la copia desde Estrellas, Rosetas y los alicatados","🧭 Trazar y las demás etapas, iguales arriba: el mismo subtítulo con el mapa, «Glosario» con su nombre y los mismos tamaños","⚡ Estrellas, Rosetas y los alicatados cargan menos: su código común se descarga una sola vez"]],
     ["3.41",["🗂 Calcar y Obra en pestañas, como Pintar: Calcar en Medidas, Plantillas y Al papel; la obra en Diseño, Medidas, Verla y Exponer. Cada etapa recuerda la suya"]],

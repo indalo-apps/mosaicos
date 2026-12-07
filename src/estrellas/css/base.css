@@ -85,7 +85,7 @@ h3{font-size:calc(15px * var(--esc));margin:14px 0 6px}
 .etapas button[aria-selected="true"] .n{background:var(--btn-on-t);color:var(--btn-on)}
 /* Lienzo y panel */
 .cz{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;align-items:start}
-@media (min-width:761px){.cz{grid-template-columns:minmax(0,1fr) minmax(300px,380px)}.lienzo{position:sticky;top:calc(var(--cab,60px) + 10px)}.lienzo svg.dib{max-height:calc(100vh - var(--cab,60px) - 40px)}}
+@media (min-width:761px){.cz{grid-template-columns:minmax(0,1fr) minmax(300px,380px)}.cz>.lienzo{position:sticky;top:calc(var(--cab,60px) + 10px);z-index:2}.cz>.lienzo svg.dib{max-height:calc(100dvh - var(--cab,60px) - 40px)}.cz>.lienzo #ob-vista svg,.cz>.lienzo #vista svg{max-height:calc(100dvh - var(--cab,60px) - 130px)}} /* 3.47: «.cz>» para que «.lienzo{position:relative}» de la línea siguiente no anule el dibujo fijo en el iPad */
 .lienzo{background:var(--d-fondo);border:1px solid var(--line);border-radius:14px;padding:8px;position:relative;touch-action:pan-y}
 .lienzo svg.dib{display:block;width:100%;height:auto;margin:0 auto;aspect-ratio:1}
 @media (max-width:760px) and (orientation:portrait){

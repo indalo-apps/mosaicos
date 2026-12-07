@@ -67,7 +67,7 @@ const M={'🔖':'marcapaginas','🖊':'lapiz','✏':'lapiz','🖼':'imagen','�
   '✓':'hecho','★':'estrella','📏':'regla','✉':'correo','🔒':'candado','✕':'cerrar','↻':'repetir','↺':'reiniciar',
   '🧩':'puzle','🧪':'matraz','💡':'idea','🏛':'edificio','🕌':'edificio','🎲':'dado','🔧':'llave','🛠':'llave','🩹':'llave','⚠':'aviso',
   '📷':'camara','🎯':'diana','🔍':'lupa','🔗':'enlace','🧭':'brujula','🏠':'casa','🔆':'contraste','🌗':'contraste','◐':'contraste','⭐':'estrella','✨':'estrella',
-  '🌸':'roseta','🔷':'rombo','◇':'rombo','🔺':'triangulo','△':'triangulo','⬡':'hexagono','▭':'rectangulo','🔲':'cuadricula','🪞':'espejo',
+  '🌸':'roseta','🔷':'rombo','◇':'rombo','🔺':'triangulo','△':'triangulo','⬡':'hexagono','▭':'rectangulo','◻':'rectangulo','🔲':'cuadricula','🪞':'espejo',
   '▶':'play','🧱':'muro','🗂':'carpeta','📂':'carpeta','👁':'ojo','🪢':'lazo','🧵':'lazo','✚':'mas','🏷':'etiqueta','🌍':'globo',
   '🗣':'globo','🔤':'globo','🔠':'globo','⚙':'ajustes','🖥':'pantalla','📚':'libro','📘':'libro','🖌':'lapiz','🖋':'lapiz','✒':'lapiz',
   '✍':'lapiz','🔁':'repetir','🌀':'repetir','📍':'lugar','📌':'lugar','✔':'hecho','✅':'hecho','✗':'cerrar','🧾':'documento','🪜':'pasos','🔢':'pasos'};

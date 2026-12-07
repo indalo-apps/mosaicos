@@ -4,6 +4,7 @@
    herramientas/version.js añade aquí cada versión (en español y en inglés). */
 const NOV=(function(){
   const NOVEDADES_EN=[
+    ["3.56",["🔧 The Tessellate “Module” button shows its line icon again instead of a bare symbol"]],
     ["3.55",["🧮 New “Mathematics” section on the home page, with six topics: dividing the circle (with the chord for your radius), the 17 ways to add up to 360°, the contact angle, the compass ratios, turns and mirrors of a star and why there are no five-fold mosaics"]],
     ["3.54",["📐 Stars and tilings: the “why” of the grids now explains the full rule (an n-pointed star fits a grid if n is a multiple of 2, 3, 4 or 6) and that the star keeps its points even if the grid only repeats the smallest turn","◻ Alcázar and Alhambra: on the goal of Draw, the “Module” button shows the smallest repeating piece large, with its dashed outline","📏 Stars and Rosettes: on Draw, the stage bar no longer drops down; the introduction of the drawing goes below it"]],
     ["3.53",["✏️ Stars and Rosettes: each drawing in the list now shows as ink on paper, just its fine lines, the way you will draw it"]],
@@ -108,6 +109,7 @@ const NOV=(function(){
     ["1.1",["📲 Installs on your phone like an app","📶 Works offline","🔄 Updates itself"]],
   ];
   const NOVEDADES_ES=[
+    ["3.56",["🔧 El botón «Módulo» de Teselar vuelve a llevar su icono de trazo en lugar del símbolo suelto"]],
     ["3.55",["🧮 Nuevo apartado «Matemáticas» en Inicio, con seis temas: dividir la circunferencia (con la cuerda para tu radio), las 17 maneras de sumar 360°, el ángulo de contacto, las razones del compás, giros y espejos de una estrella y por qué no hay mosaicos de cinco puntas"]],
     ["3.54",["📐 Estrellas y alicatados: el «por qué» de las redes explica ahora la regla completa (una estrella de n puntas cabe en una red si n es múltiplo de 2, 3, 4 o 6) y que la estrella conserva sus puntas aunque la red solo repita el giro más pequeño","◻ Alcázar y Alhambra: en el objetivo de Trazar, el botón «Módulo» enseña grande la pieza mínima que se repite, con su contorno a rayas","📏 Estrellas y Rosetas: en Trazar, la barra de etapas ya no baja; la presentación del dibujo va debajo"]],
     ["3.53",["✏️ Estrellas y Rosetas: cada dibujo de la lista sale ahora a tinta sobre papel, solo con sus líneas finas, como lo vas a trazar tú"]],

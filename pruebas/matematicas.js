@@ -17,7 +17,7 @@ const S2 = Math.SQRT2, S3 = Math.sqrt(3);
 ok(Math.abs(M.anchura(4) - 1) < 1e-12 && Math.abs(M.anchura(6) - S3) < 1e-12 && Math.abs(M.anchura(8) - (1 + S2)) < 1e-12 && Math.abs(M.anchura(10) - Math.sqrt(5 + 2 * Math.sqrt(5))) < 1e-12 && Math.abs(M.anchura(12) - (2 + S3)) < 1e-12, 'anchuras exactas de los polígonos pares');
 if (typeof process !== 'undefined' && !process.env.BASE) { console.log(mal ? '✗ ' + mal + ' fallos' : '✓ cuentas de Matemáticas'); process.exit(mal ? 1 : 0); }
 (async () => {
-  const { chromium } = require('playwright'), b = await chromium.launch();
+  const { chromium } = require('playwright'), b = await chromium.launch({ executablePath: process.env.CHROME || '/usr/bin/google-chrome' });
   for (const loc of ['es-ES', 'en-US']) {
     const p = await b.newPage({ locale: loc, viewport: { width: 390, height: 844 } }), errs = []; p.on('pageerror', e => errs.push(e.message));
     await p.goto(process.env.BASE + 'index.html#inicio'); await p.waitForTimeout(300);

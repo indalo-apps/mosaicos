@@ -34,6 +34,7 @@ const AXE = fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
       }
     }, [clave, id, otro, pag === 'alicatados.html']);
     await ir(`${pag}#e/${id}/proyecto`);
+    { const sm = await p.$('#cero-tarj details.plegable:not([open]) > summary'); if (sm) { await sm.click(); await p.waitForTimeout(150); } } // 3.50: plegada
     ok(await p.isVisible('#cero-tarj'), `${n} · «Empezar de cero» al final de «Tu papel»`);
     ok(/Empezar esta obra de cero/.test(await p.textContent('#cero')), `${n} · Con obra, el botón dice «esta obra»`);
     ok(await p.$eval('#cero', x => x.getBoundingClientRect().height >= 44), `${n} · El botón mide 44 px o más`);

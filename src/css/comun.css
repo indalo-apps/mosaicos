@@ -271,3 +271,29 @@ button.peligro{border:3px solid currentColor;font-weight:800}
 /* 3.46 · Los enlaces sueltos de una línea («Cambiar el papel o el tamaño de la pieza ›») con su zona de toque de 44 px */
 .tarj p>a:only-child{display:inline-flex;align-items:center;min-height:44px}
 .a-col{min-width:44px}
+
+/* ===== 3.51 · Arreglos de la auditoría de usabilidad de la 3.47 ===== */
+/* Cabecera igual en las cuatro páginas: con «‹ volver», el Glosario es el libro (con su nombre para el lector de pantalla), como en Trazar.
+   Así «‹ Alcázar» cabe entero y en Estrellas y Rosetas nada se sale a 320 px */
+#cab #btn-glo .glo-ic{display:none;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round}
+@media (max-width:760px){
+  #cab:has(#volver:not([hidden])) a#btn-glo.btn-pill,#cab:has(#a-col:not([hidden])) a#btn-glo.btn-pill{width:44px;padding:0;border-radius:50%;display:inline-flex;align-items:center;justify-content:center}
+  #cab:has(#volver:not([hidden])) #btn-glo .glo-ic,#cab:has(#a-col:not([hidden])) #btn-glo .glo-ic{display:block}
+  #cab:has(#volver:not([hidden])) #btn-glo .glo-txt,#cab:has(#a-col:not([hidden])) #btn-glo .glo-txt{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  #cab .volver{flex:0 0 auto}
+}
+/* En la portada de Estrellas y Rosetas, el nombre ya va en grande debajo: en un móvil estrecho la cabecera lleva solo «‹ Mosaicos» */
+@media (max-width:420px){#cab:has(#a-col:not([hidden])) .marca{display:none}}
+/* Subpestañas (Pintar, Calcar, Obra) en una fila y del mismo ancho; si un nombre no cabe, en dos líneas, como las etapas.
+   En inglés los nombres son más largos y siguen pasando a otra fila (3.44) */
+:root:lang(es) .pp-pest{display:grid;grid-template-columns:repeat(var(--n,4),minmax(0,1fr))}
+:root:lang(es) .pp-pest button{white-space:normal;min-width:0;overflow-wrap:normal;hyphens:manual;padding-left:2px;padding-right:2px}
+@media (max-width:340px){:root:lang(es) .pp-pest button{font-size:min(calc(13px * var(--esc,1)),17px)}}
+/* Con cinco en un móvil estrecho no caben en una fila: tres y dos, cada fila a todo lo ancho y con botones iguales */
+@media (max-width:400px){:root:lang(es) .pp-pest:has(>:nth-child(5)){grid-template-columns:repeat(6,minmax(0,1fr))}:root:lang(es) .pp-pest:has(>:nth-child(5))>*{grid-column:span 2;min-width:0}:root:lang(es) .pp-pest:has(>:nth-child(5))>:nth-child(n+4){grid-column:span 3}}
+/* Los botones del dibujo (Deshacer, claro y oscuro, zoom) en una franja debajo: ya no tapan el mosaico */
+/* Los botones del dibujo (Deshacer, claro y oscuro, zoom) ya no tapan el mosaico: van en dos franjas a los lados (Deshacer arriba
+   a la izquierda, zoom abajo a la derecha) y el dibujo, en medio, mide lo mismo de alto que antes */
+.lienzo:has(>.zoom-ui),.lienzo:has(>.sobre){padding-left:56px;padding-right:56px}
+.lienzo>.sobre{top:8px;left:5px;right:auto;flex-direction:column}
+.lienzo>.zoom-ui{bottom:8px;right:5px;flex-direction:column-reverse;align-items:flex-end}

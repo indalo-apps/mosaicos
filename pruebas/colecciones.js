@@ -318,9 +318,9 @@ for (const f of precache.filter(f => f !== './')) comprobar(fs.existsSync(path.j
     comprobar(tam[0] > 500 && tam[1] > nv, `${id}: el PDF numerado (${tam})`);
     await axe0(p, `${id}, Calcar numerada`);
   }
-  // Un dibujo sin empezar se abre en «Tu papel»; uno empezado, en Trazar
+  // 3.51 · Un dibujo sin empezar se abre por el dibujo (Trazar), no por «Tu papel»
   await p.evaluate(() => localStorage.clear()); await p.goto(URL0 + 'rosetas.html#inicio'); await p.waitForTimeout(400);
-  comprobar(/\/proyecto$/.test(await p.getAttribute('.galeria a.tarjeta', 'href')), 'Un dibujo sin empezar no se abre en «Tu papel»');
+  comprobar(/\/trazar$/.test(await p.getAttribute('.galeria a.tarjeta', 'href')), 'Un dibujo sin empezar no se abre en Trazar');
   // 3.8: un solo aspecto. Las etapas caben enteras y miden lo mismo en las cuatro páginas; las miniaturas se rellenan;
   // el borde de la loseta no se repite; el aviso de instalar no sale encima de un dibujo
   const altoEt = [];

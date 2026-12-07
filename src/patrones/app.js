@@ -8,6 +8,8 @@
   const store = { get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } } };
   const EST = store.get(COL.clave, {}); EST.p = EST.p || {};
   // 3.42 · «Mi primera obra» (portada): la obra se abre en la pestaña «Paso a paso»
+  // 3.51 · …y como obra para colgar (la hoja, el corte y el marco mandan), para que no ofrezca «Hacer una obra para colgar» dentro de la propia obra
+  let caminoObra1 = /[?&]camino\b/.test(location.search);
   if (/[?&]camino\b/.test(location.search)) { EST.pestObra = 'camino'; try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) { } }
   // Resumen para la portada de Mosaicos (3.2): el último dibujo abierto y lo hecho en cada colección, con su nombre,
   // para «Seguir donde lo dejaste» y «Mis dibujos» de todas las colecciones juntas
@@ -302,7 +304,8 @@
     return `<p class="repaso muted" style="margin:10px 0 0">Para repasar en «Aprender a trazar»: ${id ? `<a href="index.html#c/${id}">${REPASO[id]}</a> · ` : ''}<a href="index.html#c/estrellas">Polígonos estrellados y estrellas</a> · <a href="index.html#glosario">Glosario</a></p>`;
   }
   // Al abrir un dibujo desde la lista: «Tu papel» si aún no se ha empezado; si no, Trazar (o Teselar en los alicatados, que trazan en Mosaicos)
-  const entrada = p => { const q = EST.p[p.id]; return q && (q.paso || q.trazada || q.tam || q.radioMos || q.plan === 'obra') ? (COL.trazarExterno ? 'teselar' : 'trazar') : 'proyecto'; };
+  // 3.51 · La primera vez, por el dibujo (Trazar), no por las medidas: «Tu papel» queda para la obra o para Calcar
+  const entrada = p => { const q = EST.p[p.id]; if (COL.trazarExterno) return q && (q.paso || q.trazada || q.tam || q.radioMos || q.plan === 'obra') ? 'teselar' : 'proyecto'; return q && q.plan === 'obra' && !q.tam ? 'proyecto' : 'trazar'; };
   // ---------- Un patrón ----------
   let pantalla = null;
   // 3.34 · Con la obra, una línea bajo las etapas dice en cuál estás y cuál sigue; sin ella, un enlace para empezar una obra para colgar
@@ -322,6 +325,7 @@
     return { proyecto: !!(s.tam || s.radioMos || s.plan), trazar: t, papel: pp, colorear: !!(s.colores && Object.keys(s.colores).length) && JSON.stringify(s.colores) !== s.colorAuto };
   }
   function verEstrella(pat, etapa) {
+    if (caminoObra1) { caminoObra1 = false; if (!planObra(pat)) ponerPlan(pat, 'obra'); }
     // 3.16: la flecha lleva a la colección del dibujo (en los alicatados, a la de Mosaicos: Alcázar o Alhambra), como en Trazar
     cabecera(COL.volverA ? COL.volverA(pat) : { t: COL.nombre, h: '#inicio' }); document.title = pat.nombre + ' · ' + (COL.deMosaicos ? 'Mosaicos' : COL.nombre);
     EST.ultimo = { id: pat.id, etapa }; if (COL.libros) EST.libro = pat.libro || 1; guardar();
@@ -338,7 +342,7 @@
       ${planObra(pat) ? '' : '<p class="muted prog prog-pie" id="prog"></p>'}`;
     progresoObra(pat, etapa, ET);
     // Alicatados (adaptador): Trazar sigue en Mosaicos, con los pasos del libro
-    main.querySelectorAll('[data-et]').forEach(b => b.onclick = () => { if (b.dataset.et === 'trazar' && COL.trazarExterno) { location.href = COL.trazarExterno(pat.id); return; } if (b.dataset.et !== etapa) { history.replaceState(null, '', '#e/' + pat.id + '/' + b.dataset.et); verEstrella(pat, b.dataset.et); main.querySelector('[aria-selected="true"]').focus(); } });
+    main.querySelectorAll('[data-et]').forEach(b => b.onclick = () => { if (b.dataset.et === 'trazar' && COL.trazarExterno) { location.replace(COL.trazarExterno(pat.id)); return; } if (b.dataset.et !== etapa) { history.replaceState(null, '', '#e/' + pat.id + '/' + b.dataset.et); verEstrella(pat, b.dataset.et); main.querySelector('[aria-selected="true"]').focus(); } });
     pantalla = etapa; llenarMinis();
     if (etapa === 'trazar') trazar(pat); else if (etapa === 'teselar') teselar(pat); else if (etapa === 'colorear') colorear(pat); else if (etapa === 'obra') obra(pat, 'obra'); else if (etapa === 'proyecto') proyecto(pat); else papel(pat, 'calcar');
     { const lzf = $('etapa').querySelector('.lienzo.fijo:not(#lz)'); if (lzf) fijar(lzf); }   // 3.27: el dibujo queda arriba en el móvil también en Tu papel, Calcar y Obra
@@ -413,7 +417,7 @@
     const dib = etapa === 'colorear' && $('dib'); if (dib) dib.addEventListener('click', e => { if (act !== 'pincel' && e.target.closest('.cara[data-i]')) ir('pincel', false, true); });
   }
   // 3.17 · Tarjetas que se pliegan (Calcar y Pintar eran de 6 a 8 pantallas): se abren al tocar el título y se recuerda
-  const PLEGAR = { teselar: ['Por qué así', 'Why this way', 'Teselar con papel cebolla', 'Tessellating with tracing paper'], proyecto: ['Tu hoja de acuarela', 'Your watercolour sheet', 'Formato y composición', 'Format and composition', 'Banda para rotular', 'Lettering band', 'Medidas de control', 'Control measurements'], papel: ['Marcapáginas calado', 'Compara tu dibujo'], colorear: ['Al pintar con acuarela', 'When painting with watercolour'], obra: ['Lo que necesitas', 'What you need', 'Formato y composición', 'Format and composition', 'Dónde se corta el patrón', 'Where the pattern is cut', 'El marco', 'The border', 'Banda para rotular', 'Lettering band', 'Acabar y exponer'], '*': ['Tu dibujo en fotos'] };
+  const PLEGAR = { teselar: ['Por qué así', 'Why this way', 'Teselar con papel cebolla', 'Tessellating with tracing paper'], proyecto: ['Tu hoja de acuarela', 'Your watercolour sheet', 'Formato y composición', 'Format and composition', 'Banda para rotular', 'Lettering band', 'Medidas de control', 'Control measurements', 'Empezar de cero', 'Start from scratch'], papel: ['Marcapáginas calado', 'Compara tu dibujo'], colorear: ['Al pintar con acuarela', 'When painting with watercolour'], obra: ['Lo que necesitas', 'What you need', 'Formato y composición', 'Format and composition', 'Dónde se corta el patrón', 'Where the pattern is cut', 'El marco', 'The border', 'Banda para rotular', 'Lettering band', 'Acabar y exponer'], '*': ['Tu dibujo en fotos'] };
   function plegar(etapa) {
     const tit = [...(PLEGAR[etapa] || []), ...PLEGAR['*']], ab = EST.abiertas || (EST.abiertas = {});
     $('etapa').querySelectorAll('section.tarj').forEach(sec => {
@@ -522,7 +526,7 @@
     }
     const ir = (d, foco) => {
       if (dv >= 0) { dv += d; if (dv < 0 || dv >= DV.length) { dv = -1; pintar(false); } else pintar(d > 0); verTexto(foco); return; }
-      if (d > 0 && pos === N) { location.hash = '#e/' + pat.id + (suelto(pat) ? '/papel' : '/teselar'); return; }
+      if (d > 0 && pos === N) { location.replace('#e/' + pat.id + (suelto(pat) ? '/papel' : '/teselar')); return; }
       const n = Math.max(0, Math.min(N, pos + d)); if (n === pos) return; pos = n; pintar(d > 0);
       verTexto(foco);
     };
@@ -913,8 +917,8 @@
     $('ts-rap').onclick = e => { const b = e.target.closest('[data-n]'); if (!b) return; const n = +b.dataset.n; cols = st.tsC = n; filas = st.tsF = filasRap(pat, n); guardar(); pintar(); };
     $('ts-rombo').querySelector('.ex-rep').onclick = e => { const b = e.target.closest('[data-rb]'); if (!b) return; const v = Math.max(1, Math.min(6, (b.dataset.rb === 'a' ? ra : rb) + +b.dataset.d)); if (b.dataset.rb === 'a') ra = v; else rb = v; guardarCorte(); pintar(); };
     enlazarGiro('ts-giro', pat, () => pintar());
-    $('ts-ant').onclick = () => { parar(); if (COL.trazarExterno) location.href = COL.trazarExterno(pat.id); else location.hash = '#e/' + pat.id + '/trazar'; };
-    $('ts-sig').onclick = () => { parar(); location.hash = '#e/' + pat.id + '/papel'; };
+    $('ts-ant').onclick = () => { parar(); if (COL.trazarExterno) location.replace(COL.trazarExterno(pat.id)); else location.replace('#e/' + pat.id + '/trazar'); };
+    $('ts-sig').onclick = () => { parar(); location.replace('#e/' + pat.id + '/papel'); };
     pintar();
   }
   // El mosaico para colorear: cada pieza se dibuja en todas sus copias (todas llevan el mismo número y se pintan a la vez)
@@ -1169,7 +1173,7 @@
             <ul class="orden-pintar" id="mezcla"></ul>
           </section>`);
     if (pat) { pintarMezcla(pat, st); $('etapa').addEventListener('click', () => setTimeout(() => pintarMezcla(pat, st), 0)); }
-    $('pn-ant').onclick = () => { location.hash = location.hash.replace(/\/colorear$/, '/papel'); };
+    $('pn-ant').onclick = () => { location.replace(location.hash.replace(/\/colorear$/, '/papel')); };
     $('tarj-pintar').insertAdjacentHTML('beforebegin', TXT_TANDAS);
     tandaVer = -1; pintarTandas(st, pv);
   }
@@ -1504,11 +1508,11 @@
     [['pp', 'proyecto'], ['pt', 'proyecto'], ['mp-a', 'calcar'], ['pq', 'calcar']] /* 3.17: las medidas (y dónde va la pieza en la hoja) también en «Tu papel», antes de trazar; el marcapáginas, solo en Calcar */.forEach(([id, m]) => { const x = $(id); if (x) x.closest('section').dataset.m = m; });
     panel.insertAdjacentHTML('afterbegin', txtCalcar(pat)); panel.insertAdjacentHTML('beforeend', TXT_HOJA + TXT_ACUARELA);
     panel.querySelectorAll('[data-m]').forEach(x => { x.hidden = x.dataset.m !== modo; });
-    $('pp-sig').onclick = () => { if (COL.trazarExterno) location.href = COL.trazarExterno(pat.id); else location.hash = '#e/' + pat.id + '/trazar'; };
+    $('pp-sig').onclick = () => { if (COL.trazarExterno) location.replace(COL.trazarExterno(pat.id)); else location.replace('#e/' + pat.id + '/trazar'); };
     const ant = suelto(pat) ? 'trazar' : 'teselar';
     $('cc-ant').textContent = '‹ ' + (ant === 'trazar' ? 'Trazar' : 'Teselar');
-    $('cc-ant').onclick = () => { if (ant === 'trazar' && COL.trazarExterno) location.href = COL.trazarExterno(pat.id); else location.hash = '#e/' + pat.id + '/' + ant; };
-    $('cc-sig').onclick = () => { location.hash = '#e/' + pat.id + '/colorear'; };
+    $('cc-ant').onclick = () => { if (ant === 'trazar' && COL.trazarExterno) location.replace(COL.trazarExterno(pat.id)); else location.replace('#e/' + pat.id + '/' + ant); };
+    $('cc-sig').onclick = () => { location.replace('#e/' + pat.id + '/colorear'); };
   }
   // El resumen de arriba en «Calcar»: el papel y el tamaño elegidos en «Tu papel»
   function resumenCalcar(pat, M) {
@@ -2506,8 +2510,8 @@
     const CL = { colorear: 'pestPintar', papel: 'pestPapel', obra: 'pestObra' };
     if (pest && CL[et]) { EST[CL[et]] = pest; guardar(); }
     if (et === 'obra' && pest) { const b = $('pp-t-' + pest); if (b) { b.click(); b.focus(); return; } }
-    if (et === 'trazar' && COL.trazarExterno) { location.href = COL.trazarExterno(pat.id); return; }
-    location.hash = '#e/' + pat.id + '/' + et;
+    if (et === 'trazar' && COL.trazarExterno) { location.replace(COL.trazarExterno(pat.id)); return; }
+    location.replace('#e/' + pat.id + '/' + et);
   }
   function caminoObra(pat, G) {
     const st = PP(pat.id), hecho = st.camino = st.camino || {}, sl = suelto(pat);
@@ -2775,12 +2779,12 @@ ${pro ? PASOS : FIN + (po ? '' : PUENTE)}
     const cambiar = (k, v) => { if (k === 'n' && po && !(v >= 1)) { v = 1; if ($('ob-n')) $('ob-n').value = '1'; } if (k === 'hojas' || k === 'hoja') v = +v; if (k === 'hojas') o.hoja = 0; o[k] = v; guardar(); pintar(); };
     if ($('ob-medio')) { $('ob-medio').checked = !!o.medio; $('ob-medio').onchange = e => cambiar('medio', e.target.checked); }
     if ($('ob-r')) { $('ob-r').value = o.r > 0 ? String(o.r) : ''; $('ob-r').onchange = e => { const v = parseFloat(String(e.target.value).replace(',', '.')); if (v > 0) cambiar('r', Math.min(60, v)); }; }
-    if ($('ob-plan')) $('ob-plan').onclick = () => { ponerPlan(pat, 'obra'); location.hash = '#e/' + pat.id + '/proyecto'; };
+    if ($('ob-plan')) $('ob-plan').onclick = () => { ponerPlan(pat, 'obra'); location.replace('#e/' + pat.id + '/proyecto'); };
     [['ob-p', 'p'], ['ob-o', 'o'], ['ob-corte', 'corte'], ['ob-centro', 'centro'], ['ob-marco', 'marco'], ['ob-forma', 'forma'], ['ob-comp', 'comp'], ['ob-rot', 'rot'], ['ob-pauta', 'pauta'], ['ob-cmp', 'cmp'], ['ob-hojas', 'hojas'], ['ob-hoja', 'hoja']].forEach(([id, k]) => { if ($(id)) $(id).onclick = e => { const b = e.target.closest('button'); if (b) cambiar(k, b.dataset.v); }; });
     if ($('ob-rottxt')) { $('ob-rottxt').value = o.rotTxt || ''; $('ob-rottxt').oninput = e => cambiar('rotTxt', e.target.value.slice(0, 80)); }
     [['ob-w', 'w'], ['ob-h', 'h'], ['ob-aire', 'aire'], ['ob-n', 'n'], ['ob-roth', 'rotH']].forEach(([id, k]) => { const i = $(id); if (!i) return; if (i.tagName === 'SELECT' && ![...i.options].some(op => op.value === String(o[k]))) { const op = new Option(id === 'ob-aire' ? String(o[k]).replace('.', ',') + ' cm' : String(o[k]), String(o[k])); const sig = [...i.options].find(x => +x.value > +o[k]); i.add(op, sig || null); }  /* 3.28: un valor guardado que no está en el menú se añade en su sitio */ i.value = String(o[k]); i.onchange = () => { const v = parseFloat(String(i.value).replace(',', '.')); if (isFinite(v) && v >= 0) cambiar(k, v); else i.value = String(o[k]); }; });
     if ($('mr-tarj')) marcoIkea(pat, modo, o);
-    if (pro) { $('ob-sig').onclick = () => { if (COL.trazarExterno) location.href = COL.trazarExterno(pat.id); else location.hash = '#e/' + pat.id + '/trazar'; }; pintar(); return; }
+    if (pro) { $('ob-sig').onclick = () => { if (COL.trazarExterno) location.replace(COL.trazarExterno(pat.id)); else location.replace('#e/' + pat.id + '/trazar'); }; pintar(); return; }
     const archivo = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^\w-]+/g, '-').replace(/-+/g, '-').replace(/^-|-$/g, '').toLowerCase();
     const pdf = async a4 => {
       const G = obraGeo(pat); if (!G.ok) return; const M = { w: G.W, h: G.H, m: Math.max(1, Math.min(G.aire, 2)) };

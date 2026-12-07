@@ -26,7 +26,8 @@ let mal = 0; const ok = (c, t) => { console.log((c ? '✓ ' : '✗ ') + t); if (
   ok(Math.abs(T.etY - A.etY) <= 8, `La barra de etapas casi a la misma altura (${T.etY} y ${A.etY} px)`);
   for (const pg of ['estrellas.html#e/fez/colorear', 'rosetas.html#e/malaga/colorear']) {
     await ir(pg); const E = await cab(), g = E.B.find(x => x.t === 'Glosario');
-    ok(g && g.w > 60 && g.h >= 44, `${pg.split('.')[0]}: «Glosario» con su nombre escrito, como en las demás`);
+    const gA = A.B.find(x => x.t === 'Glosario'); // 3.51: con «‹ volver», el libro (con su nombre para el lector de pantalla), igual en todas
+    ok(g && gA && g.h >= 44 && Math.abs(g.w - gA.w) <= 1, `${pg.split('.')[0]}: «Glosario» se llama así y tiene el mismo aspecto que en los alicatados (${g && g.w} y ${gA && gA.w} px)`);
     ok(E.h1 === A.h1, `${pg.split('.')[0]}: el título del dibujo del mismo tamaño en el móvil (${E.h1})`);
   }
 

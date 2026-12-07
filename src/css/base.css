@@ -508,3 +508,16 @@ a.acceso::after{content:"";flex:none;width:9px;height:9px;margin-right:8px;borde
 .explorar>summary.acceso{border-bottom:1px solid var(--line)}
 .explorar-in{margin:0 0 0 54px;border-top:0}
 .explorar-in .acceso:last-child{border-bottom:0}
+
+/* ===== 3.51 · Arreglos de la auditoría de usabilidad de la 3.47 ===== */
+/* Cabecera igual en las cuatro páginas: con «‹ volver», el Glosario es el libro en cualquier móvil (antes solo por debajo de 350 px) */
+@media (max-width:760px){
+  .cab-top.con-volver .btn-glo{width:44px;padding:0;border-radius:50%;display:flex;align-items:center;justify-content:center}
+  .cab-top.con-volver .btn-glo .glo-ic{display:block;width:22px;height:22px}
+  .cab-top.con-volver .btn-glo .glo-txt{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}}
+/* El último alicatado que abriste ya no lleva borde en la lista de la colección (parecía recomendado) */
+:root[data-monu] #v-alicatados .pat.on{border-color:var(--line);box-shadow:none}
+/* «Empieza aquí»: el recorrido, destacado con borde grueso (no solo color) y antes de las colecciones */
+.accesos.accesos-inicio{margin:0 0 14px;border-top:0}
+.accesos-inicio .acceso{border:2px solid var(--ink);border-radius:14px;padding:10px 12px;background:var(--card)}
+.empieza{display:inline-block;font:700 calc(12px * var(--esc,1))/1.2 "Alegreya Sans",system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;margin-bottom:2px}

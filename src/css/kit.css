@@ -42,3 +42,7 @@
 @media (prefers-reduced-motion:no-preference){.ik-nueva{animation:ik-sube .25s ease-out}@keyframes ik-sube{from{transform:translate(-50%,20px);opacity:0}}}
 
 .ik-banner.ik-en-linea{position:static;transform:none;width:auto;max-width:none;margin:0 0 14px;box-shadow:none}
+/* 3.51 (Mosaicos) · El aviso, en una franja baja y con la letra de la app: en un móvil estrecho, sin icono ni la segunda frase */
+.ik-banner{font-family:"Alegreya Sans",system-ui,-apple-system,sans-serif}
+.ik-banner b{font-size:16px}
+@media (max-width:480px){.ik-banner img,.ik-banner .ik-sub{display:none}.ik-banner{padding:4px 2px 4px 14px;gap:6px}}

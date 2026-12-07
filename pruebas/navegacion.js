@@ -10,12 +10,13 @@ let mal = 0; const ok = (c, t) => { console.log((c ? '✓ ' : '✗ ') + t); if (
   const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message));
   const ir = async (u, ms = 1800) => { await p.goto(URL0 + u); await p.waitForTimeout(ms); };
 
-  // 1 · La primera vez, un alicatado se abre por «1 · Tu papel»; después, por Trazar
+  // 1 · 3.51: un alicatado se abre siempre por Trazar, también la primera vez (antes, por «1 · Tu papel»)
   await ir('index.html#a/zaguan');
-  ok(/alicatados\.html#e\/zaguan\/proyecto$/.test(p.url()), 'primera vez: entra por Tu papel (' + p.url().split('/').pop() + ')');
+  ok(/index\.html#a\/zaguan$/.test(p.url()) && await p.evaluate(() => document.getElementById('tab-trazado').classList.contains('show')), 'primera vez: entra por Trazar (' + p.url().split('/').pop() + ')');
+  await ir('alicatados.html#e/zaguan/proyecto');
   const pieza = await p.evaluate(() => document.getElementById('pt-txt').textContent);
   await ir('index.html#a/zaguan');
-  ok(/index\.html#a\/zaguan$/.test(p.url()) && await p.evaluate(() => document.getElementById('tab-trazado').classList.contains('show')), 'segunda vez: entra por Trazar');
+  ok(/index\.html#a\/zaguan$/.test(p.url()) && await p.evaluate(() => document.getElementById('tab-trazado').classList.contains('show')), 'después de «Tu papel», también por Trazar');
 
   // 2 · Trazar usa el papel y el tamaño de Tu papel (el módulo mide lo mismo que la pieza)
   const m0 = await p.evaluate(() => document.getElementById('stepm').innerText);
@@ -46,6 +47,11 @@ let mal = 0; const ok = (c, t) => { console.log((c ? '✓ ' : '✗ ') + t); if (
   ok(fam.imgs.length > 20 && new Set(fam.imgs).size === fam.imgs.length, `Por familias: ${fam.imgs.length} miniaturas, todas distintas`);
   ok(fam.imgs.every(s => fs.existsSync(path.join(__dirname, '..', s))), 'todas las miniaturas existen');
 
+  // 6 · 3.51: cambiar de etapa no llena el historial; «Atrás» vuelve a la lista de la colección
+  await ir('index.html#alicatados'); await p.click('[data-pat="zaguan"]'); await p.waitForTimeout(2000);
+  for (const t of ['Tu papel', 'Teselar', 'Trazar', 'Pintar', 'Obra']) { await p.click(`[role=tab]:has-text("${t}")`); await p.waitForLoadState('load'); await p.waitForTimeout(900); }
+  await p.goBack(); await p.waitForTimeout(1500);
+  ok(/index\.html#alicatados$/.test(p.url()), 'tras cinco etapas, «Atrás» vuelve a la colección (' + p.url().split('/').pop() + ')');
   ok(!errs.length, 'sin errores en la consola' + (errs.length ? ': ' + errs[0] : ''));
   await b.close(); console.log(mal ? `navegacion: ${mal} mal` : 'navegacion: todo bien'); process.exit(mal ? 1 : 0);
 })();

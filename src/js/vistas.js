@@ -276,12 +276,65 @@ function redModulo(){const M=PAT.modulo;if(M&&M.tipo==='hex'){const a=M.R*Math.s
 window.papelActual=()=>{const X=papelTrazar(PAT.id);if(!(X&&X.k>0))return {ext:false};const key=JSON.stringify([PAT.id,X]);if(PAC&&PAC.key===key)return PAC.v;const G={ok:true,k:X.k*10};PAC={key,v:null};return PAC.v={R:{red:redModulo()},G,med:medidasPapel(G),desc:descTuPapel(X),ext:true};};
 window.cmPapel=cm;
 // ---- Glosario
-// Dibujo de cada figura del glosario (v2.14): la pieza resaltada en oscuro sobre un alicatado de la app, con el resto en claro
-const GLO_IMG={'Alfardón':['alfardones',[0,1],1],'Almendrilla':['jambas31',[12,13],0.5],'Candilejo':['jambas31',[8,9,10,11],0.5],'Sino':['jambas31',[0,3],0.5],'Zafate (o azafate)':['jambas31',[1,2,4,5,6],0.5],'Rueda':['jambas31',null,0.5]},GLO_CACHE={};
-function gloImg(t){const m=GLO_IMG[t];if(!m||!PATS[m[0]])return '';if(GLO_CACHE[t])return GLO_CACHE[t];const [id,ks,z]=m,P=PATS[id],v=P.vistas.mod,pal=Object.values(P.paletas)[0];
-  const w=v[2]*z,x0=v[0]+(v[2]-w)/2,y0=v[1]+(v[3]-w)/2,cols=ks?P.nombres.map((_,i)=>ks.includes(i)?'#1f5f5b':'#e6dfcf'):pal.cols;
-  const sv=renderLazo(datos(P),{x0,y0,w,h:w,cols,over:{},ribbon:'#ffffff',outline:'#555',rw:P.rw,ow:P.ow,interlace:P.tipo!=='mosaico'}).replace('width="100%"','width="100%" aria-hidden="true" focusable="false"');
-  const pie=ks?tr(`Las piezas oscuras, en ${P.nombre} (${P.lugar}).`,`The dark pieces, in ${P.nombre} (${P.lugar}).`):tr(`Una rueda de dieciséis en ${P.nombre} (${P.lugar}).`,`A wheel of sixteen in ${P.nombre} (${P.lugar}).`);
+// Dibujo de cada figura del glosario (v2.14; 3.47, muchos más): la pieza resaltada en oscuro sobre un alicatado de la app, con el resto en claro,
+// el alicatado entero con sus colores, o un dibujo propio (GLO_DIB) para los términos de arquitectura y técnica.
+//   p: alicatado · ks: tipos de pieza resaltados (null = con sus colores) · z: parte de la vista · vista: 'mod' o '2x2'
+//   lin: 'costadillo' o 'aspilla' (las líneas de un zafate de la rueda de dieciséis) · modulo: marca el módulo que se repite
+//   dib: dibujo propio · pie: [es, en] con {n} = nombre del alicatado y {l} = lugar
+const GLO_IMG={
+ 'Alfardón':{p:'alfardones',ks:[0,1],z:1},
+ 'Almendrilla':{p:'jambas31',ks:[12,13],z:.5},
+ 'Candilejo':{p:'jambas31',ks:[8,9,10,11],z:.5},
+ 'Sino':{p:'jambas31',ks:[0,3],z:.5},
+ 'Zafate (o azafate)':{p:'jambas31',ks:[1,2,4,5,6],z:.5},
+ 'Rueda':{p:'jambas31',z:.5,pie:['Una rueda de dieciséis en {n} ({l}).','A wheel of sixteen in {n} ({l}).']},
+ 'Costadillo':{p:'jambas31',z:.5,lin:'costadillo',pie:['Las dos líneas gruesas son los costadillos de un zafate, en {n} ({l}).','The two thick lines are the costadillos of a zafate, in {n} ({l}).']},
+ 'Aspilla':{p:'jambas31',z:.5,lin:'aspilla',pie:['Las dos líneas gruesas son las aspillas: cierran el zafate por fuera y se cruzan en aspa. En {n} ({l}).','The two thick lines are the aspillas: they close the zafate on the outside and cross like an X. In {n} ({l}).']},
+ 'Alicer':{p:'cenador6',ks:[0],z:.75,pie:['Cada pieza oscura es un alicer, en {n} ({l}).','Each dark piece is an alicer, in {n} ({l}).']},
+ 'Tesela':{p:'toledanos',ks:[3],z:.75,pie:['Las teselas oscuras: los triángulos de {n} ({l}).','The dark tesserae: the triangles of {n} ({l}).']},
+ 'Alicatado':{p:'reyes29',z:.6,pie:['Alicatado de {n} ({l}).','Alicatado of {n} ({l}).']},
+ 'Mosaico':{p:'zaguan',z:1,pie:['Un mosaico de piezas que encajan sin huecos: {n} ({l}).','A mosaic of pieces that fit with no gaps: {n} ({l}).']},
+ 'Teselar':{p:'octogonos',z:1,vista:'4x3',modulo:true,pie:['El módulo del recuadro, repetido, cubre la pared sin huecos: {n} ({l}).','The framed module, repeated, covers the wall with no gaps: {n} ({l}).']},
+ 'Lacería (o lazo)':{p:'lazo8',z:.85,pie:['Las cintas blancas pasan por encima y por debajo, en {n} ({l}).','The white straps pass over and under, in {n} ({l}).']},
+ 'Alfarje':{dib:'alfarje',pie:['Visto desde abajo: las vigas (oscuras) y, entre ellas, las viguetas.','Seen from below: the beams (dark) and the joists between them.']},
+ 'Artesonado':{dib:'artesonado',pie:['Los artesones: casetones hundidos, cada uno con su estrella.','The coffers: sunken panels, each with its star.']},
+ 'Armadura':{dib:'armadura',pie:['Armadura de par y nudillo: los pares inclinados, el nudillo entre ellos y el tirante abajo.','A par y nudillo roof frame: the sloping rafters, the collar between them and the tie beam below.']},
+ 'Alhanía':{dib:'alhania',pie:['En planta: la alcoba (oscura), a un lado de la sala, abierta por un arco.','In plan: the alcove (dark), beside the hall, opening through an arch.']},
+ 'Qubba':{dib:'qubba',pie:['Sala de planta cuadrada cubierta por una cúpula.','A square room covered by a dome.']},
+ 'Iwán':{dib:'iwan',pie:['Un gran arco abre el porche abovedado por un solo lado.','A great arch opens the vaulted porch on one side only.']},
+ 'Mocárabe':{dib:'mocarabe',pie:['Celdas escalonadas que cuelgan unas de otras, como estalactitas.','Stepped cells hanging from one another, like stalactites.']},
+ 'Arista (azulejo de)':{dib:'arista',pie:['Arriba, el azulejo; abajo, cortado: las aristas en relieve separan los esmaltes.','Above, the tile; below, in section: the raised ridges keep the glazes apart.']},
+ 'Ataujerado':{dib:'ataujerado',pie:['Listones clavados sobre la tabla que forman una estrella de ocho.','Slats nailed onto the board forming an eight-pointed star.']},
+ 'Sebka':{dib:'sebka',pie:['Rombos de lados curvos que se montan unos en otros; uno, más grueso.','Curved-sided rhombuses overlapping one another; one is drawn thicker.']},
+ 'Yesería':{dib:'yeseria',pie:['Panel de yeso: banda de letras arriba y, debajo, estrellas y hojas.','Plaster panel: a band of lettering above and, below it, stars and leaves.']}
+},GLO_CACHE={};
+// Las líneas de un zafate de la rueda: el zafate que apunta hacia arriba, empezando por su punta de dentro (la que toca el sino)
+function gloLineas(D,box,cual){const cen=p=>{let x=0,y=0,n=p.length/2;for(let k=0;k<p.length;k+=2){x+=p[k];y+=p[k+1];}return [x/n,y/n];};
+  const c=[box.x0+box.w/2,box.y0+box.w/2],obj=[c[0],c[1]-box.w*0.34];let best=-1,bd=1e9;
+  D.F.forEach((F,i)=>{if(F[0]!==1||F[1].length!==12)return;const m=cen(F[1]),d=Math.hypot(m[0]-obj[0],m[1]-obj[1]);if(d<bd){bd=d;best=i;}});
+  if(best<0)return null;const P=[];for(let k=0;k<12;k+=2)P.push([D.F[best][1][k],D.F[best][1][k+1]]);
+  let k0=0;P.forEach((p,i)=>{if(Math.hypot(p[0]-c[0],p[1]-c[1])<Math.hypot(P[k0][0]-c[0],P[k0][1]-c[1]))k0=i;});
+  const q=j=>P[(k0+j)%6],L=cual==='costadillo'?[[q(1),q(2)],[q(5),q(4)]]:[[q(2),q(3)],[q(4),q(3)]];
+  // las aspillas siguen un poco más allá de la punta, para que se vea el aspa
+  const ext=cual==='aspilla'?1:0,xs=P.map(p=>p[0]),ys=P.map(p=>p[1]);
+  return {i:best,c:[(Math.min(...xs)+Math.max(...xs))/2,(Math.min(...ys)+Math.max(...ys))/2],lado:Math.max(Math.max(...xs)-Math.min(...xs),Math.max(...ys)-Math.min(...ys)),
+    svg:lw=>L.map(([a,b])=>{const x2=b[0]+(b[0]-a[0])*ext,y2=b[1]+(b[1]-a[1])*ext;return `<line x1="${a[0].toFixed(3)}" y1="${a[1].toFixed(3)}" x2="${x2.toFixed(3)}" y2="${y2.toFixed(3)}" stroke="#1d2726" stroke-width="${lw.toFixed(3)}" stroke-linecap="round"/>`;}).join('')};}
+function gloImg(t){const m=GLO_IMG[t];if(!m)return '';if(GLO_CACHE[t])return GLO_CACHE[t];const pie0=m.pie?tr(m.pie[0],m.pie[1]):'';
+  let sv;
+  if(m.dib){sv=GLO_DIB(m.dib);if(!sv)return '';return GLO_CACHE[t]=`<figure class="glo-fig"><div class="glo-img">${sv}</div><figcaption>${pie0}</figcaption></figure>`;}
+  const P=PATS[m.p];if(!P)return '';
+  const v=P.vistas[m.vista||'mod'],lado=Math.min(v[2],v[3]),pal=Object.values(P.paletas)[0],D=datos(P);
+  let w=lado*m.z,x0=v[0]+(v[2]-w)/2,y0=v[1]+(v[3]-w)/2;
+  const LN=m.lin?gloLineas(D,{x0,y0,w},m.lin):null,claro=m.lin||m.ks;
+  // con las líneas de un zafate, el dibujo se acerca a ese zafate (con algo de la rueda alrededor)
+  if(LN){w=LN.lado*1.7;x0=LN.c[0]-w/2;y0=LN.c[1]-w/2-(m.lin==='aspilla'?LN.lado*0.12:-LN.lado*0.12);}
+  const cols=claro?P.nombres.map((_,i)=>m.ks&&m.ks.includes(i)?'#1f5f5b':'#e6dfcf'):pal.cols,over={};if(LN)over[LN.i]='#bdb39c';
+  sv=renderLazo(D,{x0,y0,w,h:w,cols,over,ribbon:'#ffffff',outline:'#555',rw:P.rw,ow:P.ow,interlace:P.tipo!=='mosaico'}).replace('width="100%"','width="100%" aria-hidden="true" focusable="false"');
+  let extra=LN?LN.svg(w*0.035):'';
+  // el módulo del centro, el que se repite: recuadro blanco debajo y oscuro a trazos encima, para que se vea sobre cualquier color
+  if(m.modulo){const mx=Math.floor((x0+w/2)/P.W)*P.W,my=Math.floor((y0+w/2)/P.H)*P.H,r=`x="${mx}" y="${my}" width="${P.W}" height="${P.H}" fill="none"`;extra+=`<rect ${r} stroke="#ffffff" stroke-width="${(w*0.04).toFixed(3)}"/><rect ${r} stroke="#1d2726" stroke-width="${(w*0.022).toFixed(3)}" stroke-dasharray="${(w*0.045).toFixed(3)} ${(w*0.025).toFixed(3)}"/>`;}
+  if(extra)sv=sv.replace(/<\/svg>$/,extra+'</svg>');
+  const pie=(m.pie?pie0:tr('Las piezas oscuras, en {n} ({l}).','The dark pieces, in {n} ({l}).')).replace('{n}',P.nombre).replace('{l}',P.lugar);
   return GLO_CACHE[t]=`<figure class="glo-fig"><div class="glo-img">${sv}</div><figcaption>${pie}</figcaption></figure>`;}
 function pintarGlosario(f){const q=(f||'').trim().toLowerCase();$('glo-lista').innerHTML=GLOSARIO.filter(g=>!q||(g[0]+g[1]+g[2]+g[3]).toLowerCase().includes(q)).sort((x,y)=>q?((y[0]+y[1]).toLowerCase().includes(q))-((x[0]+x[1]).toLowerCase().includes(q)):0).map(g=>`<dt>${EN?g[1]:g[0]}</dt><dd>${EN?g[3]:g[2]}${EN&&g[1]!==g[0]?`<small>${tr('','Spanish: ')}${g[0]}</small>`:''}${gloImg(g[0])}</dd>`).join('')||`<dd>${tr('No hay ningún término con esa búsqueda.','No term matches that search.')}</dd>`;}
 const abrirGlo=()=>{pintarGlosario($('glo-buscar').value);window.abrirDlg('dlg-glosario');};

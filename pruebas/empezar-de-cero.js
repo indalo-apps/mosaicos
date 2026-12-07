@@ -1,7 +1,7 @@
 // 3.43 · «Empezar de cero» al final de «1 · Tu papel»: deja ese dibujo como la primera vez, con dos toques y Deshacer,
 // sin tocar los demás dibujos, las fotos ni la mesa de luz.
 // Uso: node pruebas/con-servidor.js pruebas/empezar-de-cero.js
-const { chromium } = require('playwright'), fs = require('fs');
+const { chromium } = require('playwright'), fs = require('fs'); require('./abrir-pestanas-nuevas')(chromium);   // 3.54: Tu papel en pestañas
 const U = process.env.BASE || 'http://127.0.0.1:8765/';
 let mal = 0; const ok = (c, t) => { console.log((c ? '✓ ' : '✗ ') + t); if (!c) mal++; };
 const AXE = fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
@@ -34,6 +34,7 @@ const AXE = fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
       }
     }, [clave, id, otro, pag === 'alicatados.html']);
     await ir(`${pag}#e/${id}/proyecto`);
+    await p.click('[data-pp="mas"]').catch(() => { });   // 3.54: «Empezar de cero» está en la pestaña «Más»
     { const sm = await p.$('#cero-tarj details.plegable:not([open]) > summary'); if (sm) { await sm.click(); await p.waitForTimeout(150); } } // 3.50: plegada
     ok(await p.isVisible('#cero-tarj'), `${n} · «Empezar de cero» al final de «Tu papel»`);
     ok(/Empezar esta obra de cero/.test(await p.textContent('#cero')), `${n} · Con obra, el botón dice «esta obra»`);

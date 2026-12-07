@@ -512,7 +512,7 @@ const TERMINAR = (function () {
     if (etapa === 'colorear' && planObra(pat)) obraEnPintar(pat);
     // 3.14 · Fotos de tu papel, por etapas (también en «Mis dibujos» de la portada)
     if (typeof FOTOS !== 'undefined') { const fo = { pag: COL.pagina, id: pat.id, nombre: pat.nombre, etapa }, pf = $('etapa').querySelector('.panel') || $('etapa'); pf.insertAdjacentHTML('beforeend', FOTOS.tarjeta(fo)); FOTOS.enlazar(fo, pf); }
-    document.documentElement.style.setProperty('--pp-alto', '0px'); pestanas(etapa);
+    document.documentElement.style.setProperty('--pp-alto', '0px'); pestanas(etapa, pat);
     plegar(etapa);
   }
   // 3.40 · Pintar en pestañas, debajo del dibujo fijo (antes, unas 6 pantallas de tarjetas una debajo de otra).
@@ -525,22 +525,33 @@ const TERMINAR = (function () {
       t: [['paletas', 'Paletas', 'Palettes', '#paletas, #va-tarj'], ['pincel', 'Pincel', 'Brush', '#muestras, #lineas'], ['acuarelas', 'Mis acuarelas', 'Watercolours', '#cartas, #tarj-mezcla'], ['plan', 'Plan', 'Plan', '#tarj-orden, #tarj-tandas, #tarj-pintar']] },
     papel: { clave: 'pestPapel', aria: ['Partes de Calcar', 'Parts of Trace'], resto: 'plantillas', modo: 'calcar',
       t: [['medidas', 'Medidas', 'Measurements', '#lista'], ['plantillas', 'Plantillas', 'Templates', '#pq, #marca-tarj'], ['acuarela', 'Al papel', 'To paper', '#cc-sig, #cmp-tarj, #fotos-tarj']] },
+    // 3.54 · Las tres etapas que faltaban, como Pintar, Calcar y Obra. Tu papel cambia de pestañas según el plan (una pieza o una obra)
+    proyecto: { clave: 'pestProyecto', aria: ['Partes de Tu papel', 'Parts of Your paper'], resto: 'papel', modo: 'proyecto',
+      t: [['papel', 'Papel', 'Paper', '#plan-tarj, #pp, #pt, #pp-sig'], ['medidas', 'Medidas', 'Measurements', '#lista, #pq, #marca-tarj'], ['mas', 'Más', 'More', '#cero-tarj, #fotos-tarj']] },
+    proyectoObra: { clave: 'pestProyectoObra', aria: ['Partes de Tu papel', 'Parts of Your paper'], resto: 'diseno', modo: 'proyecto',
+      t: [['diseno', 'Diseño', 'Design', '#plan-tarj, #mr-tarj, #ob-p, #fo-tarj, #ob-corte, #ob-marco, #ro-tarj, #ob-pasos'], ['medidas', 'Medidas', 'Measurements', '#ob-lista, #co-tarj'], ['ver', 'Verla', 'See it', '#pa-tarj, #va-tarj'], ['mas', 'Más', 'More', '#cero-tarj, #fotos-tarj']] },
+    teselar: { clave: 'pestTeselar', aria: ['Partes de Teselar', 'Parts of Tessellate'], resto: 'mosaico',
+      t: [['mosaico', 'Teselar', 'Tessellate', '#ts-obra, #ts-form'], ['porque', 'Por qué así', 'Why this way', '#tarj-porque'], ['cebolla', 'Papel cebolla', 'Tracing paper', '#tarj-cebolla, #fotos-tarj']] },
+    // Trazar: el paso (con sus botones) es la primera pestaña, y siempre se empieza en ella; el selector de pasos y el dibujo fijo siguen como antes
+    trazar: { clave: 'pestTrazar', aria: ['Partes de Trazar', 'Parts of Draw'], resto: 'paso', olvida: true,
+      t: [['paso', 'Paso a paso', 'Step by step', '#paso-t, #med-paso'], ['leer', 'Cómo leerlo', 'How to read it', '#ley-t'], ['fotos', 'Fotos', 'Photos', '#fotos-tarj']] },
     obra: { clave: 'pestObra', aria: ['Partes de la obra', 'Parts of the work'], resto: 'diseno',
       t: [['camino', 'Paso a paso', 'Step by step', '#cm-tarj, #mt-tarj'], ['diseno', 'Diseño', 'Design', '#mr-tarj, #ob-p, #ob-res, #fo-tarj, #ob-corte, #ob-marco, #ro-tarj, #ob-pasos'], ['medidas', 'Medidas', 'Measurements', '#ob-lista, #co-tarj, #ob-pdf'], ['ver', 'Verla', 'See it', '#pa-tarj, #va-tarj'], ['exponer', 'Exponer', 'Display', '#ob-pres, #ct-pdf, a[href$="#saber"], #fotos-tarj']] }
   };
-  function pestanas(etapa) {
-    const D = PESTANAS[etapa], panel = $('etapa').querySelector('.panel'); if (!D || !panel || panel.querySelector(':scope > .pp-pest')) return;
+  function pestanas(etapa, pat) {
+    const D = PESTANAS[etapa === 'proyecto' && pat && planObra(pat) ? 'proyectoObra' : etapa], panel = $('etapa').querySelector('.panel'); if (!D || !panel || panel.querySelector(':scope > .pp-pest')) return;
     const DE = Object.fromEntries(D.t.map(([k]) => [k, []])), arriba = [];
     panel.querySelectorAll(':scope > section.tarj').forEach(x => {
       if (D.modo && x.dataset.m && x.dataset.m !== D.modo) return;
-      if (!x.querySelector(':scope > h2, :scope > h3, :scope > details > summary')) { arriba.push(x); return; }
+      const encaja = D.t.find(([, , , sel]) => x.matches(sel) || x.querySelector(sel));
+      if (!encaja && !x.querySelector(':scope > h2, :scope > h3, :scope > details > summary')) { arriba.push(x); return; }
       const t = D.t.find(([, , , sel]) => x.matches(sel) || x.querySelector(sel)); DE[t ? t[0] : D.resto].push(x);
     });
     // Dentro de cada pestaña, en el orden de sus selectores (en Calcar, la plantilla antes que el marcapáginas)
     for (const [k, , , sel] of D.t) { const L = sel.split(',').map(x => x.trim()), pos = x => { const i = L.findIndex(q => x.matches(q) || x.querySelector(q)); return i < 0 ? L.length : i; }; DE[k] = DE[k].map((x, n) => [x, pos(x), n]).sort((a, b) => a[1] - b[1] || a[2] - b[2]).map(a => a[0]); }
     // El título «Paletas» de la tarjeta repite el de su pestaña: queda solo para el lector de pantalla
     if (etapa === 'colorear') { const h = $('paletas') && $('paletas').closest('section.tarj').querySelector(':scope > h2'); if (h) h.classList.add('sr-only'); }
-    let act = D.t.some(t => t[0] === EST[D.clave]) ? EST[D.clave] : D.t[0][0];
+    let act = !D.olvida && D.t.some(t => t[0] === EST[D.clave]) ? EST[D.clave] : D.t[0][0];
     const barra = document.createElement('div');
     barra.className = 'pp-pest'; barra.setAttribute('role', 'tablist'); barra.setAttribute('aria-label', tx(...D.aria));
     barra.style.setProperty('--n', D.t.length);
@@ -559,7 +570,7 @@ const TERMINAR = (function () {
       try { new ResizeObserver(alto).observe(barra); } catch (e) { } alto(); }
     const BT = [...barra.querySelectorAll('[data-pp]')];
     const ir = (k, foco, quieto) => {
-      act = k; EST[D.clave] = k; guardar();
+      act = k; if (!D.olvida) { EST[D.clave] = k; guardar(); }
       BT.forEach(b => { const si = b.dataset.pp === k; b.setAttribute('aria-selected', si); b.tabIndex = si ? 0 : -1; if (si && foco) b.focus(); });
       D.t.forEach(([x]) => { $('pp-' + x).hidden = x !== k; });
       if (quieto) return;   // al tocar una pieza no se mueve la página: se está mirando el dibujo
@@ -703,7 +714,7 @@ const TERMINAR = (function () {
     let x0 = null, y0 = null;
     lz.addEventListener('touchstart', e => { if (e.touches.length === 1) { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; } else x0 = null; }, { passive: true });
     lz.addEventListener('touchend', e => { if (x0 == null || lz.classList.contains('ampliado')) return; const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0; x0 = null; if (Math.abs(dx) > 50 && Math.abs(dx) > 1.5 * Math.abs(dy)) ir(dx < 0 ? 1 : -1); }, { passive: true });
-    teclas = e => { if (pantalla !== 'trazar' || document.querySelector('.dlg:not([hidden])') || /INPUT|SELECT|TEXTAREA/.test((document.activeElement || {}).tagName)) return; if (e.key === 'ArrowRight') { ir(1); e.preventDefault(); } else if (e.key === 'ArrowLeft') { ir(-1); e.preventDefault(); } };
+    teclas = e => { if (pantalla !== 'trazar' || document.querySelector('.dlg:not([hidden])') || (document.activeElement && document.activeElement.closest && document.activeElement.closest('[role=tablist]')) || /INPUT|SELECT|TEXTAREA/.test((document.activeElement || {}).tagName)) return; if (e.key === 'ArrowRight') { ir(1); e.preventDefault(); } else if (e.key === 'ArrowLeft') { ir(-1); e.preventDefault(); } };
     pintar(false);
   }
   let teclas = null; addEventListener('keydown', e => teclas && teclas(e));
@@ -831,7 +842,7 @@ const TERMINAR = (function () {
             <p class="muted" style="margin-top:0">${FAM.red.charAt(0).toUpperCase() + FAM.red.slice(1)}</p>
             <p style="margin-bottom:0">${FAM.porque}</p>
           </section>
-          <section class="tarj"><h2 style="margin-top:0">Teselar con papel cebolla</h2>
+          <section class="tarj" id="tarj-cebolla"><h2 style="margin-top:0">Teselar con papel cebolla</h2>
             <p style="margin-top:0">En el papel se tesela calcando: no hace falta trazar cada pieza con el compás.</p>
             <ol class="consejos-l">
               <li>Traza una pieza en papel normal y repásala con rotulador fino.</li>
@@ -2477,6 +2488,8 @@ const TERMINAR = (function () {
   // 3.43 · «Empezar de cero» (al final de «1 · Tu papel»): deja este dibujo como la primera vez (el papel, la obra, el trazado,
   // los colores, los trazos a mano, el paso de Trazar y el «Paso a paso»). Pide un segundo toque y se puede deshacer.
   // No toca los demás dibujos, las fotos guardadas ni la escala de la mesa de luz.
+  // 3.54 · Tras volver a pintar la etapa, si lo que debe recibir el foco está en una pestaña que no se ve, se abre esa pestaña
+  const verPestanaDe = el => { const pn = el && el.closest('.pp-panel[hidden]'), bt = pn && document.querySelector('[data-pp="' + pn.id.slice(3) + '"]'); if (bt) bt.click(); };
   let ultimoCero = null; // { id, previo }: lo que había antes, para «Deshacer»
   function clavesCero(id) {
     const ls = ['laceria-estado-v2', 'laceria-practica-v1', 'mosaicos-hecho-v1', 'mosaicos-papel-trazar'];
@@ -2518,14 +2531,14 @@ const TERMINAR = (function () {
       }
       clearTimeout(reloj); ultimoCero = { id: pat.id, previo: borrarDibujo(pat) };
       verEstrella(pat, 'proyecto');
-      const d = $('cero-des'); if (d) { d.focus(); anunciar($('cero-msg').textContent); }
+      const d = $('cero-des'); if (d) { verPestanaDe(d); d.focus(); anunciar($('cero-msg').textContent); }
     };
     const d = $('cero-des');
     if (d) d.onclick = () => {
       const u = ultimoCero; ultimoCero = null; if (!u || u.id !== pat.id) return;
       recuperarDibujo(pat, u.previo); verEstrella(pat, 'proyecto');
       const m = $('cero-msg'); if (m) { m.textContent = 'Recuperado: está como antes.'; anunciar(m.textContent); }
-      const c = $('cero'); if (c) c.focus();
+      const c = $('cero'); if (c) { verPestanaDe(c); c.focus(); }
     };
   }
   // Las piezas de la obra: cuántas quedan enteras dentro del corte y cuántas las corta el borde
@@ -2626,7 +2639,7 @@ const TERMINAR = (function () {
     const usar = (pid, ex) => {
       const q = PP(pid); q.obra = Object.assign({}, OBRA_DEF, q.obra || {}, ex, { mkSel: Object.assign({}, sel) }); delete q.obra.r; q.plan = 'obra'; guardar();
       if (pid !== pat.id) { location.hash = '#e/' + pid + '/proyecto'; return; }
-      obra(pat, modo); if (modo === 'obra') { pestanas('obra'); plegar('obra'); }   // 3.41: la obra se vuelve a pintar entera: sus pestañas también
+      obra(pat, modo); if (modo === 'obra' || modo === 'proyecto') { pestanas(modo, pat); plegar(modo); }   // 3.41: la obra se vuelve a pintar entera: sus pestañas también
       const v = $('ob-vista'); if (v && v.scrollIntoView) v.scrollIntoView({ block: 'nearest' });
       if ($('mk-msg')) $('mk-msg').textContent = tx('Hecho: la obra ya tiene esas medidas. Abajo, las medidas para dibujarla.', 'Done: the work now has those measurements. Below, the measurements to draw it.');
     };

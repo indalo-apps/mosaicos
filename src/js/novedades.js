@@ -4,6 +4,7 @@
    herramientas/version.js añade aquí cada versión (en español y en inglés). */
 const NOV=(function(){
   const NOVEDADES_EN=[
+    ["3.51",["✏️ Stars and Rosettes: each drawing in the list now shows as ink on paper, just its fine lines, the way you will draw it"]],
     ["3.50",["🕌 New Alhambra pattern: Gateway of the Mexuar (no. 1, plasterwork). Eight-pointed stars and Nasrid keys, with the book’s two methods: the dynamic grid (A√2 and A) or the 3-3-2-3-2-3-3 grid"]],
     ["3.49",["📖 The Alhambra tile pattern cards now give the book’s pages: Court of the Myrtles (58–61), Comares Tower niches (86–89), Hall of the Boat (91–94), Hall of the Kings no. 28 (142–145) and jambs no. 31 (155–160)"]],
     ["3.48",["📖 A glossary with many more drawings: 25 illustrated terms (6 before). Costadillos and aspillas marked on a zafate; alicatado, mosaic, tessera, tessellate and strapwork shown with the app’s tile patterns; and alfarje, artesonado, armadura, alhanía, qubba, iwan, muqarnas, arista tile, ataujerado, sebka and plasterwork as simple diagrams"]],
@@ -102,6 +103,7 @@ const NOV=(function(){
     ["1.1",["📲 Installs on your phone like an app","📶 Works offline","🔄 Updates itself"]],
   ];
   const NOVEDADES_ES=[
+    ["3.51",["✏️ Estrellas y Rosetas: cada dibujo de la lista sale ahora a tinta sobre papel, solo con sus líneas finas, como lo vas a trazar tú"]],
     ["3.50",["🕌 Alicatado nuevo de la Alhambra: Portada del Mexuar (n.º 1, yesería). Estrellas de ocho y llaves nazaríes, con los dos métodos del libro: la red dinámica (A√2 y A) o la cuadrícula 3-3-2-3-2-3-3"]],
     ["3.49",["📖 Las fichas de los alicatados de la Alhambra dicen ya las páginas del libro: Arrayanes (58–61), tacas de Comares (86–89), la Barca (91–94), Sala de los Reyes n.º 28 (142–145) y jambas n.º 31 (155–160)"]],
     ["3.48",["📖 Glosario con muchos más dibujos: 25 términos ilustrados (antes 6). Los costadillos y las aspillas, marcados sobre un zafate; el alicatado, el mosaico, la tesela, teselar y la lacería, con alicatados de la app; y alfarje, artesonado, armadura, alhanía, qubba, iwán, mocárabe, azulejo de arista, ataujerado, sebka y yesería, con esquemas propios"]],

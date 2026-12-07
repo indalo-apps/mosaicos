@@ -5,6 +5,7 @@
    herramientas/version.js añade aquí cada versión (en español y en inglés). */
 const NOV=(function(){
   const NOVEDADES_EN=[
+    ["3.49",["📖 The Alhambra tile pattern cards now give the book’s pages: Court of the Myrtles (58–61), Comares Tower niches (86–89), Hall of the Boat (91–94), Hall of the Kings no. 28 (142–145) and jambs no. 31 (155–160)"]],
     ["3.48",["📖 A glossary with many more drawings: 25 illustrated terms (6 before). Costadillos and aspillas marked on a zafate; alicatado, mosaic, tessera, tessellate and strapwork shown with the app’s tile patterns; and alfarje, artesonado, armadura, alhanía, qubba, iwan, muqarnas, arista tile, ataujerado, sebka and plasterwork as simple diagrams"]],
     ["3.47",["📐 On iPad and wide screens, the drawing stays in place at the top while you scroll the controls on the right (Draw, Tile, Paint, Trace and Artwork)"]],
     ["3.46",["🧭 New home: the ruler-and-compass construction of the eight-pointed star, drawn as it opens (still if the phone asks for less motion)","📋 The Home shortcuts are rows, without boxes","🗂 In Paint, Transfer and Artwork, fewer boxes inside boxes: the parts of each tab are separated by a line"]],
@@ -101,6 +102,7 @@ const NOV=(function(){
     ["1.1",["📲 Installs on your phone like an app","📶 Works offline","🔄 Updates itself"]],
   ];
   const NOVEDADES_ES=[
+    ["3.49",["📖 Las fichas de los alicatados de la Alhambra dicen ya las páginas del libro: Arrayanes (58–61), tacas de Comares (86–89), la Barca (91–94), Sala de los Reyes n.º 28 (142–145) y jambas n.º 31 (155–160)"]],
     ["3.48",["📖 Glosario con muchos más dibujos: 25 términos ilustrados (antes 6). Los costadillos y las aspillas, marcados sobre un zafate; el alicatado, el mosaico, la tesela, teselar y la lacería, con alicatados de la app; y alfarje, artesonado, armadura, alhanía, qubba, iwán, mocárabe, azulejo de arista, ataujerado, sebka y yesería, con esquemas propios"]],
     ["3.47",["📐 En el iPad y en pantallas anchas, el dibujo se queda fijo arriba mientras bajas por los controles de la derecha (Trazar, Teselar, Pintar, Calcar y Obra)"]],
     ["3.46",["🧭 Portada nueva: el trazado con regla y compás de la estrella de ocho, que se dibuja al abrir (quieto si el móvil pide menos movimiento)","📋 Los accesos de Inicio van en filas, sin caja","🗂 En Pintar, Calcar y la Obra, menos cajas dentro de cajas: las partes de cada pestaña van separadas por una línea"]],

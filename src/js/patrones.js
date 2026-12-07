@@ -246,7 +246,7 @@ const G=[(x,y)=>[x,y],(x,y)=>[-x,y],(x,y)=>[x,-y],(x,y)=>[-x,-y],(x,y)=>[y,x],(x
 function modulo(){const L=[],vis=new Set();for(const g of G)for(const q of F){const p=g(q[0],q[1]),r=g(q[2],q[3]),k=[p,r].map(v=>v.map(n=>n.toFixed(4)).join(',')).sort().join('|');if(vis.has(k))continue;vis.add(k);L.push([...p,...r]);}return L;}
 const Rt=v=>[(v[0]-v[1])*S,(v[0]+v[1])*S];
 const area=Q=>{let A=0;for(let i=0;i<Q.length;i++){const p=Q[i],q=Q[(i+1)%Q.length];A+=p[0]*q[1]-q[0]*p[1];}return Math.abs(A)/2;};
-P.barca=escalar({id:'barca',coleccion:'alhambra',num:16,nombre:'Estrellas de ocho y piezas en Y',lugar:'Sala de la Barca · Palacio de Comares',tipo:'cinta',
+P.barca=escalar({id:'barca',coleccion:'alhambra',num:16,pags:'91 a 94',nombre:'Estrellas de ocho y piezas en Y',lugar:'Sala de la Barca · Palacio de Comares',tipo:'cinta',
   W:4*U,H:2*U,
   lineas(){const L=[];for(const [cc,rr] of [[0,0],[2,0],[1,1],[3,1],[4,0],[0,2],[2,2],[4,2],[-1,1],[1,-1],[3,-1]])for(const s of modulo()){const p=Rt([s[0],s[1]]),q=Rt([s[2],s[3]]);L.push([p[0]+cc*U,p[1]+rr*U,q[0]+cc*U,q[1]+rr*U]);}return L;},
   clase(Q,[x,y]){const n=Q.length,cc=Math.round(x/U),rr=Math.round(y/U),d=Math.hypot(x-cc*U,y-rr*U);
@@ -271,7 +271,7 @@ function clipHex(p,u){let t0=-9,t1=9;for(let i=0;i<6;i++){const a=HEX[i],b=HEX[(
   if(Math.abs(den)<1e-12){if(num<0)return null;continue;}const t=-num/den;if(den>0)t0=Math.max(t0,t);else t1=Math.min(t1,t);}return t1>t0?[t0,t1]:null;}
 function modulo(){const L=[];for(let k=0;k<12;k++){const a=rad(30*k),n=[Math.cos(a),Math.sin(a)],u=[-n[1],n[0]],P=[n[0]*d,n[1]*d],c=clipHex(P,u);if(!c)continue;
   const at=t=>[P[0]+u[0]*t,P[1]+u[1]*t],t0=d/s3;L.push([...at(c[0]),...at(-t0)],[...at(t0),...at(c[1])]);}return L;} // cada lado de las estrellas de seis, desde su cruce con el otro lado de la misma estrella (vértice entrante, a r = 1/2) hasta el hexágono
-P.arrayanes=escalar({id:'arrayanes',coleccion:'alhambra',num:7,nombre:'Estrellas de doce',lugar:'Acceso al Patio de los Arrayanes · yesería del zaguán',tipo:'cinta',
+P.arrayanes=escalar({id:'arrayanes',coleccion:'alhambra',num:7,pags:'58 a 61',nombre:'Estrellas de doce',lugar:'Acceso al Patio de los Arrayanes · yesería del zaguán',tipo:'cinta',
   W:s3,H:3,
   lineas(){const L=[];for(let i=-1;i<=2;i++)for(let j=-1;j<=2;j++){const cx=i*s3+(j%2?s3/2:0),cy=j*1.5;for(const t of modulo())L.push([t[0]+cx,t[1]+cy,t[2]+cx,t[3]+cy]);}return L;},
   clase(Q){const n=Q.length;return n>=20?0:n===5?1:n===4?2:3;},
@@ -297,7 +297,7 @@ const B=[[-1,0],[a1-1,-a1],[a1+c,-a1],[1,c-1]];                            // de
 const rot=([u,v],k)=>{for(let i=0;i<k;i++)[u,v]=[-v,u];return[u,v];};
 function modulo(){const L=[];for(let k=0;k<4;k++)for(const P of [A,B]){const Q=P.map(q=>rot(q,k));for(let i=0;i+1<Q.length;i++)L.push([...Q[i],...Q[i+1]]);}return L;}
 const area=Q=>{let S=0;for(let i=0;i<Q.length;i++){const p=Q[i],q=Q[(i+1)%Q.length];S+=p[0]*q[1]-q[0]*p[1];}return Math.abs(S)/2;};
-P.taca=escalar({id:'taca',coleccion:'alhambra',num:15,nombre:'Estrellas de ocho y zafates',lugar:'Tacas de la Torre de Comares · Patio de los Arrayanes',tipo:'mosaico',
+P.taca=escalar({id:'taca',coleccion:'alhambra',num:15,pags:'86 a 89',nombre:'Estrellas de ocho y zafates',lugar:'Tacas de la Torre de Comares · Patio de los Arrayanes',tipo:'mosaico',
   W:4,H:4,
   lineas(){const L=[];for(let i=-1;i<=2;i++)for(let j=-1;j<=2;j++){const sx=i%2?-1:1,sy=j%2?-1:1,cx=1+2*i,cy=1+2*j; // simetría por los lados del cuadrado
     for(const t of modulo())L.push([cx+sx*t[0],cy+sy*t[1],cx+sx*t[2],cy+sy*t[3]]);}return L;},
@@ -336,7 +336,7 @@ const est4=Array.from({length:8},(_,i)=>{const g=rad(45*i);return i%2?[t*Math.si
 function modulo(tipo){const L=[...contorno(OCT)];for(const [p,q] of E8)L.push([...p,...q]);L.push(...contorno(tipo==='A'?est8:est4));return L;}
 const area=Q=>{let S=0;for(let i=0;i<Q.length;i++){const p=Q[i],q=Q[(i+1)%Q.length];S+=p[0]*q[1]-q[0]*p[1];}return Math.abs(S)/2;};
 const tipoEn=(x,y)=>(Math.floor(x/2)+Math.floor(y/2))%2===0?'A':'B';
-P.reyes28=escalar({id:'reyes28',coleccion:'alhambra',num:28,nombre:'Ruedas de zafates y estrellas meladas',lugar:'Muro occidental · Sala de los Reyes · Palacio de los Leones',tipo:'mosaico',
+P.reyes28=escalar({id:'reyes28',coleccion:'alhambra',num:28,pags:'142 a 145',nombre:'Ruedas de zafates y estrellas meladas',lugar:'Muro occidental · Sala de los Reyes · Palacio de los Leones',tipo:'mosaico',
   W:4,H:4,
   lineas(){const L=[];for(let i=-1;i<=2;i++)for(let j=-1;j<=2;j++){const cx=1+2*i,cy=1+2*j,tp=((i+j)%2+2)%2===0?'A':'B';
     for(const s of modulo(tp))L.push([s[0]+cx,s[1]+cy,s[2]+cx,s[3]+cy]);}return L;},
@@ -429,7 +429,7 @@ const RU=Array.from({length:8},(_,k)=>{const g=(22.5+45*k)*Math.PI/180;return[r1
 function rueda(x,y){const u=((x-1)%2+3)%2-1,v=-(((y-1)%2+3)%2-1);   // v hacia arriba, como en el libro
   let m=null,d=9;
   for(const [cx,cy,k] of RU)for(const ox of [-2,0,2])for(const oy of [-2,0,2]){const e=Math.hypot(u-cx-ox,v-cy-oy);if(e<d){d=e;m=k;}}return [d,m];}
-P.jambas31=escalar({id:'jambas31',coleccion:'alhambra',num:31,nombre:'Ruedas de dieciséis y de ocho',lugar:'Jambas · Palacio de los Leones',tipo:'mosaico',
+P.jambas31=escalar({id:'jambas31',coleccion:'alhambra',num:31,pags:'155 a 160',nombre:'Ruedas de dieciséis y de ocho',lugar:'Jambas · Palacio de los Leones',tipo:'mosaico',
   W:2,H:2,
   lineas(){return trazos();},
   clase(Q,[x,y]){const a=area(Q)/this.k/this.k,es=v=>Math.abs(a-v)<0.003*v;

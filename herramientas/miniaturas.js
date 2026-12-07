@@ -1,6 +1,6 @@
 // 3.16 · Miniaturas de Estrellas y Rosetas para «Por familias» y el mapa (index.html), sacadas de los dibujos de cada página.
-// Uso: node herramientas/miniaturas.js  (necesita playwright; escribe miniaturas/<página>-<id>.png, 96 × 96 px;
-// después se pasan a .webp con: python3 -c "from PIL import Image;import glob,os;[(Image.open(f).convert('RGB').crop((0,0,96,96)).save(f[:-4]+'.webp','WEBP',quality=82,method=6),os.remove(f)) for f in glob.glob('miniaturas/*.png')]")
+// Uso: node herramientas/miniaturas.js  (necesita playwright; escribe miniaturas/<página>-<id>.png, 128 × 128 px (3.51: se dibujan a 96 px para que la tinta no salga gruesa);
+// después se pasan a .webp con: python3 -c "from PIL import Image;import glob,os;[(Image.open(f).convert('RGB').crop((0,0,192,192)).resize((128,128),Image.LANCZOS).save(f[:-4]+'.webp','WEBP',quality=82,method=6),os.remove(f)) for f in glob.glob('miniaturas/*.png')]")
 // Si cambia un patrón o su paleta de partida, hay que volver a ejecutarlo.
 const http = require('http'), fs = require('fs'), path = require('path');
 const { chromium } = require('playwright');
@@ -21,7 +21,7 @@ const srv = http.createServer((q, r) => { let p = decodeURIComponent(q.url.split
       const ids = await p.$$eval('a.tarjeta[href*="#e/"]', L => L.map(a => a.getAttribute('href').match(/#e\/([\w-]+)/)[1]));
       for (const id of ids) {
         const el = await p.$(`a.tarjeta[href^="#e/${id}/"] svg.dib, a.tarjeta[href="#e/${id}"] svg.dib`); if (!el) continue;
-        await el.evaluate(s => { s.style.width = '48px'; s.style.height = '48px'; s.removeAttribute('data-mini'); });
+        await el.evaluate(s => { s.style.width = '96px'; s.style.height = '96px'; s.removeAttribute('data-mini'); });
         await p.waitForTimeout(30);
         await el.screenshot({ path: path.join(SAL, `${pag}-${id}.png`), omitBackground: true }); n++;
       }

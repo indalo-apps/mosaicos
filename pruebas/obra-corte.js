@@ -34,7 +34,8 @@ let ok = 0, mal = 0; const comp = (c, m) => c ? ok++ : (mal++, console.log('✗ 
         comp(P.some(([x]) => Math.abs(x - x0) < 0.05) && P.some(([x]) => Math.abs(x - x1) < 0.05) && P.some(([, y]) => Math.abs(y - y0) < 0.05) && P.some(([, y]) => Math.abs(y - y1) < 0.05), `${T}: ${nom}: no llega a los cuatro bordes del corte`);
       }
       // Numerada: las piezas cortadas por el borde también llevan número, y ninguno cae fuera del corte
-      await ir('colorear'); await p.waitForTimeout(400); await p.getByRole('button', { name: /Cobalto y turquesa/ }).first().click(); await p.waitForTimeout(400);
+      await ir('colorear'); await p.waitForTimeout(400); await p.evaluate(() => { const d = document.getElementById('mas-pal'); if (d) d.open = true; });   // 3.81: en un alicatado, las de los libros van antes y esta queda en «Ver más paletas»
+      await p.getByRole('button', { name: /Cobalto y turquesa/ }).first().click(); await p.waitForTimeout(400);
       await ir('papel'); await p.evaluate(() => { document.querySelectorAll('details.plegable').forEach(d => d.open = true); document.querySelectorAll('.pp-panel').forEach(d => { d.hidden = false; }); });   // 3.41: todas las pestañas de Calcar a la vista
       await p.click('#pq [data-v="numerada"]'); await p.waitForTimeout(400);
       const N = await p.evaluate(() => { const sv = document.querySelector('#vista svg'), vb = sv.viewBox.baseVal; return { vw: vb.width, t: [...sv.querySelectorAll('text')].filter(t => /^\d+$/.test(t.textContent)).map(t => [+t.getAttribute('x'), +t.getAttribute('y')]) }; });

@@ -5,6 +5,7 @@
    herramientas/version.js añade aquí cada versión (en español y en inglés). */
 const NOV=(function(){
   const NOVEDADES_EN=[
+    ["3.78",["Fix: the «Image format» options (PNG or JPG, paper or transparent background) were not translated in English."]],
     ["3.77",["Explore the angle: the octagon-and-square grid (4.8.8) now opens at 45°, the angle of the classic eight-pointed star (it used to be 67.5°)."]],
     ["3.76",["🎨 Samarkand and Mustansiriya: pieces the construction leaves almost identical (less than 5% apart) are now painted as one family"]],
     ["3.75",["🖼️ Save the image as PNG or JPG, with a paper or transparent background (PNG), to share it with an iPhone or iPad. It is in “More options” in Paint and in “A work to hang”."]],
@@ -131,6 +132,7 @@ const NOV=(function(){
     ["1.1",["📲 Installs on your phone like an app","📶 Works offline","🔄 Updates itself"]],
   ];
   const NOVEDADES_ES=[
+    ["3.78",["Arreglo: los ajustes de «Formato de la imagen» (PNG o JPG, fondo de papel o transparente) salían sin traducir en inglés."]],
     ["3.77",["Explorar el ángulo: la red de octógonos y cuadrados (4.8.8) abre ya en 45°, el ángulo de la estrella clásica de ocho puntas (antes 67,5°)."]],
     ["3.76",["🎨 Samarcanda y Mustansiriya: las piezas que la construcción deja casi iguales (menos de un 5 % de diferencia) se pintan ahora como la misma familia"]],
     ["3.75",["🖼️ Guardar la imagen en PNG o JPG, con el fondo de papel o transparente (PNG), para compartirla con el iPhone o el iPad. Está en «Más opciones» de Pintar y en «Una obra para colgar»."]],

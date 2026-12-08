@@ -71,6 +71,19 @@ const CARAS1 = (function () {
       const k = c.A.toFixed(4) + '|' + c.per.toFixed(3) + '|' + Math.min(lados, 99);
       if (!grupos.has(k)) grupos.set(k, grupos.size); c.g = grupos.get(k);
     });
+    // 3.72 · Trozos de la misma pieza que el marco corta de distinta manera (Fez): `juntar` es una lista de familias, cada una con
+    // las piezas [lados, área] que van juntas; todas pasan al grupo de la primera. Si alguna no aparece, falla (la prueba lo vigila).
+    if (pat.juntar) {
+      const junto = new Map();
+      for (const fam of pat.juntar) {
+        const gs = fam.map(([n, a]) => { const c = caras.find(x => x.lados === n && Math.abs(x.A - a) < 2e-5); if (!c) throw new Error(`${pat.id}: no hay pieza de ${n} lados y área ${a} para juntar`); return c.g; });
+        gs.forEach(g => junto.set(g, gs[0]));
+      }
+      caras.forEach(c => { if (junto.has(c.g)) c.g = junto.get(c.g); });
+      const nuevos = new Map(); caras.forEach(c => { if (!nuevos.has(c.g)) nuevos.set(c.g, nuevos.size); });
+      caras.forEach(c => c.g = nuevos.get(c.g));
+      grupos.clear(); nuevos.forEach((v, k) => grupos.set(k, v));
+    }
     // Orden para el teclado: del centro hacia fuera y en el sentido de las agujas del reloj desde arriba
     caras.forEach(c => { c.r = G.len(c.c); c.th = (Math.PI / 2 - Math.atan2(c.c.y, c.c.x) + 4 * Math.PI) % (2 * Math.PI); });
     caras.sort((a, b) => Math.round(a.r * 40) - Math.round(b.r * 40) || a.th - b.th);

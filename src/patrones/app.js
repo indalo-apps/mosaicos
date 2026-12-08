@@ -477,29 +477,58 @@
 
   // ---------- 1 · Trazar ----------
   const ACABADO_CINTA = {
-    ancho: 'Con el dibujo a lápiz o calcado, usa las líneas interiores como ejes. Traza un borde a cada lado, a la misma distancia del eje, y une los bordes en cada doblez. Prueba con 2 mm de ancho total si el radio es de 10 cm.',
+    ancho: 'Con el dibujo a lápiz o calcado, usa las líneas interiores como ejes. Traza un borde a cada lado, a la misma distancia del eje, y une los bordes en cada doblez.',
     lazo: 'En cada equis, deja continuos los dos bordes de la cinta que va por encima. Borra el tramo de la cinta de abajo que queda entre esos bordes. Sigue cada cinta alternando por encima y por debajo, y borra al final los ejes de lápiz.'
   };
-  function dibujarCinta({ borde, ancho, cintas }, lazo) {
-    const interior = ancho * .6;
-    const ejes = cintas.map(c => el(GEO.poli(c.eje), '')).join('');
+  const ANCHO_CINTA = { min: 1, max: 4, paso: .5, inicial: 2 };
+  const INTERIOR_CINTA = .6;
+  const controlAnchoCinta = () => `<div class="ancho-cinta" id="ancho-cinta" hidden>
+    <div><label for="ancho-cinta-r">Ancho de la cinta</label><span id="ancho-cinta-v"></span></div>
+    <input type="range" id="ancho-cinta-r" min="${ANCHO_CINTA.min}" max="${ANCHO_CINTA.max}" step="${ANCHO_CINTA.paso}" value="${ANCHO_CINTA.inicial}">
+  </div>`;
+  const numeroCinta = n => new Intl.NumberFormat(document.documentElement.lang, { maximumFractionDigits: 2 }).format(n);
+  const medidaCinta = (ancho, R) => `${numeroCinta(ancho * R * 10)} mm`;
+  function enlazarAnchoCinta(st, cambia) {
+    const r = $('ancho-cinta-r');
+    r.value = st.anchoCinta ?? ANCHO_CINTA.inicial;
+    r.oninput = cambia;
+    r.onchange = () => { st.anchoCinta = r.valueAsNumber; guardar(); };
+    return r;
+  }
+  function mostrarAnchoCinta(r, M) {
+    const pct = numeroCinta(r.valueAsNumber);
+    const proporcion = tx(`${pct} % del radio`, `${pct}% of the radius`);
+    const papel = M.ok ? tx(`${medidaCinta(r.valueAsNumber / 100, M.R)} en tu papel`, `${medidaCinta(r.valueAsNumber / 100, M.R)} on your paper`) : '';
+    const texto = papel ? `${proporcion} · ${papel}` : proporcion;
+    $('ancho-cinta-v').textContent = texto;
+    r.setAttribute('aria-valuetext', texto);
+  }
+  function puentesCinta(cintas, ancho) {
+    return cintas.flatMap(c => c.cruces.filter(p => p.encima).map(({ p, d, seno }) => {
+      const largo = ancho * (1 + Math.sqrt(Math.max(0, 1 - seno * seno))) / (2 * seno);
+      const tramo = longitud => {
+        const v = GEO.mul(d, longitud);
+        return [GEO.sub(p, v), GEO.add(p, v)];
+      };
+      // El relleno sobresale un poco y hace que el puente empalme sin una raya transversal.
+      return [tramo(largo), tramo(largo + .002)];
+    }));
+  }
+  function prolongarEje(eje, ancho) {
+    // Los extremos sobresalen del hexágono para que el recorte siga todo su borde.
+    const prolongar = (p, vecino) => GEO.add(p, GEO.mul(GEO.sub(p, vecino), 2 * ancho / GEO.dist(p, vecino)));
+    const ultimo = eje.length - 1;
+    return [prolongar(eje[0], eje[1]), ...eje.slice(1, ultimo), prolongar(eje[ultimo], eje[ultimo - 1])];
+  }
+  function dibujarCinta({ borde, cintas }, ancho, lazo, papel = false) {
+    const interior = ancho * INTERIOR_CINTA;
+    const ejes = cintas.map(c => el(GEO.poli(prolongarEje(c.eje, ancho)), '')).join('');
     const bordes = s => `<g stroke="var(--d-tinta)" stroke-width="${f(ancho)}">${s}</g>`;
     const relleno = s => `<g stroke="var(--d-fondo)" stroke-width="${f(interior)}">${s}</g>`;
-    let cruces = '';
-    if (lazo) {
-      for (const { cruces: pasos } of cintas) for (const { p, d, seno, encima } of pasos) {
-        if (!encima) continue;
-        const largo = ancho * (1 + Math.sqrt(Math.max(0, 1 - seno * seno))) / (2 * seno);
-        const puente = longitud => {
-          const v = GEO.mul(d, longitud);
-          return el(GEO.seg(GEO.sub(p, v), GEO.add(p, v)), '');
-        };
-        // El relleno sobresale un poco y hace que el puente empalme sin una raya transversal.
-        cruces += bordes(puente(largo)) + relleno(puente(largo + .002));
-      }
-    } else cruces = `<g stroke="var(--d-act)" stroke-width=".0025" stroke-dasharray=".009 .008">${ejes}</g>`;
+    const cruces = lazo ? puentesCinta(cintas, ancho).map(([a, b]) => bordes(el(GEO.seg(...a), '')) + relleno(el(GEO.seg(...b), ''))).join('') :
+      `<g stroke="var(--d-act)" stroke-width=".0025" stroke-dasharray=".009 .008">${ejes}</g>`;
     return `<defs><clipPath id="cinta-limite">${el(borde, '')}</clipPath></defs>
-      ${el(borde, '', ' fill="color-mix(in srgb, var(--d-act) 12%, var(--d-fondo))"')}
+      ${papel ? '' : el(borde, '', ' fill="color-mix(in srgb, var(--d-act) 12%, var(--d-fondo))"')}
       <g clip-path="url(#cinta-limite)" fill="none" stroke-linejoin="round"><g class="cinta-ejes">${bordes(ejes)}${relleno(ejes)}</g><g class="cinta-cruces">${cruces}</g></g>${el(borde, 't0')}`;
   }
 
@@ -517,6 +546,7 @@
             <div class="puntos" id="puntos" aria-hidden="true">${'<i></i>'.repeat(N + 1)}</div>
             ${pat.cintaTrazado ? `<fieldset class="cinta-col" id="acabado-cinta" hidden><legend>Cinta entrelazada</legend>
               <div class="ops"><button type="button" data-acabado="lineas">Líneas</button><button type="button" data-acabado="ancho">Dar ancho</button><button type="button" data-acabado="lazo">Entrelazar</button></div>
+              ${controlAnchoCinta()}
             </fieldset>` : ''}
             <p class="texto-paso" id="paso-txt" aria-live="polite"></p>
             <div class="nav"><button id="ant">‹ Anterior</button><button class="prim" id="sig">Siguiente ›</button></div>
@@ -552,12 +582,18 @@
     $('ver-lapiz').onchange = e => { lapiz = st.lapiz = e.target.checked; guardar(); pintar(false); };
     $('hecho-papel').checked = !!st.enPapel; $('hecho-papel').onchange = e => { st.enPapel = e.target.checked; guardar(); };
     const selectorCinta = $('acabado-cinta');
+    const anchoCinta = selectorCinta && enlazarAnchoCinta(st, pintarCinta);
     if (selectorCinta) selectorCinta.onclick = e => {
       const boton = e.target.closest('[data-acabado]');
       if (!boton) return;
       acabado = boton.dataset.acabado;
       pintar(false);
     };
+    function pintarCinta() {
+      cinta ||= pat.cintaTrazado(CARAS.calcular(pat).caras);
+      mostrarAnchoCinta(anchoCinta, medidas(pat));
+      dib.innerHTML = dibujarCinta(cinta, anchoCinta.valueAsNumber / 100, acabado === 'lazo');
+    }
     function pintarDivision(anim) {
       const p = DV[dv];
       dib.setAttribute('viewBox', vb(vistaDe(pat)));
@@ -588,11 +624,11 @@
       $('paso-txt').textContent = objetivo && sl ? 'Así queda la estrella terminada. Ten a mano compás, regla, lápiz y un rotulador, y pulsa «Empezar».' : objetivo ? `Así queda el mosaico: ${nombrePieza(pat)} marcado a rayas es la pieza que vas a dibujar; luego se repite. Ten a mano compás, regla, lápiz, un rotulador y papel vegetal, y pulsa «Empezar».` : p.txt;
       if (selectorCinta) {
         selectorCinta.hidden = !fin;
+        $('ancho-cinta').hidden = !instruccionCinta;
         selectorCinta.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.acabado === acabado));
       }
       if (instruccionCinta) {
-        cinta ||= pat.cintaTrazado(CARAS.calcular(pat).caras);
-        dib.innerHTML = dibujarCinta(cinta, acabado === 'lazo');
+        pintarCinta();
         dib.setAttribute('aria-label', acabado === 'lazo' ? 'La estrella de doce de Fez con cintas que pasan por encima y por debajo' : 'La estrella de doce de Fez con los bordes de las cintas y sus ejes a rayas');
         $('paso-txt').textContent = instruccionCinta;
       }
@@ -615,7 +651,14 @@
     }
     const ir = (d, foco) => {
       if (dv >= 0) { dv += d; if (dv < 0 || dv >= DV.length) { dv = -1; pintar(false); } else pintar(d > 0); verTexto(foco); return; }
-      if (d > 0 && pos === N) { location.replace('#e/' + pat.id + (suelto(pat) ? '/papel' : '/teselar')); return; }
+      if (d > 0 && pos === N) {
+        if (selectorCinta && acabado !== 'lineas') {
+          st.plantilla = 'cinta';
+          EST.pestPapel = 'plantillas';
+          guardar();
+        }
+        location.replace('#e/' + pat.id + (suelto(pat) ? '/papel' : '/teselar')); return;
+      }
       const n = Math.max(0, Math.min(N, pos + d)); if (n === pos) return; pos = n; pintar(d > 0);
       verTexto(foco);
     };
@@ -1608,20 +1651,39 @@
     if (!$('cc-res')) return;
     $('cc-res').innerHTML = M.ok ? `<b>${DIBUJO.nombrePapel(M.P, M.w, M.h).replace(/^./, c => c.toUpperCase())}</b>, margen ${cm(M.m)} · ${COL.sinRadio ? tamTxt(pat, M.R) : (suelto(pat) ? 'circunferencia de ' : 'pieza de ') + cm(M.R) + ' de radio'}` : 'El margen es demasiado grande para este papel.';
   }
+  function cintaEnPapel(doc, { borde, cintas }, ancho, { cx, cy, R }, lazo = true) {
+    const puntos = ps => ps.map(p => GEO.P(cx + p.x * R, cy - p.y * R));
+    const limite = puntos(borde.v), ejes = cintas.map(c => puntos(prolongarEje(c.eje, ancho)));
+    const mm = ancho * R * 10, gris = lazo ? .1 : .55;
+    doc.conRecorte(limite, () => {
+      ejes.forEach(e => doc.trazo(e, gris, mm));
+      ejes.forEach(e => doc.trazo(e, 1, mm * INTERIOR_CINTA));
+      if (lazo) for (const [a, b] of puentesCinta(cintas, ancho)) {
+        doc.trazo(puntos(a), gris, mm);
+        doc.trazo(puntos(b), 1, mm * INTERIOR_CINTA);
+      }
+    });
+    doc.trazo([...limite, limite[0]], gris, .25);
+  }
   // En papel de un rosetón suelto: la circunferencia de partida centrada, la más grande que cabe (como en Estrellas)
   function papelSuelto(pat, modo) {
     const st = PP(pat.id);
+    const plantillas = [['inicio', 'Circunferencia dividida (paso 1)'], ['lapiz', 'Todas las líneas de lápiz'], ['dibujo', 'Dibujo terminado en gris'], ['numerada', 'Numerada para pintar']];
+    if (pat.cintaTrazado) plantillas.push(['cinta', 'Cinta entrelazada']);
     $('etapa').innerHTML = `
       <div class="cz">
         <div class="panel" style="order:2">
           ${DIBUJO.tarjetaPapel('')}
           <section class="tarj"><h2 style="margin-top:0">Medidas para dibujarla</h2><ul class="medidas" id="lista"></ul></section>
-          ${DIBUJO.tarjetaPlantilla([['inicio', 'Circunferencia dividida (paso 1)'], ['lapiz', 'Todas las líneas de lápiz'], ['dibujo', 'Dibujo terminado en gris'], ['numerada', 'Numerada para pintar']], '', '<p class="muted" id="pnum" style="margin:8px 0 0" hidden></p><ul class="orden-pintar" id="pnum-ley" hidden></ul>' + '<label class="fila mt" id="pnum-g" hidden><input type="checkbox" id="pnum-gris"> En grises: cada pieza con la claridad de su color (para ver el claro y el oscuro)</label>')}
+          ${DIBUJO.tarjetaPlantilla(plantillas, '', (pat.cintaTrazado ? controlAnchoCinta() : '') + '<p class="muted" id="pnum" style="margin:8px 0 0" hidden></p><ul class="orden-pintar" id="pnum-ley" hidden></ul>' + '<label class="fila mt" id="pnum-g" hidden><input type="checkbox" id="pnum-gris"> En grises: cada pieza con la claridad de su color (para ver el claro y el oscuro)</label>')}
         </div>
         <div class="lienzo fijo" style="order:1"><div class="papel-vista" id="vista"></div></div>
       </div>`;
     etapaPapel(pat, modo);
-    let que = ['inicio', 'lapiz', 'dibujo', 'numerada'].includes(st.plantilla) ? st.plantilla : 'inicio';
+    let que = plantillas.some(([v]) => v === st.plantilla) ? st.plantilla : 'inicio', cinta;
+    const anchoCinta = pat.cintaTrazado && enlazarAnchoCinta(st, pintar);
+    const ancho = () => anchoCinta.valueAsNumber / 100;
+    const geometriaCinta = () => cinta ||= pat.cintaTrazado(CARAS.calcular(pat).caras);
     $('hecho').checked = !!st.enPapel; $('hecho').onchange = e => { st.enPapel = e.target.checked; guardar(); };
     DIBUJO.enlazarPapel(EST, guardar, () => pintar());
     $('pnum-gris').checked = !!EST.numGris; $('pnum-gris').onchange = e => { EST.numGris = e.target.checked; guardar(); pintar(); };
@@ -1630,33 +1692,46 @@
       const M = medidas(pat), Q = M.P, ok = M.ok;
       DIBUJO.pintarPapel(Q); resumenCalcar(pat, M);
       $('pq').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === que)); numeradaUI(pat, M, que);
+      if (anchoCinta) {
+        $('ancho-cinta').hidden = que !== 'cinta';
+        if (que === 'cinta') mostrarAnchoCinta(anchoCinta, M);
+      }
       const filas = [['Papel', `${cm(M.w).replace(' cm', '')} × ${cm(M.h)}`], ['Radio de la circunferencia de partida', cm(M.R)], ['Centro: desde el borde izquierdo', cm(M.cx)], ['Centro: desde el borde de arriba', cm(M.cy)],
         ...(pat.marco === 'hexagono' ? [['Lado del hexágono del borde (igual al radio)', cm(M.R)]] : []), ...compases(pat).map(([k, r]) => [`Paso ${k}: abertura del compás`, cm(r * M.R)])];
       $('lista').innerHTML = ok ? filas.map(([a, b]) => `<li><span>${a}</span><b>${b}</b></li>`).join('') : '<li>El margen es demasiado grande para este papel.</li>';
       $('pdf').disabled = !ok; DIBUJO.avisoA4(M, ok);
-      const g = ok ? capasPapel(pat, que === 'numerada' ? 'dibujo' : que) : '';
-      $('vista').innerHTML = DIBUJO.vistaPapel(M, `Vista del papel ${Q.p === 'medida' ? 'a medida' : Q.p} y la circunferencia de partida de radio ${cm(M.R)}`, s => !ok ? '' :
+      const esCinta = que === 'cinta';
+      const g = !ok ? '' : esCinta ? dibujarCinta(geometriaCinta(), ancho(), true, true) : capasPapel(pat, que === 'numerada' ? 'dibujo' : que);
+      const vista = esCinta ? tx(`Plantilla de cinta entrelazada, ancho ${medidaCinta(ancho(), M.R)}`, `Interlaced band template, ${medidaCinta(ancho(), M.R)} wide`) : `Vista del papel ${Q.p === 'medida' ? 'a medida' : Q.p} y la circunferencia de partida de radio ${cm(M.R)}`;
+      $('vista').innerHTML = DIBUJO.vistaPapel(M, vista, s => !ok ? '' :
         (que === 'numerada' ? (N0 => rellenosVista(N0, s) + `<g font-family="sans-serif" text-anchor="middle" dominant-baseline="central" fill="#1f1d1a">${N0.nums.map(q => numVista(q, s)).join('')}</g>`)(numerosPapel(pat, M)) : '') +
         (M.obra ? ((L4) => L4.length ? `<path d="${L4.map(([a, b, c, d]) => `M${(a * s).toFixed(2)} ${(b * s).toFixed(2)}L${(c * s).toFixed(2)} ${(d * s).toFixed(2)}`).join('')}" fill="none" stroke="#1f1d1a" stroke-width="1"/>` : '')(obraMarco(pat, M.obra).lineas) : '') +
-        `<g transform="translate(${M.cx * s} ${M.cy * s}) scale(${M.R * s})" style="--d-cons:#a39d91;--d-tinta:#1f1d1a" class="dib">${g}</g><path d="M${M.cx * s - 4} ${M.cy * s}h8M${M.cx * s} ${M.cy * s - 4}v8" stroke="#b3261e" stroke-width="1.2"/>` + DIBUJO.radioEnVista(M.cx * s, M.cy * s, M.R * s, `R ${cm(M.R)}`));
+        `<g transform="translate(${M.cx * s} ${M.cy * s}) scale(${M.R * s})" style="--d-cons:#a39d91;--d-tinta:#1f1d1a;--d-fondo:#fff" class="dib">${g}</g>` +
+        (esCinta ? '' : `<path d="M${M.cx * s - 4} ${M.cy * s}h8M${M.cx * s} ${M.cy * s - 4}v8" stroke="#b3261e" stroke-width="1.2"/>` + DIBUJO.radioEnVista(M.cx * s, M.cy * s, M.R * s, `R ${cm(M.R)}`)));
     }
     const dibujar = (doc, M) => {
       const ps = pat.pasos, X = p => M.cx + p.x * M.R, Y = p => M.cy - p.y * M.R, poner = (e, g, w) => DIBUJO.poner(doc, e, X, Y, M.R, g, w);
       if (que === 'inicio') (ps[0].cons || []).forEach(e => poner(e, 0.45, 0.25));
       else if (que === 'lapiz') ps.forEach(p => (p.cons || []).forEach(e => poner(e, 0.6, 0.2)));
       else if (que === 'numerada') { const N = numerosPapel(pat, M); rellenosPDF(doc, N); ps.forEach(p => (p.tinta || []).forEach(e => poner(e, EST.numGris ? 0.1 : 0.55, 0.2))); N.nums.forEach(q => doc.texto(q.x - 0.0098 * q.pt * String(q.n).length, q.y + 0.0123 * q.pt, String(q.n), q.pt, numG(q))); leyendaPDF(doc, M, N.ley); return; }
+      else if (que === 'cinta') cintaEnPapel(doc, geometriaCinta(), ancho(), M);
       else { (ps[0].cons || []).forEach(e => poner(e, 0.8, 0.15)); ps.forEach(p => (p.tinta || []).forEach(e => poner(e, 0.6, 0.35))); }
-      doc.linea(M.cx - 0.3, M.cy, M.cx + 0.3, M.cy, 0, 0.3); doc.linea(M.cx, M.cy - 0.3, M.cx, M.cy + 0.3, 0, 0.3);
+      if (que !== 'cinta') { doc.linea(M.cx - 0.3, M.cy, M.cx + 0.3, M.cy, 0, 0.3); doc.linea(M.cx, M.cy - 0.3, M.cx, M.cy + 0.3, 0, 0.3); }
       // 3.23 · La estrella suelta de una obra: también el marco elegido en «Tu papel»
       if (M.obra) marcoAlPDF(doc, pat, M.obra, 0.35, 0.3);
     };
-    const titulo = M => `${pat.nombre} · radio ${cm(M.R)} · ${COL.credito(pat)}`;
-    $('pdf').onclick = async () => { const M = medidas(pat); $('pdf-msg').textContent = await DIBUJO.entregar(DIBUJO.pdfPapel(M, doc => dibujar(doc, M), titulo(M)), `estrella-${pat.id}-${M.P.p}.pdf`); };
-    $('pdf-a4').onclick = async () => { const M = medidas(pat); $('pdf-msg').textContent = await DIBUJO.entregar(DIBUJO.pdfA4(M, doc => dibujar(doc, M), titulo(M)), `estrella-${pat.id}-${M.P.p}-hojas-A4.pdf`); };
+    const titulo = M => que === 'cinta' ? `${pat.nombre} · Cinta entrelazada · ${medidaCinta(ancho(), M.R)}` : `${pat.nombre} · radio ${cm(M.R)} · ${COL.credito(pat)}`;
+    const nombre = M => `estrella-${pat.id}-${que === 'cinta' ? 'cinta-' : ''}${M.P.p}`;
+    $('pdf').onclick = async () => { const M = medidas(pat); $('pdf-msg').textContent = await DIBUJO.entregar(DIBUJO.pdfPapel(M, doc => dibujar(doc, M), titulo(M)), `${nombre(M)}.pdf`); };
+    $('pdf-a4').onclick = async () => { const M = medidas(pat); $('pdf-msg').textContent = await DIBUJO.entregar(DIBUJO.pdfA4(M, doc => dibujar(doc, M), titulo(M)), `${nombre(M)}-hojas-A4.pdf`); };
     // 3.42 · También en los rosetones sueltos: calcar en la pantalla y la hoja de práctica
     $('pdf').parentElement.insertAdjacentHTML('beforeend', `<button id="pdf-luz">💡 ${tx('Calcar en la pantalla', 'Trace on the screen')}</button><button id="pdf-pr">✏️ ${tx('Hoja de práctica (A4)', 'Practice sheet (A4)')}</button>`);
     $('pdf-luz').onclick = () => { const M = medidas(pat); if (!M.ok) return; TERMINAR.mesaLuz({ titulo: titulo(M), w: M.w, h: M.h, dibujar: d => dibujar(d, M) }); };
-    $('pdf-pr').onclick = async () => { $('pdf-msg').textContent = await DIBUJO.entregar(hojaPractica(pat), `practica-${pat.id}.pdf`); };
+    $('pdf-pr').onclick = async () => {
+      const esCinta = que === 'cinta';
+      const hoja = esCinta ? practicaCinta(pat, geometriaCinta(), ancho()) : hojaPractica(pat);
+      $('pdf-msg').textContent = await DIBUJO.entregar(hoja, `practica-${pat.id}${esCinta ? '-cinta' : ''}.pdf`);
+    };
     pintar();
     if (modo !== 'proyecto' && typeof COMPARAR !== 'undefined') { const pn = $('etapa').querySelector('.panel') || $('etapa'); pn.insertAdjacentHTML('beforeend', COMPARAR.tarjeta());
       COMPARAR.enlazar({ get w() { return medidas(pat).w; }, get h() { return medidas(pat).h; }, segs: () => { const M = medidas(pat), X = q => GEO.P(M.cx + q.x * M.R, M.cy - q.y * M.R); return pat.pasos.flatMap(p => (p.tinta || []).flatMap(e => CARAS.segsDe(e))).map(([a, b]) => [X(a), X(b)]); } }); }
@@ -2597,6 +2672,17 @@
     return TERMINAR.practica({ titulo: `${pat.nombre} · ${COL.credito(pat)}`, medida: tamTxt(pat, R),
       modelo: (doc, cx, cy) => { const [X, Y] = en(cx, cy); ps.forEach(p => (p.tinta || []).forEach(e => DIBUJO.poner(doc, e, X, Y, R, 0.1, 0.3))); },
       guia: (doc, cx, cy) => { const [X, Y] = en(cx, cy); if (pat.borde) CARAS.segsDe(pat.borde).forEach(([a, b]) => doc.linea(X(a), Y(a), X(b), Y(b), 0.75, 0.15, [1.5, 1.5])); } });
+  }
+  function practicaCinta(pat, cinta, ancho) {
+    const R = 3.8;
+    const medida = medidaCinta(ancho, R);
+    return TERMINAR.practica({
+      titulo: `${pat.nombre} · Cinta entrelazada`,
+      instrucciones: tx(`A la izquierda, el modelo. A la derecha, repasa las guías grises y deja un hueco donde pasa la cinta de abajo. Ancho en esta hoja: ${medida}.`,
+        `On the left, the model. On the right, trace the grey guides and leave a gap where the band passes underneath. Width on this sheet: ${medida}.`),
+      modelo: (doc, cx, cy) => cintaEnPapel(doc, cinta, ancho, { cx, cy, R }),
+      guia: (doc, cx, cy) => cintaEnPapel(doc, cinta, ancho, { cx, cy, R }, false)
+    });
   }
   // 3.42 · «Mi obra, paso a paso»: los doce pasos de una obra terminada, con lo que suele tardar cada uno en esta obra
   const CAMINO = [

@@ -21,6 +21,16 @@ const PDFS = (function () {
       finRecorte() { ops.push('Q'); ox = 0; oy = 0; gris = -1; ancho = -1; tr = null; },
       // g: gris de 0 (negro) a 1 (blanco); w: grosor en mm
       linea(x1, y1, x2, y2, g = 0, w = 0.25, rayas) { estilo(g, w, rayas); ops.push(`${X(x1)} ${Y(y1)} m ${X(x2)} ${Y(y2)} l S`); },
+      trazo(pts, g, w) {
+        estilo(g, w);
+        ops.push('q 1 j ' + pts.map((p, i) => `${X(p.x)} ${Y(p.y)} ${i ? 'l' : 'm'}`).join(' ') + ' S Q');
+      },
+      conRecorte(pts, dibujar) {
+        ops.push('q ' + pts.map((p, i) => `${X(p.x)} ${Y(p.y)} ${i ? 'l' : 'm'}`).join(' ') + ' h W n');
+        dibujar();
+        ops.push('Q');
+        gris = -1; ancho = -1; tr = null;
+      },
       circulo(cx, cy, r, g = 0, w = 0.25, rayas) {
         estilo(g, w, rayas); const k = 0.5523 * r;
         ops.push(`${X(cx + r)} ${Y(cy)} m ` +

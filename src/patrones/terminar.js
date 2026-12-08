@@ -11,6 +11,7 @@ const TERMINAR = (function () {
   const gris = g => { const v = Math.round(Math.max(0, Math.min(1, +g || 0)) * 255); return `rgb(${v},${v},${v})`; };
   const n2 = v => (+v).toFixed(3).replace(/\.?0+$/, '');
   const escX = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  let recorteSVG = 0;
 
   // ---------- El documento que guarda SVG (cm). Los grosores de PDFS van en mm y las rayas en mm ----------
   function docSVG(w, h) {
@@ -20,6 +21,15 @@ const TERMINAR = (function () {
       w, h,
       nuevaPagina() { }, recortar(x, y, ww, hh, dx, dy) { ox = dx; oy = dy; }, finRecorte() { ox = 0; oy = 0; },
       linea(x1, y1, x2, y2, g = 0, wmm = 0.25, rayas) { P.push(`<line x1="${n2(x1 + ox)}" y1="${n2(y1 + oy)}" x2="${n2(x2 + ox)}" y2="${n2(y2 + oy)}" ${tr(g, wmm, rayas)}/>`); },
+      trazo(pts, g, wmm) {
+        P.push(`<polyline points="${pts.map(p => n2(p.x + ox) + ',' + n2(p.y + oy)).join(' ')}" fill="none" stroke="${gris(g)}" stroke-width="${n2(wmm / 10)}" stroke-linejoin="round"/>`);
+      },
+      conRecorte(pts, dibujar) {
+        const id = 'papel-recorte-' + ++recorteSVG;
+        P.push(`<defs><clipPath id="${id}"><polygon points="${pts.map(p => n2(p.x + ox) + ',' + n2(p.y + oy)).join(' ')}"/></clipPath></defs><g clip-path="url(#${id})">`);
+        dibujar();
+        P.push('</g>');
+      },
       circulo(cx, cy, r, g = 0, wmm = 0.25, rayas) { P.push(`<circle cx="${n2(cx + ox)}" cy="${n2(cy + oy)}" r="${n2(r)}" fill="none" ${tr(g, wmm, rayas)}/>`); },
       relleno(pts, g) { if (pts && pts.length > 2) P.push(`<path d="M${pts.map(q => n2(q.x + ox) + ' ' + n2(q.y + oy)).join('L')}Z" fill="${gris(g)}" stroke="none"/>`); },
       texto(x, y, s, pt = 9, g = 0.25) { P.push(`<text x="${n2(x + ox)}" y="${n2(y + oy)}" font-size="${n2(pt * 2.54 / 72)}" fill="${gris(g)}" font-family="'Alegreya Sans', system-ui, sans-serif">${escX(s)}</text>`); },
@@ -138,7 +148,8 @@ const TERMINAR = (function () {
     const renglones = (s, pt) => { const max = Math.floor(18 / (0.019 * pt)), L = []; let r = ''; for (const w of String(s).split(' ')) { if ((r + ' ' + w).trim().length > max) { L.push(r); r = w; } else r = (r + ' ' + w).trim(); } if (r) L.push(r); return L; };
     let y = 1.3;
     renglones(t('Hoja de práctica · ', 'Practice sheet · ') + o.titulo, 10).slice(0, 2).forEach(r => { doc.texto(1.5, y, r, 10, 0.1); y += 0.45; });
-    renglones(t(`A la izquierda, el modelo; a la derecha, trázalo tú con regla y compás (${o.medida}). En papel barato: tres intentos antes de la hoja buena.`, `On the left, the model; on the right, draw it yourself with ruler and compass (${o.medida}). On cheap paper: three tries before the good sheet.`), 8).slice(0, 2).forEach(r => { doc.texto(1.5, y, r, 8, 0.3); y += 0.38; });
+    const instrucciones = o.instrucciones || t(`A la izquierda, el modelo; a la derecha, trázalo tú con regla y compás (${o.medida}). En papel barato: tres intentos antes de la hoja buena.`, `On the left, the model; on the right, draw it yourself with ruler and compass (${o.medida}). On cheap paper: three tries before the good sheet.`);
+    renglones(instrucciones, 8).slice(0, 2).forEach(r => { doc.texto(1.5, y, r, 8, 0.3); y += 0.38; });
     for (let i = 0; i < 3; i++) {
       const cy = y0 + L / 2 + i * paso;
       [cxI, cxD].forEach(cx => { const a = cx - L / 2, b = cy - L / 2; doc.linea(a, b, a + L, b, 0.8, 0.15, [1, 1]); doc.linea(a, b + L, a + L, b + L, 0.8, 0.15, [1, 1]); doc.linea(a, b, a, b + L, 0.8, 0.15, [1, 1]); doc.linea(a + L, b, a + L, b + L, 0.8, 0.15, [1, 1]); });

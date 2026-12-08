@@ -73,8 +73,10 @@ async function axe(p, donde) {
           const dibujo = await p.locator('#dib').innerHTML();
           await p.click('[data-acabado="ancho"]');
           if (await p.locator('#dib .cinta-cruces polyline').count() !== 18) fallo('Fez: faltan los ejes de las cintas'); else ok++;
+          await p.locator('#ancho-cinta-r').press('End');
           await p.click('[data-acabado="lazo"]');
           if (await p.locator('#dib .cinta-cruces line').count() !== 192) fallo('Fez: faltan los puentes del entrelazado'); else ok++;
+          if (await p.locator('#dib .cinta-ejes g').first().getAttribute('stroke-width') !== '0.0400') fallo('Fez: el ancho no pasa de los ejes al entrelazado'); else ok++;
           await axe(p, `Fez/entrelazado (${nombre})`);
           await p.click('[data-acabado="lineas"]');
           if (await p.locator('#dib').innerHTML() !== dibujo) fallo('Fez: no se recupera el dibujo de líneas'); else ok++;
@@ -133,6 +135,13 @@ async function axe(p, donde) {
         if (!(await p.isHidden('#pdf-a4'))) fallo('fez: en A4 sale «En hojas A4»'); else ok++;
         const r = await p.textContent('#lista');
         if (!/Radio de la circunferencia de partida/.test(r) || !/Paso \d+: abertura del compás/.test(r)) fallo(`fez: faltan medidas en «En papel» (${r.slice(0, 80)})`); else ok++;
+        await p.click('#pq [data-v="cinta"]');
+        if (await p.locator('#ancho-cinta-r').inputValue() !== '4' || await p.locator('#vista .cinta-cruces line').count() !== 192) fallo('Fez: Calcar no recupera el ancho y la vista de cinta'); else ok++;
+        for (const [boton, nombre, esperado] of [['pdf', 'estrella-fez-cinta-A4.pdf', /3,09 mm/], ['pdf-pr', 'practica-fez-cinta.pdf', /Intento 3/]]) {
+          const [descarga] = await Promise.all([p.waitForEvent('download'), p.click('#' + boton)]);
+          const pdf = fs.readFileSync(await descarga.path(), 'latin1');
+          if (descarga.suggestedFilename() !== nombre || !esperado.test(pdf) || !/ h W n/.test(pdf)) fallo(`Fez: ${boton} no descarga la cinta elegida`); else ok++;
+        }
       }
       if (et === 'papel' && tema === 'light' && nombre === 'ordenador') {
         const tam = await p.evaluate(() => new Promise(ok => { const o = URL.createObjectURL; URL.createObjectURL = b => { ok(b.size); URL.createObjectURL = o; return o.call(URL, b); }; document.getElementById('pdf').click(); }));

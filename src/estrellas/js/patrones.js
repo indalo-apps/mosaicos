@@ -91,7 +91,7 @@ const PATRONES = (function () {
       }
     }
     return {
-      borde, ancho: .02,
+      borde,
       cintas: cintas.map(({ eje, cruces, fase }) => ({
         eje, cruces: cruces.map(c => ({ ...c, encima: (fase + c.orden) % 2 === 0 }))
       }))

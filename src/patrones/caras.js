@@ -123,12 +123,16 @@ const CARAS = (function () {
       if (!grupos.has(k)) grupos.set(k, grupos.size); c.g = grupos.get(k);
       const xs = v.map(p => p.x), ys = v.map(p => p.y); c.caja = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
     });
+    // 3.75 · Piezas casi iguales (Samarcanda, Mustansiriya): la construcción del libro o del pack deja piezas que se diferencian
+    // en un 1–5 % y en papel son la misma. Con `casiIguales` (fracción de área), dos tipos con los mismos ángulos (±4°) y lados
+    // y áreas a menos de esa fracción van juntos; cada tipo entra en una familia solo si se parece a todos los que ya están.
+    if (pat.casiIguales && !pat.claseDe) juntarCasiIguales(caras, pat.casiIguales);
     // Orden para el teclado: del centro hacia fuera y en el sentido de las agujas del reloj desde arriba
     caras.forEach(c => { c.r = G.len(c.c); c.th = (Math.PI / 2 - Math.atan2(c.c.y, c.c.x) + 4 * Math.PI) % (2 * Math.PI); });
     caras.sort((a, b) => Math.round(a.r * 40) - Math.round(b.r * 40) || a.th - b.th);
     caras.forEach(x => { x.vec = [...x.vecS].map(y => caras.indexOf(y)).sort((p, q) => p - q); delete x.vecS; });
     // Piezas todas iguales y colores por vueltas (la Alhambra de Broug: tres colores, como los alicatados nazaríes)
-    let ng = grupos.size;
+    let ng = new Set(caras.map(c => c.g)).size;
     // Alicatados de Mosaicos (adaptador): cada pieza con la clase del libro («Cuadrado negro», «Cinta»…)
     // 3.33: con un punto de dentro de la pieza, no su centro de gravedad: en una pieza cóncava (los candilejos del lado de Jambas 31)
     // el centro cae fuera, en la pieza vecina, y tomaba su clase (y su color)
@@ -136,6 +140,18 @@ const CARAS = (function () {
     if (pat.colores && ng === 1 && caras.length >= pat.colores) { caras.forEach((c, i) => c.g = i % pat.colores); ng = pat.colores; }
     const res = { caras, ngrupos: ng };
     cache[pat.id] = res; return res;
+  }
+  function juntarCasiIguales(caras, tol) {
+    const sinRectos = v => v.filter((p, i) => { const a = v[(i - 1 + v.length) % v.length], b = v[(i + 1) % v.length]; return Math.abs(G.crs(G.sub(p, a), G.sub(b, p))) > 1e-9; });
+    const forma = c => { const v = sinRectos(c.v), n = v.length; return v.map((p, i) => { const a = v[(i - 1 + n) % n], b = v[(i + 1) % n], u = G.sub(a, p), w = G.sub(b, p); return [Math.abs(Math.atan2(G.crs(u, w), G.dot(u, w))) * 180 / Math.PI, G.dist(p, b)]; }); };
+    const giros = f => { const o = [], r = f.slice().reverse().map((x, i, R) => [x[0], R[(i + 1) % R.length][1]]); for (const s of [f, r]) for (let i = 0; i < s.length; i++) o.push(s.slice(i).concat(s.slice(0, i))); return o; };
+    const tipos = new Map(); caras.forEach(c => { if (!tipos.has(c.g)) tipos.set(c.g, { g: c.g, A: Math.abs(c.A), f: forma(c) }); });
+    const iguales = (x, y) => x.f.length === y.f.length && Math.abs(x.A - y.A) <= tol * Math.max(x.A, y.A) &&
+      giros(y.f).some(s => s.every(([an, l], i) => Math.abs(an - x.f[i][0]) < 4 && Math.abs(l - x.f[i][1]) <= tol * Math.max(l, x.f[i][1]) + 1e-9));
+    const familias = [];
+    for (const t of [...tipos.values()].sort((a, b) => b.A - a.A)) { const f = familias.find(F => F.every(x => iguales(x, t))); if (f) f.push(t); else familias.push([t]); }
+    const nuevo = new Map(); familias.forEach((F, k) => F.forEach(t => nuevo.set(t.g, k)));
+    caras.forEach(c => c.g = nuevo.get(c.g));
   }
   // Área de la pieza de referencia (para las pruebas): |v1 × v2|
   const area = pat => Math.abs(G.crs(pat.rep.v1, pat.rep.v2));

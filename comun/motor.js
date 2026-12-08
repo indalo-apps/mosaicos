@@ -535,7 +535,7 @@ const TERMINAR = (function () {
       ${planObra(pat) ? '<p class="muted prog" id="prog" role="status"></p>' : ''}
       <div id="etapa" role="tabpanel" aria-labelledby="et-${etapa}"></div>
       ${planObra(pat) ? '' : '<p class="muted prog prog-pie" id="prog"></p>'}`;
-    progresoObra(pat, etapa, ET);
+    progresoObra(pat, etapa, ET); filaCero(pat, etapa);
     // Alicatados (adaptador): Trazar sigue en Mosaicos, con los pasos del libro
     main.querySelectorAll('[data-et]').forEach(b => b.onclick = () => { if (b.dataset.et === 'trazar' && COL.trazarExterno) { location.replace(COL.trazarExterno(pat.id)); return; } if (b.dataset.et !== etapa) { history.replaceState(null, '', '#e/' + pat.id + '/' + b.dataset.et); verEstrella(pat, b.dataset.et); main.querySelector('[aria-selected="true"]').focus(); } });
     main.querySelector('.etapas').addEventListener('keydown', e => { const B = [...main.querySelectorAll('[data-et]')], i = B.indexOf(document.activeElement); if (i < 0) return; const j = { ArrowRight: (i + 1) % B.length, ArrowLeft: (i + B.length - 1) % B.length, Home: 0, End: B.length - 1 }[e.key]; if (j == null) return; e.preventDefault(); B[j].focus(); });
@@ -2706,7 +2706,8 @@ const TERMINAR = (function () {
   // No toca los demás dibujos, las fotos guardadas ni la escala de la mesa de luz.
   // 3.54 · Tras volver a pintar la etapa, si lo que debe recibir el foco está en una pestaña que no se ve, se abre esa pestaña
   const verPestanaDe = el => { const pn = el && el.closest('.pp-panel[hidden]'), bt = pn && document.querySelector('[data-pp="' + pn.id.slice(3) + '"]'); if (bt) bt.click(); };
-  let ultimoCero = null; // { id, previo }: lo que había antes, para «Deshacer»
+  // 3.79 · Si «Empezar de cero» se tocó en Trazar (index.html), lo anterior viene guardado en esta sesión: aquí sale «Deshacer»
+  let ultimoCero = (() => { try { const u = JSON.parse(sessionStorage.getItem('mosaicos-cero-previo') || 'null'); sessionStorage.removeItem('mosaicos-cero-previo'); return u && u.id ? { id: u.id, previo: { p: u.p, ls: u.ls || {} }, etapa: 'trazar' } : null; } catch (e) { return null; } })(); // { id, previo, etapa }: lo que había antes, para «Deshacer"
   function clavesCero(id) {
     const ls = ['laceria-estado-v2', 'laceria-practica-v1', 'mosaicos-hecho-v1', 'mosaicos-papel-trazar'];
     if (COL.deMosaicos) { ls.push(id === 'lazo8' ? 'laceria-paso' : 'laceria-paso-' + id, 'laceria-paso-' + id + '-B'); if (id === 'lazo8') ls.push('laceria-estado-v1'); }
@@ -2755,6 +2756,34 @@ const TERMINAR = (function () {
       recuperarDibujo(pat, u.previo); verEstrella(pat, 'proyecto');
       const m = $('cero-msg'); if (m) { m.textContent = 'Recuperado: está como antes.'; anunciar(m.textContent); }
       const c = $('cero'); if (c) { verPestanaDe(c); c.focus(); }
+    };
+  }
+  // 3.79 · «Empezar de cero» siempre a la vista: un botón bajo las etapas, en todas las etapas (antes solo estaba en «Tu papel › Más»).
+  // Hace lo mismo que la ficha de «Tu papel» (dos toques y «Deshacer») y vuelve a «Tu papel» como la primera vez; «Deshacer» vuelve a la etapa donde estabas.
+  function filaCero(pat, etapa) {
+    const barra = main.querySelector('.etapas'); if (!barra) return;
+    const hecho = ultimoCero && ultimoCero.id === pat.id, txt = '↺ ' + tx('Empezar de cero', 'Start from scratch');
+    barra.insertAdjacentHTML('afterend', `<div class="cero-fila" id="cero-fila"><button type="button" id="cero-ya" class="cero-ya">${txt}</button>${hecho ? `<button type="button" id="cero-des-ya">↶ ${tx('Deshacer', 'Undo')}</button><span class="muted" id="cero-msg-ya" role="status">${tx('Hecho: está como la primera vez.', 'Done: it is back to how it was the first time.')}</span>` : '<span class="sr-only" id="cero-msg-ya" role="status"></span>'}</div>`);
+    const b = $('cero-ya'); let armado = 0, reloj = null;
+    const desarmar = () => { armado = 0; b.classList.remove('peligro'); b.textContent = txt; };
+    b.onclick = () => {
+      if (Date.now() - armado > 4000) {
+        armado = Date.now(); b.classList.add('peligro'); b.textContent = tx('¿Borrarlo todo? Toca otra vez', 'Clear everything? Tap again');
+        anunciar(tx('¿Borrarlo todo? Toca otra vez para empezar de cero.', 'Clear everything? Tap again to start from scratch.')); clearTimeout(reloj); reloj = setTimeout(desarmar, 4000); return;
+      }
+      clearTimeout(reloj); ultimoCero = { id: pat.id, previo: borrarDibujo(pat), etapa };
+      history.replaceState(null, '', '#e/' + pat.id + '/proyecto'); verEstrella(pat, 'proyecto');
+      const d = $('cero-des-ya'); if (d) { d.focus(); anunciar($('cero-msg-ya').textContent); }
+    };
+    const d = $('cero-des-ya');
+    if (d) d.onclick = () => {
+      const u = ultimoCero; ultimoCero = null; if (!u || u.id !== pat.id) return;
+      recuperarDibujo(pat, u.previo);
+      if (u.etapa === 'trazar' && COL.trazarExterno) { location.replace(COL.trazarExterno(pat.id)); return; }
+      const et = u.etapa && !(u.etapa === 'trazar' && COL.trazarExterno) ? u.etapa : 'proyecto';
+      history.replaceState(null, '', '#e/' + pat.id + '/' + et); verEstrella(pat, et);
+      const m = $('cero-msg-ya'); if (m) { m.textContent = tx('Recuperado: está como antes.', 'Restored: it is as it was before.'); anunciar(m.textContent); }
+      const c = $('cero-ya'); if (c) c.focus();
     };
   }
   // Las piezas de la obra: cuántas quedan enteras dentro del corte y cuántas las corta el borde

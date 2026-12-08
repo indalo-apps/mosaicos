@@ -7,7 +7,7 @@
   Mosaicos · Lacería con regla y compás (Real Alcázar de Sevilla y la Alhambra)
   © 2026 Carlos Moreno Otto. Todos los derechos reservados.
 -->
-<meta name="app-version" content="3.79">
+<meta name="app-version" content="3.80">
 <meta name="theme-color" content="#1f5f5b" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#15191a" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1029,6 +1029,12 @@ button.peligro{border:3px solid currentColor;font-weight:800}
 .lienzo>.sobre{top:8px;left:5px;right:auto;flex-direction:column}
 .lienzo>.zoom-ui{bottom:8px;right:5px;flex-direction:column-reverse;align-items:flex-end}
 
+/* 3.79 · «Empezar de cero» siempre a la vista, bajo las etapas: borde grueso del color de la app para que no pase desapercibido */
+.cero-fila{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 10px}
+.cero-fila button{min-height:44px;padding:6px 16px;border-radius:14px;font-weight:700;font-size:min(calc(14px * var(--esc,1)),17px)}
+.cero-fila .cero-ya{background:transparent;color:var(--ink);border:2px solid var(--accent)}
+.cero-fila .cero-ya.peligro{border-width:3px;border-color:currentColor}
+.cero-fila .muted{font-size:min(calc(13px * var(--esc,1)),16px)}
 /* 3.79 · Jerarquía: el título de la pantalla pesa más que el encabezado del paso («El objetivo», «Paso 3…») */
 .cuenta h2{font-size:calc(19px * var(--esc,1))}
 </style>
@@ -1451,7 +1457,7 @@ function origenMapa(id) {
   <button role="tab" id="t-teselar" aria-controls="tab-teselar" data-tab="teselar"><span>3</span>Teselar</button>
   <button role="tab" id="t-imprimir" aria-controls="tab-imprimir" data-tab="imprimir"><span>4</span>Calcar</button>
   <button role="tab" id="t-colorear" aria-controls="tab-colorear" data-tab="colorear"><span>5</span>Pintar</button>
-  <button role="tab" id="t-obra" data-tab="obra"><span>6</span>Obra</button></div></div>
+  <button role="tab" id="t-obra" data-tab="obra"><span>6</span>Obra</button></div><div class="cero-fila" id="cero-fila"><button type="button" id="cero-ya" class="cero-ya"></button><span class="sr-only" id="cero-msg-ya" role="status"></span></div></div>
 <section id="tab-trazado" class="tab" role="tabpanel" aria-labelledby="t-trazado">
   <div class="tz">
     <div class="stage"><p class="paso-chip" id="paso-chip" aria-hidden="true"></p><div id="tzsvg" role="img" aria-label="Dibujo del paso"></div><p class="leyenda-paso" id="leyenda-paso" hidden><span class="lp-prev" aria-hidden="true"></span>Lo ya trazado <span class="lp-act" aria-hidden="true"></span>Este paso</p></div>
@@ -4350,6 +4356,30 @@ function marcarEtapas(){if(typeof PAT==='undefined'||!PAT)return;let q={};try{q=
   const h=HECHO.d[PAT.id]||{},H={proyecto:!!(q.tam||q.radioMos||q.plan),trazado:!!h.t||!!q.trazada,imprimir:!!h.p||!!q.enPapel,colorear:hechoDe(PAT).c||(!!(q.colores&&Object.keys(q.colores).length)&&JSON.stringify(q.colores)!==q.colorAuto)};
   document.querySelectorAll('#barra-etapas [data-tab]').forEach((b,i)=>{const on=!!H[b.dataset.tab],n=b.querySelector('span');b.classList.toggle('hecha',on);if(n){n.textContent=on?'✓':String(i+1);n.setAttribute('aria-hidden','true');}
     let sr=b.querySelector('.sr');if(on&&!sr){sr=document.createElement('span');sr.className='sr';sr.textContent=' ('+tr('hecha','done')+')';b.appendChild(sr);}else if(!on&&sr)sr.remove();});}
+// 3.79 · «Empezar de cero» en Trazar, bajo las etapas (en las demás etapas lo pone el motor común): deja este alicatado como la primera vez
+// (papel, trazado, colores, trazos a mano y pasos). Dos toques para confirmar. Lo anterior se guarda en esta sesión y, al llegar a «Tu papel»,
+// sale «Deshacer» (lo recoge alicatados.html). No toca los demás dibujos, las fotos ni la mesa de luz.
+const CERO={armado:0,reloj:null,
+  claves(id){const k=['laceria-estado-v2','laceria-practica-v1','mosaicos-hecho-v1','mosaicos-papel-trazar','laceria-paso-'+id+'-B',id==='lazo8'?'laceria-paso':'laceria-paso-'+id];if(id==='lazo8')k.push('laceria-estado-v1');return k;},
+  quitar(k,fn){try{const v=JSON.parse(localStorage.getItem(k)||'null');if(v&&typeof v==='object'){fn(v);localStorage.setItem(k,JSON.stringify(v));}}catch(e){}},
+  borrar(){const id=PAT.id,previo={id,p:null,ls:{}};
+    let est={};try{est=JSON.parse(localStorage.getItem('alicatados-v1')||'{}')||{};}catch(e){}
+    if(est.p&&est.p[id])previo.p=JSON.stringify(est.p[id]);
+    for(const k of this.claves(id)){try{previo.ls[k]=localStorage.getItem(k);}catch(e){previo.ls[k]=null;}}
+    try{sessionStorage.setItem('mosaicos-cero-previo',JSON.stringify(previo));}catch(e){}
+    this.quitar('mosaicos-papel-trazar',v=>{delete v[id];});
+    this.quitar('laceria-estado-v2',v=>{if(v.p)delete v.p[id];});
+    this.quitar('laceria-practica-v1',v=>{delete v[id];delete v[id+'-B'];});
+    this.quitar('mosaicos-hecho-v1',v=>{delete v[id];});
+    this.quitar('alicatados-v1',v=>{if(v.p)delete v.p[id];});
+    this.claves(id).filter(k=>/^laceria-(paso|estado-v1)/.test(k)).forEach(k=>{try{localStorage.removeItem(k);}catch(e){}});
+    location.replace('alicatados.html#e/'+id+'/proyecto');},
+  pulsar(){const b=document.getElementById('cero-ya'),txt='↺ '+tr('Empezar de cero','Start from scratch');
+    if(Date.now()-this.armado>4000){this.armado=Date.now();b.classList.add('peligro');b.textContent=tr('¿Borrarlo todo? Toca otra vez','Clear everything? Tap again');
+      const m=document.getElementById('cero-msg-ya');if(m)m.textContent=tr('¿Borrarlo todo? Toca otra vez para empezar de cero.','Clear everything? Tap again to start from scratch.');
+      clearTimeout(this.reloj);this.reloj=setTimeout(()=>{this.armado=0;b.classList.remove('peligro');b.textContent=txt;},4000);return;}
+    clearTimeout(this.reloj);this.borrar();}};
+{const b=document.getElementById('cero-ya');if(b){b.textContent='↺ '+tr('Empezar de cero','Start from scratch');b.onclick=()=>CERO.pulsar();}}
 </script>
 
 <script>
@@ -6330,7 +6360,8 @@ velar();
    herramientas/version.js añade aquí cada versión (en español y en inglés). */
 const NOV=(function(){
   const NOVEDADES_EN=[
-    ["3.79",["One action colour (green) across the four collections: the Alhambra, Stars and Rosettes no longer use another blue or green, and each collection is told apart by its mosaic. The Stars and Rosettes header is a light card, and the chosen book now looks like a selected tab, not a button. In every drawing, the screen title weighs more than «The goal» and the step titles."]],
+    ["3.80",["One action colour (green) across the four collections: the Alhambra, Stars and Rosettes no longer use another blue or green, and each collection is told apart by its mosaic. The Stars and Rosettes header is a light card, and the chosen book now looks like a selected tab, not a button. In every drawing, the screen title weighs more than «The goal» and the step titles."]],
+    ["3.79",["↺ “Start from scratch” is always in sight: a button under the stages (Your paper, Draw, Tessellate, Transfer, Paint and Artwork), with two taps to confirm and “Undo”. Before, it was only in “Your paper › More”."]],
     ["3.78",["Fix: the «Image format» options (PNG or JPG, paper or transparent background) were not translated in English."]],
     ["3.77",["Explore the angle: the octagon-and-square grid (4.8.8) now opens at 45°, the angle of the classic eight-pointed star (it used to be 67.5°)."]],
     ["3.76",["🎨 Samarkand and Mustansiriya: pieces the construction leaves almost identical (less than 5% apart) are now painted as one family"]],
@@ -6458,7 +6489,8 @@ const NOV=(function(){
     ["1.1",["📲 Installs on your phone like an app","📶 Works offline","🔄 Updates itself"]],
   ];
   const NOVEDADES_ES=[
-    ["3.79",["Un solo color de acción (el verde) en las cuatro colecciones: la Alhambra, Estrellas y Rosetas ya no llevan otro azul ni otro verde, y cada colección se distingue por su mosaico. La cabecera de Estrellas y Rosetas es una tarjeta clara, y «Estrellas ✓» se ve como pestaña elegida y no como botón. En cada dibujo, el título de la pantalla pesa más que «El objetivo» y los títulos de paso."]],
+    ["3.80",["Un solo color de acción (el verde) en las cuatro colecciones: la Alhambra, Estrellas y Rosetas ya no llevan otro azul ni otro verde, y cada colección se distingue por su mosaico. La cabecera de Estrellas y Rosetas es una tarjeta clara, y «Estrellas ✓» se ve como pestaña elegida y no como botón. En cada dibujo, el título de la pantalla pesa más que «El objetivo» y los títulos de paso."]],
+    ["3.79",["↺ «Empezar de cero» siempre a la vista: un botón bajo las etapas (Tu papel, Trazar, Teselar, Calcar, Pintar y Obra), con dos toques para confirmar y «Deshacer». Antes solo estaba en «Tu papel › Más»."]],
     ["3.78",["Arreglo: los ajustes de «Formato de la imagen» (PNG o JPG, fondo de papel o transparente) salían sin traducir en inglés."]],
     ["3.77",["Explorar el ángulo: la red de octógonos y cuadrados (4.8.8) abre ya en 45°, el ángulo de la estrella clásica de ocho puntas (antes 67,5°)."]],
     ["3.76",["🎨 Samarcanda y Mustansiriya: las piezas que la construcción deja casi iguales (menos de un 5 % de diferencia) se pintan ahora como la misma familia"]],

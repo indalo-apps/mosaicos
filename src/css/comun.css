@@ -314,3 +314,10 @@ button.peligro{border:3px solid currentColor;font-weight:800}
 .lienzo:has(>.zoom-ui),.lienzo:has(>.sobre){padding-left:56px;padding-right:56px}
 .lienzo>.sobre{top:8px;left:5px;right:auto;flex-direction:column}
 .lienzo>.zoom-ui{bottom:8px;right:5px;flex-direction:column-reverse;align-items:flex-end}
+
+/* 3.79 · «Empezar de cero» siempre a la vista, bajo las etapas: borde grueso del color de la app para que no pase desapercibido */
+.cero-fila{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 10px}
+.cero-fila button{min-height:44px;padding:6px 16px;border-radius:14px;font-weight:700;font-size:min(calc(14px * var(--esc,1)),17px)}
+.cero-fila .cero-ya{background:transparent;color:var(--ink);border:2px solid var(--accent)}
+.cero-fila .cero-ya.peligro{border-width:3px;border-color:currentColor}
+.cero-fila .muted{font-size:min(calc(13px * var(--esc,1)),16px)}

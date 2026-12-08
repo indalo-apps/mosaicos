@@ -5,6 +5,7 @@
    herramientas/version.js añade aquí cada versión (en español y en inglés). */
 const NOV=(function(){
   const NOVEDADES_EN=[
+    ["3.79",["↺ “Start from scratch” is always in sight: a button under the stages (Your paper, Draw, Tessellate, Transfer, Paint and Artwork), with two taps to confirm and “Undo”. Before, it was only in “Your paper › More”."]],
     ["3.78",["Fix: the «Image format» options (PNG or JPG, paper or transparent background) were not translated in English."]],
     ["3.77",["Explore the angle: the octagon-and-square grid (4.8.8) now opens at 45°, the angle of the classic eight-pointed star (it used to be 67.5°)."]],
     ["3.76",["🎨 Samarkand and Mustansiriya: pieces the construction leaves almost identical (less than 5% apart) are now painted as one family"]],
@@ -132,6 +133,7 @@ const NOV=(function(){
     ["1.1",["📲 Installs on your phone like an app","📶 Works offline","🔄 Updates itself"]],
   ];
   const NOVEDADES_ES=[
+    ["3.79",["↺ «Empezar de cero» siempre a la vista: un botón bajo las etapas (Tu papel, Trazar, Teselar, Calcar, Pintar y Obra), con dos toques para confirmar y «Deshacer». Antes solo estaba en «Tu papel › Más»."]],
     ["3.78",["Arreglo: los ajustes de «Formato de la imagen» (PNG o JPG, fondo de papel o transparente) salían sin traducir en inglés."]],
     ["3.77",["Explorar el ángulo: la red de octógonos y cuadrados (4.8.8) abre ya en 45°, el ángulo de la estrella clásica de ocho puntas (antes 67,5°)."]],
     ["3.76",["🎨 Samarcanda y Mustansiriya: las piezas que la construcción deja casi iguales (menos de un 5 % de diferencia) se pintan ahora como la misma familia"]],

@@ -51,7 +51,7 @@ ok(Object.keys(JUNTAS_PAL).every(n => PALETAS.some(p => p.n === n && p.c.some(c 
   ok(usados.length >= 2 && usados.every(h => ACUARELA.aguada(h)) && /Sepia, con (mucha|poca) agua/.test(await p.textContent('#orden')), `Sepia: todo el dibujo con aguadas de una pintura (${usados.length})`);
 
   // 4 · Dominante y acento
-  await pal('Nazarí');
+  await pal('Nazarí (siglo XIV)');
   ok(await p.evaluate(() => !document.getElementById('dya').hidden), 'con una paleta del kit sale «Color dominante y acento»');
   await p.evaluate(() => { document.getElementById('dya').open = true; }); await p.selectOption('#dya-d', { label: 'Azul cobalto' }); await p.selectOption('#dya-a', { label: 'Melado' }); await p.click('#dya-ok'); await p.waitForTimeout(250);
   const dm = await p.textContent('#dya-msg'), pd = +(dm.match(/Azul cobalto, (\d+) %/) || [])[1], pa = +(dm.match(/Melado, (\d+) %/) || [])[1];
@@ -73,7 +73,7 @@ ok(Object.keys(JUNTAS_PAL).every(n => PALETAS.some(p => p.n === n && p.c.some(c 
   // 6 · Mis pinturas
   await p.evaluate(() => { [...document.querySelectorAll('#cartas button')].find(x => x.dataset.cv === 'wn').click(); }); await p.waitForTimeout(300);
   ok(await p.evaluate(() => !document.getElementById('mias-d').hidden && document.querySelectorAll('#mias input').length === 40 && document.getElementById('fila-mias').hidden), 'con una carta sale «Mis pinturas» con sus 40 colores');
-  await pal('Nazarí'); await p.evaluate(() => document.getElementById('mias-dib').click()); await p.waitForTimeout(300);
+  await pal('Nazarí (siglo XIV)'); await p.evaluate(() => document.getElementById('mias-dib').click()); await p.waitForTimeout(300);
   s = await E('zaguan'); const nM = (s.mias.wn || []).length;
   L = await lista();
   ok(nM >= 3 && /✓ la tienes/.test(await p.textContent('#lista-pint')) && !/te falta/.test(await p.textContent('#lista-pint')), `«Marcar las de este dibujo» marca sus ${nM} pinturas`);
@@ -106,8 +106,17 @@ ok(Object.keys(JUNTAS_PAL).every(n => PALETAS.some(p => p.n === n && p.c.some(c 
   await ir('estrellas.html');   // desde otra página: al salir, la de los alicatados guarda su estado y pisaría el cambio
   await p.evaluate(() => { const e = JSON.parse(localStorage.getItem('alicatados-v1')); const z = e.p.zaguan; z.paleta = 24; delete z.palN; localStorage.setItem('alicatados-v1', JSON.stringify(e)); });
   await ir('alicatados.html#e/zaguan/colorear');
-  ok(/^Azul y blanco:/.test(await p.textContent('#pal-nota')), `la paleta guardada con el número viejo sigue siendo la misma (${(await p.textContent('#pal-nota')).split(':')[0]})`);
-
+  const vieja = await p.evaluate(() => (document.querySelector('#paletas button[aria-pressed=true] .pal-n') || {}).textContent || '');
+  ok(vieja === 'Azul y blanco', `la paleta guardada con el número viejo sigue siendo la misma (${vieja})`);
+  // 9b · 3.81: una paleta retirada (Noche, Alhambra (Mosaicos)…) deja su sitio a la que queda, sin tocar los colores del dibujo
+  for (const [vieja, nueva] of [['Noche', 'Añil y oro'], ['Alhambra (Mosaicos)', 'Alhambra'], ['Nazarí', 'Nazarí (siglo XIV)'], [null, 'Nazarí (siglo XIV)']]) {
+    await ir('estrellas.html');
+    const antes = await p.evaluate(vieja => { const e = JSON.parse(localStorage.getItem('alicatados-v1')), z = e.p.zaguan; z.paleta = vieja ? 3 : 0; if (vieja) z.palN = vieja; else delete z.palN; localStorage.setItem('alicatados-v1', JSON.stringify(e)); return JSON.stringify(z.colores); }, vieja);
+    await ir('alicatados.html#e/zaguan/colorear');
+    const r = await p.evaluate(() => ({ n: (document.querySelector('#paletas button[aria-pressed=true] .pal-n') || {}).textContent || '', oc: [...document.querySelectorAll('#paletas .pal-n')].some(x => ['Noche', 'Nazarí', 'Alhambra (Mosaicos)'].includes(x.textContent)) }));
+    await ir('estrellas.html'); const c = await p.evaluate(() => JSON.stringify(JSON.parse(localStorage.getItem('alicatados-v1')).p.zaguan.colores));
+    ok(r.n === nueva && !r.oc && c === antes, `paleta retirada «${vieja || 'la primera, sin nombre guardado'}»: pasa a «${nueva}» y el dibujo no cambia (${r.n})`);
+  }
   // 10 · En Estrellas y Rosetas también; y en inglés no quedan textos sin traducir
   for (const [u, k] of [['estrellas.html#e/bagdad/colorear', 'estrellas'], ['rosetas.html#e/malaga/colorear', 'rosetas']]) {
     await ir(u); await pal('Añil');
@@ -116,7 +125,7 @@ ok(Object.keys(JUNTAS_PAL).every(n => PALETAS.some(p => p.n === n && p.c.some(c 
   }
   await ir('alicatados.html#e/zaguan/colorear');
   await p.evaluate(() => localStorage.setItem('laceria-pref-v1', JSON.stringify({ idioma: 'en' })));
-  await p.reload(); await p.waitForTimeout(900); await pal('Nasrid');
+  await p.reload(); await p.waitForTimeout(900); await pal('Nasrid (14th century)');
   await p.evaluate(() => { for (const d of document.querySelectorAll('#etapa details')) d.open = true; for (const d of document.querySelectorAll('.pp-panel')) d.hidden = false; document.getElementById('cmp2').dispatchEvent(new Event('toggle')); document.getElementById('dya-ok').click(); }); await p.waitForTimeout(600);
   const en = await p.evaluate(() => ({ t: document.getElementById('etapa').innerText, f: INGLES ? [...INGLES.faltan] : ['sin INGLES'] }));
   ok(/Dominant colour and accent/.test(en.t) && /Compare two palettes/.test(en.t) && /My paints/.test(en.t) && /One paint only/.test(en.t), 'en inglés: las tarjetas nuevas salen traducidas');

@@ -4,6 +4,7 @@
    herramientas/version.js añade aquí cada versión (en español y en inglés). */
 const NOV=(function(){
   const NOVEDADES_EN=[
+    ["3.81",["🎨 Paint, made clearer: three tabs by what you do (Colours, Touch up and On paper), a single “Shuffle” button and the rest folded under “Fine-tune”. Fewer palettes with no repeated names; the Alcázar and Alhambra ones from Martínez Vela's books are kept. A single list of painting batches, with each colour's share, and “Save image” next to the colours"]],
     ["3.80",["One action colour (green) across the four collections: the Alhambra, Stars and Rosettes no longer use another blue or green, and each collection is told apart by its mosaic. The Stars and Rosettes header is a light card, and the chosen book now looks like a selected tab, not a button. In every drawing, the screen title weighs more than «The goal» and the step titles."]],
     ["3.79",["↺ “Start from scratch” is always in sight: a button under the stages (Your paper, Draw, Tessellate, Transfer, Paint and Artwork), with two taps to confirm and “Undo”. Before, it was only in “Your paper › More”."]],
     ["3.78",["Fix: the «Image format» options (PNG or JPG, paper or transparent background) were not translated in English."]],
@@ -133,6 +134,7 @@ const NOV=(function(){
     ["1.1",["📲 Installs on your phone like an app","📶 Works offline","🔄 Updates itself"]],
   ];
   const NOVEDADES_ES=[
+    ["3.81",["🎨 Pintar, más claro: tres pestañas por lo que se hace (Colores, Retocar y En papel), un solo botón «Barajar» y lo demás plegado en «Afinar». Menos paletas y sin nombres repetidos; se conservan las del Alcázar y la Alhambra de los libros de Martínez Vela. Una sola lista de tandas para pintar, con la parte de cada color, y «Guardar imagen» junto a los colores"]],
     ["3.80",["Un solo color de acción (el verde) en las cuatro colecciones: la Alhambra, Estrellas y Rosetas ya no llevan otro azul ni otro verde, y cada colección se distingue por su mosaico. La cabecera de Estrellas y Rosetas es una tarjeta clara, y «Estrellas ✓» se ve como pestaña elegida y no como botón. En cada dibujo, el título de la pantalla pesa más que «El objetivo» y los títulos de paso."]],
     ["3.79",["↺ «Empezar de cero» siempre a la vista: un botón bajo las etapas (Tu papel, Trazar, Teselar, Calcar, Pintar y Obra), con dos toques para confirmar y «Deshacer». Antes solo estaba en «Tu papel › Más»."]],
     ["3.78",["Arreglo: los ajustes de «Formato de la imagen» (PNG o JPG, fondo de papel o transparente) salían sin traducir en inglés."]],

@@ -12,7 +12,7 @@ Código común de dibujo de Mosaicos: lo usan las colecciones Estrellas (Eric Br
 | `acuarela.js` | `CARTAS` (Van Gogh, Daniel Smith, Cotman) y `ACUARELA` (la pintura más parecida a un color) |
 | `pdf.js` | `PDFS`: PDF vectorial sin librerías, con varias páginas y recortes (hojas A4) |
 | `dibujo.js` | `DIBUJO`: SVG de los pasos, guardar imagen, compartir, dibujo fijo en el móvil, pantalla encendida, zoom, «Tu papel», vista del papel, plantilla en PDF y en hojas A4 |
-| `paletas.js` | `PALETAS` en grupos (históricas, de Mosaicos, sencillas) y `LINEAS` |
+| `paletas.js` | `PALETAS` en grupos (históricas, de los libros, de época, sencillas, de una sola pintura) y `LINEAS` |
 | `vecinas.js` | `VECINAS` (1.1): piezas vecinas, cuántos colores hacen falta, reparto sin choques y «Arreglar choques» (también en node, para las pruebas) |
 | `colorear.js` | `DIBUJO.colorear(o)`: toda la etapa Colorear; «Otro color» solo si la app lo pide (`otroColor`) |
 | `dibujo.css` | estilos de todo lo anterior |
@@ -22,6 +22,7 @@ En `src/estrellas/plantilla.html` y `src/rosetas/plantilla.html` (con `../dibujo
 
 ## Versiones
 
+- 1.15 (Mosaicos 3.81): Pintar más claro. Un solo «Barajar»; «Colores al azar», miniaturas, grises, dominante y acento, comparar y líneas, plegados bajo «Afinar» (`details.kit-afinar`); «✓ Cumple» solo si alguna paleta no cumple; la regla de las vecinas, en «Más opciones» del pincel; «Guardar imagen» en su tarjeta (`#tarj-img`); `#orden li` lleva `data-h` y `data-pct`. Paletas: 26 a la vista en cinco grupos (Históricas, Del Alcázar y la Alhambra —libros de Martínez Vela—, De época, Sencillas, De una sola pintura); las nueve retiradas siguen en la lista con `oculta: true` y `en` (la que queda en su lugar), para no mover los números guardados; `ant` son nombres de antes.
 - 1.14 (Mosaicos 3.75): `DIBUJO.imagen` admite `transparente` (PNG sin fondo) y `jpg` (siempre con el fondo del papel); `DIBUJO.imgOpcionesHTML(id)` e `imgOpciones(id)` ponen las listas «Formato» y «Fondo» (se recuerdan en `mosaicos-imagen-v1`) junto a «Guardar imagen».
 - 1.11 (Mosaicos 3.42): grupo de paletas «De época, con fuentes» (`g: 'epoca'`): seis paletas de 2 a 5 tintas con los colores que citan estudios y museos (la fuente, en el consejo `d`); tonos aproximados, de claro a oscuro y con al menos 15 de claridad entre tintas.
 - 1.10 (Mosaicos 3.36): paletas de una sola pintura (`ACUARELA.aguadas`, `aguada`, `oscura`), recetas de mezcla (`ACUARELA.receta`, `recetaTxt`), «Mis pinturas» (`prefs.mias`), color dominante y acento, comparar dos paletas, color de la cinta de cada paleta (`JUNTAS_PAL`, `st.junta`, `reserva`), las paletas del dibujo en dos grupos (`original: true` y variantes), `st.palN` y `DIBUJO.pinturasDe` para la cartela.

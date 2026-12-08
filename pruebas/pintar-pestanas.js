@@ -1,4 +1,5 @@
-// 3.40 · Pintar en pestañas (Paletas · Mis acuarelas · Pincel · Plan; desde la 3.72, Mis acuarelas antes que Pincel), debajo del dibujo fijo (no debe volver atrás).
+// 3.40 · Pintar en pestañas, debajo del dibujo fijo (no debe volver atrás). 3.81: tres pestañas por lo que se hace: Colores · Retocar · En papel
+// (las claves siguen siendo paletas, pincel y plan); «Mis acuarelas» y «Plan» van juntas en «En papel» y «Guardar imagen», en Colores.
 // Uso: node pruebas/con-servidor.js pruebas/pintar-pestanas.js     (sin «abrir-plegables»: aquí se prueban las pestañas de verdad)
 const { chromium } = require('playwright'), fs = require('fs'), path = require('path');
 const U = process.env.BASE || 'http://127.0.0.1:8765/';
@@ -22,13 +23,23 @@ const AXE = fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
     await p.evaluate(() => localStorage.clear()).catch(() => {});
     await ir(u);
     const e = await estado(), n = u.split('.')[0];
-    ok(e.tabs.map(x => x.t).join() === 'Paletas,Mis acuarelas,Pincel,Plan', `${n}: cuatro pestañas`);
+    ok(e.tabs.map(x => x.t).join() === 'Colores,Retocar,En papel', `${n}: tres pestañas`);
     ok(e.tabs.every(x => x.c && x.ti === (x.s === 'true' ? 0 : -1)) && e.tabs.filter(x => x.s === 'true').length === 1, `${n}: una sola pestaña elegida y en el orden del tabulador`);
     ok(e.vis.join() === 'pp-paletas', `${n}: empieza en Paletas`);
     ok(e.sueltas === 0, `${n}: ninguna tarjeta queda fuera de las pestañas`);
-    ok(/^Paletas/.test(e.tarj['pp-paletas'][0]) && /^Retocar/.test(e.tarj['pp-pincel'][0]) && e.tarj['pp-pincel'].some(t => /Más opciones/.test(t)), `${n}: Paletas en Paletas; Retocar y Más opciones en Pincel`);
-    ok(/^Carta de acuarela/.test(e.tarj['pp-acuarelas'][0]) && e.tarj['pp-acuarelas'].some(t => /Cuánta mezcla/.test(t)), `${n}: carta y mezclas en Mis acuarelas`);
-    ok(['Orden para pintar', 'Tandas de pintura', 'Al pintar con acuarela'].every(t => e.tarj['pp-plan'].some(x => x.startsWith(t))) && /Tu dibujo en fotos/.test(e.tarj['pp-plan'].slice(-1)[0]), `${n}: orden, tandas, consejos y fotos (al final) en el Plan`);
+    ok(/^Paletas/.test(e.tarj['pp-paletas'][0]) && /^Guardar imagen/.test(e.tarj['pp-paletas'].slice(-1)[0]) && e.tarj['pp-pincel'].length === 1 && /^Retocar/.test(e.tarj['pp-pincel'][0]), `${n}: Paletas y Guardar imagen en Colores; en Retocar, solo el pincel (${e.tarj['pp-paletas']} · ${e.tarj['pp-pincel']})`);
+    ok(/^Carta de acuarela/.test(e.tarj['pp-plan'][0]) && /^Cuánta mezcla/.test(e.tarj['pp-plan'][1]), `${n}: carta y mezclas, lo primero de En papel`);
+    ok(['Tandas de pintura', 'Al pintar con acuarela'].every(t => e.tarj['pp-plan'].some(x => x.startsWith(t))) && /Tu dibujo en fotos/.test(e.tarj['pp-plan'].slice(-1)[0]), `${n}: tandas, consejos y fotos (al final) en En papel`);
+    // 3.81 · Una sola lista para pintar: las tandas llevan la parte de cada color y «Orden para pintar» no sale aparte
+    const una = await p.evaluate(() => ({ orden: document.getElementById('tarj-orden').hidden, tandas: !document.getElementById('tarj-tandas').hidden, pct: [...document.querySelectorAll('#tandas button')].filter(b => /\d+ % del dibujo/.test(b.textContent)).length, n: document.querySelectorAll('#tandas button').length }));
+    ok(una.orden && una.tandas && una.pct >= 2 && una.pct <= una.n, `${n}: una sola lista para pintar, con la parte de cada color (${una.pct} de ${una.n} tandas)`);
+    // 3.81 · Lo que no hace falta no sale: «Cumple» si cumplen todas, ni los botones de barajar repetidos
+    const lim = await p.evaluate(() => ({ est: document.querySelectorAll('#paletas .pal-est').length, peros: [...document.querySelectorAll('#paletas button')].some(b => b.classList.contains('corta')), ops: [...document.querySelectorAll('#girar, #borrar')].filter(b => b.checkVisibility()).map(b => b.textContent.replace(/^[^\p{L}]+/u, '')).join(), ocultos: ['probar', 'grises', 'lineas', 'vec-modo'].filter(i => document.getElementById(i) && !document.getElementById(i).checkVisibility({ checkVisibilityCSS: true })).length, ayuda: document.querySelectorAll('#pp-paletas > section.tarj:first-child > p.muted:not([hidden])').length }));
+    ok((lim.est === 0) === !lim.peros && lim.ops === 'Barajar,Borrar colores', `${n}: «Cumple» solo si alguna paleta no cumple (${lim.est} marcas) y un solo «Barajar» (${lim.ops})`);
+    ok(await p.evaluate(() => ['mas-probar', 'dya', 'cmp2', 'lin-d', 'vec-d'].every(i => { const d = document.getElementById(i); return d && d.tagName === 'DETAILS' && !d.open; })), `${n}: lo de afinar y las opciones del pincel, plegado`);
+    // 3.81 · Menos paletas, sin nombres repetidos, y las de los libros de Martínez Vela siguen
+    const pl = await p.evaluate(() => { const N = [...document.querySelectorAll('#paletas button .pal-n')].map(x => x.textContent.trim()); return { n: N.length, rep: N.filter((x, i) => N.indexOf(x) !== i), g: [...document.querySelectorAll('#paletas .grupo-pal')].map(x => x.textContent), libros: ['Alcázar', 'Alhambra'].every(x => N.includes(x)), fuera: ['Alhambra (Mosaicos)', 'Cobalto', 'Azulejo', 'Noche', 'Claros y oscuros', 'Tierra y granate', 'Yesería'].filter(x => N.includes(x)) }; });
+    ok(pl.n <= 30 && !pl.rep.length && !pl.fuera.length && pl.libros && pl.g.some(t => /Martínez Vela/.test(t)), `${n}: ${pl.n} paletas, sin repetidas, con las de los libros de Martínez Vela (${pl.rep.concat(pl.fuera)})`);
   }
 
   // El aviso de las paletas, encima de las pestañas (se ve desde todas)
@@ -36,12 +47,12 @@ const AXE = fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
   ok(await p.evaluate(() => { const m = document.getElementById('col-msg'), t = document.querySelector('.pp-pest'); return !!m && m.previousElementSibling === t && /Empieza con los colores/.test(m.textContent) && m.getBoundingClientRect().height > 0; }), 'El aviso «Empieza con los colores…» sale bajo las pestañas');
 
   // Cambiar con el dedo y con el teclado; se recuerda al volver
-  await p.click('[data-pp="acuarelas"]'); await p.waitForTimeout(200);
-  ok((await estado()).vis.join() === 'pp-acuarelas' && await p.isVisible('#cartas'), 'Al tocar «Mis acuarelas» salen las cartas');
-  await p.focus('[data-pp="acuarelas"]'); await p.keyboard.press('ArrowRight'); await p.waitForTimeout(150);
-  ok((await estado()).vis.join() === 'pp-pincel', 'Flecha derecha desde Mis acuarelas: al Pincel');
+  await p.click('[data-pp="plan"]'); await p.waitForTimeout(200);
+  ok((await estado()).vis.join() === 'pp-plan' && await p.isVisible('#cartas'), 'Al tocar «En papel» salen las cartas');
+  await p.click('[data-pp="paletas"]'); await p.focus('[data-pp="paletas"]'); await p.keyboard.press('ArrowRight'); await p.waitForTimeout(150);
+  ok((await estado()).vis.join() === 'pp-pincel', 'Flecha derecha desde Colores: a Retocar');
   await p.keyboard.press('ArrowRight'); await p.waitForTimeout(150);
-  ok((await estado()).vis.join() === 'pp-plan' && await p.evaluate(() => document.activeElement.dataset.pp === 'plan'), 'Flecha derecha: al Plan, con el foco');
+  ok((await estado()).vis.join() === 'pp-plan' && await p.evaluate(() => document.activeElement.dataset.pp === 'plan'), 'Flecha derecha: a En papel, con el foco');
   await p.keyboard.press('ArrowRight'); await p.waitForTimeout(150);
   ok((await estado()).vis.join() === 'pp-paletas', 'Flecha derecha en la última: vuelve a la primera');
   await p.keyboard.press('End'); await p.waitForTimeout(150);
@@ -63,8 +74,10 @@ const AXE = fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
 
   // 3.72 · Ningún nombre de color se sale de su botón, tampoco con la carta de una marca (nombres largos)
   for (const cv of [null, ...(await p.evaluate(() => [...document.querySelectorAll('#cartas button[data-cv]')].map(b => b.dataset.cv)))]) {
-    if (cv) { await p.click('[data-pp="acuarelas"]'); await p.click(`#cartas button[data-cv="${cv}"]`); await p.waitForTimeout(150); }
+    if (cv) { await p.click('[data-pp="plan"]'); await p.click(`#cartas button[data-cv="${cv}"]`); await p.waitForTimeout(150); }
     await p.click('[data-pp="pincel"]'); await p.waitForTimeout(100);
+    // 3.81 · y los nombres de una sola palabra no se parten («Tur-que-sa»)
+    if (!cv) { const part = await p.evaluate(() => [...document.querySelectorAll('#muestras button span')].filter(x => !/\s/.test(x.textContent.trim()) && x.getClientRects().length > 1).map(x => x.textContent)); ok(!part.length, `Los nombres de una palabra no se parten${part.length ? ': ' + part.join(', ') : ''}`); }
     const fuera = await p.evaluate(() => [...document.querySelectorAll('#muestras button')].filter(b => { const br = b.getBoundingClientRect(), g = document.createRange(); g.selectNodeContents(b.querySelector('span') || b); return [...g.getClientRects()].some(x => x.right > br.right - 2 || x.left < br.left); }).map(b => b.textContent));
     ok(!fuera.length, `Nombres dentro del botón (${cv || 'paleta'})${fuera.length ? ': ' + fuera.slice(0, 3).join(' | ') : ''}`);
   }
@@ -83,8 +96,9 @@ const AXE = fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
   // axe en claro y en oscuro, en cada pestaña
   for (const tema of ['claro', 'oscuro']) {
     await p.emulateMedia({ colorScheme: tema === 'oscuro' ? 'dark' : 'light' });
-    for (const k of ['paletas', 'pincel', 'acuarelas', 'plan']) {
+    for (const k of ['paletas', 'pincel', 'plan']) {
       await p.click(`[data-pp="${k}"]`); await p.waitForTimeout(150);
+      await p.evaluate(k => document.querySelectorAll('#pp-' + k + ' details').forEach(d => { d.open = true; }), k); await p.waitForTimeout(150);   // 3.81: con lo plegado abierto
       const v = await p.evaluate(async a => { if (!window.axe) eval(a); const r = await axe.run(document.getElementById('etapa'), { runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'] }); return r.violations.map(x => x.id + ' (' + x.nodes.length + ')'); }, AXE);
       ok(!v.length, `axe sin avisos en ${k} (${tema})${v.length ? ': ' + v.join(', ') : ''}`);
     }
@@ -95,7 +109,9 @@ const AXE = fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
   const c2 = await b.newContext({ viewport: { width: 390, height: 844 }, locale: 'en-GB', hasTouch: true, isMobile: true }), q = await c2.newPage();
   await q.goto(U + 'rosetas.html#e/malaga/colorear'); await q.waitForTimeout(1500);
   const en = await q.evaluate(() => [...document.querySelectorAll('.pp-pest [role=tab]')].map(x => x.textContent).join());
-  ok(en === 'Palettes,Watercolours,Brush,Plan', `En inglés: ${en}`);
+  ok(en === 'Colours,Touch up,On paper', `En inglés: ${en}`);
+  const fe = await q.evaluate(() => { document.querySelectorAll('#etapa details').forEach(d => { d.open = true; }); document.querySelectorAll('.pp-panel').forEach(d => { d.hidden = false; }); return new Promise(r => setTimeout(() => r(INGLES ? [...INGLES.faltan].filter(x => !/El Partal/.test(x)) : ['sin INGLES']), 600)); });
+  ok(!fe.length, `En inglés, Pintar sin textos sin traducir${fe.length ? ': ' + fe.slice(0, 5).join(' | ') : ''}`);
 
   ok(!errs.length, 'Sin errores en la página' + (errs.length ? ': ' + errs.slice(0, 3).join(' | ') : ''));
   await b.close(); process.exit(mal ? 1 : 0);

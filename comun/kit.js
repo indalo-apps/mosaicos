@@ -485,40 +485,43 @@ const DIBUJO = (function () {
   };
 })();
 /* ===== Kit de dibujo · paletas para colorear, en grupos (© 2026 Carlos Moreno Otto) =====
-   Cada paleta: grupo (g), nombre (n), consejo (d, si lo tiene) y colores [nombre, color]. El primer color va a las piezas más grandes. */
+   Cada paleta: grupo (g), nombre (n), consejo (d, si lo tiene) y colores [nombre, color]. El primer color va a las piezas más grandes.
+   Kit 1.15 (Mosaicos 3.81): menos paletas y sin nombres repetidos. Las que se retiran NO se borran de la lista (hay dibujos
+   guardados por número): llevan «oculta» (no se enseñan) y «en», el nombre de la paleta que queda en su lugar. Los grupos dicen
+   de dónde sale cada una; «libros» son las de los libros de Manuel Martínez Vela (Alcázar y Alhambra), que se conservan. */
 const GRUPOS_PAL = [
-  ['historicas', 'Paletas históricas'],
-  ['epoca', 'De época, con fuentes'],   // kit 1.11: detrás de las históricas (la primera paleta de la lista es la de partida en Pintar)
-  ['mosaicos', 'Paletas de Mosaicos'],
-  ['sencillas', 'Paletas sencillas'],
+  ['historicas', 'Históricas'],   // la primera paleta de la lista es la de partida en Pintar
+  ['libros', 'Del Alcázar y la Alhambra (libros de Martínez Vela)'],
+  ['epoca', 'De época, con fuentes'],
+  ['sencillas', 'Sencillas'],
   ['una', 'De una sola pintura']];
 const PALETAS = [
   // De los dos PDF del usuario: «Paletas de color para patrones geométricos islámicos» y «Paletas para patrones geométricos islámicos» (Estrellas 1.5 y 1.8)
-  { g: 'historicas', n: 'Nazarí', d: 'Alicatados de la Alhambra. La que más encaja con la lacería andalusí: cinta en blanco y huecos en verde, azul, melado y negro.', c: [['Blanco cal', '#f2ebdd'], ['Negro manganeso', '#2b1e2a'], ['Verde', '#2e6e4e'], ['Azul cobalto', '#24418f'], ['Melado', '#c08a2e']] },
+  { oculta: true, en: 'Nazarí (siglo XIV)', g: 'historicas', n: 'Nazarí', d: 'Alicatados de la Alhambra. La que más encaja con la lacería andalusí: cinta en blanco y huecos en verde, azul, melado y negro.', c: [['Blanco cal', '#f2ebdd'], ['Negro manganeso', '#2b1e2a'], ['Verde', '#2e6e4e'], ['Azul cobalto', '#24418f'], ['Melado', '#c08a2e']] },
   { g: 'historicas', n: 'Otomana', d: 'Azulejo de İznik. Va mejor si el dibujo tiene también motivos vegetales; el rojo coral levanta cualquier composición.', c: [['Blanco', '#f7f5ef'], ['Cobalto', '#1f3f95'], ['Turquesa', '#2a9da0'], ['Rojo coral', '#b8322a'], ['Verde esmeralda', '#2f7a4a']] },
   { g: 'historicas', n: 'Persa', d: 'Isfahán y Mashhad. Luce en estrellas grandes y rosetones: fondo lapislázuli y la estrella central en turquesa u ocre.', c: [['Lapislázuli', '#1b2f6b'], ['Turquesa', '#2e8fa6'], ['Ocre amarillo', '#d9b15a'], ['Blanco', '#f1ecdf'], ['Verde', '#5e8c47']] },
   { g: 'historicas', n: 'Marroquí', d: 'Zellige de Fez.', c: [['Verde Fez', '#1f6b4f'], ['Azul', '#22408a'], ['Terracota', '#b6573a'], ['Amarillo', '#e0b53f'], ['Blanco', '#f2eee4'], ['Negro', '#1c1c1c']] },
   { g: 'historicas', n: 'Manuscrito', d: 'Corán mameluco iluminado. Oro sobre azul y negro; muy bien para piezas pequeñas y preciosistas, como un medallón.', c: [['Oro', '#c9a24a'], ['Lapislázuli', '#21367d'], ['Bermellón', '#a8322d'], ['Tinta negra', '#161616'], ['Pergamino', '#efe4c8']] },
   { g: 'historicas', n: 'Tierra', d: 'Yesería y taracea. La más fácil de dominar: elegante casi en monocromo y útil para estudiar claros y oscuros antes de meter color.', c: [['Estuco', '#eadbc0'], ['Ocre', '#c9a26b'], ['Siena tostada', '#9a5b34'], ['Nogal', '#5a3a26'], ['Ébano', '#2c2420']] },
   { g: 'historicas', n: 'Cobalto y turquesa', d: 'Empieza con estrellas cobalto sobre marfil y usa el turquesa en las piezas de enlace. Inspirada en el azulejo estrellado de Kashan.', c: [['Cobalto', '#234492'], ['Turquesa', '#168b87'], ['Marfil', '#f5efe1'], ['Marino', '#172946']] },
-  { g: 'historicas', n: 'Alhambra', d: 'Para un aire nazarí: blanco cálido en la trama y alterna verde, azul y melado. Inspirada en los alicatados de la Sala de la Barca.', c: [['Verde', '#166b51'], ['Azul', '#2556a0'], ['Melado', '#c68b39'], ['Blanco cálido', '#f3ecdd'], ['Negro', '#242521']] },
+  { oculta: true, en: 'Alhambra', g: 'historicas', n: 'Alhambra (Sala de la Barca)', ant: ['Alhambra'], d: 'Para un aire nazarí: blanco cálido en la trama y alterna verde, azul y melado. Inspirada en los alicatados de la Sala de la Barca.', c: [['Verde', '#166b51'], ['Azul', '#2556a0'], ['Melado', '#c68b39'], ['Blanco cálido', '#f3ecdd'], ['Negro', '#242521']] },
   { g: 'historicas', n: 'Terracota y arena', d: 'Una combinación cálida y suave. Coloca el oliva en las piezas pequeñas.', c: [['Terracota', '#b35840'], ['Arena', '#e9d5b4'], ['Oliva', '#677048'], ['Marrón', '#523b32']] },
   { g: 'historicas', n: 'Añil y oro', d: 'Reserva el dorado para los perfiles y el centro de las estrellas.', c: [['Añil', '#304579'], ['Oro', '#d5ad56'], ['Azul noche', '#131c35'], ['Marfil', '#ede4ce']] },
-  // Las de Mosaicos (con nombre para cada color)
-  { g: 'mosaicos', n: 'Alcázar', c: [['Blanco roto', '#f6f3ec'], ['Negro', '#171615'], ['Verde azulado', '#2a5c62'], ['Melado', '#b8772f'], ['Verde', '#2d6a51'], ['Azul', '#2c55a8']] },
-  { g: 'mosaicos', n: 'Alhambra (Mosaicos)', c: [['Blanco roto', '#f6f3ec'], ['Azul cobalto', '#2f4fa3'], ['Melado', '#c98b2b'], ['Negro', '#161616'], ['Verde', '#3d7a62']] },
-  { g: 'mosaicos', n: 'Cobalto', c: [['Blanco roto', '#f2efe8'], ['Azul noche', '#1d2a55'], ['Cobalto', '#2f4fa3'], ['Melado', '#c98b2b']] },
-  { g: 'mosaicos', n: 'Azul y blanco', c: [['Blanco', '#ffffff'], ['Azul oscuro', '#1e3a78'], ['Azul medio', '#3d63a8'], ['Azul claro', '#9ab6dc']] },
-  { g: 'mosaicos', n: 'Terracota', c: [['Crema', '#fbf4ec'], ['Terracota oscura', '#7a3b26'], ['Terracota', '#b8694d'], ['Rosa teja', '#d98e6e'], ['Salmón', '#e8b49a']] },
-  { g: 'mosaicos', n: 'Verde y oro', c: [['Crema', '#f8f3e6'], ['Verde botella', '#0f3b36'], ['Verde agua', '#2f7a6d'], ['Oro', '#d4a83c']] },
-  { g: 'mosaicos', n: 'Verde y melado', c: [['Crema', '#fbf4ec'], ['Verde azulado', '#1f5f5b'], ['Negro', '#161616'], ['Melado', '#c98b2b']] },
-  { g: 'mosaicos', n: 'Yesería', c: [['Yeso', '#efe4cc'], ['Arena clara', '#e0cfa8'], ['Arena', '#d6c398'], ['Ocre claro', '#cdb88a']] },
-  { g: 'mosaicos', n: 'Grises', c: [['Blanco', '#ffffff'], ['Gris claro', '#e8e8e8'], ['Gris medio', '#9a9a9a'], ['Gris oscuro', '#555555']] },
+  // Las de Mosaicos (con nombre para cada color): Alcázar y Alhambra son las de los libros de Martínez Vela
+  { g: 'libros', n: 'Alcázar', d: 'Los colores de los alicatados del Real Alcázar de Sevilla, de «El Real Alcázar de Sevilla con regla y compás» (Manuel Martínez Vela).', c: [['Blanco roto', '#f6f3ec'], ['Negro', '#171615'], ['Verde azulado', '#2a5c62'], ['Melado', '#b8772f'], ['Verde', '#2d6a51'], ['Azul', '#2c55a8']] },
+  { g: 'libros', n: 'Alhambra', ant: ['Alhambra (Mosaicos)'], d: 'Los colores de los alicatados de la Alhambra, de «La Alhambra con regla y compás» (Manuel Martínez Vela).', c: [['Blanco roto', '#f6f3ec'], ['Azul cobalto', '#2f4fa3'], ['Melado', '#c98b2b'], ['Negro', '#161616'], ['Verde', '#3d7a62']] },
+  { oculta: true, en: 'Cobalto y turquesa', g: 'mosaicos', n: 'Cobalto', c: [['Blanco roto', '#f2efe8'], ['Azul noche', '#1d2a55'], ['Cobalto', '#2f4fa3'], ['Melado', '#c98b2b']] },
+  { g: 'sencillas', n: 'Azul y blanco', c: [['Blanco', '#ffffff'], ['Azul oscuro', '#1e3a78'], ['Azul medio', '#3d63a8'], ['Azul claro', '#9ab6dc']] },
+  { g: 'sencillas', n: 'Terracota', c: [['Crema', '#fbf4ec'], ['Terracota oscura', '#7a3b26'], ['Terracota', '#b8694d'], ['Rosa teja', '#d98e6e'], ['Salmón', '#e8b49a']] },
+  { g: 'sencillas', n: 'Verde y oro', c: [['Crema', '#f8f3e6'], ['Verde botella', '#0f3b36'], ['Verde agua', '#2f7a6d'], ['Oro', '#d4a83c']] },
+  { oculta: true, en: 'Alcázar', g: 'mosaicos', n: 'Verde y melado', c: [['Crema', '#fbf4ec'], ['Verde azulado', '#1f5f5b'], ['Negro', '#161616'], ['Melado', '#c98b2b']] },
+  { oculta: true, en: 'Tierra', g: 'mosaicos', n: 'Yesería', c: [['Yeso', '#efe4cc'], ['Arena clara', '#e0cfa8'], ['Arena', '#d6c398'], ['Ocre claro', '#cdb88a']] },
+  { g: 'sencillas', n: 'Grises', c: [['Blanco', '#ffffff'], ['Gris claro', '#e8e8e8'], ['Gris medio', '#9a9a9a'], ['Gris oscuro', '#555555']] },
   // Las primeras de Estrellas (Rosetas 1.5)
-  { g: 'sencillas', n: 'Azulejo', c: [['Blanco hueso', '#f4eddc'], ['Azul cobalto', '#1f4e9c'], ['Turquesa', '#2a9d8f'], ['Ocre', '#d9a441'], ['Verde', '#3f7d3a'], ['Negro', '#222120']] },
-  { g: 'sencillas', n: 'Tierra y granate', c: [['Marfil', '#f2e8d0'], ['Arena', '#d8b98a'], ['Terracota', '#b85a35'], ['Oliva', '#7a7a3a'], ['Marrón', '#5b3a24'], ['Granate', '#7d2330']] },
-  { g: 'sencillas', n: 'Noche', c: [['Crema', '#efe3c2'], ['Oro', '#c9a13b'], ['Azul noche', '#1b2a4a'], ['Pizarra', '#4a5866'], ['Azul cielo', '#7fa7d6'], ['Granate', '#8a2a3a']] },
-  { g: 'sencillas', n: 'Claros y oscuros', c: [['Blanco', '#ffffff'], ['Gris muy claro', '#dcdcdc'], ['Gris claro', '#b0b0b0'], ['Gris medio', '#7d7d7d'], ['Gris oscuro', '#4a4a4a'], ['Negro', '#1a1a1a']] },
+  { oculta: true, en: 'Otomana', g: 'sencillas', n: 'Azulejo', c: [['Blanco hueso', '#f4eddc'], ['Azul cobalto', '#1f4e9c'], ['Turquesa', '#2a9d8f'], ['Ocre', '#d9a441'], ['Verde', '#3f7d3a'], ['Negro', '#222120']] },
+  { oculta: true, en: 'Terracota y arena', g: 'sencillas', n: 'Tierra y granate', c: [['Marfil', '#f2e8d0'], ['Arena', '#d8b98a'], ['Terracota', '#b85a35'], ['Oliva', '#7a7a3a'], ['Marrón', '#5b3a24'], ['Granate', '#7d2330']] },
+  { oculta: true, en: 'Añil y oro', g: 'sencillas', n: 'Noche', c: [['Crema', '#efe3c2'], ['Oro', '#c9a13b'], ['Azul noche', '#1b2a4a'], ['Pizarra', '#4a5866'], ['Azul cielo', '#7fa7d6'], ['Granate', '#8a2a3a']] },
+  { oculta: true, en: 'Grises', g: 'sencillas', n: 'Claros y oscuros', c: [['Blanco', '#ffffff'], ['Gris muy claro', '#dcdcdc'], ['Gris claro', '#b0b0b0'], ['Gris medio', '#7d7d7d'], ['Gris oscuro', '#4a4a4a'], ['Negro', '#1a1a1a']] },
   // Kit 1.10 (Mosaicos 3.36) · Una sola pintura en tres aguadas, más el blanco del papel: se distinguen por la claridad, no por el color.
   // «una» es el color de la pintura; los cuatro colores los pone ACUARELA.aguadas (con una carta elegida, los de su pintura más parecida).
   ...[['Añil', '#2c3e6b'], ['Sepia', '#4a3526'], ['Siena tostada', '#8a4526'], ['Gris de Payne', '#36414d'], ['Verde oscuro', '#3a5529'], ['Carmín', '#8c1f33']]
@@ -684,7 +687,7 @@ if (typeof module !== 'undefined') module.exports = VECINAS;
      nav                  (opcional) { inicio(), vecina(sel, aqui, [dx, dy]) } para ir con las flechas a la pieza de al lado
      vecinas              (opcional) vecinas[i]: piezas que tocan la i, también en otras copias del mosaico (si no, por lados iguales)
      otroColor, mini(cols) (opcional) el botón «Otro color» y la miniatura de cada opción
-     masOpciones, alPintar (opcional) html al principio de «Más opciones» y lo que hacer cada vez que se repinta
+     masOpciones, alPintar (opcional) html al principio de «Líneas del dibujo» y lo que hacer cada vez que se repinta
      propias, tituloPropias (opcional, kit 1.2) paletas del dibujo, { n, d, c, porGrupo }: cada grupo de piezas lleva su color
                           tal cual (los colores del alicatado original); salen las primeras, en su propio grupo
    Piezas vecinas (kit 1.1): las paletas dicen si cumplen «dos piezas que se tocan no llevan el mismo color» y reparten
@@ -695,6 +698,10 @@ if (typeof module !== 'undefined') module.exports = VECINAS;
    cada paleta (st.junta), y las paletas del dibujo en dos grupos: la del original (original: true) y sus variantes.
      tituloOriginal       (opcional) título del grupo de la paleta del original
      reserva              (opcional) true: el color de la cinta de la paleta no se reparte entre las piezas (si quedan bastantes)
+   Kit 1.15 (Mosaicos 3.81): Pintar más claro. Un solo botón «Barajar» (los colores de la paleta, de sitio); «Colores al azar»,
+   las miniaturas, los grises, dominante y acento, comparar y las líneas van plegados bajo «Afinar»; «✓ Cumple» solo sale si
+   alguna paleta no cumple; la regla de las vecinas, en «Más opciones» del pincel; «Guardar imagen», en su tarjeta (#tarj-img);
+   las paletas retiradas («oculta») no se enseñan y dejan su sitio a la que queda («en»).
    Devuelve { pintar, deseleccionar }. */
 DIBUJO.colorear = function (o) {
   const $ = id => document.getElementById(id), { esc, anunciar } = DIBUJO;
@@ -716,8 +723,10 @@ DIBUJO.colorear = function (o) {
   // (kit 1.11: y las de época, que van justo después de las de una sola pintura)
   { const U0 = PALETAS.findIndex(p => p.una), nU = PALETAS.filter(p => p.una).length + PALETAS.filter(p => p.g === 'epoca').length;
     if (st.palN == null && U0 >= 0 && st.paleta >= U0 && st.paleta + nU < PALETAS.length) st.paleta += nU;
-    else if (st.palN != null && !(PALETAS[st.paleta] && PALETAS[st.paleta].n === st.palN)) { const k = PALETAS.findIndex(p => p.n === st.palN); if (k >= 0) st.paleta = k; } }
-  let pal = PALETAS[st.paleta] ? st.paleta : 0, sel = -1, aqui = null, deshacer = [];
+    else if (st.palN != null && !(PALETAS[st.paleta] && PALETAS[st.paleta].n === st.palN)) { let k = PALETAS.findIndex(p => p.n === st.palN && !p.oculta); if (k < 0) k = PALETAS.findIndex(p => (p.ant || []).includes(st.palN) && !p.oculta); if (k < 0) k = PALETAS.findIndex(p => p.n === st.palN || (p.ant || []).includes(st.palN)); if (k >= 0) st.paleta = k; }
+    // kit 1.15: una paleta retirada deja su sitio a la que queda en su lugar (los colores del dibujo no se tocan)
+    { const P = PALETAS[st.paleta]; if (P && P.oculta) { const k = PALETAS.findIndex(p => p.n === P.en && !p.oculta); if (k >= 0) st.paleta = k; } } }
+  let pal = PALETAS[st.paleta] ? st.paleta : Math.max(0, PALETAS.findIndex(p => !p.oculta)), sel = -1, aqui = null, deshacer = [];
   if (PALETAS[st.paleta]) st.palN = PALETAS[st.paleta].n;
   const ponPal = p => { pal = st.paleta = p; st.palN = PALETAS[p].n; };
   st.extra = st.extra || {}; st.regla = st.regla === 'vecinas' ? 'vecinas' : 'familia';
@@ -743,15 +752,15 @@ DIBUJO.colorear = function (o) {
   let col = st.color || cDe(pal)[1][1];
   const igual = () => st.igual !== false;
   const tira = c => `<span class="pal-tira" aria-hidden="true">${c.map(x => `<i style="background:${x[1]}"></i>`).join('')}</span>`;
-  const grupos = GRUPOS_PAL.filter(([g]) => PALETAS.some(p => p.g === g));
+  const grupos = GRUPOS_PAL.filter(([g]) => PALETAS.some(p => p.g === g && !p.oculta)).map((x, i) => [x, o.propias && o.propias.length && x[0] === 'libros' ? -1 : DEL_DIBUJO.includes(x[0]) ? -2 : i]).sort((a, b) => a[1] - b[1]).map(x => x[0]);
   o.cont.innerHTML = `
       <div class="cz">
         <div class="lienzo fijo" id="lz"><svg class="dib" id="dib" viewBox="${o.vb()}" role="application" tabindex="0" aria-label="${esc(o.aria)}" aria-describedby="col-estado"></svg>
           <div class="sobre"><button class="redondo" id="desh" aria-label="Deshacer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button></div></div>
         <div class="panel">
           <section class="tarj"><h2 style="margin-top:0">Paletas</h2>
-            <p class="muted" style="margin:0 0 6px">Toca una paleta y se pinta ${T.todo}: el primer color de la tira va a las piezas más grandes y dos piezas que se tocan no llevan el mismo color. Vuelve a tocarla para cambiar los mismos colores de sitio.</p>
-            <p class="vec-nota" id="vec-nota" style="margin:0 0 6px"></p>
+            <p class="muted" style="margin:0 0 6px">Toca una paleta para pintar ${T.todo}.</p>
+            <p class="vec-nota" id="vec-nota" style="margin:0 0 6px" hidden></p>
             <div id="regla" hidden><p style="margin:0 0 4px" id="h-regla"></p><div class="ops" role="group" aria-labelledby="h-regla"><button data-r="familia">Cada familia, de un color</button><button data-r="vecinas">Que no se toquen</button></div></div>
             <label class="fila" id="fila-solo" hidden><input type="checkbox" id="solo"> Solo las paletas que cumplen</label>
             <label class="fila" id="fila-mias" hidden><input type="checkbox" id="mias-solo"> Solo las paletas que salen con mis pinturas</label>
@@ -759,38 +768,47 @@ DIBUJO.colorear = function (o) {
             <div id="paletas"></div>
             <p class="muted mt" id="pal-nota" aria-live="polite" style="margin-bottom:0"></p>
             <div class="ops mt" id="pal-arreglo" hidden><button id="completar"></button><button id="quitar-extra">Quitar los colores añadidos</button></div>
-            <details class="mt"><summary>Consejos para elegir los colores</summary><ol class="consejos-color">
+            <div class="ops mt"><button id="girar">🎲 Barajar</button><button id="borrar">Borrar colores</button></div>
+            <p class="grupo-pal mt" id="h-afinar">Afinar</p>
+            <details class="mt kit-mas kit-afinar"><summary>Consejos para elegir los colores</summary><ol class="consejos-color">
               <li>Empieza con un fondo claro, un color dominante y un acento, y repite el dominante siempre en las mismas piezas para que se lea el ritmo del patrón.</li>
               <li>Usa de 3 a 5 colores: la riqueza la pone la geometría.</li>
               <li>Que el color siga la simetría: cada familia de piezas, siempre del mismo color.</li>
               <li>Dos piezas que se tocan no van del mismo color (la regla del alicatado).</li>
               <li>Deja la cinta del lazo en blanco o muy clara.</li>
               <li>Mejor contraste de claro y oscuro que de color: si se lee en blanco y negro, funciona.</li>
-              <li>Con acuarela, pinta primero los huecos más oscuros y reserva la cinta con el blanco del papel (o con líquido de enmascarar si es muy fina). El oro, al final.</li></ol></details>
-            <div class="ops mt"><button id="girar">🔄 Cambiar los colores de sitio</button><button id="probar">🎲 Otra combinación</button>${o.otroColor ? '<button id="otro">🎨 Otro color</button>' : ''}<button id="borrar">Borrar colores</button></div>
-            <label class="fila mt"><input type="checkbox" id="grises"> Ver en claro y oscuro (en grises)</label>
-            <p class="muted" style="margin:4px 0 0">Si dos piezas que se tocan se confunden en gris, también se confundirán en el papel: cambia una por un color más claro o más oscuro.</p>
-            <details class="mt kit-mas" id="dya"><summary>🎯 Color dominante y acento</summary>
+              <li>Con acuarela, pinta primero los huecos más oscuros y reserva la cinta con el blanco del papel (o con líquido de enmascarar si es muy fina). El oro, al final.</li>
+              <li>Al tocar una paleta, su primer color va a las piezas más grandes y dos piezas que se tocan no llevan el mismo color. «Barajar» (o volver a tocar la paleta) cambia esos mismos colores de sitio.</li></ol></details>
+            <details class="mt kit-mas kit-afinar" id="mas-probar"><summary>🧪 Más maneras de probar</summary>
+              <div class="ops"><button id="probar">Colores al azar</button>${o.otroColor ? '<button id="otro">🎨 Ver todas en miniatura</button>' : ''}</div>
+              <p class="muted" style="margin:4px 0 0">«Colores al azar» usa solo algunos colores de la paleta, repartidos de otra manera.</p>
+              <label class="fila mt"><input type="checkbox" id="grises"> Ver en claro y oscuro (en grises)</label>
+              <p class="muted" style="margin:4px 0 0">Si dos piezas que se tocan se confunden en gris, también se confundirán en el papel: cambia una por un color más claro o más oscuro.</p></details>
+            <details class="mt kit-mas kit-afinar" id="dya"><summary>🎯 Color dominante y acento</summary>
               <p class="muted" style="margin:0 0 6px">Elige qué color manda (irá a la mayor parte del dibujo) y cuál es el acento (solo a las piezas más pequeñas). Los demás se reparten entre el resto.</p>
               <div class="kit-dos"><label class="kit-campo"><span>Dominante</span><select id="dya-d"></select></label><label class="kit-campo"><span>Acento</span><select id="dya-a"></select></label></div>
               <div class="ops mt"><button id="dya-ok">Repartir así</button></div><p class="msg" id="dya-msg" role="status" aria-live="polite"></p></details>
-            <details class="mt kit-mas" id="cmp2"><summary>🪞 Comparar dos paletas</summary>
+            <details class="mt kit-mas kit-afinar" id="cmp2"><summary>🪞 Comparar dos paletas</summary>
               <p class="muted" style="margin:0 0 6px">El mismo dibujo con dos paletas, una al lado de la otra. Debajo, la parte del dibujo que lleva cada color, de claro a oscuro.</p>
               <div class="cmp2" id="cmp2-caja"></div><p class="msg" id="cmp2-msg" role="status" aria-live="polite"></p></details>
+            <details class="mt kit-mas kit-afinar" id="lin-d"><summary>✒️ Líneas del dibujo</summary>
+              ${o.masOpciones || ''}
+              <p style="margin:0 0 4px">Líneas</p><div class="ops" role="group" aria-label="Color de las líneas" id="lineas">${Object.entries(LINEAS).map(([k, v]) => `<button data-l="${k}">${v[0]}</button>`).join('')}</div></details>
           </section>
           <section class="tarj"><h3 style="margin-top:0">Retocar pieza a pieza</h3>
             <p class="muted" id="col-estado" aria-live="polite" style="margin:0 0 8px"></p>
             <div class="muestras" role="group" aria-label="Colores del pincel" id="muestras"></div>
             <p class="muted" id="h-toque" style="margin:6px 0 0">Toca una pieza para pintarla del color elegido; tócala otra vez para quitarle el color.</p>
             <label class="fila mt"><input type="checkbox" id="igual"> Pintar a la vez todas las piezas iguales<span id="igual-nota"></span></label>
-            <p style="margin:10px 0 4px" id="h-vec">Si dos piezas que se tocan quedan del mismo color:</p>
-            <div class="ops" role="group" aria-labelledby="h-vec" id="vec-modo"><button data-m="permitir">Permitir</button><button data-m="avisar">Avisar</button><button data-m="no">No dejar</button></div>
             <div class="ops mt"><button id="ver-choques" aria-pressed="false">Ver choques</button><button id="arreglar">🩹 Arreglar choques</button></div>
             <p class="msg" id="vec-msg" role="status" aria-live="polite"></p>
+            <details class="mt kit-mas kit-afinar" id="vec-d"><summary>Más opciones</summary>
+              <p style="margin:0 0 4px" id="h-vec">Si dos piezas que se tocan quedan del mismo color:</p>
+              <div class="ops" role="group" aria-labelledby="h-vec" id="vec-modo"><button data-m="permitir">Permitir</button><button data-m="avisar">Avisar</button><button data-m="no">No dejar</button></div></details>
           </section>
           <section class="tarj"><h3 style="margin-top:0" id="h-carta">Carta de acuarela</h3>
             <div class="ops" role="group" aria-labelledby="h-carta" id="cartas"><button data-cv="">Ninguna</button>${Object.entries(CARTAS).map(([k, v]) => `<button data-cv="${k}">${v.nombre}${k === 'wn' ? ' (W&amp;N)' : ''}</button>`).join('')}</div>
-            <p class="muted mt" style="margin-bottom:0">Elige la marca con la que vas a pintar: los colores pasan a sus pinturas, con el nombre y la referencia de cada una, y el pincel muestra su carta. En pantalla los colores son aproximados.</p>
+            <p class="muted mt" style="margin-bottom:0">Elige la marca con la que vas a pintar: los colores del dibujo pasan a sus pinturas, con el nombre y la referencia de cada una, y el pincel muestra su carta. En pantalla los colores son aproximados.</p>
             <details class="mt kit-mas" id="mias-d" hidden><summary id="mias-s">🎨 Mis pinturas</summary>
               <p class="muted" style="margin:0 0 6px">Marca las pinturas que ya tienes de esta marca. Cada paleta dirá si sale con ellas, la lista de la compra llevará solo las que te faltan y las mezclas se calcularán con las tuyas.</p>
               <div class="mias" id="mias" role="group" aria-labelledby="mias-s"></div>
@@ -801,9 +819,7 @@ DIBUJO.colorear = function (o) {
           <section class="tarj" id="tarj-orden" hidden><h3 style="margin-top:0">Orden para pintar</h3>
             <p class="muted" style="margin:0 0 6px">De claro a oscuro, con la parte del dibujo que lleva cada color. Con acuarela, deja secar cada color antes del siguiente.</p>
             <ol class="orden-pintar" id="orden"></ol></section>
-          <section class="tarj"><h3 style="margin-top:0">Más opciones</h3>
-            ${o.masOpciones || ''}
-            <p style="margin:0 0 4px">Líneas</p><div class="ops" role="group" aria-label="Color de las líneas" id="lineas">${Object.entries(LINEAS).map(([k, v]) => `<button data-l="${k}">${v[0]}</button>`).join('')}</div>
+          <section class="tarj" id="tarj-img"><h3 style="margin-top:0">Guardar imagen</h3>
             ${DIBUJO.imgOpcionesHTML('img-op')}
             <div class="ops mt"><button id="bajar">⬇️ Guardar imagen</button><button class="prim" id="a-papel">Siguiente: en papel ›</button></div>
             <p class="msg" id="col-msg" role="status" aria-live="polite"></p>
@@ -851,7 +867,7 @@ DIBUJO.colorear = function (o) {
       caras.forEach((c, i) => { const h = st.colores[i]; if (!h) return; const k = h.toLowerCase(), e = por.get(k) || { h, a: 0, n: 0 }; e.a += area(c); e.n++; por.set(k, e); });
       const L = [...por.values()].sort((a, b) => ACUARELA.claridad(b.h) - ACUARELA.claridad(a.h)), pct = a => Math.max(1, Math.round(100 * a / tot));
       $('tarj-orden').hidden = !L.length;
-      $('orden').innerHTML = L.map(e => `<li><i style="background:${e.h}" aria-hidden="true"></i><span><b>${esc(nombreDe(e.h))}</b> · ${pct(e.a)} % del dibujo · ${/^cintas?\b/i.test(nombreDe(e.h)) ? 'la cinta entera (si es del color del papel, no se pinta: se deja en blanco)' : e.n === 1 ? '1 pieza distinta' : e.n + ' piezas distintas'}</span></li>`).join('')
+      $('orden').innerHTML = L.map(e => `<li data-h="${e.h.toLowerCase()}" data-pct="${pct(e.a)}"><i style="background:${e.h}" aria-hidden="true"></i><span><b>${esc(nombreDe(e.h))}</b> · ${pct(e.a)} % del dibujo · ${/^cintas?\b/i.test(nombreDe(e.h)) ? 'la cinta entera (si es del color del papel, no se pinta: se deja en blanco)' : e.n === 1 ? '1 pieza distinta' : e.n + ' piezas distintas'}</span></li>`).join('')
         + (n < caras.length && L.length ? `<li class="sin"><i aria-hidden="true"></i><span>Sin pintar (el blanco del papel) · ${pct(tot - L.reduce((s, e) => s + e.a, 0))} % del dibujo</span></li>` : ''); }
     const todas = verChoques && modo() !== 'permitir' ? new Set(VECINAS.choques(st.colores, PV).flat()) : new Set();
     // Marcas encima de la pieza: un trazo blanco ancho y otro oscuro a rayas (choque) o a puntos (cambiada), que se ven sobre cualquier color
@@ -913,7 +929,7 @@ DIBUJO.colorear = function (o) {
   const FM = {}, faltanMias = p => { const M = mias(); if (!M.size) return 0; const k = [carta(), p, JSON.stringify(st.extra[p] || []), M.size, [...M].join()].join('|'); return FM[k] != null ? FM[k] : (FM[k] = pintsPal(p).filter(h => !M.has(h)).length); };
   // Paletas que no se enseñan: las del kit que se llaman como una del dibujo (manda la del dibujo, con cada pieza en su color)
   // y, con una carta, las de una sola pintura que caen en la misma pintura que otra anterior
-  const visible = i => { const P = PALETAS[i]; if (!delDibujo(P) && PALETAS.some(q => delDibujo(q) && q.n === P.n)) return false; if (P.una && carta()) { const h = pintUna(i)[3]; for (let k = 0; k < i; k++) if (PALETAS[k].una && pintUna(k)[3] === h) return false; } return true; };
+  const visible = i => { const P = PALETAS[i]; if (P.oculta) return false; if (!delDibujo(P) && PALETAS.some(q => delDibujo(q) && q.n === P.n)) return false; if (P.una && carta()) { const h = pintUna(i)[3]; for (let k = 0; k < i; k++) if (PALETAS[k].una && pintUna(k)[3] === h) return false; } return true; };
   const VIS = () => PALETAS.map((x, i) => i).filter(visible);
   // Reparto voraz por unidades (si la búsqueda no encuentra uno sin choques): el color menos usado entre los que no tienen las vecinas
   function voraz(c) {
@@ -974,11 +990,12 @@ DIBUJO.colorear = function (o) {
     const solo = prefs.soloCumplen && PALETAS.some((x, i) => estado(i).t === 'faltan');
     const conMias = !!carta() && mias().size > 0, haySalen = conMias && VIS().some(i => !faltanMias(i)), soloM = conMias && prefs.soloMias && haySalen;
     // kit 1.7 (Mosaicos 3.16): a la vista, solo las cuatro primeras paletas; las demás, en «Ver más paletas», para que Pintar no sea tan largo
+    const hayPeros = VIS().some(i => estado(i).t !== 'cumple');   // kit 1.15: si todas cumplen, «✓ Cumple» no dice nada y no sale
     const VISTAS = 4, abierto = $('mas-pal') ? $('mas-pal').open : false; let vistas = 0, resto = 0;
     const bloques = grupos.map(([g, t], k) => {
       const l = VIS().filter(i => PALETAS[i].g === g && !(solo && estado(i).t === 'faltan') && !(soloM && faltanMias(i)))
         .sort((a, b) => (conMias ? (faltanMias(a) > 0) - (faltanMias(b) > 0) : 0) || rango(estado(a)) - rango(estado(b)) || estado(a).sobran - estado(b).sobran || a - b);
-      const boton = i => { const e = estado(i), f = conMias ? faltanMias(i) : 0; return `<button data-p="${i}"${e.t === 'faltan' ? ' class="corta"' : ''}><span class="pal-n">${esc(nomPal(i))}</span>${tira(colsPal(i))}<span class="pal-est">${textoEstado(e)}</span>${conMias ? `<span class="pal-est">${f ? (f === 1 ? '✗ Te falta 1 pintura' : `✗ Te faltan ${f} pinturas`) : '🎨 Sale con tus pinturas'}</span>` : ''}</button>`; };
+      const boton = i => { const e = estado(i), f = conMias ? faltanMias(i) : 0; return `<button data-p="${i}"${e.t === 'faltan' ? ' class="corta"' : ''}><span class="pal-n">${esc(nomPal(i))}</span>${tira(colsPal(i))}${hayPeros ? `<span class="pal-est">${textoEstado(e)}</span>` : ''}${conMias ? `<span class="pal-est">${f ? (f === 1 ? '✗ Te falta 1 pintura' : `✗ Te faltan ${f} pinturas`) : '🎨 Sale con tus pinturas'}</span>` : ''}</button>`; };
       const grupo = (L, id, suf) => L.length ? `<p class="grupo-pal" id="gp-${k}${suf}">${t}</p><div class="paletas" role="group" aria-labelledby="gp-${k}${suf}">${L.map(boton).join('')}</div>` : '';
       const n = Math.max(0, Math.min(l.length, VISTAS - vistas)); vistas += n; resto += l.length - n;
       return [grupo(l.slice(0, n), k, ''), grupo(l.slice(n), k, 'm')];
@@ -989,6 +1006,7 @@ DIBUJO.colorear = function (o) {
     $('fila-solo').hidden = !hay; $('solo').checked = !!prefs.soloCumplen;
     $('fila-mias').hidden = !conMias; $('mias-solo').checked = !!prefs.soloMias; $('mias-nota').hidden = !(conMias && prefs.soloMias && !haySalen);
     const m = minimo(), u = U(), fam = UC.familia || VECINAS.unidades(caras, PV, 'familia');
+    $('vec-nota').hidden = !(m.k > 2 || u.copia || hayPeros);   // kit 1.15: con dos colores cumplen todas: no hace falta decirlo
     $('vec-nota').textContent = `Para que dos piezas que se tocan no lleven el mismo color hacen falta ${m.exacto ? 'al menos' : 'unos'} ${m.k} ${m.k === 1 ? 'color' : 'colores'}.`
       + (u.copia ? ' Alguna pieza toca su propia copia: ahí siempre habrá dos vecinas del mismo color.' : '');
     $('regla').hidden = !fam.juntas.length;
@@ -996,7 +1014,7 @@ DIBUJO.colorear = function (o) {
   }
   function notaPaleta() {
     const P = PALETAS[pal], e = estado(pal), ex = (st.extra[pal] || []).length;
-    $('pal-nota').textContent = `${nomPal(pal)}: ${textoEstado(e).replace(/^[✓✗] /, '').toLowerCase()} con este patrón (${unicos(pal).length} colores${ex ? `, ${ex} ${ex === 1 ? 'añadido' : 'añadidos'}` : ''}).` + (P.d ? ' ' + P.d : '');
+    $('pal-nota').textContent = (e.t === 'cumple' && !ex ? '' : `${nomPal(pal)}: ${textoEstado(e).replace(/^[✓✗] /, '').toLowerCase()} con este patrón (${unicos(pal).length} colores${ex ? `, ${ex} ${ex === 1 ? 'añadido' : 'añadidos'}` : ''}). `) + (P.d || '');
     $('pal-arreglo').hidden = e.t === 'cumple' && !ex;
     $('completar').hidden = e.t === 'cumple'; $('completar').textContent = e.t === 'faltan' ? '＋ Completar la paleta' : '＋ Añadir un color que se distinga';
     $('quitar-extra').hidden = !ex;

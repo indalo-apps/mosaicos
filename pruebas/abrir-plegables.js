@@ -4,7 +4,7 @@
 // (pruebas/auditoria.js, pruebas/pantallas.js) y de las pestañas de Pintar (pruebas/pintar-pestanas.js) no lo usan.
 module.exports = function (chromium) {
   const guion = () => {
-    const abrir = () => { document.querySelectorAll('details.plegable:not([open]), details.explorar:not([open])').forEach(d => { d.open = true; }); document.querySelectorAll('.pp-panel[hidden]').forEach(d => { d.hidden = false; }); document.querySelectorAll('.pp-pest').forEach(d => { d.style.position = 'static'; }); };   // 3.40: y todas las pestañas de Pintar a la vista
+    const abrir = () => { document.querySelectorAll('details.plegable:not([open]), details.explorar:not([open]), details.kit-afinar:not([open])').forEach(d => { d.open = true; }); document.querySelectorAll('.pp-panel[hidden]').forEach(d => { d.hidden = false; }); document.querySelectorAll('.pp-pest').forEach(d => { d.style.position = 'static'; }); };   // 3.40: y todas las pestañas de Pintar a la vista
     const ver = () => { abrir(); new MutationObserver(abrir).observe(document.documentElement, { childList: true, subtree: true }); };
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ver); else ver();
   };

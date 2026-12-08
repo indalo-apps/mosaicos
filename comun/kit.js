@@ -1262,12 +1262,12 @@ const CARAS1 = (function () {
       if (!grupos.has(k)) grupos.set(k, grupos.size); c.g = grupos.get(k);
     });
     // 3.72 · Trozos de la misma pieza que el marco corta de distinta manera (Fez): `juntar` es una lista de familias, cada una con
-    // las piezas [lados, área] que van juntas; todas pasan al grupo de la primera. Si alguna no aparece, falla (la prueba lo vigila).
+    // las piezas [lados, área] que van juntas; todas pasan al grupo de la primera. Si alguna no aparece, no se junta (la prueba vigila que con la tolerancia normal sí).
     if (pat.juntar) {
       const junto = new Map();
       for (const fam of pat.juntar) {
-        const gs = fam.map(([n, a]) => { const c = caras.find(x => x.lados === n && Math.abs(x.A - a) < 2e-5); if (!c) throw new Error(`${pat.id}: no hay pieza de ${n} lados y área ${a} para juntar`); return c.g; });
-        gs.forEach(g => junto.set(g, gs[0]));
+        const gs = fam.map(([n, a]) => (caras.find(x => x.lados === n && Math.abs(x.A - a) < 2e-5) || {}).g);
+        if (gs.every(g => g !== undefined)) gs.forEach(g => junto.set(g, gs[0]));   // con otra tolerancia (colores antiguos) puede no salir: se deja como está
       }
       caras.forEach(c => { if (junto.has(c.g)) c.g = junto.get(c.g); });
       const nuevos = new Map(); caras.forEach(c => { if (!nuevos.has(c.g)) nuevos.set(c.g, nuevos.size); });

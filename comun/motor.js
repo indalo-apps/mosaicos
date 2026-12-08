@@ -556,7 +556,7 @@ const TERMINAR = (function () {
   // (EST.pestPintar, EST.pestPapel, EST.pestObra). Las tarjetas de la otra etapa del papel (data-m distinto) no se tocan.
   const PESTANAS = {
     colorear: { clave: 'pestPintar', aria: ['Partes de Pintar', 'Parts of Paint'], resto: 'plan', arriba: '#col-msg',
-      t: [['paletas', 'Paletas', 'Palettes', '#paletas, #va-tarj'], ['pincel', 'Pincel', 'Brush', '#muestras, #lineas'], ['acuarelas', 'Mis acuarelas', 'Watercolours', '#cartas, #tarj-mezcla'], ['plan', 'Plan', 'Plan', '#tarj-orden, #tarj-tandas, #tarj-pintar']] },
+      t: [['paletas', 'Paletas', 'Palettes', '#paletas, #va-tarj'], ['acuarelas', 'Mis acuarelas', 'Watercolours', '#cartas, #tarj-mezcla'], ['pincel', 'Pincel', 'Brush', '#muestras, #lineas'], ['plan', 'Plan', 'Plan', '#tarj-orden, #tarj-tandas, #tarj-pintar']] },
     papel: { clave: 'pestPapel', aria: ['Partes de Calcar', 'Parts of Trace'], resto: 'plantillas', modo: 'calcar',
       t: [['medidas', 'Medidas', 'Measurements', '#lista'], ['plantillas', 'Plantillas', 'Templates', '#pq, #marca-tarj'], ['acuarela', 'Al papel', 'To paper', '#cc-sig, #cmp-tarj, #fotos-tarj']] },
     // 3.54 · Las tres etapas que faltaban, como Pintar, Calcar y Obra. Tu papel cambia de pestañas según el plan (una pieza o una obra)

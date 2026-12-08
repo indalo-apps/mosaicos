@@ -85,6 +85,12 @@ const P = id => PAT.find(p => p.id === id);
   comprobar(caras.length === 109, `Fez: se han separado ${caras.length} de los 109 recintos`);
   comprobar(estrella && hexagono && estrella.g !== hexagono.g, 'Fez: la estrella pequeña y el hexágono vecino se pintan por separado');
   comprobar(estrella && caras.filter(c => c.g === estrella.g).length === 12, 'Fez: las doce estrellas pequeñas se pintan juntas');
+  // 3.72: el marco corta de distinta manera piezas que son la misma; se pintan como una sola familia
+  const g = p => (caras.find(c => dentroPoli(c.v, p)) || {}).g;
+  comprobar(CARAS.calcular(P('fez')).ngrupos === 8, 'Fez: ocho familias de piezas (el fondo y el marco, una sola)');
+  const fondo = caras.filter(c => c.g === g(G.P(0, 0.97)));
+  comprobar(fondo.length === 24 && new Set(fondo.map(c => c.lados)).size === 3, `Fez: el fondo exterior y las tiras del marco van juntos (${fondo.length} piezas)`);
+  comprobar(caras.filter(c => c.lados === 4 && c.A < 0.009 && c.r > 0.7 && c.r < 0.9).every((c, i, L) => c.g === L[0].g), 'Fez: las piezas pequeñas del borde van con las de al lado de las de seis lados');
   const { cintas } = P('fez').cintaTrazado(caras), cruces = new Map();
   for (const { cruces: pasos } of cintas) {
     comprobar(pasos.every((c, i) => i === 0 || c.encima !== pasos[i - 1].encima), 'Fez: cada cinta alterna en sus cruces');

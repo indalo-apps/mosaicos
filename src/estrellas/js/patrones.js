@@ -236,6 +236,10 @@ const PATRONES = (function () {
     L.push({ id: 'fez', n: 7, nombre: 'Estrella de doce de Fez', lugar: 'Mezquita Qarawiyyin', ciudad: 'Fez, Marruecos', fecha: '857', div: 12, giro: 60, marco: 'hexagono', dificultad: 3,
       // Los tramos redondeados a seis decimales se desvían ligeramente al girarlos.
       toleranciaVertices: 2e-6,
+      // 3.72: el hexágono del marco corta el fondo de la roseta de dos maneras (hacia los vértices y hacia el centro de los lados):
+      // las tiras del marco y los dos huecos del fondo son la misma zona, y las piezas pequeñas del borde son las de al lado de
+      // las de seis lados, recortadas. Se pintan como una sola familia cada una.
+      juntar: [[[4, 0.00833], [4, 0.02123], [12, 0.04159], [8, 0.04633]], [[4, 0.00842], [4, 0.00601]]],
       cintaTrazado: caras => cintasDe(caras, hexR),
       intro: 'La más completa del libro: una estrella de doce puntas rodeada de estrellas de seis, dentro de un hexágono. Son veinte pasos; tómatelo con calma.',
       pasos: [

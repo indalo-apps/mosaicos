@@ -261,6 +261,26 @@ async function axe(p, donde) {
     if (errs.length) fallo(`errores en la consola (${nombre}, ${tema}): ${errs.slice(0, 3).join(' | ')}`); else ok++;
     await ctx.close();
   }
+    // 3.72 · Lazo en el mosaico repetido: solo en los que tienen cruces de dos líneas; en El objetivo y en Pintar
+  if (!ALIC) {
+    const ctx = await b.newContext({ locale: 'es-ES', viewport: { width: 1280, height: 800 } }), p = await ctx.newPage();
+    p.on('pageerror', e => fallo('lazo del mosaico: ' + e.message));
+    await p.goto(URL0 + '#inicio'); await p.waitForTimeout(300);
+    const ids = await p.evaluate(() => PATS.filter(x => x.rep).map(x => [x.id, !!x.cintaTrazado]));
+    for (const [id, tiene] of ids) {
+      await p.goto(URL0 + `#e/${id}/trazar`); await p.waitForTimeout(150);
+      if ((await p.locator('#acabado-sel').count() > 0) !== tiene) { fallo(`${id}: ${tiene ? 'falta' : 'sobra'} «¿Cómo la quieres terminar?»`); continue; }
+      if (!tiene) continue;
+      await p.click('[data-acabado="lazo"]');
+      const lazo = await p.locator('#dib .cinta-cruces line').count();
+      if (!lazo) fallo(`${id}: con lazo, El objetivo no enseña la cinta`); else ok++;
+      await p.goto(URL0 + `#e/${id}/colorear`); await p.waitForTimeout(250);
+      if (await p.locator('#dib .lazo-pintado .cinta-cruces line').count() !== lazo || !await p.locator('#dib path.cara').count() || await p.locator('#cc-rib').count() !== 1) fallo(`${id}: Pintar con lazo no enseña piezas, cinta y colores de la cinta`); else ok++;
+      await p.goto(URL0 + `#e/${id}/trazar`); await p.waitForTimeout(150);
+      await p.click('[data-acabado="alicatado"]');
+    }
+    await ctx.close();
+  }
   await b.close();
   console.log(`Navegador: ${ok} bien, ${mal} mal`); process.exit(mal ? 1 : 0);
 })();

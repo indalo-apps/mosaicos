@@ -82,8 +82,8 @@ async function axe(p, donde) {
           await p.locator('#ancho-cinta-r').press('End');
           await p.click('#sig');
           const t2 = await p.textContent('#paso-t'), s2 = await p.textContent('#sig');
-          if (!/Terminado/.test(t2) || !/calcar/.test(s2) || await p.locator('#dib .cinta-cruces line').count() !== lazo) fallo(`${id}: el paso de entrelazar no termina el dibujo (${t2})`); else ok++;
-          if (await p.locator('#dib .cinta-ejes g').first().getAttribute('stroke-width') !== '0.0400') fallo(`${id}: el ancho no pasa de los ejes al entrelazado`); else ok++;
+          if (!/Terminado/.test(t2) || !(LOS_IDS.includes(id) ? /teselar/ : /calcar/).test(s2) || await p.locator('#dib .cinta-cruces line').count() !== lazo) fallo(`${id}: el paso de entrelazar no termina el dibujo (${t2})`); else ok++;
+          if (await p.locator('#dib .cinta-ejes g').first().getAttribute('stroke-width') !== (0.04 * await p.evaluate(i => { const q = PATS.find(x => x.id === i); return q.rep ? q.vistaRep / 1.17 : 1; }, id)).toFixed(4)) fallo(`${id}: el ancho no pasa de los ejes al entrelazado`); else ok++;
           if (id === 'fez') await axe(p, `Fez/entrelazado (${nombre})`);
           // 3.71 · Pintar con lazo: piezas de colores y, encima, la cinta entrelazada con su color y su contorno
           await p.goto(URL0 + `#e/${id}/colorear`); await p.waitForTimeout(150);

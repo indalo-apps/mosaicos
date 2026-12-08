@@ -29,7 +29,15 @@ const ESTRELLAS_COL = (function () {
     }, AJUSTES[l.id] || {});
   }
   // 3.69 · Los rosetones sueltos (las siete estrellas y Chella) se pueden terminar como cinta entrelazada
-  const conCinta = p => { if (!p.rep && !p.cintaTrazado && PATRONES.cintasDe) p.cintaTrazado = caras => PATRONES.cintasDe(caras); return p; };
+  // 3.72 · También las losetas cuyo dibujo solo tiene cruces de dos líneas (todos sus vértices de grado 2 o 4): las demás
+  // tienen uniones en T y no hay una cinta que pase por encima y por debajo sin inventar el dibujo.
+  const LAZO_LOSETAS = ['ibn-tulun', 'palatina', 'omeyas', 'herat', 'shah-jahan'];
+  const conCinta = p => {
+    if (p.cintaTrazado || !PATRONES.cintasDe) return p;
+    if (!p.rep) p.cintaTrazado = caras => PATRONES.cintasDe(caras);
+    else if (LAZO_LOSETAS.includes(p.id)) { let c; p.cintaTrazado = () => c || (c = (typeof CINTAS !== 'undefined' ? CINTAS : require('../../patrones/cintas.js')).deMosaico(p)); }
+    return p;
+  };
   const todos = () => PATRONES.concat(LOSETAS).map(convertir).map(conCinta).map(p => typeof PORQUE_MANO !== "undefined" ? PORQUE_MANO.poner(p) : p).map(p => typeof PORQUE_EST !== "undefined" ? PORQUE_EST.poner(p) : p); // 3.10: porqué por reglas; 3.18: escrito a mano antes
   return { convertir, todos };
 })();

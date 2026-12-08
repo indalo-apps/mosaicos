@@ -249,5 +249,19 @@ if (!EST) {
   comprobar(PAT.every(p => MODULOS.describe(MODULOS.ID) === 'como está'), 'describe: la identidad');
   comprobar(/media vuelta/.test(MODULOS.describe(MODULOS.giro(180))) && /espejo vertical/.test(MODULOS.describe(MODULOS.espejo(90))), 'describe: giro o espejo mal dicho');
 }
+// 3.72 · Lazo en Rosetas: los que lo ofrecen (src/rosetas/js/coleccion.js) solo tienen cruces de dos líneas en el mosaico repetido
+if (!EST && !ALIC) {
+  const CINTAS = require('../../src/patrones/cintas.js'), G = GEO;
+  for (const id of ['malaga', 'alhambra-barca', 'el-cairo', 'lisboa-rabat']) {
+    const pat = PAT.find(p => p.id === id), { caras } = CARAS.calcular(pat), U = [], uno = p => U.find(q => G.dist(p, q) < 1e-5) || (U.push(p), p), V = new Map();
+    for (const d of CARAS.desplazamientos(pat, 2.5)) for (const c of caras) {
+      const v = c.v.map(q => uno(G.add(q, d)));
+      v.forEach((p, i) => { const q = v[(i + 1) % v.length]; if (p === q) return; for (const [a, b] of [[p, q], [q, p]]) { if (!V.has(a)) V.set(a, new Set()); V.get(a).add(b); } });
+    }
+    comprobar([...V].every(([p, s]) => Math.abs(p.x) > pat.vistaRep * .8 || Math.abs(p.y) > pat.vistaRep * .8 || s.size === 2 || s.size === 4), `${id}: tiene uniones en T y no debe ofrecer lazo`);
+    const t = CINTAS.deMosaico(pat);
+    comprobar(t.cintas.length > 0 && t.cintas.every(c => c.cruces.every(x => x.seno > 0)), `${id}: la cinta del mosaico repetido sale vacía o con cruces sin ángulo`);
+  }
+}
 console.log(`${ok} comprobaciones bien, ${mal} mal`);
 process.exit(mal ? 1 : 0);

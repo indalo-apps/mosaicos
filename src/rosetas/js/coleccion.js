@@ -1,5 +1,8 @@
 /* ===== Rosetas · la colección para el motor común (src/patrones) · © 2026 Carlos Moreno Otto =====
    Los «Tutorial Packs» de Samira Mian (PATRONES, en patrones.js), ya en el formato común de patrón. */
+// 3.72 · Lazo (cinta entrelazada) en los patrones cuyo dibujo solo tiene cruces de dos líneas (vértices de grado 2 o 4 en el mosaico repetido)
+const LAZO_ROSETAS = ['malaga', 'alhambra-barca', 'el-cairo', 'lisboa-rabat'];
+PATRONES.forEach(p => { if (p.rep && !p.cintaTrazado && LAZO_ROSETAS.includes(p.id)) { let c; p.cintaTrazado = () => c || (c = CINTAS.deMosaico(p)); } });
 window.COLECCION = {
   nombre: 'Rosetas', pagina: 'rosetas.html', icono: 'rosetas-icono.svg', global: 'ROSETAS', clave: 'rosetas-v1', web: 'indalo-apps.github.io/mosaicos/rosetas.html',
   patrones: PATRONES, portada: (PATRONES[1] || PATRONES[0]).id,

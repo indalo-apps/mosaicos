@@ -654,6 +654,8 @@ const TERMINAR = (function () {
     <div><label for="ancho-cinta-r">Ancho de la cinta</label><span id="ancho-cinta-v"></span></div>
     <input type="range" id="ancho-cinta-r" min="${ANCHO_CINTA.min}" max="${ANCHO_CINTA.max}" step="${ANCHO_CINTA.paso}" value="${ANCHO_CINTA.inicial}">
   </div>`;
+  // 3.72 · En las losetas la vista es más ancha que la de un rosetón (vistaRep frente a 1,17): la cinta crece en la misma proporción
+  const escalaCinta = pat => pat.rep ? pat.vistaRep / 1.17 : 1;
   const numeroCinta = n => new Intl.NumberFormat(document.documentElement.lang, { maximumFractionDigits: 2 }).format(n);
   const medidaCinta = (ancho, R) => `${numeroCinta(ancho * R * 10)} mm`;
   function enlazarAnchoCinta(st, cambia) {
@@ -666,7 +668,7 @@ const TERMINAR = (function () {
   function mostrarAnchoCinta(r, M) {
     const pct = numeroCinta(r.valueAsNumber);
     const proporcion = tx(`${pct} % del radio`, `${pct}% of the radius`);
-    const papel = M.ok ? tx(`${medidaCinta(r.valueAsNumber / 100, M.R)} en tu papel`, `${medidaCinta(r.valueAsNumber / 100, M.R)} on your paper`) : '';
+    const papel = M.ok && !M.rep ? tx(`${medidaCinta(r.valueAsNumber / 100, M.R)} en tu papel`, `${medidaCinta(r.valueAsNumber / 100, M.R)} on your paper`) : '';
     const texto = papel ? `${proporcion} · ${papel}` : proporcion;
     $('ancho-cinta-v').textContent = texto;
     r.setAttribute('aria-valuetext', texto);
@@ -693,7 +695,7 @@ const TERMINAR = (function () {
   // encima de las piezas de colores, con el color de la cinta y el del contorno que se elijan en Pintar.
   const geoCintaPat = new Map();
   const geoCinta = pat => { if (!geoCintaPat.has(pat.id)) geoCintaPat.set(pat.id, pat.cintaTrazado(CARAS.calcular(pat).caras)); return geoCintaPat.get(pat.id); };
-  const lazoSuelto = pat => suelto(pat) && !pat.cinta && !!pat.cintaTrazado && PP(pat.id).acabado === 'lazo';
+  const lazoSuelto = pat => !pat.cinta && !!pat.cintaTrazado && PP(pat.id).acabado === 'lazo';
   // 3.69 · Los lazos cerrados no se prolongan: su eje ya vuelve al punto de partida
   const ejeDe = (c, ancho) => c.cerrada ? c.eje : prolongarEje(c.eje, ancho);
   function dibujarCinta({ borde, cintas }, ancho, lazo, papel = false) {
@@ -771,12 +773,12 @@ const TERMINAR = (function () {
       if (!boton) return;
       acabado = st.acabado = boton.dataset.acabado;
       // Con lazo, Calcar abre con la plantilla de la cinta; con alicatado, deja la que hubiera salvo la de cinta
-      if (acabado === 'lazo') { st.plantilla = 'cinta'; EST.pestPapel = 'plantillas'; } else if (st.plantilla === 'cinta') st.plantilla = 'dibujo';
+      if (acabado === 'lazo' && !pat.rep) { st.plantilla = 'cinta'; EST.pestPapel = 'plantillas'; } else if (st.plantilla === 'cinta') st.plantilla = 'dibujo';
       guardar(); pintar(false);
     };
     function pintarCinta(modo) {
-      if (pos > N) mostrarAnchoCinta(anchoCinta, medidas(pat));
-      dib.innerHTML = dibujarCinta(geometriaCinta(), anchoCinta.valueAsNumber / 100, modo === 'lazo');
+      if (pos > N) mostrarAnchoCinta(anchoCinta, pat.rep ? { ok: false } : medidas(pat));
+      dib.innerHTML = dibujarCinta(geometriaCinta(), anchoCinta.valueAsNumber / 100 * escalaCinta(pat), modo === 'lazo');
     }
     function pintarDivision(anim) {
       const p = DV[dv];
@@ -821,7 +823,7 @@ const TERMINAR = (function () {
       }
       if (objetivo && acabado === 'lazo') {
         // En El objetivo, una cinta algo más ancha que la de partida, para que se vea bien el entrelazado
-        dib.innerHTML = dibujarCinta(geometriaCinta(), Math.max(.045, anchoCinta.valueAsNumber / 100), true);
+        dib.innerHTML = dibujarCinta(geometriaCinta(), Math.max(.045, anchoCinta.valueAsNumber / 100) * escalaCinta(pat), true);
         dib.setAttribute('aria-label', `${pat.nombre} terminada como lazo: el objetivo`);
         $('paso-txt').textContent = 'Así queda terminada como lazo: una cinta que pasa por encima y por debajo en cada cruce. Primero trazas las líneas; al final les das ancho y las entrelazas. Ten a mano compás, regla, lápiz y un rotulador, y pulsa «Empezar».';
       }
@@ -845,7 +847,7 @@ const TERMINAR = (function () {
     const ir = (d, foco) => {
       if (dv >= 0) { dv += d; if (dv < 0 || dv >= DV.length) { dv = -1; pintar(false); } else pintar(d > 0); verTexto(foco); return; }
       if (d > 0 && pos === NT()) {
-        if (acabado === 'lazo') {
+        if (acabado === 'lazo' && !pat.rep) {
           st.plantilla = 'cinta';
           EST.pestPapel = 'plantillas';
           guardar();
@@ -1334,6 +1336,11 @@ const TERMINAR = (function () {
         puentes = [...trazos].map(([k, v]) => { const [col, w] = k.split('|'); return `<path class="puente" d="${v.join('')}" fill="none" stroke="${col}" stroke-width="${w}"/>`; }).join('');
       }
       return fondo + fin(gGiro(g, o + (pat.cinta.o ? `<g class="cinta-g" style="--d-tinta:${out};--cw:${f(pat.cinta.w + 2 * pat.cinta.o)}">${m}</g>` : '') + (varias ? [-1, ...tipos.map((_, k) => k)].map(k => `<g class="cinta-g" style="--d-tinta:${ribDe(k)};--cw:${f(pat.cinta.w)}">${mDe(k)}</g>`).join('') : `<g class="cinta-g" style="--d-tinta:${rib};--cw:${f(pat.cinta.w)}">${m}</g>`) + (puentes ? `<g class="puentes" pointer-events="none">${puentes}</g>` : '')));
+    }
+    // 3.72 · Con «Lazo» elegido en una loseta: las piezas de colores y encima la cinta entrelazada (solo en la vista normal)
+    if (lazoSuelto(pat) && !CO && !g && !red && h <= pat.vistaRep + 1e-9) {
+      const { rib, out } = cintaColores(pat, cols, L), ancho = Math.max(.045, (PP(pat.id).anchoCinta ?? ANCHO_CINTA.inicial) / 100) * escalaCinta(pat);
+      return fondo + o + `<g class="lazo-pintado" pointer-events="none" style="--d-tinta:${out};--d-fondo:${rib}">${dibujarCinta(geoCinta(pat), ancho, true, true)}</g>`;
     }
     return fondo + fin(gGiro(g, o + `<g style="--d-tinta:${L[1]}">${mosaico(pat, h, { giro: !!g })}</g>`));
   }
@@ -1870,19 +1877,19 @@ const TERMINAR = (function () {
   function papelSuelto(pat, modo) {
     const st = PP(pat.id);
     const plantillas = [['inicio', 'Circunferencia dividida (paso 1)'], ['lapiz', 'Todas las líneas de lápiz'], ['dibujo', 'Dibujo terminado en gris'], ['numerada', 'Numerada para pintar']];
-    if (pat.cintaTrazado) plantillas.push(['cinta', 'Cinta entrelazada']);
+    if (pat.cintaTrazado && !pat.rep) plantillas.push(['cinta', 'Cinta entrelazada']);
     $('etapa').innerHTML = `
       <div class="cz">
         <div class="panel" style="order:2">
           ${DIBUJO.tarjetaPapel('')}
           <section class="tarj"><h2 style="margin-top:0">Medidas para dibujarla</h2><ul class="medidas" id="lista"></ul></section>
-          ${DIBUJO.tarjetaPlantilla(plantillas, '', (pat.cintaTrazado ? controlAnchoCinta() : '') + '<p class="muted" id="pnum" style="margin:8px 0 0" hidden></p><ul class="orden-pintar" id="pnum-ley" hidden></ul>' + '<label class="fila mt" id="pnum-g" hidden><input type="checkbox" id="pnum-gris"> En grises: cada pieza con la claridad de su color (para ver el claro y el oscuro)</label>')}
+          ${DIBUJO.tarjetaPlantilla(plantillas, '', (pat.cintaTrazado && !pat.rep ? controlAnchoCinta() : '') + '<p class="muted" id="pnum" style="margin:8px 0 0" hidden></p><ul class="orden-pintar" id="pnum-ley" hidden></ul>' + '<label class="fila mt" id="pnum-g" hidden><input type="checkbox" id="pnum-gris"> En grises: cada pieza con la claridad de su color (para ver el claro y el oscuro)</label>')}
         </div>
         <div class="lienzo fijo" style="order:1"><div class="papel-vista" id="vista"></div></div>
       </div>`;
     etapaPapel(pat, modo);
-    let que = plantillas.some(([v]) => v === st.plantilla) ? st.plantilla : pat.cintaTrazado && st.acabado === 'lazo' ? 'cinta' : 'inicio', cinta;
-    const anchoCinta = pat.cintaTrazado && enlazarAnchoCinta(st, pintar);
+    let que = plantillas.some(([v]) => v === st.plantilla) ? st.plantilla : pat.cintaTrazado && !pat.rep && st.acabado === 'lazo' ? 'cinta' : 'inicio', cinta;
+    const anchoCinta = pat.cintaTrazado && !pat.rep && enlazarAnchoCinta(st, pintar);
     const ancho = () => anchoCinta.valueAsNumber / 100;
     const geometriaCinta = () => cinta ||= pat.cintaTrazado(CARAS.calcular(pat).caras);
     $('hecho').checked = !!st.enPapel; $('hecho').onchange = e => { st.enPapel = e.target.checked; guardar(); };

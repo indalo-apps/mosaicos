@@ -196,5 +196,23 @@ for (const pat of LOS) {
 const K = LOS.find(p => p.id === 'kairuan').pasos;
 comprobar(Math.abs(K[5].cons[0].r - (Math.hypot(1, Math.tan(Math.PI / 8)) - Math.tan(Math.PI / 8))) < 1e-9, 'Kairuán: la circunferencia del paso 6 toca el arco del paso 5');
 comprobar(Math.abs(LOS.find(p => p.id === 'ak-medrese').pasos[3].cons[0].r - (Math.SQRT2 - 1)) < 1e-9, 'Ak Medrese: la circunferencia del paso 4 tiene radio √2 − 1');
+// 3.72 · Lazo en las losetas: solo las que tienen cruces de dos líneas (vértices de grado 2 o 4 en el mosaico repetido)
+{
+  global.PATRONES = PAT; global.LOSETAS = LOS; const CR = global.CARAS = require('../../src/patrones/caras.js');
+  const todas = require('../../src/estrellas/js/coleccion.js').todos().filter(p => p.rep);
+  for (const pat of todas) {
+    const { caras } = CR.calcular(pat), U = [], uno = p => U.find(q => G.dist(p, q) < 1e-5) || (U.push(p), p), V = new Map();
+    for (const d of CR.desplazamientos(pat, 2.5)) for (const c of caras) {
+      const v = c.v.map(q => uno(G.add(q, d)));
+      v.forEach((p, i) => { const q = v[(i + 1) % v.length]; if (p === q) return; for (const [a, b] of [[p, q], [q, p]]) { if (!V.has(a)) V.set(a, new Set()); V.get(a).add(b); } });
+    }
+    const limpia = [...V].every(([p, s]) => Math.abs(p.x) > pat.vistaRep * .8 || Math.abs(p.y) > pat.vistaRep * .8 || s.size === 2 || s.size === 4);
+    comprobar(limpia === !!pat.cintaTrazado, `${pat.id}: ${limpia ? 'solo tiene cruces de dos líneas y debería poder terminarse como lazo' : 'tiene uniones en T y no debe ofrecer lazo'}`);
+    if (pat.cintaTrazado) {
+      const t = pat.cintaTrazado(caras), cr = t.cintas.reduce((n, c) => n + c.cruces.length, 0);
+      comprobar(t.cintas.length > 0 && cr > 0 && t.cintas.every(c => c.cruces.every(x => x.seno > 0)), `${pat.id}: la cinta del mosaico repetido sale vacía o con cruces sin ángulo`);
+    }
+  }
+}
 console.log(`${ok} comprobaciones bien, ${mal} mal`);
 process.exit(mal ? 1 : 0);

@@ -5,6 +5,7 @@
    herramientas/version.js añade aquí cada versión (en español y en inglés). */
 const NOV=(function(){
   const NOVEDADES_EN=[
+    ["3.72",["Interlace also on the repeated mosaic: five tile patterns of Stars (Ibn Tulun, Palatina, Omeyas, Herat, Shah Jahan) and four of Rosettes (Málaga, Alhambra-Barca, El Cairo, Lisboa-Rabat) can be finished as an interlaced band, in The goal and in Paint."]],
     ["3.71",["Painting with interlace: in the loose stars, if you finish the star as interlace, in Paint you colour the pieces and choose the colour of the interlaced strap and of its outline."]],
     ["3.70",["📍 Map of places: locations of 27 buildings rechecked on Google Maps (Baghdad, Cairo, Konya, Delhi, Damascus, Niğde, Natanz, Kharraqan, Thatta, Dubai, Uzgen, Samarkand and others)","📍 Alcázar and Alhambra: each tile pattern in its own room (Courtyard of the Dolls, Charles V Pavilion, Montería Courtyard; Mexuar, Court of the Myrtles, Nasrid Palaces, Comares Tower, Tower of the Ladies)","🧱 Fez and Marrakesh: the entries are now only for the Qarawiyyin Mosque and the Ben Youssef Madrasa, without the Batha Museum panels"]],
     ["3.69",["Choose at the start how to finish each star: as tilework or as interlace. With interlace, the drawing has two more steps: giving the band width and interlacing it.","The seven stars and the Chella rosette can be finished as an interlaced band (before, only Fez)."]],
@@ -125,6 +126,7 @@ const NOV=(function(){
     ["1.1",["📲 Installs on your phone like an app","📶 Works offline","🔄 Updates itself"]],
   ];
   const NOVEDADES_ES=[
+    ["3.72",["Lazo también en el mosaico repetido: cinco losetas de Estrellas (Ibn Tulun, Palatina, Omeyas, Herat, Shah Jahan) y cuatro patrones de Rosetas (Málaga, Alhambra-Barca, El Cairo, Lisboa-Rabat) se pueden terminar como cinta entrelazada, en El objetivo y en Pintar."]],
     ["3.71",["Pintar con lazo: en las estrellas sueltas, si terminas la estrella como lazo, en Pintar coloreas las piezas y eliges el color de la cinta entrelazada y el de su contorno."]],
     ["3.70",["📍 Mapa de lugares: repasadas las ubicaciones de 27 edificios con Google Maps (Bagdad, El Cairo, Konya, Delhi, Damasco, Niğde, Natanz, Jarraqán, Thatta, Dubái, Uzgen, Samarcanda y otros)","📍 Alcázar y Alhambra: cada alicatado en su sala (Patio de las Muñecas, Cenador de Carlos V, Patio de la Montería; Mexuar, Arrayanes, Palacios Nazaríes, Torre de Comares, Torre de las Damas)","🧱 Fez y Marrakech: las fichas son solo de la mezquita Qarawiyyin y de la madrasa de Ben Yusuf, sin los alizares del Museo Batha"]],
     ["3.69",["Elige al empezar cómo terminar cada estrella: como alicatado o como lazo. Con lazo, el trazado lleva dos pasos más: dar ancho a la cinta y entrelazarla.","Las siete estrellas y el rosetón de Chella se pueden terminar como cinta entrelazada (antes, solo Fez)."]],

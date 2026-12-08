@@ -28,7 +28,7 @@ const SITIOS = [
   [/Córdoba/, 'Mezquita-catedral', 'Mosque-Cathedral', 37.8792, -4.7797, 'Wikipedia'],
   [/Málaga/, 'Alcazaba', 'Alcazaba', 36.7214, -4.4156, 'Wikipedia'],
   [/Chella/, 'Necrópolis de Chella', 'Chellah', 34.0067, -6.8203, 'Wikipedia'],
-  [/Qarawiyyin/, 'Mezquita Qarawiyyin', 'Qarawiyyin Mosque', 34.0644, -4.9733, 'GeoNames'],
+  [/Qarawiyyin/, 'Mezquita Qarawiyyin', 'Qarawiyyin Mosque', 34.0649, -4.9734, 'Google Maps (ficha de la mezquita, elegida por Carlos el 8-12-2026)'],
   [/Ben Yusuf/, 'Madrasa de Ben Yusuf', 'Ben Youssef Madrasa', 31.6319, -7.9862, 'Wikipedia'],
   [/Kairuán/, 'Gran Mezquita de Kairuán', 'Great Mosque of Kairouan', 35.6815, 10.1038, 'gohistoric.com (de Wikimedia)'],
   [/Palatina/, 'Capilla Palatina', 'Palatine Chapel', 38.1108, 13.3536, 'Wikipedia y UNESCO'],

@@ -5,6 +5,7 @@
    herramientas/version.js añade aquí cada versión (en español y en inglés). */
 const NOV=(function(){
   const NOVEDADES_EN=[
+    ["3.68",["📍 Qarawiyyin Mosque (Fez): corrected coordinates in the map of places"]],
     ["3.67",["Fez: choose the band width and download the template or practice sheet from Transfer."]],
     ["3.66",["🏛 Map of places: each building links to its entry at the Museum With No Frontiers, Archnet or Wikipedia","🧱 Fez and Marrakesh: real zellij panels at the Batha Museum (twelve- and sixteen-pointed stars) to see the original"]],
     ["3.65",["Draw the twelve-pointed star of Fez as interlaced bands."]],
@@ -121,6 +122,7 @@ const NOV=(function(){
     ["1.1",["📲 Installs on your phone like an app","📶 Works offline","🔄 Updates itself"]],
   ];
   const NOVEDADES_ES=[
+    ["3.68",["📍 Mezquita Qarawiyyin (Fez): coordenadas corregidas en el mapa de lugares"]],
     ["3.67",["Fez: elige el ancho de la cinta y descarga la plantilla o la hoja de práctica desde Calcar."]],
     ["3.66",["🏛 Mapa de lugares: cada edificio enlaza con su ficha en el Museo Sin Fronteras (en español), en Archnet o en Wikipedia","🧱 Fez y Marrakech: alicatados reales del Museo Batha (estrellas de doce y de dieciséis) para ver la pieza original"]],
     ["3.65",["La estrella de doce de Fez se puede trazar como cinta entrelazada."]],

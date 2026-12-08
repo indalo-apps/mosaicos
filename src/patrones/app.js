@@ -36,12 +36,29 @@
     if (Object.keys(viejos).length) {
       try {
         const V = CARAS1.calcular(pat.viejo).caras, { caras } = CARAS.calcular(pat), D = CARAS.desplazamientos(pat, 4), nuevos = {};
-        const dentroDe = (v, q) => { let s = false; for (let i = 0, j = v.length - 1; i < v.length; j = i++) if ((v[i].y > q.y) !== (v[j].y > q.y) && q.x < (v[j].x - v[i].x) * (q.y - v[i].y) / (v[j].y - v[i].y) + v[i].x) s = !s; return s; };
-        caras.forEach((c, i) => { for (const d of D) { const q = GEO.add(c.c, d), j = V.findIndex(x => dentroDe(x.v, q)); if (j >= 0) { if (viejos[j] != null) nuevos[i] = viejos[j]; break; } } });
+        caras.forEach((c, i) => { for (const d of D) { const q = GEO.add(c.c, d), j = V.findIndex(x => CARAS.dentroPoli(x.v, q)); if (j >= 0) { if (viejos[j] != null) nuevos[i] = viejos[j]; break; } } });
         st.coloresV1 = viejos; st.colores = nuevos;
       } catch (e) { st.coloresV1 = viejos; st.colores = {}; }
     }
     guardar(); return st;
+  }
+  // En Fez se cierran los cruces: cada pieza nueva hereda el color del recinto antiguo que la cubría.
+  function migrarFez(st) {
+    if (st.carasFez) return st;
+    const pat = porId('fez'), colores = st.colores || {};
+    if (Object.keys(colores).length) {
+      const { caras: antiguas } = CARAS1.calcular(pat, 1e-7);
+      const { caras } = CARAS.calcular(pat), nuevos = {};
+      caras.forEach((c, i) => {
+        const q = CARAS.puntoDentro(c.v, c.c), j = antiguas.findIndex(a => CARAS.dentroPoli(a.v, q));
+        if (colores[j] != null) nuevos[i] = colores[j];
+      });
+      if (st.colorAuto === JSON.stringify(colores)) st.colorAuto = JSON.stringify(nuevos);
+      st.colores = nuevos;
+    }
+    st.carasFez = true;
+    guardar();
+    return st;
   }
   // 3.14 · Los alicatados del motor común toman los colores que ya tenías en Mosaicos (laceria-estado-v2), una vez:
   // cada pieza, el color de su tipo; y la cinta y el contorno
@@ -57,7 +74,10 @@
     }
     setTimeout(guardar, 0); return st;
   }
-  const PP = id => deMosaicos(id, EST.p[id] ? migrar(id, EST.p[id]) : (EST.p[id] = { paso: 0, colores: {}, lineas: 'tinta', carasV2: true }));
+  const PP = id => {
+    const st = EST.p[id] ? migrar(id, EST.p[id]) : (EST.p[id] = { paso: 0, colores: {}, lineas: 'tinta', carasV2: true });
+    return deMosaicos(id, id === 'fez' && COL.pagina === 'estrellas.html' ? migrarFez(st) : st);
+  };
   const DIF = ['', 'Fácil', 'Media', 'Difícil'], PUN = ['', '●○○', '●●○', '●●●'];
   // Lo común de las apps de dibujo (src/dibujo, el kit de dibujo)
   const { REDUCIR, TACTIL, esc, cm, anunciar, f, el, tintaFinal, fijar } = DIBUJO;

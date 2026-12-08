@@ -2,6 +2,7 @@
 // Uso: node pruebas/estrellas/geometria.js
 global.GEO = require('../../src/dibujo/geometria.js'); global.TRAZOS = require('../../src/estrellas/js/trazos.js');
 const PAT = require('../../src/estrellas/js/patrones.js'), CARAS = require('../../src/patrones/caras-suelto.js'), G = GEO;
+const { dentroPoli } = require('../../src/patrones/caras.js');
 let ok = 0, mal = 0; const fallo = m => { mal++; console.log('✗ ' + m); }, bien = () => ok++;
 const comprobar = (c, m) => c ? bien() : fallo(m);
 const segsDe = e => e.t === 'l' ? [[e.a, e.b]] : e.t === 'p' ? e.v.slice(0, e.z ? e.v.length : e.v.length - 1).map((p, i) => [p, e.v[(i + 1) % e.v.length]]) : [];
@@ -76,6 +77,15 @@ for (const pat of PAT) {
 }
 // Medidas conocidas
 const P = id => PAT.find(p => p.id === id);
+// Fez: la estrella pequeña a la derecha del eje superior y el hexágono vecino tenían un solo relleno.
+{
+  const { caras } = CARAS.calcular(P('fez'));
+  const estrella = caras.find(c => dentroPoli(c.v, G.P(0.14, 0.53)));
+  const hexagono = caras.find(c => dentroPoli(c.v, G.P(0, 0.41)));
+  comprobar(caras.length === 109, `Fez: se han separado ${caras.length} de los 109 recintos`);
+  comprobar(estrella && hexagono && estrella.g !== hexagono.g, 'Fez: la estrella pequeña y el hexágono vecino se pintan por separado');
+  comprobar(estrella && caras.filter(c => c.g === estrella.g).length === 12, 'Fez: las doce estrellas pequeñas se pintan juntas');
+}
 const dam = P('damasco').pasos;
 comprobar(Math.abs(dam[5].cons[0].r - 0.5976) < 1e-3, 'Damasco: el radio de la circunferencia del paso 6 debe ser 0,598 del radio de partida');
 comprobar(Math.abs(P('cairo-hasan').pasos[3].cons[0].r - Math.SQRT1_2) < 1e-9, 'Sultán Hasán: la circunferencia del paso 4 tiene radio √2/2');

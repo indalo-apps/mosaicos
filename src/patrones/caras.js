@@ -139,6 +139,6 @@ const CARAS = (function () {
   }
   // Área de la pieza de referencia (para las pruebas): |v1 × v2|
   const area = pat => Math.abs(G.crs(pat.rep.v1, pat.rep.v2));
-  return { calcular, puntoDentro, desplazamientos, enBase, tintaDe, motivo, bordes, segsDe, area, copias, aplica };
+  return { calcular, dentroPoli, puntoDentro, desplazamientos, enBase, tintaDe, motivo, bordes, segsDe, area, copias, aplica };
 })();
 if (typeof module !== 'undefined') module.exports = CARAS;

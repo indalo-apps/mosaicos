@@ -14,14 +14,15 @@ const CARAS1 = (function () {
     else if (pat.marco !== 'hexagono') for (let k = 0; k < 720; k++) add(G.cp(k / 2), G.cp((k + 1) / 2));
     return S;
   }
-  function calcular(pat) {
-    if (cache[pat.id]) return cache[pat.id];
+  function calcular(pat, tolerancia = pat.toleranciaVertices || 1e-7) {
+    const clave = pat.id + '|' + tolerancia;
+    if (cache[clave]) return cache[clave];
     const S = segmentos(pat), E = 1e-9;
-    // Vértices con tolerancia (rejilla de 1e-5 y distancia 1e-7)
+    // Vértices con tolerancia, en una rejilla de 1e-5
     const pts = [], rej = new Map();
     const id = p => {
       const gx = Math.round(p.x * 1e5), gy = Math.round(p.y * 1e5);
-      for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) for (const i of rej.get((gx + dx) + ',' + (gy + dy)) || []) if (G.dist(pts[i], p) < 1e-7) return i;
+      for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) for (const i of rej.get((gx + dx) + ',' + (gy + dy)) || []) if (G.dist(pts[i], p) < tolerancia) return i;
       const i = pts.length; pts.push(p); const k = gx + ',' + gy; (rej.get(k) || rej.set(k, []).get(k)).push(i); return i;
     };
     const aristas = new Set(), vec = new Map();
@@ -77,7 +78,7 @@ const CARAS1 = (function () {
     let ng = grupos.size;
     if (pat.colores && ng === 1) { caras.forEach((c, i) => c.g = i % pat.colores); ng = pat.colores; }
     const res = { caras, ngrupos: ng };
-    cache[pat.id] = res; return res;
+    cache[clave] = res; return res;
   }
   return { calcular };
 })();

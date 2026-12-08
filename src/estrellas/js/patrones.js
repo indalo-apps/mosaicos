@@ -232,6 +232,8 @@ const PATRONES = (function () {
     const H = a => pol(1 - d, a), F = k => unir(girosSin(deLista(T.fez[k]), 6, 60));
     const marcas = a => [P(-d, K.y), P(d, K.y), P(-d, -K.y), P(d, -K.y)].map(q => rotP(q, a - 90));
     L.push({ id: 'fez', n: 7, nombre: 'Estrella de doce de Fez', lugar: 'Mezquita Qarawiyyin', ciudad: 'Fez, Marruecos', fecha: '857', div: 12, giro: 60, marco: 'hexagono', dificultad: 3,
+      // Los tramos redondeados a seis decimales se desvían ligeramente al girarlos.
+      toleranciaVertices: 2e-6,
       intro: 'La más completa del libro: una estrella de doce puntas rodeada de estrellas de seis, dentro de un hexágono. Son veinte pasos; tómatelo con calma.',
       pasos: [
         inicio(12, 90, ' Uno de ellos, vertical.'),

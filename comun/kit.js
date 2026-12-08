@@ -1242,8 +1242,19 @@ const CARAS1 = (function () {
     else if (pat.marco !== 'hexagono') for (let k = 0; k < 720; k++) add(G.cp(k / 2), G.cp((k + 1) / 2));
     return S;
   }
+  // 3.84 · Tolerancia de los vértices: la del patrón si la trae; si no, 3 veces el mayor desajuste entre un extremo de tinta y otra línea
+  // (los números de las tablas están redondeados a seis decimales y los extremos no encajan del todo: Fez, Sultán Hasán), con mínimo 1e-7.
+  // Un extremo a más de 1e-4 de cualquier línea es un extremo suelto del dibujo y no cuenta.
+  function toleranciaAuto(pat) {
+    const S = segmentos(pat), dseg = (p, [a, b]) => { const d = G.sub(b, a), L2 = G.dot(d, d); const t = Math.max(0, Math.min(1, G.dot(G.sub(p, a), d) / L2)); return G.dist(p, G.add(a, G.mul(d, t))); };
+    let mx = 0;
+    S.forEach(([a, b], i) => [a, b].forEach(p => { let m = Infinity; for (let j = 0; j < S.length; j++) if (j !== i) { m = Math.min(m, dseg(p, S[j])); if (m < 1e-9) return; } if (m < 1e-4 && m > mx) mx = m; }));
+    return Math.max(1e-7, 3 * mx);
+  }
+  const tolAuto = new Map();
+  const tolDe = pat => pat.toleranciaVertices || (tolAuto.has(pat.id) ? tolAuto.get(pat.id) : (tolAuto.set(pat.id, toleranciaAuto(pat)), tolAuto.get(pat.id)));
   // ajustar = false: sin partir los tramos en los extremos que se quedan cortos (como antes de la 3.83, para pasar los colores guardados)
-  function calcular(pat, tolerancia = pat.toleranciaVertices || 1e-7, ajustar = true) {
+  function calcular(pat, tolerancia = tolDe(pat), ajustar = true) {
     const clave = pat.id + '|' + tolerancia + (ajustar ? '' : '|sin');
     if (cache[clave]) return cache[clave];
     const S = segmentos(pat), E = 1e-9;
@@ -1301,7 +1312,7 @@ const CARAS1 = (function () {
     // Quitar vértices en línea recta (para contar lados) y agrupar piezas iguales
     const grupos = new Map();
     caras.forEach(c => {
-      const v = c.v, lados = v.filter((p, i) => { const a = v[(i - 1 + v.length) % v.length], b = v[(i + 1) % v.length]; return Math.abs(G.crs(G.sub(p, a), G.sub(b, p))) > 1e-9; }).length;
+      const v = c.v, lados = v.filter((p, i) => { const a = v[(i - 1 + v.length) % v.length], b = v[(i + 1) % v.length]; return Math.abs(G.crs(G.sub(p, a), G.sub(b, p))) > 1e-5 * G.dist(p, a) * G.dist(b, p); }).length;
       c.lados = lados; c.c = v.reduce((m, p) => G.add(m, G.mul(p, 1 / v.length)), G.P(0, 0));
       const xs = v.map(p => p.x), ys = v.map(p => p.y); c.caja = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
       const k = c.A.toFixed(4) + '|' + c.per.toFixed(3) + '|' + Math.min(lados, 99);
@@ -1329,7 +1340,7 @@ const CARAS1 = (function () {
     const res = { caras, ngrupos: ng };
     cache[clave] = res; return res;
   }
-  return { calcular };
+  return { calcular, tolerancia: tolDe };
 })();
 if (typeof module !== 'undefined') module.exports = CARAS1;
 /* ===== Mosaico y piezas para colorear (motor común de Estrellas y Rosetas · © 2026 Carlos Moreno Otto) =====
@@ -1451,7 +1462,7 @@ const CARAS = (function () {
     // Quitar vértices en línea recta (para contar lados) y agrupar piezas iguales
     const grupos = new Map();
     caras.forEach(c => {
-      const v = c.v, lados = v.filter((p, i) => { const a = v[(i - 1 + v.length) % v.length], b = v[(i + 1) % v.length]; return Math.abs(G.crs(G.sub(p, a), G.sub(b, p))) > 1e-9; }).length;
+      const v = c.v, lados = v.filter((p, i) => { const a = v[(i - 1 + v.length) % v.length], b = v[(i + 1) % v.length]; return Math.abs(G.crs(G.sub(p, a), G.sub(b, p))) > 1e-5 * G.dist(p, a) * G.dist(b, p); }).length;
       c.lados = lados;
       const k = c.A.toFixed(4) + '|' + c.per.toFixed(3) + '|' + Math.min(lados, 99);
       if (!grupos.has(k)) grupos.set(k, grupos.size); c.g = grupos.get(k);
@@ -1476,7 +1487,7 @@ const CARAS = (function () {
     cache[pat.id] = res; return res;
   }
   function juntarCasiIguales(caras, tol) {
-    const sinRectos = v => v.filter((p, i) => { const a = v[(i - 1 + v.length) % v.length], b = v[(i + 1) % v.length]; return Math.abs(G.crs(G.sub(p, a), G.sub(b, p))) > 1e-9; });
+    const sinRectos = v => v.filter((p, i) => { const a = v[(i - 1 + v.length) % v.length], b = v[(i + 1) % v.length]; return Math.abs(G.crs(G.sub(p, a), G.sub(b, p))) > 1e-5 * G.dist(p, a) * G.dist(b, p); });
     const forma = c => { const v = sinRectos(c.v), n = v.length; return v.map((p, i) => { const a = v[(i - 1 + n) % n], b = v[(i + 1) % n], u = G.sub(a, p), w = G.sub(b, p); return [Math.abs(Math.atan2(G.crs(u, w), G.dot(u, w))) * 180 / Math.PI, G.dist(p, b)]; }); };
     const giros = f => { const o = [], r = f.slice().reverse().map((x, i, R) => [x[0], R[(i + 1) % R.length][1]]); for (const s of [f, r]) for (let i = 0; i < s.length; i++) o.push(s.slice(i).concat(s.slice(0, i))); return o; };
     const tipos = new Map(); caras.forEach(c => { if (!tipos.has(c.g)) tipos.set(c.g, { g: c.g, A: Math.abs(c.A), f: forma(c) }); });

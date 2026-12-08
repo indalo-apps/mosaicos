@@ -234,8 +234,8 @@ const PATRONES = (function () {
     const H = a => pol(1 - d, a), F = k => unir(girosSin(deLista(T.fez[k]), 6, 60));
     const marcas = a => [P(-d, K.y), P(d, K.y), P(-d, -K.y), P(d, -K.y)].map(q => rotP(q, a - 90));
     L.push({ id: 'fez', n: 7, nombre: 'Estrella de doce de Fez', lugar: 'Mezquita Qarawiyyin', ciudad: 'Fez, Marruecos', fecha: '857', div: 12, giro: 60, marco: 'hexagono', dificultad: 3,
-      // Los tramos redondeados a seis decimales se desvían ligeramente al girarlos.
-      toleranciaVertices: 2e-6,
+      // Los tramos redondeados a seis decimales se desvían ligeramente al girarlos (hasta 7,6e-7): la tolerancia de los vértices la calcula
+      // caras-suelto.js (3.84, tres veces el mayor desajuste) en vez de ir a mano.
       // 3.82: se quita el «juntar» de la 3.72. Las tiras del marco, los rombos de las esquinas, los dos huecos del fondo y las
       // piezas pequeñas del borde son piezas distintas (las separan las líneas del hexágono interior) y se pintan cada una aparte.
       cintaTrazado: caras => cintasDe(caras, hexR),

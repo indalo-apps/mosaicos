@@ -38,13 +38,16 @@ let mal = 0; const ok = (c, t) => { console.log((c ? '✓ ' : '✗ ') + t); if (
   ok(await p.evaluate(() => !(document.getElementById('cc-aviso') || {}).textContent), 'sin aviso de cinta con los colores del Alcázar');
   ok(await p.evaluate(() => /Tanda 1 · 1\. [^|]*· la cinta/.test([...document.querySelectorAll('#tandas li')].map(l => l.textContent).join('|'))), 'la tanda de la cinta dice «la cinta»');
 
-  // 3 · Mapa: Lisboa en Lisboa, y en Al-Ándalus los nombres no se pisan ni se salen
+  // 3 · Mapa: los marcadores (individuales o agrupados) respetan la posición y los rótulos quedan dentro
   await ir('index.html#lugares'); await p.click('[data-z="oeste"]'); await p.waitForTimeout(400);
-  const mp = await p.evaluate(() => { const s = document.querySelector('#lug-mapa svg'), R = s.getBoundingClientRect(), T = [...s.querySelectorAll('text')].map(t => ({ n: t.textContent, r: t.getBoundingClientRect() }));
+  const mp = await p.evaluate(() => { const s = document.querySelector('#lug-mapa'), R = s.getBoundingClientRect(), T = [...s.querySelectorAll('.lug-rotulo:not([hidden])')].map(t => ({ n: t.textContent, r: t.getBoundingClientRect() }));
     const pis = []; T.forEach((a, i) => T.slice(i + 1).forEach(c => { const x = a.r, y = c.r; if (x.left < y.right - 1 && x.right > y.left + 1 && x.top < y.bottom - 1 && x.bottom > y.top + 1) pis.push(a.n + '/' + c.n); }));
     const fuera = T.filter(t => t.r.left < R.left - 1 || t.r.right > R.right + 1 || t.r.top < R.top - 1 || t.r.bottom > R.bottom + 1).map(t => t.n);
-    const L = T.find(t => t.n === 'Lisboa'), Rb = T.find(t => t.n === 'Rabat'); return { pis, fuera, sep: L && Rb ? Math.abs(L.r.top - Rb.r.top) : -1 }; });
-  ok(mp.sep > 20, 'Lisboa no está encima de Rabat');
+    const marcador = ciudad => [...s.querySelectorAll('button.lug-p')].find(t => t.getAttribute('aria-label').includes(ciudad));
+    const L = marcador('Lisboa'), Rb = marcador('Rabat');
+    return { pis, fuera, rotulos: T.length, sep: L && Rb ? Rb.getBoundingClientRect().top - L.getBoundingClientRect().top : 0 }; });
+  ok(mp.sep > 20, 'Lisboa se sitúa al norte de Rabat en marcadores distintos');
+  ok(mp.rotulos >= 3, 'la vista regional identifica varias ciudades');
   ok(!mp.pis.length, 'los nombres no se pisan' + (mp.pis.length ? ': ' + mp.pis.join(', ') : ''));
   ok(!mp.fuera.length, 'ningún nombre se sale del mapa' + (mp.fuera.length ? ': ' + mp.fuera.join(', ') : ''));
   await ctx.close();

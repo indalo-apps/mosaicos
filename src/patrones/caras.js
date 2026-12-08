@@ -117,7 +117,7 @@ const CARAS = (function () {
     // Quitar vértices en línea recta (para contar lados) y agrupar piezas iguales
     const grupos = new Map();
     caras.forEach(c => {
-      const v = c.v, lados = v.filter((p, i) => { const a = v[(i - 1 + v.length) % v.length], b = v[(i + 1) % v.length]; return Math.abs(G.crs(G.sub(p, a), G.sub(b, p))) > 1e-9; }).length;
+      const v = c.v, lados = v.filter((p, i) => { const a = v[(i - 1 + v.length) % v.length], b = v[(i + 1) % v.length]; return Math.abs(G.crs(G.sub(p, a), G.sub(b, p))) > 1e-5 * G.dist(p, a) * G.dist(b, p); }).length;
       c.lados = lados;
       const k = c.A.toFixed(4) + '|' + c.per.toFixed(3) + '|' + Math.min(lados, 99);
       if (!grupos.has(k)) grupos.set(k, grupos.size); c.g = grupos.get(k);
@@ -142,7 +142,7 @@ const CARAS = (function () {
     cache[pat.id] = res; return res;
   }
   function juntarCasiIguales(caras, tol) {
-    const sinRectos = v => v.filter((p, i) => { const a = v[(i - 1 + v.length) % v.length], b = v[(i + 1) % v.length]; return Math.abs(G.crs(G.sub(p, a), G.sub(b, p))) > 1e-9; });
+    const sinRectos = v => v.filter((p, i) => { const a = v[(i - 1 + v.length) % v.length], b = v[(i + 1) % v.length]; return Math.abs(G.crs(G.sub(p, a), G.sub(b, p))) > 1e-5 * G.dist(p, a) * G.dist(b, p); });
     const forma = c => { const v = sinRectos(c.v), n = v.length; return v.map((p, i) => { const a = v[(i - 1 + n) % n], b = v[(i + 1) % n], u = G.sub(a, p), w = G.sub(b, p); return [Math.abs(Math.atan2(G.crs(u, w), G.dot(u, w))) * 180 / Math.PI, G.dist(p, b)]; }); };
     const giros = f => { const o = [], r = f.slice().reverse().map((x, i, R) => [x[0], R[(i + 1) % R.length][1]]); for (const s of [f, r]) for (let i = 0; i < s.length; i++) o.push(s.slice(i).concat(s.slice(0, i))); return o; };
     const tipos = new Map(); caras.forEach(c => { if (!tipos.has(c.g)) tipos.set(c.g, { g: c.g, A: Math.abs(c.A), f: forma(c) }); });

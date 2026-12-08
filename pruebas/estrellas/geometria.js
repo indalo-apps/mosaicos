@@ -109,6 +109,13 @@ const P = id => PAT.find(p => p.id === id);
   comprobar([...cruces.values()].every(c => c.length === 2 && c[0].encima !== c[1].encima && c[0].seno > .49),
     'Fez: en cada cruce hay una cinta por encima y otra por debajo');
 }
+// 3.84 · Sultán Hasán: 43 piezas y 7 familias (sin los triángulos de nada ni las mitades fundidas), igual con cualquier tolerancia de 1e-6 a 1e-4
+{
+  const h = P('cairo-hasan'), { caras, ngrupos } = CARAS.calcular(h);
+  comprobar(caras.length === 43 && ngrupos === 7, `Sultán Hasán: 43 piezas y 7 familias (${caras.length} y ${ngrupos})`);
+  comprobar(Math.min(...caras.map(c => c.A)) > 0.05, 'Sultán Hasán: ninguna pieza diminuta');
+  for (const t of [1e-6, 1e-5, 1e-4]) { const x = CARAS.calcular(Object.assign({}, h, { id: 'cairo-hasan|' + t, toleranciaVertices: t })); comprobar(x.caras.length === 43 && x.ngrupos === 7, `Sultán Hasán: con la tolerancia ${t} salen ${x.caras.length} piezas y ${x.ngrupos} familias`); }
+}
 // 3.69 · Las siete estrellas se pueden terminar como cinta entrelazada: cada cinta alterna y en cada cruce una va por encima y otra por debajo
 for (const pat of PAT) {
   const { cintas } = pat.cintaTrazado(CARAS.calcular(pat).caras), cr = new Map();

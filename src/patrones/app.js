@@ -44,10 +44,10 @@
   }
   // En Fez se cierran los cruces: cada pieza nueva hereda el color del recinto antiguo que la cubría.
   // 3.83 · Otra vez (carasFez2): los tramos que acaban en el borde del hexágono ya lo parten, y algunas piezas se dividen en dos.
-  function heredar(st, antiguas) {
+  function heredar(st, antiguas, id = 'fez') {
     const colores = st.colores || {};
     if (!Object.keys(colores).length) return;
-    const { caras } = CARAS.calcular(porId('fez')), nuevos = {};
+    const { caras } = CARAS.calcular(porId(id)), nuevos = {};
     caras.forEach((c, i) => {
       const q = CARAS.puntoDentro(c.v, c.c), j = antiguas.findIndex(a => CARAS.dentroPoli(a.v, q));
       if (colores[j] != null) nuevos[i] = colores[j];
@@ -61,6 +61,17 @@
     if (!st.carasFez) heredar(st, CARAS1.calcular(pat, 1e-7, false).caras);
     else heredar(st, CARAS1.calcular(pat, undefined, false).caras);
     st.carasFez = st.carasFez2 = true;
+    guardar();
+    return st;
+  }
+  // 3.84 · Sultán Hasán: las piezas se calculan con la tolerancia que piden sus extremos (antes salían seis triángulos de nada y seis piezas
+  // que eran dos mitades fundidas). Cada pieza nueva hereda el color de la que la cubría. Si algún número de pieza guardado pasa de 42 es que
+  // se pintó con la 3.83 (49 piezas); si no, con la 3.82 o antes (43, sin partir los tramos).
+  function migrarHasan(st) {
+    if (st.carasHasan) return st;
+    const pat = porId('cairo-hasan'), nums = Object.keys(st.colores || {}).map(Number);
+    if (nums.length) heredar(st, CARAS1.calcular(pat, 1e-7, nums.some(n => n > 42)).caras, 'cairo-hasan');
+    st.carasHasan = true;
     guardar();
     return st;
   }
@@ -80,7 +91,7 @@
   }
   const PP = id => {
     const st = EST.p[id] ? migrar(id, EST.p[id]) : (EST.p[id] = { paso: 0, colores: {}, lineas: 'tinta', carasV2: true });
-    return deMosaicos(id, id === 'fez' && COL.pagina === 'estrellas.html' ? migrarFez(st) : st);
+    return deMosaicos(id, COL.pagina === 'estrellas.html' ? (id === 'fez' ? migrarFez(st) : id === 'cairo-hasan' ? migrarHasan(st) : st) : st);
   };
   const DIF = ['', 'Fácil', 'Media', 'Difícil'], PUN = ['', '●○○', '●●○', '●●●'];
   // Lo común de las apps de dibujo (src/dibujo, el kit de dibujo)

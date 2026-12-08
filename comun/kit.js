@@ -763,6 +763,7 @@ DIBUJO.colorear = function (o) {
           <section class="tarj"><h3 style="margin-top:0">Retocar pieza a pieza</h3>
             <p class="muted" id="col-estado" aria-live="polite" style="margin:0 0 8px"></p>
             <div class="muestras" role="group" aria-label="Colores del pincel" id="muestras"></div>
+            <p class="muted" id="h-toque" style="margin:6px 0 0">Toca una pieza para pintarla del color elegido; tócala otra vez para quitarle el color.</p>
             <label class="fila mt"><input type="checkbox" id="igual"> Pintar a la vez todas las piezas iguales<span id="igual-nota"></span></label>
             <p style="margin:10px 0 4px" id="h-vec">Si dos piezas que se tocan quedan del mismo color:</p>
             <div class="ops" role="group" aria-labelledby="h-vec" id="vec-modo"><button data-m="permitir">Permitir</button><button data-m="avisar">Avisar</button><button data-m="no">No dejar</button></div>
@@ -812,7 +813,7 @@ DIBUJO.colorear = function (o) {
     const caja = $('muestras'), sc = caja.scrollTop;
     caja.classList.toggle('carta', !!carta() && !PALETAS[pal].una);
     caja.setAttribute('aria-label', carta() && !PALETAS[pal].una ? 'Colores de la carta ' + CARTAS[carta()].nombre : 'Colores de la paleta ' + nomPal(pal));
-    caja.innerHTML = P.map(([n, h]) => { const x = sel >= 0 && choca(sel, h); return `<button data-c="${h}" aria-pressed="${h === col}"${x ? ` class="choca" aria-label="${esc(n)} (choca con una pieza vecina)"` : ''}><i style="background:${h}"></i>${esc(n)}</button>`; }).join('');
+    caja.innerHTML = P.map(([n, h]) => { const x = sel >= 0 && choca(sel, h); return `<button data-c="${h}" aria-pressed="${h === col}"${x ? ` class="choca" aria-label="${esc(n)} (choca con una pieza vecina)"` : ''}><i style="background:${h}"></i><span>${esc(n)}</span></button>`; }).join('');
     caja.scrollTop = sc;
     $('lineas').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.l === (st.lineas || 'tinta')));
     $('cartas').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.cv === carta()));
@@ -860,7 +861,11 @@ DIBUJO.colorear = function (o) {
   const choca = (i, c) => chocaCon(i, c).size > 0;
   // Choques entre piezas que se pintan a la vez (con la regla de la familia, piezas iguales que se tocan)
   const inevitables = L => igual() ? L.filter(([i, j]) => U().de[i] === U().de[j]).length : 0;
+  // kit 1.13 · Tocar una pieza ya pintada del color del pincel le quita el color (y otro toque la vuelve a pintar)
+  const quitarPieza = i => { recordar(); marca = new Set(); cambio = new Set(); st.giro = null; aLaVez(i).forEach(k => { delete st.colores[k]; }); $('vec-msg').textContent = verChoques ? $('vec-msg').textContent : ''; guardar(); pintar(); return true; };
+  const yaPintada = i => (st.colores[i] || '').toLowerCase() === (col || '').toLowerCase();
   function pintarPieza(i) {
+    if (yaPintada(i)) return quitarPieza(i);
     const L = modo() === 'permitir' ? new Set() : chocaCon(i, col);
     if (L.size && modo() === 'no') {
       sel = i; aqui = null; marca = L; cambio = new Set();
@@ -1159,7 +1164,7 @@ DIBUJO.colorear = function (o) {
       if (o.nav) { if (sel < 0) [sel, aqui] = o.nav.inicio(); else { const v = o.nav.vecina(sel, aqui, dir); if (!v) { anunciar('No hay más piezas en esa dirección.'); return; } [sel, aqui] = v; } }
       else sel = sel < 0 ? 0 : (sel + (dir[0] + dir[1] > 0 ? 1 : -1) + caras.length) % caras.length;
       pintar(); decir();
-    } else if ((e.key === 'Enter' || e.key === ' ') && sel >= 0) { e.preventDefault(); const k = sel; if (pintarPieza(sel) && !marca.size) anunciar(`Pieza ${k + 1} pintada de ${nombreDe(col)}`); }
+    } else if ((e.key === 'Enter' || e.key === ' ') && sel >= 0) { e.preventDefault(); const k = sel; const q = yaPintada(sel); if (pintarPieza(sel) && !marca.size) anunciar(q ? `Pieza ${k + 1}: quitado el color` : `Pieza ${k + 1} pintada de ${nombreDe(col)}`); }
   });
   dib.addEventListener('blur', () => { if (sel >= 0) { sel = -1; aqui = null; pintar(); } });
   $('desh').onclick = () => { if (!deshacer.length) return; st.giro = null; st.colores = JSON.parse(deshacer.pop()); marca = new Set(); cambio = new Set(); guardar(); muestras(); pintar(); };

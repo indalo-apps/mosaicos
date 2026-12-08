@@ -5,6 +5,9 @@
 .dib .cara.sel.aqui{stroke-width:5;stroke-dasharray:none}
 .muestras{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:6px}
 .muestras button{display:flex;align-items:center;gap:8px;text-align:left;padding:6px 8px;font-size:calc(13px * var(--esc))}
+/* kit 1.13 · Los nombres largos de las pinturas parten línea dentro del botón, sin salirse */
+.muestras button{min-width:0;overflow-wrap:anywhere;hyphens:auto}
+.muestras button>span{min-width:0;flex:1 1 auto}
 .muestras i{width:26px;height:26px;border-radius:6px;border:1px solid rgba(0,0,0,.25);flex:none}
 .muestras button[aria-pressed="true"]{outline:3px solid var(--accent);outline-offset:1px;background:var(--btn);color:var(--ink)}
 .muestras button[aria-pressed="true"]::after{content:"✓";margin-left:auto;font-weight:700}

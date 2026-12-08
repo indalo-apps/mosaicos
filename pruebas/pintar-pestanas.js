@@ -1,4 +1,4 @@
-// 3.40 · Pintar en pestañas (Paletas · Pincel · Mis acuarelas · Plan), debajo del dibujo fijo (no debe volver atrás).
+// 3.40 · Pintar en pestañas (Paletas · Mis acuarelas · Pincel · Plan; desde la 3.72, Mis acuarelas antes que Pincel), debajo del dibujo fijo (no debe volver atrás).
 // Uso: node pruebas/con-servidor.js pruebas/pintar-pestanas.js     (sin «abrir-plegables»: aquí se prueban las pestañas de verdad)
 const { chromium } = require('playwright'), fs = require('fs'), path = require('path');
 const U = process.env.BASE || 'http://127.0.0.1:8765/';
@@ -22,7 +22,7 @@ const AXE = fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
     await p.evaluate(() => localStorage.clear()).catch(() => {});
     await ir(u);
     const e = await estado(), n = u.split('.')[0];
-    ok(e.tabs.map(x => x.t).join() === 'Paletas,Pincel,Mis acuarelas,Plan', `${n}: cuatro pestañas`);
+    ok(e.tabs.map(x => x.t).join() === 'Paletas,Mis acuarelas,Pincel,Plan', `${n}: cuatro pestañas`);
     ok(e.tabs.every(x => x.c && x.ti === (x.s === 'true' ? 0 : -1)) && e.tabs.filter(x => x.s === 'true').length === 1, `${n}: una sola pestaña elegida y en el orden del tabulador`);
     ok(e.vis.join() === 'pp-paletas', `${n}: empieza en Paletas`);
     ok(e.sueltas === 0, `${n}: ninguna tarjeta queda fuera de las pestañas`);
@@ -39,6 +39,8 @@ const AXE = fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
   await p.click('[data-pp="acuarelas"]'); await p.waitForTimeout(200);
   ok((await estado()).vis.join() === 'pp-acuarelas' && await p.isVisible('#cartas'), 'Al tocar «Mis acuarelas» salen las cartas');
   await p.focus('[data-pp="acuarelas"]'); await p.keyboard.press('ArrowRight'); await p.waitForTimeout(150);
+  ok((await estado()).vis.join() === 'pp-pincel', 'Flecha derecha desde Mis acuarelas: al Pincel');
+  await p.keyboard.press('ArrowRight'); await p.waitForTimeout(150);
   ok((await estado()).vis.join() === 'pp-plan' && await p.evaluate(() => document.activeElement.dataset.pp === 'plan'), 'Flecha derecha: al Plan, con el foco');
   await p.keyboard.press('ArrowRight'); await p.waitForTimeout(150);
   ok((await estado()).vis.join() === 'pp-paletas', 'Flecha derecha en la última: vuelve a la primera');
@@ -50,7 +52,22 @@ const AXE = fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
   // Al tocar una pieza del dibujo se pasa a Pincel
   await p.evaluate(() => document.querySelector('#dib .cara[data-i]').dispatchEvent(new MouseEvent('click', { bubbles: true }))); await p.waitForTimeout(200);
   ok((await estado()).vis.join() === 'pp-pincel' && await p.isVisible('#muestras'), 'Al tocar una pieza, salen el pincel y sus colores');
+  // 3.72 · Tocar otra vez la misma pieza le quita el color; un tercer toque la vuelve a pintar
+  const toque = () => p.evaluate(() => { document.querySelector('#dib .cara[data-i="0"]').dispatchEvent(new MouseEvent('click', { bubbles: true })); });
+  const color0 = () => p.evaluate(() => { const c = document.querySelector('#dib .cara[data-i="0"]'); return c.getAttribute('fill') || c.style.fill || ''; });
+  await p.click('[data-pp="paletas"]'); await p.click('#borrar').catch(() => {}); await p.waitForTimeout(150);
+  await toque(); await p.waitForTimeout(150); const k1 = await color0(), e1 = await p.textContent('#col-estado');
+  await toque(); await p.waitForTimeout(150); const k2 = await color0(), e2 = await p.textContent('#col-estado');
+  await toque(); await p.waitForTimeout(150); const k3 = await color0(), e3 = await p.textContent('#col-estado');
+  ok(/Pintadas \d+ de/.test(e1) && /Aún no has pintado/.test(e2) && /Pintadas \d+ de/.test(e3) && k1 !== k2 && k1 === k3, `Pincel: pintar, quitar y volver a pintar con toques seguidos (${k1} · ${k2} · ${k3})`);
 
+  // 3.72 · Ningún nombre de color se sale de su botón, tampoco con la carta de una marca (nombres largos)
+  for (const cv of [null, ...(await p.evaluate(() => [...document.querySelectorAll('#cartas button[data-cv]')].map(b => b.dataset.cv)))]) {
+    if (cv) { await p.click('[data-pp="acuarelas"]'); await p.click(`#cartas button[data-cv="${cv}"]`); await p.waitForTimeout(150); }
+    await p.click('[data-pp="pincel"]'); await p.waitForTimeout(100);
+    const fuera = await p.evaluate(() => [...document.querySelectorAll('#muestras button')].filter(b => { const br = b.getBoundingClientRect(), g = document.createRange(); g.selectNodeContents(b.querySelector('span') || b); return [...g.getClientRects()].some(x => x.right > br.right - 2 || x.left < br.left); }).map(b => b.textContent));
+    ok(!fuera.length, `Nombres dentro del botón (${cv || 'paleta'})${fuera.length ? ': ' + fuera.slice(0, 3).join(' | ') : ''}`);
+  }
   // En el móvil la barra se queda pegada bajo el dibujo al bajar
   await p.click('[data-pp="paletas"]'); await p.evaluate(() => scrollTo(0, 900)); await p.waitForTimeout(250);
   const pg = await p.evaluate(() => { const t = document.querySelector('.pp-pest').getBoundingClientRect(), l = document.getElementById('lz').getBoundingClientRect(); return { t: Math.round(t.top), lb: Math.round(l.bottom) }; });
@@ -78,7 +95,7 @@ const AXE = fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
   const c2 = await b.newContext({ viewport: { width: 390, height: 844 }, locale: 'en-GB', hasTouch: true, isMobile: true }), q = await c2.newPage();
   await q.goto(U + 'rosetas.html#e/malaga/colorear'); await q.waitForTimeout(1500);
   const en = await q.evaluate(() => [...document.querySelectorAll('.pp-pest [role=tab]')].map(x => x.textContent).join());
-  ok(en === 'Palettes,Brush,Watercolours,Plan', `En inglés: ${en}`);
+  ok(en === 'Palettes,Watercolours,Brush,Plan', `En inglés: ${en}`);
 
   ok(!errs.length, 'Sin errores en la página' + (errs.length ? ': ' + errs.slice(0, 3).join(' | ') : ''));
   await b.close(); process.exit(mal ? 1 : 0);

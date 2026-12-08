@@ -416,6 +416,7 @@ const TEXTOS_EN = {"¿Cómo la quieres terminar?":"How do you want to finish it?
 "Azul cobalto":"Cobalt blue",
 "Melado":"Honey",
 "Pintar a la vez todas las piezas iguales":"Paint all equal pieces at once",
+"Toca una pieza para pintarla del color elegido; tócala otra vez para quitarle el color.":"Tap a piece to paint it in the chosen colour; tap it again to remove the colour.",
 "Si dos piezas que se tocan quedan del mismo color:":"If two touching pieces end up the same colour:",
 "Permitir":"Allow",
 "Avisar":"Warn",

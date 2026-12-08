@@ -14,8 +14,9 @@ const CARAS1 = (function () {
     else if (pat.marco !== 'hexagono') for (let k = 0; k < 720; k++) add(G.cp(k / 2), G.cp((k + 1) / 2));
     return S;
   }
-  function calcular(pat, tolerancia = pat.toleranciaVertices || 1e-7) {
-    const clave = pat.id + '|' + tolerancia;
+  // ajustar = false: sin partir los tramos en los extremos que se quedan cortos (como antes de la 3.83, para pasar los colores guardados)
+  function calcular(pat, tolerancia = pat.toleranciaVertices || 1e-7, ajustar = true) {
+    const clave = pat.id + '|' + tolerancia + (ajustar ? '' : '|sin');
     if (cache[clave]) return cache[clave];
     const S = segmentos(pat), E = 1e-9;
     // Vértices con tolerancia, en una rejilla de 1e-5
@@ -27,10 +28,16 @@ const CARAS1 = (function () {
     };
     const aristas = new Set(), vec = new Map();
     for (let i = 0; i < S.length; i++) {
-      const [a, b] = S[i], d = G.sub(b, a), ts = [0, 1], L2 = G.dot(d, d);
+      const [a, b] = S[i], d = G.sub(b, a), ts = [0, 1], L2 = G.dot(d, d), fijos = new Map();
       for (let j = 0; j < S.length; j++) {
         if (i === j) continue;
         const [c, f] = S[j], e = G.sub(f, c), den = G.crs(d, e), w = G.sub(c, a);
+        // 3.83 · Un tramo que acaba sobre otro (redondeado a seis decimales, se queda a menos de una millonésima): se parte
+        // el otro justo en ese extremo, para que las dos piezas de cada lado no salgan como una sola (Fez: el borde del hexágono)
+        if (ajustar) for (const q of [c, f]) {
+          const tq = G.dot(G.sub(q, a), d) / L2;
+          if (tq > E && tq < 1 - E && Math.abs(G.crs(G.sub(q, a), d)) / Math.sqrt(L2) < 1e-6) { ts.push(tq); fijos.set(tq, q); }
+        }
         if (Math.abs(den) < 1e-12) {
           if (Math.abs(G.crs(w, d)) / Math.sqrt(L2) < 1e-9) for (const q of [c, f]) { const t = G.dot(G.sub(q, a), d) / L2; if (t > E && t < 1 - E) ts.push(t); }
           continue;
@@ -41,7 +48,8 @@ const CARAS1 = (function () {
       ts.sort((x, y) => x - y);
       for (let k = 0; k < ts.length - 1; k++) {
         if (ts[k + 1] - ts[k] < 1e-9) continue;
-        const u = id(G.add(a, G.mul(d, ts[k]))), v = id(G.add(a, G.mul(d, ts[k + 1])));
+        const en = x => fijos.get(x) || G.add(a, G.mul(d, x));
+        const u = id(en(ts[k])), v = id(en(ts[k + 1]));
         if (u === v) continue;
         const key = u < v ? u + '-' + v : v + '-' + u; if (aristas.has(key)) continue; aristas.add(key);
         (vec.get(u) || vec.set(u, []).get(u)).push(v); (vec.get(v) || vec.set(v, []).get(v)).push(u);

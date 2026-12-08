@@ -82,7 +82,11 @@ const P = id => PAT.find(p => p.id === id);
   const { caras } = CARAS.calcular(P('fez'));
   const estrella = caras.find(c => dentroPoli(c.v, G.P(0.14, 0.53)));
   const hexagono = caras.find(c => dentroPoli(c.v, G.P(0, 0.41)));
-  comprobar(caras.length === 109, `Fez: se han separado ${caras.length} de los 109 recintos`);
+  comprobar(caras.length === 115, `Fez: se han separado ${caras.length} de los 115 recintos`);
+  // 3.83: los tramos que acaban en el borde del hexágono (a menos de una millonésima, por el redondeo) lo parten:
+  // la tira del lado y el hueco de junto a las piezas pequeñas son dos piezas, no una de doce lados
+  comprobar(!caras.some(c => c.lados === 12 && c.r > 0.7), 'Fez: no queda ninguna pieza de doce lados en el borde (eran dos piezas juntas)');
+  comprobar(caras.filter(c => c.lados === 9 && Math.abs(c.A - 0.02035) < 2e-5).length === 6, 'Fez: los seis huecos de junto a las piezas pequeñas, cada uno aparte');
   comprobar(estrella && hexagono && estrella.g !== hexagono.g, 'Fez: la estrella pequeña y el hexágono vecino se pintan por separado');
   comprobar(estrella && caras.filter(c => c.g === estrella.g).length === 12, 'Fez: las doce estrellas pequeñas se pintan juntas');
   // 3.82: las piezas del borde que separa el hexágono interior son distintas (en la 3.72 se juntaban y se pintaban a la vez)

@@ -43,20 +43,24 @@
     guardar(); return st;
   }
   // En Fez se cierran los cruces: cada pieza nueva hereda el color del recinto antiguo que la cubría.
+  // 3.83 · Otra vez (carasFez2): los tramos que acaban en el borde del hexágono ya lo parten, y algunas piezas se dividen en dos.
+  function heredar(st, antiguas) {
+    const colores = st.colores || {};
+    if (!Object.keys(colores).length) return;
+    const { caras } = CARAS.calcular(porId('fez')), nuevos = {};
+    caras.forEach((c, i) => {
+      const q = CARAS.puntoDentro(c.v, c.c), j = antiguas.findIndex(a => CARAS.dentroPoli(a.v, q));
+      if (colores[j] != null) nuevos[i] = colores[j];
+    });
+    if (st.colorAuto === JSON.stringify(colores)) st.colorAuto = JSON.stringify(nuevos);
+    st.colores = nuevos;
+  }
   function migrarFez(st) {
-    if (st.carasFez) return st;
-    const pat = porId('fez'), colores = st.colores || {};
-    if (Object.keys(colores).length) {
-      const { caras: antiguas } = CARAS1.calcular(pat, 1e-7);
-      const { caras } = CARAS.calcular(pat), nuevos = {};
-      caras.forEach((c, i) => {
-        const q = CARAS.puntoDentro(c.v, c.c), j = antiguas.findIndex(a => CARAS.dentroPoli(a.v, q));
-        if (colores[j] != null) nuevos[i] = colores[j];
-      });
-      if (st.colorAuto === JSON.stringify(colores)) st.colorAuto = JSON.stringify(nuevos);
-      st.colores = nuevos;
-    }
-    st.carasFez = true;
+    if (st.carasFez && st.carasFez2) return st;
+    const pat = porId('fez');
+    if (!st.carasFez) heredar(st, CARAS1.calcular(pat, 1e-7, false).caras);
+    else heredar(st, CARAS1.calcular(pat, undefined, false).caras);
+    st.carasFez = st.carasFez2 = true;
     guardar();
     return st;
   }

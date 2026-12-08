@@ -521,6 +521,11 @@
     return [prolongar(eje[0], eje[1]), ...eje.slice(1, ultimo), prolongar(eje[ultimo], eje[ultimo - 1])];
   }
   let nCinta = 0;
+  // 3.71 · Pintar con lazo: en las estrellas sueltas, si se eligió «Lazo» en El objetivo, la cinta entrelazada se dibuja
+  // encima de las piezas de colores, con el color de la cinta y el del contorno que se elijan en Pintar.
+  const geoCintaPat = new Map();
+  const geoCinta = pat => { if (!geoCintaPat.has(pat.id)) geoCintaPat.set(pat.id, pat.cintaTrazado(CARAS.calcular(pat).caras)); return geoCintaPat.get(pat.id); };
+  const lazoSuelto = pat => suelto(pat) && !pat.cinta && !!pat.cintaTrazado && PP(pat.id).acabado === 'lazo';
   // 3.69 · Los lazos cerrados no se prolongan: su eje ya vuelve al punto de partida
   const ejeDe = (c, ancho) => c.cerrada ? c.eje : prolongarEje(c.eje, ancho);
   function dibujarCinta({ borde, cintas }, ancho, lazo, papel = false) {
@@ -1082,12 +1087,16 @@
   function cintaColores(pat, cols, L) {
     L = L || LINEAS.tinta; const pal = palDe(pat, cols), u = PP(pat.id).cintaUsr || {};
     // 3.36: con una paleta que no es del alicatado, la cinta (o las juntas) lleva el color que le toca con esa paleta (st.junta, del kit)
-    const jun = PP(pat.id).junta, rib = u.rib || (pal ? pal.cinta : /^#[0-9a-f]{6}$/i.test(jun || '') ? jun : pat.cinta.o ? '#ffffff' : L[1]), out = u.out || (pal ? pal.contorno : L[1]);
+    const jun = PP(pat.id).junta, rib = u.rib || (pal ? pal.cinta : /^#[0-9a-f]{6}$/i.test(jun || '') ? jun : !pat.cinta || pat.cinta.o ? '#ffffff' : L[1]), out = u.out || (pal ? pal.contorno : L[1]);
     const tipos = (pat.cintas || []).map((_, k) => (u.tipos && u.tipos[k]) || (u.rib ? u.rib : pal && pal.cintas ? pal.cintas[k] : rib));
     return { rib, out, tipos };
   }
   // En Pintar: elegir el color de la cinta, del contorno y de cada tipo de cinta
   function cintaUI(pat) {
+    if (lazoSuelto(pat)) return `<fieldset class="cinta-col" id="cinta-col"><legend>Cinta</legend>
+      <label class="fila cinta-c"><input type="color" id="cc-rib"> Color de la cinta</label>
+      <label class="fila cinta-c"><input type="color" id="cc-out"> Color del contorno</label>
+      <div class="ops"><button id="cc-pal">Cinta blanca</button></div><p class="muted" id="cc-aviso" role="status" aria-live="polite" style="margin:6px 0 0"></p></fieldset>`;
     if (!pat.cinta) return '';
     const jun = pat.tipoLibro === 'mosaico', fila = (id, t) => `<label class="fila cinta-c"><input type="color" id="${id}"> ${t}</label>`;
     return `<fieldset class="cinta-col" id="cinta-col"><legend>${jun ? 'Juntas' : 'Cinta'}</legend>
@@ -1097,7 +1106,7 @@
       <div class="ops"><button id="cc-pal">Como la paleta</button></div><p class="muted" id="cc-aviso" role="status" aria-live="polite" style="margin:6px 0 0"></p></fieldset>`;
   }
   function cintaEnlazar(pat, st, repintar) {
-    if (!pat.cinta || !$('cc-rib')) return;
+    if ((!pat.cinta && !lazoSuelto(pat)) || !$('cc-rib')) return;
     const poner = () => { const C = cintaColores(pat, st.colores); $('cc-rib').value = C.rib; if ($('cc-out')) $('cc-out').value = C.out; C.tipos.forEach((t, k) => { if ($('cc-t' + k)) $('cc-t' + k).value = t; });
       // 3.15 · El consejo de color de Mosaicos (3.5): las piezas que se confunden con la cinta por claridad (L* a menos de 15)
       // 3.33: con los colores del propio alicatado (sin tocar) no se avisa: son los del monumento. Con varias cintas (Damas 36),
@@ -1335,7 +1344,8 @@
     const st = PP(pat.id), { caras, ngrupos } = CARAS.calcular(pat), PVs = VECINAS.deLados(caras);
     cintaSet = new Set();
     const svg = (cols, lin, sel) => svgSuelto(pat, cols, lin, sel);
-    DIBUJO.colorear({
+    const api = DIBUJO.colorear({
+      masOpciones: cintaUI(pat),
       cont: $('etapa'), st, prefs: EST, guardar, caras, ngrupos, nombre: pat.nombre,
       app: { nombre: COL.nombre, web: COL.web },
       textos: { todo: 'toda la estrella', pinta: 'Pinta la estrella', pintada: 'Estrella pintada' },
@@ -1344,13 +1354,16 @@
       imagen: () => ({ cuerpo: svg(st.colores, st.lineas, -1), vb: VB, trazo: 0.012, nombre: `estrella-${pat.id}.png` }),
       otroColor: !!COL.otroColor, alPintar: () => pintarTandas(st, PVs)
     });
+    cintaEnlazar(pat, st, () => api.pintar());
     consejosPintar(st, PVs, pat); empezarConColor(st); botonGrises();
   }
   // El rosetón suelto coloreado (también para «6 · Obra», 3.21)
   function svgSuelto(pat, cols, lin, sel) {
     const L = LINEAS[lin] || LINEAS.tinta, { caras } = CARAS.calcular(pat);
     const pieza = (i, c) => `<path class="cara${i === sel ? ' sel aqui' : ''}" data-i="${i}" d="M${c.v.map(p => f(p.x) + ' ' + f(-p.y)).join('L')}Z" fill="${cols[i] || '#fffdf8'}"/>`;
-    return `<rect x="-1.17" y="-1.17" width="2.34" height="2.34" fill="none"/>` + caras.map((c, i) => pieza(i, c)).join('') + `<g style="--d-tinta:${L[1]}">${tintaFinal(pat)}</g>` + (pat.marco === 'hexagono' ? '' : bordeSVG(pat, `fill="none" stroke="${L[1]}" stroke-width="1.5" vector-effect="non-scaling-stroke"`));
+    // 3.71 · Con «Lazo» elegido: las piezas de colores y, encima, la cinta entrelazada (color de la cinta y de su contorno)
+    const lazo = lazoSuelto(pat) ? (() => { const { rib, out } = cintaColores(pat, cols, L), ancho = Math.max(.045, (PP(pat.id).anchoCinta ?? ANCHO_CINTA.inicial) / 100); return `<g class="lazo-pintado" pointer-events="none" style="--d-tinta:${out};--d-fondo:${rib}">${dibujarCinta(geoCinta(pat), ancho, true, true)}</g>`; })() : '';
+    return `<rect x="-1.17" y="-1.17" width="2.34" height="2.34" fill="none"/>` + caras.map((c, i) => pieza(i, c)).join('') + (lazo || `<g style="--d-tinta:${L[1]}">${tintaFinal(pat)}</g>`) + (pat.marco === 'hexagono' ? '' : bordeSVG(pat, `fill="none" stroke="${L[1]}" stroke-width="1.5" vector-effect="non-scaling-stroke"`));
   }
   function colorear(pat) {
     if (suelto(pat)) return colorearSuelto(pat);

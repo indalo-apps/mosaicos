@@ -85,6 +85,14 @@ async function axe(p, donde) {
           if (!/Terminado/.test(t2) || !/calcar/.test(s2) || await p.locator('#dib .cinta-cruces line').count() !== lazo) fallo(`${id}: el paso de entrelazar no termina el dibujo (${t2})`); else ok++;
           if (await p.locator('#dib .cinta-ejes g').first().getAttribute('stroke-width') !== '0.0400') fallo(`${id}: el ancho no pasa de los ejes al entrelazado`); else ok++;
           if (id === 'fez') await axe(p, `Fez/entrelazado (${nombre})`);
+          // 3.71 · Pintar con lazo: piezas de colores y, encima, la cinta entrelazada con su color y su contorno
+          await p.goto(URL0 + `#e/${id}/colorear`); await p.waitForTimeout(150);
+          if (await p.locator('#dib .lazo-pintado .cinta-cruces line').count() !== lazo || await p.locator('#cc-rib').count() !== 1 || await p.locator('#cc-out').count() !== 1 || !await p.locator('#dib path.cara').count()) fallo(`${id}: Pintar con lazo no enseña piezas, cinta y colores de la cinta`); else ok++;
+          await p.locator('#cc-rib').evaluate(e => { e.value = '#c0392b'; e.dispatchEvent(new Event('input', { bubbles: true })); e.dispatchEvent(new Event('change', { bubbles: true })); });
+          await p.waitForTimeout(80);
+          if (!(await p.locator('#dib .lazo-pintado').getAttribute('style') || '').includes('#c0392b')) fallo(`${id}: el color de la cinta no cambia en Pintar`); else ok++;
+          if (id === 'fez') await axe(p, `Fez/Pintar con lazo (${nombre})`);
+          await p.goto(URL0 + `#e/${id}/trazar`); await p.waitForTimeout(150);
           for (let k = 0; k < n + 2; k++) await p.click('#ant');
           await p.click('[data-acabado="alicatado"]');
           if ((await p.textContent('#paso-n')).trim() !== `${n} pasos`) fallo(`${id}: al volver a alicatado no quita los pasos del lazo`); else ok++;

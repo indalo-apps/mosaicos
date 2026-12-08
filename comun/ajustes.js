@@ -5,6 +5,7 @@
    herramientas/version.js añade aquí cada versión (en español y en inglés). */
 const NOV=(function(){
   const NOVEDADES_EN=[
+    ["3.76",["🎨 Samarkand and Mustansiriya: pieces the construction leaves almost identical (less than 5% apart) are now painted as one family"]],
     ["3.75",["🖼️ Save the image as PNG or JPG, with a paper or transparent background (PNG), to share it with an iPhone or iPad. It is in “More options” in Paint and in “A work to hang”."]],
     ["3.74",["Interlace also on the repeated mosaic: five tile patterns of Stars (Ibn Tulun, Palatina, Omeyas, Herat, Shah Jahan) and four of Rosettes (Málaga, Alhambra-Barca, El Cairo, Lisboa-Rabat) can be finished as an interlaced band, in The goal and in Paint."]],
     ["3.73",["🖌️ Brush: tap a piece to paint it and tap it again to remove the colour. «Watercolours» now comes before «Brush», so you choose the brand before painting. Long paint names no longer spill out of their button"]],
@@ -129,6 +130,7 @@ const NOV=(function(){
     ["1.1",["📲 Installs on your phone like an app","📶 Works offline","🔄 Updates itself"]],
   ];
   const NOVEDADES_ES=[
+    ["3.76",["🎨 Samarcanda y Mustansiriya: las piezas que la construcción deja casi iguales (menos de un 5 % de diferencia) se pintan ahora como la misma familia"]],
     ["3.75",["🖼️ Guardar la imagen en PNG o JPG, con el fondo de papel o transparente (PNG), para compartirla con el iPhone o el iPad. Está en «Más opciones» de Pintar y en «Una obra para colgar»."]],
     ["3.74",["Lazo también en el mosaico repetido: cinco losetas de Estrellas (Ibn Tulun, Palatina, Omeyas, Herat, Shah Jahan) y cuatro patrones de Rosetas (Málaga, Alhambra-Barca, El Cairo, Lisboa-Rabat) se pueden terminar como cinta entrelazada, en El objetivo y en Pintar."]],
     ["3.73",["🖌️ Pincel: toca una pieza para pintarla y tócala otra vez para quitarle el color. «Mis acuarelas» va ahora antes que «Pincel», para elegir la marca antes de pintar. Los nombres largos de las pinturas ya no se salen del botón"]],

@@ -244,7 +244,7 @@ const PATRONES = (function () {
     const L6a = cortada(C2, 120, [seg(P(-1.2, h), P(1.2, h)), seg(P(-1.2, -1.2), P(1.2, -1.2))].concat([seg(P(1.2, -1.2), P(1.2, 1.2))]));
     const ink = n => ({ libre: true, tinta: de(SAMA['p' + n]), cuadros: ext(SAMA['p' + n]) });
     L.push({
-      id: 'samarcanda', n: 5, nombre: 'Doce del imán Bujari', lugar: 'Imán Bujari', ciudad: 'Samarcanda', fecha: 'enero de 2024', pack: '#SMPJan24',
+      id: 'samarcanda', casiIguales: 0.05, n: 5, nombre: 'Doce del imán Bujari', lugar: 'Imán Bujari', ciudad: 'Samarcanda', fecha: 'enero de 2024', pack: '#SMPJan24',
       div: 12, giro: 0, dificultad: 3, radio: 8, vista: 1.17, vistaRep: 2.1,
       pieza: 'rectángulo', borde: poli(rect, true),
       rep: { v1: P(4 * w, 0), v2: P(2 * w, 2 * h), copias: [[1, 0, 0, 1, 0, 0], [-1, 0, 0, 1, 2 * w, 0]] },

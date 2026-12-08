@@ -8,7 +8,7 @@
   © 2026 Carlos Moreno Otto. Todos los derechos reservados.
 -->
 <!-- Colección de la app Mosaicos (indalo-apps/mosaicos), antes app aparte (indalo-apps/rosetas). -->
-<meta name="app-version" content="3.75">
+<meta name="app-version" content="3.76">
 <meta name="theme-color" content="#1e5a4f" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#13171d" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -228,9 +228,9 @@ label.fila{cursor:pointer}
 /* 3.45 · Cifras de altura de mayúscula y del mismo ancho (las medidas en cm quedan en columna); los títulos en Alegreya conservan las suyas */
 body{font-variant-numeric:lining-nums tabular-nums}
 </style>
-<link rel="stylesheet" href="comun/estilos.css?r=3.75">
+<link rel="stylesheet" href="comun/estilos.css?r=3.76">
 <style>:root{--ik-accent:#1e5a4f}</style>
-<script src="comun/cabeza.js?r=3.75"></script>
+<script src="comun/cabeza.js?r=3.76"></script>
 </head>
 <body>
 <a class="saltar" href="#principal">Saltar al contenido</a>
@@ -324,7 +324,7 @@ body{font-variant-numeric:lining-nums tabular-nums}
  </div>
 </div>
 <script>if(EN)document.write('<script src="en-textos.js?v='+(document.querySelector('meta[name="app-version"]')||{content:""}).content+'"><\/script>')</script>
-<script src="comun/inicio.js?r=3.75"></script>
+<script src="comun/inicio.js?r=3.76"></script>
 <script>
 /* ===== Los patrones de Samira Mian, paso a paso (Rosetas · © 2026 Carlos Moreno Otto) =====
    Cada patrón es una pieza (hexágono, rombo o rectángulo) que se repite para formar el mosaico.
@@ -572,7 +572,7 @@ const PATRONES = (function () {
     const L6a = cortada(C2, 120, [seg(P(-1.2, h), P(1.2, h)), seg(P(-1.2, -1.2), P(1.2, -1.2))].concat([seg(P(1.2, -1.2), P(1.2, 1.2))]));
     const ink = n => ({ libre: true, tinta: de(SAMA['p' + n]), cuadros: ext(SAMA['p' + n]) });
     L.push({
-      id: 'samarcanda', n: 5, nombre: 'Doce del imán Bujari', lugar: 'Imán Bujari', ciudad: 'Samarcanda', fecha: 'enero de 2024', pack: '#SMPJan24',
+      id: 'samarcanda', casiIguales: 0.05, n: 5, nombre: 'Doce del imán Bujari', lugar: 'Imán Bujari', ciudad: 'Samarcanda', fecha: 'enero de 2024', pack: '#SMPJan24',
       div: 12, giro: 0, dificultad: 3, radio: 8, vista: 1.17, vistaRep: 2.1,
       pieza: 'rectángulo', borde: poli(rect, true),
       rep: { v1: P(4 * w, 0), v2: P(2 * w, 2 * h), copias: [[1, 0, 0, 1, 0, 0], [-1, 0, 0, 1, 2 * w, 0]] },
@@ -949,7 +949,7 @@ const PATRONES = (function () {
 })();
 if (typeof module !== 'undefined') module.exports = PATRONES;
 </script>
-<script src="comun/kit.js?r=3.75"></script>
+<script src="comun/kit.js?r=3.76"></script>
 <script>
 /* ===== Rosetas · la colección para el motor común (src/patrones) · © 2026 Carlos Moreno Otto =====
    Los «Tutorial Packs» de Samira Mian (PATRONES, en patrones.js), ya en el formato común de patrón. */
@@ -1107,7 +1107,7 @@ const HANKIN = (function () {
 })();
 if (typeof module !== 'undefined') module.exports = HANKIN;
 </script>
-<script src="comun/motor.js?r=3.75"></script>
-<script src="comun/ajustes.js?r=3.75"></script>
+<script src="comun/motor.js?r=3.76"></script>
+<script src="comun/ajustes.js?r=3.76"></script>
 </body>
 </html>

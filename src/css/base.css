@@ -527,8 +527,21 @@ details.sab2[open]>summary::before{transform:rotate(90deg)}
 /* 3.54 · Matemáticas */
 .mat-campo{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:8px 0}.mat-campo button{min-width:44px;min-height:44px}
 .mat-campo output{min-width:5.5em;text-align:center;font-weight:700}.mat-r{margin-left:10px;display:inline-flex;align-items:center;gap:8px;white-space:nowrap}.mat-campo input{min-height:44px;width:5.5em;box-sizing:border-box}
-.mat-chips{list-style:none;padding:0;margin:8px 0;display:flex;flex-wrap:wrap;gap:8px}.mat-chips li{border:2px solid var(--ink);border-radius:10px;padding:6px 10px;background:var(--card);display:flex;flex-direction:column;min-width:0}
+.mat-campo button[aria-pressed=true],.mat .ops button[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.mat-ejemplo{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,255px),1fr));align-items:center;max-width:860px;gap:16px;margin:12px 0 16px}
+.mat-ejemplo h3{margin:0}.mat-ejemplo svg{width:100%;max-width:380px}
+.mat-suma{font-size:clamp(1.15rem,4vw,1.55rem);font-weight:700}
+.sab2-svg .mat-vecina{stroke:var(--muted);stroke-width:1;opacity:.62}
+.sab2-svg .mat-grados{text-anchor:middle;dominant-baseline:central;paint-order:stroke;stroke:var(--card);stroke-width:3px}
+.mat-porque{margin:12px 0}.mat-porque>summary{cursor:pointer;min-height:44px;align-content:center;font-weight:600}
+.mat-comparacion{display:flex;gap:12px;margin:10px 0}.mat-comparacion figure{margin:0;min-width:0}
+.mat-comparacion figcaption{font-size:.92rem;margin-top:4px}
+.mat-chips{list-style:none;padding:0;margin:8px 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:8px}
+.mat-chips li{border:1px solid var(--ink);border-radius:10px;padding:7px 10px;background:var(--card);display:flex;flex-direction:column;min-width:0}
 .mat-chips .mat-no{border-style:dashed;border-color:var(--muted)}.mat-chips span{font-size:.88rem;color:var(--muted)}
+.mat-opcion{display:inline-flex;align-items:center;gap:7px;min-height:44px}
+.mat-giratoria{transform-origin:center;transition:transform .45s ease-out}
+@media (prefers-reduced-motion:reduce){.mat-giratoria{transition:none}}
 .mat-tabla{border-collapse:collapse;width:100%;margin:8px 0;font-size:.95rem}.mat-tabla th,.mat-tabla td{border:1px solid var(--line);padding:6px 8px;text-align:left;overflow-wrap:break-word}.mat-tabla caption{text-align:left;font-weight:600;padding-bottom:4px}
 .sab2 a.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:10px;background:var(--btn);color:var(--ink);text-decoration:none}
 .mp-ir{display:inline-flex;align-items:center;min-height:44px}

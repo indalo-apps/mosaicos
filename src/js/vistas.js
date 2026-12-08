@@ -433,7 +433,7 @@ function saber(){mostrar('saber');
   ['primaria','eso'].forEach(n=>{$('ficha-'+n).onclick=async()=>{const b=fichaPDF(n),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=EN?`mosaicos-worksheet-${n==='eso'?'secondary':'primary'}.pdf`:`mosaicos-ficha-${n}.pdf`;document.body.appendChild(a);a.click();a.remove();$('ficha-msg').textContent=tr('Ficha descargada.','Worksheet downloaded.');};});
   $('saber-hk').onclick=()=>HANKIN.abrir();$('saber-tu').onclick=()=>HANKIN.abrir('tu');}
 function matematicas(){mostrar('matematicas');
-  cab(tr('Matemáticas','Mathematics'),tr('La matemática que hay debajo de cada dibujo','The mathematics beneath every drawing'),'#inicio',tr('Seis temas para ir más allá de la regla y el compás: por qué unas estrellas se pueden construir y otras no, cómo se suman los ángulos, qué simetría tiene cada dibujo y por qué no se repiten los de cinco puntas. Todo lo que se calcula aquí sale de la misma geometría que usa la app.','Six topics to go beyond ruler and compass: why some stars can be built and others cannot, how angles add up, what symmetry each drawing has and why five-pointed ones do not repeat. Everything calculated here comes from the same geometry the app uses.'));
+  cab(tr('Matemáticas','Mathematics'),tr('La matemática que hay debajo de cada dibujo','The mathematics beneath every drawing'),'#inicio',tr('Empieza por un vértice, extiende el mosaico y descubre de dónde salen sus estrellas.','Start with a vertex, extend the tiling and see how its stars are made.'));
   MATES.pintar();}
 // ---- Mis dibujos
 // v2.15: abrir un alicatado guarda su estado (vista, paso…); «Coloreado» solo si los colores no son los de partida

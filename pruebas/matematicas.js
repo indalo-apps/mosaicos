@@ -22,18 +22,44 @@ if (typeof process !== 'undefined' && !process.env.BASE) { console.log(mal ? '�
     const p = await b.newPage({ locale: loc, viewport: { width: 390, height: 844 } }), errs = []; p.on('pageerror', e => errs.push(e.message));
     await p.goto(process.env.BASE + 'index.html#inicio'); await p.waitForTimeout(300);
     await p.click('a[href="#matematicas"]'); await p.waitForTimeout(300);
-    ok(await p.evaluate(() => location.hash) === '#matematicas' && await p.locator('#mates details').count() === 6, loc + ': la pantalla tiene 6 temas');
+    ok(await p.evaluate(() => location.hash) === '#matematicas' && await p.locator('#mates > details').count() === 6, loc + ': la pantalla tiene 6 temas');
+    const vertice = p.locator('#mates > details').first();
+    ok(await vertice.getAttribute('data-i') === '1' && await vertice.getAttribute('open') !== null, loc + ': el vértice es el primer tema y empieza abierto');
+    ok((await vertice.textContent()).includes('90° + 135° + 135° = 360°') && await p.locator('#mat-vertice polygon').count() === 3, loc + ': tres piezas con la suma de ángulos de 4.8.8');
+    await p.click('#mat-extender');
+    ok(await p.locator('#mat-vertice polygon.mat-vecina').count() > 0 && await p.getAttribute('#mat-extender', 'aria-pressed') === 'true', loc + ': extiende el mosaico');
+    await p.click('#mat-extender');
+    ok(await p.locator('#mat-vertice polygon').count() === 3, loc + ': vuelve al vértice');
+    await p.click('#mates [data-i="1"] [data-mat-hankin]');
+    ok(await p.locator('#dlg-hankin').isVisible() && await p.getAttribute('#hk-red [data-r="oct"]', 'aria-pressed') === 'true', loc + ': abre Hankin con 4.8.8');
+    await p.click('#hk-x');
     await p.evaluate(() => document.querySelectorAll('#mates details').forEach(d => d.open = true));
+    for (const [n, posible] of [[5, true], [8, true], [7, false]]) {
+      await p.click(`[data-mat-n="${n}"]`);
+      ok((await p.textContent('#mat-txt')).includes(posible ? '✓' : '✗') && await p.getAttribute(`[data-mat-n="${n}"]`, 'aria-pressed') === 'true', loc + ': acceso directo a ' + n);
+    }
     for (let i = 0; i < 3; i++) await p.click('#mat-n-menos');          // 7 → 4
     ok((await p.textContent('#mat-txt')).includes('4 = 2'), loc + ': 4 = 2² se pinta');
     await p.click('#mat-n-mas'); await p.click('#mat-n-mas');             // 6
     await p.fill('#mat-R', '10'); ok((await p.textContent('#mat-txt')).includes(loc === 'es-ES' ? 'cuerda 10 cm' : 'chord 10 cm'), loc + ': la cuerda del hexágono con radio 10 mide 10 cm');
     for (let i = 0; i < 3; i++) await p.click('#mat-n-mas');              // 9 → no se puede
     ok((await p.textContent('#mat-txt')).includes('✗'), loc + ': 9 no se puede');
+    ok(!(await p.locator('#mat-lineas-ejes').isVisible()), loc + ': los ejes empiezan ocultos');
+    await p.check('#mat-ejes');
+    ok(await p.locator('#mat-lineas-ejes').isVisible() && await p.locator('#mat-lineas-ejes line').count() === 5, loc + ': muestra los cinco ejes');
+    await p.click('#mat-girar');
+    ok((await p.getAttribute('#mat-estrella-giro', 'style')).includes('-72deg') && (await p.textContent('#mat-giro-estado')).includes('72°'), loc + ': un giro mueve la punta marcada');
+    await p.click('#mat-comparar');
+    ok(await p.getAttribute('#mat-comparar', 'aria-pressed') === 'true' && (await p.getAttribute('#mat-giro-red', 'style')).includes('-72deg') && (await p.getAttribute('#mat-giro-sola', 'style')).includes('-72deg'), loc + ': gira la estrella y la red a la vez');
+    await p.click('#mat-comparar');
+    ok(await p.getAttribute('#mat-comparar', 'aria-pressed') === 'false', loc + ': recupera la posición inicial');
     for (let i = 0; i < 11; i++) await p.click("#mat-s-mas");
     ok((await p.textContent('#mat-s')).startsWith('16'), loc + ': las puntas paran en 16');
     ok(await p.locator('#mat-s-mas').isDisabled(), loc + ': «+» desactivado en 16');
     ok(await p.locator('#mates svg.sab2-svg').count() >= 2 && await p.locator('.mat-chips li').count() === 17, loc + ': dibujos y 17 combinaciones');
+    const mixto = p.locator('.mat-chips li').filter({ hasText: '3.3.4.12' });
+    ok((await mixto.textContent()).includes(loc === 'es-ES' ? 'otros tipos de vértice' : 'other vertex types'), loc + ': distingue el vértice mixto de los que no se prolongan');
+    ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), loc + ': sin desplazamiento horizontal en móvil');
     ok(!errs.length, loc + ': sin errores ' + errs.join('|')); await p.close();
   }
   await b.close(); console.log(mal ? '✗ ' + mal + ' fallos' : '✓ Matemáticas'); process.exit(mal ? 1 : 0);

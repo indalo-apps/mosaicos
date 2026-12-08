@@ -1,13 +1,13 @@
 {
- "version": "1.13",
+ "version": "1.14",
  "fuente": "mosaicos",
  "archivos": {
-  "LEEME.md": "8acfc01e6a5e0e01",
+  "LEEME.md": "5ff7fa6d204cfc11",
   "acuarela.js": "a45e33f23d421133",
-  "colorear.js": "4882413dd98168dd",
+  "colorear.js": "cd54a4de7785d318",
   "dialogos.html": "623f433c100d180f",
   "dibujo.css": "bc55c8022d9d2ada",
-  "dibujo.js": "bb2f992f161d55dc",
+  "dibujo.js": "ac4efc13dec0668f",
   "geometria.js": "15710333e7457ec1",
   "paletas.js": "51048b87f31e86cb",
   "pdf.js": "c8a5e5f7685f0c9f",

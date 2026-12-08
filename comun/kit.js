@@ -235,18 +235,36 @@ const DIBUJO = (function () {
 
   // ---------- Guardar la imagen: SVG → PNG de 2000 px por el lado largo, con los colores escritos ----------
   // o.trazo: grosor de las líneas de rotulador en unidades del dibujo (por defecto, proporcional a la vista)
+  // kit 1.14 · o.transparente: PNG sin fondo (para pegarlo sobre otra cosa); o.jpg: JPG (siempre con el fondo del papel, el JPG no tiene transparencia)
   function imagen(cuerpo, vb, o) {
     o = o || {};
     const css = getComputedStyle(document.documentElement), v = n => css.getPropertyValue(n).trim();
     const [bx, by, bw, bh] = vb.split(' ').map(Number), k = 2000 / Math.max(bw, bh), W = Math.round(bw * k), H = Math.round(bh * k);
     const trazo = o.trazo || 0.012 * Math.max(bw, bh) / 2.34;
-    const s = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${bx} ${by} ${bw} ${bh}" width="${W}" height="${H}"><rect x="${bx}" y="${by}" width="${bw}" height="${bh}" fill="#fffdf8"/>` +
+    const s = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${bx} ${by} ${bw} ${bh}" width="${W}" height="${H}">${o.transparente && !o.jpg ? '' : `<rect x="${bx}" y="${by}" width="${bw}" height="${bh}" fill="#fffdf8"/>`}` +
       cuerpo.replace(/var\(--d-tinta\)/g, v('--d-tinta')).replace(/class="t0"/g, `fill="none" stroke-width="${f(trazo)}" stroke-linejoin="round" stroke-linecap="round" stroke="currentColor" class="t0"`)
         .replace(/<g style="--d-tinta:([^"]+)">/g, '<g style="color:$1">').replace(/vector-effect="non-scaling-stroke"/g, '').replace(/stroke-width="1.5"/g, `stroke-width="${f(trazo * 2 / 3)}"`) + '</svg>';
     return new Promise((ok, mal) => {
-      const img = new Image(); img.onload = () => { const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d'); x.drawImage(img, 0, 0, W, H); c.toBlob(b => b ? ok(b) : mal(), 'image/png'); };
+      const img = new Image(); img.onload = () => { const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d'); x.drawImage(img, 0, 0, W, H); if (o.jpg) c.toBlob(b => b ? ok(b) : mal(), 'image/jpeg', 0.92); else c.toBlob(b => b ? ok(b) : mal(), 'image/png'); };
       img.onerror = mal; img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(s);
     });
+  }
+  // kit 1.14 · Formato de la imagen guardada: PNG o JPG, con el fondo del papel o transparente (solo PNG). Se recuerda entre visitas.
+  const IMG_CLAVE = 'mosaicos-imagen-v1';
+  function imgPref() { try { const p = JSON.parse(localStorage.getItem(IMG_CLAVE) || '{}'); return { jpg: !!p.jpg, transparente: !!p.transparente && !p.jpg }; } catch (e) { return { jpg: false, transparente: false }; } }
+  function imgOpcionesHTML(id) {
+    const p = imgPref();
+    return `<div class="ops mt" role="group" aria-label="Formato de la imagen" id="${id}"><label class="campo"><span>Formato</span><select id="${id}-f"><option value="png"${p.jpg ? '' : ' selected'}>PNG</option><option value="jpg"${p.jpg ? ' selected' : ''}>JPG (más ligero)</option></select></label>` +
+      `<label class="campo"><span>Fondo</span><select id="${id}-t"${p.jpg ? ' disabled' : ''}><option value="papel"${p.transparente ? '' : ' selected'}>Papel (crema)</option><option value="transparente"${p.transparente ? ' selected' : ''}>Transparente</option></select></label></div>` +
+      `<p class="muted" id="${id}-n" style="margin:4px 0 0">${p.jpg ? 'El JPG no admite transparencia: sale con el fondo de papel.' : p.transparente ? 'Sin fondo, para ponerla sobre otra imagen. En un fondo oscuro las líneas oscuras se pierden.' : 'PNG con el fondo de papel.'}</p>`;
+  }
+  // Enlaza las dos listas (llamar tras poner el HTML en la página) y devuelve una función que da { jpg, transparente, ext } al guardar
+  function imgOpciones(id) {
+    const F = document.getElementById(id + '-f'), T = document.getElementById(id + '-t'), N = document.getElementById(id + '-n');
+    const leer = () => { const jpg = !!F && F.value === 'jpg'; return { jpg, transparente: !jpg && !!T && T.value === 'transparente' }; };
+    const poner = () => { const o = leer(); if (T) T.disabled = o.jpg; if (N) N.textContent = o.jpg ? 'El JPG no admite transparencia: sale con el fondo de papel.' : o.transparente ? 'Sin fondo, para ponerla sobre otra imagen. En un fondo oscuro las líneas oscuras se pierden.' : 'PNG con el fondo de papel.'; try { localStorage.setItem(IMG_CLAVE, JSON.stringify(o)); } catch (e) { } };
+    [F, T].forEach(e => e && e.addEventListener('change', poner));
+    return () => { const o = leer(); return { jpg: o.jpg, transparente: o.transparente, ext: o.jpg ? 'jpg' : 'png' }; };
   }
   // Un archivo para el usuario: en el móvil se comparte; en el ordenador se descarga
   async function entregar(blob, nombre) {
@@ -461,7 +479,7 @@ const DIBUJO = (function () {
   }
 
   return {
-    REDUCIR, TACTIL, esc, cm, anunciar, f, el, capasDe, tintaFinal, imagen, entregar, compartirTexto, fijar, encendida, zoomable,
+    REDUCIR, TACTIL, esc, cm, anunciar, f, el, capasDe, tintaFinal, imagen, imgOpcionesHTML, imgOpciones, entregar, compartirTexto, fijar, encendida, zoomable,
     PAPELES, papelElegido, tamPapel, nombrePapel, tarjetaPapel, enlazarPapel, pintarPapel, tarjetaPlantilla, vistaPapel, radioEnVista,
     poner, raya5, cabeEnA4, hojasA4, avisoA4, pdfPapel, pdfA4
   };
@@ -786,6 +804,7 @@ DIBUJO.colorear = function (o) {
           <section class="tarj"><h3 style="margin-top:0">Más opciones</h3>
             ${o.masOpciones || ''}
             <p style="margin:0 0 4px">Líneas</p><div class="ops" role="group" aria-label="Color de las líneas" id="lineas">${Object.entries(LINEAS).map(([k, v]) => `<button data-l="${k}">${v[0]}</button>`).join('')}</div>
+            ${DIBUJO.imgOpcionesHTML('img-op')}
             <div class="ops mt"><button id="bajar">⬇️ Guardar imagen</button><button class="prim" id="a-papel">Siguiente: en papel ›</button></div>
             <p class="msg" id="col-msg" role="status" aria-live="polite"></p>
           </section>
@@ -1169,10 +1188,11 @@ DIBUJO.colorear = function (o) {
   dib.addEventListener('blur', () => { if (sel >= 0) { sel = -1; aqui = null; pintar(); } });
   $('desh').onclick = () => { if (!deshacer.length) return; st.giro = null; st.colores = JSON.parse(deshacer.pop()); marca = new Set(); cambio = new Set(); guardar(); muestras(); pintar(); };
   $('borrar').onclick = () => { recordar(); st.giro = null; st.colores = {}; ponJunta(null); marca = new Set(); cambio = new Set(); guardar(); muestras(); pintar(); };
+  const imgOp = DIBUJO.imgOpciones('img-op');
   $('bajar').onclick = async () => {
     $('col-msg').textContent = 'Preparando la imagen…';
     try { const im = o.imagen(); if ($('grises').checked) im.cuerpo = `<filter id="kit-gris"><feColorMatrix type="saturate" values="0"/></filter><g filter="url(#kit-gris)">${im.cuerpo}</g>`;   // en grises, si así se está viendo
-      const b = await DIBUJO.imagen(im.cuerpo, im.vb, { trazo: im.trazo }); $('col-msg').textContent = await DIBUJO.entregar(b, im.nombre); } catch (e) { $('col-msg').textContent = 'No se ha podido crear la imagen.'; }
+      const fm = imgOp(), b = await DIBUJO.imagen(im.cuerpo, im.vb, { trazo: im.trazo, jpg: fm.jpg, transparente: fm.transparente }); $('col-msg').textContent = await DIBUJO.entregar(b, im.nombre.replace(/\.png$/i, '.' + fm.ext)); } catch (e) { $('col-msg').textContent = 'No se ha podido crear la imagen.'; }
   };
   $('a-papel').onclick = () => { location.hash = o.papel; };
   listaPaletas(); $('girar').disabled = U().n < 2; muestras(); pintar();

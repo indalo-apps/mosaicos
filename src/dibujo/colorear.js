@@ -134,6 +134,7 @@ DIBUJO.colorear = function (o) {
           <section class="tarj"><h3 style="margin-top:0">Más opciones</h3>
             ${o.masOpciones || ''}
             <p style="margin:0 0 4px">Líneas</p><div class="ops" role="group" aria-label="Color de las líneas" id="lineas">${Object.entries(LINEAS).map(([k, v]) => `<button data-l="${k}">${v[0]}</button>`).join('')}</div>
+            ${DIBUJO.imgOpcionesHTML('img-op')}
             <div class="ops mt"><button id="bajar">⬇️ Guardar imagen</button><button class="prim" id="a-papel">Siguiente: en papel ›</button></div>
             <p class="msg" id="col-msg" role="status" aria-live="polite"></p>
           </section>
@@ -517,10 +518,11 @@ DIBUJO.colorear = function (o) {
   dib.addEventListener('blur', () => { if (sel >= 0) { sel = -1; aqui = null; pintar(); } });
   $('desh').onclick = () => { if (!deshacer.length) return; st.giro = null; st.colores = JSON.parse(deshacer.pop()); marca = new Set(); cambio = new Set(); guardar(); muestras(); pintar(); };
   $('borrar').onclick = () => { recordar(); st.giro = null; st.colores = {}; ponJunta(null); marca = new Set(); cambio = new Set(); guardar(); muestras(); pintar(); };
+  const imgOp = DIBUJO.imgOpciones('img-op');
   $('bajar').onclick = async () => {
     $('col-msg').textContent = 'Preparando la imagen…';
     try { const im = o.imagen(); if ($('grises').checked) im.cuerpo = `<filter id="kit-gris"><feColorMatrix type="saturate" values="0"/></filter><g filter="url(#kit-gris)">${im.cuerpo}</g>`;   // en grises, si así se está viendo
-      const b = await DIBUJO.imagen(im.cuerpo, im.vb, { trazo: im.trazo }); $('col-msg').textContent = await DIBUJO.entregar(b, im.nombre); } catch (e) { $('col-msg').textContent = 'No se ha podido crear la imagen.'; }
+      const fm = imgOp(), b = await DIBUJO.imagen(im.cuerpo, im.vb, { trazo: im.trazo, jpg: fm.jpg, transparente: fm.transparente }); $('col-msg').textContent = await DIBUJO.entregar(b, im.nombre.replace(/\.png$/i, '.' + fm.ext)); } catch (e) { $('col-msg').textContent = 'No se ha podido crear la imagen.'; }
   };
   $('a-papel').onclick = () => { location.hash = o.papel; };
   listaPaletas(); $('girar').disabled = U().n < 2; muestras(); pintar();

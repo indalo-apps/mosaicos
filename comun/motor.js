@@ -474,7 +474,7 @@ const TERMINAR = (function () {
     const dif = p => p.nivel ? `<span><span aria-hidden="true">${PUN[p.nivel]}</span> Nivel ${p.nivel} · ${DIF[p.nivel]}</span>` : `<span><span aria-hidden="true">${PUN[p.dificultad]}</span> ${DIF[p.dificultad]}</span>`;
     const forma = p => suelto(p) ? (p.libro === 2 ? 'Rosetón suelto' : `Círculo en ${p.div} partes`) : COL.piezaTxt(p);
     main.innerHTML = `
-      <section class="banda"><div><h1>${esc(COL.nombre)}</h1><p>${esc(L.corto || L.texto)}</p></div>${miniLineas(portada).replace('class="dib"', 'class="dib" style="--d-tinta:var(--accent-t);color:var(--accent-t)"')}</section>
+      <section class="banda"><div><h1>${esc(COL.nombre)}</h1><p>${esc(L.corto || L.texto)}</p></div>${miniLineas(portada).replace('class="dib"', 'class="dib" style="--d-tinta:var(--accent);color:var(--accent)"')}</section>
       ${u ? `<a class="seguir" href="#e/${u.id}/${EST.ultimo.etapa}">${mini(u)}<span><small>Seguir donde lo dejaste</small><b>${esc(u.nombre)}</b> · ${ETAPA[EST.ultimo.etapa] || 'Trazar'}${EST.ultimo.etapa === 'trazar' && PP(u.id).paso ? `, paso ${PP(u.id).paso} de ${u.pasos.length + (u.cintaTrazado && PP(u.id).acabado === 'lazo' ? 2 : 0)}` : ''}</span></a>` : ''}
       ${LB ? `<div class="libros-sel mt" role="group" aria-label="Libro">${Object.keys(LB).map(Number).map(k => `<button data-libro="${k}" aria-pressed="${k === libro}"><span class="lb-n">${LB[k].boton}</span><span class="lb-c">${PATS.filter(p => (p.libro || 1) === k).length} dibujos</span></button>`).join('')}</div>` : ''}
       ${grupos.map(([tit, gr]) => `<h2>${tit}</h2>

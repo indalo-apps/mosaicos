@@ -8,8 +8,8 @@
   © 2026 Carlos Moreno Otto. Todos los derechos reservados.
 -->
 <!-- Colección de la app Mosaicos (indalo-apps/mosaicos), antes app aparte (indalo-apps/estrellas). -->
-<meta name="app-version" content="3.79">
-<meta name="theme-color" content="#24466e" media="(prefers-color-scheme: light)">
+<meta name="app-version" content="3.80">
+<meta name="theme-color" content="#1f5f5b" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#13171d" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -49,11 +49,11 @@
 @font-face{font-family:"Alegreya Sans";font-style:normal;font-weight:500 600;font-display:swap;size-adjust:114%;src:url(fonts/alegreya-sans-latin-ext-500-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
 @font-face{font-family:"Alegreya Sans";font-style:normal;font-weight:700 900;font-display:swap;size-adjust:114%;src:url(fonts/alegreya-sans-latin-700-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 @font-face{font-family:"Alegreya Sans";font-style:normal;font-weight:700 900;font-display:swap;size-adjust:114%;src:url(fonts/alegreya-sans-latin-ext-700-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
-:root{--paper:#f7f7f4;--ink:#1f1d1a;--muted:#595752;--line:#d6d5ce;--card:#ffffff;--accent:#24466e;--accent-t:#fff;--btn:#fff;--btn-on:#1f1d1a;--btn-on-t:#fff;--suave:#ededea;
+:root{--paper:#f7f7f4;--ink:#1f1d1a;--muted:#595752;--line:#d6d5ce;--card:#ffffff;--accent:#1f5f5b;--accent-t:#fff;--btn:#fff;--btn-on:#1f1d1a;--btn-on-t:#fff;--suave:#ededea;
   --d-cons:#a39d91;--d-tinta:#1f1d1a;--d-act:#1c5bc8;--d-marca:#b3261e;--d-fondo:#fffdf8;--esc:1;color-scheme:light}
-:root[data-tema="oscuro"]{--paper:#13171d;--ink:#ece7dc;--muted:#aaa499;--line:#303845;--card:#1b2129;--accent:#93b5ea;--accent-t:#0d1a2c;--btn:#232b35;--btn-on:#ece7dc;--btn-on-t:#13171d;--suave:#232b35;
+:root[data-tema="oscuro"]{--paper:#13171d;--ink:#ece7dc;--muted:#aaa499;--line:#303845;--card:#1b2129;--accent:#6cbdb4;--accent-t:#0f1f1d;--btn:#232b35;--btn-on:#ece7dc;--btn-on-t:#13171d;--suave:#232b35;
   --d-cons:#5f6876;--d-tinta:#ece7dc;--d-act:#7fb0ff;--d-marca:#ff8a80;--d-fondo:#1b2129;color-scheme:dark}
-@media (prefers-color-scheme:dark){:root:not([data-tema="claro"]){--paper:#13171d;--ink:#ece7dc;--muted:#aaa499;--line:#303845;--card:#1b2129;--accent:#93b5ea;--accent-t:#0d1a2c;--btn:#232b35;--btn-on:#ece7dc;--btn-on-t:#13171d;--suave:#232b35;
+@media (prefers-color-scheme:dark){:root:not([data-tema="claro"]){--paper:#13171d;--ink:#ece7dc;--muted:#aaa499;--line:#303845;--card:#1b2129;--accent:#6cbdb4;--accent-t:#0f1f1d;--btn:#232b35;--btn-on:#ece7dc;--btn-on-t:#13171d;--suave:#232b35;
   --d-cons:#5f6876;--d-tinta:#ece7dc;--d-act:#7fb0ff;--d-marca:#ff8a80;--d-fondo:#1b2129;color-scheme:dark}}
 :root[data-letra="grande"]{--esc:1.14}:root[data-letra="muy-grande"]{--esc:1.3}
 @media (pointer:coarse){:root{--esc:var(--esc-sis,1.2)}:root[data-letra="grande"]{--esc:calc(var(--esc-sis,1.2) * 1.15)}:root[data-letra="muy-grande"]{--esc:calc(var(--esc-sis,1.2) * 1.3)}}
@@ -88,7 +88,7 @@ h1{font:600 calc(32px * var(--esc))/1.1 Alegreya,Georgia,serif;margin:6px 0 4px}
 h2{font:600 calc(24px * var(--esc))/1.15 Alegreya,Georgia,serif;margin:18px 0 8px}
 h3{font-size:calc(15px * var(--esc));margin:14px 0 6px}
 /* Portada */
-.banda{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:center;background:var(--accent);color:var(--accent-t);border-radius:18px;padding:18px 20px;margin-top:6px}
+.banda{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:center;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:18px;padding:18px 20px;margin-top:6px}
 .banda h1{margin:0}
 .banda p{margin:6px 0 0;opacity:.92;max-width:560px}
 .banda svg{width:110px;height:110px}
@@ -238,9 +238,9 @@ label.fila{cursor:pointer}
 /* 3.45 · Cifras de altura de mayúscula y del mismo ancho (las medidas en cm quedan en columna); los títulos en Alegreya conservan las suyas */
 body{font-variant-numeric:lining-nums tabular-nums}
 </style>
-<link rel="stylesheet" href="comun/estilos.css?r=3.79">
-<style>:root{--ik-accent:#24466e}</style>
-<script src="comun/cabeza.js?r=3.79"></script>
+<link rel="stylesheet" href="comun/estilos.css?r=3.80">
+<style>:root{--ik-accent:#1f5f5b}</style>
+<script src="comun/cabeza.js?r=3.80"></script>
 </head>
 <body>
 <a class="saltar" href="#principal">Saltar al contenido</a>
@@ -314,7 +314,7 @@ body{font-variant-numeric:lining-nums tabular-nums}
 <div class="barra-act" id="barra-act" hidden role="status">Actualizando a la versión nueva…</div>
 <p class="sr-only" id="anuncio" aria-live="polite"></p>
 <script>if(EN)document.write('<script src="en-textos.js?v='+(document.querySelector('meta[name="app-version"]')||{content:""}).content+'"><\/script>')</script>
-<script src="comun/inicio.js?r=3.79"></script>
+<script src="comun/inicio.js?r=3.80"></script>
 <script>
 /* Tramos que se repasan con rotulador en las estrellas 6 y 7, sacados de las figuras del libro y ajustados a los cruces
    exactos de las líneas de construcción (la prueba de geometría comprueba que cada extremo es un cruce).
@@ -1163,7 +1163,7 @@ const LOSETAS = (function () {
 })();
 if (typeof module !== 'undefined') module.exports = LOSETAS;
 </script>
-<script src="comun/kit.js?r=3.79"></script>
+<script src="comun/kit.js?r=3.80"></script>
 <script>
 /* ===== Estrellas · el porqué escrito a mano para cada paso (3.18) · © 2026 Carlos Moreno Otto =====
    Un texto propio por paso, en español e inglés, para los patrones de los dos libros de Eric Broug. Explica la geometría
@@ -1699,7 +1699,7 @@ const HANKIN = (function () {
 })();
 if (typeof module !== 'undefined') module.exports = HANKIN;
 </script>
-<script src="comun/motor.js?r=3.79"></script>
-<script src="comun/ajustes.js?r=3.79"></script>
+<script src="comun/motor.js?r=3.80"></script>
+<script src="comun/ajustes.js?r=3.80"></script>
 </body>
 </html>

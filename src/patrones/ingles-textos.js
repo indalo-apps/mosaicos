@@ -1410,6 +1410,7 @@ const TEXTOS_EN = {"¿Cómo la quieres terminar?":"How do you want to finish it?
 "Color de la cinta":"Strap colour",
 "Color del contorno":"Outline colour",
 "Como la paleta":"Like the palette",
+"Cinta blanca":"White strap",
 "Zaguán, Sevilla":"Entrance hall, Seville",
 "Lado corto del rectángulo (cm)":"Short side of the rectangle (cm)",
 "Pieza de lado corto # cm · lado largo # cm. En tu papel caben unas # columnas y # filas de piezas.":"Piece with a # cm short side · # cm long side. About # columns and # rows of pieces fit on your paper.",

@@ -4,6 +4,7 @@
    herramientas/version.js añade aquí cada versión (en español y en inglés). */
 const NOV=(function(){
   const NOVEDADES_EN=[
+    ["3.69",["Choose at the start how to finish each star: as tilework or as interlace. With interlace, the drawing has two more steps: giving the band width and interlacing it.","The seven stars and the Chella rosette can be finished as an interlaced band (before, only Fez)."]],
     ["3.68",["📍 Qarawiyyin Mosque (Fez): corrected coordinates in the map of places"]],
     ["3.67",["Fez: choose the band width and download the template or practice sheet from Transfer."]],
     ["3.66",["🏛 Map of places: each building links to its entry at the Museum With No Frontiers, Archnet or Wikipedia","🧱 Fez and Marrakesh: real zellij panels at the Batha Museum (twelve- and sixteen-pointed stars) to see the original"]],
@@ -121,6 +122,7 @@ const NOV=(function(){
     ["1.1",["📲 Installs on your phone like an app","📶 Works offline","🔄 Updates itself"]],
   ];
   const NOVEDADES_ES=[
+    ["3.69",["Elige al empezar cómo terminar cada estrella: como alicatado o como lazo. Con lazo, el trazado lleva dos pasos más: dar ancho a la cinta y entrelazarla.","Las siete estrellas y el rosetón de Chella se pueden terminar como cinta entrelazada (antes, solo Fez)."]],
     ["3.68",["📍 Mezquita Qarawiyyin (Fez): coordenadas corregidas en el mapa de lugares"]],
     ["3.67",["Fez: elige el ancho de la cinta y descarga la plantilla o la hoja de práctica desde Calcar."]],
     ["3.66",["🏛 Mapa de lugares: cada edificio enlaza con su ficha en el Museo Sin Fronteras (en español), en Archnet o en Wikipedia","🧱 Fez y Marrakech: alicatados reales del Museo Batha (estrellas de doce y de dieciséis) para ver la pieza original"]],

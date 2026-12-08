@@ -307,11 +307,11 @@
     const forma = p => suelto(p) ? (p.libro === 2 ? 'Rosetón suelto' : `Círculo en ${p.div} partes`) : COL.piezaTxt(p);
     main.innerHTML = `
       <section class="banda"><div><h1>${esc(COL.nombre)}</h1><p>${esc(L.corto || L.texto)}</p></div>${miniLineas(portada).replace('class="dib"', 'class="dib" style="--d-tinta:var(--accent-t);color:var(--accent-t)"')}</section>
-      ${u ? `<a class="seguir" href="#e/${u.id}/${EST.ultimo.etapa}">${mini(u)}<span><small>Seguir donde lo dejaste</small><b>${esc(u.nombre)}</b> · ${ETAPA[EST.ultimo.etapa] || 'Trazar'}${EST.ultimo.etapa === 'trazar' && PP(u.id).paso ? `, paso ${PP(u.id).paso} de ${u.pasos.length}` : ''}</span></a>` : ''}
+      ${u ? `<a class="seguir" href="#e/${u.id}/${EST.ultimo.etapa}">${mini(u)}<span><small>Seguir donde lo dejaste</small><b>${esc(u.nombre)}</b> · ${ETAPA[EST.ultimo.etapa] || 'Trazar'}${EST.ultimo.etapa === 'trazar' && PP(u.id).paso ? `, paso ${PP(u.id).paso} de ${u.pasos.length + (u.cintaTrazado && PP(u.id).acabado === 'lazo' ? 2 : 0)}` : ''}</span></a>` : ''}
       ${LB ? `<div class="libros-sel mt" role="group" aria-label="Libro">${Object.keys(LB).map(Number).map(k => `<button data-libro="${k}" aria-pressed="${k === libro}"><span class="lb-n">${LB[k].boton}</span><span class="lb-c">${PATS.filter(p => (p.libro || 1) === k).length} dibujos</span></button>`).join('')}</div>` : ''}
       ${grupos.map(([tit, gr]) => `<h2>${tit}</h2>
       <ul class="galeria">${gr.map(p => `<li><a class="tarjeta" href="#e/${p.id}/${entrada(p)}">${mini(p)}<span><b><span class="num">${p.n}</span>${esc(p.nombre)}</b><span class="lugar">${esc(p.lugar)}, ${esc(p.ciudad)} · ${esc(COL.fechaLista(p))}</span>
-        <span class="datos">${COL.deMosaicos ? '' : `<span>${p.pasos.length} ${p.pasos.length === 1 ? 'paso' : 'pasos'}</span>`}<span>${esc(forma(p))}</span>${COL.deMosaicos ? '' : dif(p)}</span>${hechos(p.id)}</span></a></li>`).join('')}</ul>`).join('')}
+        <span class="datos">${COL.deMosaicos ? '' : `<span>${p.pasos.length} ${p.pasos.length === 1 ? 'paso' : 'pasos'}</span>`}<span>${esc(forma(p))}</span>${COL.deMosaicos ? '' : dif(p)}${p.cintaTrazado ? '<span class="tambien-lazo"><span aria-hidden="true">➰</span> También en lazo</span>' : ''}</span>${hechos(p.id)}</span></a></li>`).join('')}</ul>`).join('')}
       ${COL.notaLista ? COL.notaLista(libro, lista) : ''}
       ${typeof HANKIN !== 'undefined' ? `<section class="consejos hk-sec"><h2>Explorar: el ángulo de las estrellas</h2><p class="sobre-col">Con una red de polígonos y un solo ángulo salen familias enteras de estrellas (método de Hankin). Mueve el ángulo y mira cómo se abren o se afilan. En «Tu estrella» eliges las puntas y te la llevas al papel.</p><div class="ops"><button id="btn-hankin">⭐ Explorar el ángulo</button><button id="btn-tu-estrella">✏️ Crea tu estrella</button></div></section>` : ''}
       <section class="consejos"><h2>Antes de empezar</h2>${L.corto ? `<p class="sobre-col">${esc(L.texto)}</p>` : ''}<ul>${COL.consejos(libro)}</ul></section>`;
@@ -520,22 +520,32 @@
     const ultimo = eje.length - 1;
     return [prolongar(eje[0], eje[1]), ...eje.slice(1, ultimo), prolongar(eje[ultimo], eje[ultimo - 1])];
   }
+  let nCinta = 0;
+  // 3.69 · Los lazos cerrados no se prolongan: su eje ya vuelve al punto de partida
+  const ejeDe = (c, ancho) => c.cerrada ? c.eje : prolongarEje(c.eje, ancho);
   function dibujarCinta({ borde, cintas }, ancho, lazo, papel = false) {
+    const idLimite = 'cinta-limite-' + ++nCinta;
     const interior = ancho * INTERIOR_CINTA;
-    const ejes = cintas.map(c => el(GEO.poli(prolongarEje(c.eje, ancho)), '')).join('');
+    const ejes = cintas.map(c => el(GEO.poli(ejeDe(c, ancho)), '')).join('');
     const bordes = s => `<g stroke="var(--d-tinta)" stroke-width="${f(ancho)}">${s}</g>`;
     const relleno = s => `<g stroke="var(--d-fondo)" stroke-width="${f(interior)}">${s}</g>`;
     const cruces = lazo ? puentesCinta(cintas, ancho).map(([a, b]) => bordes(el(GEO.seg(...a), '')) + relleno(el(GEO.seg(...b), ''))).join('') :
       `<g stroke="var(--d-act)" stroke-width=".0025" stroke-dasharray=".009 .008">${ejes}</g>`;
-    return `<defs><clipPath id="cinta-limite">${el(borde, '')}</clipPath></defs>
+    return `<defs><clipPath id="${idLimite}">${el(borde, '')}</clipPath></defs>
       ${papel ? '' : el(borde, '', ' fill="color-mix(in srgb, var(--d-act) 12%, var(--d-fondo))"')}
-      <g clip-path="url(#cinta-limite)" fill="none" stroke-linejoin="round"><g class="cinta-ejes">${bordes(ejes)}${relleno(ejes)}</g><g class="cinta-cruces">${cruces}</g></g>${el(borde, 't0')}`;
+      <g clip-path="url(#${idLimite})" fill="none" stroke-linejoin="round"><g class="cinta-ejes">${bordes(ejes)}${relleno(ejes)}</g><g class="cinta-cruces">${cruces}</g></g>${el(borde, 't0')}`;
   }
 
   function trazar(pat) {
     const st = PP(pat.id), N = pat.pasos.length;
-    let pos = Math.min(st.paso || 0, N), lapiz = st.lapiz !== false, dv = -1;
-    let acabado = 'lineas', cinta;
+    // 3.69 · Acabado elegido en «El objetivo»: alicatado (piezas de colores) o lazo (cinta entrelazada).
+    // Con lazo, el trazado lleva dos pasos más: dar ancho a la cinta y entrelazarla.
+    const conLazo = !!pat.cintaTrazado;
+    let acabado = conLazo && st.acabado === 'lazo' ? 'lazo' : 'alicatado', cinta;
+    const NT = () => N + (acabado === 'lazo' ? 2 : 0);
+    const modoCinta = q => acabado === 'lazo' && q > N ? (q === N + 1 ? 'ancho' : 'lazo') : null;
+    let pos = Math.min(st.paso || 0, NT()), lapiz = st.lapiz !== false, dv = -1;
+    const geometriaCinta = () => cinta ||= pat.cintaTrazado(CARAS.calcular(pat).caras);
     const DV = pat.division || [];
     $('etapa').innerHTML = `
       <div class="cz">
@@ -544,10 +554,10 @@
           <section class="tarj" aria-labelledby="paso-t">
             <div class="cuenta"><h2 id="paso-t" tabindex="-1" style="margin:0"></h2><span id="paso-n"></span></div>
             <div class="puntos" id="puntos" aria-hidden="true">${'<i></i>'.repeat(N + 1)}</div>
-            ${pat.cintaTrazado ? `<fieldset class="cinta-col" id="acabado-cinta" hidden><legend>Cinta entrelazada</legend>
-              <div class="ops"><button type="button" data-acabado="lineas">Líneas</button><button type="button" data-acabado="ancho">Dar ancho</button><button type="button" data-acabado="lazo">Entrelazar</button></div>
-              ${controlAnchoCinta()}
-            </fieldset>` : ''}
+            ${conLazo ? `<fieldset class="acabado-sel" id="acabado-sel" hidden><legend>¿Cómo la quieres terminar?</legend>
+              <div class="acabado-ops">${[['alicatado', 'Alicatado', 'Piezas de colores'], ['lazo', 'Lazo', 'Cinta entrelazada']].map(([v, t, d]) =>
+                `<button type="button" data-acabado="${v}"><svg class="dib" viewBox="-1.08 -1.08 2.16 2.16" aria-hidden="true">${v === 'lazo' ? dibujarCinta(geometriaCinta(), .07, true) : bordeSVG(pat, 'fill="none" stroke="var(--d-cons)" stroke-width="1" vector-effect="non-scaling-stroke"') + tintaFinal(pat)}</svg><span><b>${t}</b><small>${d}</small></span></button>`).join('')}</div>
+            </fieldset>${controlAnchoCinta()}` : ''}
             <p class="texto-paso" id="paso-txt" aria-live="polite"></p>
             <div class="nav"><button id="ant">‹ Anterior</button><button class="prim" id="sig">Siguiente ›</button></div>
             <div class="comprueba mt" id="comprueba" hidden></div>
@@ -581,18 +591,19 @@
     DIBUJO.encendida.casilla($('encendida'), { valor: () => EST.encendida !== false, poner: v => { EST.encendida = v; guardar(); } });
     $('ver-lapiz').onchange = e => { lapiz = st.lapiz = e.target.checked; guardar(); pintar(false); };
     $('hecho-papel').checked = !!st.enPapel; $('hecho-papel').onchange = e => { st.enPapel = e.target.checked; guardar(); };
-    const selectorCinta = $('acabado-cinta');
-    const anchoCinta = selectorCinta && enlazarAnchoCinta(st, pintarCinta);
-    if (selectorCinta) selectorCinta.onclick = e => {
+    const selectorAcabado = $('acabado-sel');
+    const anchoCinta = conLazo && enlazarAnchoCinta(st, () => pintarCinta(modoCinta(pos) || 'lazo'));
+    if (selectorAcabado) selectorAcabado.onclick = e => {
       const boton = e.target.closest('[data-acabado]');
       if (!boton) return;
-      acabado = boton.dataset.acabado;
-      pintar(false);
+      acabado = st.acabado = boton.dataset.acabado;
+      // Con lazo, Calcar abre con la plantilla de la cinta; con alicatado, deja la que hubiera salvo la de cinta
+      if (acabado === 'lazo') { st.plantilla = 'cinta'; EST.pestPapel = 'plantillas'; } else if (st.plantilla === 'cinta') st.plantilla = 'dibujo';
+      guardar(); pintar(false);
     };
-    function pintarCinta() {
-      cinta ||= pat.cintaTrazado(CARAS.calcular(pat).caras);
-      mostrarAnchoCinta(anchoCinta, medidas(pat));
-      dib.innerHTML = dibujarCinta(cinta, anchoCinta.valueAsNumber / 100, acabado === 'lazo');
+    function pintarCinta(modo) {
+      if (pos > N) mostrarAnchoCinta(anchoCinta, medidas(pat));
+      dib.innerHTML = dibujarCinta(geometriaCinta(), anchoCinta.valueAsNumber / 100, modo === 'lazo');
     }
     function pintarDivision(anim) {
       const p = DV[dv];
@@ -605,61 +616,70 @@
       $('ant').disabled = false; $('ant').textContent = dv === 0 ? '‹ Volver al paso 1' : '‹ Anterior';
       $('sig').textContent = dv === DV.length - 1 ? 'Volver al paso 1 ›' : 'Siguiente ›';
       $('como-div').hidden = true; $('fila-lapiz').hidden = true; $('fila-hecho').hidden = true; $('med-paso').hidden = true;
-      if (selectorCinta) selectorCinta.hidden = true;
+      if (selectorAcabado) { selectorAcabado.hidden = true; $('ancho-cinta').hidden = true; }
     }
     function pintar(anim) {
       if (dv >= 0) return pintarDivision(anim);
       $('ant').textContent = '‹ Anterior';
-      if ($('puntos').children.length !== N + 1) $('puntos').innerHTML = '<i></i>'.repeat(N + 1);
+      if ($('puntos').children.length !== NT() + 1) $('puntos').innerHTML = '<i></i>'.repeat(NT() + 1);
       $('como-div').hidden = !(pos === 1 && DV.length);
-      const objetivo = pos === 0, p = pat.pasos[pos - 1] || {}, fin = !!p.fin;
+      const mc = modoCinta(pos), objetivo = pos === 0, p = mc ? pat.pasos[N - 1] : pat.pasos[pos - 1] || {};
+      const fin = !!p.fin && (acabado !== 'lazo' || pos === NT()), finLineas = !!p.fin && !fin;
       const sl = suelto(pat);
-      const instruccionCinta = selectorCinta && fin && ACABADO_CINTA[acabado];
+      const instruccionCinta = mc && ACABADO_CINTA[mc];
       dib.setAttribute('viewBox', vb(sl ? 1.17 : objetivo || p.rep ? pat.vistaRep : pat.vista));
-      const Mm = verMed && !objetivo && !p.rep && !fin ? medidas(pat) : null;
-      dib.innerHTML = objetivo && sl ? bordeSVG(pat, 'fill="none" stroke="var(--d-cons)" stroke-width="1" vector-effect="non-scaling-stroke"') + tintaFinal(pat) : objetivo ? mosaico(pat, pat.vistaRep, { bordes: true }) : p.rep ? mosaico(pat, pat.vistaRep, { bordes: true, resaltar: true, anim }) : capas(pat, pos - 1, { anim, lapiz: fin ? lapiz : true }) + (fin && !sl ? el(pat.borde, 'borde') : '') + (Mm && Mm.ok ? rotulosMedidas(pat, pos - 1, Mm) : '');
-      dib.setAttribute('aria-label', objetivo ? (sl ? `${pat.nombre} terminada: el objetivo` : `${pat.nombre}: el objetivo, la pieza repetida formando el mosaico`) : `Paso ${pos} de ${N}: ${p.txt}`);
+      const Mm = verMed && !objetivo && !p.rep && !fin && !finLineas && !mc ? medidas(pat) : null, k = Math.min(pos, N);
+      dib.innerHTML = objetivo && sl ? bordeSVG(pat, 'fill="none" stroke="var(--d-cons)" stroke-width="1" vector-effect="non-scaling-stroke"') + tintaFinal(pat) : objetivo ? mosaico(pat, pat.vistaRep, { bordes: true }) : p.rep ? mosaico(pat, pat.vistaRep, { bordes: true, resaltar: true, anim }) : capas(pat, k - 1, { anim, lapiz: fin || finLineas ? lapiz : true }) + (fin && !sl ? el(pat.borde, 'borde') : '') + (Mm && Mm.ok ? rotulosMedidas(pat, k - 1, Mm) : '');
+      dib.setAttribute('aria-label', objetivo ? (sl ? `${pat.nombre} terminada: el objetivo` : `${pat.nombre}: el objetivo, la pieza repetida formando el mosaico`) : `Paso ${pos} de ${NT()}: ${p.txt}`);
       $('paso-t').textContent = objetivo ? '★ El objetivo' : fin ? '✓ Terminado' : `Paso ${pos}`;
-      $('paso-n').textContent = objetivo ? `${N} pasos` : `${pos} de ${N}`;
+      $('paso-n').textContent = objetivo ? `${NT()} pasos` : `${pos} de ${NT()}`;
       $('paso-txt').textContent = objetivo && sl ? 'Así queda la estrella terminada. Ten a mano compás, regla, lápiz y un rotulador, y pulsa «Empezar».' : objetivo ? `Así queda el mosaico: ${nombrePieza(pat)} marcado a rayas es la pieza que vas a dibujar; luego se repite. Ten a mano compás, regla, lápiz, un rotulador y papel vegetal, y pulsa «Empezar».` : p.txt;
-      if (selectorCinta) {
-        selectorCinta.hidden = !fin;
-        $('ancho-cinta').hidden = !instruccionCinta;
-        selectorCinta.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.acabado === acabado));
+      if (selectorAcabado) {
+        selectorAcabado.hidden = !objetivo;
+        $('ancho-cinta').hidden = !mc;
+        selectorAcabado.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.acabado === acabado));
       }
-      if (instruccionCinta) {
-        pintarCinta();
-        dib.setAttribute('aria-label', acabado === 'lazo' ? 'La estrella de doce de Fez con cintas que pasan por encima y por debajo' : 'La estrella de doce de Fez con los bordes de las cintas y sus ejes a rayas');
+      if (finLineas) $('paso-txt').textContent = 'Las líneas están terminadas. Ahora vas a convertirlas en una cinta: en el paso siguiente le das ancho y en el último la entrelazas.';
+      if (mc) {
+        pintarCinta(mc);
+        dib.setAttribute('aria-label', mc === 'lazo' ? `${pat.nombre} con cintas que pasan por encima y por debajo` : `${pat.nombre} con los bordes de las cintas y sus ejes a rayas`);
         $('paso-txt').textContent = instruccionCinta;
+        if (mc === 'ancho') $('paso-t').textContent = `Paso ${pos} · Dar ancho`;
+      }
+      if (objetivo && acabado === 'lazo') {
+        // En El objetivo, una cinta algo más ancha que la de partida, para que se vea bien el entrelazado
+        dib.innerHTML = dibujarCinta(geometriaCinta(), Math.max(.045, anchoCinta.valueAsNumber / 100), true);
+        dib.setAttribute('aria-label', `${pat.nombre} terminada como lazo: el objetivo`);
+        $('paso-txt').textContent = 'Así queda terminada como lazo: una cinta que pasa por encima y por debajo en cada cruce. Primero trazas las líneas; al final les das ancho y las entrelazas. Ten a mano compás, regla, lápiz y un rotulador, y pulsa «Empezar».';
       }
       // 3.22 · Si se empieza por la obra, el objetivo es la obra: la hoja, el corte y el marco elegidos en «Tu papel»
-      if (objetivo && planObra(pat)) { const G = obraGeo(pat); if (G.ok) { const S = obraSVG(pat, G, true); dib.setAttribute('viewBox', S.vb); dib.innerHTML = S.cuerpo;
+      if (objetivo && acabado !== 'lazo' && planObra(pat)) { const G = obraGeo(pat); if (G.ok) { const S = obraSVG(pat, G, true); dib.setAttribute('viewBox', S.vb); dib.innerHTML = S.cuerpo;
         dib.setAttribute('aria-label', `${pat.nombre}: el objetivo, tu obra en una hoja de ${nCm(G.W)} × ${nCm(G.H)} cm`);
         $('paso-txt').textContent = (sl ? `Así quedará tu obra, en una hoja de ${nCm(G.W)} × ${nCm(G.H)} cm.` : `Así quedará tu obra: ${nCm(G.cols)} × ${nCm(G.filas)} repeticiones en una hoja de ${nCm(G.W)} × ${nCm(G.H)} cm.`) + ` Se traza con una ${tamTxt(pat, G.R, 'pieza de radio ')}.` + ' Ten a mano compás, regla, lápiz, un rotulador y papel vegetal, y pulsa «Empezar».'; } }
       $('puntos').querySelectorAll('i').forEach((x, k) => x.className = k === pos ? 'a' : k < pos ? 'y' : '');
-      const pq = objetivo ? '' : porqueDe(pat, pos - 1), ck = objetivo ? [] : comprobarDe(pat, pos - 1);
+      const pq = objetivo || mc ? '' : porqueDe(pat, pos - 1), ck = objetivo || mc ? [] : comprobarDe(pat, pos - 1);
       $('porque').hidden = !pq; $('porque').open = false; $('porque-txt').textContent = pq;
       $('comprueba').hidden = !ck.length; $('comprueba').innerHTML = ck.length ? '<p class="ok-t"><b>✓ Comprueba antes de seguir</b></p><ul>' + ck.map(t => `<li>${t}</li>`).join('') + '</ul>' : '';
       $('ant').disabled = pos === 0;
       $('sig').textContent = objetivo ? 'Empezar ›' : fin ? (sl ? 'Siguiente: calcar ›' : 'Siguiente: teselar ›') : 'Siguiente ›';
-      $('fila-lapiz').hidden = !fin || !!instruccionCinta; $('fila-hecho').hidden = !fin;
+      $('fila-lapiz').hidden = !(fin || finLineas) || !!mc; $('fila-hecho').hidden = !fin;
       // Medidas en cm de este paso, para el papel y el tamaño de pieza elegidos en «Tu papel»
-      const m = tarjetaMedidas(pat, pos - 1);
+      const m = mc ? '' : tarjetaMedidas(pat, pos - 1);
       $('med-paso').hidden = !m; $('med-paso').innerHTML = m;
       if (fin && !st.trazada) { st.trazada = true; }
       st.paso = pos; guardar();
     }
     const ir = (d, foco) => {
       if (dv >= 0) { dv += d; if (dv < 0 || dv >= DV.length) { dv = -1; pintar(false); } else pintar(d > 0); verTexto(foco); return; }
-      if (d > 0 && pos === N) {
-        if (selectorCinta && acabado !== 'lineas') {
+      if (d > 0 && pos === NT()) {
+        if (acabado === 'lazo') {
           st.plantilla = 'cinta';
           EST.pestPapel = 'plantillas';
           guardar();
         }
         location.replace('#e/' + pat.id + (suelto(pat) ? '/papel' : '/teselar')); return;
       }
-      const n = Math.max(0, Math.min(N, pos + d)); if (n === pos) return; pos = n; pintar(d > 0);
+      const n = Math.max(0, Math.min(NT(), pos + d)); if (n === pos) return; pos = n; pintar(d > 0);
       verTexto(foco);
     };
     // Que el texto del paso nuevo quede a la vista (bajo el dibujo fijo)
@@ -1653,7 +1673,7 @@
   }
   function cintaEnPapel(doc, { borde, cintas }, ancho, { cx, cy, R }, lazo = true) {
     const puntos = ps => ps.map(p => GEO.P(cx + p.x * R, cy - p.y * R));
-    const limite = puntos(borde.v), ejes = cintas.map(c => puntos(prolongarEje(c.eje, ancho)));
+    const limite = puntos(borde.v), ejes = cintas.map(c => puntos(ejeDe(c, ancho)));
     const mm = ancho * R * 10, gris = lazo ? .1 : .55;
     doc.conRecorte(limite, () => {
       ejes.forEach(e => doc.trazo(e, gris, mm));
@@ -1680,7 +1700,7 @@
         <div class="lienzo fijo" style="order:1"><div class="papel-vista" id="vista"></div></div>
       </div>`;
     etapaPapel(pat, modo);
-    let que = plantillas.some(([v]) => v === st.plantilla) ? st.plantilla : 'inicio', cinta;
+    let que = plantillas.some(([v]) => v === st.plantilla) ? st.plantilla : pat.cintaTrazado && st.acabado === 'lazo' ? 'cinta' : 'inicio', cinta;
     const anchoCinta = pat.cintaTrazado && enlazarAnchoCinta(st, pintar);
     const ancho = () => anchoCinta.valueAsNumber / 100;
     const geometriaCinta = () => cinta ||= pat.cintaTrazado(CARAS.calcular(pat).caras);

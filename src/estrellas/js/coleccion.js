@@ -28,7 +28,9 @@ const ESTRELLAS_COL = (function () {
       vista: Math.max(1.17, +(alcance(l) + 0.07).toFixed(2)), vistaRep: cuad ? 2.4 : 2.1
     }, AJUSTES[l.id] || {});
   }
-  const todos = () => PATRONES.concat(LOSETAS).map(convertir).map(p => typeof PORQUE_MANO !== "undefined" ? PORQUE_MANO.poner(p) : p).map(p => typeof PORQUE_EST !== "undefined" ? PORQUE_EST.poner(p) : p); // 3.10: porqué por reglas; 3.18: escrito a mano antes
+  // 3.69 · Los rosetones sueltos (las siete estrellas y Chella) se pueden terminar como cinta entrelazada
+  const conCinta = p => { if (!p.rep && !p.cintaTrazado && PATRONES.cintasDe) p.cintaTrazado = caras => PATRONES.cintasDe(caras); return p; };
+  const todos = () => PATRONES.concat(LOSETAS).map(convertir).map(conCinta).map(p => typeof PORQUE_MANO !== "undefined" ? PORQUE_MANO.poner(p) : p).map(p => typeof PORQUE_EST !== "undefined" ? PORQUE_EST.poner(p) : p); // 3.10: porqué por reglas; 3.18: escrito a mano antes
   return { convertir, todos };
 })();
 if (typeof module !== 'undefined') module.exports = ESTRELLAS_COL;

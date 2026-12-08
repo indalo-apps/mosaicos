@@ -69,17 +69,25 @@ async function axe(p, donde) {
         for (let k = 0; k < n; k++) await p.click('#sig');
         const t = await p.textContent('#paso-t'), s = await p.textContent('#sig');
         if (!/Terminado/.test(t) || !(LOS_IDS.includes(id) ? /teselar/ : /calcar/).test(s)) fallo(`${id}: al final de Trazar no sale «Terminado» y el siguiente destino (${s})`); else ok++;
-        if (id === 'fez') {
-          const dibujo = await p.locator('#dib').innerHTML();
-          await p.click('[data-acabado="ancho"]');
-          if (await p.locator('#dib .cinta-cruces polyline').count() !== 18) fallo('Fez: faltan los ejes de las cintas'); else ok++;
-          await p.locator('#ancho-cinta-r').press('End');
+        // 3.69 · «¿Cómo la quieres terminar?» en El objetivo: con lazo, dos pasos más (dar ancho y entrelazar)
+        if (await p.evaluate(i => !!PATS.find(q => q.id === i).cintaTrazado, id) && tema === 'light') {
+          for (let k = 0; k < n; k++) await p.click('#ant');
+          if (await p.isHidden('#acabado-sel')) fallo(`${id}: no sale «¿Cómo la quieres terminar?» en El objetivo`); else ok++;
           await p.click('[data-acabado="lazo"]');
-          if (await p.locator('#dib .cinta-cruces line').count() !== 192) fallo('Fez: faltan los puentes del entrelazado'); else ok++;
-          if (await p.locator('#dib .cinta-ejes g').first().getAttribute('stroke-width') !== '0.0400') fallo('Fez: el ancho no pasa de los ejes al entrelazado'); else ok++;
-          await axe(p, `Fez/entrelazado (${nombre})`);
-          await p.click('[data-acabado="lineas"]');
-          if (await p.locator('#dib').innerHTML() !== dibujo) fallo('Fez: no se recupera el dibujo de líneas'); else ok++;
+          const lazo = await p.locator('#dib .cinta-cruces line').count();
+          if ((await p.textContent('#paso-n')).trim() !== `${n + 2} pasos` || !lazo || (id === 'fez' && lazo !== 192)) fallo(`${id}: con lazo, El objetivo no enseña la cinta o no suma dos pasos`); else ok++;
+          for (let k = 0; k <= n; k++) await p.click('#sig');
+          if (!/Dar ancho/.test(await p.textContent('#paso-t')) || await p.isHidden('#ancho-cinta') || await p.locator('#dib .cinta-cruces polyline').count() < 1) fallo(`${id}: falta el paso «Dar ancho»`); else ok++;
+          if (id === 'fez' && await p.locator('#dib .cinta-cruces polyline').count() !== 18) fallo('Fez: faltan los ejes de las cintas'); else ok++;
+          await p.locator('#ancho-cinta-r').press('End');
+          await p.click('#sig');
+          const t2 = await p.textContent('#paso-t'), s2 = await p.textContent('#sig');
+          if (!/Terminado/.test(t2) || !/calcar/.test(s2) || await p.locator('#dib .cinta-cruces line').count() !== lazo) fallo(`${id}: el paso de entrelazar no termina el dibujo (${t2})`); else ok++;
+          if (await p.locator('#dib .cinta-ejes g').first().getAttribute('stroke-width') !== '0.0400') fallo(`${id}: el ancho no pasa de los ejes al entrelazado`); else ok++;
+          if (id === 'fez') await axe(p, `Fez/entrelazado (${nombre})`);
+          for (let k = 0; k < n + 2; k++) await p.click('#ant');
+          await p.click('[data-acabado="alicatado"]');
+          if ((await p.textContent('#paso-n')).trim() !== `${n} pasos`) fallo(`${id}: al volver a alicatado no quita los pasos del lazo`); else ok++;
         }
       }
       if (et === 'trazar' && tema === 'light') {

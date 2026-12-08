@@ -7,7 +7,7 @@
   Mosaicos · Lacería con regla y compás (Real Alcázar de Sevilla y la Alhambra)
   © 2026 Carlos Moreno Otto. Todos los derechos reservados.
 -->
-<meta name="app-version" content="3.68">
+<meta name="app-version" content="3.69">
 <meta name="theme-color" content="#1f5f5b" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#15191a" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -846,6 +846,17 @@ h3>svg.ic,legend>svg.ic{width:1.05em;height:1.05em}
 .cinta-col{border:1px solid var(--linea,rgba(0,0,0,.18));border-radius:12px;padding:6px 12px 10px;margin:0 0 12px}
 .cinta-col legend{font-weight:600;padding:0 4px}
 .ancho-cinta{margin-top:8px}
+/* 3.69 · «¿Cómo la quieres terminar?»: alicatado o lazo, en El objetivo de Trazar. La elegida lleva borde grueso y ✓ (no solo color) */
+.acabado-sel{border:0;padding:0;margin:0 0 12px;min-width:0}
+.acabado-sel legend{font-weight:600;padding:0;margin-bottom:6px}
+.acabado-ops{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.acabado-ops button{display:flex;flex-direction:column;align-items:center;gap:4px;min-height:44px;padding:8px 6px 10px;border:1px solid var(--linea,rgba(0,0,0,.18));border-radius:12px;background:var(--card,transparent);color:inherit;font:inherit;text-align:center;cursor:pointer;position:relative}
+.acabado-ops button svg{width:min(96px,100%);height:auto;aspect-ratio:1}
+.acabado-ops button span{display:flex;flex-direction:column;line-height:1.2}
+.acabado-ops button small{opacity:.8}
+.acabado-ops button[aria-pressed="true"]{border:3px solid var(--accent);padding:6px 4px 8px}
+.acabado-ops button[aria-pressed="true"]::after{content:"✓";position:absolute;top:4px;right:8px;font-weight:700;color:var(--accent-t,var(--accent))}
+.tambien-lazo{white-space:nowrap}
 .ancho-cinta>div{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 10px}
 .ancho-cinta input{display:block;width:100%;height:44px;margin:0;accent-color:var(--accent)}
 .cinta-c input[type=color]{inline-size:44px;block-size:44px;padding:2px;border-radius:8px;flex:none}
@@ -6319,6 +6330,7 @@ velar();
    herramientas/version.js añade aquí cada versión (en español y en inglés). */
 const NOV=(function(){
   const NOVEDADES_EN=[
+    ["3.69",["Choose at the start how to finish each star: as tilework or as interlace. With interlace, the drawing has two more steps: giving the band width and interlacing it.","The seven stars and the Chella rosette can be finished as an interlaced band (before, only Fez)."]],
     ["3.68",["📍 Qarawiyyin Mosque (Fez): corrected coordinates in the map of places"]],
     ["3.67",["Fez: choose the band width and download the template or practice sheet from Transfer."]],
     ["3.66",["🏛 Map of places: each building links to its entry at the Museum With No Frontiers, Archnet or Wikipedia","🧱 Fez and Marrakesh: real zellij panels at the Batha Museum (twelve- and sixteen-pointed stars) to see the original"]],
@@ -6436,6 +6448,7 @@ const NOV=(function(){
     ["1.1",["📲 Installs on your phone like an app","📶 Works offline","🔄 Updates itself"]],
   ];
   const NOVEDADES_ES=[
+    ["3.69",["Elige al empezar cómo terminar cada estrella: como alicatado o como lazo. Con lazo, el trazado lleva dos pasos más: dar ancho a la cinta y entrelazarla.","Las siete estrellas y el rosetón de Chella se pueden terminar como cinta entrelazada (antes, solo Fez)."]],
     ["3.68",["📍 Mezquita Qarawiyyin (Fez): coordenadas corregidas en el mapa de lugares"]],
     ["3.67",["Fez: elige el ancho de la cinta y descarga la plantilla o la hoja de práctica desde Calcar."]],
     ["3.66",["🏛 Mapa de lugares: cada edificio enlaza con su ficha en el Museo Sin Fronteras (en español), en Archnet o en Wikipedia","🧱 Fez y Marrakech: alicatados reales del Museo Batha (estrellas de doce y de dieciséis) para ver la pieza original"]],

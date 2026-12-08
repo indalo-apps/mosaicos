@@ -29,30 +29,44 @@ const PATRONES = (function () {
   const inicio = (n, a0, extra) => ({ txt: `Traza una circunferencia y divídela en ${n === 10 ? 'diez' : 'doce'} partes iguales con ${n / 2} diámetros.${extra || ''}`, cons: [circ(P(0, 0), 1), ...diametros(n, a0)], inicio: true });
   const L = [];
 
-  // Las caras ya comparten un vértice en cada cruce del dibujo terminado.
-  function cintasFez(caras, borde) {
-    const lados = cadena(borde.v, true);
+  // 3.69 · La cinta entrelazada de cualquier estrella suelta (antes solo Fez).
+  // Las caras ya comparten un vértice en cada cruce del dibujo terminado. El borde es un polígono (Fez: el hexágono)
+  // o, si no se da, la circunferencia de partida. Las cintas que no tocan el borde son lazos cerrados.
+  const CIRCULO = poli([...Array(360)].map((_, k) => cp(k)), true);
+  function cintasDe(caras, borde) {
+    const lados = borde ? cadena(borde.v, true) : null;
     const enLado = (p, l) => Math.abs(G.crs(sub(l.b, l.a), sub(p, l.a))) < 2e-6;
+    const enBorde = p => lados ? lados.some(l => enLado(p, l)) : Math.abs(len(p) - 1) < 2e-6;
+    const tramoDeBorde = (p, q) => lados ? lados.some(l => enLado(p, l) && enLado(q, l)) : enBorde(p) && enBorde(q) && dist(p, q) < .05;
+    // Vértices casi iguales (cruces calculados por dos caminos) cuentan como uno solo
+    const unicos = [];
+    const uno = p => unicos.find(q => dist(p, q) < 1e-5) || (unicos.push(p), p);
     const vecinos = new Map();
-    for (const { v } of caras) v.forEach((p, i) => {
+    for (const { v: v0 } of caras) v0.map(uno).forEach((p, i, v) => {
       const q = v[(i + 1) % v.length];
-      if (lados.some(l => enLado(p, l) && enLado(q, l))) return;
+      if (p === q) return;
+      if (tramoDeBorde(p, q)) return;
       if (!vecinos.has(p)) vecinos.set(p, new Set());
       if (!vecinos.has(q)) vecinos.set(q, new Set());
       vecinos.get(p).add(q);
       vecinos.get(q).add(p);
     });
-    const extremos = new Set([...vecinos.keys()].filter(p => lados.some(l => enLado(p, l))));
+    const extremos = new Set([...vecinos.keys()].filter(enBorde));
     const salidas = [...extremos].flatMap(p => [...vecinos.get(p)].map(q => [p, q]));
     const direccion = (p, q) => mul(sub(q, p), 1 / dist(p, q));
+    const recorridos = new Set(), clave = (p, q) => `${p.x},${p.y}>${q.x},${q.y}`;
     const cintas = [], cruces = new Map();
-    while (salidas.length) {
-      let [a, b] = salidas.pop();
-      const cinta = { eje: [a], cruces: [], enlaces: [] };
+    // Sigue una cinta desde el tramo a → b hasta el borde o hasta volver al tramo del que salió
+    function seguir(a, b, cerrada) {
+      const cinta = { eje: [a], cruces: [], enlaces: [], cerrada };
       cintas.push(cinta);
-      while (!extremos.has(b)) {
+      const a0 = a, b0 = b;
+      for (;;) {
+        recorridos.add(clave(a, b)); recorridos.add(clave(b, a));
+        if (!cerrada && extremos.has(b)) break;
         cinta.eje.push(b);
         const siguientes = [...vecinos.get(b)].filter(p => p !== a);
+        if (!siguientes.length) break;
         // En una equis se sigue recto; los vértices de dos tramos son dobleces.
         const d = direccion(a, b);
         const c = siguientes.reduce((mejor, p) => G.dot(d, direccion(b, p)) > G.dot(d, direccion(b, mejor)) ? p : mejor);
@@ -64,16 +78,18 @@ const PATRONES = (function () {
             paso.seno = otro.paso.seno = Math.abs(G.crs(paso.d, otro.paso.d));
             const cambio = (paso.orden + otro.paso.orden + 1) % 2;
             cinta.enlaces.push({ cinta: otro.cinta, cambio });
-            otro.cinta.enlaces.push({ cinta, cambio });
+            if (otro.cinta !== cinta) otro.cinta.enlaces.push({ cinta, cambio });
           } else cruces.set(b, { cinta, paso });
         }
         a = b;
         b = c;
+        if (cerrada && a === a0 && b === b0) break;
       }
-      cinta.eje.push(b);
-      const vuelta = salidas.findIndex(([p, q]) => p === b && q === a);
-      if (vuelta >= 0) salidas.splice(vuelta, 1);
+      if (!cerrada) cinta.eje.push(b);
     }
+    for (const [a, b] of salidas) if (!recorridos.has(clave(a, b))) seguir(a, b, false);
+    // Los lazos cerrados empiezan en un cruce, para que el primer tramo no quede partido
+    for (const [p, l] of vecinos) if (l.size === 4) for (const q of l) if (!recorridos.has(clave(p, q))) seguir(p, q, true);
 
     // Los cruces seguidos alternan a lo largo de cada cinta, y en cada equis
     // las dos cintas llevan fases opuestas. La primera cinta fija la fase del conjunto.
@@ -91,9 +107,9 @@ const PATRONES = (function () {
       }
     }
     return {
-      borde,
-      cintas: cintas.map(({ eje, cruces, fase }) => ({
-        eje, cruces: cruces.map(c => ({ ...c, encima: (fase + c.orden) % 2 === 0 }))
+      borde: borde || CIRCULO,
+      cintas: cintas.map(({ eje, cruces, fase, cerrada }) => ({
+        eje, cerrada, cruces: cruces.map(c => ({ ...c, encima: (fase + c.orden) % 2 === 0 }))
       }))
     };
   }
@@ -303,7 +319,7 @@ const PATRONES = (function () {
     L.push({ id: 'fez', n: 7, nombre: 'Estrella de doce de Fez', lugar: 'Mezquita Qarawiyyin', ciudad: 'Fez, Marruecos', fecha: '857', div: 12, giro: 60, marco: 'hexagono', dificultad: 3,
       // Los tramos redondeados a seis decimales se desvían ligeramente al girarlos.
       toleranciaVertices: 2e-6,
-      cintaTrazado: caras => cintasFez(caras, hexR),
+      cintaTrazado: caras => cintasDe(caras, hexR),
       intro: 'La más completa del libro: una estrella de doce puntas rodeada de estrellas de seis, dentro de un hexágono. Son veinte pasos; tómatelo con calma.',
       pasos: [
         inicio(12, 90, ' Uno de ellos, vertical.'),
@@ -333,6 +349,9 @@ const PATRONES = (function () {
   const A0 = { bagdad: 90, 'cairo-qaytbay': 90, konya: 0, delhi: 0, damasco: 0, 'cairo-hasan': 90, fez: 90 };
   L.forEach(p => { p.division = division(p.div, A0[p.id]); });
   L.division = division;
+  L.cintasDe = cintasDe;
+  // 3.69 · Todas las estrellas sueltas se pueden terminar como cinta entrelazada (Fez, con su hexágono)
+  L.forEach(p => { if (!p.cintaTrazado) p.cintaTrazado = caras => cintasDe(caras); });
   return L;
 })();
 if (typeof module !== 'undefined') module.exports = PATRONES;

@@ -97,6 +97,18 @@ const P = id => PAT.find(p => p.id === id);
   comprobar([...cruces.values()].every(c => c.length === 2 && c[0].encima !== c[1].encima && c[0].seno > .49),
     'Fez: en cada cruce hay una cinta por encima y otra por debajo');
 }
+// 3.69 · Las siete estrellas se pueden terminar como cinta entrelazada: cada cinta alterna y en cada cruce una va por encima y otra por debajo
+for (const pat of PAT) {
+  const { cintas } = pat.cintaTrazado(CARAS.calcular(pat).caras), cr = new Map();
+  for (const c of cintas) {
+    comprobar(c.cruces.every((x, i) => i === 0 || x.encima !== c.cruces[i - 1].encima), `${pat.id}: una cinta no alterna en sus cruces`);
+    if (c.cerrada && c.cruces.length > 1) comprobar(c.cruces[0].encima !== c.cruces[c.cruces.length - 1].encima, `${pat.id}: un lazo cerrado no alterna al volver al principio`);
+    for (const x of c.cruces) { if (!cr.has(x.p)) cr.set(x.p, []); cr.get(x.p).push(x); }
+  }
+  const esperado = { bagdad: 30, 'cairo-qaytbay': 24, konya: 40, delhi: 20, damasco: 48, 'cairo-hasan': 30, fez: 96 }[pat.id];
+  comprobar(cr.size === esperado, `${pat.id}: la cinta tiene ${cr.size} cruces y se esperaban ${esperado}`);
+  comprobar([...cr.values()].every(l => l.length === 2 && l[0].encima !== l[1].encima && l[0].seno > .2), `${pat.id}: hay cruces de la cinta sin una por encima y otra por debajo`);
+}
 const dam = P('damasco').pasos;
 comprobar(Math.abs(dam[5].cons[0].r - 0.5976) < 1e-3, 'Damasco: el radio de la circunferencia del paso 6 debe ser 0,598 del radio de partida');
 comprobar(Math.abs(P('cairo-hasan').pasos[3].cons[0].r - Math.SQRT1_2) < 1e-9, 'Sultán Hasán: la circunferencia del paso 4 tiene radio √2/2');

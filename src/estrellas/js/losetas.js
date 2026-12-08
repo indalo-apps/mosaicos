@@ -346,7 +346,7 @@ const LOSETAS = (function () {
     const b = Math.SQRT2 - 1;                                   // donde las líneas del paso 2 llegan al borde: a 1 − b del centro
     const c = 1 - b, a3 = Math.atan2(c, 1) / G.R;               // ángulo de las líneas del paso 3
     const q = a => pol(0.5, a), v = (x, y) => P(0.5 * x, 0.5 * y);
-    L.push({ id: 'mustansiriya', libro: 2, n: 15, nivel: 3, nombre: 'Estrella de ocho de Mustansiriya', lugar: 'Madrasa al-Mustansiriya', ciudad: 'Bagdad, Irak', fecha: '1227', div: 8, giro: 90, marco: 'cuadrado', paginas: '76-80',
+    L.push({ id: 'mustansiriya', casiIguales: 0.05, libro: 2, n: 15, nivel: 3, nombre: 'Estrella de ocho de Mustansiriya', lugar: 'Madrasa al-Mustansiriya', ciudad: 'Bagdad, Irak', fecha: '1227', div: 8, giro: 90, marco: 'cuadrado', paginas: '76-80',
       intro: 'Una estrella de ocho puntas rodeada de ocho más pequeñas que se entrelazan con las de las losetas vecinas. Lleva muchas líneas: ve despacio.',
       pasos: [
         inicioCuadro(8),

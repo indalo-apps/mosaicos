@@ -263,5 +263,13 @@ if (!EST && !ALIC) {
     comprobar(t.cintas.length > 0 && t.cintas.every(c => c.cruces.every(x => x.seno > 0)), `${id}: la cinta del mosaico repetido sale vacía o con cruces sin ángulo`);
   }
 }
+// 3.75 · Piezas casi iguales (la construcción las deja a un 1–5 %): van en la misma familia
+for (const [id, antes, despues] of [['samarcanda', 57, 30], ['mustansiriya', 7, 6]]) {
+  const p = PAT.find(x => x.id === id); if (!p) continue;
+  const { caras, ngrupos } = CARAS.calcular(p), sin = CARAS.calcular(Object.assign({}, p, { id: id + '-sin', casiIguales: 0 }));
+  comprobar(sin.ngrupos === antes && ngrupos === despues, `${id}: ${antes} tipos de pieza sin juntar las casi iguales y ${despues} juntándolas (salen ${sin.ngrupos} y ${ngrupos})`);
+  const A = new Map(); caras.forEach(c => { const a = A.get(c.g) || [Infinity, 0]; A.set(c.g, [Math.min(a[0], Math.abs(c.A)), Math.max(a[1], Math.abs(c.A))]); });
+  comprobar([...A.values()].every(([m, M]) => M - m <= 0.05 * M + 1e-9), `${id}: en cada familia las áreas no se separan más de un 5 %`);
+}
 console.log(`${ok} comprobaciones bien, ${mal} mal`);
 process.exit(mal ? 1 : 0);

@@ -5,6 +5,7 @@
    herramientas/version.js añade aquí cada versión (en español y en inglés). */
 const NOV=(function(){
   const NOVEDADES_EN=[
+    ["3.83",["🎨 Twelve-point star of Fez: the strip on each side of the frame and the gap next to it were two pieces, but the app took them as one because a line stopped a millionth short of the edge. They are now painted separately and keep the colours you had"]],
     ["3.82",["🎨 Twelve-point star of Fez: the frame strips, the corner rhombuses, the background gaps and the small border pieces are separate pieces again when painting (3.72 joined them as if they were one)"]],
     ["3.81",["🎨 Paint, made clearer: three tabs by what you do (Colours, Touch up and On paper), a single “Shuffle” button and the rest folded under “Fine-tune”. Fewer palettes with no repeated names; the Alcázar and Alhambra ones from Martínez Vela's books are kept. A single list of painting batches, with each colour's share, and “Save image” next to the colours"]],
     ["3.80",["One action colour (green) across the four collections: the Alhambra, Stars and Rosettes no longer use another blue or green, and each collection is told apart by its mosaic. The Stars and Rosettes header is a light card, and the chosen book now looks like a selected tab, not a button. In every drawing, the screen title weighs more than «The goal» and the step titles."]],
@@ -136,6 +137,7 @@ const NOV=(function(){
     ["1.1",["📲 Installs on your phone like an app","📶 Works offline","🔄 Updates itself"]],
   ];
   const NOVEDADES_ES=[
+    ["3.83",["🎨 Estrella de doce de Fez: la tira de cada lado del marco y el hueco de al lado eran dos piezas, pero la app las tomaba por una sola porque un tramo se quedaba a una millonésima del borde. Ahora se pintan por separado y conservan los colores que tenías"]],
     ["3.82",["🎨 Estrella de doce de Fez: las tiras del marco, los rombos de las esquinas, los huecos del fondo y las piezas pequeñas del borde vuelven a ser piezas distintas al pintar (la 3.72 las juntaba como si fueran una sola)"]],
     ["3.81",["🎨 Pintar, más claro: tres pestañas por lo que se hace (Colores, Retocar y En papel), un solo botón «Barajar» y lo demás plegado en «Afinar». Menos paletas y sin nombres repetidos; se conservan las del Alcázar y la Alhambra de los libros de Martínez Vela. Una sola lista de tandas para pintar, con la parte de cada color, y «Guardar imagen» junto a los colores"]],
     ["3.80",["Un solo color de acción (el verde) en las cuatro colecciones: la Alhambra, Estrellas y Rosetas ya no llevan otro azul ni otro verde, y cada colección se distingue por su mosaico. La cabecera de Estrellas y Rosetas es una tarjeta clara, y «Estrellas ✓» se ve como pestaña elegida y no como botón. En cada dibujo, el título de la pantalla pesa más que «El objetivo» y los títulos de paso."]],

@@ -190,6 +190,13 @@ for (const f of precache.filter(f => f !== './')) comprobar(fs.existsSync(path.j
     comprobar(/Ocho de Lisboa a Rabat/.test(await p.textContent('#lug-ficha')), 'Mapa de lugares: el patrón compartido no figura en Rabat');
     const idx = require('../src/js/indice.js');
     comprobar(idx.length >= 50 && idx.filter(x => !x.ll).length <= 1, 'Índice: faltan patrones o lugares');
+    // 3.66 · Cada edificio con su ficha en la web (Museo Sin Fronteras, Archnet o Wikipedia) y piezas del museo
+    const sinWeb = idx.flatMap(x => x.lugares).filter(l => l.sitio && !(l.sitio.w && (l.sitio.w.mwnf || l.sitio.w.archnet || l.sitio.w.wiki))).map(l => l.sitio.n);
+    comprobar(!sinWeb.length, 'Mapa de lugares: edificios sin ficha en la web: ' + [...new Set(sinWeb)].join(', '));
+    await p.fill('#lug-buscar', ''); await p.click('#lug-lista [data-c="Fez"]');
+    const fez = await p.evaluate(() => [...document.querySelectorAll('#lug-ficha a[target="_blank"]')].map(a => a.href));
+    comprobar(fez.some(h => /museumwnf\.org.*monument;ISL;ma;Mon01;1;es$/.test(h)) && fez.some(h => /Mus01_C;31;es$/.test(h)), 'Mapa de lugares: Fez sin su ficha del Museo Sin Fronteras o sin el alizar del Museo Batha');
+    await axe0(p, 'Mapa de lugares (Fez, con enlaces)');
   }
   // 3.14 · Crea tu estrella, fotos por etapas, cuánta mezcla preparar y compara tu dibujo
   {

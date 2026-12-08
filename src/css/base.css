@@ -474,6 +474,10 @@ html{scroll-padding-top:var(--fijo,0px)}
 .lug-ubicacion a { color:var(--accent); }
 .lug-ubicacion summary { cursor:pointer; }
 .lug-ubicacion p { margin:0; color:var(--muted); }
+.lug-piezas { margin-top:0.35rem; font-size:0.88rem; }
+.lug-piezas-t { margin:0.2rem 0 0; font-weight:600; }
+.lug-piezas ul { margin:0; padding:0; list-style:none; }
+.lug-piezas a { display:block; min-height:44px; align-content:center; padding-block:0.2rem; color:var(--accent); }
 .lug-ciudades label { display:block; margin-top:0.65rem; font-size:0.9rem; }
 #lug-buscar { width:min(100%, 28rem); min-height:44px; margin-top:0.35rem; padding:0.45rem 0.65rem; border:1px solid var(--muted); border-radius:8px; background:var(--card); color:var(--ink); }
 #lug-resultados { margin:0.65rem 0; }

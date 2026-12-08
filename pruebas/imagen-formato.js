@@ -25,7 +25,7 @@ let mal = 0; const ok = (c, t) => { console.log((c ? '✓ ' : '✗ ') + t); if (
   }
   // Las listas: JPG apaga «Fondo» y se recuerda
   await p.goto(U + 'estrellas.html#e/fez/colorear'); await p.waitForTimeout(800);
-  await p.click('[data-pp="pincel"]'); await p.waitForTimeout(200); await p.selectOption('#img-op-t', 'transparente');
+  await p.click('[data-pp="paletas"]'); await p.waitForTimeout(200); await p.selectOption('#img-op-t', 'transparente');
   ok(await p.evaluate(() => JSON.parse(localStorage.getItem('mosaicos-imagen-v1')).transparente === true), 'Se recuerda «Transparente»');
   await p.selectOption('#img-op-f', 'jpg');
   ok(await p.isDisabled('#img-op-t') && /no admite transparencia/.test(await p.textContent('#img-op-n')), 'Con JPG, «Fondo» se desactiva y lo explica');

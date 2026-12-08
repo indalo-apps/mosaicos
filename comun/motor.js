@@ -556,7 +556,8 @@ const TERMINAR = (function () {
   // (EST.pestPintar, EST.pestPapel, EST.pestObra). Las tarjetas de la otra etapa del papel (data-m distinto) no se tocan.
   const PESTANAS = {
     colorear: { clave: 'pestPintar', aria: ['Partes de Pintar', 'Parts of Paint'], resto: 'plan', arriba: '#col-msg',
-      t: [['paletas', 'Paletas', 'Palettes', '#paletas, #va-tarj'], ['acuarelas', 'Mis acuarelas', 'Watercolours', '#cartas, #tarj-mezcla'], ['pincel', 'Pincel', 'Brush', '#muestras, #lineas'], ['plan', 'Plan', 'Plan', '#tarj-orden, #tarj-tandas, #tarj-pintar']] },
+      // 3.81 · Tres pestañas, por lo que se hace: elegir los colores, retocar pieza a pieza y llevarlo al papel (las claves no cambian)
+      t: [['paletas', 'Colores', 'Colours', '#paletas, #va-tarj, #tarj-img'], ['pincel', 'Retocar', 'Touch up', '#muestras'], ['plan', 'En papel', 'On paper', '#cartas, #tarj-mezcla, #tarj-tandas, #tarj-orden, #tarj-pintar']] },
     papel: { clave: 'pestPapel', aria: ['Partes de Calcar', 'Parts of Trace'], resto: 'plantillas', modo: 'calcar',
       t: [['medidas', 'Medidas', 'Measurements', '#lista'], ['plantillas', 'Plantillas', 'Templates', '#pq, #marca-tarj'], ['acuarela', 'Al papel', 'To paper', '#cc-sig, #cmp-tarj, #fotos-tarj']] },
     // 3.54 · Las tres etapas que faltaban, como Pintar, Calcar y Obra. Tu papel cambia de pestañas según el plan (una pieza o una obra)
@@ -1372,7 +1373,10 @@ const TERMINAR = (function () {
     const ol = $('tandas'); if (!ol) return;
     const T = tandasDe(st.colores, pv); if (tandaVer >= T.length) tandaVer = -1;
     $('tarj-tandas').hidden = !T.length;
-    ol.innerHTML = T.map((t, k) => `<li><button data-t="${k}" aria-pressed="${k === tandaVer}"><b>Tanda ${k + 1}</b> · ${t.n}. ${esc(t.nombre)}${t.parte ? ` (parte ${t.parte})` : ''} · ${/^cintas?\b/i.test(t.nombre) || (t.piezas.length && t.piezas.every(i => cintaSet.has(i))) ? 'la cinta' : t.piezas.length === 1 ? '1 pieza distinta' : t.piezas.length + ' piezas distintas'}${t.propia ? ' · sus copias se tocan: píntalas alternas' : ''}</button></li>`).join('');
+    // 3.81 · Una sola lista: las tandas llevan también la parte del dibujo de cada color (la que daba «Orden para pintar», que ya no sale aparte)
+    const ord = $('tarj-orden'), pct = h => { const li = ord && ord.querySelector(`li[data-h="${h.toLowerCase()}"]`); return li ? li.dataset.pct : ''; };
+    if (ord && T.length) ord.hidden = true;
+    ol.innerHTML = T.map((t, k) => `<li><button data-t="${k}" aria-pressed="${k === tandaVer}"><b>Tanda ${k + 1}</b> · ${t.n}. ${esc(t.nombre)}${t.parte ? ` (parte ${t.parte})` : ''}${t.parte <= 1 && pct(t.h) ? ` · ${pct(t.h)} % del dibujo` : ''} · ${/^cintas?\b/i.test(t.nombre) || (t.piezas.length && t.piezas.every(i => cintaSet.has(i))) ? 'la cinta' : t.piezas.length === 1 ? '1 pieza distinta' : t.piezas.length + ' piezas distintas'}${t.propia ? ' · sus copias se tocan: píntalas alternas' : ''}</button></li>`).join('');
     ol.onclick = e => { const b = e.target.closest('[data-t]'); if (!b) return; const k = +b.dataset.t; tandaVer = tandaVer === k ? -1 : k; pintarTandas(st, pv); const f = ol.querySelector(`[data-t="${k}"]`); if (f) f.focus(); };
     // En el dibujo: las piezas de la tanda elegida, enteras; las demás, apagadas (no depende del color)
     const S = tandaVer >= 0 ? new Set(T[tandaVer].piezas) : null;
@@ -1380,7 +1384,7 @@ const TERMINAR = (function () {
     $('tanda-msg').textContent = S ? `En el dibujo, solo la tanda ${tandaVer + 1}; las demás piezas salen apagadas. Vuelve a tocarla para verlo todo.` : '';
   }
   const TXT_TANDAS = `<section class="tarj" id="tarj-tandas" hidden><h2 style="margin-top:0">Tandas de pintura</h2>
-            <p style="margin-top:0">Pinta una tanda, deja secar y pasa a la siguiente. Van de claro a oscuro y, dentro de cada tanda, ninguna pieza toca a otra, así que el color no se corre. Toca una para verla en el dibujo.</p>
+            <p style="margin-top:0">El orden para pintar: una tanda, dejar secar y la siguiente. Van de claro a oscuro y, dentro de cada tanda, ninguna pieza toca a otra, así que el color no se corre. Toca una para verla en el dibujo.</p>
             <ol class="tandas" id="tandas"></ol>
             <p class="muted" id="tanda-msg" role="status" aria-live="polite" style="margin:6px 0 0"></p>
           </section>`;
@@ -1495,7 +1499,7 @@ const TERMINAR = (function () {
     const panel = $('etapa').querySelector('.panel') || $('etapa');
     panel.insertAdjacentHTML('beforeend', `<section class="tarj" id="tarj-pintar"><h2 style="margin-top:0">Al pintar con acuarela</h2>
             <ul class="consejos-l" style="margin-bottom:0">
-              <li>Primero los colores claros y al final los oscuros («Orden para pintar» te dice cuál va antes).</li>
+              <li>Primero los colores claros y al final los oscuros (las «Tandas de pintura» te dicen cuál va antes).</li>
               <li>No pintes a la vez dos piezas que se tocan: mientras están húmedas, el color pasa de una a otra. Pinta piezas separadas, deja secar y sigue con las de al lado.</li>
               <li>Prepara de una vez la mezcla de cada color para toda su superficie: si se acaba a mitad, cuesta volver a acertar el mismo tono.</li>
               <li>Prueba cada color en un trozo del mismo papel: al secar queda más claro.</li>
@@ -2930,7 +2934,7 @@ const TERMINAR = (function () {
     ['control', 'Comprueba que el dibujo cierra', 'Check that the drawing closes', '«Medidas de control», antes de entintar.', '«Control measurements», before inking.', ['obra', 'medidas']],
     ['tinta', 'Entinta y deja secar', 'Ink it and let it dry', 'Rotulador pigmentado o plumilla; una hora de secado.', 'Pigment pen or dip pen; one hour to dry.', null],
     ['limpiar', 'Quita el lápiz', 'Remove the pencil', 'Goma moldeable, a toques y sin frotar.', 'Kneaded eraser, dabbing, without rubbing.', null],
-    ['pintar', 'Pinta por tandas, de claro a oscuro', 'Paint in rounds, light to dark', 'El orden y las tandas están en «5 · Pintar › Plan».', 'The order and the rounds are in «5 · Paint › Plan».', ['colorear', 'plan']],
+    ['pintar', 'Pinta por tandas, de claro a oscuro', 'Paint in rounds, light to dark', 'Las tandas están en «5 · Pintar › En papel».', 'The rounds are in «5 · Paint › On paper».', ['colorear', 'plan']],
     ['aplanar', 'Aplana y deja secar un día', 'Flatten it and let it dry for a day', 'Bajo peso, entre papeles secantes.', 'Under weight, between blotting papers.', null],
     ['firmar', 'Firma y pon tu sello', 'Sign it and add your seal', 'A lápiz, abajo a la derecha dentro de la ventana del paspartú; el sello en seco, si lo usas, en la esquina.', 'In pencil, bottom right inside the mat window; the embossed seal, if you use one, in the corner.', null],
     ['cartela', 'Imprime la cartela', 'Print the label', '«Cartela de la obra», en «Exponer».', '«Label for the work», in «Display».', ['obra', 'exponer']],

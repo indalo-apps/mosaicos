@@ -132,7 +132,7 @@ async function axe(p, donde) {
         const tiras = await p.$$eval('#paletas button', x => x.map(b => b.querySelectorAll('.pal-tira i').length));
         if (!(tiras.length >= 23 && tiras.every(n => n >= 2) && (n => ALIC ? n === 6 || n === 7 : n === 5)(new Set(await p.$$eval('#paletas .grupo-pal', x => x.map(g => g.textContent))).size)))   /* 3.36: «De una sola pintura» y, en los alicatados, «Como el original» y sus variantes */ fallo(`${id}: faltan paletas o su tira de colores (${tiras})`); else ok++;
         // Al elegir una paleta de Mosaicos (Alhambra) se pinta todo el mosaico con sus colores
-        await p.evaluate(() => { const d = document.getElementById('mas-pal'); if (d) d.open = true; }); await p.click(await p.evaluate(() => `#paletas button[data-p="${PALETAS.findIndex(x => x.n === 'Alhambra (Mosaicos)')}"]`));
+        await p.evaluate(() => { const d = document.getElementById('mas-pal'); if (d) d.open = true; }); await p.click(await p.evaluate(() => `#paletas button[data-p="${PALETAS.findIndex(x => x.n === 'Alhambra' && !x.oculta)}"]`));
         const pint = await p.evaluate(() => { const l = [...document.querySelectorAll('#dib path.cara')].map(x => x.getAttribute('fill')); return [l.length, l.filter(f => f !== '#fffdf8').length, new Set(l).size]; });
         if (!(pint[0] > 0 && pint[1] === pint[0] && pint[2] >= 2)) fallo(`${id}: al elegir la paleta Alhambra no se pinta el mosaico (${pint})`); else ok++;
         if (id === IDS[0] || id === 'samarcanda') {
@@ -159,7 +159,7 @@ async function axe(p, donde) {
           if (!(k1 && k2 && k1 !== k2)) fallo(`${id}: las flechas no llevan a la pieza de al lado`); else ok++;
           await p.locator('#borrar').focus();
         }
-        await p.click('#paletas button[data-p="0"]'); await p.click('#borrar');
+        await p.click('#paletas button[data-p="1"]'); await p.click('#borrar');
         const antes = await p.getAttribute('#dib path.cara', 'fill');
         await p.evaluate(() => document.querySelector('#dib path.cara').dispatchEvent(new MouseEvent('click', { bubbles: true })));
         const despues = await p.getAttribute('#dib path.cara', 'fill');
@@ -172,8 +172,8 @@ async function axe(p, donde) {
         // «No dejar» no pinta una pieza del color de una vecina; «Arreglar choques» los quita
         if (tema === 'light' && (id === IDS[0] || id === 'samarcanda' || id === 'el-cairo' || id === 'shah-jahan')) {
           const est = await p.$$eval('#paletas button .pal-est', x => x.map(b => b.textContent));
-          if (!(est.length >= 23 && est.every(t => /Cumple|Falta/.test(t)) && /hacen falta al menos \d/.test(await p.textContent('#vec-nota')))) fallo(`${id}: las paletas no dicen si cumplen (${est.slice(0, 3)})`); else ok++;
-          await p.click('#paletas button[data-p="0"]');
+          if (!((est.length === 0 || (est.length >= 23 && est.every(t => /Cumple|Falta/.test(t)))) &&   /* 3.81: si todas cumplen, no se dice */ /hacen falta al menos \d/.test(await p.textContent('#vec-nota')))) fallo(`${id}: las paletas no dicen si cumplen (${est.slice(0, 3)})`); else ok++;
+          await p.click('#paletas button[data-p="1"]');
           const vec = () => p.evaluate(i => { const pat = PATS.find(x => x.id === i), { caras } = CARAS.calcular(pat), pv = caras.map(c => c.vec), cols = {}; document.querySelectorAll('#dib path.cara').forEach(x => cols[x.dataset.i] = x.getAttribute('fill')); const U = VECINAS.unidades(caras, pv, 'familia'); return VECINAS.choques(cols, pv).filter(([a, b]) => U.de[a] !== U.de[b]).length; }, id);
           if (await vec()) fallo(`${id}: la paleta deja piezas vecinas del mismo color`); else ok++;
           await p.click('#vec-modo [data-m="no"]');

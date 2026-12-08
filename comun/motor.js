@@ -3064,6 +3064,7 @@ const TERMINAR = (function () {
     const FIN = `          <section class="tarj"><h2 style="margin-top:0">Plantilla e imagen de la obra</h2>
             <p class="muted" style="margin:0 0 8px">La plantilla es un PDF a tamaño real con el patrón ya cortado y el marco: imprímelo al 100 % y cálcalo a la hoja buena, como en «4 · Calcar». La imagen lleva tus colores de «5 · Pintar».</p>
             <div class="ops"><button id="ob-pdf">📄 Plantilla de la obra (PDF)</button><button id="ob-a4" hidden>📄 En hojas A4</button><button id="ob-img">🖼 Guardar la imagen</button><button id="ob-luz">💡 ${tx('Calcar en la pantalla', 'Trace on the screen')}</button></div>
+            ${DIBUJO.imgOpcionesHTML('ob-imgop')}
             <p class="muted" id="ob-msg" role="status" style="margin:6px 0 0"></p>
           </section>
           <section class="tarj"><h2 style="margin-top:0">Presentarla</h2><ul class="medidas" id="ob-pres"></ul>
@@ -3211,9 +3212,10 @@ ${pro ? PASOS : FIN}
     };
     $('ob-pdf').onclick = () => pdf(false); $('ob-a4').onclick = () => pdf(true);
     $('ob-luz').onclick = () => { const G = obraGeo(pat); if (!G.ok) return; TERMINAR.mesaLuz({ titulo: `${pat.nombre} · ${tx('obra de', 'work of')} ${nCm(G.W)} × ${nCm(G.H)} cm`, w: G.W, h: G.H, dibujar: d => obraDibujar(pat, G, d) }); };
+    const obImgOp = DIBUJO.imgOpciones('ob-imgop');
     $('ob-img').onclick = async () => {
       const G = obraGeo(pat); if (!G.ok) return;
-      try { const S = obraSVG(pat, G, true), b = await DIBUJO.imagen(S.cuerpo, S.vb, { trazo: S.trazo }); $('ob-msg').textContent = await DIBUJO.entregar(b, `obra-${pat.id}.png`); } catch (e) { $('ob-msg').textContent = 'No se ha podido crear la imagen.'; }
+      try { const fm = obImgOp(), S = obraSVG(pat, G, true), b = await DIBUJO.imagen(S.cuerpo, S.vb, { trazo: S.trazo, jpg: fm.jpg, transparente: fm.transparente }); $('ob-msg').textContent = await DIBUJO.entregar(b, `obra-${pat.id}.${fm.ext}`); } catch (e) { $('ob-msg').textContent = 'No se ha podido crear la imagen.'; }
     };
     // ---- Cartela: lo de la app por defecto; lo escrito a mano se guarda (el autor, para todas las obras)
     const cred = String(COL.credito(pat)), fuente = (cred.match(/\((.*)\)$/) || [, cred])[1];

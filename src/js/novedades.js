@@ -4,6 +4,7 @@
    herramientas/version.js añade aquí cada versión (en español y en inglés). */
 const NOV=(function(){
   const NOVEDADES_EN=[
+    ["3.75",["Explore the angle: the octagon-and-square grid (4.8.8) now opens at 45°, the angle of the classic eight-pointed star (it used to be 67.5°)."]],
     ["3.74",["Interlace also on the repeated mosaic: five tile patterns of Stars (Ibn Tulun, Palatina, Omeyas, Herat, Shah Jahan) and four of Rosettes (Málaga, Alhambra-Barca, El Cairo, Lisboa-Rabat) can be finished as an interlaced band, in The goal and in Paint."]],
     ["3.73",["🖌️ Brush: tap a piece to paint it and tap it again to remove the colour. «Watercolours» now comes before «Brush», so you choose the brand before painting. Long paint names no longer spill out of their button"]],
     ["3.72",["🎨 Twelve-point star of Fez: the pieces the frame cuts in different ways (the frame strips, the outer background and the small border pieces) are now painted as one family, so the border no longer comes out patchy"]],
@@ -127,6 +128,7 @@ const NOV=(function(){
     ["1.1",["📲 Installs on your phone like an app","📶 Works offline","🔄 Updates itself"]],
   ];
   const NOVEDADES_ES=[
+    ["3.75",["Explorar el ángulo: la red de octógonos y cuadrados (4.8.8) abre ya en 45°, el ángulo de la estrella clásica de ocho puntas (antes 67,5°)."]],
     ["3.74",["Lazo también en el mosaico repetido: cinco losetas de Estrellas (Ibn Tulun, Palatina, Omeyas, Herat, Shah Jahan) y cuatro patrones de Rosetas (Málaga, Alhambra-Barca, El Cairo, Lisboa-Rabat) se pueden terminar como cinta entrelazada, en El objetivo y en Pintar."]],
     ["3.73",["🖌️ Pincel: toca una pieza para pintarla y tócala otra vez para quitarle el color. «Mis acuarelas» va ahora antes que «Pincel», para elegir la marca antes de pintar. Los nombres largos de las pinturas ya no se salen del botón"]],
     ["3.72",["🎨 Estrella de doce de Fez: las piezas que el marco corta de distinta manera (las tiras del marco, el fondo exterior y las piezas pequeñas del borde) se pintan ahora como la misma familia, y el borde ya no sale a parches"]],

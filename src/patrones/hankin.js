@@ -12,7 +12,7 @@ const HANKIN = (function () {
     cuad: { n: 'Cuadrados', en: 'Squares', v1: [1, 0], v2: [0, 1], pol: () => [reg(4, 0.5, 0.5, 1 / S2, 45)], def: 45, sis: 'cuatro' },
     hex: { n: 'Hexágonos', en: 'Hexagons', v1: [R3, 0], v2: [R3 / 2, 1.5], pol: () => [reg(6, 0, 0, 1, 30)], def: 60, sis: 'reg' },
     tri: { n: 'Triángulos', en: 'Triangles', v1: [1, 0], v2: [0.5, R3 / 2], pol: () => [[[0, 0], [1, 0], [0.5, R3 / 2]], [[1, 0], [1.5, R3 / 2], [0.5, R3 / 2]]], def: 60, sis: 'reg' },
-    oct: { n: 'Octógonos y cuadrados', en: 'Octagons and squares', v1: [1 + S2, 0], v2: [0, 1 + S2], pol: () => [reg(8, 0, 0, 1 / (2 * Math.sin(Math.PI / 8)), 22.5), reg(4, (1 + S2) / 2, (1 + S2) / 2, 1 / S2, 0)], def: 67.5, sis: 'cuatro' },
+    oct: { n: 'Octógonos y cuadrados', en: 'Octagons and squares', v1: [1 + S2, 0], v2: [0, 1 + S2], pol: () => [reg(8, 0, 0, 1 / (2 * Math.sin(Math.PI / 8)), 22.5), reg(4, (1 + S2) / 2, (1 + S2) / 2, 1 / S2, 0)], def: 45, sis: 'cuatro' },
     trihex: { n: 'Hexágonos y triángulos', en: 'Hexagons and triangles', v1: [2, 0], v2: [1, R3], pol: () => [reg(6, 0, 0, 1, 0), [[1, 0], [1.5, R3 / 2], [0.5, R3 / 2]], [[-0.5, R3 / 2], [0.5, R3 / 2], [0, R3]]], def: 60, sis: 'reg' },
     // 3.19 · Más redes del «sistema de polígonos regulares» de Jay Bonner (triángulos, cuadrados, hexágonos y dodecágonos)
     t12: { n: 'Dodecágonos y triángulos', en: 'Dodecagons and triangles', v1: [2 + R3, 0], v2: [(2 + R3) / 2, (2 + R3) * R3 / 2], pol: () => { const d = 2 + R3, k = 1 / R3;

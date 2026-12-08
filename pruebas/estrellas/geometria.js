@@ -85,6 +85,17 @@ const P = id => PAT.find(p => p.id === id);
   comprobar(caras.length === 109, `Fez: se han separado ${caras.length} de los 109 recintos`);
   comprobar(estrella && hexagono && estrella.g !== hexagono.g, 'Fez: la estrella pequeña y el hexágono vecino se pintan por separado');
   comprobar(estrella && caras.filter(c => c.g === estrella.g).length === 12, 'Fez: las doce estrellas pequeñas se pintan juntas');
+  const { cintas } = P('fez').cintaTrazado(caras), cruces = new Map();
+  for (const { cruces: pasos } of cintas) {
+    comprobar(pasos.every((c, i) => i === 0 || c.encima !== pasos[i - 1].encima), 'Fez: cada cinta alterna en sus cruces');
+    for (const c of pasos) {
+      if (!cruces.has(c.p)) cruces.set(c.p, []);
+      cruces.get(c.p).push(c);
+    }
+  }
+  comprobar(cintas.length === 18 && cruces.size === 96, 'Fez: 18 cintas pasan por 96 cruces interiores');
+  comprobar([...cruces.values()].every(c => c.length === 2 && c[0].encima !== c[1].encima && c[0].seno > .49),
+    'Fez: en cada cruce hay una cinta por encima y otra por debajo');
 }
 const dam = P('damasco').pasos;
 comprobar(Math.abs(dam[5].cons[0].r - 0.5976) < 1e-3, 'Damasco: el radio de la circunferencia del paso 6 debe ser 0,598 del radio de partida');

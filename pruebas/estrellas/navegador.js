@@ -69,6 +69,16 @@ async function axe(p, donde) {
         for (let k = 0; k < n; k++) await p.click('#sig');
         const t = await p.textContent('#paso-t'), s = await p.textContent('#sig');
         if (!/Terminado/.test(t) || !(LOS_IDS.includes(id) ? /teselar/ : /calcar/).test(s)) fallo(`${id}: al final de Trazar no sale «Terminado» y el siguiente destino (${s})`); else ok++;
+        if (id === 'fez') {
+          const dibujo = await p.locator('#dib').innerHTML();
+          await p.click('[data-acabado="ancho"]');
+          if (await p.locator('#dib .cinta-cruces polyline').count() !== 18) fallo('Fez: faltan los ejes de las cintas'); else ok++;
+          await p.click('[data-acabado="lazo"]');
+          if (await p.locator('#dib .cinta-cruces line').count() !== 192) fallo('Fez: faltan los puentes del entrelazado'); else ok++;
+          await axe(p, `Fez/entrelazado (${nombre})`);
+          await p.click('[data-acabado="lineas"]');
+          if (await p.locator('#dib').innerHTML() !== dibujo) fallo('Fez: no se recupera el dibujo de líneas'); else ok++;
+        }
       }
       if (et === 'trazar' && tema === 'light') {
         const h = await p.getAttribute('.ficha a.mapa', 'href');

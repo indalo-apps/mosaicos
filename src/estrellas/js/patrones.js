@@ -29,6 +29,75 @@ const PATRONES = (function () {
   const inicio = (n, a0, extra) => ({ txt: `Traza una circunferencia y divídela en ${n === 10 ? 'diez' : 'doce'} partes iguales con ${n / 2} diámetros.${extra || ''}`, cons: [circ(P(0, 0), 1), ...diametros(n, a0)], inicio: true });
   const L = [];
 
+  // Las caras ya comparten un vértice en cada cruce del dibujo terminado.
+  function cintasFez(caras, borde) {
+    const lados = cadena(borde.v, true);
+    const enLado = (p, l) => Math.abs(G.crs(sub(l.b, l.a), sub(p, l.a))) < 2e-6;
+    const vecinos = new Map();
+    for (const { v } of caras) v.forEach((p, i) => {
+      const q = v[(i + 1) % v.length];
+      if (lados.some(l => enLado(p, l) && enLado(q, l))) return;
+      if (!vecinos.has(p)) vecinos.set(p, new Set());
+      if (!vecinos.has(q)) vecinos.set(q, new Set());
+      vecinos.get(p).add(q);
+      vecinos.get(q).add(p);
+    });
+    const extremos = new Set([...vecinos.keys()].filter(p => lados.some(l => enLado(p, l))));
+    const salidas = [...extremos].flatMap(p => [...vecinos.get(p)].map(q => [p, q]));
+    const direccion = (p, q) => mul(sub(q, p), 1 / dist(p, q));
+    const cintas = [], cruces = new Map();
+    while (salidas.length) {
+      let [a, b] = salidas.pop();
+      const cinta = { eje: [a], cruces: [], enlaces: [] };
+      cintas.push(cinta);
+      while (!extremos.has(b)) {
+        cinta.eje.push(b);
+        const siguientes = [...vecinos.get(b)].filter(p => p !== a);
+        // En una equis se sigue recto; los vértices de dos tramos son dobleces.
+        const d = direccion(a, b);
+        const c = siguientes.reduce((mejor, p) => G.dot(d, direccion(b, p)) > G.dot(d, direccion(b, mejor)) ? p : mejor);
+        if (siguientes.length === 3) {
+          const paso = { p: b, d: direccion(a, c), orden: cinta.cruces.length };
+          cinta.cruces.push(paso);
+          const otro = cruces.get(b);
+          if (otro) {
+            paso.seno = otro.paso.seno = Math.abs(G.crs(paso.d, otro.paso.d));
+            const cambio = (paso.orden + otro.paso.orden + 1) % 2;
+            cinta.enlaces.push({ cinta: otro.cinta, cambio });
+            otro.cinta.enlaces.push({ cinta, cambio });
+          } else cruces.set(b, { cinta, paso });
+        }
+        a = b;
+        b = c;
+      }
+      cinta.eje.push(b);
+      const vuelta = salidas.findIndex(([p, q]) => p === b && q === a);
+      if (vuelta >= 0) salidas.splice(vuelta, 1);
+    }
+
+    // Los cruces seguidos alternan a lo largo de cada cinta, y en cada equis
+    // las dos cintas llevan fases opuestas. La primera cinta fija la fase del conjunto.
+    for (const primera of cintas) {
+      if (primera.fase !== undefined) continue;
+      primera.fase = 0;
+      const pendientes = [primera];
+      while (pendientes.length) {
+        const actual = pendientes.pop();
+        for (const { cinta, cambio } of actual.enlaces) {
+          if (cinta.fase !== undefined) continue;
+          cinta.fase = actual.fase ^ cambio;
+          pendientes.push(cinta);
+        }
+      }
+    }
+    return {
+      borde, ancho: .02,
+      cintas: cintas.map(({ eje, cruces, fase }) => ({
+        eje, cruces: cruces.map(c => ({ ...c, encima: (fase + c.orden) % 2 === 0 }))
+      }))
+    };
+  }
+
   // ---------- Cómo dividir la circunferencia con el compás (antes del paso 1) ----------
   // En 12 partes: el radio cabe seis veces en la circunferencia; la perpendicular sale de dos arcos que se cruzan.
   // En 10 partes: el lado del pentágono (construcción de Ptolomeo) da cinco puntos y los diámetros, los otros cinco.
@@ -234,6 +303,7 @@ const PATRONES = (function () {
     L.push({ id: 'fez', n: 7, nombre: 'Estrella de doce de Fez', lugar: 'Mezquita Qarawiyyin', ciudad: 'Fez, Marruecos', fecha: '857', div: 12, giro: 60, marco: 'hexagono', dificultad: 3,
       // Los tramos redondeados a seis decimales se desvían ligeramente al girarlos.
       toleranciaVertices: 2e-6,
+      cintaTrazado: caras => cintasFez(caras, hexR),
       intro: 'La más completa del libro: una estrella de doce puntas rodeada de estrellas de seis, dentro de un hexágono. Son veinte pasos; tómatelo con calma.',
       pasos: [
         inicio(12, 90, ' Uno de ellos, vertical.'),

@@ -8,7 +8,7 @@
   © 2026 Carlos Moreno Otto. Todos los derechos reservados.
 -->
 <!-- Colección de la app Mosaicos (indalo-apps/mosaicos), antes app aparte (indalo-apps/estrellas). -->
-<meta name="app-version" content="3.64">
+<meta name="app-version" content="3.65">
 <meta name="theme-color" content="#24466e" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#13171d" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -238,9 +238,9 @@ label.fila{cursor:pointer}
 /* 3.45 · Cifras de altura de mayúscula y del mismo ancho (las medidas en cm quedan en columna); los títulos en Alegreya conservan las suyas */
 body{font-variant-numeric:lining-nums tabular-nums}
 </style>
-<link rel="stylesheet" href="comun/estilos.css?r=3.64">
+<link rel="stylesheet" href="comun/estilos.css?r=3.65">
 <style>:root{--ik-accent:#24466e}</style>
-<script src="comun/cabeza.js?r=3.64"></script>
+<script src="comun/cabeza.js?r=3.65"></script>
 </head>
 <body>
 <a class="saltar" href="#principal">Saltar al contenido</a>
@@ -314,7 +314,7 @@ body{font-variant-numeric:lining-nums tabular-nums}
 <div class="barra-act" id="barra-act" hidden role="status">Actualizando a la versión nueva…</div>
 <p class="sr-only" id="anuncio" aria-live="polite"></p>
 <script>if(EN)document.write('<script src="en-textos.js?v='+(document.querySelector('meta[name="app-version"]')||{content:""}).content+'"><\/script>')</script>
-<script src="comun/inicio.js?r=3.64"></script>
+<script src="comun/inicio.js?r=3.65"></script>
 <script>
 /* Tramos que se repasan con rotulador en las estrellas 6 y 7, sacados de las figuras del libro y ajustados a los cruces
    exactos de las líneas de construcción (la prueba de geometría comprueba que cada extremo es un cruce).
@@ -361,6 +361,75 @@ const PATRONES = (function () {
   const girosSin = (els, n, paso) => { const o = []; for (const e of giros(els, n, paso)) if (!o.some(x => (dist(x.a, e.a) < 1e-6 && dist(x.b, e.b) < 1e-6) || (dist(x.a, e.b) < 1e-6 && dist(x.b, e.a) < 1e-6))) o.push(e); return o; };
   const inicio = (n, a0, extra) => ({ txt: `Traza una circunferencia y divídela en ${n === 10 ? 'diez' : 'doce'} partes iguales con ${n / 2} diámetros.${extra || ''}`, cons: [circ(P(0, 0), 1), ...diametros(n, a0)], inicio: true });
   const L = [];
+
+  // Las caras ya comparten un vértice en cada cruce del dibujo terminado.
+  function cintasFez(caras, borde) {
+    const lados = cadena(borde.v, true);
+    const enLado = (p, l) => Math.abs(G.crs(sub(l.b, l.a), sub(p, l.a))) < 2e-6;
+    const vecinos = new Map();
+    for (const { v } of caras) v.forEach((p, i) => {
+      const q = v[(i + 1) % v.length];
+      if (lados.some(l => enLado(p, l) && enLado(q, l))) return;
+      if (!vecinos.has(p)) vecinos.set(p, new Set());
+      if (!vecinos.has(q)) vecinos.set(q, new Set());
+      vecinos.get(p).add(q);
+      vecinos.get(q).add(p);
+    });
+    const extremos = new Set([...vecinos.keys()].filter(p => lados.some(l => enLado(p, l))));
+    const salidas = [...extremos].flatMap(p => [...vecinos.get(p)].map(q => [p, q]));
+    const direccion = (p, q) => mul(sub(q, p), 1 / dist(p, q));
+    const cintas = [], cruces = new Map();
+    while (salidas.length) {
+      let [a, b] = salidas.pop();
+      const cinta = { eje: [a], cruces: [], enlaces: [] };
+      cintas.push(cinta);
+      while (!extremos.has(b)) {
+        cinta.eje.push(b);
+        const siguientes = [...vecinos.get(b)].filter(p => p !== a);
+        // En una equis se sigue recto; los vértices de dos tramos son dobleces.
+        const d = direccion(a, b);
+        const c = siguientes.reduce((mejor, p) => G.dot(d, direccion(b, p)) > G.dot(d, direccion(b, mejor)) ? p : mejor);
+        if (siguientes.length === 3) {
+          const paso = { p: b, d: direccion(a, c), orden: cinta.cruces.length };
+          cinta.cruces.push(paso);
+          const otro = cruces.get(b);
+          if (otro) {
+            paso.seno = otro.paso.seno = Math.abs(G.crs(paso.d, otro.paso.d));
+            const cambio = (paso.orden + otro.paso.orden + 1) % 2;
+            cinta.enlaces.push({ cinta: otro.cinta, cambio });
+            otro.cinta.enlaces.push({ cinta, cambio });
+          } else cruces.set(b, { cinta, paso });
+        }
+        a = b;
+        b = c;
+      }
+      cinta.eje.push(b);
+      const vuelta = salidas.findIndex(([p, q]) => p === b && q === a);
+      if (vuelta >= 0) salidas.splice(vuelta, 1);
+    }
+
+    // Los cruces seguidos alternan a lo largo de cada cinta, y en cada equis
+    // las dos cintas llevan fases opuestas. La primera cinta fija la fase del conjunto.
+    for (const primera of cintas) {
+      if (primera.fase !== undefined) continue;
+      primera.fase = 0;
+      const pendientes = [primera];
+      while (pendientes.length) {
+        const actual = pendientes.pop();
+        for (const { cinta, cambio } of actual.enlaces) {
+          if (cinta.fase !== undefined) continue;
+          cinta.fase = actual.fase ^ cambio;
+          pendientes.push(cinta);
+        }
+      }
+    }
+    return {
+      borde, ancho: .02,
+      cintas: cintas.map(({ eje, cruces, fase }) => ({
+        eje, cruces: cruces.map(c => ({ ...c, encima: (fase + c.orden) % 2 === 0 }))
+      }))
+    };
+  }
 
   // ---------- Cómo dividir la circunferencia con el compás (antes del paso 1) ----------
   // En 12 partes: el radio cabe seis veces en la circunferencia; la perpendicular sale de dos arcos que se cruzan.
@@ -567,6 +636,7 @@ const PATRONES = (function () {
     L.push({ id: 'fez', n: 7, nombre: 'Estrella de doce de Fez', lugar: 'Mezquita Qarawiyyin', ciudad: 'Fez, Marruecos', fecha: '857', div: 12, giro: 60, marco: 'hexagono', dificultad: 3,
       // Los tramos redondeados a seis decimales se desvían ligeramente al girarlos.
       toleranciaVertices: 2e-6,
+      cintaTrazado: caras => cintasFez(caras, hexR),
       intro: 'La más completa del libro: una estrella de doce puntas rodeada de estrellas de seis, dentro de un hexágono. Son veinte pasos; tómatelo con calma.',
       pasos: [
         inicio(12, 90, ' Uno de ellos, vertical.'),
@@ -1153,7 +1223,7 @@ const LOSETAS = (function () {
 })();
 if (typeof module !== 'undefined') module.exports = LOSETAS;
 </script>
-<script src="comun/kit.js?r=3.64"></script>
+<script src="comun/kit.js?r=3.65"></script>
 <script>
 /* ===== Estrellas · el porqué escrito a mano para cada paso (3.18) · © 2026 Carlos Moreno Otto =====
    Un texto propio por paso, en español e inglés, para los patrones de los dos libros de Eric Broug. Explica la geometría
@@ -1679,7 +1749,7 @@ const HANKIN = (function () {
 })();
 if (typeof module !== 'undefined') module.exports = HANKIN;
 </script>
-<script src="comun/motor.js?r=3.64"></script>
-<script src="comun/ajustes.js?r=3.64"></script>
+<script src="comun/motor.js?r=3.65"></script>
+<script src="comun/ajustes.js?r=3.65"></script>
 </body>
 </html>

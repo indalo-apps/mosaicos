@@ -633,9 +633,37 @@ const TERMINAR = (function () {
   DIBUJO.encendida.iniciar({ quiere: () => pantalla === 'trazar' && EST.encendida !== false && location.hash.indexOf('#e/') === 0 });
 
   // ---------- 1 · Trazar ----------
+  const ACABADO_CINTA = {
+    ancho: 'Con el dibujo a lápiz o calcado, usa las líneas interiores como ejes. Traza un borde a cada lado, a la misma distancia del eje, y une los bordes en cada doblez. Prueba con 2 mm de ancho total si el radio es de 10 cm.',
+    lazo: 'En cada equis, deja continuos los dos bordes de la cinta que va por encima. Borra el tramo de la cinta de abajo que queda entre esos bordes. Sigue cada cinta alternando por encima y por debajo, y borra al final los ejes de lápiz.'
+  };
+  function dibujarCinta({ borde, ancho, cintas }, lazo) {
+    const interior = ancho * .6;
+    const ejes = cintas.map(c => el(GEO.poli(c.eje), '')).join('');
+    const bordes = s => `<g stroke="var(--d-tinta)" stroke-width="${f(ancho)}">${s}</g>`;
+    const relleno = s => `<g stroke="var(--d-fondo)" stroke-width="${f(interior)}">${s}</g>`;
+    let cruces = '';
+    if (lazo) {
+      for (const { cruces: pasos } of cintas) for (const { p, d, seno, encima } of pasos) {
+        if (!encima) continue;
+        const largo = ancho * (1 + Math.sqrt(Math.max(0, 1 - seno * seno))) / (2 * seno);
+        const puente = longitud => {
+          const v = GEO.mul(d, longitud);
+          return el(GEO.seg(GEO.sub(p, v), GEO.add(p, v)), '');
+        };
+        // El relleno sobresale un poco y hace que el puente empalme sin una raya transversal.
+        cruces += bordes(puente(largo)) + relleno(puente(largo + .002));
+      }
+    } else cruces = `<g stroke="var(--d-act)" stroke-width=".0025" stroke-dasharray=".009 .008">${ejes}</g>`;
+    return `<defs><clipPath id="cinta-limite">${el(borde, '')}</clipPath></defs>
+      ${el(borde, '', ' fill="color-mix(in srgb, var(--d-act) 12%, var(--d-fondo))"')}
+      <g clip-path="url(#cinta-limite)" fill="none" stroke-linejoin="round"><g class="cinta-ejes">${bordes(ejes)}${relleno(ejes)}</g><g class="cinta-cruces">${cruces}</g></g>${el(borde, 't0')}`;
+  }
+
   function trazar(pat) {
     const st = PP(pat.id), N = pat.pasos.length;
     let pos = Math.min(st.paso || 0, N), lapiz = st.lapiz !== false, dv = -1;
+    let acabado = 'lineas', cinta;
     const DV = pat.division || [];
     $('etapa').innerHTML = `
       <div class="cz">
@@ -644,6 +672,9 @@ const TERMINAR = (function () {
           <section class="tarj" aria-labelledby="paso-t">
             <div class="cuenta"><h2 id="paso-t" tabindex="-1" style="margin:0"></h2><span id="paso-n"></span></div>
             <div class="puntos" id="puntos" aria-hidden="true">${'<i></i>'.repeat(N + 1)}</div>
+            ${pat.cintaTrazado ? `<fieldset class="cinta-col" id="acabado-cinta" hidden><legend>Cinta entrelazada</legend>
+              <div class="ops"><button type="button" data-acabado="lineas">Líneas</button><button type="button" data-acabado="ancho">Dar ancho</button><button type="button" data-acabado="lazo">Entrelazar</button></div>
+            </fieldset>` : ''}
             <p class="texto-paso" id="paso-txt" aria-live="polite"></p>
             <div class="nav"><button id="ant">‹ Anterior</button><button class="prim" id="sig">Siguiente ›</button></div>
             <div class="comprueba mt" id="comprueba" hidden></div>
@@ -677,6 +708,13 @@ const TERMINAR = (function () {
     DIBUJO.encendida.casilla($('encendida'), { valor: () => EST.encendida !== false, poner: v => { EST.encendida = v; guardar(); } });
     $('ver-lapiz').onchange = e => { lapiz = st.lapiz = e.target.checked; guardar(); pintar(false); };
     $('hecho-papel').checked = !!st.enPapel; $('hecho-papel').onchange = e => { st.enPapel = e.target.checked; guardar(); };
+    const selectorCinta = $('acabado-cinta');
+    if (selectorCinta) selectorCinta.onclick = e => {
+      const boton = e.target.closest('[data-acabado]');
+      if (!boton) return;
+      acabado = boton.dataset.acabado;
+      pintar(false);
+    };
     function pintarDivision(anim) {
       const p = DV[dv];
       dib.setAttribute('viewBox', vb(vistaDe(pat)));
@@ -688,6 +726,7 @@ const TERMINAR = (function () {
       $('ant').disabled = false; $('ant').textContent = dv === 0 ? '‹ Volver al paso 1' : '‹ Anterior';
       $('sig').textContent = dv === DV.length - 1 ? 'Volver al paso 1 ›' : 'Siguiente ›';
       $('como-div').hidden = true; $('fila-lapiz').hidden = true; $('fila-hecho').hidden = true; $('med-paso').hidden = true;
+      if (selectorCinta) selectorCinta.hidden = true;
     }
     function pintar(anim) {
       if (dv >= 0) return pintarDivision(anim);
@@ -696,6 +735,7 @@ const TERMINAR = (function () {
       $('como-div').hidden = !(pos === 1 && DV.length);
       const objetivo = pos === 0, p = pat.pasos[pos - 1] || {}, fin = !!p.fin;
       const sl = suelto(pat);
+      const instruccionCinta = selectorCinta && fin && ACABADO_CINTA[acabado];
       dib.setAttribute('viewBox', vb(sl ? 1.17 : objetivo || p.rep ? pat.vistaRep : pat.vista));
       const Mm = verMed && !objetivo && !p.rep && !fin ? medidas(pat) : null;
       dib.innerHTML = objetivo && sl ? bordeSVG(pat, 'fill="none" stroke="var(--d-cons)" stroke-width="1" vector-effect="non-scaling-stroke"') + tintaFinal(pat) : objetivo ? mosaico(pat, pat.vistaRep, { bordes: true }) : p.rep ? mosaico(pat, pat.vistaRep, { bordes: true, resaltar: true, anim }) : capas(pat, pos - 1, { anim, lapiz: fin ? lapiz : true }) + (fin && !sl ? el(pat.borde, 'borde') : '') + (Mm && Mm.ok ? rotulosMedidas(pat, pos - 1, Mm) : '');
@@ -703,6 +743,16 @@ const TERMINAR = (function () {
       $('paso-t').textContent = objetivo ? '★ El objetivo' : fin ? '✓ Terminado' : `Paso ${pos}`;
       $('paso-n').textContent = objetivo ? `${N} pasos` : `${pos} de ${N}`;
       $('paso-txt').textContent = objetivo && sl ? 'Así queda la estrella terminada. Ten a mano compás, regla, lápiz y un rotulador, y pulsa «Empezar».' : objetivo ? `Así queda el mosaico: ${nombrePieza(pat)} marcado a rayas es la pieza que vas a dibujar; luego se repite. Ten a mano compás, regla, lápiz, un rotulador y papel vegetal, y pulsa «Empezar».` : p.txt;
+      if (selectorCinta) {
+        selectorCinta.hidden = !fin;
+        selectorCinta.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.acabado === acabado));
+      }
+      if (instruccionCinta) {
+        cinta ||= pat.cintaTrazado(CARAS.calcular(pat).caras);
+        dib.innerHTML = dibujarCinta(cinta, acabado === 'lazo');
+        dib.setAttribute('aria-label', acabado === 'lazo' ? 'La estrella de doce de Fez con cintas que pasan por encima y por debajo' : 'La estrella de doce de Fez con los bordes de las cintas y sus ejes a rayas');
+        $('paso-txt').textContent = instruccionCinta;
+      }
       // 3.22 · Si se empieza por la obra, el objetivo es la obra: la hoja, el corte y el marco elegidos en «Tu papel»
       if (objetivo && planObra(pat)) { const G = obraGeo(pat); if (G.ok) { const S = obraSVG(pat, G, true); dib.setAttribute('viewBox', S.vb); dib.innerHTML = S.cuerpo;
         dib.setAttribute('aria-label', `${pat.nombre}: el objetivo, tu obra en una hoja de ${nCm(G.W)} × ${nCm(G.H)} cm`);
@@ -713,7 +763,7 @@ const TERMINAR = (function () {
       $('comprueba').hidden = !ck.length; $('comprueba').innerHTML = ck.length ? '<p class="ok-t"><b>✓ Comprueba antes de seguir</b></p><ul>' + ck.map(t => `<li>${t}</li>`).join('') + '</ul>' : '';
       $('ant').disabled = pos === 0;
       $('sig').textContent = objetivo ? 'Empezar ›' : fin ? (sl ? 'Siguiente: calcar ›' : 'Siguiente: teselar ›') : 'Siguiente ›';
-      $('fila-lapiz').hidden = !fin; $('fila-hecho').hidden = !fin;
+      $('fila-lapiz').hidden = !fin || !!instruccionCinta; $('fila-hecho').hidden = !fin;
       // Medidas en cm de este paso, para el papel y el tamaño de pieza elegidos en «Tu papel»
       const m = tarjetaMedidas(pat, pos - 1);
       $('med-paso').hidden = !m; $('med-paso').innerHTML = m;

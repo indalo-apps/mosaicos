@@ -22,36 +22,36 @@ const ciudadDe = c => { const n = String(c || '').split(/[,·]| y /)[0].trim(); 
 // en la ciudad (media de sus edificios); la ficha da cada edificio con su enlace al mapa.
 const SITIOS = [
   // 3.27: Lisboa antes que Chella («Ocho de Lisboa a Rabat» nombra los dos sitios; la ciudad del patrón es Lisboa)
-  [/Lisboa/, 'Centro Ismaelita', 'Ismaili Centre', 38.7511, -9.1701, 'Waymarking'],
+  [/Lisboa/, 'Centro Ismaelita', 'Ismaili Centre', 38.7502, -9.1699, 'Google Maps (ficha marcada por Carlos el 8-12-2026)'],
   [/Alhambra|Comares|Leones|Partal|Arrayanes|Barca|Mexuar/, 'La Alhambra', 'The Alhambra', 37.1775, -3.5900, 'Wikipedia'],
   [/Sevilla/, 'Real Alcázar', 'Royal Alcázar', 37.3839, -5.9914, 'Wikipedia'],
-  [/Córdoba/, 'Mezquita-catedral', 'Mosque-Cathedral', 37.8792, -4.7797, 'Wikipedia'],
-  [/Málaga/, 'Alcazaba', 'Alcazaba', 36.7214, -4.4156, 'Wikipedia'],
-  [/Chella/, 'Necrópolis de Chella', 'Chellah', 34.0067, -6.8203, 'Wikipedia'],
+  [/Córdoba/, 'Mezquita-catedral', 'Mosque-Cathedral', 37.8789, -4.7794, 'Google Maps (ficha marcada por Carlos el 8-12-2026)'],
+  [/Málaga/, 'Alcazaba', 'Alcazaba', 36.7211, -4.4159, 'Google Maps (ficha marcada por Carlos el 8-12-2026)'],
+  [/Chella/, 'Necrópolis de Chella', 'Chellah', 34.0066, -6.8205, 'Google Maps (ficha marcada por Carlos el 8-12-2026)'],
   [/Qarawiyyin/, 'Mezquita Qarawiyyin', 'Qarawiyyin Mosque', 34.0649, -4.9734, 'Google Maps (ficha de la mezquita, elegida por Carlos el 8-12-2026)'],
-  [/Ben Yusuf/, 'Madrasa de Ben Yusuf', 'Ben Youssef Madrasa', 31.6319, -7.9862, 'Wikipedia'],
-  [/Kairuán/, 'Gran Mezquita de Kairuán', 'Great Mosque of Kairouan', 35.6815, 10.1038, 'gohistoric.com (de Wikimedia)'],
-  [/Palatina/, 'Capilla Palatina', 'Palatine Chapel', 38.1108, 13.3536, 'Wikipedia y UNESCO'],
-  [/Ibn Tulun/, 'Mezquita de Ibn Tulun', 'Mosque of Ibn Tulun', 30.0289, 31.2494, 'Wikipedia'],
-  [/Hasán/, 'Mezquita del sultán Hasán', 'Mosque of Sultan Hasan', 30.0319, 31.2567, 'Wikipedia'],
-  [/Azhar/, 'Mezquita de al-Azhar', 'Al-Azhar Mosque', 30.0458, 31.2625, 'Wikipedia'],
-  [/Kritliya/, 'Casa Kritliya (Museo Gayer-Anderson)', 'Bayt al-Kritliya (Gayer-Anderson Museum)', 30.0283, 31.2500, 'Wikipedia (junto a la mezquita de Ibn Tulun)'],
-  [/Rifa/, 'Mezquita de Al-Rifa’i', 'Al-Rifa’i Mosque', 30.0326, 31.2579, 'aproximada: frente a la del sultán Hasán (Wikipedia la sitúa por error en Heliópolis)'],
-  [/Qaytbay/, 'Wikala del sultán Qaytbay', 'Wikala of Sultan Qaytbay', 30.0460, 31.2628, 'aproximada: El Cairo islámico (el libro no dice cuál de las dos wikalas de Qaytbay es)'],
-  [/Omeyas/, 'Mezquita de los Omeyas', 'Umayyad Mosque', 33.5114, 36.3067, 'Wikipedia'],
-  [/Karatay/, 'Madrasa Karatay', 'Karatay Madrasa', 37.8747, 32.4928, 'Wikipedia'],
-  [/Eşrefoğlu/, 'Mezquita de Eşrefoğlu', 'Eşrefoğlu Mosque', 37.6832, 31.7197, 'DBpedia'],
-  [/Ak Medrese/, 'Ak Medrese', 'Ak Medrese', 37.9773, 34.6952, 'inventario del patrimonio islámico (OCI)'],
-  [/Mustansiri/, 'Madrasa al-Mustansiriya', 'Mustansiriya Madrasa', 33.3385, 44.3896, 'Wikipedia'],
-  [/Natanz|Samad/, 'Complejo de ʿAbd al-Samad', 'ʿAbd al-Samad complex', 33.5181, 51.9130, 'Wikipedia'],
-  [/Jarraqán/, 'Torres de Jarraqán', 'Kharraqan Towers', 35.8401, 49.0089, 'Wikipedia'],
-  [/Herat/, 'Gran Mezquita de Herat', 'Great Mosque of Herat', 34.3431, 62.1958, 'Wikipedia'],
-  [/Thatta/, 'Mezquita de Shah Jahan', 'Shah Jahan Mosque', 24.7472, 67.9281, 'Wikipedia'],
-  [/Humayun/, 'Tumba de Humayun', 'Humayun’s Tomb', 28.5933, 77.2506, 'Wikipedia'],
-  [/Itimad/, 'Tumba de Itimad ud-Daula', 'Tomb of Itimad-ud-Daulah', 27.1925, 78.0319, 'Wikipedia'],
-  [/Fahidi/, 'Barrio de Al Fahidi', 'Al Fahidi district', 25.2631, 55.2972, 'Wikipedia (fuerte de Al Fahidi)'],
-  [/Bujari/, 'Complejo del Imán Bujari', 'Imam al-Bukhari complex', 39.8156, 66.9452, 'nomadsland.travel (Jartang, a 25 km de Samarcanda)'],
-  [/Uzgen/, 'Mausoleos karajánidas', 'Karakhanid mausoleums', 40.7667, 73.3000, 'Wikipedia (minarete de Uzgen)']
+  [/Ben Yusuf/, 'Madrasa de Ben Yusuf', 'Ben Youssef Madrasa', 31.6321, -7.9863, 'Google Maps (ficha marcada por Carlos el 8-12-2026)'],
+  [/Kairuán/, 'Gran Mezquita de Kairuán', 'Great Mosque of Kairouan', 35.6811, 10.1042, 'Google Maps (ficha marcada por Carlos el 8-12-2026)'],
+  [/Palatina/, 'Capilla Palatina', 'Palatine Chapel', 38.1110, 13.3536, 'Google Maps (ficha marcada por Carlos el 8-12-2026)'],
+  [/Ibn Tulun/, 'Mezquita de Ibn Tulun', 'Mosque of Ibn Tulun', 30.0291, 31.2500, 'Google Maps (ficha marcada por Carlos el 8-12-2026)'],
+  [/Hasán/, 'Mezquita del sultán Hasán', 'Mosque of Sultan Hasan', 30.0322, 31.2566, 'Google Maps (ficha marcada por Carlos el 8-12-2026)'],
+  [/Azhar/, 'Mezquita de al-Azhar', 'Al-Azhar Mosque', 30.0460, 31.2625, 'Google Maps (ficha marcada por Carlos el 8-12-2026)'],
+  [/Kritliya/, 'Casa Kritliya (Museo Gayer-Anderson)', 'Bayt al-Kritliya (Gayer-Anderson Museum)', 30.0283, 31.2508, 'Google Maps (ficha marcada por Carlos el 8-12-2026)'],
+  [/Rifa/, 'Mezquita de Al-Rifa’i', 'Al-Rifa’i Mosque', 30.0329, 31.2569, 'Google Maps (ficha marcada por Carlos el 8-12-2026)'],
+  [/Qaytbay/, 'Wikala del sultán Qaytbay', 'Wikala of Sultan Qaytbay', 30.0542, 31.2651, 'Google Maps (puerta de Bab al-Nasr junto a la wikala, marcada por Carlos el 8-12-2026)'],
+  [/Omeyas/, 'Mezquita de los Omeyas', 'Umayyad Mosque', 33.5117, 36.3067, 'Google Maps (ficha marcada por Carlos el 8-12-2026)'],
+  [/Karatay/, 'Madrasa Karatay', 'Karatay Madrasa', 37.8750, 32.4929, 'Google Maps (ficha marcada por Carlos el 8-12-2026)'],
+  [/Eşrefoğlu/, 'Mezquita de Eşrefoğlu', 'Eşrefoğlu Mosque', 37.6835, 31.7187, 'Google Maps (ficha marcada por Carlos el 8-12-2026)'],
+  [/Ak Medrese/, 'Ak Medrese', 'Ak Medrese', 37.9663, 34.6755, 'Google Maps (ficha marcada por Carlos el 8-12-2026)'],
+  [/Mustansiri/, 'Madrasa al-Mustansiriya', 'Mustansiriya Madrasa', 33.3383, 44.3901, 'Google Maps (ficha marcada por Carlos el 8-12-2026)'],
+  [/Natanz|Samad/, 'Complejo de ʿAbd al-Samad', 'ʿAbd al-Samad complex', 33.5202, 51.9131, 'Google Maps (ficha marcada por Carlos el 8-12-2026)'],
+  [/Jarraqán/, 'Torres de Jarraqán', 'Kharraqan Towers', 35.8401, 49.0090, 'Google Maps (ficha marcada por Carlos el 8-12-2026)'],
+  [/Herat/, 'Gran Mezquita de Herat', 'Great Mosque of Herat', 34.3431, 62.1956, 'Google Maps (ficha marcada por Carlos el 8-12-2026)'],
+  [/Thatta/, 'Mezquita de Shah Jahan', 'Shah Jahan Mosque', 24.7469, 67.9275, 'Google Maps (ficha marcada por Carlos el 8-12-2026)'],
+  [/Humayun/, 'Tumba de Humayun', 'Humayun’s Tomb', 28.5933, 77.2507, 'Google Maps (ficha marcada por Carlos el 8-12-2026)'],
+  [/Itimad/, 'Tumba de Itimad ud-Daula', 'Tomb of Itimad-ud-Daulah', 27.1929, 78.0310, 'Google Maps (ficha marcada por Carlos el 8-12-2026)'],
+  [/Fahidi/, 'Barrio de Al Fahidi', 'Al Fahidi district', 25.2642, 55.3003, 'Google Maps (barrio histórico de Al Fahidi, marcado por Carlos el 8-12-2026)'],
+  [/Bujari/, 'Complejo del Imán Bujari', 'Imam al-Bukhari complex', 39.8152, 66.9446, 'Google Maps (ficha marcada por Carlos el 8-12-2026)'],
+  [/Uzgen/, 'Mausoleos karajánidas', 'Karakhanid mausoleums', 40.7681, 73.2992, 'Google Maps (mausoleo medio del siglo XII, marcado por Carlos el 8-12-2026)']
 ];
 // 3.65 · Ficha de cada edificio en la web, comprobada el 8-12-2026: primero Discover Islamic Art del Museo Sin
 // Fronteras (MWNF, con texto en español); si no está, Archnet; si tampoco, Wikipedia. Clave: nombre del sitio.
@@ -62,11 +62,8 @@ const WEB = {
   'Mezquita-catedral': { mwnf: 'monument;ISL;es;Mon01;1' },
   'Alcazaba': { mwnf: 'monument;ISL;es;Mon01;7' },
   'Necrópolis de Chella': { mwnf: 'monument;ISL;ma;Mon01;5' },
-  'Mezquita Qarawiyyin': { mwnf: 'monument;ISL;ma;Mon01;1', p: [
-    { n: 'Alizar con estrella de doce (casa de Fez, siglo XIX) · Museo Batha', en: 'Zellij panel with a twelve-pointed star (house in Fez, 19th century) · Batha Museum', mwnf: 'object;ISL;ma;Mus01_C;31' },
-    { n: 'Alizar de la madrasa Bu Inaniya (meriní, 1351-1356) · Museo Batha', en: 'Zellij panel from the Bu Inaniya Madrasa (Marinid, 1351-1356) · Batha Museum', mwnf: 'object;ISL;ma;Mus01_C;26' }] },
-  'Madrasa de Ben Yusuf': { mwnf: 'monument;ISL;ma;Mon01;15', p: [
-    { n: 'Alizar con estrella de dieciséis del palacio El Badi (saadí, 1578-1593) · Museo Batha', en: 'Zellij panel with a sixteen-pointed star from the Badi Palace (Saadian, 1578-1593) · Batha Museum', mwnf: 'object;ISL;ma;Mus01_C;43' }] },
+  'Mezquita Qarawiyyin': { mwnf: 'monument;ISL;ma;Mon01;1' },
+  'Madrasa de Ben Yusuf': { mwnf: 'monument;ISL;ma;Mon01;15' },
   'Gran Mezquita de Kairuán': { mwnf: 'monument;ISL;tn;Mon01;2' },
   'Capilla Palatina': { mwnf: 'monument;ISL;it;Mon01;10' },
   'Mezquita de Ibn Tulun': { mwnf: 'monument;ISL;eg;Mon01;2' },
@@ -93,13 +90,33 @@ const WEB = {
   'Complejo del Imán Bujari': { wiki: 'Imam_al-Bukhari_Memorial_Complex' }
 };
 for (const s of SITIOS) if (!WEB[s[1]]) throw new Error('Sin ficha en la web: ' + s[1]);
+// 3.70 · Salas: en la Alhambra y el Alcázar cada patrón va en su sala, marcada en Google Maps el 8-12-2026.
+// Cada sala cuenta como un sitio más (su nombre lleva el del monumento y la ficha del monumento es la misma).
+// [monumento, sala es, sala en, lat, lon, patrones]
+const SALAS = [
+  ['La Alhambra', 'Palacios Nazaríes', 'Nasrid Palaces', 37.1774, -3.5897, 'Google Maps (marcado por Carlos el 8-12-2026; el libro no precisa más la sala)', ['taca', 'reyes28', 'reyes29', 'jambas31', 'alhambra']],
+  ['La Alhambra', 'Torre de Comares', 'Comares Tower', 37.1776, -3.5897, 'Google Maps (ficha de la Torre de Comares, marcada por Carlos el 8-12-2026; la ficha de la Sala de la Barca está mal puesta)', ['barca', 'alhambra-barca']],
+  ['La Alhambra', 'Portada del Mexuar', 'Mexuar facade', 37.1772, -3.5901, 'Google Maps (marcado por Carlos el 8-12-2026)', ['mexuar']],
+  ['La Alhambra', 'Patio de los Arrayanes', 'Court of the Myrtles', 37.1772, -3.5896, 'Google Maps (marcado por Carlos el 8-12-2026)', ['arrayanes']],
+  ['La Alhambra', 'Torre de las Damas', 'Tower of the Ladies', 37.1774, -3.5885, 'Google Maps (marcado por Carlos el 8-12-2026)', ['damas36', 'damas37']],
+  ['Real Alcázar', 'Patio de las Muñecas', 'Courtyard of the Dolls', 37.3835, -5.9916, 'Google Maps (marcado por Carlos el 8-12-2026)', ['lazo8', 'munecas17', 'alfardones']],
+  ['Real Alcázar', 'Cenador de Carlos V', 'Charles V Pavilion', 37.3828, -5.9902, 'Google Maps (marcado por Carlos el 8-12-2026)', ['cenador6', 'cubos', 'alargadas']],
+  ['Real Alcázar', 'Patio de la Montería', 'Montería Courtyard', 37.3839, -5.9916, 'Google Maps (marcado por Carlos el 8-12-2026; el zaguán no se encontró en el mapa)', ['zaguan', 'zaguan2', 'toledanos', 'felipe', 'octogonos', 'alcazar']]
+];
+const SALA_DE = {};
+for (const [mon, es, en, la, lo, f, ids] of SALAS) {
+  const base = SITIOS.find(x => x[1] === mon);
+  if (!base) throw new Error('Sala de un monumento que no existe: ' + mon);
+  const n = mon + ' · ' + es; WEB[n] = WEB[mon];
+  for (const id of ids) SALA_DE[id] = [null, n, base[2] + ' · ' + en, la, lo, f];
+}
 const lugaresDe = p => {
   const ciudad = ciudadDe(p.ciudad);
   if (!ciudad) return [];
   const datos = (p.lugar || '') + ' · ' + (p.ciudad || '');
   const coincidencias = p.id === 'lisboa-rabat'
     ? [['Lisboa', SITIOS.find(([re]) => re.test('Lisboa'))], ['Rabat', SITIOS.find(([re]) => re.test('Chella'))]]
-    : [[ciudad, SITIOS.find(([re]) => re.test(datos))]];
+    : [[ciudad, SALA_DE[p.id] || SITIOS.find(([re]) => re.test(datos))]];
   return coincidencias.map(([c, sitio]) => sitio
     ? { ciudad: c, ll: CIUDAD[c], sitio: { n: sitio[1], en: sitio[2], ll: [sitio[3], sitio[4]], f: sitio[5], w: WEB[sitio[1]] } }
     : { ciudad: c, ll: CIUDAD[c] });

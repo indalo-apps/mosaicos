@@ -80,7 +80,7 @@ svg.dib.mini-tinta .t0{stroke:#2a2620}
 .preset.on i{border-color:rgba(255,255,255,.7)}
 
 /* --- Selector de libro: el elegido, relleno con el tono de la colección (y con su marca ✓) --- */
-.libros-sel button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-t)}
+.libros-sel button[aria-pressed="true"]{background:var(--card);border-color:var(--accent);color:var(--ink);font-weight:800;box-shadow:inset 0 -4px 0 var(--accent)}
 /* En Estrellas, Rosetas y Alicatados las etapas suben con la página: siguen siendo una fila con su propio desplazamiento (aunque caben enteras) */
 .etapas:not(.tabs){overflow-x:auto;scrollbar-width:none;padding:3px;margin:6px -3px 7px}
 .etapas:not(.tabs)::-webkit-scrollbar{display:none}
@@ -200,10 +200,10 @@ details.plegable.maq{margin-top:14px;border-top:1px solid var(--line,#d9d2c3);pa
 .prog-pie{margin:18px 0 0;padding-top:10px;border-top:1px solid var(--line,#d9d2c3)}
 /* 3.35 · Cabecera de cada dibujo más baja en el móvil: el dibujo sube */
 @media (max-width:560px){
-  .ficha-m{margin:0 0 4px}.ficha-m h1{font-size:22px;line-height:1.15}.ficha-m .sub{font-size:min(calc(13px * var(--esc,1)),17px);margin-top:1px}
+  .ficha-m{margin:0 0 4px}.ficha-m h1{font-size:25px;line-height:1.15}.ficha-m .sub{font-size:min(calc(13px * var(--esc,1)),17px);margin-top:1px}
   .ficha-m+.etapas,.etapas:not(.tabs){margin-top:4px;margin-bottom:5px}
   .prog:not(.prog-pie){margin:2px 0 6px;font-size:.85rem}
-  .cab-info h1{font-size:22px;line-height:1.15}.cab-info{padding-top:6px}
+  .cab-info h1{font-size:25px;line-height:1.15}.cab-info{padding-top:6px}
 }
 /* 3.35 · Paso entre páginas (de Trazar a las demás etapas, de la portada a una colección) sin salto: la cabecera y las etapas
    se quedan en su sitio y lo demás se funde. Donde el navegador no lo admite, la página cambia como antes. */
@@ -258,7 +258,7 @@ html.ml-abierta,html.ml-abierta body{overflow:hidden}
 .cab-info .sub .mapa-l{color:inherit;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px;display:inline-block;padding:14px 0;margin:-14px 0;position:relative}
 @media (max-width:560px){
   .cab-info h1 .sub{font-size:min(calc(13px * var(--esc,1)),17px);margin-top:1px}
-  .ficha h1{font-size:22px;line-height:1.15}
+  .ficha h1{font-size:25px;line-height:1.15}
   .ficha .mapa{font-size:min(calc(13px * var(--esc,1)),17px)}
   main#principal{padding-top:6px}
 }
@@ -314,3 +314,6 @@ button.peligro{border:3px solid currentColor;font-weight:800}
 .lienzo:has(>.zoom-ui),.lienzo:has(>.sobre){padding-left:56px;padding-right:56px}
 .lienzo>.sobre{top:8px;left:5px;right:auto;flex-direction:column}
 .lienzo>.zoom-ui{bottom:8px;right:5px;flex-direction:column-reverse;align-items:flex-end}
+
+/* 3.79 · Jerarquía: el título de la pantalla pesa más que el encabezado del paso («El objetivo», «Paso 3…») */
+.cuenta h2{font-size:calc(19px * var(--esc,1))}

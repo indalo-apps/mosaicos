@@ -4,6 +4,7 @@
    herramientas/version.js añade aquí cada versión (en español y en inglés). */
 const NOV=(function(){
   const NOVEDADES_EN=[
+    ["3.79",["One action colour (green) across the four collections: the Alhambra, Stars and Rosettes no longer use another blue or green, and each collection is told apart by its mosaic. The Stars and Rosettes header is a light card, and the chosen book now looks like a selected tab, not a button. In every drawing, the screen title weighs more than «The goal» and the step titles."]],
     ["3.78",["Fix: the «Image format» options (PNG or JPG, paper or transparent background) were not translated in English."]],
     ["3.77",["Explore the angle: the octagon-and-square grid (4.8.8) now opens at 45°, the angle of the classic eight-pointed star (it used to be 67.5°)."]],
     ["3.76",["🎨 Samarkand and Mustansiriya: pieces the construction leaves almost identical (less than 5% apart) are now painted as one family"]],
@@ -131,6 +132,7 @@ const NOV=(function(){
     ["1.1",["📲 Installs on your phone like an app","📶 Works offline","🔄 Updates itself"]],
   ];
   const NOVEDADES_ES=[
+    ["3.79",["Un solo color de acción (el verde) en las cuatro colecciones: la Alhambra, Estrellas y Rosetas ya no llevan otro azul ni otro verde, y cada colección se distingue por su mosaico. La cabecera de Estrellas y Rosetas es una tarjeta clara, y «Estrellas ✓» se ve como pestaña elegida y no como botón. En cada dibujo, el título de la pantalla pesa más que «El objetivo» y los títulos de paso."]],
     ["3.78",["Arreglo: los ajustes de «Formato de la imagen» (PNG o JPG, fondo de papel o transparente) salían sin traducir en inglés."]],
     ["3.77",["Explorar el ángulo: la red de octógonos y cuadrados (4.8.8) abre ya en 45°, el ángulo de la estrella clásica de ocho puntas (antes 67,5°)."]],
     ["3.76",["🎨 Samarcanda y Mustansiriya: las piezas que la construcción deja casi iguales (menos de un 5 % de diferencia) se pintan ahora como la misma familia"]],

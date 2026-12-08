@@ -7,7 +7,7 @@
   Mosaicos · Lacería con regla y compás (Real Alcázar de Sevilla y la Alhambra)
   © 2026 Carlos Moreno Otto. Todos los derechos reservados.
 -->
-<meta name="app-version" content="3.78">
+<meta name="app-version" content="3.79">
 <meta name="theme-color" content="#1f5f5b" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#15191a" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -314,9 +314,6 @@ ul.libros{margin:6px 0 8px;padding-left:1.1em}ul.libros li{margin:4px 0}
 button.enlace{background:none;border:0;padding:0 2px;min-height:0;color:var(--accent,#1f5f5b);text-decoration:underline;font:inherit;cursor:pointer}
 @media (pointer:coarse){button.enlace{min-height:44px;padding:0 6px}}
 /* ===== Tono de cada monumento (v2.9): el Alcázar en verde y la Alhambra en azul; el nombre siempre va escrito ===== */
-:root[data-monu=alhambra]{--accent:#2d4a8a;--accent-t:#fff}
-:root[data-tema=oscuro][data-monu=alhambra]{--accent:#9db7ee;--accent-t:#101a33}
-@media (prefers-color-scheme:dark){:root:not([data-tema=claro])[data-monu=alhambra]{--accent:#9db7ee;--accent-t:#101a33}}
 :root[data-monu] .etapas button.on{background:var(--accent);border-color:var(--accent);color:var(--accent-t)}
 :root[data-monu] .etapas button.on span{background:var(--accent-t);color:var(--accent)}
 :root[data-monu] .ficha{border-top:5px solid var(--accent)}
@@ -797,7 +794,7 @@ svg.dib.mini-tinta .t0{stroke:#2a2620}
 .preset.on i{border-color:rgba(255,255,255,.7)}
 
 /* --- Selector de libro: el elegido, relleno con el tono de la colección (y con su marca ✓) --- */
-.libros-sel button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-t)}
+.libros-sel button[aria-pressed="true"]{background:var(--card);border-color:var(--accent);color:var(--ink);font-weight:800;box-shadow:inset 0 -4px 0 var(--accent)}
 /* En Estrellas, Rosetas y Alicatados las etapas suben con la página: siguen siendo una fila con su propio desplazamiento (aunque caben enteras) */
 .etapas:not(.tabs){overflow-x:auto;scrollbar-width:none;padding:3px;margin:6px -3px 7px}
 .etapas:not(.tabs)::-webkit-scrollbar{display:none}
@@ -917,10 +914,10 @@ details.plegable.maq{margin-top:14px;border-top:1px solid var(--line,#d9d2c3);pa
 .prog-pie{margin:18px 0 0;padding-top:10px;border-top:1px solid var(--line,#d9d2c3)}
 /* 3.35 · Cabecera de cada dibujo más baja en el móvil: el dibujo sube */
 @media (max-width:560px){
-  .ficha-m{margin:0 0 4px}.ficha-m h1{font-size:22px;line-height:1.15}.ficha-m .sub{font-size:min(calc(13px * var(--esc,1)),17px);margin-top:1px}
+  .ficha-m{margin:0 0 4px}.ficha-m h1{font-size:25px;line-height:1.15}.ficha-m .sub{font-size:min(calc(13px * var(--esc,1)),17px);margin-top:1px}
   .ficha-m+.etapas,.etapas:not(.tabs){margin-top:4px;margin-bottom:5px}
   .prog:not(.prog-pie){margin:2px 0 6px;font-size:.85rem}
-  .cab-info h1{font-size:22px;line-height:1.15}.cab-info{padding-top:6px}
+  .cab-info h1{font-size:25px;line-height:1.15}.cab-info{padding-top:6px}
 }
 /* 3.35 · Paso entre páginas (de Trazar a las demás etapas, de la portada a una colección) sin salto: la cabecera y las etapas
    se quedan en su sitio y lo demás se funde. Donde el navegador no lo admite, la página cambia como antes. */
@@ -975,7 +972,7 @@ html.ml-abierta,html.ml-abierta body{overflow:hidden}
 .cab-info .sub .mapa-l{color:inherit;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px;display:inline-block;padding:14px 0;margin:-14px 0;position:relative}
 @media (max-width:560px){
   .cab-info h1 .sub{font-size:min(calc(13px * var(--esc,1)),17px);margin-top:1px}
-  .ficha h1{font-size:22px;line-height:1.15}
+  .ficha h1{font-size:25px;line-height:1.15}
   .ficha .mapa{font-size:min(calc(13px * var(--esc,1)),17px)}
   main#principal{padding-top:6px}
 }
@@ -1031,6 +1028,9 @@ button.peligro{border:3px solid currentColor;font-weight:800}
 .lienzo:has(>.zoom-ui),.lienzo:has(>.sobre){padding-left:56px;padding-right:56px}
 .lienzo>.sobre{top:8px;left:5px;right:auto;flex-direction:column}
 .lienzo>.zoom-ui{bottom:8px;right:5px;flex-direction:column-reverse;align-items:flex-end}
+
+/* 3.79 · Jerarquía: el título de la pantalla pesa más que el encabezado del paso («El objetivo», «Paso 3…») */
+.cuenta h2{font-size:calc(19px * var(--esc,1))}
 </style>
 <style>
 /* ===== 3.54 · Utilidades (tamaños de papel, calculadora de módulos, escalador y plantilla a tamaño real) ===== */
@@ -6330,6 +6330,7 @@ velar();
    herramientas/version.js añade aquí cada versión (en español y en inglés). */
 const NOV=(function(){
   const NOVEDADES_EN=[
+    ["3.79",["One action colour (green) across the four collections: the Alhambra, Stars and Rosettes no longer use another blue or green, and each collection is told apart by its mosaic. The Stars and Rosettes header is a light card, and the chosen book now looks like a selected tab, not a button. In every drawing, the screen title weighs more than «The goal» and the step titles."]],
     ["3.78",["Fix: the «Image format» options (PNG or JPG, paper or transparent background) were not translated in English."]],
     ["3.77",["Explore the angle: the octagon-and-square grid (4.8.8) now opens at 45°, the angle of the classic eight-pointed star (it used to be 67.5°)."]],
     ["3.76",["🎨 Samarkand and Mustansiriya: pieces the construction leaves almost identical (less than 5% apart) are now painted as one family"]],
@@ -6457,6 +6458,7 @@ const NOV=(function(){
     ["1.1",["📲 Installs on your phone like an app","📶 Works offline","🔄 Updates itself"]],
   ];
   const NOVEDADES_ES=[
+    ["3.79",["Un solo color de acción (el verde) en las cuatro colecciones: la Alhambra, Estrellas y Rosetas ya no llevan otro azul ni otro verde, y cada colección se distingue por su mosaico. La cabecera de Estrellas y Rosetas es una tarjeta clara, y «Estrellas ✓» se ve como pestaña elegida y no como botón. En cada dibujo, el título de la pantalla pesa más que «El objetivo» y los títulos de paso."]],
     ["3.78",["Arreglo: los ajustes de «Formato de la imagen» (PNG o JPG, fondo de papel o transparente) salían sin traducir en inglés."]],
     ["3.77",["Explorar el ángulo: la red de octógonos y cuadrados (4.8.8) abre ya en 45°, el ángulo de la estrella clásica de ocho puntas (antes 67,5°)."]],
     ["3.76",["🎨 Samarcanda y Mustansiriya: las piezas que la construcción deja casi iguales (menos de un 5 % de diferencia) se pintan ahora como la misma familia"]],

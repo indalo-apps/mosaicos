@@ -63,8 +63,7 @@ const WEB = {
   'Alcazaba': { mwnf: 'monument;ISL;es;Mon01;7' },
   'Necrópolis de Chella': { mwnf: 'monument;ISL;ma;Mon01;5' },
   'Mezquita Qarawiyyin': { mwnf: 'monument;ISL;ma;Mon01;1' },
-  'Madrasa de Ben Yusuf': { mwnf: 'monument;ISL;ma;Mon01;15', p: [
-    { n: 'Alizar con estrella de dieciséis del palacio El Badi (saadí, 1578-1593) · Museo Batha', en: 'Zellij panel with a sixteen-pointed star from the Badi Palace (Saadian, 1578-1593) · Batha Museum', mwnf: 'object;ISL;ma;Mus01_C;43' }] },
+  'Madrasa de Ben Yusuf': { mwnf: 'monument;ISL;ma;Mon01;15' },
   'Gran Mezquita de Kairuán': { mwnf: 'monument;ISL;tn;Mon01;2' },
   'Capilla Palatina': { mwnf: 'monument;ISL;it;Mon01;10' },
   'Mezquita de Ibn Tulun': { mwnf: 'monument;ISL;eg;Mon01;2' },
@@ -95,7 +94,8 @@ for (const s of SITIOS) if (!WEB[s[1]]) throw new Error('Sin ficha en la web: ' 
 // Cada sala cuenta como un sitio más (su nombre lleva el del monumento y la ficha del monumento es la misma).
 // [monumento, sala es, sala en, lat, lon, patrones]
 const SALAS = [
-  ['La Alhambra', 'Palacios Nazaríes', 'Nasrid Palaces', 37.1774, -3.5897, 'Google Maps (marcado por Carlos el 8-12-2026; el libro no precisa más la sala)', ['barca', 'taca', 'reyes28', 'reyes29', 'jambas31', 'alhambra', 'alhambra-barca']],
+  ['La Alhambra', 'Palacios Nazaríes', 'Nasrid Palaces', 37.1774, -3.5897, 'Google Maps (marcado por Carlos el 8-12-2026; el libro no precisa más la sala)', ['taca', 'reyes28', 'reyes29', 'jambas31', 'alhambra']],
+  ['La Alhambra', 'Torre de Comares', 'Comares Tower', 37.1776, -3.5897, 'Google Maps (ficha de la Torre de Comares, marcada por Carlos el 8-12-2026; la ficha de la Sala de la Barca está mal puesta)', ['barca', 'alhambra-barca']],
   ['La Alhambra', 'Portada del Mexuar', 'Mexuar facade', 37.1772, -3.5901, 'Google Maps (marcado por Carlos el 8-12-2026)', ['mexuar']],
   ['La Alhambra', 'Patio de los Arrayanes', 'Court of the Myrtles', 37.1772, -3.5896, 'Google Maps (marcado por Carlos el 8-12-2026)', ['arrayanes']],
   ['La Alhambra', 'Torre de las Damas', 'Tower of the Ladies', 37.1774, -3.5885, 'Google Maps (marcado por Carlos el 8-12-2026)', ['damas36', 'damas37']],

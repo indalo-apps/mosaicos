@@ -19,7 +19,7 @@ let mal=0;
 // En la plantilla, la línea <!--@comun comun/x.js--> se cambia por su <script src> (o <link> si es .css) con ?r=versión,
 // para que una versión nueva no use nunca un archivo común de la anterior.
 const COMUN={
-  'comun/cabeza.js':['patrones/idioma.js','js/kit.js'],
+  'comun/cabeza.js':['patrones/idioma.js','js/kit.js','js/mapa-enlace.js'],
   'comun/inicio.js':['patrones/ingles.js','js/iconos.js','js/fotos.js','dibujo/geometria.js'],
   'comun/kit.js':['dibujo/acuarela.js','dibujo/pdf.js','dibujo/dibujo.js','dibujo/paletas.js','dibujo/vecinas.js','dibujo/colorear.js','patrones/caras-suelto.js','patrones/caras.js','patrones/modulos.js','patrones/obra-formas.js','patrones/recorte.js','patrones/familias.js','patrones/comparar.js'],
   'comun/motor.js':['patrones/terminar.js','patrones/app.js'],

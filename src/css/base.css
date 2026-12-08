@@ -398,18 +398,100 @@ html{scroll-padding-top:var(--fijo,0px)}
 .fam{margin:0 0 18px}.fam h2{font-size:1.15rem;margin:8px 0 4px}
 .fam-porque summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600}
 .fam-porque p{margin:0 0 8px}
-.mapa-caja{margin:10px 0;border-radius:14px;overflow:hidden;border:1px solid var(--linea,rgba(0,0,0,.15))}
-.lug-svg{display:block;width:100%;height:auto}
-.lug-mar{fill:#dfe9ee}.lug-tierra{fill:#f3ead6;stroke:#b9ab8b;stroke-width:.06}
-.lug-p{cursor:pointer}.lug-toque{fill:transparent}
-.lug-e{fill:#1f5f5b;stroke:#fff;stroke-width:.12}.lug-r{fill:#b3261e;stroke:#fff;stroke-width:.12}.lug-m{fill:#2f4fa3;stroke:#fff;stroke-width:.12}
-.lug-p.sel .lug-e,.lug-p.sel .lug-r,.lug-p.sel .lug-m{stroke:#111;stroke-width:.3}
-.lug-t{fill:#1d1d1b;paint-order:stroke;stroke:#fff;stroke-width:.25;font-family:inherit}
-.lug-sitio{font-size:1.02rem;margin:14px 0 2px}.lug-coord{margin:0 0 6px}.lug-coord a{display:inline-flex;align-items:center;min-height:44px}
-.lug-lista{list-style:none;padding:0;margin:8px 0;display:flex;flex-wrap:wrap;gap:8px}
-.lug-lista button{min-height:44px}
-@media (prefers-color-scheme:dark){:root:not([data-tema="claro"]) .lug-mar{fill:#22313a}:root:not([data-tema="claro"]) .lug-tierra{fill:#3a3528;stroke:#6d6249}}
-html[data-tema="oscuro"] .lug-mar{fill:#22313a}html[data-tema="oscuro"] .lug-tierra{fill:#3a3528;stroke:#6d6249}
+#v-lugares { display:grid; gap:0.9rem; }
+#v-lugares[hidden] { display:none; }
+#lug-zona { margin:0; }
+#lug-zona button { min-height:44px; padding-inline:9px; }
+#lug-zona button[aria-pressed="true"] { background:var(--accent); color:var(--accent-t); border-color:var(--accent); }
+.mapa-caja {
+  position:relative; height:clamp(240px, 30vw, 350px); overflow:hidden;
+  border:1px solid var(--line); border-radius:18px; isolation:isolate;
+}
+.mapa-caja[data-vista="todo"] { height:auto; aspect-ratio:2.4; }
+.lug-svg, #lug-puntos { position:absolute; inset:0; width:100%; height:100%; }
+.lug-mar { fill:#dfe9ee; }
+.lug-tierra { fill:#f3ead6; stroke:#b0a387; stroke-width:1; vector-effect:non-scaling-stroke; }
+#lug-puntos .lug-p {
+  position:absolute; left:var(--x); top:var(--y); transform:translate(-50%, -50%);
+  display:grid; place-items:center; width:44px; height:44px; min-height:44px;
+  padding:0; border:0; border-radius:50%; background:transparent; color:#203833;
+}
+#lug-puntos .lug-p.sel, #lug-puntos .lug-p:hover, #lug-puntos .lug-p:focus-visible { z-index:1; }
+#lug-puntos .lug-p:focus-visible { outline:3px solid #1f5f5b; outline-offset:-2px; }
+.lug-insignia {
+  display:flex; align-items:center; justify-content:center; gap:4px; min-width:23px; height:23px;
+  padding-inline:5px; background:#fffdf6; border:1px solid #716a56; border-radius:20px; box-shadow:0 1px 3px #22201c3b;
+}
+.lug-p.sel .lug-insignia, .lug-p:hover .lug-insignia {
+  box-shadow:0 0 0 2px #fffdf6, 0 0 0 4px #1f5f5b;
+}
+.lug-grupo .lug-insignia {
+  min-width:29px; height:29px; background:#1f5f5b; color:#fff; border:2px solid #fffdf6; font-size:0.78rem; font-weight:700;
+}
+.lug-simbolo { display:inline-block; flex:none; width:10px; height:10px; vertical-align:middle; }
+.lug-e { background:#27756e; border-radius:50%; }
+.lug-r { background:#a62931; transform:rotate(45deg) scale(0.82); }
+.lug-m { background:#3155a3; border-radius:1px; }
+.lug-rotulo {
+  position:absolute; left:calc(50% + 20px); top:50%; transform:translateY(-50%);
+  padding:0 3px; border-radius:3px; background:#fffdf6e8; color:#27241e;
+  font-size:0.76rem; line-height:1.55; font-weight:650; white-space:nowrap; pointer-events:none;
+}
+.lug-rotulo[data-lado="izq"] { left:auto; right:calc(50% + 20px); }
+.lug-rotulo[data-lado="arriba"], .lug-rotulo[data-lado="abajo"] { left:50%; transform:translateX(-50%); }
+.lug-rotulo[data-lado="arriba"] { top:auto; bottom:calc(50% + 20px); }
+.lug-rotulo[data-lado="abajo"] { top:calc(50% + 20px); }
+.lug-p.sel .lug-rotulo { background:#1f5f5b; color:#fff; font-size:0.88rem; padding-inline:5px; }
+.lug-leyenda, .lug-lista, .lug-galeria { list-style:none; margin:0; padding:0; }
+.lug-leyenda { display:flex; flex-wrap:wrap; column-gap:1rem; row-gap:0.35rem; padding-inline:0.25rem; font-size:0.88rem; color:var(--muted); }
+.lug-leyenda li { display:flex; align-items:center; gap:0.45rem; }
+.lug-ficha, .lug-ciudades { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:clamp(12px, 3vw, 22px); }
+.lug-ficha { border-top:4px solid var(--accent); }
+#lug-ficha:empty { display:none; }
+.lug-ficha-cab h2, .lug-ciudades h2 { margin:0 0 0.3rem; }
+.lug-ciudades h2 { font-size:1.35rem; }
+.lug-ficha-cab h2 { width:fit-content; font:600 calc(1.45rem * var(--esc))/1.18 Alegreya, Georgia, serif; scroll-margin-top:72px; }
+.lug-ficha-cab h2:focus-visible { outline:2px solid var(--accent); outline-offset:3px; border-radius:3px; }
+.lug-ficha-cab h2 span { color:var(--accent); }
+.lug-ficha-cab p { margin:0; color:var(--muted); font-size:0.9rem; }
+.lug-edificio { margin-top:1rem; }
+.lug-edificio + .lug-edificio { border-top:1px solid var(--line); padding-top:0.9rem; }
+.lug-edificio h3 { margin:0 0 0.65rem; }
+.lug-galeria { display:grid; grid-template-columns:repeat(auto-fill, minmax(min(154px, 45%), 1fr)); gap:0.85rem; }
+.lug-galeria a { display:flex; flex-direction:column; gap:0.4rem; height:100%; color:var(--ink); font-size:0.93rem; text-decoration:none; overflow-wrap:anywhere; }
+.lug-galeria a:hover b, .lug-galeria a:focus-visible b { text-decoration:underline; text-underline-offset:0.18em; }
+.lug-mini {
+  width:100%; max-width:192px; aspect-ratio:1; overflow:hidden; display:grid;
+  place-items:center; border-radius:10px; border:1px solid var(--line); background:var(--paper);
+}
+.lug-mini img, .lug-mini svg { display:block; width:100%; height:100%; object-fit:cover; }
+.lug-galeria small { color:var(--muted); font-size:0.85em; }
+.lug-mas { margin-top:0.5rem; }
+.lug-mas summary { min-height:44px; align-content:center; cursor:pointer; font-weight:650; }
+.lug-mas[open] .lug-galeria { margin-top:0.35rem; }
+.lug-ubicacion { display:flex; gap:0.25rem 1rem; flex-wrap:wrap; align-items:flex-start; margin-top:0.55rem; font-size:0.88rem; }
+.lug-ubicacion a, .lug-ubicacion summary { min-height:44px; align-content:center; }
+.lug-ubicacion a { color:var(--accent); }
+.lug-ubicacion summary { cursor:pointer; }
+.lug-ubicacion p { margin:0; color:var(--muted); }
+.lug-ciudades label { display:block; margin-top:0.65rem; font-size:0.9rem; }
+#lug-buscar { width:min(100%, 28rem); min-height:44px; margin-top:0.35rem; padding:0.45rem 0.65rem; border:1px solid var(--muted); border-radius:8px; background:var(--card); color:var(--ink); }
+#lug-resultados { margin:0.65rem 0; }
+.lug-lista li { border-top:1px solid var(--line); }
+.lug-lista button {
+  display:flex; width:100%; min-height:44px; align-items:center; justify-content:space-between; gap:0.45rem;
+  padding:0.45rem 0.6rem; border:0; border-inline-start:3px solid transparent; border-radius:0; background:transparent; color:var(--ink); text-align:start;
+}
+.lug-lista button span { color:var(--muted); white-space:nowrap; }
+.lug-lista button:hover, .lug-lista button[aria-pressed="true"] { background:var(--paper); border-inline-start-color:var(--accent); }
+.lug-lista button[aria-pressed="true"] b { color:var(--accent); }
+#lug-nota { margin:0 0 0.6rem; }
+@media (prefers-color-scheme:dark) {
+  :root:not([data-tema="claro"]) .lug-mar { fill:#22313a; }
+  :root:not([data-tema="claro"]) .lug-tierra { fill:#3a3528; stroke:#83755c; }
+}
+html[data-tema="oscuro"] .lug-mar { fill:#22313a; }
+html[data-tema="oscuro"] .lug-tierra { fill:#3a3528; stroke:#83755c; }
 .idx-l{display:block;font-weight:400;margin-top:2px;color:var(--muted)}
 /* 3.14 · Aprender más */
 .sab-grid,.girih{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px;margin-top:10px}

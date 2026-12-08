@@ -1,4 +1,4 @@
-/* Mosaicos · comun/cabeza.js · © 2026 Carlos Moreno Otto. Se construye desde src/ (patrones/idioma.js, js/kit.js): no se edita a mano. */
+/* Mosaicos · comun/cabeza.js · © 2026 Carlos Moreno Otto. Se construye desde src/ (patrones/idioma.js, js/kit.js, js/mapa-enlace.js): no se edita a mano. */
 /* ===== Idioma (3.15): español o inglés, el mismo ajuste que en la portada de Mosaicos (laceria-pref-v1).
    «Automático» sigue al móvil (español, catalán, gallego y vasco → español). Los textos se traducen con src/patrones/ingles.js ===== */
 const IDIOMA=(function(){let p='auto';try{p=(JSON.parse(localStorage.getItem('laceria-pref-v1')||'{}').idioma)||'auto';}catch(e){}
@@ -238,3 +238,15 @@ const IK = (function(){
    cambia el tamaño de la ventana…), la página cambia sin fundido y no queda ningún error en la consola. */
 addEventListener("pagereveal", e => { const v = e.viewTransition; if (v) { v.ready.catch(() => { }); v.finished.catch(() => { }); } });
 addEventListener("pageswap", e => { const v = e.viewTransition; if (v) { v.ready.catch(() => { }); v.finished.catch(() => { }); } });
+// Conserva la vista de origen al abrir un patrón en cualquiera de las colecciones.
+function enlaceDesdeMapa(href, mapa) {
+  const [pagina, ruta] = href.split('#');
+  const [, id] = ruta.split('/');
+  return (pagina || 'index.html') + '?' + new URLSearchParams({ mapa, patronMapa: id }) + '#' + ruta;
+}
+
+function origenMapa(id) {
+  const params = new URLSearchParams(location.search);
+  const mapa = params.get('mapa') || '';
+  return params.get('patronMapa') === id && /^#lugares(?:\?[a-zA-Z0-9%&=,-]+)?$/.test(mapa) ? mapa : '';
+}

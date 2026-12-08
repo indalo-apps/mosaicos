@@ -53,9 +53,23 @@ const SITIOS = [
   [/Bujari/, 'Complejo del Imán Bujari', 'Imam al-Bukhari complex', 39.8156, 66.9452, 'nomadsland.travel (Jartang, a 25 km de Samarcanda)'],
   [/Uzgen/, 'Mausoleos karajánidas', 'Karakhanid mausoleums', 40.7667, 73.3000, 'Wikipedia (minarete de Uzgen)']
 ];
-const sitioDe = p => { const t = (p.lugar || '') + ' · ' + (p.ciudad || ''); const s = SITIOS.find(([re]) => re.test(t)); return s ? { n: s[1], en: s[2], ll: [s[3], s[4]], f: s[5] } : null; };
+const lugaresDe = p => {
+  const ciudad = ciudadDe(p.ciudad);
+  if (!ciudad) return [];
+  const datos = (p.lugar || '') + ' · ' + (p.ciudad || '');
+  const coincidencias = p.id === 'lisboa-rabat'
+    ? [['Lisboa', SITIOS.find(([re]) => re.test('Lisboa'))], ['Rabat', SITIOS.find(([re]) => re.test('Chella'))]]
+    : [[ciudad, SITIOS.find(([re]) => re.test(datos))]];
+  return coincidencias.map(([c, sitio]) => sitio
+    ? { ciudad: c, ll: CIUDAD[c], sitio: { n: sitio[1], en: sitio[2], ll: [sitio[3], sitio[4]], f: sitio[5] } }
+    : { ciudad: c, ll: CIUDAD[c] });
+};
 const L = [];
-const poner = (col, pag, h, p) => { const c = ciudadDe(p.ciudad), F = FAMILIAS.de(p); L.push({ col, h: pag + h, id: p.id, nombre: p.nombre, lugar: p.lugar, ciudad: c || p.ciudad, fam: F.clave, ...(c ? { ll: CIUDAD[c] } : {}), ...(sitioDe(p) ? { s: sitioDe(p) } : {}), ...(col === 'Estrellas' && p.fecha ? { fecha: String(p.fecha) } : {}) }); };
+const poner = (col, pag, h, p) => {
+  const lugares = lugaresDe(p), principal = lugares[0], F = FAMILIAS.de(p);
+  L.push({ col, h: pag + h, id: p.id, nombre: p.nombre, lugar: p.lugar, ciudad: principal?.ciudad || p.ciudad,
+    fam: F.clave, lugares, ...(principal ? { ll: principal.ll } : {}), ...(col === 'Estrellas' && p.fecha ? { fecha: String(p.fecha) } : {}) });
+};
 EST.forEach(p => poner('Estrellas', 'estrellas.html', '#e/' + p.id, p));
 ROS.forEach(p => poner('Rosetas', 'rosetas.html', '#e/' + p.id, p));
 ALI.forEach(p => poner(p.libro === 2 ? 'Alhambra' : 'Alcázar', '', '#a/' + p.id, p));
@@ -66,6 +80,6 @@ if (typeof module !== 'undefined') module.exports = INDICE;
 const dest = path.join(S, 'js/indice.js');
 if (process.argv.includes('--ver')) { const ok = fs.existsSync(dest) && fs.readFileSync(dest, 'utf8') === out; console.log(ok ? 'Índice al día' : 'Índice NO está al día: node herramientas/indice.js'); process.exit(ok ? 0 : 1); }
 fs.writeFileSync(dest, out);
-const sinS = L.filter(x => x.ll && !x.s).map(x => x.id); if (sinS.length) console.log('Sin edificio: ' + sinS.join(', '));
+const sinS = L.filter(x => x.lugares.some(l => !l.sitio)).map(x => x.id); if (sinS.length) console.log('Sin edificio: ' + sinS.join(', '));
 const sin = L.filter(x => !x.ll).map(x => x.nombre + ' (' + x.ciudad + ')');
 console.log(`indice.js: ${L.length} patrones (${['f8', 'f6', 'f10', 'otras'].map(k => k + ' ' + L.filter(x => x.fam === k).length).join(', ')})${sin.length ? '; sin lugar en el mapa: ' + sin.join(', ') : ''}`);

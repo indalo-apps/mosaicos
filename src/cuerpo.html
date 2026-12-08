@@ -73,9 +73,19 @@
 </section>
 <section id="v-lugares" class="vista" aria-labelledby="titulo" hidden>
   <div class="ops" role="group" aria-label="Zona del mapa" id="lug-zona"></div>
-  <div class="mapa-caja" id="lug-mapa"></div>
-  <div id="lug-ficha" aria-live="polite"></div>
-  <ul class="lug-lista" id="lug-lista"></ul>
+  <div class="mapa-caja" id="lug-mapa">
+    <svg class="lug-svg" aria-hidden="true"><rect class="lug-mar"/><path class="lug-tierra"/></svg>
+    <div id="lug-puntos"></div>
+  </div>
+  <ul class="lug-leyenda" id="lug-leyenda"></ul>
+  <div id="lug-ficha"></div>
+  <section class="lug-ciudades" aria-labelledby="lug-titulo-lista">
+    <h2 id="lug-titulo-lista"></h2>
+    <label for="lug-buscar" id="lug-etiqueta"></label>
+    <input id="lug-buscar" type="search" autocomplete="off">
+    <p id="lug-resultados" class="hint" role="status"></p>
+    <ul class="lug-lista" id="lug-lista"></ul>
+  </section>
   <p class="hint" id="lug-nota"></p>
 </section>
 <section id="v-mis" class="vista" aria-labelledby="titulo" hidden>

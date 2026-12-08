@@ -174,8 +174,20 @@ for (const f of precache.filter(f => f !== './')) comprobar(fs.existsSync(path.j
     await axe0(p, 'Por familias');
     await p.goto(URL0 + '#lugares'); await p.waitForTimeout(500);
     await p.click('#lug-lista [data-c="Sevilla"]'); await p.waitForTimeout(300);
-    comprobar(/Alcázar|Real Alcázar/.test(await p.textContent('#lug-ficha')) && await p.evaluate(() => document.querySelectorAll('.lug-p').length > 15), 'Mapa de lugares: Sevilla no enseña sus patrones');
+    comprobar(/Real Alcázar/.test(await p.textContent('#lug-ficha')) && await p.locator('#lug-lista button').count() === 25, 'Mapa de lugares: Sevilla no enseña sus patrones');
     await axe0(p, 'Mapa de lugares');
+    await p.locator('#lug-ficha a').filter({ hasText: 'Estrella de doce del Alcázar' }).click();
+    await p.waitForURL(/estrellas\.html.*#e\/alcazar/);
+    await p.goBack();
+    await p.locator('#lug-ficha h2').waitFor();
+    comprobar(/ciudad=sevilla/.test(p.url()), 'Mapa de lugares: no recupera Sevilla al volver del patrón');
+    await p.click('#lug-zona [data-z="oriente"]');
+    comprobar(!await p.locator('#lug-ficha h2').count() && !await p.locator('#lug-lista [data-c="Sevilla"]').count(), 'Mapa de lugares: la ficha y la lista no cambian de zona');
+    await p.click('#lug-zona [data-z="todo"]');
+    await p.fill('#lug-buscar', 'Chellah');
+    comprobar((await p.locator('#lug-lista button b').allTextContents()).join() === 'Rabat', 'Mapa de lugares: la búsqueda de Chellah no devuelve solo Rabat');
+    await p.click('#lug-lista [data-c="Rabat"]');
+    comprobar(/Ocho de Lisboa a Rabat/.test(await p.textContent('#lug-ficha')), 'Mapa de lugares: el patrón compartido no figura en Rabat');
     const idx = require('../src/js/indice.js');
     comprobar(idx.length >= 50 && idx.filter(x => !x.ll).length <= 1, 'Índice: faltan patrones o lugares');
   }

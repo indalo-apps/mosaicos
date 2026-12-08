@@ -10,7 +10,7 @@ const mini=c=>consSvg(c,0,true).replace('width="100%"','aria-hidden="true" focus
 const VCORTO={'#aprender':['Aprender','Learn']}; // v2.15: el nombre corto cabe con la casa, el glosario y los ajustes en una línea
 const VOLVER={'#inicio':['Inicio','Home'],'#recorrido':['Recorrido para empezar','Getting started'],'#aprender':['Aprender a trazar','Learn to draw'],'#alicatados':['Alcázar','Alcázar'],'#alhambra':['Alhambra','Alhambra']};
 function cab(t,sub,volver,intro){$('titulo').innerHTML=t+(sub?`<span class="sub">${sub}</span>`:'');
-  if(volver){const n=lt(VOLVER[volver]||VOLVER['#inicio']),corto=lt(VCORTO[volver]||n);$('volver-txt').textContent=corto;$('volver').setAttribute('aria-label',tr('Volver a ','Back to ')+n);}
+  if(volver){const mapa=volver.startsWith('index.html#lugares'),n=mapa?tr('Mapa de lugares','Map of places'):lt(VOLVER[volver]||VOLVER['#inicio']),corto=mapa?tr('Mapa','Map'):lt(VCORTO[volver]||n);$('volver-txt').textContent=corto;$('volver').setAttribute('aria-label',tr('Volver a ','Back to ')+n);}
   document.querySelector('.cab-top').classList.toggle('con-volver',!!volver);document.querySelector('.cab-top').classList.toggle('en-inicio',t==='Mosaicos'&&!volver);document.title=(t==='Mosaicos'?'':t.replace(/<[^>]+>/g,'')+' · ')+'Mosaicos';
   $('volver').hidden=!volver;$('casa').hidden=(t==='Mosaicos'&&!volver)||volver==='#inicio';if(volver)$('volver').href=volver;$('intro').hidden=!intro;$('intro').innerHTML=intro||'';$('ficha').hidden=true;plegarIntro(false);}
 // v2.15: en el móvil, la presentación de cada alicatado sale plegada (dos líneas y «Seguir leyendo») para que se vean las etapas y el dibujo
@@ -98,7 +98,7 @@ function alicatados(col){try { sessionStorage.removeItem('mosaicos-recorrido'); 
 // 3.15: Tu papel, Teselar, Calcar y Pintar de los alicatados son ya los del motor común (alicatados.html), como en Estrellas y Rosetas.
 // Aquí queda Trazar (con los pasos del libro, comprobar, entintar y el taller). 3.18: el código de las etapas viejas, borrado.
 const ETAPA_NUEVA={proyecto:'proyecto',teselar:'teselar',imprimir:'papel',colorear:'colorear',obra:'obra'};
-window.etapaNueva=(id,etapa)=>{if(!ETAPA_NUEVA[etapa])return false;location.replace('alicatados.html#e/'+id+'/'+ETAPA_NUEVA[etapa]);return true;};
+window.etapaNueva=(id,etapa)=>{if(!ETAPA_NUEVA[etapa])return false;const h='alicatados.html#e/'+id+'/'+ETAPA_NUEVA[etapa],mapa=origenMapa(id);location.replace(mapa?enlaceDesdeMapa(h,mapa):h);return true;};
 // 3.16: abrir un alicatado sin etapa lleva la primera vez a «1 · Tu papel» (el orden del trabajo en papel); después, a Trazar
 const papelTrazar=id=>{try{return (JSON.parse(localStorage.getItem('mosaicos-papel-trazar')||'{}'))[id]||null;}catch(e){return null;}};
 // 3.51 · Un alicatado se abre siempre por el dibujo (Trazar); «Tu papel» queda para la obra o para Calcar
@@ -107,7 +107,8 @@ function alicatado(id,etapa){if(!PATS[id]){location.hash='#alicatados';return;}i
   const antes=MODO.c;MODO.c=null;mostrar('a');tono(PATS[id].coleccion||'alcazar');
   if(PAT.id!==id)cambiarPatron(id);else if(antes||!$('dots').children.length)window.trazadoCambio();
   let desdeRecorrido = false; try { desdeRecorrido = sessionStorage.getItem('mosaicos-recorrido') === id; } catch (e) { }
-  cab(PAT.nombre,subFicha(PAT),desdeRecorrido?'#recorrido':PAT.coleccion==='alhambra'?'#alhambra':'#alicatados',etapa==='trazado'?PAT.intro:''); // el texto largo, solo al empezar: en las demás etapas el dibujo queda más arriba
+  const mapa=origenMapa(id);
+  cab(PAT.nombre,subFicha(PAT),mapa?'index.html'+mapa:desdeRecorrido?'#recorrido':PAT.coleccion==='alhambra'?'#alhambra':'#alicatados',etapa==='trazado'?PAT.intro:''); // el texto largo, solo al empezar: en las demás etapas el dibujo queda más arriba
   document.querySelector('footer #pie').hidden=etapa!=='trazado';if(etapa==='trazado'){ficha(PAT);plegarIntro(matchMedia('(max-width:760px)').matches);}
   window.tabEtapa(etapa,true);store.set(ULT,'a/'+id+'/'+etapa);store.set(ULT+'-t',Date.now());}
 // ---- Recorrido para empezar (v2.18): siete alicatados del más fácil al más difícil; cada uno enseña algo nuevo
@@ -137,50 +138,262 @@ function familias(){mostrar('familias');const T=FAMILIAS.textos(EN);
   cab(tr('Por familias','By families'),tr('Las estrellas según sus puntas y su red','Stars by their points and their grid'),'#inicio',tr('Cada familia de estrellas va en su red: las de 8 en la cuadrada, las de 6 y 12 en la hexagonal, y las de 10 se las arreglan como pueden. Toca un patrón para abrirlo.','Each family of stars goes on its own grid: 8-pointed ones on the square grid, 6 and 12 on the hexagonal one, and 10-pointed ones manage as best they can. Tap a pattern to open it.'));
   $('lista-familias').innerHTML=['f8','f6','f10','otras'].map(k=>{const L=INDICE.filter(x=>x.fam===k);if(!L.length)return '';const [n,r]=T.nombres[k];
     return `<section class="fam" aria-labelledby="fam-${k}"><h2 id="fam-${k}">${n} <span class="mis-col">· ${r} · ${L.length}</span></h2><details class="fam-porque"><summary>${tr('¿Por qué en esta red?','Why this grid?')}</summary><p>${T.porque[k]}</p></details><ul class="lista-c">${L.map(itemIdx).join('')}</ul></section>`;}).join('');}
-const ZONAS={todo:[tr('Todo','All'),-14,84,17,48],oeste:[tr('Al-Ándalus y Magreb','Al-Andalus and Maghreb'),-12,15,28,41],oriente:[tr('Oriente','East'),27,82,20,45]};
-let zonaLug='todo',ciudadLug=null;
-function lugares(){mostrar('lugares');
-  cab(tr('Mapa de lugares','Map of places'),tr('De dónde sale cada patrón','Where each pattern comes from'),'#inicio','');
-  const M=MAPA_TIERRA,X=lo=>(lo-M.lon0)*M.k,Y=la=>M.lat1-la,C={};
-  INDICE.filter(x=>x.ll).forEach(x=>{(C[x.ciudad]=C[x.ciudad]||{n:x.ciudad,ll:x.ll,L:[]}).L.push(x);});
-  // 3.18: el punto, en la media de los edificios de la ciudad (coordenadas comprobadas de cada edificio)
-  Object.values(C).forEach(c=>{const E=[...new Map(c.L.filter(x=>x.s).map(x=>[x.s.n,x.s.ll])).values()];if(E.length)c.ll=[E.reduce((a,b)=>a+b[0],0)/E.length,E.reduce((a,b)=>a+b[1],0)/E.length];});
-  const ciudades=Object.values(C).sort((a,b)=>a.ll[1]-b.ll[1]);
-  const [,lo0,lo1,la0,la1]=ZONAS[zonaLug],vx=X(lo0),vy=Y(la1),vw=X(lo1)-vx,vh=Y(la0)-vy,u=vw/55;
-  // Forma por colección (no por color): círculo = Estrellas, rombo = Rosetas, cuadrado = Alcázar y Alhambra
-  const forma=(c,x0,y)=>{const t=['m','r','e'].filter(k=>c.L.some(z=>(z.col==='Estrellas'?'e':z.col==='Rosetas'?'r':'m')===k)),r=u*0.8;let o='';
-    t.forEach((k,i)=>{const x=x0+(i-(t.length-1)/2)*r*2.3;
-      if(k==='m')o+=`<rect x="${x-r}" y="${y-r}" width="${2*r}" height="${2*r}" class="lug-m"/>`;
-      if(k==='r')o+=`<path d="M${x} ${y-r*1.3}L${x+r*1.3} ${y}L${x} ${y+r*1.3}L${x-r*1.3} ${y}Z" class="lug-r"/>`;
-      if(k==='e')o+=`<circle cx="${x}" cy="${y}" r="${r}" class="lug-e"/>`;});return o;};
-  // 3.27: los nombres no se pisan ni se salen del mapa: cada uno prueba cuatro sitios alrededor de su punto (arriba a la derecha,
-  // arriba a la izquierda, abajo a la derecha, abajo a la izquierda) y se queda con el primero libre
-  const vis=ciudades.filter(c=>c.ll[1]>=lo0&&c.ll[1]<=lo1&&c.ll[0]>=la0&&c.ll[0]<=la1).map(c=>({c,x:X(c.ll[1]),y:Y(c.ll[0])}));
-  const fs=u*1.25,cajas=vis.map(({c,x,y})=>{const n=['m','r','e'].filter(k=>c.L.some(z=>(z.col==='Estrellas'?'e':z.col==='Rosetas'?'r':'m')===k)).length,a=u*(0.8*2.3*(n-1)/2+1.1);return [x-a,y-u*1.1,x+a,y+u*1.1];});
-  const choca=(b,L)=>L.some(o=>b[0]<o[2]&&b[2]>o[0]&&b[1]<o[3]&&b[3]>o[1]),puestas=[];
-  const rotulo=({c,x,y},i)=>{const w=c.n.length*fs*0.56,h=fs,a=cajas[i][2]-x+u*0.3,op=[[x+a,y-u*0.3,'start'],[x-a,y-u*0.3,'end'],[x+a,y+h*0.9,'start'],[x-a,y+h*0.9,'end'],[x+a,y-u*1.6,'start'],[x-a,y-u*1.6,'end']];
-    let m=null;for(const [tx,ty,an] of op){const b=an==='start'?[tx,ty-h*0.85,tx+w,ty+h*0.2]:[tx-w,ty-h*0.85,tx,ty+h*0.2];if(b[0]<vx||b[2]>vx+vw||b[1]<vy||b[3]>vy+vh)continue;if(!choca(b,puestas)&&!choca(b,cajas.filter((_,j)=>j!==i))){m=[tx,ty,an,b];break;}if(!m)m=[tx,ty,an,b,1];}
-    if(!m)m=[x+a,y-u*0.3,'start',[x+a,y-h,x+a+w,y]];if(m[4])m=op.map(([tx,ty,an])=>[tx,ty,an,an==='start'?[tx,ty-h*0.85,tx+w,ty+h*0.2]:[tx-w,ty-h*0.85,tx,ty+h*0.2]]).find(o=>o[3][0]>=vx&&o[3][2]<=vx+vw&&o[3][1]>=vy&&o[3][3]<=vy+vh&&!choca(o[3],puestas))||m;
-    puestas.push(m[3]);return `<text x="${m[0].toFixed(3)}" y="${m[1].toFixed(3)}" text-anchor="${m[2]}" class="lug-t" font-size="${fs}">${esc0(c.n)}</text>`;};
-  // los de las ciudades con más patrones primero, para que sean los que quedan en su mejor sitio
-  const orden=vis.map((v,i)=>i).sort((a,b)=>vis[b].c.L.length-vis[a].c.L.length),txt={};
-  if(zonaLug!=='todo'||ciudadLug)orden.forEach(i=>{if(zonaLug!=='todo'||vis[i].c.n===ciudadLug)txt[i]=rotulo(vis[i],i);});
-  const pts=vis.map(({c,x,y},i)=>{const sel=c.n===ciudadLug;
-    return `<g class="lug-p${sel?' sel':''}" data-c="${esc0(c.n)}"><circle cx="${x}" cy="${y}" r="${u*1.6}" class="lug-toque"/>${forma(c,x,y)}${txt[i]||''}</g>`;}).join('');
-  $('lug-zona').innerHTML=Object.entries(ZONAS).map(([k,z])=>`<button data-z="${k}" aria-pressed="${k===zonaLug}">${z[0]}</button>`).join('');
-  $('lug-mapa').innerHTML=`<svg viewBox="${vx.toFixed(2)} ${vy.toFixed(2)} ${vw.toFixed(2)} ${vh.toFixed(2)}" class="lug-svg" aria-hidden="true"><rect x="${vx}" y="${vy}" width="${vw}" height="${vh}" class="lug-mar"/><path d="${M.d}" class="lug-tierra"/>${pts}</svg>`;
-  $('lug-lista').innerHTML=ciudades.map(c=>`<li><button data-c="${esc0(c.n)}" aria-pressed="${c.n===ciudadLug}" aria-expanded="${c.n===ciudadLug}"><b>${esc0(c.n)}</b> <span class="muted">· ${c.L.length} ${c.L.length===1?tr('patrón','pattern'):tr('patrones','patterns')}</span></button></li>`).join('');
-  const cc=ciudadLug&&C[ciudadLug];
-  // 3.18: la ficha, por edificios, con sus coordenadas y el enlace al mapa
-  const porSitio=cc?[...cc.L.reduce((m,x)=>{const k=x.s?x.s.n:'';(m.get(k)||m.set(k,[]).get(k)).push(x);return m;},new Map())]:[];
-  const gm=s=>`https://www.google.com/maps/search/?api=1&amp;query=${s.ll[0]},${s.ll[1]}`,gr=v=>String(Math.abs(v).toFixed(4)).replace('.',EN?'.':',');
-  $('lug-ficha').innerHTML=cc?`<section class="tarj lug-ficha"><h2 style="margin-top:0">${esc0(cc.n)}</h2>${porSitio.map(([k,L])=>{const S=L[0].s;
-    return `${S?`<h3 class="lug-sitio">${esc0(EN?S.en:S.n)}</h3><p class="hint lug-coord"><a href="${gm(S)}" target="_blank" rel="noopener">📍 ${gr(S.ll[0])}° ${S.ll[0]>=0?'N':'S'}, ${gr(S.ll[1])}° ${S.ll[1]>=0?'E':(EN?'W':'O')}</a> · ${esc0(tr('Fuente: ','Source: ')+S.f)}</p>`:''}<ul class="lista-c">${L.map(itemIdx).join('')}</ul>`;}).join('')}</section>`:'';
-  $('lug-nota').innerHTML=tr('Círculo: Estrellas de Eric Broug · rombo: Rosetas de Samira Mian · cuadrado: Alcázar y Alhambra. Cada punto es una ciudad; al tocarla, la ficha da cada edificio con sus coordenadas, comprobadas una a una, y su fuente. Mapa: Natural Earth.','Circle: Eric Broug’s Stars · diamond: Samira Mian’s Rosettes · square: Alcázar and Alhambra. Each point is a city; tap it and the card gives each building with its coordinates, checked one by one, and their source. Map: Natural Earth.');
-  const elegir=n=>{ciudadLug=ciudadLug===n?null:n;lugares();const b=$('lug-lista').querySelector(`[data-c="${CSS.escape(n)}"]`);if(b)b.focus({preventScroll:true});if(ciudadLug)$('lug-ficha').scrollIntoView({block:'nearest'});};
-  $('lug-zona').onclick=e=>{const b=e.target.closest('[data-z]');if(!b)return;zonaLug=b.dataset.z;lugares();$('lug-zona').querySelector(`[data-z="${zonaLug}"]`).focus();};
-  $('lug-mapa').onclick=e=>{const g=e.target.closest('[data-c]');if(g)elegir(g.dataset.c);};
-  $('lug-lista').onclick=e=>{const b=e.target.closest('[data-c]');if(b)elegir(b.dataset.c);};}
+const ZONAS_LUG = {
+  todo: [tr('Todo', 'All'), -14, 84, 17, 48],
+  oeste: [tr('Al-Ándalus y Magreb', 'Al-Andalus and Maghreb'), -12, 16, 28, 42],
+  oriente: [tr('Oriente', 'East'), 27, 82, 20, 45]
+};
+const FORMAS_LUG = [
+  ['e', tr('Estrellas', 'Stars')],
+  ['r', tr('Rosetas', 'Rosettes')],
+  ['m', tr('Alcázar y Alhambra', 'Alcázar and Alhambra')]
+];
+const normalLug = s => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+const claveLug = s => normalLug(s).replace(/[^a-z0-9]+/g, '-');
+const CIUDADES_LUG = new Map();
+for (const patron of INDICE) {
+  for (const { ciudad, ll, sitio } of patron.lugares) {
+    const id = claveLug(ciudad);
+    if (!CIUDADES_LUG.has(id)) CIUDADES_LUG.set(id, { id, nombre: ciudad, ll, patrones: [] });
+    CIUDADES_LUG.get(id).patrones.push({ patron, sitio });
+  }
+}
+for (const ciudad of CIUDADES_LUG.values()) {
+  const sitios = [...new Map(ciudad.patrones.filter(p => p.sitio).map(p => [p.sitio.n, p.sitio.ll])).values()];
+  if (sitios.length) ciudad.ll = [0, 1].map(i => sitios.reduce((suma, ll) => suma + ll[i], 0) / sitios.length);
+}
+const ordenLug = new Intl.Collator(EN ? 'en' : 'es');
+const CIUDADES_ORD_LUG = [...CIUDADES_LUG.values()].sort((a, b) => ordenLug.compare(a.nombre, b.nombre));
+const cantidadLug = n => n === 1 ? tr('1 patrón', '1 pattern') : tr(n + ' patrones', n + ' patterns');
+const formasLug = ciudad => FORMAS_LUG.filter(([k]) => ciudad.patrones.some(({ patron }) =>
+  (patron.col === 'Estrellas' ? 'e' : patron.col === 'Rosetas' ? 'r' : 'm') === k));
+const simboloLug = k => `<span class="lug-simbolo lug-${k}" aria-hidden="true"></span>`;
+const M_LUG = MAPA_TIERRA;
+const xLug = lon => (lon - M_LUG.lon0) * M_LUG.k;
+const yLug = lat => M_LUG.lat1 - lat;
+const enZonaLug = ({ ll: [lat, lon] }, [, oeste, este, sur, norte]) => lon >= oeste && lon <= este && lat >= sur && lat <= norte;
+
+let estadoLug = { zona: 'todo', ciudad: '', grupo: [] };
+let gruposLug = [];
+let anchoLug = 0, altoLug = 0;
+const CIUDADES_ROTULO = new Set(['lisboa', 'granada', 'el-cairo', 'damasco', 'bagdad', 'samarcanda', 'delhi']);
+
+function hashLug() {
+  const { zona, ciudad, grupo } = estadoLug;
+  const parametros = new URLSearchParams();
+  if (zona !== 'todo') parametros.set('zona', zona);
+  if (ciudad) parametros.set('ciudad', ciudad);
+  if (grupo.length) parametros.set('grupo', grupo.join(','));
+  const consulta = parametros.toString();
+  return consulta ? '#lugares?' + consulta : '#lugares';
+}
+
+function leerLug() {
+  const params = new URLSearchParams(location.hash.split('?')[1] || '');
+  const zona = Object.hasOwn(ZONAS_LUG, params.get('zona')) ? params.get('zona') : 'todo';
+  const valida = id => CIUDADES_LUG.has(id) && enZonaLug(CIUDADES_LUG.get(id), ZONAS_LUG[zona]);
+  const grupo = [...new Set((params.get('grupo') || '').split(','))].filter(valida);
+  const ciudad = params.get('ciudad');
+  return { zona, ciudad: valida(ciudad) ? ciudad : '', grupo: grupo.length > 1 ? grupo : [] };
+}
+
+function ciudadesZonaLug() {
+  return CIUDADES_ORD_LUG.filter(c => enZonaLug(c, ZONAS_LUG[estadoLug.zona])
+    && (!estadoLug.grupo.length || estadoLug.grupo.includes(c.id)));
+}
+
+function vistaLug(ciudades, proporcion) {
+  const [, oeste, este, sur, norte] = ZONAS_LUG[estadoLug.zona];
+  const puntos = estadoLug.grupo.length ? ciudades.map(c => [xLug(c.ll[1]), yLug(c.ll[0])]) : [];
+  const xs = puntos.map(p => p[0]), ys = puntos.map(p => p[1]);
+  const x = puntos.length ? Math.min(...xs) : xLug(oeste);
+  const y = puntos.length ? Math.min(...ys) : yLug(norte);
+  const ancho = puntos.length ? Math.max(...xs) - x : xLug(este) - x;
+  const alto = puntos.length ? Math.max(...ys) - y : yLug(sur) - y;
+  const w = Math.max(ancho, alto * proporcion) * (puntos.length ? 1.65 : 1);
+  const h = w / proporcion;
+  return [x + (ancho - w) / 2, y + (alto - h) / 2, w, h];
+}
+
+function agruparLug(puntos) {
+  const grupos = [];
+  for (const punto of puntos) {
+    const cercano = grupos.find(g => Math.hypot(g[0].x - punto.x, g[0].y - punto.y) < 45);
+    if (cercano) cercano.push(punto);
+    else grupos.push([punto]);
+  }
+  return grupos;
+}
+
+function colocarRotulosLug() {
+  const mapa = $('lug-mapa').getBoundingClientRect();
+  const botones = [...$('lug-puntos').querySelectorAll('button')];
+  const ocupados = botones.map(b => b.querySelector('.lug-insignia').getBoundingClientRect());
+  const choca = (a, b) => a.left < b.right + 3 && a.right > b.left - 3 && a.top < b.bottom + 3 && a.bottom > b.top - 3;
+  for (const boton of botones) {
+    const rotulo = boton.querySelector('.lug-rotulo');
+    if (!rotulo) continue;
+    rotulo.hidden = false;
+    for (const lado of ['der', 'izq', 'arriba', 'abajo']) {
+      rotulo.dataset.lado = lado;
+      const r = rotulo.getBoundingClientRect();
+      const dentro = r.left >= mapa.left + 2 && r.right <= mapa.right - 2 && r.top >= mapa.top + 2 && r.bottom <= mapa.bottom - 2;
+      if (dentro && (boton.classList.contains('sel') || !ocupados.some(o => choca(r, o)))) {
+        ocupados.push(r);
+        break;
+      }
+      if (lado === 'abajo') rotulo.hidden = true;
+    }
+  }
+}
+
+function pintarMapaLug() {
+  const mapa = $('lug-mapa');
+  mapa.dataset.vista = estadoLug.grupo.length ? 'detalle' : estadoLug.zona;
+  const ancho = mapa.clientWidth, alto = mapa.clientHeight;
+  if (!ancho || !alto) return;
+  anchoLug = ancho;
+  altoLug = alto;
+  const ciudades = ciudadesZonaLug(), [x, y, w, h] = vistaLug(ciudades, ancho / alto);
+  const svg = mapa.querySelector('svg');
+  svg.setAttribute('viewBox', [x, y, w, h].join(' '));
+  const fondo = svg.querySelector('rect');
+  for (const [k, v] of Object.entries({ x, y, width: w, height: h })) fondo.setAttribute(k, v);
+  const puntos = ciudades.map(c => ({ c,
+    x: Math.max(23, Math.min(ancho - 23, (xLug(c.ll[1]) - x) * ancho / w)),
+    y: Math.max(23, Math.min(alto - 23, (yLug(c.ll[0]) - y) * alto / h))
+  })).sort((a, b) => (a.c.id !== estadoLug.ciudad) - (b.c.id !== estadoLug.ciudad)
+    || CIUDADES_ROTULO.has(b.c.id) - CIUDADES_ROTULO.has(a.c.id));
+  gruposLug = agruparLug(puntos);
+  const previo = $('lug-puntos').contains(document.activeElement) ? document.activeElement.dataset.c : null;
+  $('lug-puntos').innerHTML = gruposLug.map((grupo, i) => {
+    const { c, x, y } = grupo[0], seleccionado = c.id === estadoLug.ciudad, conjunto = grupo.length > 1;
+    const nombres = grupo.map(p => p.c.nombre).join(', ');
+    const nombre = conjunto ? tr('Acercar: ', 'Zoom in: ') + nombres : c.nombre + ' · ' + cantidadLug(c.patrones.length);
+    const rotulo = seleccionado || CIUDADES_ROTULO.has(c.id) || (!conjunto && estadoLug.zona !== 'todo');
+    return `<button type="button" class="lug-p${seleccionado ? ' sel' : ''}${conjunto ? ' lug-grupo' : ''}" style="--x:${x}px;--y:${y}px" ${conjunto ? `data-grupo="${i}"` : `data-c="${esc0(c.nombre)}" aria-pressed="${seleccionado}" aria-controls="lug-ficha"`} aria-label="${esc0(nombre)}" title="${esc0(nombre)}"><span class="lug-insignia" aria-hidden="true">${conjunto ? grupo.length : formasLug(c).map(([k]) => simboloLug(k)).join('')}</span>${rotulo ? `<span class="lug-rotulo" aria-hidden="true">${esc0(c.nombre)}</span>` : ''}</button>`;
+  }).join('');
+  colocarRotulosLug();
+  if (previo) $('lug-puntos').querySelector(`[data-c="${CSS.escape(previo)}"]`)?.focus({ preventScroll: true });
+}
+
+function pintarListaLug() {
+  const q = normalLug($('lug-buscar').value.trim());
+  const ciudades = ciudadesZonaLug().filter(c => !q || normalLug([c.nombre, ...c.patrones.flatMap(({ patron, sitio }) =>
+    [patron.lugares.length === 1 ? patron.lugar : '', sitio?.n, sitio?.en])].join(' ')).includes(q));
+  $('lug-resultados').textContent = ciudades.length
+    ? tr(`${ciudades.length} ${ciudades.length === 1 ? 'ciudad' : 'ciudades'}`, `${ciudades.length} ${ciudades.length === 1 ? 'city' : 'cities'}`)
+    : tr('No hay ciudades ni edificios con ese nombre en esta vista.', 'No cities or buildings match that name in this view.');
+  $('lug-lista').innerHTML = ciudades.map(c => `<li><button type="button" data-c="${esc0(c.nombre)}" aria-pressed="${c.id === estadoLug.ciudad}" aria-controls="lug-ficha"><b>${esc0(c.nombre)}</b><span>${cantidadLug(c.patrones.length)}</span></button></li>`).join('');
+}
+
+function galeriaLug(entradas) {
+  return `<ul class="lug-galeria">${entradas.map(({ patron, sitio }) => {
+    const lugar = patron.lugares.length > 1 && sitio ? (EN ? sitio.en : sitio.n) : patron.lugar;
+    return `<li><a href="${esc0(enlaceDesdeMapa(patron.h, hashLug()))}"><span class="lug-mini">${imgIdx(patron, 144)}</span><b>${esc0(patron.nombre)}</b><small>${esc0(lugar || COL_IDX(patron))}</small></a></li>`;
+  }).join('')}</ul>`;
+}
+
+function pintarFichaLug() {
+  const c = CIUDADES_LUG.get(estadoLug.ciudad);
+  if (!c) { $('lug-ficha').innerHTML = ''; return; }
+  const edificios = new Map();
+  for (const entrada of c.patrones) {
+    const clave = entrada.sitio?.n || '';
+    if (!edificios.has(clave)) edificios.set(clave, []);
+    edificios.get(clave).push(entrada);
+  }
+  const sitios = [...edificios.values()];
+  const uno = sitios.length === 1 ? sitios[0][0].sitio : null;
+  const coord = v => Math.abs(v).toFixed(4).replace('.', EN ? '.' : ',');
+  $('lug-ficha').innerHTML = `<section class="lug-ficha" aria-labelledby="lug-ciudad">
+    <div class="lug-ficha-cab"><h2 id="lug-ciudad" tabindex="-1">${esc0(c.nombre)}${uno ? ` <span>· ${esc0(EN ? uno.en : uno.n)}</span>` : ''}</h2><p>${cantidadLug(c.patrones.length)}</p></div>
+    ${sitios.map(L => {
+      const s = L[0].sitio;
+      const nombre = s && (EN ? s.en : s.n);
+      return `<section class="lug-edificio">${s && !uno ? `<h3>${esc0(nombre)}</h3>` : ''}
+        ${galeriaLug(L.length > 3 ? L.slice(0, 2) : L)}
+        ${L.length > 3 ? `<details class="lug-mas"><summary>${tr('Ver más patrones', 'See more patterns')} · ${L.length - 2}</summary>${galeriaLug(L.slice(2))}</details>` : ''}
+        ${s ? `<div class="lug-ubicacion"><a href="https://www.google.com/maps/search/?api=1&amp;query=${s.ll.join(',')}" target="_blank" rel="noopener" aria-label="${esc0(tr('Ver edificio en el mapa: ', 'View building on map: ') + nombre)}">${tr('Ver edificio en el mapa', 'View building on map')}</a>
+        <details><summary>${tr('Coordenadas y fuente', 'Coordinates and source')}</summary><p>${coord(s.ll[0])}° ${s.ll[0] >= 0 ? 'N' : 'S'}, ${coord(s.ll[1])}° ${s.ll[1] >= 0 ? 'E' : tr('O', 'W')} · ${tr('Fuente', 'Source')}: ${esc0(s.f)}</p></details></div>` : ''}</section>`;
+    }).join('')}
+  </section>`;
+}
+
+function pintarZonasLug() {
+  $('lug-zona').innerHTML = Object.entries(ZONAS_LUG).map(([id, [nombre]]) =>
+    `<button type="button" data-z="${id}" aria-pressed="${estadoLug.zona === id}">${nombre}</button>`).join('')
+    + (estadoLug.grupo.length ? `<button type="button" data-z="ampliacion">${tr('Salir del acercamiento', 'Exit zoom')}</button>` : '');
+}
+
+function elegirCiudadLug(nombre, origen) {
+  const id = claveLug(nombre), activa = estadoLug.ciudad !== id;
+  estadoLug.ciudad = activa ? id : '';
+  actualizarLug();
+  const destino = (activa ? $('lug-ciudad') : null)
+    || $(origen).querySelector(`[data-c="${CSS.escape(nombre)}"]`)
+    || $('lug-buscar');
+  destino.focus({ preventScroll: true });
+  const ficha = activa ? $('lug-ciudad') : destino;
+  ficha?.scrollIntoView({ block: 'nearest' });
+}
+
+function actualizarLug() {
+  history.replaceState(history.state, '', hashLug());
+  pintarZonasLug();
+  pintarMapaLug();
+  pintarListaLug();
+  pintarFichaLug();
+}
+
+function lugares() {
+  mostrar('lugares');
+  cab(tr('Mapa de lugares', 'Map of places'), tr('De dónde sale cada patrón', 'Where each pattern comes from'), '#inicio', '');
+  estadoLug = leerLug();
+  if (estadoLug.grupo.length && estadoLug.ciudad && !estadoLug.grupo.includes(estadoLug.ciudad)) estadoLug.ciudad = '';
+  $('lug-zona').setAttribute('aria-label', tr('Zona del mapa', 'Map region'));
+  $('lug-mapa').querySelector('path').setAttribute('d', M_LUG.d);
+  $('lug-leyenda').innerHTML = FORMAS_LUG.map(([k, nombre]) => `<li>${simboloLug(k)} ${nombre}</li>`).join('');
+  $('lug-titulo-lista').textContent = tr('Ciudades de esta zona', 'Cities in this area');
+  $('lug-etiqueta').textContent = tr('Buscar ciudad o edificio', 'Find a city or building');
+  $('lug-buscar').value = '';
+  $('lug-nota').textContent = tr('Mapa base: Natural Earth.', 'Base map: Natural Earth.');
+  actualizarLug();
+}
+
+$('lug-buscar').addEventListener('input', pintarListaLug);
+document.fonts?.ready.then(() => {
+  if (!$('v-lugares').hidden) colocarRotulosLug();
+});
+$('lug-lista').onclick = e => {
+  const boton = e.target.closest('[data-c]');
+  if (boton) elegirCiudadLug(boton.dataset.c, 'lug-lista');
+};
+$('lug-zona').onclick = e => {
+  const boton = e.target.closest('[data-z]');
+  if (!boton) return;
+  const zona = boton.dataset.z === 'ampliacion' ? estadoLug.zona : boton.dataset.z;
+  const c = CIUDADES_LUG.get(estadoLug.ciudad);
+  estadoLug = { zona, ciudad: c && enZonaLug(c, ZONAS_LUG[zona]) ? c.id : '', grupo: [] };
+  $('lug-buscar').value = '';
+  actualizarLug();
+  $('lug-zona').querySelector(`[data-z="${zona}"]`).focus({ preventScroll: true });
+};
+$('lug-puntos').onclick = e => {
+  const boton = e.target.closest('button');
+  if (!boton) return;
+  if (boton.dataset.c) { elegirCiudadLug(boton.dataset.c, 'lug-puntos'); return; }
+  estadoLug.grupo = gruposLug[+boton.dataset.grupo].map(p => p.c.id);
+  if (!estadoLug.grupo.includes(estadoLug.ciudad)) estadoLug.ciudad = '';
+  $('lug-buscar').value = '';
+  actualizarLug();
+  $('lug-puntos').querySelector('button').focus({ preventScroll: true });
+};
+new ResizeObserver(() => {
+  const mapa = $('lug-mapa');
+  if (mapa.clientWidth && mapa.clientHeight && (mapa.clientWidth !== anchoLug || mapa.clientHeight !== altoLug)) pintarMapaLug();
+}).observe($('lug-mapa'));
+
 // ---- 3.14 · Aprender más: teselaciones, girih, línea del tiempo, retos y fichas para clase
 const TESEL=[['tri','3.3.3.3.3.3',tr('Triángulos','Triangles')],['cuad','4.4.4.4',tr('Cuadrados','Squares')],['hex','6.6.6',tr('Hexágonos','Hexagons')],['oct','4.8.8',tr('Octógonos y cuadrados','Octagons and squares')],['trihex','3.6.3.6',tr('Hexágonos y triángulos','Hexagons and triangles')],['t12','3.12.12',tr('Dodecágonos y triángulos','Dodecagons and triangles')],['d12','4.6.12',tr('Dodecágonos, hexágonos y cuadrados','Dodecagons, hexagons and squares')],['r3464','3.4.6.4',tr('Hexágonos, cuadrados y triángulos','Hexagons, squares and triangles')],['e33344','3.3.3.4.4',tr('Cuadrados y triángulos en hileras','Squares and triangles in rows')]];
 function girihSvg(){const R=Math.PI/180,f=v=>v.toFixed(3);
@@ -356,17 +569,18 @@ if(EN)$('glo-buscar').placeholder='Search…';
 $('glo-buscar').addEventListener('input',e=>pintarGlosario(e.target.value));
 ['glo-x','glo-cerrar'].forEach(id=>$(id).onclick=()=>window.cerrarDlg('dlg-glosario'));
 // ---- Rutas
-function ruta(){let h=decodeURIComponent(location.hash.slice(1));
+function ruta(){if (/^#lugares(?:\?|$)/.test(location.hash)) return lugares();
+  let h=decodeURIComponent(location.hash.slice(1));
   const q=new URLSearchParams(location.search).get('patron');
   if(!h&&q&&PATS[q]){location.replace('#a/'+q+'/trazado');return;}
   if(h==='trazado'||h==='colorear'){location.replace('#a/'+PAT.id+'/'+h);return;}
   if(!h||h==='inicio')return inicio();
   if(h==='glosario'){inicio();setTimeout(abrirGlo,60);return;} // 3.5: enlace al glosario desde Estrellas y Rosetas
-  if(h==='aprender')return aprender();if(h==='alicatados')return alicatados('alcazar');if(h==='alhambra')return alicatados('alhambra');if(h==='mis')return mis();if(h==='utilidades')return utilidades();if(h==='recorrido')return recorrido();if(h==='familias')return familias();if(h==='saber')return saber();if(h==='matematicas')return matematicas();if(h==='lugares')return lugares();
+  if(h==='aprender')return aprender();if(h==='alicatados')return alicatados('alcazar');if(h==='alhambra')return alicatados('alhambra');if(h==='mis')return mis();if(h==='utilidades')return utilidades();if(h==='recorrido')return recorrido();if(h==='familias')return familias();if(h==='saber')return saber();if(h==='matematicas')return matematicas();
   let m=h.match(/^c\/([\w-]+)$/);if(m)return construccion(m[1]);
   m=h.match(/^a\/([\w-]+)(?:\/(\w+))?$/);if(m)return alicatado(m[1],m[2]||entradaAlic(m[1]));
   inicio();}
-const pantalla=()=>decodeURIComponent(location.hash.slice(1)).replace(/^(a\/[\w-]+)\/\w+$/,'$1')||'inicio';let PANT=pantalla();
+const pantalla=()=>location.hash.startsWith('#lugares?')?'lugares':decodeURIComponent(location.hash.slice(1)).replace(/^(a\/[\w-]+)\/\w+$/,'$1')||'inicio';let PANT=pantalla();
 addEventListener('hashchange',()=>{document.querySelectorAll('.dlg:not([hidden])').forEach(d=>window.cerrarDlg&&window.cerrarDlg(d.id));ruta();scrollTo(0,0);
   const n=pantalla();if(n!==PANT){PANT=n;const t=$('titulo');t.tabIndex=-1;try{t.focus({preventScroll:true});}catch(e){t.focus();}}});
 ruta();

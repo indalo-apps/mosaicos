@@ -5,6 +5,7 @@
    herramientas/version.js añade aquí cada versión (en español y en inglés). */
 const NOV=(function(){
   const NOVEDADES_EN=[
+    ["3.62",["The map of places shows pattern galleries and restores the city when you return from a drawing."]],
     ["3.61",["🖼 Plan a framed work in «Your paper» before drawing. «Artwork» distinguishes the proposal from your practice sheet."]],
     ["3.60",["Improved navigation, backups and photos."]],
     ["3.59",["🗂️ Your paper, Draw and Tessellate now have tabs too, like Paint, Trace and Work: each shows one part at a time and the bar stays within reach"]],
@@ -115,6 +116,7 @@ const NOV=(function(){
     ["1.1",["📲 Installs on your phone like an app","📶 Works offline","🔄 Updates itself"]],
   ];
   const NOVEDADES_ES=[
+    ["3.62",["El mapa de lugares muestra galerías de patrones y conserva la ciudad al volver de un dibujo."]],
     ["3.61",["🖼 Planifica el cuadro en «Tu papel» antes de trazar. «Obra» distingue la propuesta de cuadro de tu hoja de práctica."]],
     ["3.60",["Mejoras de navegación, copias de seguridad y fotos."]],
     ["3.59",["🗂️ Tu papel, Trazar y Teselar también llevan pestañas, como Pintar, Calcar y Obra: cada una enseña solo una parte y la barra queda a mano"]],

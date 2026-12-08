@@ -5,6 +5,7 @@
    herramientas/version.js añade aquí cada versión (en español y en inglés). */
 const NOV=(function(){
   const NOVEDADES_EN=[
+    ["3.70",["📍 Map of places: locations of 27 buildings rechecked on Google Maps (Baghdad, Cairo, Konya, Delhi, Damascus, Niğde, Natanz, Kharraqan, Thatta, Dubai, Uzgen, Samarkand and others)","📍 Alcázar and Alhambra: each tile pattern in its own room (Courtyard of the Dolls, Charles V Pavilion, Montería Courtyard; Mexuar, Court of the Myrtles, Nasrid Palaces, Tower of the Ladies)","🧱 Fez: the entry is now only for the Qarawiyyin Mosque"]],
     ["3.69",["Choose at the start how to finish each star: as tilework or as interlace. With interlace, the drawing has two more steps: giving the band width and interlacing it.","The seven stars and the Chella rosette can be finished as an interlaced band (before, only Fez)."]],
     ["3.68",["📍 Qarawiyyin Mosque (Fez): corrected coordinates in the map of places"]],
     ["3.67",["Fez: choose the band width and download the template or practice sheet from Transfer."]],
@@ -123,6 +124,7 @@ const NOV=(function(){
     ["1.1",["📲 Installs on your phone like an app","📶 Works offline","🔄 Updates itself"]],
   ];
   const NOVEDADES_ES=[
+    ["3.70",["📍 Mapa de lugares: repasadas las ubicaciones de 27 edificios con Google Maps (Bagdad, El Cairo, Konya, Delhi, Damasco, Niğde, Natanz, Jarraqán, Thatta, Dubái, Uzgen, Samarcanda y otros)","📍 Alcázar y Alhambra: cada alicatado en su sala (Patio de las Muñecas, Cenador de Carlos V, Patio de la Montería; Mexuar, Arrayanes, Palacios Nazaríes, Torre de las Damas)","🧱 Fez: la ficha es solo de la mezquita Qarawiyyin"]],
     ["3.69",["Elige al empezar cómo terminar cada estrella: como alicatado o como lazo. Con lazo, el trazado lleva dos pasos más: dar ancho a la cinta y entrelazarla.","Las siete estrellas y el rosetón de Chella se pueden terminar como cinta entrelazada (antes, solo Fez)."]],
     ["3.68",["📍 Mezquita Qarawiyyin (Fez): coordenadas corregidas en el mapa de lugares"]],
     ["3.67",["Fez: elige el ancho de la cinta y descarga la plantilla o la hoja de práctica desde Calcar."]],

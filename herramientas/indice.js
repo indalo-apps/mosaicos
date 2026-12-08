@@ -53,6 +53,46 @@ const SITIOS = [
   [/Bujari/, 'Complejo del Imán Bujari', 'Imam al-Bukhari complex', 39.8156, 66.9452, 'nomadsland.travel (Jartang, a 25 km de Samarcanda)'],
   [/Uzgen/, 'Mausoleos karajánidas', 'Karakhanid mausoleums', 40.7667, 73.3000, 'Wikipedia (minarete de Uzgen)']
 ];
+// 3.65 · Ficha de cada edificio en la web, comprobada el 8-12-2026: primero Discover Islamic Art del Museo Sin
+// Fronteras (MWNF, con texto en español); si no está, Archnet; si tampoco, Wikipedia. Clave: nombre del sitio.
+// p: piezas del Museo Sin Fronteras que se pueden ver en la misma ciudad (alicatados reales con estrellas).
+const WEB = {
+  'La Alhambra': { mwnf: 'monument;ISL;es;Mon01;15' },
+  'Real Alcázar': { mwnf: 'monument;ISL;es;Mon01;26' },
+  'Mezquita-catedral': { mwnf: 'monument;ISL;es;Mon01;1' },
+  'Alcazaba': { mwnf: 'monument;ISL;es;Mon01;7' },
+  'Necrópolis de Chella': { mwnf: 'monument;ISL;ma;Mon01;5' },
+  'Mezquita Qarawiyyin': { mwnf: 'monument;ISL;ma;Mon01;1', p: [
+    { n: 'Alizar con estrella de doce (casa de Fez, siglo XIX) · Museo Batha', en: 'Zellij panel with a twelve-pointed star (house in Fez, 19th century) · Batha Museum', mwnf: 'object;ISL;ma;Mus01_C;31' },
+    { n: 'Alizar de la madrasa Bu Inaniya (meriní, 1351-1356) · Museo Batha', en: 'Zellij panel from the Bu Inaniya Madrasa (Marinid, 1351-1356) · Batha Museum', mwnf: 'object;ISL;ma;Mus01_C;26' }] },
+  'Madrasa de Ben Yusuf': { mwnf: 'monument;ISL;ma;Mon01;15', p: [
+    { n: 'Alizar con estrella de dieciséis del palacio El Badi (saadí, 1578-1593) · Museo Batha', en: 'Zellij panel with a sixteen-pointed star from the Badi Palace (Saadian, 1578-1593) · Batha Museum', mwnf: 'object;ISL;ma;Mus01_C;43' }] },
+  'Gran Mezquita de Kairuán': { mwnf: 'monument;ISL;tn;Mon01;2' },
+  'Capilla Palatina': { mwnf: 'monument;ISL;it;Mon01;10' },
+  'Mezquita de Ibn Tulun': { mwnf: 'monument;ISL;eg;Mon01;2' },
+  'Mezquita del sultán Hasán': { mwnf: 'monument;ISL;eg;Mon01;16' },
+  'Mezquita de al-Azhar': { mwnf: 'monument;ISL;eg;Mon01;3' },
+  // El libro no dice cuál de las dos wikalas de Qaytbay es: el MWNF tiene la de Bab al-Nasr.
+  'Wikala del sultán Qaytbay': { mwnf: 'monument;ISL;eg;Mon01;32' },
+  'Mezquita de los Omeyas': { mwnf: 'monument;ISL;sy;Mon01;11' },
+  'Madrasa Karatay': { mwnf: 'monument;ISL;tr;Mon01;7' },
+  'Centro Ismaelita': { archnet: 8083 },
+  'Casa Kritliya (Museo Gayer-Anderson)': { archnet: 6210 },
+  'Mezquita de Al-Rifa’i': { archnet: 2321 },
+  'Mezquita de Eşrefoğlu': { archnet: 1896 },
+  'Ak Medrese': { archnet: 2074 },
+  'Madrasa al-Mustansiriya': { archnet: 3836 },
+  'Complejo de ʿAbd al-Samad': { archnet: 1645 },
+  'Torres de Jarraqán': { archnet: 3866 },
+  'Gran Mezquita de Herat': { archnet: 3931 },
+  'Mezquita de Shah Jahan': { archnet: 1752 },
+  'Tumba de Humayun': { archnet: 1567 },
+  'Tumba de Itimad ud-Daula': { archnet: 4001 },
+  'Barrio de Al Fahidi': { archnet: 5250 },
+  'Mausoleos karajánidas': { archnet: 3949 },
+  'Complejo del Imán Bujari': { wiki: 'Imam_al-Bukhari_Memorial_Complex' }
+};
+for (const s of SITIOS) if (!WEB[s[1]]) throw new Error('Sin ficha en la web: ' + s[1]);
 const lugaresDe = p => {
   const ciudad = ciudadDe(p.ciudad);
   if (!ciudad) return [];
@@ -61,7 +101,7 @@ const lugaresDe = p => {
     ? [['Lisboa', SITIOS.find(([re]) => re.test('Lisboa'))], ['Rabat', SITIOS.find(([re]) => re.test('Chella'))]]
     : [[ciudad, SITIOS.find(([re]) => re.test(datos))]];
   return coincidencias.map(([c, sitio]) => sitio
-    ? { ciudad: c, ll: CIUDAD[c], sitio: { n: sitio[1], en: sitio[2], ll: [sitio[3], sitio[4]], f: sitio[5] } }
+    ? { ciudad: c, ll: CIUDAD[c], sitio: { n: sitio[1], en: sitio[2], ll: [sitio[3], sitio[4]], f: sitio[5], w: WEB[sitio[1]] } }
     : { ciudad: c, ll: CIUDAD[c] });
 };
 const L = [];

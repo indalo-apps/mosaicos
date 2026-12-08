@@ -294,6 +294,23 @@ function galeriaLug(entradas) {
   }).join('')}</ul>`;
 }
 
+// 3.65 · Ficha del edificio en la web (Museo Sin Fronteras, Archnet o Wikipedia) y piezas reales del museo
+const URL_MWNF = id => `https://islamicart.museumwnf.org/database_item.php?id=${id};${EN ? 'en' : 'es'}`;
+function webLug(s, nombre) {
+  const w = s.w;
+  if (!w) return '';
+  const [url, txt] = w.mwnf ? [URL_MWNF(w.mwnf), tr('Ficha en el Museo Sin Fronteras', 'Museum With No Frontiers entry')]
+    : w.archnet ? [`https://archnet.org/sites/${w.archnet}`, tr('Ficha en Archnet (en inglés)', 'Archnet entry')]
+    : [`https://en.wikipedia.org/wiki/${w.wiki}`, tr('Artículo en Wikipedia (en inglés)', 'Wikipedia article')];
+  return `<a href="${url}" target="_blank" rel="noopener" aria-label="${esc0(txt + ': ' + nombre)}">${txt}</a>`;
+}
+function piezasLug(s) {
+  const P = s.w?.p;
+  if (!P?.length) return '';
+  return `<div class="lug-piezas"><p class="lug-piezas-t">${tr('Alicatados reales en el Museo Sin Fronteras', 'Real tilework at the Museum With No Frontiers')}</p><ul>${P.map(x =>
+    `<li><a href="${URL_MWNF(x.mwnf)}" target="_blank" rel="noopener">${esc0(EN ? x.en : x.n)}</a></li>`).join('')}</ul></div>`;
+}
+
 function pintarFichaLug() {
   const c = CIUDADES_LUG.get(estadoLug.ciudad);
   if (!c) { $('lug-ficha').innerHTML = ''; return; }
@@ -315,7 +332,8 @@ function pintarFichaLug() {
         ${galeriaLug(L.length > 3 ? L.slice(0, 2) : L)}
         ${L.length > 3 ? `<details class="lug-mas"><summary>${tr('Ver más patrones', 'See more patterns')} · ${L.length - 2}</summary>${galeriaLug(L.slice(2))}</details>` : ''}
         ${s ? `<div class="lug-ubicacion"><a href="https://www.google.com/maps/search/?api=1&amp;query=${s.ll.join(',')}" target="_blank" rel="noopener" aria-label="${esc0(tr('Ver edificio en el mapa: ', 'View building on map: ') + nombre)}">${tr('Ver edificio en el mapa', 'View building on map')}</a>
-        <details><summary>${tr('Coordenadas y fuente', 'Coordinates and source')}</summary><p>${coord(s.ll[0])}° ${s.ll[0] >= 0 ? 'N' : 'S'}, ${coord(s.ll[1])}° ${s.ll[1] >= 0 ? 'E' : tr('O', 'W')} · ${tr('Fuente', 'Source')}: ${esc0(s.f)}</p></details></div>` : ''}</section>`;
+        ${webLug(s, nombre)}
+        <details><summary>${tr('Coordenadas y fuente', 'Coordinates and source')}</summary><p>${coord(s.ll[0])}° ${s.ll[0] >= 0 ? 'N' : 'S'}, ${coord(s.ll[1])}° ${s.ll[1] >= 0 ? 'E' : tr('O', 'W')} · ${tr('Fuente', 'Source')}: ${esc0(s.f)}</p></details></div>${piezasLug(s)}` : ''}</section>`;
     }).join('')}
   </section>`;
 }

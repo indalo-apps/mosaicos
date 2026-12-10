@@ -1,7 +1,9 @@
 /* Textos en inglés de Estrellas, Rosetas y los alicatados (3.15). Clave: el texto en español tal como sale en pantalla,
    con cada número cambiado por # (el número se pasa tal cual, con punto decimal) y %s donde va otro texto que también se traduce.
    Lo usa src/patrones/ingles.js. Si un texto nuevo no está aquí, sale en español: añádelo. */
-const TEXTOS_EN = {"De tu caja de pinturas":"From your paint box",
+const TEXTOS_EN = {"claridad":"lightness",
+"(choca con una pieza vecina)":"(clashes with a neighbouring piece)",
+"De tu caja de pinturas":"From your paint box",
 "Con mis pinturas":"With my paints",
 "Solo con las pinturas de tu caja (Ajustes › Mi caja de pinturas): el blanco del papel y las tuyas que más se distinguen en claridad. «Otras de mis pinturas» elige otras.":"Only with the paints in your box (Settings › My paint box): the white of the paper and those of yours that differ most in lightness. «Other of my paints» picks others.",
 "%s, claridad #":"%s, lightness #",

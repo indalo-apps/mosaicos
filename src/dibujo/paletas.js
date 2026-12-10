@@ -8,7 +8,8 @@ const GRUPOS_PAL = [
   ['libros', 'Del Alcázar y la Alhambra (libros de Martínez Vela)'],
   ['epoca', 'De época, con fuentes'],
   ['sencillas', 'Sencillas'],
-  ['una', 'De una sola pintura']];
+  ['una', 'De una sola pintura'],
+  ['mias', 'De tu caja de pinturas']];   // kit 1.18: sale la primera, y solo con una marca y al menos 2 pinturas marcadas en la caja
 const PALETAS = [
   // De los dos PDF del usuario: «Paletas de color para patrones geométricos islámicos» y «Paletas para patrones geométricos islámicos» (Estrellas 1.5 y 1.8)
   { oculta: true, en: 'Nazarí (siglo XIV)', g: 'historicas', n: 'Nazarí', d: 'Alicatados de la Alhambra. La que más encaja con la lacería andalusí: cinta en blanco y huecos en verde, azul, melado y negro.', c: [['Blanco cal', '#f2ebdd'], ['Negro manganeso', '#2b1e2a'], ['Verde', '#2e6e4e'], ['Azul cobalto', '#24418f'], ['Melado', '#c08a2e']] },
@@ -49,6 +50,9 @@ const PALETAS = [
   { g: 'epoca', n: 'Kashan (siglo XIII)', d: 'Los azulejos de Kashan: fondo blanco, turquesa y azul cobalto, y el reflejo dorado. Fuente: Victoria and Albert Museum, azulejos de Kashan del siglo XIII.', c: [['Blanco', '#f5efe1'], ['Turquesa', '#52b2ad'], ['Reflejo dorado', '#9a6a2e'], ['Azul cobalto', '#24418f']] },
   { g: 'epoca', n: 'Meriní (siglo XIV)', d: 'Los cinco esmaltes del zellige meriní: blanco, melado (hierro), verde (cobre), azul (cobalto) y negro (hierro y manganeso). Fuente: zelliges de las madrasas Filalia y Bou Inania de Mequinez, Journal de Physique IV (2005).', c: [['Blanco', '#f2eee4'], ['Melado', '#d6a852'], ['Verde', '#4a8f69'], ['Azul cobalto', '#2a4a94'], ['Negro manganeso', '#1f1a1c']] },
   { g: 'epoca', n: 'Nazarí (siglo XIV)', d: 'Los cinco colores de los alicatados nazaríes: blanco, melado, verde turquesa, azul y negro. Fuente: análisis arqueométrico de la cerámica arquitectónica nazarí, Boletín de la Sociedad Española de Cerámica y Vidrio (2025).', c: [['Blanco', '#f1eadb'], ['Melado', '#c58d3a'], ['Verde turquesa', '#337a71'], ['Azul cobalto', '#24418f'], ['Negro manganeso', '#241c1f']] },
+  // Kit 1.18 (Mosaicos 3.90), al final para no cambiar el número de las demás: «Con mis pinturas». Sus colores los elige Colorear
+  // (colorear.js) entre las pinturas de tu caja (Ajustes): el blanco del papel y las que más se distinguen en claridad.
+  { g: 'mias', n: 'Con mis pinturas', mias: true, d: 'Solo con las pinturas de tu caja (Ajustes › Mi caja de pinturas): el blanco del papel y las tuyas que más se distinguen en claridad. «Otras de mis pinturas» elige otras.', c: [['Blanco del papel', '#fffdf8']] }
 ];
 // Con cada carta, las aguadas de la pintura oscura que toca a cada una de esas paletas quedan apuntadas desde el principio
 // (así su nombre y su mezcla salen bien en cualquier pantalla, no solo en Pintar)

@@ -175,6 +175,8 @@ const TERMINAR = (function () {
   const $ = id => document.getElementById(id), main = $('principal');
   const store = { get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } } };
   const EST = store.get(COL.clave, {}); EST.p = EST.p || {};
+  // 3.90 · La marca de acuarela y «Mis pinturas» son de la caja de pinturas, para toda la app (Ajustes), no de cada colección
+  if (typeof CAJA !== 'undefined') CAJA.enlazar(EST);
   // 3.42 · «Mi primera obra» (portada): la obra se abre en la pestaña «Paso a paso»
   // 3.51 · …y como obra para colgar (la hoja, el corte y el marco mandan), para que no ofrezca «Hacer una obra para colgar» dentro de la propia obra
   let caminoObra1 = /[?&]camino\b/.test(location.search);

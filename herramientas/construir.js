@@ -21,7 +21,7 @@ let mal=0;
 const COMUN={
   'comun/cabeza.js':['patrones/idioma.js','js/kit.js','js/mapa-enlace.js'],
   'comun/inicio.js':['patrones/ingles.js','js/iconos.js','js/fotos.js','dibujo/geometria.js','patrones/cintas.js'],
-  'comun/kit.js':['dibujo/acuarela.js','dibujo/pdf.js','dibujo/dibujo.js','dibujo/paletas.js','dibujo/vecinas.js','dibujo/colorear.js','patrones/caras-suelto.js','patrones/caras.js','patrones/modulos.js','patrones/obra-formas.js','patrones/recorte.js','patrones/familias.js','patrones/comparar.js'],
+  'comun/kit.js':['dibujo/acuarela.js','dibujo/caja.js','dibujo/pdf.js','dibujo/dibujo.js','dibujo/paletas.js','dibujo/vecinas.js','dibujo/colorear.js','patrones/caras-suelto.js','patrones/caras.js','patrones/modulos.js','patrones/obra-formas.js','patrones/recorte.js','patrones/familias.js','patrones/comparar.js'],
   'comun/motor.js':['patrones/terminar.js','patrones/app.js'],
   'comun/ajustes.js':['js/novedades.js','patrones/ajustes.js'],
   'comun/estilos.css':['dibujo/dibujo.css','css/kit.css','css/comun.css']

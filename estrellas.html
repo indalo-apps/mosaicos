@@ -8,7 +8,7 @@
   © 2026 Carlos Moreno Otto. Todos los derechos reservados.
 -->
 <!-- Colección de la app Mosaicos (indalo-apps/mosaicos), antes app aparte (indalo-apps/estrellas). -->
-<meta name="app-version" content="3.89">
+<meta name="app-version" content="3.90">
 <meta name="theme-color" content="#1f5f5b" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#13171d" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -238,9 +238,9 @@ label.fila{cursor:pointer}
 /* 3.45 · Cifras de altura de mayúscula y del mismo ancho (las medidas en cm quedan en columna); los títulos en Alegreya conservan las suyas */
 body{font-variant-numeric:lining-nums tabular-nums}
 </style>
-<link rel="stylesheet" href="comun/estilos.css?r=3.89">
+<link rel="stylesheet" href="comun/estilos.css?r=3.90">
 <style>:root{--ik-accent:#1f5f5b}</style>
-<script src="comun/cabeza.js?r=3.89"></script>
+<script src="comun/cabeza.js?r=3.90"></script>
 </head>
 <body>
 <a class="saltar" href="#principal">Saltar al contenido</a>
@@ -267,6 +267,7 @@ body{font-variant-numeric:lining-nums tabular-nums}
    <p>Tamaño de letra</p><div class="ops" data-op="letra" role="group" aria-label="Tamaño de letra"><button data-val="normal">Normal</button><button data-val="grande">Grande</button><button data-val="muy-grande">Muy grande</button></div>
    <p class="mt">Tema</p><div class="ops" data-op="tema" role="group" aria-label="Tema"><button data-val="auto">Automático</button><button data-val="claro">Claro</button><button data-val="oscuro">Oscuro</button></div></div>
    <p class="mt">Idioma · Language</p><div class="ops" data-op="idioma" role="group" aria-label="Idioma · Language"><button data-val="auto">Automático</button><button data-val="es">Español</button><button data-val="en">English</button></div>
+  <div class="grupo"><h3 id="aj-caja-t">Mi caja de pinturas</h3><div class="caja" id="aj-caja"></div></div>
   <div class="grupo"><h3>Instalar en el móvil</h3>
    <div class="ops"><button id="aj-instalar">📲 Cómo añadirla a la pantalla de inicio</button></div></div>
   <div class="grupo"><h3>Copia de seguridad</h3>
@@ -314,7 +315,7 @@ body{font-variant-numeric:lining-nums tabular-nums}
 <div class="barra-act" id="barra-act" hidden role="status">Actualizando a la versión nueva…</div>
 <p class="sr-only" id="anuncio" aria-live="polite"></p>
 <script>if(EN)document.write('<script src="en-textos.js?v='+(document.querySelector('meta[name="app-version"]')||{content:""}).content+'"><\/script>')</script>
-<script src="comun/inicio.js?r=3.89"></script>
+<script src="comun/inicio.js?r=3.90"></script>
 <script>
 /* Tramos que se repasan con rotulador en las estrellas 6 y 7, sacados de las figuras del libro y ajustados a los cruces
    exactos de las líneas de construcción (la prueba de geometría comprueba que cada extremo es un cruce).
@@ -1161,7 +1162,7 @@ const LOSETAS = (function () {
 })();
 if (typeof module !== 'undefined') module.exports = LOSETAS;
 </script>
-<script src="comun/kit.js?r=3.89"></script>
+<script src="comun/kit.js?r=3.90"></script>
 <script>
 /* ===== Estrellas · el porqué escrito a mano para cada paso (3.18) · © 2026 Carlos Moreno Otto =====
    Un texto propio por paso, en español e inglés, para los patrones de los dos libros de Eric Broug. Explica la geometría
@@ -1697,7 +1698,7 @@ const HANKIN = (function () {
 })();
 if (typeof module !== 'undefined') module.exports = HANKIN;
 </script>
-<script src="comun/motor.js?r=3.89"></script>
-<script src="comun/ajustes.js?r=3.89"></script>
+<script src="comun/motor.js?r=3.90"></script>
+<script src="comun/ajustes.js?r=3.90"></script>
 </body>
 </html>

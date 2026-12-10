@@ -41,6 +41,8 @@ const PDFS = (function () {
       },
       // Kit 1.5: polígono relleno de gris (0 negro, 1 blanco), sin borde; pts en cm
       relleno(pts, g) { if (pts.length < 3) return; ops.push(`${g} g ` + pts.map((q, i) => `${X(q.x)} ${Y(q.y)} ${i ? 'l' : 'm'}`).join(' ') + ' h f'); },
+      // Kit 1.18: polígono relleno de un color (#rrggbb), sin borde (la muestra de la hoja de pruebas)
+      rellenoColor(pts, hex) { if (pts.length < 3 || !/^#[0-9a-f]{6}$/i.test(hex || '')) return; const c = [1, 3, 5].map(i => (parseInt(hex.slice(i, i + 2), 16) / 255).toFixed(3)).join(' '); ops.push(`${c} rg ` + pts.map((q, i) => `${X(q.x)} ${Y(q.y)} ${i ? 'l' : 'm'}`).join(' ') + ' h f'); },
       // Texto en Helvetica (WinAnsi: vale para las letras del español)
       texto(x, y, t, pt = 9, g = 0.25, tal) {
         if (!tal && typeof INGLES !== 'undefined' && INGLES) t = INGLES.t(t);   // kit 1.6: en inglés, también el texto de los PDF; kit 1.9: «tal», lo que escribe el usuario va tal cual

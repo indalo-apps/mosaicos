@@ -33,6 +33,8 @@
   q('#btn-version').onclick=()=>abrir('dlg-ajustes');
   ['aj-x','aj-cerrar'].forEach(id=>q('#'+id).onclick=()=>cerrar('dlg-ajustes'));
   ['nov-x','nov-cerrar'].forEach(id=>q('#'+id).onclick=()=>cerrar('dlg-novedades'));
+  // 3.90 · Mi caja de pinturas (kit de dibujo, caja.js): la marca y las pinturas que tienes, para toda la app
+  if(typeof CAJA!=='undefined'&&q('#aj-caja')){q('#aj-caja-t').textContent=tr('Mi caja de pinturas','My paint box');CAJA.montar(q('#aj-caja'))}
   q('#aj-instalar').onclick=()=>IK.abrirInstalar();
   q('#aj-buscar').onclick=()=>IK.buscar(q('#aj-buscar'),q('#aj-upd-msg'));
   q('#aj-novedades').onclick=()=>{cerrar('dlg-ajustes');verNovedades(null)};

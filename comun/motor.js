@@ -2224,8 +2224,10 @@ const TERMINAR = (function () {
     return SVG_PIE(M, pat, mm, d, '', EST_ROT);
   }
   // 3.86 · Los dos bordes de cada cinta (cada pieza encogida media cinta), en cm del papel y sin el marco: para el rotulador y la obra terminada
-  function lineasCinta(pat, M) {
-    const [x0, x1, y0, y1] = zonaCorte(M), e = 1e-6, d = [], Rm = M.R, Fm = zonaCorte(M).forma;
+  // 3.91 · entrelazar: además, en cada cruce, los dos bordes de la cinta que va por encima (como en la vista). Sin ellos, el cruce
+  // quedaba abierto y en el PDF de la obra terminada no se veía qué cinta pasa por encima (Damas 37).
+  function lineasCinta(pat, M, entrelazar) {
+    const [x0, x1, y0, y1] = zonaCorte(M), e = 1e-6, d = [], Rm = M.R, Fm = zonaCorte(M).forma, encogidas = [];
     const g = giroDe(pat), cx = M.w / 2, cy = M.h / 2;
     let aCm = q => { q = girar(q, g); return [cx + q.x * Rm, cy - q.y * Rm]; }, ok = null, alc = Math.hypot(M.w, M.h) / 2 / Rm + 2;
     if (M.obra) { aCm = aCmObra(M, Rm); alc = alcanceObra(M, Rm); }
@@ -2238,13 +2240,35 @@ const TERMINAR = (function () {
     }
     const media = (pat.cinta.w + 2 * (pat.cinta.o || 0)) / 2 * Rm;
     for (const P of piezasEn(pat, aCm, alc, ok)) {
-      const I = encogerPol(P, media); if (!I) continue;
+      const I = encogerPol(P, media); if (!I) continue; encogidas.push(I);
       const Q0 = recortarPol(I, x0, y0, x1, y1); if (Q0.length < 3) continue;
       for (const Q of Fm ? OBRAF.cortarTodos(Q0.map(([x, y]) => ({ x, y })), Fm).map(v => v.map(p => [p.x, p.y])) : [Q0]) {   // 3.26: con entrantes, varios trozos
       for (let i = 0; i < Q.length; i++) { const a = Q[i], b = Q[(i + 1) % Q.length];
         const enBorde = (Fm && OBRAF.enLado({ x: a[0], y: a[1] }, { x: b[0], y: b[1] }, Fm)) || (Math.abs(a[0] - b[0]) < e && (Math.abs(a[0] - x0) < e || Math.abs(a[0] - x1) < e)) || (Math.abs(a[1] - b[1]) < e && (Math.abs(a[1] - y0) < e || Math.abs(a[1] - y1) < e));
         if (!enBorde && Math.hypot(a[0] - b[0], a[1] - b[1]) > 1e-4) d.push([a[0], a[1], b[0], b[1]]); } } }
+    if (entrelazar && pat.cruces && pat.cruces.length) d.push(...puentesCintaPapel(pat, aCm, alc, encogidas, 2 * media, zonaCorte(M)));
     return d;
+  }
+  // Los bordes de la cinta de encima en cada cruce, en cm del papel: cada borde va de la esquina de una pieza encogida a la de la
+  // pieza del otro lado de la cinta de abajo (las dos esquinas están en la recta del borde, una a cada lado del cruce).
+  function puentesCintaPapel(pat, aCm, alc, encogidas, W, C) {
+    const celda = W * 4, rej = new Map(), clave = (i, j) => i + ',' + j, out = [];
+    for (const Q of encogidas) for (const v of Q) { const k = clave(Math.floor(v[0] / celda), Math.floor(v[1] / celda)); if (!rej.has(k)) rej.set(k, []); rej.get(k).push(v); }
+    const cerca = (x, y) => { const i = Math.floor(x / celda), j = Math.floor(y / celda), r = []; for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) r.push(...(rej.get(clave(i + a, j + b)) || [])); return r; };
+    for (const dd of CARAS.desplazamientos(pat, alc)) for (const c of pat.cruces) {
+      const q = GEO.add(c.p, dd), [px, py] = aCm(q), [qx, qy] = aCm(GEO.add(q, c.d)), l0 = Math.hypot(qx - px, qy - py); if (!(l0 > 0)) continue;
+      const ux = (qx - px) / l0, uy = (qy - py) / l0, nx = -uy, ny = ux, sn = Math.max(0.05, Math.abs(c.sn || 1)), Lm = W * (1 + Math.sqrt(Math.max(0, 1 - sn * sn))) / (2 * sn) * 1.02;
+      const V = cerca(px, py); if (!V.length) continue;
+      for (const s of [-1, 1]) {
+        const ox = px + nx * s * W / 2, oy = py + ny * s * W / 2; let tn = null, tp = null;
+        for (const v of V) { const rx = v[0] - ox, ry = v[1] - oy, t = rx * ux + ry * uy; if (Math.abs(rx * nx + ry * ny) > 1e-4 || Math.abs(t) > Lm || Math.abs(t) < 1e-6) continue;
+          if (t > 0 && (tp == null || t < tp)) tp = t; if (t < 0 && (tn == null || t > tn)) tn = t; }
+        if (tn == null && tp == null) continue;   // ninguna pieza toca este cruce: queda fuera del dibujo
+        if (tn == null) tn = -Lm; if (tp == null) tp = Lm;
+        for (const r of recortarEn(GEO.P(ox + ux * tn, oy + uy * tn), GEO.P(ox + ux * tp, oy + uy * tp), C)) if (Math.hypot(r[1].x - r[0].x, r[1].y - r[0].y) > 1e-4) out.push([r[0].x, r[0].y, r[1].x, r[1].y]);
+      }
+    }
+    return out;
   }
   // 3.14 · Corte láser, como en Mosaicos: «piezas» (cada línea del mosaico una vez, más el marco) o «celosía» (el marco y los huecos
   // de las piezas encogidas media cinta: queda la cinta de una pieza). En rojo y línea fina, lo que suelen pedir las cortadoras.
@@ -2263,7 +2287,7 @@ const TERMINAR = (function () {
     }
     const media = pat.cinta && pat.cinta.w ? (pat.cinta.w + 2 * (pat.cinta.o || 0)) / 2 * Rm : 0.1, d = [...marcoSVG(M, pat, mm)], Fl = zonaCorte(M).forma && OBRAF.crecer(zonaCorte(M).forma, -media);
     for (const P of piezasEn(pat, aCm, alc, ok)) {
-      const I = encogerPol(P, media); if (!I) continue;
+      const I = encogerPol(P, media); if (!I) continue; encogidas.push(I);
       const Q0 = recortarPol(I, x0 + media, y0 + media, x1 - media, y1 - media); if (Q0.length < 3) continue;
       for (const Q of Fl ? OBRAF.cortarTodos(Q0.map(([x, y]) => ({ x, y })), Fl).map(v => v.map(p => [p.x, p.y])) : [Q0]) {   // 3.26: con entrantes, varios huecos
         if (Q.length < 3 || Math.abs(areaPol(Q)) < 0.01) continue;
@@ -3297,7 +3321,7 @@ ${pro ? PASOS : FIN}
       const G = obraGeo(pat); if (!G.ok) return;
       const st = PP(pat.id), gl = st.lamLinea === 'negra' ? 0 : st.lamLinea === 'suave' ? 0.7 : 0.35, wl = st.lamLinea === 'suave' ? 0.2 : 0.35;
       const doc = PDFS.pagina(G.W, G.H);
-      if (cintaDoble(pat)) { lineasCinta(pat, medidasObra(pat)).forEach(([a, b, c, d]) => doc.linea(a, b, c, d, gl, wl)); marcoAlPDF(doc, pat, G, gl, wl); }   // alicatado de cinta: los dos bordes de la cinta
+      if (cintaDoble(pat)) { lineasCinta(pat, medidasObra(pat), true).forEach(([a, b, c, d]) => doc.linea(a, b, c, d, gl, wl)); marcoAlPDF(doc, pat, G, gl, wl); }   // alicatado de cinta: los dos bordes de la cinta
       else obraDibujar(pat, G, doc, gl, wl);
       $('ob-msg').textContent = await DIBUJO.entregar(doc.blob(), `obra-terminada-${pat.id}-${nCm(G.W).replace(',', '.')}x${nCm(G.H).replace(',', '.')}.pdf`);
     };

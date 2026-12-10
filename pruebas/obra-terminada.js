@@ -23,6 +23,13 @@ let mal = 0; const ok = (c, t) => { console.log((c ? '✓ ' : '✗ ') + t); if (
     ok(!/\bTj\b/.test(s), `${n}: sin texto (ni título, ni «5 cm», ni pie)`);
     ok(!/\/Subtype \/Image/.test(s) && (s.match(/ l S/g) || []).length > 50, `${n}: solo líneas vectoriales, sin imagen (${(s.match(/ l S/g) || []).length} líneas)`);
     ok(!/ h f\b/.test(s), `${n}: sin rellenos de color: es para pintarla`);
+    // 3.91 · En los alicatados de cinta, los cruces van entrelazados: el borde de la cinta de encima cruza la de abajo, así que en
+    // cada cruce cuatro esquinas de pieza reciben una tercera línea. Antes el cruce quedaba abierto (ninguna esquina con tres).
+    if (/damas37/.test(u)) {
+      const gr = new Map(); for (const [, a, b2, c, e] of s.matchAll(/([\d.]+) ([\d.]+) m ([\d.]+) ([\d.]+) l S/g)) for (const k of [Math.round(a * 10) + ',' + Math.round(b2 * 10), Math.round(c * 10) + ',' + Math.round(e * 10)]) gr.set(k, (gr.get(k) || 0) + 1);
+      const tres = [...gr.values()].filter(v => v === 3).length;
+      ok(tres > 100, `${n} (damas37): las cintas se entrelazan en los cruces (${tres} esquinas con el borde de la cinta de encima)`);
+    }
     const wh = (d.suggestedFilename().match(/-([\d.]+)x([\d.]+)\.pdf$/) || []).slice(1).map(Number);
     ok(mb.length === 2 && wh.length === 2 && Math.abs(mb[0] / 72 * 2.54 - wh[0]) < 0.05 && Math.abs(mb[1] / 72 * 2.54 - wh[1]) < 0.05, `${n}: la página es la hoja de la obra (${mb.map(v => (v / 72 * 2.54).toFixed(1)).join(' × ')} cm)`);
   }

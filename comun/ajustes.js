@@ -5,6 +5,7 @@
    herramientas/version.js añade aquí cada versión (en español y en inglés). */
 const NOV=(function(){
   const NOVEDADES_EN=[
+    ["3.90",["🎨 My paint box, in Settings: your watercolour brand and the paints you own now apply to every drawing (and to Stars, Rosettes and the tile patterns). Paint › On paper shows a summary with «Change my paint box».","🖌️ Paint with your paints: the «With my paints» palette (the first one, with «Other of my paints»), «Only my paints» in the brush and the lightness number (1, very light; 9, very dark) on each colour. If two neighbouring pieces end up with the same lightness, you are warned.","🧪 Test sheet as a PDF (On paper): an A4 sheet with the drawing’s colours and your paints, with boxes to try them on your paper before painting."]],
     ["3.89",["🔀 Variations in Paint: the same drawing with the colours distributed in other ways, with their contrast, keep the largest pieces, see in greys and save the ones you like"]],
     ["3.88",["⬇️ Everything saved as a file (PDF, PNG, JPG and SVG for Cricut and laser) is now in an «Export» tab, the last one in Transfer, Paint and Artwork (and in Your paper for an artwork to hang). At the bottom, «Export from other stages» takes you to the others."]],
     ["3.87.1",["✏️ Line tone of the finished work with shorter buttons (Grey, Black, Soft grey)"]],
@@ -144,6 +145,7 @@ const NOV=(function(){
     ["1.1",["📲 Installs on your phone like an app","📶 Works offline","🔄 Updates itself"]],
   ];
   const NOVEDADES_ES=[
+    ["3.90",["🎨 Mi caja de pinturas, en Ajustes: la marca de acuarela y las pinturas que tienes valen para todos los dibujos (y para Estrellas, Rosetas y los alicatados). En Pintar › En papel queda un resumen con «Cambiar mi caja de pinturas».","🖌️ Pintar con tus pinturas: la paleta «Con mis pinturas» (la primera, con «Otras de mis pinturas»), «Solo mis pinturas» en el pincel y el número de claridad (1, muy clara; 9, muy oscura) en cada color. Si dos piezas vecinas quedan con la misma claridad, se avisa.","🧪 Hoja de pruebas en PDF (En papel): una hoja A4 con los colores del dibujo y tus pinturas, con casillas para probarlos en tu papel antes de pintar."]],
     ["3.89",["🔀 Variaciones en Pintar: el mismo dibujo con los colores repartidos de otras maneras, con su contraste, fijar las piezas más grandes, ver en grises y guardar las que te gusten"]],
     ["3.88",["⬇️ Todo lo que se guarda como archivo (PDF, PNG, JPG y SVG para Cricut y láser) está ahora en una pestaña «Exportar», la última de Calcar, Pintar y Obra (y de Tu papel con una obra para colgar). Al final, «Exportar desde otras etapas» te lleva a las demás."]],
     ["3.87.1",["✏️ Tono de la línea de la obra terminada con botones más cortos (Gris, Negra, Gris suave)"]],
@@ -332,6 +334,8 @@ const NOV=(function(){
   q('#btn-version').onclick=()=>abrir('dlg-ajustes');
   ['aj-x','aj-cerrar'].forEach(id=>q('#'+id).onclick=()=>cerrar('dlg-ajustes'));
   ['nov-x','nov-cerrar'].forEach(id=>q('#'+id).onclick=()=>cerrar('dlg-novedades'));
+  // 3.90 · Mi caja de pinturas (kit de dibujo, caja.js): la marca y las pinturas que tienes, para toda la app
+  if(typeof CAJA!=='undefined'&&q('#aj-caja')){q('#aj-caja-t').textContent=tr('Mi caja de pinturas','My paint box');CAJA.montar(q('#aj-caja'))}
   q('#aj-instalar').onclick=()=>IK.abrirInstalar();
   q('#aj-buscar').onclick=()=>IK.buscar(q('#aj-buscar'),q('#aj-upd-msg'));
   q('#aj-novedades').onclick=()=>{cerrar('dlg-ajustes');verNovedades(null)};

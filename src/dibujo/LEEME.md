@@ -9,7 +9,8 @@ Código común de dibujo de Mosaicos: lo usan las colecciones Estrellas (Eric Br
 | Archivo | Qué hace |
 | --- | --- |
 | `geometria.js` | `GEO`: puntos, rectas, circunferencias y cortes con regla y compás (también en node, para las pruebas) |
-| `acuarela.js` | `CARTAS` (Van Gogh, Daniel Smith, Cotman) y `ACUARELA` (la pintura más parecida a un color) |
+| `acuarela.js` | `CARTAS` (Van Gogh, Daniel Smith, Cotman) y `ACUARELA` (la pintura más parecida a un color; `n9`, la claridad de 1 a 9) |
+| `caja.js` | `CAJA` (1.18): la marca y las pinturas que tienes, para toda la app (`mosaicos-pinturas-v1`); `enlazar(EST)` y el apartado «Mi caja de pinturas» de Ajustes (`montar`) |
 | `pdf.js` | `PDFS`: PDF vectorial sin librerías, con varias páginas y recortes (hojas A4) |
 | `dibujo.js` | `DIBUJO`: SVG de los pasos, guardar imagen, compartir, dibujo fijo en el móvil, pantalla encendida, zoom, «Tu papel», vista del papel, plantilla en PDF y en hojas A4 |
 | `paletas.js` | `PALETAS` en grupos (históricas, de los libros, de época, sencillas, de una sola pintura) y `LINEAS` |
@@ -22,6 +23,7 @@ En `src/estrellas/plantilla.html` y `src/rosetas/plantilla.html` (con `../dibujo
 
 ## Versiones
 
+- 1.18 (Mosaicos 3.90): «Mi caja de pinturas» (`caja.js`): la marca y «Mis pinturas» se guardan una sola vez para toda la app y se cambian en Ajustes (también en la portada); `EST.carta` y `EST.mias` leen y escriben la caja, y lo que hubiera en cada colección se junta la primera vez. En Colorear: paleta «Con mis pinturas» (la primera, `mias: true`, con «Otras de mis pinturas» y `st.miasSem`), «Solo mis pinturas» en el pincel (`prefs.pincelMias`), el número de claridad (1 a 9, `ACUARELA.n9`) en cada color del pincel, aviso si dos vecinas quedan con la misma claridad y «Hoja de pruebas» en PDF (`PDFS` con `rellenoColor`). En «En papel», el resumen de la caja en lugar de la lista.
 - 1.17 (Mosaicos 3.89): «Otro color» pasa a ser «Variaciones», con su botón junto a «Barajar». Vistas «Con esta paleta» (repartos y combinaciones al azar de la paleta elegida), «Con otras paletas» y «Guardadas» (`st.favs`, hasta 12 por dibujo); contraste de cada miniatura (alto, medio o bajo, con barras); «Fijar el color de las piezas más grandes» y «Ver en grises» en la ventana.
 - 1.16 (Mosaicos 3.85): `DIBUJO.imagen` admite `px` (píxeles del lado largo; por defecto 2000) y `fondo` (color del fondo; por defecto el del papel). `PDFS.foto(ancho, alto, jpg)`: una página del tamaño dado con una foto JPEG que la llena, sin nada más (la obra terminada para imprimir).
 - 1.15 (Mosaicos 3.81): Pintar más claro. Un solo «Barajar»; «Colores al azar», miniaturas, grises, dominante y acento, comparar y líneas, plegados bajo «Afinar» (`details.kit-afinar`); «✓ Cumple» solo si alguna paleta no cumple; la regla de las vecinas, en «Más opciones» del pincel; «Guardar imagen» en su tarjeta (`#tarj-img`); `#orden li` lleva `data-h` y `data-pct`. Paletas: 26 a la vista en cinco grupos (Históricas, Del Alcázar y la Alhambra —libros de Martínez Vela—, De época, Sencillas, De una sola pintura); las nueve retiradas siguen en la lista con `oculta: true` y `en` (la que queda en su lugar), para no mover los números guardados; `ant` son nombres de antes.

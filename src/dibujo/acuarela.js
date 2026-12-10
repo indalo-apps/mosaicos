@@ -116,6 +116,6 @@ const ACUARELA = (function () {
     if (r.t === 'una') return `${lejos}${nombre(r.a)}, ${r.agua}`;
     return `${lejos}${nombre(r.a)} + ${nombre(r.b)} (${r.pa === r.pb ? 'a partes iguales' : `${r.pa} partes y ${r.pb === 1 ? '1 parte' : r.pb + ' partes'}`}), ${r.agua}`;
   }
-  return { pintura, nombre, ordenada, claridad: h => labc(h)[0], describir, parecido, nombreLibre, PAPEL, aguadas, aguada, nombreAguada, oscura, receta, recetaTxt };
+  return { pintura, nombre, ordenada, claridad: h => labc(h)[0], n9: h => Math.max(1, Math.min(9, Math.round(1 + (100 - labc(h)[0]) * 8 / 100))), describir, parecido, nombreLibre, PAPEL, aguadas, aguada, nombreAguada, oscura, receta, recetaTxt };
 })();
 if (typeof module !== 'undefined') module.exports = { CARTAS, ACUARELA };

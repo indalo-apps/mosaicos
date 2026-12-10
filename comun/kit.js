@@ -1,4 +1,4 @@
-/* Mosaicos · comun/kit.js · © 2026 Carlos Moreno Otto. Se construye desde src/ (dibujo/acuarela.js, dibujo/pdf.js, dibujo/dibujo.js, dibujo/paletas.js, dibujo/vecinas.js, dibujo/colorear.js, patrones/caras-suelto.js, patrones/caras.js, patrones/modulos.js, patrones/obra-formas.js, patrones/recorte.js, patrones/familias.js, patrones/comparar.js): no se edita a mano. */
+/* Mosaicos · comun/kit.js · © 2026 Carlos Moreno Otto. Se construye desde src/ (dibujo/acuarela.js, dibujo/caja.js, dibujo/pdf.js, dibujo/dibujo.js, dibujo/paletas.js, dibujo/vecinas.js, dibujo/colorear.js, patrones/caras-suelto.js, patrones/caras.js, patrones/modulos.js, patrones/obra-formas.js, patrones/recorte.js, patrones/familias.js, patrones/comparar.js): no se edita a mano. */
 /* ===== Kit de dibujo · cartas de acuarela (las mismas de Mosaicos 2.22 · © 2026 Carlos Moreno Otto) ===== */
 // [número, nombre en español, nombre en inglés, color aproximado]. Colores tomados de las cartas publicadas por cada marca; en pantalla son aproximados.
 const CARTAS={
@@ -117,9 +117,110 @@ const ACUARELA = (function () {
     if (r.t === 'una') return `${lejos}${nombre(r.a)}, ${r.agua}`;
     return `${lejos}${nombre(r.a)} + ${nombre(r.b)} (${r.pa === r.pb ? 'a partes iguales' : `${r.pa} partes y ${r.pb === 1 ? '1 parte' : r.pb + ' partes'}`}), ${r.agua}`;
   }
-  return { pintura, nombre, ordenada, claridad: h => labc(h)[0], describir, parecido, nombreLibre, PAPEL, aguadas, aguada, nombreAguada, oscura, receta, recetaTxt };
+  return { pintura, nombre, ordenada, claridad: h => labc(h)[0], n9: h => Math.max(1, Math.min(9, Math.round(1 + (100 - labc(h)[0]) * 8 / 100))), describir, parecido, nombreLibre, PAPEL, aguadas, aguada, nombreAguada, oscura, receta, recetaTxt };
 })();
 if (typeof module !== 'undefined') module.exports = { CARTAS, ACUARELA };
+/* ===== Kit de dibujo · Mi caja de pinturas (kit 1.18, Mosaicos 3.90 · © 2026 Carlos Moreno Otto) =====
+   La marca de acuarela y las pinturas que tienes son tuyas, no de un dibujo: se guardan una sola vez para toda la app
+   (mosaicos-pinturas-v1: { carta, mias: { carta: [colores] } }) y se cambian en Ajustes › Mi caja de pinturas.
+   Antes (kit 1.10 a 1.17) iban en el estado de cada colección (estrellas-v1, rosetas-v1, alicatados-v1: carta y mias);
+   la primera vez se juntan aquí.
+   CAJA.carta(), CAJA.mias(carta) (Set), CAJA.poner({ carta, mias }) y CAJA.enlazar(EST): EST.carta y EST.mias pasan
+   a leer y escribir la caja (no se guardan ya en la colección). CAJA.montar(caja) pone el apartado de Ajustes.
+   Al cambiar, avisa con el evento «mosaicos-caja» (detalle: { antes, carta }). Necesita CARTAS y ACUARELA (acuarela.js). */
+const CAJA = (function () {
+  const CLAVE = 'mosaicos-pinturas-v1', VIEJAS = ['alicatados-v1', 'estrellas-v1', 'rosetas-v1'];
+  const leer = k => { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } };
+  let C = null;
+  function cargar() {
+    if (C) return C;
+    C = leer(CLAVE);
+    if (!C || typeof C !== 'object') {
+      // Primera vez: se juntan la marca y las pinturas que hubiera en cada colección
+      C = { carta: '', mias: {} };
+      for (const k of VIEJAS) {
+        const e = leer(k); if (!e || typeof e !== 'object') continue;
+        if (!C.carta && typeof CARTAS !== 'undefined' && CARTAS[e.carta]) C.carta = e.carta;
+        for (const [c, L] of Object.entries(e.mias || {})) if (Array.isArray(L)) C.mias[c] = [...new Set((C.mias[c] || []).concat(L.map(h => String(h).toLowerCase())))];
+      }
+      guardar();
+    }
+    C.mias = C.mias && typeof C.mias === 'object' ? C.mias : {};
+    return C;
+  }
+  function guardar() { try { localStorage.setItem(CLAVE, JSON.stringify(C)); } catch (e) { } }
+  const carta = () => { const k = cargar().carta; return typeof CARTAS !== 'undefined' && CARTAS[k] ? k : ''; };
+  const mias = k => new Set(((cargar().mias || {})[k == null ? carta() : k] || []).map(h => String(h).toLowerCase()));
+  function poner(o) {
+    cargar(); const antes = carta();
+    if (o.carta != null) C.carta = typeof CARTAS !== 'undefined' && CARTAS[o.carta] ? o.carta : '';
+    if (o.mias) C.mias = Object.assign({}, o.mias);
+    guardar();
+    try { window.dispatchEvent(new CustomEvent('mosaicos-caja', { detail: { antes, carta: carta() } })); } catch (e) { }
+  }
+  // Otra pestaña o la portada cambian la caja: se vuelve a leer
+  try { window.addEventListener('storage', e => { if (e.key === CLAVE) { C = null; const k = carta(); window.dispatchEvent(new CustomEvent('mosaicos-caja', { detail: { antes: k, carta: k } })); } }); } catch (e) { }
+  // EST.carta y EST.mias de una colección pasan a ser los de la caja (sin guardarse en la colección)
+  function enlazar(EST) {
+    if (!EST || typeof EST !== 'object') return EST;
+    cargar(); delete EST.carta; delete EST.mias;
+    Object.defineProperty(EST, 'carta', { get: carta, set: v => poner({ carta: v }), enumerable: false, configurable: true });
+    Object.defineProperty(EST, 'mias', { get: () => cargar().mias, set: v => poner({ mias: v || {} }), enumerable: false, configurable: true });
+    return EST;
+  }
+
+  // ---- Ajustes › Mi caja de pinturas ----
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  // Bilingüe con tr(es, en) de la página (en las colecciones, INGLES no toca lo que ya está en inglés)
+  const L = (es, en) => typeof tr === 'function' ? tr(es, en) : es;
+  function montar(caja) {
+    if (!caja || typeof CARTAS === 'undefined') return;
+    caja.innerHTML = `<p class="muted" style="margin:0 0 6px">${L('La marca de acuarela con la que pintas y las pinturas que tienes. Valen para todos los dibujos: en Pintar, la paleta «Con mis pinturas», el pincel, las mezclas y la lista de la compra usan las tuyas.', 'The watercolour brand you paint with and the paints you own. They apply to every drawing: in Paint, the «With my paints» palette, the brush, the mixes and the shopping list use yours.')}</p>
+      <p style="margin:0 0 4px" id="caja-h">${L('Marca', 'Brand')}</p>
+      <div class="ops" role="group" aria-labelledby="caja-h" id="caja-cartas"><button data-cv="">${L('Ninguna', 'None')}</button>${Object.entries(CARTAS).map(([k, v]) => `<button data-cv="${k}">${esc(v.nombre)}${k === 'wn' ? ' (W&amp;N)' : ''}</button>`).join('')}</div>
+      <div id="caja-pint" hidden>
+        <p class="mt" style="margin-bottom:4px" id="caja-n"></p>
+        <label class="kit-campo caja-buscar"><span>${L('Buscar una pintura', 'Find a paint')}</span><input type="search" id="caja-q" autocomplete="off" enterkeyhint="search"></label>
+        <label class="fila"><input type="checkbox" id="caja-solo"> ${L('Ver solo las que tengo', 'Show only the ones I own')}</label>
+        <p class="muted" style="margin:0 0 4px">${L('De claro a oscuro. El número es la claridad: 1, muy clara; 9, muy oscura.', 'From light to dark. The number is the lightness: 1, very light; 9, very dark.')}</p>
+        <div class="caja-l" id="caja-l" role="group" aria-labelledby="caja-n"></div>
+        <p class="muted" id="caja-vacia" hidden></p>
+        <div class="ops mt"><button id="caja-nada">${L('Quitar todas', 'Untick all')}</button></div>
+      </div>
+      <p class="muted" id="caja-msg" role="status" aria-live="polite" style="margin:4px 0 0"></p>`;
+    const $ = id => caja.querySelector('#' + id);
+    let hecha = null;
+    function pintar() {
+      const k = carta(), M = mias(k);
+      $('caja-cartas').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.cv === k));
+      $('caja-pint').hidden = !k; if (!k) return;
+      const K = CARTAS[k], n = K.colores.length;
+      $('caja-n').textContent = M.size ? L(`Tus pinturas de ${K.nombre}: ${M.size} de ${n}`, `Your ${K.nombre} paints: ${M.size} of ${n}`) : L(`Marca las pinturas de ${K.nombre} que tienes (${n})`, `Tick the ${K.nombre} paints you own (${n})`);
+      if (hecha !== k) {
+        hecha = k;
+        $('caja-l').innerHTML = ACUARELA.ordenada(k).map(c => { const nm = ACUARELA.nombre(c), h = c[3].toLowerCase(), v = ACUARELA.n9(h);
+          return `<label class="fila" data-q="${esc(nm.toLowerCase())}"><input type="checkbox" data-h="${h}" aria-label="${esc(nm)}, ${L('claridad', 'lightness')} ${v}"><i style="background:${h}" aria-hidden="true"></i><span translate="no">${esc(nm)}</span><b class="cl" aria-hidden="true">${v}</b></label>`; }).join('');
+      }
+      $('caja-l').querySelectorAll('input').forEach(x => { x.checked = M.has(x.dataset.h); });
+      $('caja-nada').disabled = !M.size; filtrar();
+    }
+    function filtrar() {
+      const q = $('caja-q').value.trim().toLowerCase(), solo = $('caja-solo').checked; let n = 0;
+      $('caja-l').querySelectorAll('label').forEach(l => { const v = (!q || l.dataset.q.includes(q)) && (!solo || l.querySelector('input').checked); l.hidden = !v; if (v) n++; });
+      $('caja-vacia').hidden = n > 0; $('caja-vacia').textContent = solo && !q ? L('Aún no has marcado ninguna pintura.', 'You have not ticked any paint yet.') : L('Ninguna pintura con ese nombre.', 'No paint with that name.');
+    }
+    const decir = t => { $('caja-msg').textContent = t; };
+    $('caja-cartas').onclick = e => { const b = e.target.closest('button'); if (!b) return; poner({ carta: b.dataset.cv }); pintar(); decir(b.dataset.cv ? L(`Marca elegida: ${CARTAS[b.dataset.cv].nombre}.`, `Brand chosen: ${CARTAS[b.dataset.cv].nombre}.`) : L('Sin marca de acuarela.', 'No watercolour brand.')); };
+    $('caja-l').onchange = e => { const x = e.target; if (!x.dataset || !x.dataset.h) return; const k = carta(), M = mias(k); if (x.checked) M.add(x.dataset.h); else M.delete(x.dataset.h);
+      poner({ mias: Object.assign({}, cargar().mias, { [k]: [...M] }) }); pintar(); decir(M.size === 1 ? L('1 pintura marcada.', '1 paint ticked.') : L(`${M.size} pinturas marcadas.`, `${M.size} paints ticked.`)); };
+    $('caja-nada').onclick = () => { const k = carta(); poner({ mias: Object.assign({}, cargar().mias, { [k]: [] }) }); pintar(); decir(L('Ninguna pintura marcada.', 'No paint ticked.')); };
+    $('caja-q').oninput = filtrar; $('caja-solo').onchange = filtrar;
+    window.addEventListener('mosaicos-caja', () => pintar());
+    pintar();
+  }
+  return { carta, mias, poner, enlazar, montar, CLAVE };
+})();
+if (typeof module !== 'undefined') module.exports = { CAJA };
 /* ===== Kit de dibujo · PDF vectorial sin librerías (funciona sin conexión) =====
    PDFS.pagina(anchoCm, altoCm) devuelve un lienzo con linea(), circulo(), texto(), nuevaPagina(), recortar() y blob(). Unidades en cm, origen arriba a la izquierda. */
 const PDFS = (function () {
@@ -163,6 +264,8 @@ const PDFS = (function () {
       },
       // Kit 1.5: polígono relleno de gris (0 negro, 1 blanco), sin borde; pts en cm
       relleno(pts, g) { if (pts.length < 3) return; ops.push(`${g} g ` + pts.map((q, i) => `${X(q.x)} ${Y(q.y)} ${i ? 'l' : 'm'}`).join(' ') + ' h f'); },
+      // Kit 1.18: polígono relleno de un color (#rrggbb), sin borde (la muestra de la hoja de pruebas)
+      rellenoColor(pts, hex) { if (pts.length < 3 || !/^#[0-9a-f]{6}$/i.test(hex || '')) return; const c = [1, 3, 5].map(i => (parseInt(hex.slice(i, i + 2), 16) / 255).toFixed(3)).join(' '); ops.push(`${c} rg ` + pts.map((q, i) => `${X(q.x)} ${Y(q.y)} ${i ? 'l' : 'm'}`).join(' ') + ' h f'); },
       // Texto en Helvetica (WinAnsi: vale para las letras del español)
       texto(x, y, t, pt = 9, g = 0.25, tal) {
         if (!tal && typeof INGLES !== 'undefined' && INGLES) t = INGLES.t(t);   // kit 1.6: en inglés, también el texto de los PDF; kit 1.9: «tal», lo que escribe el usuario va tal cual
@@ -517,7 +620,8 @@ const GRUPOS_PAL = [
   ['libros', 'Del Alcázar y la Alhambra (libros de Martínez Vela)'],
   ['epoca', 'De época, con fuentes'],
   ['sencillas', 'Sencillas'],
-  ['una', 'De una sola pintura']];
+  ['una', 'De una sola pintura'],
+  ['mias', 'De tu caja de pinturas']];   // kit 1.18: sale la primera, y solo con una marca y al menos 2 pinturas marcadas en la caja
 const PALETAS = [
   // De los dos PDF del usuario: «Paletas de color para patrones geométricos islámicos» y «Paletas para patrones geométricos islámicos» (Estrellas 1.5 y 1.8)
   { oculta: true, en: 'Nazarí (siglo XIV)', g: 'historicas', n: 'Nazarí', d: 'Alicatados de la Alhambra. La que más encaja con la lacería andalusí: cinta en blanco y huecos en verde, azul, melado y negro.', c: [['Blanco cal', '#f2ebdd'], ['Negro manganeso', '#2b1e2a'], ['Verde', '#2e6e4e'], ['Azul cobalto', '#24418f'], ['Melado', '#c08a2e']] },
@@ -558,6 +662,9 @@ const PALETAS = [
   { g: 'epoca', n: 'Kashan (siglo XIII)', d: 'Los azulejos de Kashan: fondo blanco, turquesa y azul cobalto, y el reflejo dorado. Fuente: Victoria and Albert Museum, azulejos de Kashan del siglo XIII.', c: [['Blanco', '#f5efe1'], ['Turquesa', '#52b2ad'], ['Reflejo dorado', '#9a6a2e'], ['Azul cobalto', '#24418f']] },
   { g: 'epoca', n: 'Meriní (siglo XIV)', d: 'Los cinco esmaltes del zellige meriní: blanco, melado (hierro), verde (cobre), azul (cobalto) y negro (hierro y manganeso). Fuente: zelliges de las madrasas Filalia y Bou Inania de Mequinez, Journal de Physique IV (2005).', c: [['Blanco', '#f2eee4'], ['Melado', '#d6a852'], ['Verde', '#4a8f69'], ['Azul cobalto', '#2a4a94'], ['Negro manganeso', '#1f1a1c']] },
   { g: 'epoca', n: 'Nazarí (siglo XIV)', d: 'Los cinco colores de los alicatados nazaríes: blanco, melado, verde turquesa, azul y negro. Fuente: análisis arqueométrico de la cerámica arquitectónica nazarí, Boletín de la Sociedad Española de Cerámica y Vidrio (2025).', c: [['Blanco', '#f1eadb'], ['Melado', '#c58d3a'], ['Verde turquesa', '#337a71'], ['Azul cobalto', '#24418f'], ['Negro manganeso', '#241c1f']] },
+  // Kit 1.18 (Mosaicos 3.90), al final para no cambiar el número de las demás: «Con mis pinturas». Sus colores los elige Colorear
+  // (colorear.js) entre las pinturas de tu caja (Ajustes): el blanco del papel y las que más se distinguen en claridad.
+  { g: 'mias', n: 'Con mis pinturas', mias: true, d: 'Solo con las pinturas de tu caja (Ajustes › Mi caja de pinturas): el blanco del papel y las tuyas que más se distinguen en claridad. «Otras de mis pinturas» elige otras.', c: [['Blanco del papel', '#fffdf8']] }
 ];
 // Con cada carta, las aguadas de la pintura oscura que toca a cada una de esas paletas quedan apuntadas desde el principio
 // (así su nombre y su mezcla salen bien en cualquier pantalla, no solo en Pintar)
@@ -729,6 +836,12 @@ if (typeof module !== 'undefined') module.exports = VECINAS;
    paleta» (los repartos de la paleta y combinaciones al azar), «Con otras paletas» (lo de antes) y «Guardadas» (st.favs,
    hasta 12 por dibujo). Cada miniatura dice su contraste (claridad de los dos colores que más ocupan: alto, medio o bajo,
    con barras de distinta altura); «Fijar el color de las piezas más grandes» y «Ver en grises» dentro de la ventana.
+   Kit 1.18 (Mosaicos 3.90): la marca y «Mis pinturas» son de la caja de pinturas (caja.js, Ajustes), para toda la app;
+   prefs.carta y prefs.mias la leen y la escriben. En «En papel», el resumen de la caja con «Cambiar mi caja de pinturas».
+   Paleta «Con mis pinturas» (la primera, con una marca y 2 pinturas o más): el blanco del papel y las tuyas que más se
+   distinguen en claridad; «Otras de mis pinturas» (st.miasSem) elige otras. En Retocar, «Solo mis pinturas» (prefs.pincelMias)
+   y en cada color del pincel su número de claridad (1, muy clara; 9, muy oscura). Si dos piezas vecinas quedan con la misma
+   claridad, se avisa. «Hoja de pruebas» (PDF A4): los colores del dibujo y tus pinturas, con casillas para probarlas en papel.
    Devuelve { pintar, deseleccionar }. */
 DIBUJO.colorear = function (o) {
   const $ = id => document.getElementById(id), { esc, anunciar } = DIBUJO;
@@ -748,7 +861,7 @@ DIBUJO.colorear = function (o) {
   // kit 1.10: la paleta se guarda también por su nombre (st.palN): las del dibujo van detrás de las del kit y cambian de
   // número cuando el kit añade paletas (en la 1.10, las de una sola pintura)
   // (kit 1.11: y las de época, que van justo después de las de una sola pintura)
-  { const U0 = PALETAS.findIndex(p => p.una), nU = PALETAS.filter(p => p.una).length + PALETAS.filter(p => p.g === 'epoca').length;
+  { const U0 = PALETAS.findIndex(p => p.una), nU = PALETAS.filter(p => p.una).length + PALETAS.filter(p => p.g === 'epoca').length + PALETAS.filter(p => p.mias).length;   // kit 1.18: y «Con mis pinturas»
     if (st.palN == null && U0 >= 0 && st.paleta >= U0 && st.paleta + nU < PALETAS.length) st.paleta += nU;
     else if (st.palN != null && !(PALETAS[st.paleta] && PALETAS[st.paleta].n === st.palN)) { let k = PALETAS.findIndex(p => p.n === st.palN && !p.oculta); if (k < 0) k = PALETAS.findIndex(p => (p.ant || []).includes(st.palN) && !p.oculta); if (k < 0) k = PALETAS.findIndex(p => p.n === st.palN || (p.ant || []).includes(st.palN)); if (k >= 0) st.paleta = k; }
     // kit 1.15: una paleta retirada deja su sitio a la que queda en su lugar (los colores del dibujo no se tocan)
@@ -764,22 +877,43 @@ DIBUJO.colorear = function (o) {
   const MC = {}, minimo = () => MC[st.regla] || (MC[st.regla] = VECINAS.minimo(U()));
   const modo = () => ['permitir', 'avisar', 'no'].includes(prefs.vecinas) ? prefs.vecinas : 'avisar';
   let marca = new Set(), cambio = new Set(), verChoques = false;
-  const carta = () => (CARTAS[prefs.carta] ? prefs.carta : '');
+  const carta = () => (typeof CAJA !== 'undefined' ? CAJA.carta() : CARTAS[prefs.carta] ? prefs.carta : '');
   // kit 1.10 · Paletas de una sola pintura: sin carta, sus aguadas; con una carta, las de su pintura oscura más parecida
   const UNA = {}, pintUna = p => { const k = carta() + '|' + p; return UNA[k] || (UNA[k] = ACUARELA.oscura(carta(), PALETAS[p].una)); };
-  const cDe = p => { const P = PALETAS[p]; if (!P.una || !carta()) return P.c; const c = pintUna(p); return ACUARELA.aguadas(ACUARELA.nombre(c), c[3]); };
+  const cDe = p => { const P = PALETAS[p]; if (P.mias) return cMias(); if (!P.una || !carta()) return P.c; const c = pintUna(p); return ACUARELA.aguadas(ACUARELA.nombre(c), c[3]); };
   const nomPal = p => PALETAS[p].una && carta() ? pintUna(p)[1] : PALETAS[p].n;
   // La pintura de un color: [pintura, exacta]. Una aguada es de su pintura; el blanco del papel no lleva pintura
   const pint = h => { const a = ACUARELA.aguada(h); return a ? (a.papel ? null : ACUARELA.pintura(carta(), a.base)) : ACUARELA.pintura(carta(), h); };
   const aPintura = h => { if (ACUARELA.aguada(h)) return h.toLowerCase(); const r = ACUARELA.pintura(carta(), h); return r ? r[0][3].toLowerCase() : h; };
   // kit 1.10 · Mis pinturas: las que ya tienes de la carta elegida (prefs.mias[carta], para todos los dibujos)
-  const mias = () => new Set(((prefs.mias || {})[carta()] || []).map(h => String(h).toLowerCase()));
+  const mias = () => typeof CAJA !== 'undefined' ? CAJA.mias(carta()) : new Set(((prefs.mias || {})[carta()] || []).map(h => String(h).toLowerCase()));
+  // kit 1.18 · Tus pinturas (sin los blancos: el blanco es el del papel), de claro a oscuro
+  const misPint = () => { const M = mias(); return carta() ? ACUARELA.ordenada(carta()).filter(c => M.has(c[3].toLowerCase()) && ACUARELA.claridad(c[3]) < 93) : []; };
+  // La paleta «Con mis pinturas»: el blanco del papel y las tuyas que más se distinguen en claridad (con st.miasSem, otras)
+  function cMias() {
+    const L = misPint(), papel = ['Blanco del papel', ACUARELA.PAPEL]; if (!L.length) return [papel];
+    const k = Math.min(L.length, Math.max(minimo().k - 1, 3)), sem = st.miasSem || 0;
+    let x = 11 + sem * 7919; const azar = () => (x = (x * 16807) % 2147483647) / 2147483647; for (let i = 0; i < 3; i++) azar();
+    const cl = c => ACUARELA.claridad(c[3]), Lp = ACUARELA.claridad(ACUARELA.PAPEL);
+    const el = [sem ? L[Math.floor(azar() * L.length)] : L[L.length - 1]];
+    while (el.length < k) {
+      let m = null, d0 = -1;
+      for (const c of L) { if (el.includes(c)) continue; const d = Math.min(Lp - cl(c), ...el.map(e => Math.abs(cl(e) - cl(c)))) + (sem ? azar() * 14 : 0); if (d > d0) { d0 = d; m = c; } }
+      if (!m) break; el.push(m);
+    }
+    return [papel].concat(el.sort((a, b) => cl(b) - cl(a)).map(c => [ACUARELA.nombre(c), c[3].toLowerCase()]));
+  }
+  const esMias = p => !!(PALETAS[p] && PALETAS[p].mias);
+  // Las cachés de cada paleta llevan, en la de «Con mis pinturas», las pinturas y st.miasSem
+  const kp = p => esMias(p) ? p + ':' + (st.miasSem || 0) + ':' + [...mias()].join() : p;
   // Colores del pincel: los de la paleta o, con una marca elegida, toda su carta de claro a oscuro (con una sola pintura, sus aguadas)
-  const pincel = () => carta() && !PALETAS[pal].una ? ACUARELA.ordenada(carta()).map(c => [ACUARELA.nombre(c), c[3].toLowerCase()]) : cDe(pal).concat(st.extra[pal] || []);
+  // kit 1.18: con «Solo mis pinturas» (y alguna marcada), el blanco del papel y las tuyas
+  const pincelMias = () => !!carta() && prefs.pincelMias !== false && misPint().length > 0 && !PALETAS[pal].una;
+  const pincel = () => pincelMias() ? [['Blanco del papel', ACUARELA.PAPEL]].concat(misPint().map(c => [ACUARELA.nombre(c), c[3].toLowerCase()])) : carta() && !PALETAS[pal].una ? ACUARELA.ordenada(carta()).map(c => [ACUARELA.nombre(c), c[3].toLowerCase()]) : cDe(pal).concat(st.extra[pal] || []);
   let col = st.color || cDe(pal)[1][1];
   const igual = () => st.igual !== false;
   const tira = c => `<span class="pal-tira" aria-hidden="true">${c.map(x => `<i style="background:${x[1]}"></i>`).join('')}</span>`;
-  const grupos = GRUPOS_PAL.filter(([g]) => PALETAS.some(p => p.g === g && !p.oculta)).map((x, i) => [x, o.propias && o.propias.length && x[0] === 'libros' ? -1 : DEL_DIBUJO.includes(x[0]) ? -2 : i]).sort((a, b) => a[1] - b[1]).map(x => x[0]);
+  const grupos = GRUPOS_PAL.filter(([g]) => PALETAS.some(p => p.g === g && !p.oculta)).map((x, i) => [x, x[0] === 'mias' ? -3 : o.propias && o.propias.length && x[0] === 'libros' ? -1 : DEL_DIBUJO.includes(x[0]) ? -2 : i]).sort((a, b) => a[1] - b[1]).map(x => x[0]);
   o.cont.innerHTML = `
       <div class="cz">
         <div class="lienzo fijo" id="lz"><svg class="dib" id="dib" viewBox="${o.vb()}" role="application" tabindex="0" aria-label="${esc(o.aria)}" aria-describedby="col-estado"></svg>
@@ -795,7 +929,7 @@ DIBUJO.colorear = function (o) {
             <div id="paletas"></div>
             <p class="muted mt" id="pal-nota" aria-live="polite" style="margin-bottom:0"></p>
             <div class="ops mt" id="pal-arreglo" hidden><button id="completar"></button><button id="quitar-extra">Quitar los colores añadidos</button></div>
-            <div class="ops mt"><button id="girar">🎲 Barajar</button>${o.otroColor ? '<button id="otro">🔀 Variaciones</button>' : ''}<button id="borrar">Borrar colores</button></div>
+            <div class="ops mt"><button id="girar">🎲 Barajar</button><button id="otras-mias" hidden>🎨 Otras de mis pinturas</button>${o.otroColor ? '<button id="otro">🔀 Variaciones</button>' : ''}<button id="borrar">Borrar colores</button></div>
             <p class="grupo-pal mt" id="h-afinar">Afinar</p>
             <details class="mt kit-mas kit-afinar"><summary>Consejos para elegir los colores</summary><ol class="consejos-color">
               <li>Empieza con un fondo claro, un color dominante y un acento, y repite el dominante siempre en las mismas piezas para que se lea el ritmo del patrón.</li>
@@ -826,6 +960,8 @@ DIBUJO.colorear = function (o) {
             <p class="muted" id="col-estado" aria-live="polite" style="margin:0 0 8px"></p>
             <div class="muestras" role="group" aria-label="Colores del pincel" id="muestras"></div>
             <p class="muted" id="h-toque" style="margin:6px 0 0">Toca una pieza para pintarla del color elegido; tócala otra vez para quitarle el color.</p>
+            <p class="muted" id="h-cl" style="margin:6px 0 0">El número de cada color es su claridad: 1, muy clara; 9, muy oscura.</p>
+            <label class="fila mt" id="fila-pmias" hidden><input type="checkbox" id="pincel-mias"> Solo mis pinturas</label>
             <label class="fila mt"><input type="checkbox" id="igual"> Pintar a la vez todas las piezas iguales<span id="igual-nota"></span></label>
             <div class="ops mt"><button id="ver-choques" aria-pressed="false">Ver choques</button><button id="arreglar">🩹 Arreglar choques</button></div>
             <p class="msg" id="vec-msg" role="status" aria-live="polite"></p>
@@ -836,10 +972,12 @@ DIBUJO.colorear = function (o) {
           <section class="tarj"><h3 style="margin-top:0" id="h-carta">Carta de acuarela</h3>
             <div class="ops" role="group" aria-labelledby="h-carta" id="cartas"><button data-cv="">Ninguna</button>${Object.entries(CARTAS).map(([k, v]) => `<button data-cv="${k}">${v.nombre}${k === 'wn' ? ' (W&amp;N)' : ''}</button>`).join('')}</div>
             <p class="muted mt" style="margin-bottom:0">Elige la marca con la que vas a pintar: los colores del dibujo pasan a sus pinturas, con el nombre y la referencia de cada una, y el pincel muestra su carta. En pantalla los colores son aproximados.</p>
-            <details class="mt kit-mas" id="mias-d" hidden><summary id="mias-s">🎨 Mis pinturas</summary>
-              <p class="muted" style="margin:0 0 6px">Marca las pinturas que ya tienes de esta marca. Cada paleta dirá si sale con ellas, la lista de la compra llevará solo las que te faltan y las mezclas se calcularán con las tuyas.</p>
-              <div class="mias" id="mias" role="group" aria-labelledby="mias-s"></div>
-              <div class="ops mt"><button id="mias-dib">Marcar las de este dibujo</button><button id="mias-nada">Quitar todas</button></div></details>
+            <div class="caja-res mt" id="mias-d" hidden><p style="margin:0 0 6px"><b id="mias-s">🎨 Mis pinturas</b> · <span id="mias-r"></span></p>
+              <p class="muted" style="margin:0 0 6px">Tu caja de pinturas vale para todos los dibujos: se cambia en Ajustes. Cada paleta dice si sale con tus pinturas, la lista de la compra lleva solo las que te faltan y las mezclas se calculan con las tuyas.</p>
+              <div class="ops"><button id="caja-ir">🎨 Cambiar mi caja de pinturas</button><button id="mias-dib">Marcar las de este dibujo</button></div></div>
+            <div class="ops mt"><button id="hoja-pr">🧪 Hoja de pruebas (PDF)</button></div>
+            <p class="muted" style="margin:4px 0 0">Una hoja A4 con los colores de este dibujo y tus pinturas, con casillas para probarlos en tu papel antes de pintar.</p>
+            <p class="msg" id="hoja-msg" role="status" aria-live="polite"></p>
             <div id="con-que" hidden><h4 class="mt" style="margin-bottom:4px">Con qué pintar</h4><p class="muted" id="carta-marca" style="margin:0 0 6px"></p><ul class="pinturas" id="lista-pint"></ul>
               <div class="ops"><button id="compra">🛒 Lista de la compra</button></div></div>
           </section>
@@ -875,7 +1013,8 @@ DIBUJO.colorear = function (o) {
     const caja = $('muestras'), sc = caja.scrollTop;
     caja.classList.toggle('carta', !!carta() && !PALETAS[pal].una);
     caja.setAttribute('aria-label', carta() && !PALETAS[pal].una ? 'Colores de la carta ' + CARTAS[carta()].nombre : 'Colores de la paleta ' + nomPal(pal));
-    caja.innerHTML = P.map(([n, h]) => { const x = sel >= 0 && choca(sel, h); return `<button data-c="${h}" aria-pressed="${h === col}"${x ? ` class="choca" aria-label="${esc(n)} (choca con una pieza vecina)"` : ''}><i style="background:${h}"></i><span>${esc(n)}</span></button>`; }).join('');
+    // kit 1.18: cada color con su número de claridad (1, muy clara; 9, muy oscura), que no depende de ver el color
+    caja.innerHTML = P.map(([n, h]) => { const x = sel >= 0 && choca(sel, h), v = ACUARELA.n9(h); return `<button data-c="${h}" aria-pressed="${h === col}"${x ? ' class="choca"' : ''} aria-label="${esc(n)}, claridad ${v}${x ? ' (choca con una pieza vecina)' : ''}"><i style="background:${h}"></i><span>${esc(n)}</span><b class="cl" aria-hidden="true">${v}</b></button>`; }).join('');
     caja.scrollTop = sc;
     $('lineas').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.l === (st.lineas || 'tinta')));
     $('cartas').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.cv === carta()));
@@ -883,6 +1022,8 @@ DIBUJO.colorear = function (o) {
     $('regla').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.r === st.regla));
     $('ver-choques').hidden = modo() === 'permitir'; $('ver-choques').setAttribute('aria-pressed', verChoques && modo() !== 'permitir');
     $('igual-nota').textContent = st.regla === 'vecinas' && U().juntas.length ? ' (las que no se tocan)' : '';
+    $('otras-mias').hidden = !esMias(pal) || misPint().length <= 3;
+    $('fila-pmias').hidden = !(carta() && misPint().length && !PALETAS[pal].una); $('pincel-mias').checked = prefs.pincelMias !== false;
     notaPaleta(); llenarDya(); pintarMias();
   }
   function pintar() {
@@ -936,8 +1077,10 @@ DIBUJO.colorear = function (o) {
     }
     recordar(); marca = L; cambio = new Set();
     st.giro = null; aLaVez(i).forEach(k => { st.colores[k] = col; });
-    $('vec-msg').textContent = L.size ? `Ojo: la pieza toca otra pintada de ${nombreDe(col)} (borde grueso a rayas). Puedes dejarla así, deshacer o pulsar «Arreglar choques».` : (verChoques ? $('vec-msg').textContent : '');
-    guardar(); pintar(); if (L.size) anunciar($('vec-msg').textContent); return true;
+    // kit 1.18: si no choca de color pero sí de claridad (mismo número), también se avisa: en el papel se confundirán
+    const v = ACUARELA.n9(col), igualCl = L.size ? null : (() => { const A = aLaVez(i), en = new Set(A); for (const k of A) for (const j of PV[k]) { const c = st.colores[j]; if (!en.has(j) && c && c.toLowerCase() !== col.toLowerCase() && ACUARELA.n9(c) === v) return c; } return null; })();
+    $('vec-msg').textContent = L.size ? `Ojo: la pieza toca otra pintada de ${nombreDe(col)} (borde grueso a rayas). Puedes dejarla así, deshacer o pulsar «Arreglar choques».` : igualCl ? `Ojo: la pieza toca otra de ${nombreDe(igualCl)}, con la misma claridad (${v}). En el papel se confundirán: elige un color más claro o más oscuro.` : (verChoques ? $('vec-msg').textContent : '');
+    guardar(); pintar(); if (L.size || igualCl) anunciar($('vec-msg').textContent); return true;
   }
 
   // ---- Repartir los colores de una paleta sin que dos piezas que se tocan lleven el mismo (vecinas.js) ----
@@ -953,10 +1096,10 @@ DIBUJO.colorear = function (o) {
   };
   // Las pinturas de una paleta y cuántas faltan entre las tuyas (los blancos no cuentan: son el blanco del papel)
   const pintsPal = p => [...new Set(colsPal(p).filter(x => ACUARELA.claridad(x[1]) < 93).map(x => pint(x[1])).filter(Boolean).map(r => r[0][3].toLowerCase()))];
-  const FM = {}, faltanMias = p => { const M = mias(); if (!M.size) return 0; const k = [carta(), p, JSON.stringify(st.extra[p] || []), M.size, [...M].join()].join('|'); return FM[k] != null ? FM[k] : (FM[k] = pintsPal(p).filter(h => !M.has(h)).length); };
+  const FM = {}, faltanMias = p => { const M = mias(); if (!M.size) return 0; const k = [carta(), kp(p), JSON.stringify(st.extra[p] || []), M.size, [...M].join()].join('|'); return FM[k] != null ? FM[k] : (FM[k] = pintsPal(p).filter(h => !M.has(h)).length); };
   // Paletas que no se enseñan: las del kit que se llaman como una del dibujo (manda la del dibujo, con cada pieza en su color)
   // y, con una carta, las de una sola pintura que caen en la misma pintura que otra anterior
-  const visible = i => { const P = PALETAS[i]; if (P.oculta) return false; if (!delDibujo(P) && PALETAS.some(q => delDibujo(q) && q.n === P.n)) return false; if (P.una && carta()) { const h = pintUna(i)[3]; for (let k = 0; k < i; k++) if (PALETAS[k].una && pintUna(k)[3] === h) return false; } return true; };
+  const visible = i => { const P = PALETAS[i]; if (P.oculta) return false; if (P.mias) return misPint().length >= 2; if (!delDibujo(P) && PALETAS.some(q => delDibujo(q) && q.n === P.n)) return false; if (P.una && carta()) { const h = pintUna(i)[3]; for (let k = 0; k < i; k++) if (PALETAS[k].una && pintUna(k)[3] === h) return false; } return true; };
   const VIS = () => PALETAS.map((x, i) => i).filter(visible);
   // Reparto voraz por unidades (si la búsqueda no encuentra uno sin choques): el color menos usado entre los que no tienen las vecinas
   function voraz(c) {
@@ -973,7 +1116,7 @@ DIBUJO.colorear = function (o) {
   // Cómo queda cada paleta con este patrón: cumple, cumple con colores parecidos o le faltan colores
   const EC = {};
   function estado(p) {
-    const k = [st.regla, carta(), p, JSON.stringify(st.extra[p] || [])].join('|'); if (EC[k]) return EC[k];
+    const k = [st.regla, carta(), kp(p), JSON.stringify(st.extra[p] || [])].join('|'); if (EC[k]) return EC[k];
     const c = unicos(p), m = minimo().k;
     let e;
     if (c.length < m) e = { t: 'faltan', n: m - c.length };
@@ -998,7 +1141,7 @@ DIBUJO.colorear = function (o) {
   // los giros de ese orden y unos cuantos órdenes más (siempre los mismos). Se quitan los que se verían igual.
   const REP = {};
   function repartos(p) {
-    const clave = [st.regla, carta(), p, JSON.stringify(st.extra[p] || [])].join('|'); if (REP[clave]) return REP[clave];
+    const clave = [st.regla, carta(), kp(p), JSON.stringify(st.extra[p] || [])].join('|'); if (REP[clave]) return REP[clave];
     const base = unicos(p), cl = [...base].sort((a, b) => ACUARELA.claridad(b) - ACUARELA.claridad(a)), e = estado(p);
     const alt = []; for (let i = 0, j = cl.length - 1; i <= j; i++, j--) { alt.push(cl[i]); if (i !== j) alt.push(cl[j]); }
     let s = 7 + p * 131; const azar = () => (s = (s * 16807) % 2147483647) / 2147483647;
@@ -1083,15 +1226,70 @@ DIBUJO.colorear = function (o) {
     const est = estado(pal); anunciar(`${T.pintada} con la paleta ${nomPal(pal)}. ${textoEstado(est).replace(/^[✓✗] /, '')}. Puedes deshacerlo.`);
   };
   $('girar').onclick = () => { const t = girar(pulsada() ? st.giro + 1 : 0); $('col-msg').textContent = `${nomPal(pal)}: combinación ${st.giro + 1} de ${t}.`; };
+  // kit 1.18 · «Otras de mis pinturas»: la paleta «Con mis pinturas» con otras de tu caja
+  $('otras-mias').onclick = () => { st.miasSem = (st.miasSem || 0) + 1; girar(0); const c = cDe(pal).slice(1).map(x => x[0]); $('col-msg').textContent = `Con mis pinturas: ${c.join(', ')}.`; anunciar($('col-msg').textContent); };
+  $('pincel-mias').onchange = e => { prefs.pincelMias = e.target.checked; guardar(); muestras(); };
   $('probar').onclick = () => { recordar(); st.giro = null; st.colores = alAzar(); ponJunta(pal); guardar(); muestras(); pintar(); $('col-msg').textContent = `Una combinación al azar con los colores de ${nomPal(pal)}.`; };
   $('muestras').onclick = e => { const b = e.target.closest('button'); if (!b) return; col = st.color = b.dataset.c; guardar(); muestras(); pintar(); };
   $('lineas').onclick = e => { const b = e.target.closest('button'); if (!b) return; st.lineas = b.dataset.l; guardar(); muestras(); pintar(); };
+  // kit 1.18: la marca es de la caja (Ajustes); al cambiarla aquí o allí, los colores del dibujo pasan a sus pinturas
+  let yo = false;
+  const enCaja = f => { yo = true; try { f(); } finally { yo = false; } };
   $('cartas').onclick = e => {
-    const b = e.target.closest('button'); if (!b) return; prefs.carta = b.dataset.cv;
+    const b = e.target.closest('button'); if (!b) return; enCaja(() => { prefs.carta = b.dataset.cv; }); cambiarCarta();
+  };
+  function cambiarCarta() {
     if (carta()) { recordar(); for (const k in st.colores) st.colores[k] = aPintura(st.colores[k]); col = st.color = aPintura(col); if (st.junta) st.junta = aPintura(st.junta); anunciar(`Colores pasados a la carta ${CARTAS[carta()].nombre}.`); }
-    miasDe = null; guardar(); listaPaletas();
+    guardar(); listaPaletas();
     // Con una paleta de una sola pintura puesta, sus aguadas pasan a ser las de la pintura de la carta nueva
     if (PALETAS[pal].una && pulsada()) { deshacer.pop(); girar(st.giro); } else { muestras(); pintar(); }
+  }
+  // Cambios de la caja hechos en Ajustes (o en otra página): se repinta lo que depende de ella
+  const alCambiarCaja = e => {
+    if (!document.body.contains(dib)) { window.removeEventListener('mosaicos-caja', alCambiarCaja); return; }
+    if (yo) return; const d = e.detail || {};
+    if (d.carta !== d.antes) { cambiarCarta(); return; }
+    listaPaletas(); muestras(); pintar();
+  };
+  window.addEventListener('mosaicos-caja', alCambiarCaja);
+  // ---- kit 1.18 · Hoja de pruebas (PDF A4): cada color del dibujo y cada pintura tuya, con tres casillas para probarlos en papel ----
+  function hojaPruebas() {
+    const E = (es, en) => typeof tr === 'function' ? tr(es, en) : es;
+    const W = 21, H = 29.7, m = 1.5, doc = PDFS.pagina(W, H), k = carta(), K = CARTAS[k], M = mias();
+    let y = m + 0.4;
+    const rect = (x, y0, w, h, g = 0.35, ww = 0.3) => { doc.linea(x, y0, x + w, y0, g, ww); doc.linea(x + w, y0, x + w, y0 + h, g, ww); doc.linea(x + w, y0 + h, x, y0 + h, g, ww); doc.linea(x, y0 + h, x, y0, g, ww); };
+    const caja4 = (x, y0, w, h) => [{ x, y: y0 }, { x: x + w, y: y0 }, { x: x + w, y: y0 + h }, { x, y: y0 + h }];
+    // Parte un texto en renglones de unos «n» caracteres
+    const partir = (t, n) => { const o = []; let l = ''; for (const w of String(t).split(' ')) { if (l && (l + ' ' + w).length > n) { o.push(l); l = w; } else l = l ? l + ' ' + w : w; } if (l) o.push(l); return o; };
+    const AG = [E('mucha agua', 'lots of water'), E('media agua', 'some water'), E('poca agua', 'little water')], BX = 9.4, BW = 3.2, BH = 1.7;
+    const cabeza = () => { AG.forEach((t, i) => doc.texto(BX + i * (BW + 0.35), y, t, 7, 0.4, true)); y += 0.3; };
+    const nueva = alto => { if (y + alto > H - m) { doc.nuevaPagina(); y = m + 0.4; cabeza(); } };
+    doc.texto(m, y, `${E('Hoja de pruebas', 'Test sheet')} · ${o.nombre}`, 13, 0.1, true); y += 0.6;
+    doc.texto(m, y, (K ? `${K.nombre}${K.marca !== K.nombre ? ' (' + K.marca + ')' : ''} · ` : '') + E('Pinta cada casilla, deja secar y compara. El cuadrado pequeño es el color en pantalla (impreso, es aproximado).', 'Paint each box, let it dry and compare. The small square is the on-screen colour (printed, it is approximate).'), 7.5, 0.35, true); y += 0.4;
+    doc.texto(m, y, E('El número es la claridad: 1, muy clara; 9, muy oscura. Si dos colores vecinos tienen el mismo número, se confundirán en el papel.', 'The number is the lightness: 1, very light; 9, very dark. If two neighbouring colours have the same number, they will blur together on paper.'), 7.5, 0.35, true); y += 0.7;
+    const fila = (n, titulo, sub, h) => {
+      nueva(BH + 0.4);
+      doc.rellenoColor(caja4(m, y, 0.9, 0.9), h); rect(m, y, 0.9, 0.9, 0.5, 0.2);
+      doc.texto(m + 1.15, y + 0.35, `${n}. ${titulo}`.slice(0, 52), 9, 0.1, true);
+      partir(sub, 58).slice(0, 3).forEach((t, i) => doc.texto(m + 1.15, y + 0.8 + i * 0.36, t, 7, 0.35, true));
+      AG.forEach((t, i) => rect(BX + i * (BW + 0.35), y, BW, BH));
+      y += BH + 0.35;
+    };
+    const P = partes(st.colores).filter(e => !(ACUARELA.aguada(e.h) || {}).papel && ACUARELA.claridad(e.h) < 97);
+    doc.texto(m, y, E('Los colores de este dibujo, de claro a oscuro', 'The colours of this drawing, light to dark'), 10.5, 0.15, true); y += 0.5; cabeza();
+    if (!P.length) { doc.texto(m, y + 0.3, E('Aún no has pintado el dibujo: elige los colores en «Pintar» y vuelve a sacar la hoja.', 'You have not painted the drawing yet: choose the colours in «Paint» and make the sheet again.'), 8, 0.35, true); y += 0.9; }
+    P.forEach((e, i) => { let r = k ? ACUARELA.recetaTxt(ACUARELA.receta(k, e.h, M)) : ''; if (r && typeof INGLES !== 'undefined' && INGLES) r = INGLES.t(r); fila(i + 1, nombreDe(e.h), `${E('Claridad', 'Lightness')} ${ACUARELA.n9(e.h)} · ${e.pct} % ${E('del dibujo', 'of the drawing')}${r ? ' · ' + r : ''}`, e.h); });
+    const Mp = misPint();
+    if (Mp.length) {
+      y += 0.3; nueva(2.6); doc.texto(m, y, E(`Tus pinturas (${Mp.length}), de claro a oscuro`, `Your paints (${Mp.length}), light to dark`), 10.5, 0.15, true); y += 0.5; cabeza();
+      Mp.forEach((c, i) => fila(i + 1, ACUARELA.nombre(c), `${E('Claridad', 'Lightness')} ${ACUARELA.n9(c[3])}`, c[3]));
+    }
+    return doc.blob();
+  }
+  $('hoja-pr').onclick = async () => {
+    $('hoja-msg').textContent = 'Preparando la hoja…';
+    try { $('hoja-msg').textContent = await DIBUJO.entregar(hojaPruebas(), `hoja-de-pruebas-${String(o.nombre || 'dibujo').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}.pdf`); }
+    catch (e) { $('hoja-msg').textContent = 'No se ha podido preparar la hoja.'; }
   };
   // Lista de la compra: se comparte (móvil) o se copia, con casillas para ir marcando
   $('compra').onclick = async () => {
@@ -1190,20 +1388,20 @@ DIBUJO.colorear = function (o) {
     $('vec-msg').textContent = (nc ? `${nc === 1 ? 'Cambiada 1 pieza' : `Cambiadas ${nc} piezas`} (borde de puntos). ` : 'No se ha cambiado ninguna pieza. ') + (q ? `${q === 1 ? 'Queda 1 choque' : `Quedan ${q} choques`} (borde grueso a rayas): ${f === q ? 'son piezas iguales que se tocan y se pintan a la vez; elige la regla «Que no se toquen» o quita «Pintar a la vez todas las piezas iguales»' : 'faltan colores; prueba «Completar la paleta»'}.` : 'Ya no hay piezas vecinas del mismo color.') + (nc ? ' Puedes deshacerlo.' : '');
     anunciar($('vec-msg').textContent);
   };
-  // ---- kit 1.10 · Mis pinturas: marcar las que ya tienes de la carta ----
-  let miasDe = null;
+  // ---- kit 1.10 · Mis pinturas (kit 1.18: se marcan en Ajustes › Mi caja de pinturas; aquí, el resumen) ----
   function pintarMias() {
     const k = carta(); $('mias-d').hidden = !k; if (!k) return;
     const M = mias(), K = CARTAS[k];
-    $('mias-s').textContent = '🎨 Mis pinturas' + (M.size ? ` (${M.size} de ${K.colores.length})` : '');
-    if (miasDe !== k) { miasDe = k; $('mias').innerHTML = ACUARELA.ordenada(k).map(c => `<label class="fila"><input type="checkbox" data-h="${c[3].toLowerCase()}"><i style="background:${c[3]}" aria-hidden="true"></i><span>${esc(ACUARELA.nombre(c))}</span></label>`).join(''); }
-    $('mias').querySelectorAll('input').forEach(x => { x.checked = M.has(x.dataset.h); });
-    $('mias-nada').disabled = !M.size; $('mias-dib').disabled = !lista().some(e => !e.tengo);
+    $('mias-r').textContent = M.size ? `${M.size} de ${K.colores.length} de ${K.nombre}` : `ninguna marcada de ${K.nombre}`;
+    $('mias-dib').disabled = !lista().some(e => !e.tengo);
   }
-  const ponMias = L => { prefs.mias = Object.assign({}, prefs.mias, { [carta()]: [...new Set(L)] }); guardar(); listaPaletas(); muestras(); pintar(); };
-  $('mias').onchange = e => { const x = e.target; if (!x.dataset || !x.dataset.h) return; const M = mias(); if (x.checked) M.add(x.dataset.h); else M.delete(x.dataset.h); ponMias([...M]); anunciar(`${M.size === 1 ? '1 pintura marcada' : M.size + ' pinturas marcadas'}.`); };
+  const ponMias = L => { enCaja(() => { prefs.mias = Object.assign({}, prefs.mias, { [carta()]: [...new Set(L)] }); }); guardar(); listaPaletas(); muestras(); pintar(); };
   $('mias-dib').onclick = () => { const M = mias(); lista().forEach(e => M.add(e.c[3].toLowerCase())); ponMias([...M]); anunciar('Marcadas las pinturas de este dibujo.'); };
-  $('mias-nada').onclick = () => { ponMias([]); anunciar('Ninguna pintura marcada.'); };
+  $('caja-ir').onclick = () => {
+    if (typeof abrirDlg !== 'function' || !$('aj-caja')) return;
+    abrirDlg('dlg-ajustes'); const g = $('aj-caja'); g.closest('.grupo').scrollIntoView({ block: 'start' });
+    const b = g.querySelector('#caja-cartas button[aria-pressed="true"]') || g.querySelector('button'); if (b) b.focus();
+  };
   $('mias-solo').onchange = e => { prefs.soloMias = e.target.checked; guardar(); listaPaletas(); muestras(); };
   // ---- kit 1.10 · Color dominante y acento: el dominante, a la mayor parte del dibujo; el acento, solo a lo más pequeño ----
   function llenarDya() {

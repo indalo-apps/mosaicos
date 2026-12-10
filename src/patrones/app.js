@@ -2030,7 +2030,13 @@
     return SVG_PIE(M, pat, mm, d, '', EST_ROT);
   }
   function svgRotuladorCinta(pat, M) {
-    const mm = v => (v * 10).toFixed(2), [x0, x1, y0, y1] = zonaCorte(M), e = 1e-6, d = [], Rm = M.R, Fm = zonaCorte(M).forma;
+    const mm = v => (v * 10).toFixed(2), d = lineasCinta(pat, M).map(([a, b, c, e]) => `M${mm(a)},${mm(b)}L${mm(c)},${mm(e)}`);
+    d.push(...marcoSVG(M, pat, mm));
+    return SVG_PIE(M, pat, mm, d, '', EST_ROT);
+  }
+  // 3.86 · Los dos bordes de cada cinta (cada pieza encogida media cinta), en cm del papel y sin el marco: para el rotulador y la obra terminada
+  function lineasCinta(pat, M) {
+    const [x0, x1, y0, y1] = zonaCorte(M), e = 1e-6, d = [], Rm = M.R, Fm = zonaCorte(M).forma;
     const g = giroDe(pat), cx = M.w / 2, cy = M.h / 2;
     let aCm = q => { q = girar(q, g); return [cx + q.x * Rm, cy - q.y * Rm]; }, ok = null, alc = Math.hypot(M.w, M.h) / 2 / Rm + 2;
     if (M.obra) { aCm = aCmObra(M, Rm); alc = alcanceObra(M, Rm); }
@@ -2048,9 +2054,8 @@
       for (const Q of Fm ? OBRAF.cortarTodos(Q0.map(([x, y]) => ({ x, y })), Fm).map(v => v.map(p => [p.x, p.y])) : [Q0]) {   // 3.26: con entrantes, varios trozos
       for (let i = 0; i < Q.length; i++) { const a = Q[i], b = Q[(i + 1) % Q.length];
         const enBorde = (Fm && OBRAF.enLado({ x: a[0], y: a[1] }, { x: b[0], y: b[1] }, Fm)) || (Math.abs(a[0] - b[0]) < e && (Math.abs(a[0] - x0) < e || Math.abs(a[0] - x1) < e)) || (Math.abs(a[1] - b[1]) < e && (Math.abs(a[1] - y0) < e || Math.abs(a[1] - y1) < e));
-        if (!enBorde && Math.hypot(a[0] - b[0], a[1] - b[1]) > 1e-4) d.push(`M${mm(a[0])},${mm(a[1])}L${mm(b[0])},${mm(b[1])}`); } } }
-    d.push(...marcoSVG(M, pat, mm));
-    return SVG_PIE(M, pat, mm, d, '', EST_ROT);
+        if (!enBorde && Math.hypot(a[0] - b[0], a[1] - b[1]) > 1e-4) d.push([a[0], a[1], b[0], b[1]]); } } }
+    return d;
   }
   // 3.14 · Corte láser, como en Mosaicos: «piezas» (cada línea del mosaico una vez, más el marco) o «celosía» (el marco y los huecos
   // de las piezas encogidas media cinta: queda la cinta de una pieza). En rojo y línea fina, lo que suelen pedir las cortadoras.
@@ -2375,8 +2380,8 @@
         + `<g transform="translate(${k(X0)} ${k(Y0)}) scale(${k(1 / R)})">${F.rellenos.map(poli).join('')}<g stroke="${F.tinta}" stroke-width="0.05" stroke-linecap="square">${F.lineas.map(lin).join('')}</g>${rotulo}${extra}</g>` };
   }
   // La plantilla a tamaño real (cm de la hoja): las líneas del patrón cortadas por el rectángulo, y el marco
-  function obraDibujar(pat, G, doc) {
-    const R = G.R, C = Object.assign([G.cx - G.hw, G.cx + G.hw, G.cy - G.hh, G.cy + G.hh], { forma: G.forma }), gl = 0.35, wl = 0.3;
+  function obraDibujar(pat, G, doc, gl = 0.35, wl = 0.3) {
+    const R = G.R, C = Object.assign([G.cx - G.hw, G.cx + G.hw, G.cy - G.hh, G.cy + G.hh], { forma: G.forma });
     if (suelto(pat)) { const X = p => G.cx + p.x * R, Y = p => G.cy - p.y * R; pat.pasos.forEach(p => (p.tinta || []).forEach(e => DIBUJO.poner(doc, e, X, Y, R, gl, wl))); }
     else {
       const aCm = q => GEO.P(G.cx + (q.x - G.c0.x) * R, G.cy - (q.y - G.c0.y) * R), base = CARAS.motivo(pat);
@@ -2943,12 +2948,12 @@
     const PASOS = `          <section class="tarj"><h2 style="margin-top:0">Cómo se hace esta obra</h2><ul class="ob-lista" id="ob-pasos"></ul>
             <div class="ops mt"><button class="prim" id="ob-sig">Siguiente: trazar ›</button></div></section>
           <section class="tarj" id="fin-tarj"><h2 style="margin-top:0">${tx('Imprimirla directamente', 'Print it directly')}</h2>
-            <p class="muted" style="margin:0 0 8px">${tx('Si no la vas a dibujar a mano: la obra con tus colores de «5 · Pintar», a tamaño real y sola, sin título, sin regla y sin pie. Imprímela al 100 % en una hoja de su medida.', 'If you are not drawing it by hand: the work in your colours from «5 · Paint», at full size and on its own, with no title, ruler or footer. Print it at 100 % on a sheet of its size.')}</p>
+            <p class="muted" style="margin:0 0 8px">${tx('Si no la vas a dibujar a mano: las líneas de la obra a tamaño real, listas para pintar a la acuarela, sin título, sin regla y sin pie. Imprímela al 100 % en una hoja de su medida.', 'If you are not drawing it by hand: the lines of the work at full size, ready to paint in watercolour, with no title, ruler or footer. Print it at 100 % on a sheet of its size.')}</p>
             <div class="ops"><button id="ob-fin">🖼 ${tx('Obra terminada (PDF)', 'Finished work (PDF)')}</button></div>
             <p class="muted" id="ob-msg" role="status" style="margin:6px 0 0"></p></section>`;
     const FIN = `          <section class="tarj"><h2 style="margin-top:0">Plantilla e imagen de la obra</h2>
             <p class="muted" style="margin:0 0 8px">La plantilla es un PDF a tamaño real con el patrón ya cortado y el marco: imprímelo al 100 % y cálcalo a la hoja buena, como en «4 · Calcar». La imagen lleva tus colores de «5 · Pintar».</p>
-            <p class="muted" style="margin:0 0 8px">${tx('«Obra terminada» es la obra con tus colores, a tamaño real y sola: sin título, sin regla y sin pie. Imprímela al 100 % en una hoja de su medida.', '«Finished work» is the work in your colours, at full size and on its own: no title, no ruler and no footer. Print it at 100 % on a sheet of its size.')}</p>
+            <p class="muted" style="margin:0 0 8px">${tx('«Obra terminada» son solo las líneas de la obra, a tamaño real, para pintarla a la acuarela: sin título, sin regla y sin pie. Imprímela al 100 % en una hoja de su medida (el tono de la línea es el de la lámina para pintar de «4 · Calcar»).', '«Finished work» is just the lines of the work, at full size, to paint in watercolour: no title, no ruler and no footer. Print it at 100 % on a sheet of its size (the line tone is that of the painting sheet in «4 · Trace»).')}</p>
             <div class="ops"><button id="ob-pdf">📄 Plantilla de la obra (PDF)</button><button id="ob-a4" hidden>📄 En hojas A4</button><button id="ob-fin">🖼 ${tx('Obra terminada (PDF)', 'Finished work (PDF)')}</button><button id="ob-img">🖼 Guardar la imagen</button><button id="ob-luz">💡 ${tx('Calcar en la pantalla', 'Trace on the screen')}</button></div>
             ${DIBUJO.imgOpcionesHTML('ob-imgop')}
             <p class="muted" id="ob-msg" role="status" style="margin:6px 0 0"></p>
@@ -3089,18 +3094,16 @@ ${pro ? PASOS : FIN}
     if ($('ob-rottxt')) { $('ob-rottxt').value = o.rotTxt || ''; $('ob-rottxt').oninput = e => cambiar('rotTxt', e.target.value.slice(0, 80)); }
     [['ob-w', 'w'], ['ob-h', 'h'], ['ob-aire', 'aire'], ['ob-n', 'n'], ['ob-roth', 'rotH']].forEach(([id, k]) => { const i = $(id); if (!i) return; if (i.tagName === 'SELECT' && ![...i.options].some(op => op.value === String(o[k]))) { const op = new Option(id === 'ob-aire' ? String(o[k]).replace('.', ',') + ' cm' : String(o[k]), String(o[k])); const sig = [...i.options].find(x => +x.value > +o[k]); i.add(op, sig || null); }  /* 3.28: un valor guardado que no está en el menú se añade en su sitio */ i.value = String(o[k]); i.onchange = () => { const v = parseFloat(String(i.value).replace(',', '.')); if (isFinite(v) && v >= 0) cambiar(k, v); else i.value = String(o[k]); }; });
     if ($('mr-tarj')) marcoIkea(pat, modo, o);
-    // 3.85 · La obra terminada en PDF: a tamaño real, con los colores y sin nada más (ni título, ni regla, ni borde de la hoja).
-    // Va como foto JPEG a unos 300 ppp; si la hoja es grande, menos, para no pasar de 16 millones de píxeles (límite del lienzo en el iPhone).
-    // También en «1 · Tu papel» (plan de obra), para imprimirla directamente sin dibujarla a mano.
+    // 3.86 · La obra terminada en PDF, para pintarla a la acuarela: solo las líneas finales de la obra (vectoriales), cortadas y con su marco,
+    // en una página del tamaño de la hoja y sin nada más (ni título, ni regla, ni pie, ni borde de la hoja). El tono de la línea, el de la
+    // lámina para pintar de «4 · Calcar» (gris por defecto, negra o suave). Está en «6 · Obra» y en «1 · Tu papel» (plan de obra).
     if ($('ob-fin')) $('ob-fin').onclick = async () => {
-      const G = obraGeo(pat); if (!G.ok) return; $('ob-msg').textContent = tx('Preparando la obra…', 'Preparing the work…');
-      try {
-        const S = obraSVG(pat, G, true, { limpio: true, suf: '-fin' }), pul = Math.max(G.W, G.H) / 2.54, corto = Math.min(G.W, G.H) / 2.54;
-        const ppp = Math.min(300, Math.sqrt(16e6 / (pul * corto))), b = await DIBUJO.imagen(S.cuerpo, S.vb, { trazo: S.trazo, jpg: true, fondo: '#ffffff', px: Math.round(pul * ppp) });
-        const pdf = PDFS.foto(G.W, G.H, new Uint8Array(await b.arrayBuffer()));
-        $('ob-msg').textContent = (Object.keys(PP(pat.id).colores || {}).length ? '' : tx('Aún no has pintado el dibujo en «5 · Pintar»: sale solo con las líneas. ', 'You have not painted the drawing in «5 · Paint» yet: it comes out with the lines only. '))
-          + await DIBUJO.entregar(pdf, `obra-terminada-${pat.id}-${nCm(G.W).replace(',', '.')}x${nCm(G.H).replace(',', '.')}.pdf`);
-      } catch (e) { $('ob-msg').textContent = tx('No se ha podido crear el PDF.', 'The PDF could not be created.'); }
+      const G = obraGeo(pat); if (!G.ok) return;
+      const st = PP(pat.id), gl = st.lamLinea === 'negra' ? 0 : st.lamLinea === 'suave' ? 0.7 : 0.35, wl = st.lamLinea === 'suave' ? 0.2 : 0.35;
+      const doc = PDFS.pagina(G.W, G.H);
+      if (cintaDoble(pat)) { lineasCinta(pat, medidasObra(pat)).forEach(([a, b, c, d]) => doc.linea(a, b, c, d, gl, wl)); marcoAlPDF(doc, pat, G, gl, wl); }   // alicatado de cinta: los dos bordes de la cinta
+      else obraDibujar(pat, G, doc, gl, wl);
+      $('ob-msg').textContent = await DIBUJO.entregar(doc.blob(), `obra-terminada-${pat.id}-${nCm(G.W).replace(',', '.')}x${nCm(G.H).replace(',', '.')}.pdf`);
     };
     if (pro) { $('ob-sig').onclick = () => { if (COL.trazarExterno) location.replace(COL.trazarExterno(pat.id)); else location.replace('#e/' + pat.id + '/trazar'); }; pintar(); return; }
     const archivo = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^\w-]+/g, '-').replace(/-+/g, '-').replace(/^-|-$/g, '').toLowerCase();

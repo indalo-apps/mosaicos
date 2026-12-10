@@ -4,6 +4,7 @@
    herramientas/version.js añade aquí cada versión (en español y en inglés). */
 const NOV=(function(){
   const NOVEDADES_EN=[
+    ["3.87.1",["✏️ Line tone of the finished work with shorter buttons (Grey, Black, Soft grey)"]],
     ["3.87",["✏️ Finished work (PDF): choose the line tone next to the button (grey, black or soft grey), in «Your paper» and «Work»"]],
     ["3.86",["✏️ Finished work (PDF): now just the lines of the work, vector and at full size, to paint in watercolour; in ribbon tilings, with both edges of the ribbon"]],
     ["3.85",["🖼 Finished work as a PDF: in «1 · Your paper» and «6 · Work», the work in your colours at full size, with no title, ruler or footer, ready to print at 100 %"]],
@@ -140,6 +141,7 @@ const NOV=(function(){
     ["1.1",["📲 Installs on your phone like an app","📶 Works offline","🔄 Updates itself"]],
   ];
   const NOVEDADES_ES=[
+    ["3.87.1",["✏️ Tono de la línea de la obra terminada con botones más cortos (Gris, Negra, Gris suave)"]],
     ["3.87",["✏️ Obra terminada (PDF): eliges el tono de la línea junto al botón (gris, negra o gris suave), en «Tu papel» y en «Obra»"]],
     ["3.86",["✏️ Obra terminada (PDF): ahora son solo las líneas de la obra, vectoriales y a tamaño real, para pintarla a la acuarela; en los alicatados de cinta, con los dos bordes de la cinta"]],
     ["3.85",["🖼 Obra terminada en PDF: en «1 · Tu papel» y en «6 · Obra», la obra con tus colores a tamaño real, sin título, sin regla y sin pie, lista para imprimir al 100 %"]],

@@ -26,10 +26,10 @@ let mal = 0; const ok = (c, t) => { console.log((c ? '✓ ' : '✗ ') + t); if (
     const wh = (d.suggestedFilename().match(/-([\d.]+)x([\d.]+)\.pdf$/) || []).slice(1).map(Number);
     ok(mb.length === 2 && wh.length === 2 && Math.abs(mb[0] / 72 * 2.54 - wh[0]) < 0.05 && Math.abs(mb[1] / 72 * 2.54 - wh[1]) < 0.05, `${n}: la página es la hoja de la obra (${mb.map(v => (v / 72 * 2.54).toFixed(1)).join(' × ')} cm)`);
   }
-  // También en «1 · Tu papel» con el plan «Una obra para colgar», en la pestaña Diseño, para imprimirla directamente
+  // También en «1 · Tu papel» con el plan «Una obra para colgar», en la pestaña Exportar (3.88; antes, Diseño), para imprimirla directamente
   await p.goto(U + 'estrellas.html#e/fez/proyecto'); await p.waitForTimeout(1200);
-  await p.click('#plan [data-v="obra"]'); await p.waitForTimeout(800);
-  ok(await p.isVisible('#ob-fin'), 'Tu papel (obra): el botón «Obra terminada (PDF)» se ve en la pestaña Diseño');
+  await p.click('#plan [data-v="obra"]'); await p.waitForTimeout(800); await p.click('[data-pp="exportar"]'); await p.waitForTimeout(200);
+  ok(await p.isVisible('#ob-fin'), 'Tu papel (obra): el botón «Obra terminada (PDF)» se ve en la pestaña Exportar (3.88)');
   const [d4] = await Promise.all([p.waitForEvent('download', { timeout: 30000 }).catch(() => null), p.click('#ob-fin')]);
   ok(!!d4 && /^obra-terminada-fez-.*\.pdf$/.test(d4.suggestedFilename()), 'Tu papel (obra): descarga ' + (d4 && d4.suggestedFilename()));
   // 3.87 · El tono de la línea junto al botón: «Gris suave» se marca, se recuerda y aclara la línea del PDF

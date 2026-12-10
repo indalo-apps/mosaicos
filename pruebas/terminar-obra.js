@@ -38,9 +38,9 @@ const AXE = fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
     ok(await p.$eval('#mt-tarj', x => !!x.querySelector('details.plegable')), `${n} · Lo que necesitas: plegada (la pestaña no se alarga)`);
     await p.evaluate(() => document.querySelectorAll('#mt-tarj details').forEach(d => { d.open = true; }));
     ok(await p.isVisible('#mt-comp'), `${n} · Lo que necesitas: botón para compartir la lista`);
-    // «Ir ›» de «Practica» lleva a Calcar › Plantillas
+    // «Ir ›» de «Practica» lleva a Calcar › Exportar (3.88; antes, Plantillas)
     await p.click('#cm-lista li:nth-child(3) .cm-ir'); await p.waitForTimeout(1200);
-    ok(/\/papel$/.test(p.url()) && await p.getAttribute('[data-pp="plantillas"]', 'aria-selected') === 'true', `${n} · «Ir» del paso de práctica: Calcar, en Plantillas`);
+    ok(/\/papel$/.test(p.url()) && await p.getAttribute('[data-pp="exportar"]', 'aria-selected') === 'true', `${n} · «Ir» del paso de práctica: Calcar, en Exportar`);
     // Calcar: la mesa de luz y la hoja de práctica
     ok(await p.isVisible('#pdf-luz') && await p.isVisible('#pdf-pr'), `${n} · Calcar: «Calcar en la pantalla» y «Hoja de práctica»`);
     await p.evaluate(() => localStorage.removeItem('mosaicos-mesa-v1'));
@@ -67,7 +67,7 @@ const AXE = fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
   }
 
   // Obra: «Calcar en la pantalla» con la plantilla de la obra
-  await ir('alicatados.html#e/zaguan/obra'); await p.click('[data-pp="medidas"]'); await p.waitForTimeout(150);
+  await ir('alicatados.html#e/zaguan/obra'); await p.click('[data-pp="exportar"]'); await p.waitForTimeout(150);
   await p.click('#ob-luz'); await p.waitForTimeout(400);
   ok(await p.isVisible('.ml') && (await p.$$eval('#ml-hoja line', x => x.length)) > 20, 'Obra: «Calcar en la pantalla» abre la plantilla de la obra');
   await p.keyboard.press('Escape');

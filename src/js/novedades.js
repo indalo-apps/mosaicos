@@ -4,6 +4,7 @@
    herramientas/version.js añade aquí cada versión (en español y en inglés). */
 const NOV=(function(){
   const NOVEDADES_EN=[
+    ["3.88",["⬇️ Everything saved as a file (PDF, PNG, JPG and SVG for Cricut and laser) is now in an «Export» tab, the last one in Transfer, Paint and Artwork (and in Your paper for an artwork to hang). At the bottom, «Export from other stages» takes you to the others."]],
     ["3.87.1",["✏️ Line tone of the finished work with shorter buttons (Grey, Black, Soft grey)"]],
     ["3.87",["✏️ Finished work (PDF): choose the line tone next to the button (grey, black or soft grey), in «Your paper» and «Work»"]],
     ["3.86",["✏️ Finished work (PDF): now just the lines of the work, vector and at full size, to paint in watercolour; in ribbon tilings, with both edges of the ribbon"]],
@@ -141,6 +142,7 @@ const NOV=(function(){
     ["1.1",["📲 Installs on your phone like an app","📶 Works offline","🔄 Updates itself"]],
   ];
   const NOVEDADES_ES=[
+    ["3.88",["⬇️ Todo lo que se guarda como archivo (PDF, PNG, JPG y SVG para Cricut y láser) está ahora en una pestaña «Exportar», la última de Calcar, Pintar y Obra (y de Tu papel con una obra para colgar). Al final, «Exportar desde otras etapas» te lleva a las demás."]],
     ["3.87.1",["✏️ Tono de la línea de la obra terminada con botones más cortos (Gris, Negra, Gris suave)"]],
     ["3.87",["✏️ Obra terminada (PDF): eliges el tono de la línea junto al botón (gris, negra o gris suave), en «Tu papel» y en «Obra»"]],
     ["3.86",["✏️ Obra terminada (PDF): ahora son solo las líneas de la obra, vectoriales y a tamaño real, para pintarla a la acuarela; en los alicatados de cinta, con los dos bordes de la cinta"]],

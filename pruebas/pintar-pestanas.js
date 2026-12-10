@@ -23,11 +23,11 @@ const AXE = fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
     await p.evaluate(() => localStorage.clear()).catch(() => {});
     await ir(u);
     const e = await estado(), n = u.split('.')[0];
-    ok(e.tabs.map(x => x.t).join() === 'Colores,Retocar,En papel', `${n}: tres pestañas`);
+    ok(e.tabs.map(x => x.t).join() === 'Colores,Retocar,En papel,Exportar', `${n}: cuatro pestañas, la última Exportar (3.88)`);
     ok(e.tabs.every(x => x.c && x.ti === (x.s === 'true' ? 0 : -1)) && e.tabs.filter(x => x.s === 'true').length === 1, `${n}: una sola pestaña elegida y en el orden del tabulador`);
     ok(e.vis.join() === 'pp-paletas', `${n}: empieza en Paletas`);
     ok(e.sueltas === 0, `${n}: ninguna tarjeta queda fuera de las pestañas`);
-    ok(/^Paletas/.test(e.tarj['pp-paletas'][0]) && /^Guardar imagen/.test(e.tarj['pp-paletas'].slice(-1)[0]) && e.tarj['pp-pincel'].length === 1 && /^Retocar/.test(e.tarj['pp-pincel'][0]), `${n}: Paletas y Guardar imagen en Colores; en Retocar, solo el pincel (${e.tarj['pp-paletas']} · ${e.tarj['pp-pincel']})`);
+    ok(/^Paletas/.test(e.tarj['pp-paletas'][0]) && !e.tarj['pp-paletas'].some(x => /^Guardar imagen/.test(x)) && /^Guardar imagen/.test(e.tarj['pp-exportar'][0]) && /^Exportar desde otras etapas/.test(e.tarj['pp-exportar'].slice(-1)[0]) && e.tarj['pp-pincel'].length === 1 && /^Retocar/.test(e.tarj['pp-pincel'][0]), `${n}: Paletas en Colores; Guardar imagen y los accesos a otras etapas en Exportar; en Retocar, solo el pincel (${e.tarj['pp-paletas']} · ${e.tarj['pp-pincel']})`);
     ok(/^Carta de acuarela/.test(e.tarj['pp-plan'][0]) && /^Cuánta mezcla/.test(e.tarj['pp-plan'][1]), `${n}: carta y mezclas, lo primero de En papel`);
     ok(['Tandas de pintura', 'Al pintar con acuarela'].every(t => e.tarj['pp-plan'].some(x => x.startsWith(t))) && /Tu dibujo en fotos/.test(e.tarj['pp-plan'].slice(-1)[0]), `${n}: tandas, consejos y fotos (al final) en En papel`);
     // 3.81 · Una sola lista para pintar: las tandas llevan la parte de cada color y «Orden para pintar» no sale aparte
@@ -54,11 +54,13 @@ const AXE = fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
   await p.keyboard.press('ArrowRight'); await p.waitForTimeout(150);
   ok((await estado()).vis.join() === 'pp-plan' && await p.evaluate(() => document.activeElement.dataset.pp === 'plan'), 'Flecha derecha: a En papel, con el foco');
   await p.keyboard.press('ArrowRight'); await p.waitForTimeout(150);
+  ok((await estado()).vis.join() === 'pp-exportar', 'Flecha derecha: a Exportar');
+  await p.keyboard.press('ArrowRight'); await p.waitForTimeout(150);
   ok((await estado()).vis.join() === 'pp-paletas', 'Flecha derecha en la última: vuelve a la primera');
   await p.keyboard.press('End'); await p.waitForTimeout(150);
-  ok((await estado()).vis.join() === 'pp-plan', 'Fin: la última');
+  ok((await estado()).vis.join() === 'pp-exportar', 'Fin: la última');
   await p.reload(); await p.waitForTimeout(900);
-  ok((await estado()).vis.join() === 'pp-plan', 'Al volver a Pintar, se abre la última pestaña');
+  ok((await estado()).vis.join() === 'pp-exportar', 'Al volver a Pintar, se abre la última pestaña');
 
   // Al tocar una pieza del dibujo se pasa a Pincel
   await p.evaluate(() => document.querySelector('#dib .cara[data-i]').dispatchEvent(new MouseEvent('click', { bubbles: true }))); await p.waitForTimeout(200);
@@ -109,7 +111,7 @@ const AXE = fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
   const c2 = await b.newContext({ viewport: { width: 390, height: 844 }, locale: 'en-GB', hasTouch: true, isMobile: true }), q = await c2.newPage();
   await q.goto(U + 'rosetas.html#e/malaga/colorear'); await q.waitForTimeout(1500);
   const en = await q.evaluate(() => [...document.querySelectorAll('.pp-pest [role=tab]')].map(x => x.textContent).join());
-  ok(en === 'Colours,Touch up,On paper', `En inglés: ${en}`);
+  ok(en === 'Colours,Touch up,On paper,Export', `En inglés: ${en}`);
   const fe = await q.evaluate(() => { document.querySelectorAll('#etapa details').forEach(d => { d.open = true; }); document.querySelectorAll('.pp-panel').forEach(d => { d.hidden = false; }); return new Promise(r => setTimeout(() => r(INGLES ? [...INGLES.faltan].filter(x => !/El Partal/.test(x)) : ['sin INGLES']), 600)); });
   ok(!fe.length, `En inglés, Pintar sin textos sin traducir${fe.length ? ': ' + fe.slice(0, 5).join(' | ') : ''}`);
 

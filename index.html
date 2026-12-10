@@ -7,7 +7,7 @@
   Mosaicos · Lacería con regla y compás (Real Alcázar de Sevilla y la Alhambra)
   © 2026 Carlos Moreno Otto. Todos los derechos reservados.
 -->
-<meta name="app-version" content="3.87.1">
+<meta name="app-version" content="3.88">
 <meta name="theme-color" content="#1f5f5b" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#15191a" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1037,6 +1037,12 @@ button.peligro{border:3px solid currentColor;font-weight:800}
 .cero-fila .muted{font-size:min(calc(13px * var(--esc,1)),16px)}
 /* 3.79 · Jerarquía: el título de la pantalla pesa más que el encabezado del paso («El objetivo», «Paso 3…») */
 .cuenta h2{font-size:calc(19px * var(--esc,1))}
+
+/* 3.88 · Pestaña Exportar: con seis pestañas (Obra), en el móvil van en dos filas de tres. Los accesos a otras etapas, como filas de 44 px */
+@media (max-width:560px){:root:lang(es) .pp-pest:has(>:nth-child(6)){grid-template-columns:repeat(6,minmax(0,1fr))}:root:lang(es) .pp-pest:has(>:nth-child(6))>:nth-child(n){grid-column:span 2;min-width:0}}
+.exp-mapa{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:6px}
+.exp-mapa button{width:100%;min-height:44px;display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;padding:8px 12px}
+.exp-mapa button span{font-weight:400;font-size:.92em;color:var(--muted,inherit)}
 </style>
 <style>
 /* ===== 3.54 · Utilidades (tamaños de papel, calculadora de módulos, escalador y plantilla a tamaño real) ===== */
@@ -6383,6 +6389,7 @@ velar();
    herramientas/version.js añade aquí cada versión (en español y en inglés). */
 const NOV=(function(){
   const NOVEDADES_EN=[
+    ["3.88",["⬇️ Everything saved as a file (PDF, PNG, JPG and SVG for Cricut and laser) is now in an «Export» tab, the last one in Transfer, Paint and Artwork (and in Your paper for an artwork to hang). At the bottom, «Export from other stages» takes you to the others."]],
     ["3.87.1",["✏️ Line tone of the finished work with shorter buttons (Grey, Black, Soft grey)"]],
     ["3.87",["✏️ Finished work (PDF): choose the line tone next to the button (grey, black or soft grey), in «Your paper» and «Work»"]],
     ["3.86",["✏️ Finished work (PDF): now just the lines of the work, vector and at full size, to paint in watercolour; in ribbon tilings, with both edges of the ribbon"]],
@@ -6520,6 +6527,7 @@ const NOV=(function(){
     ["1.1",["📲 Installs on your phone like an app","📶 Works offline","🔄 Updates itself"]],
   ];
   const NOVEDADES_ES=[
+    ["3.88",["⬇️ Todo lo que se guarda como archivo (PDF, PNG, JPG y SVG para Cricut y láser) está ahora en una pestaña «Exportar», la última de Calcar, Pintar y Obra (y de Tu papel con una obra para colgar). Al final, «Exportar desde otras etapas» te lleva a las demás."]],
     ["3.87.1",["✏️ Tono de la línea de la obra terminada con botones más cortos (Gris, Negra, Gris suave)"]],
     ["3.87",["✏️ Obra terminada (PDF): eliges el tono de la línea junto al botón (gris, negra o gris suave), en «Tu papel» y en «Obra»"]],
     ["3.86",["✏️ Obra terminada (PDF): ahora son solo las líneas de la obra, vectoriales y a tamaño real, para pintarla a la acuarela; en los alicatados de cinta, con los dos bordes de la cinta"]],

@@ -27,8 +27,8 @@ let mal = 0; const ok = (c, t) => { console.log((c ? '✓ ' : '✗ ') + t); if (
     ok(e.sueltas === 0, `${n} · Tu papel: ninguna tarjeta con título fuera de las pestañas`);
     // Tu papel · una obra
     await p.click('#plan [data-v="obra"]'); await p.waitForTimeout(1000); e = await est();
-    ok(e.tabs.join() === 'Diseño,Medidas,Verla,Más' && e.sueltas === 0, `${n} · Tu papel (obra): Diseño, Medidas, Verla y Más (${e.tabs.join()})`);
-    ok(tiene(e.tarj.diseno, 'Qué vas a hacer?') && tiene(e.tarj.diseno, 'Tu marco') && tiene(e.tarj.medidas, 'Medidas para dibujarla') && tiene(e.tarj.ver, 'Verla colgada'), `${n} · Tu papel (obra): tarjetas en su sitio`);
+    ok(e.tabs.join() === 'Diseño,Medidas,Verla,Más,Exportar' && e.sueltas === 0, `${n} · Tu papel (obra): Diseño, Medidas, Verla, Más y Exportar (${e.tabs.join()})`);
+    ok(tiene(e.tarj.diseno, 'Qué vas a hacer?') && tiene(e.tarj.diseno, 'Tu marco') && tiene(e.tarj.medidas, 'Medidas para dibujarla') && tiene(e.tarj.ver, 'Verla colgada') && tiene(e.tarj.exportar, 'Imprimirla directamente'), `${n} · Tu papel (obra): tarjetas en su sitio (Imprimirla directamente, en Exportar)`);
     await p.click('#plan [data-v="pieza"]'); await p.waitForTimeout(800);
     // Trazar
     await ir(u + '/trazar'); e = await est();

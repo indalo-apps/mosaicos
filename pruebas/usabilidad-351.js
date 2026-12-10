@@ -37,7 +37,7 @@ let mal = 0; const ok = (c, t) => { console.log((c ? '✓ ' : '✗ ') + t); if (
       return [...document.querySelectorAll('.lienzo .zoom-ui button, .lienzo .sobre button')].filter(e => e.checkVisibility()).filter(e => { const r = e.getBoundingClientRect(); return r.top < sr.bottom - 1 && r.bottom > sr.top + 1 && r.left < sr.right - 1 && r.right > sr.left + 1; }).length; });
     ok(n === 0, `${u}: ningún botón encima del dibujo` + (n ? ` (${n})` : ''));
   }
-  // 5 · Subpestañas: cuatro en una fila; cinco, tres y dos, sin que ninguna se desborde
+  // 5 · Subpestañas: cuatro en una fila; cinco, tres y dos; seis (Obra, 3.88), tres y tres; sin que ninguna se desborde
   for (const [u, filas] of [['alicatados.html#e/zaguan/colorear', 1], ['alicatados.html#e/zaguan/papel', 1], ['alicatados.html#e/zaguan/obra', 2]]) {
     await ir(u);
     const r = await p.evaluate(() => { const B = [...document.querySelectorAll('.pp-pest > button')].filter(e => e.checkVisibility()); return { filas: new Set(B.map(e => Math.round(e.getBoundingClientRect().top))).size, desborda: B.filter(e => e.scrollWidth > e.clientWidth + 1).map(e => e.innerText) }; });

@@ -561,7 +561,7 @@ const TERMINAR = (function () {
     if (etapa === 'colorear' && planObra(pat)) obraEnPintar(pat);
     // 3.14 · Fotos de tu papel, por etapas (también en «Mis dibujos» de la portada)
     if (typeof FOTOS !== 'undefined') { const fo = { pag: COL.pagina, id: pat.id, nombre: pat.nombre, etapa }, pf = $('etapa').querySelector('.panel') || $('etapa'); pf.insertAdjacentHTML('beforeend', FOTOS.tarjeta(fo)); FOTOS.enlazar(fo, pf); }
-    document.documentElement.style.setProperty('--pp-alto', '0px'); pestanas(etapa, pat);
+    document.documentElement.style.setProperty('--pp-alto', '0px'); pestanas(etapa, pat); mapaExportar(pat, etapa);
     plegar(etapa);
   }
   // 3.40 · Pintar en pestañas, debajo del dibujo fijo (antes, unas 6 pantallas de tarjetas una debajo de otra).
@@ -569,25 +569,44 @@ const TERMINAR = (function () {
   // dentro); las que no encajan, a la pestaña «resto». Las tarjetas sin título de la etapa (el resumen de Calcar) y el aviso
   // de las paletas (#col-msg) quedan encima de las pestañas, a la vista desde todas. Se recuerda la última de cada etapa
   // (EST.pestPintar, EST.pestPapel, EST.pestObra). Las tarjetas de la otra etapa del papel (data-m distinto) no se tocan.
+  // 3.88 · Todo lo que se guarda como archivo (PDF, PNG, JPG, SVG) va en una pestaña «Exportar», la última de cada etapa que guarda algo
+  // (Calcar, Pintar, Obra y Tu papel con el plan de obra; con una pieza, Tu papel no exporta nada). Al final de ella, «Exportar desde otras etapas» lleva a la pestaña Exportar de las demás.
+  const EXP = sel => ['exportar', 'Exportar', 'Export', sel];
   const PESTANAS = {
     colorear: { clave: 'pestPintar', aria: ['Partes de Pintar', 'Parts of Paint'], resto: 'plan', arriba: '#col-msg',
       // 3.81 · Tres pestañas, por lo que se hace: elegir los colores, retocar pieza a pieza y llevarlo al papel (las claves no cambian)
-      t: [['paletas', 'Colores', 'Colours', '#paletas, #va-tarj, #tarj-img'], ['pincel', 'Retocar', 'Touch up', '#muestras'], ['plan', 'En papel', 'On paper', '#cartas, #tarj-mezcla, #tarj-tandas, #tarj-orden, #tarj-pintar']] },
-    papel: { clave: 'pestPapel', aria: ['Partes de Calcar', 'Parts of Trace'], resto: 'plantillas', modo: 'calcar',
-      t: [['medidas', 'Medidas', 'Measurements', '#lista'], ['plantillas', 'Plantillas', 'Templates', '#pq, #marca-tarj'], ['acuarela', 'Al papel', 'To paper', '#cc-sig, #cmp-tarj, #fotos-tarj']] },
+      t: [['paletas', 'Colores', 'Colours', '#paletas, #va-tarj'], ['pincel', 'Retocar', 'Touch up', '#muestras'], ['plan', 'En papel', 'On paper', '#cartas, #tarj-mezcla, #tarj-tandas, #tarj-orden, #tarj-pintar'], EXP('#tarj-img')] },
+    papel: { clave: 'pestPapel', aria: ['Partes de Calcar', 'Parts of Trace'], resto: 'exportar', modo: 'calcar',
+      t: [['medidas', 'Medidas', 'Measurements', '#lista'], ['acuarela', 'Al papel', 'To paper', '#cc-sig, #cmp-tarj, #fotos-tarj'], EXP('#pq, #marca-tarj')] },
     // 3.54 · Las tres etapas que faltaban, como Pintar, Calcar y Obra. Tu papel cambia de pestañas según el plan (una pieza o una obra)
     proyecto: { clave: 'pestProyecto', aria: ['Partes de Tu papel', 'Parts of Your paper'], resto: 'papel', modo: 'proyecto',
-      t: [['papel', 'Papel', 'Paper', '#plan-tarj, #pp, #pt, #pp-sig'], ['medidas', 'Medidas', 'Measurements', '#lista, #pq, #marca-tarj'], ['mas', 'Más', 'More', '#cero-tarj, #fotos-tarj']] },
+      t: [['papel', 'Papel', 'Paper', '#plan-tarj, #pp, #pt, #pp-sig'], ['medidas', 'Medidas', 'Measurements', '#lista'], ['mas', 'Más', 'More', '#cero-tarj, #fotos-tarj']] },
     proyectoObra: { clave: 'pestProyectoObra', aria: ['Partes de Tu papel', 'Parts of Your paper'], resto: 'diseno', modo: 'proyecto',
-      t: [['diseno', 'Diseño', 'Design', '#plan-tarj, #mr-tarj, #ob-p, #fo-tarj, #ob-corte, #ob-marco, #ro-tarj, #ob-pasos, #fin-tarj'], ['medidas', 'Medidas', 'Measurements', '#ob-lista, #co-tarj'], ['ver', 'Verla', 'See it', '#pa-tarj, #va-tarj'], ['mas', 'Más', 'More', '#cero-tarj, #fotos-tarj']] },
+      t: [['diseno', 'Diseño', 'Design', '#plan-tarj, #mr-tarj, #ob-p, #fo-tarj, #ob-corte, #ob-marco, #ro-tarj, #ob-pasos'], ['medidas', 'Medidas', 'Measurements', '#ob-lista, #co-tarj'], ['ver', 'Verla', 'See it', '#pa-tarj, #va-tarj'], ['mas', 'Más', 'More', '#cero-tarj, #fotos-tarj'], EXP('#fin-tarj')] },
     teselar: { clave: 'pestTeselar', aria: ['Partes de Teselar', 'Parts of Tessellate'], resto: 'mosaico',
       t: [['mosaico', 'Teselar', 'Tessellate', '#ts-obra, #ts-form'], ['porque', 'Por qué así', 'Why this way', '#tarj-porque'], ['cebolla', 'Papel cebolla', 'Tracing paper', '#tarj-cebolla, #fotos-tarj']] },
     // Trazar: el paso (con sus botones) es la primera pestaña, y siempre se empieza en ella; el selector de pasos y el dibujo fijo siguen como antes
     trazar: { clave: 'pestTrazar', aria: ['Partes de Trazar', 'Parts of Draw'], resto: 'paso', olvida: true,
       t: [['paso', 'Paso a paso', 'Step by step', '#paso-t, #med-paso'], ['leer', 'Cómo leerlo', 'How to read it', '#ley-t'], ['fotos', 'Fotos', 'Photos', '#fotos-tarj']] },
     obra: { clave: 'pestObra', aria: ['Partes de la obra', 'Parts of the work'], resto: 'diseno',
-      t: [['camino', 'Paso a paso', 'Step by step', '#cm-tarj, #mt-tarj'], ['diseno', 'Diseño', 'Design', '#mr-tarj, #ob-p, #ob-res, #fo-tarj, #ob-corte, #ob-marco, #ro-tarj, #ob-pasos'], ['medidas', 'Medidas', 'Measurements', '#ob-lista, #co-tarj, #ob-pdf'], ['ver', 'Verla', 'See it', '#pa-tarj, #va-tarj'], ['exponer', 'Exponer', 'Display', '#ob-pres, #ct-pdf, a[href$="#saber"], #fotos-tarj']] }
+      t: [['camino', 'Paso a paso', 'Step by step', '#cm-tarj, #mt-tarj'], ['diseno', 'Diseño', 'Design', '#mr-tarj, #ob-p, #ob-res, #fo-tarj, #ob-corte, #ob-marco, #ro-tarj, #ob-pasos'], ['medidas', 'Medidas', 'Measurements', '#ob-lista, #co-tarj'], ['ver', 'Verla', 'See it', '#pa-tarj, #va-tarj'], ['exponer', 'Exponer', 'Display', '#ob-pres, a[href$="#saber"], #fotos-tarj'], EXP('#ob-pdf, #ct-pdf')] }
   };
+  // 3.88 · Qué se exporta en cada etapa, con un botón que abre su pestaña Exportar (Tu papel no sale: lo suyo está también en Calcar u Obra)
+  const MAPA_EXP = [
+    ['papel', 'pestPapel', ['Calcar', 'Transfer'], ['Plantilla a tamaño real (PDF), Cricut y corte láser (SVG) y marcapáginas', 'Full-size template (PDF), Cricut and laser cutting (SVG) and bookmark']],
+    ['colorear', 'pestPintar', ['Pintar', 'Paint'], ['Imagen con tus colores (PNG o JPG)', 'Image in your colours (PNG or JPG)']],
+    ['obra', 'pestObra', ['Obra', 'Artwork'], ['Plantilla de la obra y obra terminada (PDF), imagen (PNG o JPG), cartela y ficha (PDF)', 'Artwork template and finished work (PDF), image (PNG or JPG), label and sheet (PDF)']]];
+  function mapaExportar(pat, etapa) {
+    const pn = $('pp-exportar'); if (!pn || pn.querySelector('#exp-mapa')) return;
+    const L = MAPA_EXP.filter(([k]) => k !== etapa);
+    pn.insertAdjacentHTML('beforeend', `<section class="tarj" id="exp-mapa"><h2 style="margin-top:0">${tx('Exportar desde otras etapas', 'Export from other stages')}</h2>
+            <ul class="exp-mapa">${L.map(([k, , n, q]) => `<li><button type="button" data-exp="${k}"><b>${tx(...n)} ›</b><span>${tx(...q)}</span></button></li>`).join('')}</ul></section>`);
+    pn.querySelectorAll('[data-exp]').forEach(b => b.onclick = () => {
+      const [k, clave] = MAPA_EXP.find(x => x[0] === b.dataset.exp); EST[clave] = 'exportar'; guardar();
+      history.replaceState(null, '', '#e/' + pat.id + '/' + k); verEstrella(pat, k);
+      const t = $('pp-t-exportar'); if (t) { t.focus(); t.scrollIntoView({ block: 'nearest' }); }
+    });
+  }
   function pestanas(etapa, pat) {
     const D = PESTANAS[etapa === 'proyecto' && pat && planObra(pat) ? 'proyectoObra' : etapa], panel = $('etapa').querySelector('.panel'); if (!D || !panel || panel.querySelector(':scope > .pp-pest')) return;
     const DE = Object.fromEntries(D.t.map(([k]) => [k, []])), arriba = [];
@@ -640,7 +659,7 @@ const TERMINAR = (function () {
     const dib = etapa === 'colorear' && $('dib'); if (dib) dib.addEventListener('click', e => { if (act !== 'pincel' && e.target.closest('.cara[data-i]')) ir('pincel', false, true); });
   }
   // 3.17 · Tarjetas que se pliegan (Calcar y Pintar eran de 6 a 8 pantallas): se abren al tocar el título y se recuerda
-  const PLEGAR = { teselar: ['Por qué así', 'Why this way', 'Teselar con papel cebolla', 'Tessellating with tracing paper'], proyecto: ['Tu hoja de acuarela', 'Your watercolour sheet', 'Formato y composición', 'Format and composition', 'Banda para rotular', 'Lettering band', 'Medidas de control', 'Control measurements', 'Empezar de cero', 'Start from scratch'], papel: ['Marcapáginas calado', 'Compara tu dibujo'], colorear: ['Al pintar con acuarela', 'When painting with watercolour'], obra: ['Lo que necesitas', 'What you need', 'Formato y composición', 'Format and composition', 'Dónde se corta el patrón', 'Where the pattern is cut', 'El marco', 'The border', 'Banda para rotular', 'Lettering band', 'Acabar y exponer'], '*': ['Tu dibujo en fotos'] };
+  const PLEGAR = { teselar: ['Por qué así', 'Why this way', 'Teselar con papel cebolla', 'Tessellating with tracing paper'], proyecto: ['Tu hoja de acuarela', 'Your watercolour sheet', 'Formato y composición', 'Format and composition', 'Banda para rotular', 'Lettering band', 'Medidas de control', 'Control measurements', 'Empezar de cero', 'Start from scratch'], papel: ['Marcapáginas calado', 'Compara tu dibujo'], colorear: ['Al pintar con acuarela', 'When painting with watercolour'], obra: ['Lo que necesitas', 'What you need', 'Formato y composición', 'Format and composition', 'Dónde se corta el patrón', 'Where the pattern is cut', 'El marco', 'The border', 'Banda para rotular', 'Lettering band', 'Acabar y exponer', 'Cartela de la obra', 'Artwork label'], '*': ['Tu dibujo en fotos'] };
   function plegar(etapa) {
     const tit = [...(PLEGAR[etapa] || []), ...PLEGAR['*']], ab = EST.abiertas || (EST.abiertas = {});
     $('etapa').querySelectorAll('section.tarj').forEach(sec => {
@@ -789,7 +808,7 @@ const TERMINAR = (function () {
       if (!boton) return;
       acabado = st.acabado = boton.dataset.acabado;
       // Con lazo, Calcar abre con la plantilla de la cinta; con alicatado, deja la que hubiera salvo la de cinta
-      if (acabado === 'lazo' && !pat.rep) { st.plantilla = 'cinta'; EST.pestPapel = 'plantillas'; } else if (st.plantilla === 'cinta') st.plantilla = 'dibujo';
+      if (acabado === 'lazo' && !pat.rep) { st.plantilla = 'cinta'; EST.pestPapel = 'exportar'; } else if (st.plantilla === 'cinta') st.plantilla = 'dibujo';
       guardar(); pintar(false);
     };
     function pintarCinta(modo) {
@@ -865,7 +884,7 @@ const TERMINAR = (function () {
       if (d > 0 && pos === NT()) {
         if (acabado === 'lazo' && !pat.rep) {
           st.plantilla = 'cinta';
-          EST.pestPapel = 'plantillas';
+          EST.pestPapel = 'exportar';
           guardar();
         }
         location.replace('#e/' + pat.id + (suelto(pat) ? '/papel' : '/teselar')); return;
@@ -1293,7 +1312,7 @@ const TERMINAR = (function () {
   }
   function cintaEnlazar(pat, st, repintar) {
     if ((!pat.cinta && !lazoSuelto(pat)) || !$('cc-rib')) return;
-    const poner = () => { const C = cintaColores(pat, st.colores); $('cc-rib').value = C.rib; if ($('cc-out')) $('cc-out').value = C.out; C.tipos.forEach((t, k) => { if ($('cc-t' + k)) $('cc-t' + k).value = t; });
+    const poner = () => { if (!$('cc-rib')) return; /* 3.88: si un botón de la pestaña ha cambiado de etapa, ya no está */ const C = cintaColores(pat, st.colores); $('cc-rib').value = C.rib; if ($('cc-out')) $('cc-out').value = C.out; C.tipos.forEach((t, k) => { if ($('cc-t' + k)) $('cc-t' + k).value = t; });
       // 3.15 · El consejo de color de Mosaicos (3.5): las piezas que se confunden con la cinta por claridad (L* a menos de 15)
       // 3.33: con los colores del propio alicatado (sin tocar) no se avisa: son los del monumento. Con varias cintas (Damas 36),
       // cada pieza se compara con el color de cada tipo de cinta, no con el de «todas las cintas», que entonces no se ve
@@ -2950,7 +2969,7 @@ const TERMINAR = (function () {
   const CAMINO = [
     ['marco', 'Elige el marco y la obra', 'Choose the frame and the work', 'En «Diseño»: el marco, la hoja y el corte.', 'In «Design»: the frame, the sheet and the cut.', ['obra', 'diseno']],
     ['compra', 'Compra lo que necesitas', 'Buy what you need', 'La lista está debajo; compártela.', 'The list is below; share it.', null],
-    ['practica', 'Practica en papel barato', 'Practise on cheap paper', '«Hoja de práctica» en «4 · Calcar»: tres intentos pequeños.', '«Practice sheet» in «4 · Trace»: three small tries.', ['papel', 'plantillas']],
+    ['practica', 'Practica en papel barato', 'Practise on cheap paper', '«Hoja de práctica» en «4 · Calcar»: tres intentos pequeños.', '«Practice sheet» in «4 · Trace»: three small tries.', ['papel', 'exportar']],
     ['trazar', 'Traza a lápiz en la hoja buena', 'Draw in pencil on the good sheet', 'Con regla y compás («2 · Trazar») o calcando la plantilla («4 · Calcar»).', 'With ruler and compass («2 · Draw») or tracing the template («4 · Trace»).', ['trazar']],
     ['control', 'Comprueba que el dibujo cierra', 'Check that the drawing closes', '«Medidas de control», antes de entintar.', '«Control measurements», before inking.', ['obra', 'medidas']],
     ['tinta', 'Entinta y deja secar', 'Ink it and let it dry', 'Rotulador pigmentado o plumilla; una hora de secado.', 'Pigment pen or dip pen; one hour to dry.', null],
@@ -2958,7 +2977,7 @@ const TERMINAR = (function () {
     ['pintar', 'Pinta por tandas, de claro a oscuro', 'Paint in rounds, light to dark', 'Las tandas están en «5 · Pintar › En papel».', 'The rounds are in «5 · Paint › On paper».', ['colorear', 'plan']],
     ['aplanar', 'Aplana y deja secar un día', 'Flatten it and let it dry for a day', 'Bajo peso, entre papeles secantes.', 'Under weight, between blotting papers.', null],
     ['firmar', 'Firma y pon tu sello', 'Sign it and add your seal', 'A lápiz, abajo a la derecha dentro de la ventana del paspartú; el sello en seco, si lo usas, en la esquina.', 'In pencil, bottom right inside the mat window; the embossed seal, if you use one, in the corner.', null],
-    ['cartela', 'Imprime la cartela', 'Print the label', '«Cartela de la obra», en «Exponer».', '«Label for the work», in «Display».', ['obra', 'exponer']],
+    ['cartela', 'Imprime la cartela', 'Print the label', '«Cartela de la obra», en «Exportar».', '«Label for the work», in «Export».', ['obra', 'exportar']],
     ['enmarcar', 'Enmarca, cuelga y hazle una foto', 'Frame it, hang it and take a photo', 'Bisagras de papel japonés, nunca celo; la foto, en «Tu dibujo en fotos».', 'Japanese paper hinges, never sticky tape; the photo, in «Your drawing in photos».', ['obra', 'exponer']]
   ];
   const durTxt = m => { m = m > 180 ? Math.round(m / 30) * 30 : Math.max(5, Math.round(m / 5) * 5); const h = Math.floor(m / 60), r = m % 60; return '≈ ' + (h ? `${h} h` + (r ? ` ${r} min` : '') : `${r} min`); };

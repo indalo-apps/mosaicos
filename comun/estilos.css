@@ -461,3 +461,9 @@ button.peligro{border:3px solid currentColor;font-weight:800}
 .cero-fila .muted{font-size:min(calc(13px * var(--esc,1)),16px)}
 /* 3.79 · Jerarquía: el título de la pantalla pesa más que el encabezado del paso («El objetivo», «Paso 3…») */
 .cuenta h2{font-size:calc(19px * var(--esc,1))}
+
+/* 3.88 · Pestaña Exportar: con seis pestañas (Obra), en el móvil van en dos filas de tres. Los accesos a otras etapas, como filas de 44 px */
+@media (max-width:560px){:root:lang(es) .pp-pest:has(>:nth-child(6)){grid-template-columns:repeat(6,minmax(0,1fr))}:root:lang(es) .pp-pest:has(>:nth-child(6))>:nth-child(n){grid-column:span 2;min-width:0}}
+.exp-mapa{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:6px}
+.exp-mapa button{width:100%;min-height:44px;display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;padding:8px 12px}
+.exp-mapa button span{font-weight:400;font-size:.92em;color:var(--muted,inherit)}

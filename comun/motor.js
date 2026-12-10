@@ -3116,13 +3116,15 @@ const TERMINAR = (function () {
     const PASOS = `          <section class="tarj"><h2 style="margin-top:0">Cómo se hace esta obra</h2><ul class="ob-lista" id="ob-pasos"></ul>
             <div class="ops mt"><button class="prim" id="ob-sig">Siguiente: trazar ›</button></div></section>
           <section class="tarj" id="fin-tarj"><h2 style="margin-top:0">${tx('Imprimirla directamente', 'Print it directly')}</h2>
-            <p class="muted" style="margin:0 0 8px">${tx('Si no la vas a dibujar a mano: las líneas de la obra a tamaño real, listas para pintar a la acuarela, sin título, sin regla y sin pie. Imprímela al 100 % en una hoja de su medida.', 'If you are not drawing it by hand: the lines of the work at full size, ready to paint in watercolour, with no title, ruler or footer. Print it at 100 % on a sheet of its size.')}</p>
+            <p class="muted" style="margin:0 0 8px">${tx('Si no la vas a dibujar a mano: las líneas de la obra a tamaño real, listas para pintar a la acuarela, sin título, sin regla y sin pie. Imprímela al 100 % en una hoja de su medida. Si quieres que la línea casi desaparezca bajo la acuarela, elige «Gris suave».', 'If you are not drawing it by hand: the lines of the work at full size, ready to paint in watercolour, with no title, ruler or footer. Print it at 100 % on a sheet of its size. If you want the line to almost vanish under the watercolour, choose «Soft grey».')}</p>
             <div class="ops"><button id="ob-fin">🖼 ${tx('Obra terminada (PDF)', 'Finished work (PDF)')}</button></div>
+            <div class="ops mt" role="group" aria-label="${tx('Línea de la obra terminada', 'Line of the finished work')}" id="ob-tono"><button data-v="">${tx('Línea gris', 'Grey line')}</button><button data-v="negra">${tx('Línea negra', 'Black line')}</button><button data-v="suave">${tx('Gris suave (casi desaparece bajo la acuarela)', 'Soft grey (almost vanishes under watercolour)')}</button></div>
             <p class="muted" id="ob-msg" role="status" style="margin:6px 0 0"></p></section>`;
     const FIN = `          <section class="tarj"><h2 style="margin-top:0">Plantilla e imagen de la obra</h2>
             <p class="muted" style="margin:0 0 8px">La plantilla es un PDF a tamaño real con el patrón ya cortado y el marco: imprímelo al 100 % y cálcalo a la hoja buena, como en «4 · Calcar». La imagen lleva tus colores de «5 · Pintar».</p>
-            <p class="muted" style="margin:0 0 8px">${tx('«Obra terminada» son solo las líneas de la obra, a tamaño real, para pintarla a la acuarela: sin título, sin regla y sin pie. Imprímela al 100 % en una hoja de su medida (el tono de la línea es el de la lámina para pintar de «4 · Calcar»).', '«Finished work» is just the lines of the work, at full size, to paint in watercolour: no title, no ruler and no footer. Print it at 100 % on a sheet of its size (the line tone is that of the painting sheet in «4 · Trace»).')}</p>
+            <p class="muted" style="margin:0 0 8px">${tx('«Obra terminada» son solo las líneas de la obra, a tamaño real, para pintarla a la acuarela: sin título, sin regla y sin pie. Imprímela al 100 % en una hoja de su medida Elige el tono de la línea debajo; es el mismo que el de la lámina para pintar de «4 · Calcar».', '«Finished work» is just the lines of the work, at full size, to paint in watercolour: no title, no ruler and no footer. Print it at 100 % on a sheet of its size Choose the line tone below; it is the same as for the painting sheet in «4 · Trace».')}</p>
             <div class="ops"><button id="ob-pdf">📄 Plantilla de la obra (PDF)</button><button id="ob-a4" hidden>📄 En hojas A4</button><button id="ob-fin">🖼 ${tx('Obra terminada (PDF)', 'Finished work (PDF)')}</button><button id="ob-img">🖼 Guardar la imagen</button><button id="ob-luz">💡 ${tx('Calcar en la pantalla', 'Trace on the screen')}</button></div>
+            <div class="ops mt" role="group" aria-label="${tx('Línea de la obra terminada', 'Line of the finished work')}" id="ob-tono"><button data-v="">${tx('Línea gris', 'Grey line')}</button><button data-v="negra">${tx('Línea negra', 'Black line')}</button><button data-v="suave">${tx('Gris suave (casi desaparece bajo la acuarela)', 'Soft grey (almost vanishes under watercolour)')}</button></div>
             ${DIBUJO.imgOpcionesHTML('ob-imgop')}
             <p class="muted" id="ob-msg" role="status" style="margin:6px 0 0"></p>
           </section>
@@ -3265,6 +3267,11 @@ ${pro ? PASOS : FIN}
     // 3.86 · La obra terminada en PDF, para pintarla a la acuarela: solo las líneas finales de la obra (vectoriales), cortadas y con su marco,
     // en una página del tamaño de la hoja y sin nada más (ni título, ni regla, ni pie, ni borde de la hoja). El tono de la línea, el de la
     // lámina para pintar de «4 · Calcar» (gris por defecto, negra o suave). Está en «6 · Obra» y en «1 · Tu papel» (plan de obra).
+    // 3.87 · El tono de la línea, junto al botón (el mismo st.lamLinea que la lámina de Calcar)
+    if ($('ob-tono')) {
+      const marcaTono = () => $('ob-tono').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === (PP(pat.id).lamLinea || ''))));
+      marcaTono(); $('ob-tono').onclick = e => { const b = e.target.closest('button'); if (!b) return; const s = PP(pat.id); if (b.dataset.v) s.lamLinea = b.dataset.v; else delete s.lamLinea; guardar(); marcaTono(); };
+    }
     if ($('ob-fin')) $('ob-fin').onclick = async () => {
       const G = obraGeo(pat); if (!G.ok) return;
       const st = PP(pat.id), gl = st.lamLinea === 'negra' ? 0 : st.lamLinea === 'suave' ? 0.7 : 0.35, wl = st.lamLinea === 'suave' ? 0.2 : 0.35;

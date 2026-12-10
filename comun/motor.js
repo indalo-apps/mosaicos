@@ -2287,7 +2287,7 @@ const TERMINAR = (function () {
     }
     const media = pat.cinta && pat.cinta.w ? (pat.cinta.w + 2 * (pat.cinta.o || 0)) / 2 * Rm : 0.1, d = [...marcoSVG(M, pat, mm)], Fl = zonaCorte(M).forma && OBRAF.crecer(zonaCorte(M).forma, -media);
     for (const P of piezasEn(pat, aCm, alc, ok)) {
-      const I = encogerPol(P, media); if (!I) continue; encogidas.push(I);
+      const I = encogerPol(P, media); if (!I) continue;
       const Q0 = recortarPol(I, x0 + media, y0 + media, x1 - media, y1 - media); if (Q0.length < 3) continue;
       for (const Q of Fl ? OBRAF.cortarTodos(Q0.map(([x, y]) => ({ x, y })), Fl).map(v => v.map(p => [p.x, p.y])) : [Q0]) {   // 3.26: con entrantes, varios huecos
         if (Q.length < 3 || Math.abs(areaPol(Q)) < 0.01) continue;

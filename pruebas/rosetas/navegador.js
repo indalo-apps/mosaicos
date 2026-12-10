@@ -146,7 +146,7 @@ async function axe(p, donde) {
           await p.click('#otro'); await p.waitForTimeout(100);
           // 3.89 · Variaciones: «Con esta paleta» (el tuyo y hasta 8 repartos), cada una con su contraste; fijar, grises y guardar
           const v1 = await p.evaluate(() => ({ n: document.querySelectorAll('#cmp-grid .cmp-op').length, con: [...document.querySelectorAll('#cmp-grid .var-con')].every(x => /^Contraste (alto|medio|bajo)$/.test(x.textContent) && /^[123]$/.test(x.dataset.n)) }));
-          await axe(p, `${id}/variaciones (${nombre})`);
+          await p.waitForTimeout(400); await axe(p, `${id}/variaciones (${nombre})`);   // la ventana entra con una animación: se espera a que acabe
           await p.click('#var-gris'); const gr = await p.evaluate(() => document.getElementById('cmp-grid').classList.contains('grises') && document.getElementById('dib').classList.contains('grises')); await p.click('#var-gris');
           await p.click('#cmp-grid .cmp-op[data-i="1"]');
           const fj = await p.evaluate(() => { const c = [...document.querySelectorAll('#dib path.cara')].map(x => x.getAttribute('fill')); return c.length; });

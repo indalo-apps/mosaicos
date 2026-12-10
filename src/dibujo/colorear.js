@@ -210,8 +210,9 @@ DIBUJO.colorear = function (o) {
     const caja = $('muestras'), sc = caja.scrollTop;
     caja.classList.toggle('carta', !!carta() && !PALETAS[pal].una);
     caja.setAttribute('aria-label', carta() && !PALETAS[pal].una ? 'Colores de la carta ' + CARTAS[carta()].nombre : 'Colores de la paleta ' + nomPal(pal));
-    // kit 1.18: cada color con su número de claridad (1, muy clara; 9, muy oscura), que no depende de ver el color
-    caja.innerHTML = P.map(([n, h]) => { const x = sel >= 0 && choca(sel, h), v = ACUARELA.n9(h); return `<button data-c="${h}" aria-pressed="${h === col}"${x ? ' class="choca"' : ''} aria-label="${esc(n)}, claridad ${v}${x ? ' (choca con una pieza vecina)' : ''}"><i style="background:${h}"></i><span>${esc(n)}</span><b class="cl" aria-hidden="true">${v}</b></button>`; }).join('');
+    // kit 1.18: cada color con su número de claridad (1, muy clara; 9, muy oscura), que no depende de ver el color;
+    // el nombre accesible sale del contenido («Ultramar, claridad 7»), sin aria-label (así coincide con lo que se ve)
+    caja.innerHTML = P.map(([n, h]) => { const x = sel >= 0 && choca(sel, h), v = ACUARELA.n9(h); return `<button data-c="${h}" aria-pressed="${h === col}"${x ? ' class="choca"' : ''}><i style="background:${h}"></i><span>${esc(n)}</span><b class="cl"><small class="sr-only">, claridad </small>${v}</b>${x ? '<small class="sr-only"> (choca con una pieza vecina)</small>' : ''}</button>`; }).join('');
     caja.scrollTop = sc;
     $('lineas').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.l === (st.lineas || 'tinta')));
     $('cartas').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.cv === carta()));

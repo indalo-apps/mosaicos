@@ -66,7 +66,7 @@ ok(ACUARELA.n9('#ffffff') === 1 && ACUARELA.n9('#000000') === 9 && ACUARELA.n9('
   ok(/^Con mis pinturas: /.test(await p.textContent('#col-msg')), '«Otras de mis pinturas» dice cuáles usa');
   // 5 · Retocar: el pincel con tus pinturas y la claridad de cada color
   await verTodo();
-  let pin = await p.evaluate(() => ({ n: [...document.querySelectorAll('#muestras button')].map(b => b.dataset.c), cl: [...document.querySelectorAll('#muestras .cl')].length, lab: document.querySelector('#muestras button').getAttribute('aria-label'), vis: !document.getElementById('fila-pmias').hidden }));
+  let pin = await p.evaluate(() => ({ n: [...document.querySelectorAll('#muestras button')].map(b => b.dataset.c), cl: [...document.querySelectorAll('#muestras .cl')].length, lab: document.querySelector('#muestras button').textContent.replace(/\s+/g, ' ').trim(), vis: !document.getElementById('fila-pmias').hidden }));
   ok(pin.vis && pin.n.length === 5 && pin.n.every(h => tuyas.has(h)) && pin.cl === 5 && /^Blanco del papel, claridad 1$/.test(pin.lab), `«Solo mis pinturas»: el pincel lleva el blanco del papel y tus 4, con su claridad (${pin.lab})`);
   await p.evaluate(() => document.getElementById('pincel-mias').click()); await p.waitForTimeout(150);
   ok(await p.evaluate(() => document.querySelectorAll('#muestras button').length === 40), 'sin «Solo mis pinturas», toda la carta');

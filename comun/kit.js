@@ -725,6 +725,10 @@ if (typeof module !== 'undefined') module.exports = VECINAS;
    las miniaturas, los grises, dominante y acento, comparar y las líneas van plegados bajo «Afinar»; «✓ Cumple» solo sale si
    alguna paleta no cumple; la regla de las vecinas, en «Más opciones» del pincel; «Guardar imagen», en su tarjeta (#tarj-img);
    las paletas retiradas («oculta») no se enseñan y dejan su sitio a la que queda («en»).
+   Kit 1.17 (Mosaicos 3.89): «Otro color» pasa a ser «Variaciones», con su botón junto a «Barajar». Tres vistas: «Con esta
+   paleta» (los repartos de la paleta y combinaciones al azar), «Con otras paletas» (lo de antes) y «Guardadas» (st.favs,
+   hasta 12 por dibujo). Cada miniatura dice su contraste (claridad de los dos colores que más ocupan: alto, medio o bajo,
+   con barras de distinta altura); «Fijar el color de las piezas más grandes» y «Ver en grises» dentro de la ventana.
    Devuelve { pintar, deseleccionar }. */
 DIBUJO.colorear = function (o) {
   const $ = id => document.getElementById(id), { esc, anunciar } = DIBUJO;
@@ -791,7 +795,7 @@ DIBUJO.colorear = function (o) {
             <div id="paletas"></div>
             <p class="muted mt" id="pal-nota" aria-live="polite" style="margin-bottom:0"></p>
             <div class="ops mt" id="pal-arreglo" hidden><button id="completar"></button><button id="quitar-extra">Quitar los colores añadidos</button></div>
-            <div class="ops mt"><button id="girar">🎲 Barajar</button><button id="borrar">Borrar colores</button></div>
+            <div class="ops mt"><button id="girar">🎲 Barajar</button>${o.otroColor ? '<button id="otro">🔀 Variaciones</button>' : ''}<button id="borrar">Borrar colores</button></div>
             <p class="grupo-pal mt" id="h-afinar">Afinar</p>
             <details class="mt kit-mas kit-afinar"><summary>Consejos para elegir los colores</summary><ol class="consejos-color">
               <li>Empieza con un fondo claro, un color dominante y un acento, y repite el dominante siempre en las mismas piezas para que se lea el ritmo del patrón.</li>
@@ -803,7 +807,7 @@ DIBUJO.colorear = function (o) {
               <li>Con acuarela, pinta primero los huecos más oscuros y reserva la cinta con el blanco del papel (o con líquido de enmascarar si es muy fina). El oro, al final.</li>
               <li>Al tocar una paleta, su primer color va a las piezas más grandes y dos piezas que se tocan no llevan el mismo color. «Barajar» (o volver a tocar la paleta) cambia esos mismos colores de sitio.</li></ol></details>
             <details class="mt kit-mas kit-afinar" id="mas-probar"><summary>🧪 Más maneras de probar</summary>
-              <div class="ops"><button id="probar">Colores al azar</button>${o.otroColor ? '<button id="otro">🎨 Ver todas en miniatura</button>' : ''}</div>
+              <div class="ops"><button id="probar">Colores al azar</button></div>
               <p class="muted" style="margin:4px 0 0">«Colores al azar» usa solo algunos colores de la paleta, repartidos de otra manera.</p>
               <label class="fila mt"><input type="checkbox" id="grises"> Ver en claro y oscuro (en grises)</label>
               <p class="muted" style="margin:4px 0 0">Si dos piezas que se tocan se confunden en gris, también se confundirán en el papel: cambia una por un color más claro o más oscuro.</p></details>
@@ -1099,22 +1103,63 @@ DIBUJO.colorear = function (o) {
       (Y.length ? `\n\nYa tienes: ${Y.map(e => ACUARELA.nombre(e.c)).join(', ')}` : '') + `\n\nColores aproximados · ${o.app.web}`;
     $('col-msg').textContent = await DIBUJO.compartirTexto('Lista de la compra', t);
   };
-  // ---- Otro color: el mismo dibujo pintado de varias maneras, para comparar y elegir ----
+  // ---- Variaciones (kit 1.17, antes «Otro color»): el mismo dibujo pintado de varias maneras, para comparar y elegir ----
   if (o.otroColor) {
-    let OPC = [];
-    const opciones = nuevas => {
-      if (!nuevas || !OPC.length) OPC = [{ n: 'El tuyo', cols: { ...st.colores } }, ...VIS().map(i => ({ n: nomPal(i), cols: colsDe(i), p: i })).filter(x => modo() === 'permitir' || !VECINAS.choques(x.cols, PV).some(([i, j]) => U().de[i] !== U().de[j]))];
-      OPC = OPC.filter(x => !x.azar); for (let i = 1; i <= 4; i++) OPC.push({ n: 'Combinación ' + i, cols: alAzar(), azar: true });
-      $('cmp-grid').innerHTML = OPC.map((x, i) => `<button class="cmp-op" data-i="${i}" aria-pressed="${i === 0}">${o.mini(x.cols)}<small>${esc(x.n)}</small></button>`).join('');
+    let OPC = [], vista = 'esta', vistas = new Set();
+    st.favs = Array.isArray(st.favs) ? st.favs : [];
+    const clave = c => caras.map((x, k) => (c[k] || '').toLowerCase()).join();
+    const sinChoques = c => modo() === 'permitir' || !VECINAS.choques(c, PV).some(([i, j]) => U().de[i] !== U().de[j]);
+    // Contraste: diferencia de claridad entre los dos colores que más ocupan (≥ 40 alto, ≥ 20 medio)
+    const contraste = c => { const P = partes(c).sort((a, b) => b.a - a.a); if (P.length < 2) return 1; const d = Math.abs(ACUARELA.claridad(P[0].h) - ACUARELA.claridad(P[1].h)); return d >= 40 ? 3 : d >= 20 ? 2 : 1; };
+    const NIV = ['bajo', 'medio', 'alto'];
+    // Las piezas más grandes: el grupo de piezas iguales que más ocupa, y su color ahora
+    const grande = () => { const A = {}; caras.forEach(x => A[x.g] = (A[x.g] || 0) + areaCara(x)); const g = +Object.keys(A).sort((a, b) => A[b] - A[a])[0];
+      const N = {}; caras.forEach((x, k) => { if (x.g === g && st.colores[k]) N[st.colores[k]] = (N[st.colores[k]] || 0) + 1; }); const h = Object.keys(N).sort((a, b) => N[b] - N[a])[0]; return h ? { g, h } : null; };
+    const fijar = c => { const F = $('var-fijar').checked && grande(); if (!F) return c; const r = { ...c }; caras.forEach((x, k) => { if (x.g === F.g) r[k] = F.h; }); return r; };
+    const deEsta = nuevas => {
+      if (!nuevas) vistas = new Set([clave(st.colores)]);
+      const L = [], R = repartos(pal).map(colores);
+      const meter = c => { c = fijar(c); const k = clave(c); if (vistas.has(k) || !sinChoques(c)) return; vistas.add(k); L.push({ n: 'Variación ' + (L.length + 1), cols: c, azar: true }); };
+      for (const c of R) { if (L.length >= 8) break; meter(c); }
+      for (let t = 0; t < 200 && L.length < 8; t++) meter(alAzar());
+      if (!L.length && nuevas) return deEsta(false);   // ya se han visto todas: se vuelve a empezar
+      return L;
     };
-    $('otro').onclick = () => { $('cmp-sub').textContent = `Las combinaciones al azar usan los colores de la paleta ${nomPal(pal)}${carta() ? ', pasados a la carta ' + CARTAS[carta()].nombre : ''}.`; opciones(false); abrirDlg('dlg-comparar'); };
+    const opciones = nuevas => {
+      if (vista === 'otras') OPC = [{ n: 'El tuyo', cols: { ...st.colores } }, ...VIS().map(i => ({ n: nomPal(i), cols: colsDe(i), p: i })).filter(x => sinChoques(x.cols))];
+      else if (vista === 'fav') OPC = st.favs.map((f, i) => ({ n: 'Guardada ' + (i + 1), cols: { ...f }, fav: i }));
+      else OPC = [{ n: 'El tuyo', cols: { ...st.colores } }, ...deEsta(nuevas)];
+      if (vista === 'otras') { OPC = OPC.filter(x => !x.azar); for (let i = 1; i <= 4; i++) OPC.push({ n: 'Combinación ' + i, cols: alAzar(), azar: true }); }
+      const ahora = clave(st.colores);
+      $('cmp-grid').innerHTML = OPC.map((x, i) => { const c = contraste(x.cols); return `<button class="cmp-op" data-i="${i}" aria-pressed="${clave(x.cols) === ahora}">${o.mini(x.cols)}<small>${esc(x.n)}</small><span class="var-con" data-n="${c}"><i aria-hidden="true"></i><i aria-hidden="true"></i><i aria-hidden="true"></i>Contraste ${NIV[c - 1]}</span></button>`; }).join('')
+        || '<p class="muted" style="grid-column:1/-1;margin:0">Aún no has guardado ninguna. Toca una variación y luego «Guardar la elegida».</p>';
+      $('var-modo').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === vista));
+      $('var-n').textContent = st.favs.length ? ` (${st.favs.length})` : '';
+      $('cmp-otras').hidden = vista === 'fav'; $('var-fijar-f').hidden = vista !== 'esta';
+      $('var-fijar').disabled = !grande();
+      $('cmp-sub').textContent = vista === 'esta' ? `Los colores de la paleta ${nomPal(pal)}${carta() ? ', pasados a la carta ' + CARTAS[carta()].nombre : ''}, repartidos de otras maneras.` : vista === 'otras' ? 'Cada paleta, con su primer reparto, y cuatro combinaciones al azar.' : 'Las que has guardado de este dibujo.';
+      botonGuardar();
+    };
+    const botonGuardar = () => { const k = clave(st.colores), i = st.favs.findIndex(f => clave(f) === k), b = $('var-guardar');
+      if (vista === 'fav') { b.textContent = 'Quitar de guardadas'; b.disabled = i < 0; } else { b.textContent = i >= 0 ? '★ Guardada' : '☆ Guardar la elegida'; b.disabled = i >= 0 || !Object.keys(st.colores).length || st.favs.length >= 12; } };
+    const grisV = v => { $('var-gris').checked = $('grises').checked = v; $('cmp-grid').classList.toggle('grises', v); dib.classList.toggle('grises', v); };
+    $('otro').onclick = () => { $('var-msg').textContent = ''; grisV($('grises').checked); opciones(false); abrirDlg('dlg-comparar'); };
     $('cmp-otras').onclick = () => opciones(true);
+    $('var-modo').onclick = e => { const b = e.target.closest('button'); if (!b) return; vista = b.dataset.v; $('var-msg').textContent = ''; opciones(false); };
+    $('var-fijar').onchange = () => { opciones(false); $('var-msg').textContent = $('var-fijar').checked ? 'Las piezas más grandes se quedan con su color; cambia lo demás.' : ''; };
+    $('var-gris').onchange = e => grisV(e.target.checked);
+    $('var-guardar').onclick = () => {
+      const k = clave(st.colores);
+      if (vista === 'fav') { const i = st.favs.findIndex(f => clave(f) === k); if (i < 0) return; st.favs.splice(i, 1); guardar(); opciones(false); $('var-msg').textContent = 'Quitada de guardadas.'; return; }
+      st.favs.push({ ...st.colores }); guardar(); botonGuardar(); $('var-n').textContent = ` (${st.favs.length})`; $('var-msg').textContent = 'Guardada. La verás en «Guardadas».';
+    };
     $('cmp-x').onclick = $('cmp-cerrar').onclick = () => cerrarDlg('dlg-comparar');
     $('cmp-grid').onclick = e => {
       const b = e.target.closest('.cmp-op'); if (!b) return; const x = OPC[+b.dataset.i];
       recordar(); st.giro = null; st.colores = { ...x.cols }; if (x.p != null) ponJunta(x.p); else if (x.azar) ponJunta(pal); guardar(); muestras(); pintar();
       $('cmp-grid').querySelectorAll('.cmp-op').forEach(y => y.setAttribute('aria-pressed', y === b));
-      anunciar(`Elegido: ${x.n}.`);
+      botonGuardar(); $('var-msg').textContent = '';
+      anunciar(`Elegida: ${x.n}.`);
     };
   }
   // ---- Piezas vecinas: regla, solo las que cumplen, completar, modo, ver y arreglar choques ----

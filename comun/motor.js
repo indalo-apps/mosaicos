@@ -579,7 +579,7 @@ const TERMINAR = (function () {
     proyecto: { clave: 'pestProyecto', aria: ['Partes de Tu papel', 'Parts of Your paper'], resto: 'papel', modo: 'proyecto',
       t: [['papel', 'Papel', 'Paper', '#plan-tarj, #pp, #pt, #pp-sig'], ['medidas', 'Medidas', 'Measurements', '#lista, #pq, #marca-tarj'], ['mas', 'Más', 'More', '#cero-tarj, #fotos-tarj']] },
     proyectoObra: { clave: 'pestProyectoObra', aria: ['Partes de Tu papel', 'Parts of Your paper'], resto: 'diseno', modo: 'proyecto',
-      t: [['diseno', 'Diseño', 'Design', '#plan-tarj, #mr-tarj, #ob-p, #fo-tarj, #ob-corte, #ob-marco, #ro-tarj, #ob-pasos'], ['medidas', 'Medidas', 'Measurements', '#ob-lista, #co-tarj'], ['ver', 'Verla', 'See it', '#pa-tarj, #va-tarj'], ['mas', 'Más', 'More', '#cero-tarj, #fotos-tarj']] },
+      t: [['diseno', 'Diseño', 'Design', '#plan-tarj, #mr-tarj, #ob-p, #fo-tarj, #ob-corte, #ob-marco, #ro-tarj, #ob-pasos, #fin-tarj'], ['medidas', 'Medidas', 'Measurements', '#ob-lista, #co-tarj'], ['ver', 'Verla', 'See it', '#pa-tarj, #va-tarj'], ['mas', 'Más', 'More', '#cero-tarj, #fotos-tarj']] },
     teselar: { clave: 'pestTeselar', aria: ['Partes de Teselar', 'Parts of Tessellate'], resto: 'mosaico',
       t: [['mosaico', 'Teselar', 'Tessellate', '#ts-obra, #ts-form'], ['porque', 'Por qué así', 'Why this way', '#tarj-porque'], ['cebolla', 'Papel cebolla', 'Tracing paper', '#tarj-cebolla, #fotos-tarj']] },
     // Trazar: el paso (con sus botones) es la primera pestaña, y siempre se empieza en ella; el selector de pasos y el dibujo fijo siguen como antes
@@ -3109,7 +3109,11 @@ const TERMINAR = (function () {
             <p style="margin:0 0 8px"><strong>${tx('Propuesta de cuadro', 'Artwork proposal')}</strong><br>${tx('Esta vista tiene su propia hoja. Tu papel de práctica conserva sus medidas.', 'This preview has its own sheet. Your practice paper keeps its measurements.')}</p>
             <div class="ops"><button class="prim" id="ob-plan">${tx('Planificar el cuadro en «Tu papel»', 'Plan the artwork in «Your paper»')}</button></div></section>`;
     const PASOS = `          <section class="tarj"><h2 style="margin-top:0">Cómo se hace esta obra</h2><ul class="ob-lista" id="ob-pasos"></ul>
-            <div class="ops mt"><button class="prim" id="ob-sig">Siguiente: trazar ›</button></div></section>`;
+            <div class="ops mt"><button class="prim" id="ob-sig">Siguiente: trazar ›</button></div></section>
+          <section class="tarj" id="fin-tarj"><h2 style="margin-top:0">${tx('Imprimirla directamente', 'Print it directly')}</h2>
+            <p class="muted" style="margin:0 0 8px">${tx('Si no la vas a dibujar a mano: la obra con tus colores de «5 · Pintar», a tamaño real y sola, sin título, sin regla y sin pie. Imprímela al 100 % en una hoja de su medida.', 'If you are not drawing it by hand: the work in your colours from «5 · Paint», at full size and on its own, with no title, ruler or footer. Print it at 100 % on a sheet of its size.')}</p>
+            <div class="ops"><button id="ob-fin">🖼 ${tx('Obra terminada (PDF)', 'Finished work (PDF)')}</button></div>
+            <p class="muted" id="ob-msg" role="status" style="margin:6px 0 0"></p></section>`;
     const FIN = `          <section class="tarj"><h2 style="margin-top:0">Plantilla e imagen de la obra</h2>
             <p class="muted" style="margin:0 0 8px">La plantilla es un PDF a tamaño real con el patrón ya cortado y el marco: imprímelo al 100 % y cálcalo a la hoja buena, como en «4 · Calcar». La imagen lleva tus colores de «5 · Pintar».</p>
             <p class="muted" style="margin:0 0 8px">${tx('«Obra terminada» es la obra con tus colores, a tamaño real y sola: sin título, sin regla y sin pie. Imprímela al 100 % en una hoja de su medida.', '«Finished work» is the work in your colours, at full size and on its own: no title, no ruler and no footer. Print it at 100 % on a sheet of its size.')}</p>
@@ -3253,18 +3257,10 @@ ${pro ? PASOS : FIN}
     if ($('ob-rottxt')) { $('ob-rottxt').value = o.rotTxt || ''; $('ob-rottxt').oninput = e => cambiar('rotTxt', e.target.value.slice(0, 80)); }
     [['ob-w', 'w'], ['ob-h', 'h'], ['ob-aire', 'aire'], ['ob-n', 'n'], ['ob-roth', 'rotH']].forEach(([id, k]) => { const i = $(id); if (!i) return; if (i.tagName === 'SELECT' && ![...i.options].some(op => op.value === String(o[k]))) { const op = new Option(id === 'ob-aire' ? String(o[k]).replace('.', ',') + ' cm' : String(o[k]), String(o[k])); const sig = [...i.options].find(x => +x.value > +o[k]); i.add(op, sig || null); }  /* 3.28: un valor guardado que no está en el menú se añade en su sitio */ i.value = String(o[k]); i.onchange = () => { const v = parseFloat(String(i.value).replace(',', '.')); if (isFinite(v) && v >= 0) cambiar(k, v); else i.value = String(o[k]); }; });
     if ($('mr-tarj')) marcoIkea(pat, modo, o);
-    if (pro) { $('ob-sig').onclick = () => { if (COL.trazarExterno) location.replace(COL.trazarExterno(pat.id)); else location.replace('#e/' + pat.id + '/trazar'); }; pintar(); return; }
-    const archivo = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^\w-]+/g, '-').replace(/-+/g, '-').replace(/^-|-$/g, '').toLowerCase();
-    const pdf = async a4 => {
-      const G = obraGeo(pat); if (!G.ok) return; const M = { w: G.W, h: G.H, m: Math.max(1, Math.min(G.aire, 2)) };
-      const tit = `${pat.nombre} · obra de ${nCm(G.W)} × ${nCm(G.H)} cm · ${COL.credito(pat)}`;
-      $('ob-msg').textContent = await DIBUJO.entregar((a4 ? DIBUJO.pdfA4 : DIBUJO.pdfPapel)(M, doc => obraDibujar(pat, G, doc), tit), `obra-${pat.id}-${nCm(G.W).replace(',', '.')}x${nCm(G.H).replace(',', '.')}${a4 ? '-hojas-A4' : ''}.pdf`);
-    };
-    $('ob-pdf').onclick = () => pdf(false); $('ob-a4').onclick = () => pdf(true);
-    $('ob-luz').onclick = () => { const G = obraGeo(pat); if (!G.ok) return; TERMINAR.mesaLuz({ titulo: `${pat.nombre} · ${tx('obra de', 'work of')} ${nCm(G.W)} × ${nCm(G.H)} cm`, w: G.W, h: G.H, dibujar: d => obraDibujar(pat, G, d) }); };
     // 3.85 · La obra terminada en PDF: a tamaño real, con los colores y sin nada más (ni título, ni regla, ni borde de la hoja).
     // Va como foto JPEG a unos 300 ppp; si la hoja es grande, menos, para no pasar de 16 millones de píxeles (límite del lienzo en el iPhone).
-    $('ob-fin').onclick = async () => {
+    // También en «1 · Tu papel» (plan de obra), para imprimirla directamente sin dibujarla a mano.
+    if ($('ob-fin')) $('ob-fin').onclick = async () => {
       const G = obraGeo(pat); if (!G.ok) return; $('ob-msg').textContent = tx('Preparando la obra…', 'Preparing the work…');
       try {
         const S = obraSVG(pat, G, true, { limpio: true, suf: '-fin' }), pul = Math.max(G.W, G.H) / 2.54, corto = Math.min(G.W, G.H) / 2.54;
@@ -3274,6 +3270,15 @@ ${pro ? PASOS : FIN}
           + await DIBUJO.entregar(pdf, `obra-terminada-${pat.id}-${nCm(G.W).replace(',', '.')}x${nCm(G.H).replace(',', '.')}.pdf`);
       } catch (e) { $('ob-msg').textContent = tx('No se ha podido crear el PDF.', 'The PDF could not be created.'); }
     };
+    if (pro) { $('ob-sig').onclick = () => { if (COL.trazarExterno) location.replace(COL.trazarExterno(pat.id)); else location.replace('#e/' + pat.id + '/trazar'); }; pintar(); return; }
+    const archivo = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^\w-]+/g, '-').replace(/-+/g, '-').replace(/^-|-$/g, '').toLowerCase();
+    const pdf = async a4 => {
+      const G = obraGeo(pat); if (!G.ok) return; const M = { w: G.W, h: G.H, m: Math.max(1, Math.min(G.aire, 2)) };
+      const tit = `${pat.nombre} · obra de ${nCm(G.W)} × ${nCm(G.H)} cm · ${COL.credito(pat)}`;
+      $('ob-msg').textContent = await DIBUJO.entregar((a4 ? DIBUJO.pdfA4 : DIBUJO.pdfPapel)(M, doc => obraDibujar(pat, G, doc), tit), `obra-${pat.id}-${nCm(G.W).replace(',', '.')}x${nCm(G.H).replace(',', '.')}${a4 ? '-hojas-A4' : ''}.pdf`);
+    };
+    $('ob-pdf').onclick = () => pdf(false); $('ob-a4').onclick = () => pdf(true);
+    $('ob-luz').onclick = () => { const G = obraGeo(pat); if (!G.ok) return; TERMINAR.mesaLuz({ titulo: `${pat.nombre} · ${tx('obra de', 'work of')} ${nCm(G.W)} × ${nCm(G.H)} cm`, w: G.W, h: G.H, dibujar: d => obraDibujar(pat, G, d) }); };
     const obImgOp = DIBUJO.imgOpciones('ob-imgop');
     $('ob-img').onclick = async () => {
       const G = obraGeo(pat); if (!G.ok) return;

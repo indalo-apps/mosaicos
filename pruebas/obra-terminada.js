@@ -1,4 +1,4 @@
-// 3.85 · «Obra terminada (PDF)» en «6 · Obra»: una sola página del tamaño de la hoja, con la obra en color y nada más
+// 3.85 · «Obra terminada (PDF)» en «6 · Obra» y en «1 · Tu papel» (plan de obra): una sola página del tamaño de la hoja, con la obra en color y nada más
 // (ni título, ni regla de 5 cm, ni pie: el PDF no lleva texto). Kit 1.16: PDFS.foto y DIBUJO.imagen con px y fondo.
 // Uso: node pruebas/con-servidor.js pruebas/obra-terminada.js
 const { chromium } = require('playwright');
@@ -34,6 +34,13 @@ let mal = 0; const ok = (c, t) => { console.log((c ? '✓ ' : '✗ ') + t); if (
     }, (() => { const i = buf.indexOf('stream\n', buf.indexOf('/DCTDecode')) + 7, L = +(s.match(/\/DCTDecode \/Length (\d+)/) || [])[1]; return buf.subarray(i, i + L).toString('base64'); })());
     ok(esq[0] > 245 && esq[1] > 245 && esq[2] > 245, `${n}: el borde de la hoja sale blanco, sin línea gris (${esq.slice(0, 3)})`);
   }
+  // También en «1 · Tu papel» con el plan «Una obra para colgar», en la pestaña Diseño, para imprimirla directamente
+  await p.goto(U + 'estrellas.html#e/fez/proyecto'); await p.waitForTimeout(1200);
+  await p.click('#plan [data-v="obra"]'); await p.waitForTimeout(800);
+  ok(await p.isVisible('#ob-fin'), 'Tu papel (obra): el botón «Obra terminada (PDF)» se ve en la pestaña Diseño');
+  const [d4] = await Promise.all([p.waitForEvent('download', { timeout: 30000 }).catch(() => null), p.click('#ob-fin')]);
+  ok(!!d4 && /^obra-terminada-fez-.*\.pdf$/.test(d4.suggestedFilename()), 'Tu papel (obra): descarga ' + (d4 && d4.suggestedFilename()));
+  ok(/Pintar/.test(await p.textContent('#ob-msg')), 'Tu papel (obra): sin pintar, avisa de que sale solo con las líneas');
   ok(errs.length === 0, 'Sin errores de página' + (errs.length ? ': ' + errs[0] : ''));
   await b.close(); process.exit(mal ? 1 : 0);
 })();

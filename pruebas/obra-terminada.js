@@ -32,6 +32,14 @@ let mal = 0; const ok = (c, t) => { console.log((c ? '✓ ' : '✗ ') + t); if (
   ok(await p.isVisible('#ob-fin'), 'Tu papel (obra): el botón «Obra terminada (PDF)» se ve en la pestaña Diseño');
   const [d4] = await Promise.all([p.waitForEvent('download', { timeout: 30000 }).catch(() => null), p.click('#ob-fin')]);
   ok(!!d4 && /^obra-terminada-fez-.*\.pdf$/.test(d4.suggestedFilename()), 'Tu papel (obra): descarga ' + (d4 && d4.suggestedFilename()));
+  // 3.87 · El tono de la línea junto al botón: «Gris suave» se marca, se recuerda y aclara la línea del PDF
+  await p.click('#ob-tono [data-v="suave"]'); await p.waitForTimeout(200);
+  ok(await p.getAttribute('#ob-tono [data-v="suave"]', 'aria-pressed') === 'true', 'Tu papel (obra): «Gris suave» queda marcado');
+  const [d5] = await Promise.all([p.waitForEvent('download', { timeout: 30000 }).catch(() => null), p.click('#ob-fin')]);
+  const s5 = d5 ? require('fs').readFileSync(await d5.path()).toString('latin1') : '';
+  ok(/0\.7 G/.test(s5) && !/0\.35 G/.test(s5), 'Tu papel (obra): con «Gris suave», el PDF sale con la línea suave');
+  await p.goto(U + 'estrellas.html#e/fez/obra'); await p.waitForTimeout(1200);
+  ok(await p.getAttribute('#ob-tono [data-v="suave"]', 'aria-pressed') === 'true', 'Obra: se recuerda «Gris suave» elegido en Tu papel');
   ok(errs.length === 0, 'Sin errores de página' + (errs.length ? ': ' + errs[0] : ''));
   await b.close(); process.exit(mal ? 1 : 0);
 })();

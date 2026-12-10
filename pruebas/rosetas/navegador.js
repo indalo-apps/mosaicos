@@ -144,6 +144,20 @@ async function axe(p, donde) {
           // Otro color: miniaturas (el tuyo, las paletas y 4 al azar); al elegir una se pinta el mosaico (no en Estrellas: descartado)
           if (EST && !ALIC) { if (await p.$('#otro')) fallo(`${id}: sale «Otro color» en Estrellas`); else ok++; } else {
           await p.click('#otro'); await p.waitForTimeout(100);
+          // 3.89 · Variaciones: «Con esta paleta» (el tuyo y hasta 8 repartos), cada una con su contraste; fijar, grises y guardar
+          const v1 = await p.evaluate(() => ({ n: document.querySelectorAll('#cmp-grid .cmp-op').length, con: [...document.querySelectorAll('#cmp-grid .var-con')].every(x => /^Contraste (alto|medio|bajo)$/.test(x.textContent) && /^[123]$/.test(x.dataset.n)) }));
+          await axe(p, `${id}/variaciones (${nombre})`);
+          await p.click('#var-gris'); const gr = await p.evaluate(() => document.getElementById('cmp-grid').classList.contains('grises') && document.getElementById('dib').classList.contains('grises')); await p.click('#var-gris');
+          await p.click('#cmp-grid .cmp-op[data-i="1"]');
+          const fj = await p.evaluate(() => { const c = [...document.querySelectorAll('#dib path.cara')].map(x => x.getAttribute('fill')); return c.length; });
+          await p.check('#var-fijar'); await p.waitForTimeout(50);
+          const n2 = await p.$$eval('#cmp-grid .cmp-op', x => x.length);
+          await p.uncheck('#var-fijar');
+          await p.click('#var-guardar'); await p.click('#var-modo [data-v="fav"]');
+          const fav = await p.evaluate(() => [document.querySelectorAll('#cmp-grid .cmp-op').length, document.getElementById('var-n').textContent, document.getElementById('var-guardar').textContent]);
+          await p.click('#var-guardar'); const fav2 = await p.$$eval('#cmp-grid .cmp-op', x => x.length);
+          if (!(v1.n >= 4 && v1.con && gr && fj > 0 && n2 >= 2 && fav[0] === 1 && fav[1] === ' (1)' && fav[2] === 'Quitar de guardadas' && fav2 === 0)) fallo(`${id}: «Variaciones» no funciona (${JSON.stringify([v1, gr, n2, fav, fav2])})`); else ok++;
+          await p.click('#var-modo [data-v="otras"]');
           const nop = await p.$$eval('#cmp-grid .cmp-op', x => x.length); await axe(p, `${id}/otro color (${nombre})`);
           await p.click('#cmp-grid .cmp-op[data-i="1"]');
           const tras = await p.evaluate(() => [...document.querySelectorAll('#dib path.cara')].filter(x => x.getAttribute('fill') !== '#fffdf8').length);

@@ -8,7 +8,7 @@
   © 2026 Carlos Moreno Otto. Todos los derechos reservados.
 -->
 <!-- Colección de la app Mosaicos (indalo-apps/mosaicos), antes app aparte (indalo-apps/rosetas). -->
-<meta name="app-version" content="3.88">
+<meta name="app-version" content="3.89">
 <meta name="theme-color" content="#1f5f5b" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#13171d" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -228,9 +228,9 @@ label.fila{cursor:pointer}
 /* 3.45 · Cifras de altura de mayúscula y del mismo ancho (las medidas en cm quedan en columna); los títulos en Alegreya conservan las suyas */
 body{font-variant-numeric:lining-nums tabular-nums}
 </style>
-<link rel="stylesheet" href="comun/estilos.css?r=3.88">
+<link rel="stylesheet" href="comun/estilos.css?r=3.89">
 <style>:root{--ik-accent:#1f5f5b}</style>
-<script src="comun/cabeza.js?r=3.88"></script>
+<script src="comun/cabeza.js?r=3.89"></script>
 </head>
 <body>
 <a class="saltar" href="#principal">Saltar al contenido</a>
@@ -311,20 +311,24 @@ body{font-variant-numeric:lining-nums tabular-nums}
 </div>
 <div class="barra-act" id="barra-act" hidden role="status">Actualizando a la versión nueva…</div>
 <p class="sr-only" id="anuncio" aria-live="polite"></p>
-<!-- Kit de dibujo · ventana «Otro color» (solo la usan las apps que lo tienen activado) -->
+<!-- Kit de dibujo · ventana «Variaciones» (antes «Otro color»; solo la usan las apps que lo tienen activado) -->
 <div class="dlg" id="dlg-comparar" hidden role="dialog" aria-modal="true" aria-labelledby="cmp-tit">
  <div class="hoja hoja-ancha">
   <button class="x" id="cmp-x" aria-label="Cerrar">✕</button>
-  <h2 id="cmp-tit">Mismo dibujo, otro color</h2>
-  <p class="muted" style="margin:0 0 4px">El dibujo es el mismo en todos; solo cambia cómo se reparten los colores. Fíjate en qué figuras aparecen: estrellas, rosetas, cintas… Toca uno para usarlo; se puede deshacer.</p>
-  <p class="muted" id="cmp-sub" style="margin:0 0 10px"></p>
-  <div class="cmp-grid" id="cmp-grid"></div>
-  <div class="ops" style="margin-top:12px"><button id="cmp-otras">🔀 Otras combinaciones</button></div>
+  <h2 id="cmp-tit">Variaciones</h2>
+  <p class="muted" style="margin:0 0 8px">El dibujo es el mismo en todos; solo cambia cómo se reparten los colores. Toca uno para usarlo; se puede deshacer.</p>
+  <div class="ops" role="group" aria-label="Qué variaciones ver" id="var-modo"><button data-v="esta">Con esta paleta</button><button data-v="otras">Con otras paletas</button><button data-v="fav">Guardadas<span id="var-n"></span></button></div>
+  <p class="muted" id="cmp-sub" style="margin:8px 0 4px"></p>
+  <label class="fila" id="var-fijar-f"><input type="checkbox" id="var-fijar"> Fijar el color de las piezas más grandes</label>
+  <label class="fila"><input type="checkbox" id="var-gris"> Ver en grises</label>
+  <div class="cmp-grid mt" id="cmp-grid"></div>
+  <p class="msg" id="var-msg" role="status" aria-live="polite"></p>
+  <div class="ops" style="margin-top:8px"><button id="cmp-otras">🔀 Otras variaciones</button><button id="var-guardar">☆ Guardar la elegida</button></div>
   <button class="listo" id="cmp-cerrar">Listo</button>
  </div>
 </div>
 <script>if(EN)document.write('<script src="en-textos.js?v='+(document.querySelector('meta[name="app-version"]')||{content:""}).content+'"><\/script>')</script>
-<script src="comun/inicio.js?r=3.88"></script>
+<script src="comun/inicio.js?r=3.89"></script>
 <script>
 /* ===== Los patrones de Samira Mian, paso a paso (Rosetas · © 2026 Carlos Moreno Otto) =====
    Cada patrón es una pieza (hexágono, rombo o rectángulo) que se repite para formar el mosaico.
@@ -949,7 +953,7 @@ const PATRONES = (function () {
 })();
 if (typeof module !== 'undefined') module.exports = PATRONES;
 </script>
-<script src="comun/kit.js?r=3.88"></script>
+<script src="comun/kit.js?r=3.89"></script>
 <script>
 /* ===== Rosetas · la colección para el motor común (src/patrones) · © 2026 Carlos Moreno Otto =====
    Los «Tutorial Packs» de Samira Mian (PATRONES, en patrones.js), ya en el formato común de patrón. */
@@ -1107,7 +1111,7 @@ const HANKIN = (function () {
 })();
 if (typeof module !== 'undefined') module.exports = HANKIN;
 </script>
-<script src="comun/motor.js?r=3.88"></script>
-<script src="comun/ajustes.js?r=3.88"></script>
+<script src="comun/motor.js?r=3.89"></script>
+<script src="comun/ajustes.js?r=3.89"></script>
 </body>
 </html>

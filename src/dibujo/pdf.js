@@ -63,5 +63,28 @@ const PDFS = (function () {
       }
     };
   }
-  return { pagina };
+  // Kit 1.16: una página de wcm × hcm cm con una foto JPEG (bytes) que la llena entera, sin nada más (la obra terminada para imprimir)
+  function foto(wcm, hcm, jpg) {
+    let pw = 0, ph = 0;
+    for (let i = 2; i + 9 < jpg.length;) {   // tamaño en px: marcador SOF (C0 a CF, menos C4, C8 y CC)
+      if (jpg[i] !== 0xFF) { i++; continue; }
+      const m = jpg[i + 1], L = (jpg[i + 2] << 8) | jpg[i + 3];
+      if (m >= 0xC0 && m <= 0xCF && m !== 0xC4 && m !== 0xC8 && m !== 0xCC) { ph = (jpg[i + 5] << 8) | jpg[i + 6]; pw = (jpg[i + 7] << 8) | jpg[i + 8]; break; }
+      i += 2 + L;
+    }
+    if (!pw || !ph) throw new Error('JPEG sin tamaño');
+    const W = (wcm * PT).toFixed(2), H = (hcm * PT).toFixed(2), cont = `q ${W} 0 0 ${H} 0 0 cm /Im1 Do Q`, enc = new TextEncoder(), partes = [], off = [];
+    let n = 0; const poner = x => { const b = typeof x === 'string' ? enc.encode(x) : x; partes.push(b); n += b.length; };
+    poner('%PDF-1.4\n%\xE2\xE3\n');
+    const obj = (i, s, datos) => { off[i] = n; poner(`${i} 0 obj\n${s}`); if (datos) { poner(datos); poner('\nendstream'); } poner('\nendobj\n'); };
+    obj(1, '<< /Type /Catalog /Pages 2 0 R >>');
+    obj(2, '<< /Type /Pages /Kids [3 0 R] /Count 1 >>');
+    obj(3, `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${W} ${H}] /Resources << /XObject << /Im1 4 0 R >> >> /Contents 5 0 R >>`);
+    obj(4, `<< /Type /XObject /Subtype /Image /Width ${pw} /Height ${ph} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpg.length} >>\nstream\n`, jpg);
+    obj(5, `<< /Length ${cont.length} >>\nstream\n`, enc.encode(cont));
+    const xref = n;
+    poner(`xref\n0 6\n0000000000 65535 f \n${off.slice(1).map(o => String(o).padStart(10, '0') + ' 00000 n \n').join('')}trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF`);
+    return new Blob(partes, { type: 'application/pdf' });
+  }
+  return { pagina, foto };
 })();

@@ -2515,6 +2515,7 @@ const TERMINAR = (function () {
     const ew = vw + 2 * pw, eh = vh + 2 * pw, m = K ? [K.w, K.h] : MARCOS_TIENDA.map(([p, q]) => G.W > G.H ? [q, p] : [p, q]).find(([p, q]) => p >= ew - 0.5 && q >= eh - 0.5);
     return { e, vw, vh, ew, eh, tienda: m, K, corto: G.aire < 2.5, redonda: G.tipo === 'tondo' };
   }
+  // op.limpio (3.85): sin el rectángulo de la hoja (para la obra terminada en PDF)
   // op.suf: sufijo del id del recorte (para poner varias vistas en la misma página); op.control: las marcas A-D de las medidas de control
   function obraSVG(pat, G, img, op) {
     op = op || {};
@@ -2536,7 +2537,7 @@ const TERMINAR = (function () {
     const rotulo = F.pauta && G.o.rotTxt ? (() => { const tam = Math.min(F.pauta.altoOjo * 2.2, (F.caja[2] - F.caja[0] - 1) / Math.max(1, String(G.o.rotTxt).length) * 2.1); return `<text x="${k((F.caja[0] + F.caja[2]) / 2)}" y="${k(F.pauta.base)}" font-size="${k(tam)}" text-anchor="middle" font-style="italic" font-family="Georgia, 'Times New Roman', serif" fill="${F.tinta}" translate="no">${esc(G.o.rotTxt)}</text>`; })() : '';
     const corte = G.forma ? `<polygon points="${G.forma.map(p => k(X0 + p.x / R) + ',' + k(Y0 + p.y / R)).join(' ')}"/>` : `<rect x="${k(G.c0.x - G.hw / R)}" y="${k(-G.c0.y - G.hh / R)}" width="${k(2 * G.hw / R)}" height="${k(2 * G.hh / R)}"/>`;
     return { vb: `${k(X0)} ${k(Y0)} ${k(G.W / R)} ${k(G.H / R)}`, trazo: 0.06 / R, P, F, R, x0: X0, y0: Y0, vent: [vx, vy, P.vw, P.vh],
-      cuerpo: `<g transform="translate(${k(X0)} ${k(Y0)}) scale(${k(1 / R)})"><rect width="${k(G.W)}" height="${k(G.H)}" fill="#fffdf8" stroke="#9a958a" stroke-width="0.06"/></g>`
+      cuerpo: (op.limpio ? '' : `<g transform="translate(${k(X0)} ${k(Y0)}) scale(${k(1 / R)})"><rect width="${k(G.W)}" height="${k(G.H)}" fill="#fffdf8" stroke="#9a958a" stroke-width="0.06"/></g>`)
         + `<defs><clipPath id="${id}">${corte}</clipPath></defs>`
         + `<g clip-path="url(#${id})">${cont}</g>`
         + `<g transform="translate(${k(X0)} ${k(Y0)}) scale(${k(1 / R)})">${F.rellenos.map(poli).join('')}<g stroke="${F.tinta}" stroke-width="0.05" stroke-linecap="square">${F.lineas.map(lin).join('')}</g>${rotulo}${extra}</g>` };
@@ -3111,7 +3112,8 @@ const TERMINAR = (function () {
             <div class="ops mt"><button class="prim" id="ob-sig">Siguiente: trazar ›</button></div></section>`;
     const FIN = `          <section class="tarj"><h2 style="margin-top:0">Plantilla e imagen de la obra</h2>
             <p class="muted" style="margin:0 0 8px">La plantilla es un PDF a tamaño real con el patrón ya cortado y el marco: imprímelo al 100 % y cálcalo a la hoja buena, como en «4 · Calcar». La imagen lleva tus colores de «5 · Pintar».</p>
-            <div class="ops"><button id="ob-pdf">📄 Plantilla de la obra (PDF)</button><button id="ob-a4" hidden>📄 En hojas A4</button><button id="ob-img">🖼 Guardar la imagen</button><button id="ob-luz">💡 ${tx('Calcar en la pantalla', 'Trace on the screen')}</button></div>
+            <p class="muted" style="margin:0 0 8px">${tx('«Obra terminada» es la obra con tus colores, a tamaño real y sola: sin título, sin regla y sin pie. Imprímela al 100 % en una hoja de su medida.', '«Finished work» is the work in your colours, at full size and on its own: no title, no ruler and no footer. Print it at 100 % on a sheet of its size.')}</p>
+            <div class="ops"><button id="ob-pdf">📄 Plantilla de la obra (PDF)</button><button id="ob-a4" hidden>📄 En hojas A4</button><button id="ob-fin">🖼 ${tx('Obra terminada (PDF)', 'Finished work (PDF)')}</button><button id="ob-img">🖼 Guardar la imagen</button><button id="ob-luz">💡 ${tx('Calcar en la pantalla', 'Trace on the screen')}</button></div>
             ${DIBUJO.imgOpcionesHTML('ob-imgop')}
             <p class="muted" id="ob-msg" role="status" style="margin:6px 0 0"></p>
           </section>
@@ -3173,7 +3175,7 @@ ${pro ? PASOS : FIN}
       if ($('fo-recta')) { $('fo-recta').hidden = !G.recta; $('fo-hoja').hidden = G.hojas < 2; $('ob-hoja').querySelectorAll('button').forEach(b => b.hidden = +b.dataset.v >= G.hojas); }
       if ($('ro-op')) { $('ro-op').hidden = G.rot === 'no'; $('ro-no').hidden = G.recta; $('ob-rot').hidden = !G.recta; }
       for (const i of ['pa-tarj', 'co-tarj', 'va-tarj']) if ($(i)) $(i).hidden = !G.ok || (i === 'pa-tarj' && po && !pro);   // 3.34: «Verla colgada» se decide en «1 · Tu papel»
-      const BOT = ['ob-pdf', 'ob-a4', 'ob-img', 'ct-pdf', 'ct-ficha', 'ob-sig'].map(i => $(i)).filter(Boolean);
+      const BOT = ['ob-pdf', 'ob-a4', 'ob-fin', 'ob-img', 'ct-pdf', 'ct-ficha', 'ob-sig'].map(i => $(i)).filter(Boolean);
       if (!G.ok) { $('ob-vista').innerHTML = ''; $('ob-lista').innerHTML = '<li>Con tanto aire no queda sitio para el mosaico: baja el aire o elige una hoja mayor.</li>'; if ($('ob-pres')) { $('ob-pres').innerHTML = ''; $('ob-pres-txt').textContent = ''; } $('ob-ley').textContent = ''; if ($('ob-pasos')) $('ob-pasos').innerHTML = ''; if ($('ob-res')) $('ob-res').textContent = ''; BOT.forEach(b => b.disabled = true); return; }
       BOT.forEach(b => b.disabled = false);
       if ($('ob-luz')) $('ob-luz').disabled = false;
@@ -3260,6 +3262,18 @@ ${pro ? PASOS : FIN}
     };
     $('ob-pdf').onclick = () => pdf(false); $('ob-a4').onclick = () => pdf(true);
     $('ob-luz').onclick = () => { const G = obraGeo(pat); if (!G.ok) return; TERMINAR.mesaLuz({ titulo: `${pat.nombre} · ${tx('obra de', 'work of')} ${nCm(G.W)} × ${nCm(G.H)} cm`, w: G.W, h: G.H, dibujar: d => obraDibujar(pat, G, d) }); };
+    // 3.85 · La obra terminada en PDF: a tamaño real, con los colores y sin nada más (ni título, ni regla, ni borde de la hoja).
+    // Va como foto JPEG a unos 300 ppp; si la hoja es grande, menos, para no pasar de 16 millones de píxeles (límite del lienzo en el iPhone).
+    $('ob-fin').onclick = async () => {
+      const G = obraGeo(pat); if (!G.ok) return; $('ob-msg').textContent = tx('Preparando la obra…', 'Preparing the work…');
+      try {
+        const S = obraSVG(pat, G, true, { limpio: true, suf: '-fin' }), pul = Math.max(G.W, G.H) / 2.54, corto = Math.min(G.W, G.H) / 2.54;
+        const ppp = Math.min(300, Math.sqrt(16e6 / (pul * corto))), b = await DIBUJO.imagen(S.cuerpo, S.vb, { trazo: S.trazo, jpg: true, fondo: '#ffffff', px: Math.round(pul * ppp) });
+        const pdf = PDFS.foto(G.W, G.H, new Uint8Array(await b.arrayBuffer()));
+        $('ob-msg').textContent = (Object.keys(PP(pat.id).colores || {}).length ? '' : tx('Aún no has pintado el dibujo en «5 · Pintar»: sale solo con las líneas. ', 'You have not painted the drawing in «5 · Paint» yet: it comes out with the lines only. '))
+          + await DIBUJO.entregar(pdf, `obra-terminada-${pat.id}-${nCm(G.W).replace(',', '.')}x${nCm(G.H).replace(',', '.')}.pdf`);
+      } catch (e) { $('ob-msg').textContent = tx('No se ha podido crear el PDF.', 'The PDF could not be created.'); }
+    };
     const obImgOp = DIBUJO.imgOpciones('ob-imgop');
     $('ob-img').onclick = async () => {
       const G = obraGeo(pat); if (!G.ok) return;

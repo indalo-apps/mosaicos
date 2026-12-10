@@ -7,7 +7,7 @@
   Mosaicos · Lacería con regla y compás (Real Alcázar de Sevilla y la Alhambra)
   © 2026 Carlos Moreno Otto. Todos los derechos reservados.
 -->
-<meta name="app-version" content="3.84">
+<meta name="app-version" content="3.85">
 <meta name="theme-color" content="#1f5f5b" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#15191a" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -4685,7 +4685,30 @@ const PDFS = (function () {
       }
     };
   }
-  return { pagina };
+  // Kit 1.16: una página de wcm × hcm cm con una foto JPEG (bytes) que la llena entera, sin nada más (la obra terminada para imprimir)
+  function foto(wcm, hcm, jpg) {
+    let pw = 0, ph = 0;
+    for (let i = 2; i + 9 < jpg.length;) {   // tamaño en px: marcador SOF (C0 a CF, menos C4, C8 y CC)
+      if (jpg[i] !== 0xFF) { i++; continue; }
+      const m = jpg[i + 1], L = (jpg[i + 2] << 8) | jpg[i + 3];
+      if (m >= 0xC0 && m <= 0xCF && m !== 0xC4 && m !== 0xC8 && m !== 0xCC) { ph = (jpg[i + 5] << 8) | jpg[i + 6]; pw = (jpg[i + 7] << 8) | jpg[i + 8]; break; }
+      i += 2 + L;
+    }
+    if (!pw || !ph) throw new Error('JPEG sin tamaño');
+    const W = (wcm * PT).toFixed(2), H = (hcm * PT).toFixed(2), cont = `q ${W} 0 0 ${H} 0 0 cm /Im1 Do Q`, enc = new TextEncoder(), partes = [], off = [];
+    let n = 0; const poner = x => { const b = typeof x === 'string' ? enc.encode(x) : x; partes.push(b); n += b.length; };
+    poner('%PDF-1.4\n%\xE2\xE3\n');
+    const obj = (i, s, datos) => { off[i] = n; poner(`${i} 0 obj\n${s}`); if (datos) { poner(datos); poner('\nendstream'); } poner('\nendobj\n'); };
+    obj(1, '<< /Type /Catalog /Pages 2 0 R >>');
+    obj(2, '<< /Type /Pages /Kids [3 0 R] /Count 1 >>');
+    obj(3, `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${W} ${H}] /Resources << /XObject << /Im1 4 0 R >> >> /Contents 5 0 R >>`);
+    obj(4, `<< /Type /XObject /Subtype /Image /Width ${pw} /Height ${ph} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpg.length} >>\nstream\n`, jpg);
+    obj(5, `<< /Length ${cont.length} >>\nstream\n`, enc.encode(cont));
+    const xref = n;
+    poner(`xref\n0 6\n0000000000 65535 f \n${off.slice(1).map(o => String(o).padStart(10, '0') + ' 00000 n \n').join('')}trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF`);
+    return new Blob(partes, { type: 'application/pdf' });
+  }
+  return { pagina, foto };
 })();
 /* Contorno de la tierra para el mapa de lugares (generado por herramientas/mapa-tierra.js).
    Natural Earth 1:50m (dominio público), vía world-atlas. Proyección: equirectangular con cos 33°. */
@@ -6360,6 +6383,7 @@ velar();
    herramientas/version.js añade aquí cada versión (en español y en inglés). */
 const NOV=(function(){
   const NOVEDADES_EN=[
+    ["3.85",["🖼 Finished work as a PDF: in «6 · Work», the work in your colours at full size, with no title, ruler or footer, ready to print at 100 %"]],
     ["3.84",["🔧 Sultan Hasan: the pieces to paint now come out right (before there were six tiny triangles and six pieces that were two halves joined). Your colours in that drawing carry over automatically.","✅ All single stars now fit their lines automatically, and a test checks the pieces of all 54 drawings."]],
     ["3.83",["🎨 Twelve-point star of Fez: the strip on each side of the frame and the gap next to it were two pieces, but the app took them as one because a line stopped a millionth short of the edge. They are now painted separately and keep the colours you had"]],
     ["3.82",["🎨 Twelve-point star of Fez: the frame strips, the corner rhombuses, the background gaps and the small border pieces are separate pieces again when painting (3.72 joined them as if they were one)"]],
@@ -6493,6 +6517,7 @@ const NOV=(function(){
     ["1.1",["📲 Installs on your phone like an app","📶 Works offline","🔄 Updates itself"]],
   ];
   const NOVEDADES_ES=[
+    ["3.85",["🖼 Obra terminada en PDF: en «6 · Obra», la obra con tus colores a tamaño real, sin título, sin regla y sin pie, lista para imprimir al 100 %"]],
     ["3.84",["🔧 Sultán Hasán: las piezas para pintar salen bien (antes había seis triángulos de nada y seis piezas que eran dos mitades juntas). Tus colores de ese dibujo se pasan solos.","✅ Todas las estrellas sueltas ajustan sus líneas solas y hay una prueba que revisa las piezas de los 54 dibujos."]],
     ["3.83",["🎨 Estrella de doce de Fez: la tira de cada lado del marco y el hueco de al lado eran dos piezas, pero la app las tomaba por una sola porque un tramo se quedaba a una millonésima del borde. Ahora se pintan por separado y conservan los colores que tenías"]],
     ["3.82",["🎨 Estrella de doce de Fez: las tiras del marco, los rombos de las esquinas, los huecos del fondo y las piezas pequeñas del borde vuelven a ser piezas distintas al pintar (la 3.72 las juntaba como si fueran una sola)"]],

@@ -185,7 +185,30 @@ const PDFS = (function () {
       }
     };
   }
-  return { pagina };
+  // Kit 1.16: una página de wcm × hcm cm con una foto JPEG (bytes) que la llena entera, sin nada más (la obra terminada para imprimir)
+  function foto(wcm, hcm, jpg) {
+    let pw = 0, ph = 0;
+    for (let i = 2; i + 9 < jpg.length;) {   // tamaño en px: marcador SOF (C0 a CF, menos C4, C8 y CC)
+      if (jpg[i] !== 0xFF) { i++; continue; }
+      const m = jpg[i + 1], L = (jpg[i + 2] << 8) | jpg[i + 3];
+      if (m >= 0xC0 && m <= 0xCF && m !== 0xC4 && m !== 0xC8 && m !== 0xCC) { ph = (jpg[i + 5] << 8) | jpg[i + 6]; pw = (jpg[i + 7] << 8) | jpg[i + 8]; break; }
+      i += 2 + L;
+    }
+    if (!pw || !ph) throw new Error('JPEG sin tamaño');
+    const W = (wcm * PT).toFixed(2), H = (hcm * PT).toFixed(2), cont = `q ${W} 0 0 ${H} 0 0 cm /Im1 Do Q`, enc = new TextEncoder(), partes = [], off = [];
+    let n = 0; const poner = x => { const b = typeof x === 'string' ? enc.encode(x) : x; partes.push(b); n += b.length; };
+    poner('%PDF-1.4\n%\xE2\xE3\n');
+    const obj = (i, s, datos) => { off[i] = n; poner(`${i} 0 obj\n${s}`); if (datos) { poner(datos); poner('\nendstream'); } poner('\nendobj\n'); };
+    obj(1, '<< /Type /Catalog /Pages 2 0 R >>');
+    obj(2, '<< /Type /Pages /Kids [3 0 R] /Count 1 >>');
+    obj(3, `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${W} ${H}] /Resources << /XObject << /Im1 4 0 R >> >> /Contents 5 0 R >>`);
+    obj(4, `<< /Type /XObject /Subtype /Image /Width ${pw} /Height ${ph} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpg.length} >>\nstream\n`, jpg);
+    obj(5, `<< /Length ${cont.length} >>\nstream\n`, enc.encode(cont));
+    const xref = n;
+    poner(`xref\n0 6\n0000000000 65535 f \n${off.slice(1).map(o => String(o).padStart(10, '0') + ' 00000 n \n').join('')}trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF`);
+    return new Blob(partes, { type: 'application/pdf' });
+  }
+  return { pagina, foto };
 })();
 /* ===== Kit de dibujo · lo común de las apps de dibujo geométrico (© 2026 Carlos Moreno Otto) =====
    Un solo código para Estrellas y Rosetas (y la app que las una): dibujar en SVG, guardar la imagen, el dibujo fijo
@@ -239,9 +262,9 @@ const DIBUJO = (function () {
   function imagen(cuerpo, vb, o) {
     o = o || {};
     const css = getComputedStyle(document.documentElement), v = n => css.getPropertyValue(n).trim();
-    const [bx, by, bw, bh] = vb.split(' ').map(Number), k = 2000 / Math.max(bw, bh), W = Math.round(bw * k), H = Math.round(bh * k);
+    const [bx, by, bw, bh] = vb.split(' ').map(Number), k = (o.px || 2000) / Math.max(bw, bh), W = Math.round(bw * k), H = Math.round(bh * k);
     const trazo = o.trazo || 0.012 * Math.max(bw, bh) / 2.34;
-    const s = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${bx} ${by} ${bw} ${bh}" width="${W}" height="${H}">${o.transparente && !o.jpg ? '' : `<rect x="${bx}" y="${by}" width="${bw}" height="${bh}" fill="#fffdf8"/>`}` +
+    const s = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${bx} ${by} ${bw} ${bh}" width="${W}" height="${H}">${o.transparente && !o.jpg ? '' : `<rect x="${bx}" y="${by}" width="${bw}" height="${bh}" fill="${o.fondo || '#fffdf8'}"/>`}` +
       cuerpo.replace(/var\(--d-tinta\)/g, v('--d-tinta')).replace(/class="t0"/g, `fill="none" stroke-width="${f(trazo)}" stroke-linejoin="round" stroke-linecap="round" stroke="currentColor" class="t0"`)
         .replace(/<g style="--d-tinta:([^"]+)">/g, '<g style="color:$1">').replace(/vector-effect="non-scaling-stroke"/g, '').replace(/stroke-width="1.5"/g, `stroke-width="${f(trazo * 2 / 3)}"`) + '</svg>';
     return new Promise((ok, mal) => {

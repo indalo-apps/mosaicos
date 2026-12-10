@@ -50,9 +50,9 @@ const DIBUJO = (function () {
   function imagen(cuerpo, vb, o) {
     o = o || {};
     const css = getComputedStyle(document.documentElement), v = n => css.getPropertyValue(n).trim();
-    const [bx, by, bw, bh] = vb.split(' ').map(Number), k = 2000 / Math.max(bw, bh), W = Math.round(bw * k), H = Math.round(bh * k);
+    const [bx, by, bw, bh] = vb.split(' ').map(Number), k = (o.px || 2000) / Math.max(bw, bh), W = Math.round(bw * k), H = Math.round(bh * k);
     const trazo = o.trazo || 0.012 * Math.max(bw, bh) / 2.34;
-    const s = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${bx} ${by} ${bw} ${bh}" width="${W}" height="${H}">${o.transparente && !o.jpg ? '' : `<rect x="${bx}" y="${by}" width="${bw}" height="${bh}" fill="#fffdf8"/>`}` +
+    const s = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${bx} ${by} ${bw} ${bh}" width="${W}" height="${H}">${o.transparente && !o.jpg ? '' : `<rect x="${bx}" y="${by}" width="${bw}" height="${bh}" fill="${o.fondo || '#fffdf8'}"/>`}` +
       cuerpo.replace(/var\(--d-tinta\)/g, v('--d-tinta')).replace(/class="t0"/g, `fill="none" stroke-width="${f(trazo)}" stroke-linejoin="round" stroke-linecap="round" stroke="currentColor" class="t0"`)
         .replace(/<g style="--d-tinta:([^"]+)">/g, '<g style="color:$1">').replace(/vector-effect="non-scaling-stroke"/g, '').replace(/stroke-width="1.5"/g, `stroke-width="${f(trazo * 2 / 3)}"`) + '</svg>';
     return new Promise((ok, mal) => {

@@ -5,6 +5,7 @@
    herramientas/version.js añade aquí cada versión (en español y en inglés). */
 const NOV=(function(){
   const NOVEDADES_EN=[
+    ["3.85",["🖼 Finished work as a PDF: in «1 · Your paper» and «6 · Work», the work in your colours at full size, with no title, ruler or footer, ready to print at 100 %"]],
     ["3.84",["🔧 Sultan Hasan: the pieces to paint now come out right (before there were six tiny triangles and six pieces that were two halves joined). Your colours in that drawing carry over automatically.","✅ All single stars now fit their lines automatically, and a test checks the pieces of all 54 drawings."]],
     ["3.83",["🎨 Twelve-point star of Fez: the strip on each side of the frame and the gap next to it were two pieces, but the app took them as one because a line stopped a millionth short of the edge. They are now painted separately and keep the colours you had"]],
     ["3.82",["🎨 Twelve-point star of Fez: the frame strips, the corner rhombuses, the background gaps and the small border pieces are separate pieces again when painting (3.72 joined them as if they were one)"]],
@@ -138,6 +139,7 @@ const NOV=(function(){
     ["1.1",["📲 Installs on your phone like an app","📶 Works offline","🔄 Updates itself"]],
   ];
   const NOVEDADES_ES=[
+    ["3.85",["🖼 Obra terminada en PDF: en «1 · Tu papel» y en «6 · Obra», la obra con tus colores a tamaño real, sin título, sin regla y sin pie, lista para imprimir al 100 %"]],
     ["3.84",["🔧 Sultán Hasán: las piezas para pintar salen bien (antes había seis triángulos de nada y seis piezas que eran dos mitades juntas). Tus colores de ese dibujo se pasan solos.","✅ Todas las estrellas sueltas ajustan sus líneas solas y hay una prueba que revisa las piezas de los 54 dibujos."]],
     ["3.83",["🎨 Estrella de doce de Fez: la tira de cada lado del marco y el hueco de al lado eran dos piezas, pero la app las tomaba por una sola porque un tramo se quedaba a una millonésima del borde. Ahora se pintan por separado y conservan los colores que tenías"]],
     ["3.82",["🎨 Estrella de doce de Fez: las tiras del marco, los rombos de las esquinas, los huecos del fondo y las piezas pequeñas del borde vuelven a ser piezas distintas al pintar (la 3.72 las juntaba como si fueran una sola)"]],

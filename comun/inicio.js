@@ -137,7 +137,9 @@ const P={
   etiqueta:'<path d="M3.5 12V3.5H12l8.5 8.5-8.5 8.5z"/><circle cx="7.8" cy="7.8" r="1.3"/>',
   globo:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>',
   ajustes:'<path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/>',
-  pantalla:'<rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M9 20h6M12 16v4"/>'};
+  pantalla:'<rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M9 20h6M12 16v4"/>',
+  guardar:'<path d="M5 4h11l3 3v13H5z"/><path d="M8 4v5h7V4M8 20v-6h8v6"/>',
+  abierto:'<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 7.5-2"/>'};
 const M={'🔖':'marcapaginas','🖊':'lapiz','✏':'lapiz','🖼':'imagen','🎨':'paleta','📐':'compas','▦':'cuadricula','📄':'documento','⬇':'descargar','📲':'instalar',
   '📱':'movil','📖':'libro','↶':'deshacer','🛒':'carrito','✂':'tijeras','🔄':'actualizar','📋':'copiar','🖨':'imprimir','🔀':'mezclar',
   '✓':'hecho','★':'estrella','📏':'regla','✉':'correo','🔒':'candado','✕':'cerrar','↻':'repetir','↺':'reiniciar',
@@ -146,10 +148,10 @@ const M={'🔖':'marcapaginas','🖊':'lapiz','✏':'lapiz','🖼':'imagen','�
   '🌸':'roseta','🔷':'rombo','◇':'rombo','🔺':'triangulo','△':'triangulo','⬡':'hexagono','▭':'rectangulo','◻':'rectangulo','🔲':'cuadricula','🪞':'espejo',
   '▶':'play','🧱':'muro','🗂':'carpeta','📂':'carpeta','👁':'ojo','🪢':'lazo','🧵':'lazo','✚':'mas','🏷':'etiqueta','🌍':'globo',
   '🗣':'globo','🔤':'globo','🔠':'globo','⚙':'ajustes','🖥':'pantalla','📚':'libro','📘':'libro','🖌':'lapiz','🖋':'lapiz','✒':'lapiz',
-  '✍':'lapiz','🔁':'repetir','🌀':'repetir','📍':'lugar','📌':'lugar','✔':'hecho','✅':'hecho','✗':'cerrar','🧾':'documento','🪜':'pasos','🔢':'pasos'};
+  '✍':'lapiz','🔁':'repetir','🌀':'repetir','📍':'lugar','📌':'lugar','✔':'hecho','✅':'hecho','✗':'cerrar','🧾':'documento','🪜':'pasos','🔢':'pasos','💾':'guardar','🔓':'abierto'};
 const RE=new RegExp('^(\\s*)('+Object.keys(M).join('|')+')\\uFE0F?\\s*','u');
 window.icono=(n,cl='ic')=>`<svg class="${cl}" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${P[n]}</svg>`;
-const SEL='button,h2,h3,summary,a.btn,label.btn,legend,li,.pal-est';
+const SEL='button,h2,h3,summary,a.btn,a.btn-enlace,label.btn,legend,li,.pal-est,[role=tab]'; // 3.95: también los enlaces con forma de botón y las pestañas
 function poner(el){const t=[...el.childNodes].find(n=>n.nodeType===3&&n.nodeValue.trim());if(!t)return;
   const m=t.nodeValue.match(RE);if(!m||t.previousSibling&&t.previousSibling.nodeType===1&&t.previousSibling.matches('svg.ic'))return;
   t.nodeValue=t.nodeValue.slice(m[0].length);const tmp=document.createElement('span');tmp.innerHTML=icono(M[m[2]],t.nodeValue.trim()?'ic':'ic solo');el.insertBefore(tmp.firstChild,t);}

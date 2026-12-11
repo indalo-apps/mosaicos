@@ -8,7 +8,7 @@
   © 2026 Carlos Moreno Otto. Todos los derechos reservados.
 -->
 <!-- Colección de la app Mosaicos (indalo-apps/mosaicos), antes app aparte (indalo-apps/rosetas). -->
-<meta name="app-version" content="3.94">
+<meta name="app-version" content="3.95">
 <meta name="theme-color" content="#1f5f5b" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#13171d" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -62,12 +62,12 @@ html{scroll-padding-top:calc(var(--cab,60px) + var(--fijo,0px) + 8px)}
 body{margin:0;background:var(--paper);color:var(--ink);font:calc(14px * var(--esc))/1.5 "Alegreya Sans",system-ui,sans-serif;padding:0 env(safe-area-inset-right) calc(env(safe-area-inset-bottom) + var(--ik-alto,0px)) env(safe-area-inset-left);-webkit-text-size-adjust:100%}
 [hidden]{display:none!important}
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
-.saltar{position:absolute;left:8px;top:-60px;background:var(--accent);color:var(--accent-t);padding:10px 14px;border-radius:8px;z-index:100}
+.saltar{position:absolute;left:8px;top:-60px;background:var(--accent);color:var(--accent-t);padding:10px 14px;border-radius:var(--r-s,8px);z-index:100}
 .saltar:focus{top:8px}
 a{color:var(--accent)}
 :focus-visible{outline:3px solid #e0a100;outline-offset:2px}
 h1:focus,h2:focus,main:focus{outline:none}
-button{font:inherit;color:var(--ink);background:var(--btn);border:1px solid var(--line);border-radius:10px;padding:8px 14px;min-height:44px;min-width:44px;cursor:pointer}
+button{font:inherit;color:var(--ink);background:var(--btn);border:1px solid var(--line);border-radius:var(--r-m,12px);padding:8px 14px;min-height:44px;min-width:44px;cursor:pointer}
 button.prim{background:var(--accent);color:var(--accent-t);border-color:var(--accent);font-weight:600}
 button[aria-pressed="true"],button.on{background:var(--btn-on);color:var(--btn-on-t);border-color:var(--btn-on);font-weight:600}
 button:disabled{opacity:.45;cursor:default}
@@ -88,25 +88,25 @@ h1{font:600 calc(32px * var(--esc))/1.1 Alegreya,Georgia,serif;margin:6px 0 4px}
 h2{font:600 calc(24px * var(--esc))/1.15 Alegreya,Georgia,serif;margin:18px 0 8px}
 h3{font-size:calc(15px * var(--esc));margin:14px 0 6px}
 /* Portada */
-.banda{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:center;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:18px;padding:18px 20px;margin-top:6px}
+.banda{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:center;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:var(--r-l,16px);padding:18px 20px;margin-top:6px}
 .banda h1{margin:0}
 .banda p{margin:6px 0 0;opacity:.92;max-width:560px}
 .banda svg{width:110px;height:110px}
 @media (max-width:520px){.banda{grid-template-columns:1fr}.banda svg{display:none}}
-.seguir{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 14px;margin:14px 0 0;color:var(--ink);text-decoration:none;min-height:56px}
+.seguir{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:var(--r-l,16px);padding:10px 14px;margin:14px 0 0;color:var(--ink);text-decoration:none;min-height:56px}
 .seguir svg{width:48px;height:48px;flex:none}
 .seguir small{display:block;color:var(--muted)}
 .galeria{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:14px;margin:0;padding:0;list-style:none}
-.tarjeta{display:grid;grid-template-columns:96px minmax(0,1fr);gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;color:var(--ink);text-decoration:none;height:100%}
+.tarjeta{display:grid;grid-template-columns:96px minmax(0,1fr);gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:var(--r-l,16px);padding:12px;color:var(--ink);text-decoration:none;height:100%}
 .tarjeta:hover{border-color:var(--accent)}
 .tarjeta svg{width:96px;height:96px}
 .tarjeta b{display:block;font:600 calc(19px * var(--esc))/1.15 Alegreya,Georgia,serif}
 .tarjeta .lugar{color:var(--muted);display:block;overflow-wrap:anywhere}
 .datos{display:flex;flex-wrap:wrap;gap:4px 10px;margin-top:4px;color:var(--muted);font-size:calc(13px * var(--esc))}
-.hechos{display:flex;flex-wrap:wrap;gap:4px 8px;margin-top:4px;font-size:calc(12.5px * var(--esc))}
-.hechos span{border:1px solid var(--line);border-radius:20px;padding:1px 8px}
-.num{display:inline-grid;place-items:center;min-width:24px;height:24px;border-radius:12px;background:var(--suave);font-weight:700;font-size:calc(13px * var(--esc));margin-right:6px;vertical-align:1px}
-.consejos{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px 16px 12px;margin-top:18px}
+.hechos{display:flex;flex-wrap:wrap;gap:4px 8px;margin-top:4px;font-size:calc(13px * var(--esc))}
+.hechos span{border:1px solid var(--line);border-radius:var(--r-xl,22px);padding:1px 8px}
+.num{display:inline-grid;place-items:center;min-width:24px;height:24px;border-radius:var(--r-m,12px);background:var(--suave);font-weight:700;font-size:calc(13px * var(--esc));margin-right:6px;vertical-align:1px}
+.consejos{background:var(--card);border:1px solid var(--line);border-radius:var(--r-l,16px);padding:4px 16px 12px;margin-top:18px}
 .consejos ul{padding-left:20px;margin:6px 0}
 /* Ficha de un patrón */
 .ficha{display:grid;grid-template-columns:64px minmax(0,1fr);gap:12px;align-items:center}
@@ -116,21 +116,21 @@ h3{font-size:calc(15px * var(--esc));margin:14px 0 6px}
 .intro{margin:10px 0 0;max-width:720px}
 .etapas{display:flex;gap:6px;margin:14px 0 10px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
 .etapas::-webkit-scrollbar{display:none}
-.etapas button{flex:none;border-radius:22px;padding:8px 14px;white-space:nowrap;font-size:min(calc(14px * var(--esc)),20px)}
-.etapas .n{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:11px;background:var(--suave);color:var(--ink);font-size:13px;font-weight:700;margin-right:6px}
+.etapas button{flex:none;border-radius:var(--r-xl,22px);padding:8px 14px;white-space:nowrap;font-size:min(calc(14px * var(--esc)),20px)}
+.etapas .n{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:var(--r-m,12px);background:var(--suave);color:var(--ink);font-size:13px;font-weight:700;margin-right:6px}
 .etapas button[aria-selected="true"]{background:var(--btn-on);color:var(--btn-on-t);border-color:var(--btn-on);font-weight:600}
 .etapas button[aria-selected="true"] .n{background:var(--btn-on-t);color:var(--btn-on)}
 /* Lienzo y panel */
 .cz{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;align-items:start}
 @media (min-width:761px){.cz{grid-template-columns:minmax(0,1fr) minmax(300px,380px)}.cz>.lienzo{position:sticky;top:calc(var(--cab,60px) + 10px);z-index:2}.cz>.lienzo svg.dib{max-height:calc(100dvh - var(--cab,60px) - 40px)}.cz>.lienzo #ob-vista svg,.cz>.lienzo #vista svg{max-height:calc(100dvh - var(--cab,60px) - 130px)}} /* 3.47: «.cz>» para que «.lienzo{position:relative}» de la línea siguiente no anule el dibujo fijo en el iPad */
-.lienzo{background:var(--d-fondo);border:1px solid var(--line);border-radius:14px;padding:8px;position:relative;touch-action:pan-y}
+.lienzo{background:var(--d-fondo);border:1px solid var(--line);border-radius:var(--r-l,16px);padding:8px;position:relative;touch-action:pan-y}
 .lienzo svg.dib{display:block;width:100%;height:auto;margin:0 auto;aspect-ratio:1}
 @media (max-width:760px) and (orientation:portrait){
   .lienzo.fijo{position:sticky;top:var(--cab,60px);z-index:5;box-shadow:0 8px 18px -12px rgba(0,0,0,.45)}
   .lienzo.fijo svg.dib{max-height:calc(42vh - 30px);width:auto;max-width:100%}
 }
 .panel{min-width:0}
-.tarj{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:12px}
+.tarj{background:var(--card);border:1px solid var(--line);border-radius:var(--r-l,16px);padding:14px 16px;margin-bottom:12px}
 .tarj h2{margin-top:0}
 .cuenta{display:flex;align-items:center;justify-content:space-between;gap:8px;color:var(--muted);font-size:calc(13px * var(--esc))}
 .puntos{display:flex;flex-wrap:wrap;gap:3px;margin:8px 0}
@@ -148,7 +148,7 @@ h3{font-size:calc(15px * var(--esc));margin:14px 0 6px}
 .fila input[type=checkbox]{width:24px;height:24px;flex:none;accent-color:var(--accent)}
 label.fila{cursor:pointer}
 .campo{display:grid;gap:4px}
-.campo input,.campo select{font:inherit;min-height:44px;border:1px solid var(--line);border-radius:10px;padding:6px 10px;background:var(--btn);color:var(--ink);width:100%}
+.campo input,.campo select{font:inherit;min-height:44px;border:1px solid var(--line);border-radius:var(--r-m,12px);padding:6px 10px;background:var(--btn);color:var(--ink);width:100%}
 .campos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 /* Dibujo */
 .dib .c0{stroke:var(--d-cons);stroke-width:1}
@@ -177,8 +177,8 @@ label.fila{cursor:pointer}
 /* Ventanas */
 .dlg{position:fixed;inset:0;z-index:50;background:rgba(10,15,20,.55);display:flex;align-items:flex-end;justify-content:center}
 @media (min-width:640px){.dlg{align-items:center;padding:20px}}
-.hoja{position:relative;background:var(--card);color:var(--ink);width:100%;max-width:520px;max-height:90vh;overflow:auto;border-radius:18px 18px 0 0;padding:22px 20px calc(18px + env(safe-area-inset-bottom));box-shadow:0 -10px 40px rgba(0,0,0,.25)}
-@media (min-width:640px){.hoja{border-radius:18px}}
+.hoja{position:relative;background:var(--card);color:var(--ink);width:100%;max-width:520px;max-height:90vh;overflow:auto;border-radius:var(--r-l,16px) 18px 0 0;padding:22px 20px calc(18px + env(safe-area-inset-bottom));box-shadow:0 -10px 40px rgba(0,0,0,.25)}
+@media (min-width:640px){.hoja{border-radius:var(--r-l,16px)}}
 @media (prefers-reduced-motion:no-preference){.hoja{animation:sube .22s ease-out}@keyframes sube{from{transform:translateY(30px);opacity:0}}}
 .hoja h2{margin:0 50px 6px 0}
 .hoja .x{position:absolute;top:12px;right:12px;width:44px;height:44px;border-radius:50%;padding:0}
@@ -186,7 +186,7 @@ label.fila{cursor:pointer}
 .grupo:first-of-type{border-top:0}
 .grupo p{margin:4px 0}
 .acerca{display:flex;gap:12px;align-items:center}
-.acerca img{width:56px;height:56px;border-radius:12px}
+.acerca img{width:56px;height:56px;border-radius:var(--r-m,12px)}
 .libros{margin:6px 0;padding-left:20px}
 .listo{width:100%;margin-top:10px}
 #nov-lista h4{margin:12px 0 4px}
@@ -215,7 +215,7 @@ label.fila{cursor:pointer}
 .libros-sel .lb-c{font-size:.9em;opacity:.85}
 .libros-sel button[aria-pressed="true"] .lb-n::after{content:" ✓"}
 .porque summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600}
-.comprueba{padding:10px 12px;border:2px solid var(--ink);border-radius:10px}
+.comprueba{padding:10px 12px;border:2px solid var(--ink);border-radius:var(--r-m,12px)}
 .comprueba[hidden]{display:none}
 .comprueba .ok-t{margin:0 0 4px}
 .comprueba ul{margin:0;padding-left:1.1em}.comprueba li{margin:3px 0}
@@ -228,9 +228,9 @@ label.fila{cursor:pointer}
 /* 3.45 · Cifras de altura de mayúscula y del mismo ancho (las medidas en cm quedan en columna); los títulos en Alegreya conservan las suyas */
 body{font-variant-numeric:lining-nums tabular-nums}
 </style>
-<link rel="stylesheet" href="comun/estilos.css?r=3.94">
+<link rel="stylesheet" href="comun/estilos.css?r=3.95">
 <style>:root{--ik-accent:#1f5f5b}</style>
-<script src="comun/cabeza.js?r=3.94"></script>
+<script src="comun/cabeza.js?r=3.95"></script>
 </head>
 <body>
 <a class="saltar" href="#principal">Saltar al contenido</a>
@@ -329,7 +329,7 @@ body{font-variant-numeric:lining-nums tabular-nums}
  </div>
 </div>
 <script>if(EN)document.write('<script src="en-textos.js?v='+(document.querySelector('meta[name="app-version"]')||{content:""}).content+'"><\/script>')</script>
-<script src="comun/inicio.js?r=3.94"></script>
+<script src="comun/inicio.js?r=3.95"></script>
 <script>
 /* ===== Los patrones de Samira Mian, paso a paso (Rosetas · © 2026 Carlos Moreno Otto) =====
    Cada patrón es una pieza (hexágono, rombo o rectángulo) que se repite para formar el mosaico.
@@ -954,7 +954,7 @@ const PATRONES = (function () {
 })();
 if (typeof module !== 'undefined') module.exports = PATRONES;
 </script>
-<script src="comun/kit.js?r=3.94"></script>
+<script src="comun/kit.js?r=3.95"></script>
 <script>
 /* ===== Rosetas · la colección para el motor común (src/patrones) · © 2026 Carlos Moreno Otto =====
    Los «Tutorial Packs» de Samira Mian (PATRONES, en patrones.js), ya en el formato común de patrón. */
@@ -1112,7 +1112,7 @@ const HANKIN = (function () {
 })();
 if (typeof module !== 'undefined') module.exports = HANKIN;
 </script>
-<script src="comun/motor.js?r=3.94"></script>
-<script src="comun/ajustes.js?r=3.94"></script>
+<script src="comun/motor.js?r=3.95"></script>
+<script src="comun/ajustes.js?r=3.95"></script>
 </body>
 </html>

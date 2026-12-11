@@ -7,7 +7,7 @@
   Mosaicos · Lacería con regla y compás (Real Alcázar de Sevilla y la Alhambra)
   © 2026 Carlos Moreno Otto. Todos los derechos reservados.
 -->
-<meta name="app-version" content="3.94">
+<meta name="app-version" content="3.95">
 <meta name="theme-color" content="#1f5f5b" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#15191a" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -53,23 +53,23 @@ body{margin:0;background:var(--paper);color:var(--ink);font:calc(14px * var(--es
 h1{font:600 30px/1.1 Alegreya,Georgia,serif;margin:0;letter-spacing:.2px}
 .cab-info p{margin:6px 0 0;color:var(--muted);max-width:820px}
 
-.stage{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;position:sticky;top:calc(var(--alto-tabs,60px) + 10px)}
+.stage{background:var(--card);border:1px solid var(--line);border-radius:var(--r-m,12px);padding:14px;position:sticky;top:calc(var(--alto-tabs,60px) + 10px)}
 .stage svg{display:block;max-height:calc(100vh - 260px);cursor:crosshair}
 
-button,.chip{font:inherit;border:1px solid var(--line);background:var(--btn);border-radius:7px;padding:6px 10px;cursor:pointer;color:var(--ink)}
+button,.chip{font:inherit;border:1px solid var(--line);background:var(--btn);border-radius:var(--r-s,8px);padding:6px 10px;cursor:pointer;color:var(--ink)}
 button:hover{border-color:#b8b6ad}
 button.on{background:var(--btn-on);color:var(--btn-on-t);border-color:var(--btn-on)}
 aside{display:flex;flex-direction:column;gap:14px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r-m,12px);padding:14px}
 .card h2{font:600 calc(15px * var(--esc)) "Alegreya Sans",system-ui,sans-serif;color:var(--ink);margin:0 0 10px} /* 3.44: sin mayúsculas espaciadas */
 
-input[type=color]{width:30px;height:28px;border:1px solid var(--line);border-radius:6px;padding:1px;background:var(--btn);cursor:pointer}
+input[type=color]{width:30px;height:28px;border:1px solid var(--line);border-radius:var(--r-s,8px);padding:1px;background:var(--btn);cursor:pointer}
 .row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:7px 0}
 .row label{flex:1}
 
-.hint{color:var(--muted);font-size:12.5px;margin:8px 0 0}
+.hint{color:var(--muted);font-size:13px;margin:8px 0 0}
 input[type=range]{width:130px;accent-color:var(--accent)}
-.msg{font-size:12.5px;color:var(--accent);min-height:18px;margin-top:6px}
+.msg{font-size:13px;color:var(--accent);min-height:18px;margin-top:6px}
 .tabs{display:flex;gap:6px;margin-top:14px}
 /* v2.0: cabecera, vistas, caminos, etapas, glosario */
 /* 3.10: la fila de botones se queda fija arriba, como en las otras tres páginas; el título, la ficha y la introducción suben con la página */
@@ -84,7 +84,7 @@ input[type=range]{width:130px;accent-color:var(--accent)}
 .btn-redondo[hidden]{display:none}
 .cab-top .btn-casa{color:var(--accent)}
 
-.btn-volver{display:inline-flex;align-items:center;gap:2px;min-height:44px;max-width:62%;padding:0 14px 0 6px;border-radius:22px;border:1px solid var(--line);background:var(--btn);color:var(--accent);text-decoration:none;font:500 calc(16px * var(--esc,1))/1.2 "Alegreya Sans",system-ui,sans-serif;flex:none;order:0}
+.btn-volver{display:inline-flex;align-items:center;gap:2px;min-height:44px;max-width:62%;padding:0 14px 0 6px;border-radius:var(--r-xl,22px);border:1px solid var(--line);background:var(--btn);color:var(--accent);text-decoration:none;font:500 calc(16px * var(--esc,1))/1.2 "Alegreya Sans",system-ui,sans-serif;flex:none;order:0}
 .btn-volver svg{flex:none}
 .btn-volver span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .btn-volver[hidden]{display:none}
@@ -94,31 +94,31 @@ input[type=range]{width:130px;accent-color:var(--accent)}
 .vista{padding:10px 28px 28px;max-width:1100px}
 .vista[hidden]{display:none}
 
-.camino{display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;text-decoration:none;color:var(--ink);font:inherit;cursor:pointer;min-height:44px}
+.camino{display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:var(--r-l,16px);padding:16px;text-decoration:none;color:var(--ink);font:inherit;cursor:pointer;min-height:44px}
 .camino:hover{border-color:#b8b6ad}
 .camino.ancho{grid-column:1/-1}
 .camino h2{font:600 calc(23px * var(--esc))/1.15 Alegreya,Georgia,serif;margin:0;color:var(--ink)}
 .camino p{margin:0;color:var(--muted)}
 .cam-n{font-weight:600;color:var(--accent);margin-top:auto}
-.cam-ic svg{width:64px;height:64px;display:block;border-radius:10px}
-.seguir{display:flex;align-items:center;gap:12px;background:var(--accent);color:var(--accent-t);border-radius:14px;padding:12px 14px;text-decoration:none;margin-bottom:14px;min-height:44px}
+.cam-ic svg{width:64px;height:64px;display:block;border-radius:var(--r-m,12px)}
+.seguir{display:flex;align-items:center;gap:12px;background:var(--accent);color:var(--accent-t);border-radius:var(--r-l,16px);padding:12px 14px;text-decoration:none;margin-bottom:14px;min-height:44px}
 .seguir[hidden]{display:none}
-.seguir svg{width:44px;height:44px;border-radius:8px;flex:none;background:#fff}
+.seguir svg{width:44px;height:44px;border-radius:var(--r-s,8px);flex:none;background:#fff}
 .seguir small{display:block;opacity:.85}
 .seguir b{font-size:calc(17px * var(--esc))}
 .grupo-t{font:600 calc(15px * var(--esc)) "Alegreya Sans",system-ui,sans-serif;color:var(--ink);margin:20px 0 8px}
 .lista-c{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:8px}
-.lista-c a{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 12px;text-decoration:none;color:var(--ink);min-height:56px}
+.lista-c a{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:var(--r-m,12px);padding:8px 12px;text-decoration:none;color:var(--ink);min-height:56px}
 .lista-c a:hover{border-color:#b8b6ad}
-.lista-c svg{width:48px;height:48px;flex:none;border-radius:6px}
+.lista-c svg{width:48px;height:48px;flex:none;border-radius:var(--r-s,8px)}
 .lista-c span{flex:1;min-width:0;overflow-wrap:break-word}
 .lista-c small.idx-l{white-space:normal;display:block} /* 3.16: los lugares largos ya no ensanchan la página */
 .lista-c small{color:var(--muted);white-space:nowrap}
 .lista-c small.hecha{color:var(--accent);font-weight:600}
 #v-alicatados .galeria{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px;margin:0;padding:0;overflow:visible}
 #v-alicatados .galeria::after{display:none}
-#v-alicatados .pat{flex-direction:column;align-items:stretch;padding:8px;border-radius:14px;min-height:0}
-#v-alicatados .pat svg{width:100%;height:auto;aspect-ratio:1;border-radius:8px}
+#v-alicatados .pat{flex-direction:column;align-items:stretch;padding:8px;border-radius:var(--r-l,16px);min-height:0}
+#v-alicatados .pat svg{width:100%;height:auto;aspect-ratio:1;border-radius:var(--r-s,8px)}
 #v-alicatados .pat span{padding:2px 4px 4px}
 .etapas button{display:flex;align-items:center;gap:6px}
 .etapas button span{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;font-size:13px;background:var(--line);color:var(--ink)}
@@ -130,7 +130,7 @@ input[type=range]{width:130px;accent-color:var(--accent)}
 .glo dt{font-weight:600;margin-top:12px}
 .glo dd{margin:2px 0 0;color:var(--ink)}
 .glo dd small{display:block;color:var(--muted)}
-#glo-buscar{width:100%;min-height:44px;font:inherit;padding:6px 12px;border:1px solid var(--line);border-radius:10px;background:var(--btn);color:var(--ink)}
+#glo-buscar{width:100%;min-height:44px;font:inherit;padding:6px 12px;border:1px solid var(--line);border-radius:var(--r-m,12px);background:var(--btn);color:var(--ink)}
 /* v1.6.1: pestañas fijas arriba, acciones bajo el dibujo, chip del paso */
 .barra-tabs{position:sticky;top:var(--alto-cab,0px);z-index:20;background:var(--paper);padding:8px 28px 8px}
 @media (max-width:760px){.barra-tabs{position:static}}
@@ -138,7 +138,7 @@ input[type=range]{width:130px;accent-color:var(--accent)}
 .barra-tabs .tabs{margin-top:0}
 
 .paso-chip{font-size:calc(13px * var(--esc));color:var(--muted);margin:0 0 8px;letter-spacing:.04em}
-.gal-n{margin:12px 0 0;color:var(--muted);font-size:calc(12.5px * var(--esc))}
+.gal-n{margin:12px 0 0;color:var(--muted);font-size:calc(13px * var(--esc))}
 @media (pointer:coarse),(hover:none){.solo-teclado{display:none}}
 .tabs button{padding:8px 14px}
 .tab{display:none}.tab.show{display:grid}
@@ -155,7 +155,7 @@ h1 .sub{display:block;font:500 calc(15px * var(--esc))/1.3 "Alegreya Sans",syste
 
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .card p{margin:0 0 8px}
-.tip{background:var(--tipbg);border-radius:7px;padding:8px 10px;font-size:calc(13px * var(--esc));color:var(--tipt)}
+.tip{background:var(--tipbg);border-radius:var(--r-s,8px);padding:8px 10px;font-size:calc(13px * var(--esc));color:var(--tipt)}
 .tip:empty{display:none}
 #tzsvg svg{display:block;max-height:calc(100vh - 250px);margin:auto}
 /* Modo práctica: el dibujo se atenúa y se repasa encima con el dedo o el lápiz */
@@ -178,10 +178,10 @@ button.peligro{border-color:#b5444b;color:#b5444b}
 .metodo{margin-bottom:10px}.tesela{border-top:1px solid var(--line);margin-top:12px;padding-top:10px}.grupo-ts{font:600 calc(15px * var(--esc,1)) "Alegreya Sans",system-ui,sans-serif;margin:0 0 4px}.tsw{display:inline-block;width:20px;height:20px;border-radius:50%;vertical-align:middle}#tssvg.dibujando{touch-action:none;cursor:crosshair}.metodo[hidden]{display:none}.metodo button{flex:1}
 
 /* v2.4: portada con los monumentos */
-.btn-pill{min-height:44px;padding:0 16px;border-radius:22px;border:1px solid var(--line);background:var(--btn);color:var(--ink);font:500 calc(15px * var(--esc,1)) "Alegreya Sans",system-ui,sans-serif;flex:none}
+.btn-pill{min-height:44px;padding:0 16px;border-radius:var(--r-xl,22px);border:1px solid var(--line);background:var(--btn);color:var(--ink);font:500 calc(15px * var(--esc,1)) "Alegreya Sans",system-ui,sans-serif;flex:none}
 .cab-fija:has(.en-inicio)+.cab-info{padding:0}.cab-fija:has(.en-inicio)+.cab-info h1{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .monus{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin-bottom:14px}
-.monu{display:flex;flex-direction:column;border-radius:16px;overflow:hidden;background:var(--card);border:1px solid var(--line);text-decoration:none;color:var(--ink)}
+.monu{display:flex;flex-direction:column;border-radius:var(--r-l,16px);overflow:hidden;background:var(--card);border:1px solid var(--line);text-decoration:none;color:var(--ink)}
 .monu:hover{border-color:#b8b6ad}
 .monu-img svg{display:block;width:100%;height:110px}
 .monu-col{display:block;height:110px;background:var(--col) center/110px 110px repeat-x}
@@ -189,12 +189,12 @@ button.peligro{border-color:#b5444b;color:#b5444b}
 .monu-txt h2{font:600 calc(24px * var(--esc,1))/1.1 Alegreya,Georgia,serif;margin:0}
 .monu-txt small{color:var(--muted);font-size:calc(14px * var(--esc,1))}
 .accesos{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.acceso{display:flex;align-items:center;gap:10px;min-height:64px;padding:10px 12px;border-radius:14px;background:var(--card);border:1px solid var(--line);text-decoration:none;color:var(--ink)}
+.acceso{display:flex;align-items:center;gap:10px;min-height:64px;padding:10px 12px;border-radius:var(--r-l,16px);background:var(--card);border:1px solid var(--line);text-decoration:none;color:var(--ink)}
 .acceso b{display:block;font-weight:600}.acceso small{color:var(--muted)}
-.acc-ic svg{width:40px;height:40px;display:block;border-radius:8px;flex:none}
+.acc-ic svg{width:40px;height:40px;display:block;border-radius:var(--r-s,8px);flex:none}
 @media (max-width:520px){.accesos{grid-template-columns:1fr}}
 .leyenda-paso{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:8px 0 0;font-size:calc(13px * var(--esc,1));color:var(--muted)}.leyenda-paso[hidden]{display:none}
-.lp-prev,.lp-act{display:inline-block;width:28px;border-radius:2px}.lp-prev{height:2px;background:#a7a196}.lp-act{height:5px;background:#1d4ed8;margin-left:10px}
+.lp-prev,.lp-act{display:inline-block;width:28px;border-radius:var(--r-xs,4px)}.lp-prev{height:2px;background:#a7a196}.lp-act{height:5px;background:#1d4ed8;margin-left:10px}
 .capas{display:grid}
 
 details.tesela>summary{list-style:none;cursor:pointer;min-height:44px;display:flex;align-items:center;gap:8px;font:600 calc(15px * var(--esc,1)) "Alegreya Sans",system-ui,sans-serif}
@@ -205,23 +205,23 @@ details.tesela>summary small{font-weight:400;color:var(--muted)}.capas>*{grid-ar
 .row[hidden]{display:none}
 .galeria{display:flex;gap:8px;overflow-x:auto;margin:6px -76px 0 -28px;padding:2px 28px 6px;scroll-padding:0 28px;scrollbar-width:thin}
 .galeria::after{content:'';flex:none;width:20px}
-.pat{display:flex;align-items:center;gap:9px;flex:none;text-align:left;padding:6px 12px 6px 6px;border-radius:10px;min-height:60px}
-.pat svg{width:48px;height:48px;border-radius:6px;flex:none;background:#fff;display:block}
+.pat{display:flex;align-items:center;gap:9px;flex:none;text-align:left;padding:6px 12px 6px 6px;border-radius:var(--r-m,12px);min-height:60px}
+.pat svg{width:48px;height:48px;border-radius:var(--r-s,8px);flex:none;background:#fff;display:block}
 .pat span{display:flex;flex-direction:column;line-height:1.2}
 .pat small{color:var(--muted);font-size:calc(13px * var(--esc))}
 .pat.on small{color:inherit;opacity:.8}
-footer{padding:0 28px 30px;color:var(--muted);font-size:12.5px;max-width:900px}
+footer{padding:0 28px 30px;color:var(--muted);font-size:13px;max-width:900px}
 
 /* ===== Tema oscuro (Automático sigue al móvil) ===== */
 :root[data-tema="oscuro"]{--paper:#15191a;--ink:#ece7dc;--muted:#a59e92;--line:#323a39;--card:#1d2324;--accent:#6cbdb4;--btn:#262d2e;--btn-on:#ece7dc;--btn-on-t:#15191a;--tipbg:#262d2e;--tipt:#d8d2c6;--accent-t:#0f1f1d;color-scheme:dark}
 @media (prefers-color-scheme:dark){:root:not([data-tema="claro"]){--paper:#15191a;--ink:#ece7dc;--muted:#a59e92;--line:#323a39;--card:#1d2324;--accent:#6cbdb4;--btn:#262d2e;--btn-on:#ece7dc;--btn-on-t:#15191a;--tipbg:#262d2e;--tipt:#d8d2c6;--accent-t:#0f1f1d;color-scheme:dark}}
 /* El dibujo siempre sobre papel claro, como en el cuaderno */
-#tzsvg{background:#fffdf8;border-radius:6px}
+#tzsvg{background:#fffdf8;border-radius:var(--r-s,8px)}
 /* ===== Tamaño de letra ===== */
 :root[data-letra="grande"]{--esc:1.14}:root[data-letra="muy-grande"]{--esc:1.3}
 /* v1.6.2 (guía de Apple): en pantallas táctiles el texto parte de unos 17 pt y sigue el tamaño de texto del sistema (lo ajusta el JS) */
 @media (pointer:coarse){:root{--esc:var(--esc-sis,1.2)}:root[data-letra="grande"]{--esc:calc(var(--esc-sis,1.2) * 1.15)}:root[data-letra="muy-grande"]{--esc:calc(var(--esc-sis,1.2) * 1.3)}}
-.card h2:not(.steph){font-size:calc(13px * var(--esc))}.hint,.msg,footer{font-size:calc(12.5px * var(--esc))}
+.card h2:not(.steph){font-size:calc(13px * var(--esc))}.hint,.msg,footer{font-size:calc(13px * var(--esc))}
 /* ===== Accesibilidad: foco visible, botones de 44 pt en pantallas táctiles, movimiento reducido ===== */
 button:focus-visible,input:focus-visible{outline:3px solid #e0a526;outline-offset:2px}
 @media (pointer:coarse){button{min-height:44px;min-width:44px}.dots button{width:44px;height:44px}input[type=color]{width:44px;height:44px}input[type=checkbox]{width:28px;height:28px}.row{min-height:44px;margin:2px 0}.row label{padding:10px 0}input[type=range]{height:44px;width:150px}}
@@ -243,8 +243,8 @@ button:focus-visible,input:focus-visible{outline:3px solid #e0a526;outline-offse
 button.prim{background:var(--accent);color:var(--accent-t);border-color:var(--accent);font-weight:600}
 button:disabled{opacity:.55}
 @media (min-width:640px){.dlg{align-items:center;padding:20px}}
-.hoja{position:relative;background:var(--card);color:var(--ink);width:100%;max-width:520px;max-height:90vh;overflow:auto;border-radius:18px 18px 0 0;padding:22px 20px calc(18px + env(safe-area-inset-bottom));box-shadow:0 -10px 40px rgba(0,0,0,.25)}
-@media (min-width:640px){.hoja{border-radius:18px}}
+.hoja{position:relative;background:var(--card);color:var(--ink);width:100%;max-width:520px;max-height:90vh;overflow:auto;border-radius:var(--r-l,16px) 18px 0 0;padding:22px 20px calc(18px + env(safe-area-inset-bottom));box-shadow:0 -10px 40px rgba(0,0,0,.25)}
+@media (min-width:640px){.hoja{border-radius:var(--r-l,16px)}}
 @media (prefers-reduced-motion:no-preference){.hoja{animation:sube .22s ease-out}@keyframes sube{from{transform:translateY(30px);opacity:0}}}
 .hoja h2{font:600 calc(26px * var(--esc))/1.1 Alegreya,Georgia,serif;margin:0 50px 6px 0}
 .hoja .x{position:absolute;top:12px;right:12px;width:44px;height:44px;border-radius:50%;padding:0;font-size:16px}
@@ -254,17 +254,17 @@ button:disabled{opacity:.55}
 .ops{display:flex;gap:6px;flex-wrap:wrap}
 .ops button{min-height:44px;padding:8px 14px}
 .acerca{display:flex;gap:12px;align-items:center}
-.acerca img{width:56px;height:56px;border-radius:13px;flex:none}
+.acerca img{width:56px;height:56px;border-radius:var(--r-m,12px);flex:none}
 .muted{color:var(--muted)}
 .listo{width:100%;min-height:48px;margin-top:6px;background:var(--accent);color:var(--accent-t);border-color:var(--accent);font-weight:600}
 #nov-lista h4{margin:12px 0 4px;color:var(--accent)}
 #nov-lista ul{margin:0;padding-left:20px}
-.barra-act{position:fixed;left:50%;top:calc(12px + env(safe-area-inset-top));transform:translateX(-50%);z-index:60;background:var(--accent);color:var(--accent-t);padding:10px 18px;border-radius:12px;font-weight:600;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.barra-act{position:fixed;left:50%;top:calc(12px + env(safe-area-inset-top));transform:translateX(-50%);z-index:60;background:var(--accent);color:var(--accent-t);padding:10px 18px;border-radius:var(--r-m,12px);font-weight:600;box-shadow:0 8px 24px rgba(0,0,0,.25)}
 .barra-act[hidden]{display:none}
 /* ===== Iconos de trazo (v2.7) ===== */
 .stage{z-index:4}
 /* ===== Portada de cada alicatado (v2.7) ===== */
-.ficha{display:grid;grid-template-columns:1fr;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--card);margin:6px 0 14px}
+.ficha{display:grid;grid-template-columns:1fr;border:1px solid var(--line);border-radius:var(--r-l,16px);overflow:hidden;background:var(--card);margin:6px 0 14px}
 .ficha-img{background:#161616}.ficha-img svg{display:block;width:100%;height:clamp(96px,22vw,170px)}
 .ficha-datos{list-style:none;margin:0;padding:10px 14px 12px;display:grid;grid-template-columns:1fr;gap:6px;font-size:calc(14.5px * var(--esc,1));color:var(--ink)}
 .ficha-datos li{display:flex;gap:9px;align-items:flex-start;line-height:1.35}
@@ -283,7 +283,7 @@ button:disabled{opacity:.55}
 ul.libros{margin:6px 0 8px;padding-left:1.1em}ul.libros li{margin:4px 0}
 /* ===== Galería con datos (v2.8) ===== */
 #v-alicatados .pat b{font:600 calc(20px * var(--esc,1))/1.15 Alegreya,Georgia,serif}
-.pat-datos{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:6px;font-size:calc(12.5px * var(--esc,1));color:var(--muted)}
+.pat-datos{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:6px;font-size:calc(13px * var(--esc,1));color:var(--muted)}
 .pat-datos>span{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
 .pat .pat-datos svg.ic,#v-alicatados .pat .pat-datos svg.ic{width:1.1em;height:1.1em;margin:0;aspect-ratio:auto;border-radius:0;background:none;flex:none}
 .pat-datos .dif{letter-spacing:1px;color:var(--ink);font-size:.8em}
@@ -295,15 +295,15 @@ ul.libros{margin:6px 0 8px;padding-left:1.1em}ul.libros li{margin:4px 0}
 #tzsvg{overflow:hidden;touch-action:pan-y}
 #tzsvg.ampliado{touch-action:none;cursor:grab}
 .zoom-ui{display:flex;justify-content:flex-end;gap:6px;margin:-48px 6px 8px 0;position:relative;z-index:3;pointer-events:none;height:40px}
-.zoom-ui button{pointer-events:auto;min-width:40px;height:40px;padding:0 12px;border-radius:20px;font:600 calc(15px * var(--esc,1)) "Alegreya Sans",system-ui,sans-serif;background:var(--card);border:1px solid var(--line);box-shadow:0 2px 6px rgba(0,0,0,.15);color:var(--ink)}
+.zoom-ui button{pointer-events:auto;min-width:40px;height:40px;padding:0 12px;border-radius:var(--r-xl,22px);font:600 calc(15px * var(--esc,1)) "Alegreya Sans",system-ui,sans-serif;background:var(--card);border:1px solid var(--line);box-shadow:0 2px 6px rgba(0,0,0,.15);color:var(--ink)}
 .zoom-ui button[data-z=mas],.zoom-ui button[data-z=menos]{font-size:20px;padding:0;width:40px}
-@media (pointer:coarse){.zoom-ui{height:44px;margin-top:-52px}.zoom-ui button{min-width:44px;height:44px;border-radius:22px}.zoom-ui button[data-z=mas],.zoom-ui button[data-z=menos]{width:44px}}
+@media (pointer:coarse){.zoom-ui{height:44px;margin-top:-52px}.zoom-ui button{min-width:44px;height:44px;border-radius:var(--r-xl,22px)}.zoom-ui button[data-z=mas],.zoom-ui button[data-z=menos]{width:44px}}
 .pat.on .pat-datos,.pat.on .pat-datos .dif{color:inherit}
 /* ===== En papel (v2.8) ===== */
 
 .pat .pat-datos{flex-direction:row;line-height:1.3}.pat .pat-datos>span{flex-direction:row;padding:0}
 /* ===== Medidas en papel en Trazar (v2.9) ===== */
-.medpapel{margin:10px 0 0;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--paper);font-size:calc(14px * var(--esc,1))}
+.medpapel{margin:10px 0 0;padding:10px 12px;border:1px solid var(--line);border-radius:var(--r-m,12px);background:var(--paper);font-size:calc(14px * var(--esc,1))}
 .medpapel .mp-t{margin:0 0 4px;display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px}.medpapel .mp-t span{color:var(--muted)}
 .medpapel .mp-t svg.ic{margin:0}
 .medpapel ul{margin:0;padding-left:1.1em}.medpapel li{margin:2px 0}
@@ -319,14 +319,14 @@ button.enlace{background:none;border:0;padding:0 2px;min-height:0;color:var(--ac
 :root[data-monu] .ficha{border-top:5px solid var(--accent)}
 :root[data-monu] #titulo .sub{color:var(--accent)}
 :root[data-monu] #v-alicatados .pat.on{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
-.mini-hueco{display:block;width:48px;height:48px;border-radius:6px;background:linear-gradient(110deg,var(--line) 30%,var(--paper) 50%,var(--line) 70%);background-size:200% 100%;flex:none}
-#v-alicatados .pat .mini-hueco{width:100%;height:auto;aspect-ratio:1;border-radius:8px}
+.mini-hueco{display:block;width:48px;height:48px;border-radius:var(--r-s,8px);background:linear-gradient(110deg,var(--line) 30%,var(--paper) 50%,var(--line) 70%);background-size:200% 100%;flex:none}
+#v-alicatados .pat .mini-hueco{width:100%;height:auto;aspect-ratio:1;border-radius:var(--r-s,8px)}
 @media (prefers-reduced-motion:no-preference){.mini-hueco{animation:brillo 1.2s linear infinite}@keyframes brillo{to{background-position:-200% 0}}}
 /* letras de los puntos de un paso (n.º 31, paso 5): solo en su paso, no en los siguientes */
 .previo .solo-paso{display:none}
 
 /* v2.14: dibujo de las figuras en el glosario */
-.glo-fig{margin:8px 0 4px;display:flex;align-items:center;gap:12px}.glo-img{flex:none;width:112px;height:112px;border-radius:10px;overflow:hidden;border:1px solid var(--line)}.glo-img svg{display:block;width:100%;height:100%}.glo-fig figcaption{font-size:calc(13.5px * var(--esc,1));color:var(--muted)}
+.glo-fig{margin:8px 0 4px;display:flex;align-items:center;gap:12px}.glo-img{flex:none;width:112px;height:112px;border-radius:var(--r-m,12px);overflow:hidden;border:1px solid var(--line)}.glo-img svg{display:block;width:100%;height:100%}.glo-fig figcaption{font-size:calc(14px * var(--esc,1));color:var(--muted)}
 /* ===== v2.15: usabilidad en el móvil (revisión del 26-11-2026) ===== */
 /* El aviso de instalar deja sitio debajo: nada queda tapado al final de la página */
 body{padding-bottom:calc(env(safe-area-inset-bottom) + var(--ik-alto,0px))}
@@ -386,7 +386,7 @@ html{scroll-padding-top:var(--fijo,0px)}
 @media (min-width:700px){.ficha{margin-bottom:10px}.ficha-img svg{min-height:118px}.ficha-datos{padding:10px 18px;gap:4px}}
 
 /* v2.17: progreso de cada alicatado (icono y texto) y casillas del taller */
-.pat-hecho{display:flex;flex-direction:row!important;flex-wrap:wrap;gap:4px 10px;margin-top:6px;font-size:calc(12.5px * var(--esc,1));font-weight:600;color:var(--ink)}
+.pat-hecho{display:flex;flex-direction:row!important;flex-wrap:wrap;gap:4px 10px;margin-top:6px;font-size:calc(13px * var(--esc,1));font-weight:600;color:var(--ink)}
 .pat-hecho>span{display:inline-flex;flex-direction:row!important;align-items:center;gap:3px;padding:0!important}
 .pat .pat-hecho svg.ic,#v-alicatados .pat .pat-hecho svg.ic{width:1.15em;height:1.15em;margin:0;aspect-ratio:auto;border-radius:0;background:none;flex:none;stroke-width:2.6}
 .pat.on .pat-hecho{color:inherit}
@@ -394,7 +394,7 @@ html{scroll-padding-top:var(--fijo,0px)}
 .hecho-fila label{font-weight:600}
 
 /* v2.18: «Comprueba antes de seguir» y «Entintar» */
-.comprueba{margin:10px 0 0;padding:10px 12px;border:2px solid var(--ink);border-radius:10px;background:var(--paper);font-size:calc(14px * var(--esc,1))}
+.comprueba{margin:10px 0 0;padding:10px 12px;border:2px solid var(--ink);border-radius:var(--r-m,12px);background:var(--paper);font-size:calc(14px * var(--esc,1))}
 .comprueba[hidden]{display:none}
 .comprueba .ok-t{margin:0 0 4px;display:flex;align-items:center;gap:6px}.comprueba .ok-t svg.ic{margin:0;stroke-width:2.6}
 .comprueba ul{margin:0;padding-left:1.1em}.comprueba li{margin:3px 0}
@@ -406,23 +406,23 @@ html{scroll-padding-top:var(--fijo,0px)}
 /* v2.18: recorrido para empezar */
 .acceso-ancho{grid-column:1/-1}
 .recorrido{list-style:none;margin:0;padding:0;display:grid;gap:10px}
-.reco{border:1px solid var(--line);border-radius:14px;background:var(--card,var(--paper));overflow:hidden}
+.reco{border:1px solid var(--line);border-radius:var(--r-l,16px);background:var(--card,var(--paper));overflow:hidden}
 .reco.sig{border:2px solid var(--ink)}
 .reco-a{display:flex;gap:12px;align-items:flex-start;padding:10px 12px;color:inherit;text-decoration:none;min-height:64px}
-.reco-a>svg{width:64px;height:64px;border-radius:8px;flex:none;background:#fff}
+.reco-a>svg{width:64px;height:64px;border-radius:var(--r-s,8px);flex:none;background:#fff}
 .reco-txt{display:flex;flex-direction:column;gap:2px;min-width:0}
-.reco-txt>small{color:var(--muted);font-size:calc(12.5px * var(--esc,1))}.reco-sig{color:var(--ink)}
+.reco-txt>small{color:var(--muted);font-size:calc(13px * var(--esc,1))}.reco-sig{color:var(--ink)}
 .reco-txt>b{font:600 calc(20px * var(--esc,1))/1.15 Alegreya,Georgia,serif}
 .reco-que{font-size:calc(14px * var(--esc,1))}
 .reco .pat-datos svg.ic,.reco .pat-hecho svg.ic{width:1.1em;height:1.1em;margin:0;flex:none}
-.reco-antes{margin:0;padding:8px 12px 10px;border-top:1px solid var(--line);font-size:calc(13.5px * var(--esc,1));color:var(--muted)}
+.reco-antes{margin:0;padding:8px 12px 10px;border-top:1px solid var(--line);font-size:calc(14px * var(--esc,1));color:var(--muted)}
 .reco-antes a{color:var(--accent);font-weight:600;display:inline-block;padding:6px 0}
 @media (pointer:coarse){.reco-antes a{padding:12px 0}}
 .reco-antes a{display:block}
-.seguir .seguir-ic{width:44px;height:44px;border-radius:8px;flex:none}
-.lista-c .mis-ic{width:48px;height:48px;flex:none;border-radius:6px}
+.seguir .seguir-ic{width:44px;height:44px;border-radius:var(--r-s,8px);flex:none}
+.lista-c .mis-ic{width:48px;height:48px;flex:none;border-radius:var(--r-s,8px)}
 .lista-c .mis-col{color:var(--muted);font-size:.9em}
-.nuevo-motor{display:flex;gap:10px;align-items:center;margin-top:10px;padding:10px 12px;min-height:44px;border:1px dashed var(--accent);border-radius:10px;text-decoration:none;color:var(--ink)}
+.nuevo-motor{display:flex;gap:10px;align-items:center;margin-top:10px;padding:10px 12px;min-height:44px;border:1px dashed var(--accent);border-radius:var(--r-m,12px);text-decoration:none;color:var(--ink)}
 .nuevo-motor[hidden]{display:none}
 .nuevo-motor small{color:var(--muted)}
 
@@ -438,7 +438,7 @@ html{scroll-padding-top:var(--fijo,0px)}
 #lug-zona button[aria-pressed="true"] { background:var(--accent); color:var(--accent-t); border-color:var(--accent); }
 .mapa-caja {
   position:relative; height:clamp(240px, 30vw, 350px); overflow:hidden;
-  border:1px solid var(--line); border-radius:18px; isolation:isolate;
+  border:1px solid var(--line); border-radius:var(--r-l,16px); isolation:isolate;
 }
 .mapa-caja[data-vista="todo"] { height:auto; aspect-ratio:2.4; }
 .lug-svg, #lug-puntos { position:absolute; inset:0; width:100%; height:100%; }
@@ -453,7 +453,7 @@ html{scroll-padding-top:var(--fijo,0px)}
 #lug-puntos .lug-p:focus-visible { outline:3px solid #1f5f5b; outline-offset:-2px; }
 .lug-insignia {
   display:flex; align-items:center; justify-content:center; gap:4px; min-width:23px; height:23px;
-  padding-inline:5px; background:#fffdf6; border:1px solid #716a56; border-radius:20px; box-shadow:0 1px 3px #22201c3b;
+  padding-inline:5px; background:#fffdf6; border:1px solid #716a56; border-radius:var(--r-xl,22px); box-shadow:0 1px 3px #22201c3b;
 }
 .lug-p.sel .lug-insignia, .lug-p:hover .lug-insignia {
   box-shadow:0 0 0 2px #fffdf6, 0 0 0 4px #1f5f5b;
@@ -464,10 +464,10 @@ html{scroll-padding-top:var(--fijo,0px)}
 .lug-simbolo { display:inline-block; flex:none; width:10px; height:10px; vertical-align:middle; }
 .lug-e { background:#27756e; border-radius:50%; }
 .lug-r { background:#a62931; transform:rotate(45deg) scale(0.82); }
-.lug-m { background:#3155a3; border-radius:1px; }
+.lug-m { background:#3155a3; border-radius:var(--r-xs,4px); }
 .lug-rotulo {
   position:absolute; left:calc(50% + 20px); top:50%; transform:translateY(-50%);
-  padding:0 3px; border-radius:3px; background:#fffdf6e8; color:#27241e;
+  padding:0 3px; border-radius:var(--r-xs,4px); background:#fffdf6e8; color:#27241e;
   font-size:0.76rem; line-height:1.55; font-weight:650; white-space:nowrap; pointer-events:none;
 }
 .lug-rotulo[data-lado="izq"] { left:auto; right:calc(50% + 20px); }
@@ -478,13 +478,13 @@ html{scroll-padding-top:var(--fijo,0px)}
 .lug-leyenda, .lug-lista, .lug-galeria { list-style:none; margin:0; padding:0; }
 .lug-leyenda { display:flex; flex-wrap:wrap; column-gap:1rem; row-gap:0.35rem; padding-inline:0.25rem; font-size:0.88rem; color:var(--muted); }
 .lug-leyenda li { display:flex; align-items:center; gap:0.45rem; }
-.lug-ficha, .lug-ciudades { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:clamp(12px, 3vw, 22px); }
+.lug-ficha, .lug-ciudades { background:var(--card); border:1px solid var(--line); border-radius:var(--r-l,16px); padding:clamp(12px, 3vw, 22px); }
 .lug-ficha { border-top:4px solid var(--accent); }
 #lug-ficha:empty { display:none; }
 .lug-ficha-cab h2, .lug-ciudades h2 { margin:0 0 0.3rem; }
 .lug-ciudades h2 { font-size:1.35rem; }
 .lug-ficha-cab h2 { width:fit-content; font:600 calc(1.45rem * var(--esc))/1.18 Alegreya, Georgia, serif; scroll-margin-top:72px; }
-.lug-ficha-cab h2:focus-visible { outline:2px solid var(--accent); outline-offset:3px; border-radius:3px; }
+.lug-ficha-cab h2:focus-visible { outline:2px solid var(--accent); outline-offset:3px; border-radius:var(--r-xs,4px); }
 .lug-ficha-cab h2 span { color:var(--accent); }
 .lug-ficha-cab p { margin:0; color:var(--muted); font-size:0.9rem; }
 .lug-edificio { margin-top:1rem; }
@@ -495,7 +495,7 @@ html{scroll-padding-top:var(--fijo,0px)}
 .lug-galeria a:hover b, .lug-galeria a:focus-visible b { text-decoration:underline; text-underline-offset:0.18em; }
 .lug-mini {
   width:100%; max-width:192px; aspect-ratio:1; overflow:hidden; display:grid;
-  place-items:center; border-radius:10px; border:1px solid var(--line); background:var(--paper);
+  place-items:center; border-radius:var(--r-m,12px); border:1px solid var(--line); background:var(--paper);
 }
 .lug-mini img, .lug-mini svg { display:block; width:100%; height:100%; object-fit:cover; }
 .lug-galeria small { color:var(--muted); font-size:0.85em; }
@@ -512,7 +512,7 @@ html{scroll-padding-top:var(--fijo,0px)}
 .lug-piezas ul { margin:0; padding:0; list-style:none; }
 .lug-piezas a { display:block; min-height:44px; align-content:center; padding-block:0.2rem; color:var(--accent); }
 .lug-ciudades label { display:block; margin-top:0.65rem; font-size:0.9rem; }
-#lug-buscar { width:min(100%, 28rem); min-height:44px; margin-top:0.35rem; padding:0.45rem 0.65rem; border:1px solid var(--muted); border-radius:8px; background:var(--card); color:var(--ink); }
+#lug-buscar { width:min(100%, 28rem); min-height:44px; margin-top:0.35rem; padding:0.45rem 0.65rem; border:1px solid var(--muted); border-radius:var(--r-s,8px); background:var(--card); color:var(--ink); }
 #lug-resultados { margin:0.65rem 0; }
 .lug-lista li { border-top:1px solid var(--line); }
 .lug-lista button {
@@ -532,7 +532,7 @@ html[data-tema="oscuro"] .lug-tierra { fill:#3a3528; stroke:#83755c; }
 .idx-l{display:block;font-weight:400;margin-top:2px;color:var(--muted)}
 /* 3.14 · Aprender más */
 .sab-grid,.girih{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px;margin-top:10px}
-.sab-grid figure,.girih figure{margin:0}.sab-svg{aspect-ratio:4/3;border-radius:10px;overflow:hidden;background:var(--card);border:1px solid var(--line);color:var(--ink)}
+.sab-grid figure,.girih figure{margin:0}.sab-svg{aspect-ratio:4/3;border-radius:var(--r-m,12px);overflow:hidden;background:var(--card);border:1px solid var(--line);color:var(--ink)}
 .sab-svg svg{width:100%;height:100%;display:block}
 .sab-grid figcaption,.girih figcaption{font-size:.9rem;margin-top:4px}
 .girih svg{width:100%;height:110px;display:block}.gi-p{fill:#f1e4c4;stroke:#8a7a55;stroke-width:.03}.gi-l{fill:none;stroke:#1f5f5b;stroke-width:.07;stroke-linecap:round}
@@ -548,7 +548,7 @@ details.sab2[open]>summary::before{transform:rotate(90deg)}
 .sab2-t{margin:0;font-size:1.15rem}.sab2-h3{font-size:1.02rem;margin:14px 0 4px}
 .sab2-fila{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-start;margin:8px 0}.sab2-fila>*{min-width:0}.sab2-fila figure{margin:0;flex:0 1 240px}
 .sab2-fila figcaption{font-size:.9rem;margin-top:4px}.sab2-fila>div{flex:1 1 220px}
-.sab2-svg{max-width:100%;height:auto;display:block;background:var(--card);border:1px solid var(--line);border-radius:10px;color:var(--ink)}
+.sab2-svg{max-width:100%;height:auto;display:block;background:var(--card);border:1px solid var(--line);border-radius:var(--r-m,12px);color:var(--ink)}
 .sab2-svg .l1{fill:none;stroke:currentColor;stroke-width:1.6}.sab2-svg .l2{fill:none;stroke:var(--muted);stroke-width:1;stroke-dasharray:4 3}
 .sab2-svg .l3{fill:none;stroke:currentColor;stroke-width:2.6}.sab2-svg .pt{fill:currentColor}.sab2-svg .tx{fill:currentColor;font:600 12px "Alegreya Sans",system-ui,sans-serif}
 .sab2-svg .sab2-a{fill:rgba(47,79,163,.14)}.sab2-svg .sab2-b{fill:rgba(201,139,43,.18)}.sab2-svg .sab2-ang{font-size:10px;text-anchor:middle;paint-order:stroke;stroke:var(--card);stroke-width:3px}
@@ -574,22 +574,22 @@ details.sab2[open]>summary::before{transform:rotate(90deg)}
 .mat-comparacion{display:flex;gap:12px;margin:10px 0}.mat-comparacion figure{margin:0;min-width:0}
 .mat-comparacion figcaption{font-size:.92rem;margin-top:4px}
 .mat-chips{list-style:none;padding:0;margin:8px 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:8px}
-.mat-chips li{border:1px solid var(--ink);border-radius:10px;padding:7px 10px;background:var(--card);display:flex;flex-direction:column;min-width:0}
+.mat-chips li{border:1px solid var(--ink);border-radius:var(--r-m,12px);padding:7px 10px;background:var(--card);display:flex;flex-direction:column;min-width:0}
 .mat-chips .mat-no{border-style:dashed;border-color:var(--muted)}.mat-chips span{font-size:.88rem;color:var(--muted)}
 .mat-opcion{display:inline-flex;align-items:center;gap:7px;min-height:44px}
 .mat-giratoria{transform-origin:center;transition:transform .45s ease-out}
 @media (prefers-reduced-motion:reduce){.mat-giratoria{transition:none}}
 .mat-tabla{border-collapse:collapse;width:100%;margin:8px 0;font-size:.95rem}.mat-tabla th,.mat-tabla td{border:1px solid var(--line);padding:6px 8px;text-align:left;overflow-wrap:break-word}.mat-tabla caption{text-align:left;font-weight:600;padding-bottom:4px}
-.sab2 a.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:10px;background:var(--btn);color:var(--ink);text-decoration:none}
+.sab2 a.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:var(--r-m,12px);background:var(--btn);color:var(--ink);text-decoration:none}
 .mp-ir{display:inline-flex;align-items:center;min-height:44px}
 
 /* 3.19 · Dinastías (Saber más) */
 .din{list-style:none;padding:0;margin:6px 0 10px}.din li{margin:0 0 14px}
-.din-eje{position:relative;height:1.3em;font-size:.8rem;color:var(--muted);margin-top:8px}.din-eje span{position:absolute;transform:translateX(-50%)}
-.din-barra{position:relative;height:10px;border:1px solid var(--line);border-radius:5px;background:var(--card)}
-.din-barra i{position:absolute;top:0;bottom:0;background:var(--ink);opacity:.55;border-radius:4px;min-width:3px}
+.din-eje{position:relative;height:1.3em;font-size:.8125rem;color:var(--muted);margin-top:8px}.din-eje span{position:absolute;transform:translateX(-50%)}
+.din-barra{position:relative;height:10px;border:1px solid var(--line);border-radius:var(--r-xs,4px);background:var(--card)}
+.din-barra i{position:absolute;top:0;bottom:0;background:var(--ink);opacity:.55;border-radius:var(--r-xs,4px);min-width:3px}
 .din-t,.din-x,.din-l{margin:3px 0}.din-l{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:.92rem}
-.din-l a{display:inline-flex;align-items:center;min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:22px;background:var(--btn);color:var(--accent);text-decoration:none}
+.din-l a{display:inline-flex;align-items:center;min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:var(--r-xl,22px);background:var(--btn);color:var(--accent);text-decoration:none}
 /* 3.35 · Portada: «Por familias», «Mapa de lugares» y «Saber más» van dentro de «Explorar» */
 .explorar{grid-column:1/-1}
 .explorar>summary{cursor:pointer;list-style:none}
@@ -597,7 +597,7 @@ details.sab2[open]>summary::before{transform:rotate(90deg)}
 .explorar>summary::after{content:"";flex:none;margin-left:auto;margin-right:6px;width:10px;height:10px;border-right:2.5px solid currentColor;border-bottom:2.5px solid currentColor;transform:rotate(45deg) translate(-2px,-2px)}
 .explorar[open]>summary::after{transform:rotate(225deg) translate(-2px,-2px)}
 .explorar>summary:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
-.explorar #ic-explorar svg{width:40px;height:40px;padding:6px;border-radius:8px;background:var(--suave,var(--line));color:var(--accent)}
+.explorar #ic-explorar svg{width:40px;height:40px;padding:6px;border-radius:var(--r-s,8px);background:var(--suave,var(--line));color:var(--accent)}
 .explorar-in{margin-top:10px}
 /* 3.35 · Ficha y presentación del alicatado, debajo del trazado */
 .sobre-ali{margin-top:18px;max-width:820px}
@@ -657,7 +657,7 @@ a.acceso::after{content:"";flex:none;width:9px;height:9px;margin-right:8px;borde
 :root[data-monu] #v-alicatados .pat.on{border-color:var(--line);box-shadow:none}
 /* «Empieza aquí»: el recorrido, destacado con borde grueso (no solo color) y antes de las colecciones */
 .accesos.accesos-inicio{margin:0 0 14px;border-top:0}
-.accesos-inicio .acceso{border:2px solid var(--ink);border-radius:14px;padding:10px 12px;background:var(--card)}
+.accesos-inicio .acceso{border:2px solid var(--ink);border-radius:var(--r-l,16px);padding:10px 12px;background:var(--card)}
 .empieza{display:inline-block;font:700 calc(12px * var(--esc,1))/1.2 "Alegreya Sans",system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;margin-bottom:2px}
 </style>
 <style>:root{--ik-accent:#1f5f5b}</style>
@@ -665,30 +665,30 @@ a.acceso::after{content:"";flex:none;width:9px;height:9px;margin-right:8px;borde
 /* ===== Kit común: ayuda para instalar y aviso amarillo ===== */
 .ik-bg{position:fixed;inset:0;z-index:9999;background:rgba(10,15,25,.55);display:flex;align-items:flex-end;justify-content:center;padding:0}
 @media (min-width:640px){.ik-bg{align-items:center;padding:20px}}
-.ik-sheet{position:relative;background:#fff;color:#1b2430;width:100%;max-width:520px;max-height:88vh;overflow:auto;border-radius:22px 22px 0 0;padding:22px 20px calc(18px + env(safe-area-inset-bottom));font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;text-align:left;box-shadow:0 -10px 40px rgba(0,0,0,.25)}
-@media (min-width:640px){.ik-sheet{border-radius:22px}}
+.ik-sheet{position:relative;background:#fff;color:#1b2430;width:100%;max-width:520px;max-height:88vh;overflow:auto;border-radius:var(--r-xl,22px) 22px 0 0;padding:22px 20px calc(18px + env(safe-area-inset-bottom));font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;text-align:left;box-shadow:0 -10px 40px rgba(0,0,0,.25)}
+@media (min-width:640px){.ik-sheet{border-radius:var(--r-xl,22px)}}
 .ik-sheet h2{margin:0;font-size:20px;line-height:1.2}
 .ik-sheet p{margin:12px 0 0}
 .ik-head{display:flex;align-items:center;gap:12px;padding-right:40px}
-.ik-head img{width:56px;height:56px;border-radius:13px;flex:none}
+.ik-head img{width:56px;height:56px;border-radius:var(--r-m,12px);flex:none}
 .ik-muted{color:#5b6573;font-size:14px}
-.ik-nota{background:#eef3fa;border-radius:12px;padding:8px 12px;font-size:14px}
+.ik-nota{background:#eef3fa;border-radius:var(--r-m,12px);padding:8px 12px;font-size:14px}
 .ik-steps{margin:12px 0 0;padding:0;list-style:none;counter-reset:ik}
 .ik-steps li{counter-increment:ik;position:relative;padding:8px 0 8px 40px;border-top:1px solid #e8ecf1}
 .ik-steps li:first-child{border-top:0}
 .ik-steps li::before{content:counter(ik);position:absolute;left:0;top:7px;width:28px;height:28px;border-radius:50%;background:var(--ik-accent,#1d5fc4);color:#fff;font-weight:700;font-size:14px;display:flex;align-items:center;justify-content:center}
 .ik-ic{width:20px;height:20px;vertical-align:-4px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;color:var(--ik-accent,#1d5fc4)}
 .ik-ic circle{fill:currentColor}
-.ik-kbd{display:inline-block;border:1px solid #c9d1db;border-bottom-width:2px;border-radius:6px;padding:0 6px;font-weight:600;font-size:14px}
+.ik-kbd{display:inline-block;border:1px solid #c9d1db;border-bottom-width:2px;border-radius:var(--r-s,8px);padding:0 6px;font-weight:600;font-size:14px}
 .ik-nav{margin-top:16px}
-.ik-btn{appearance:none;border:0;border-radius:12px;min-height:44px;padding:10px 16px;font:inherit;font-weight:700;background:var(--ik-accent,#1d5fc4);color:#fff;cursor:pointer}
+.ik-btn{appearance:none;border:0;border-radius:var(--r-m,12px);min-height:44px;padding:10px 16px;font:inherit;font-weight:700;background:var(--ik-accent,#1d5fc4);color:#fff;cursor:pointer}
 .ik-nav .ik-btn{width:100%}
 .ik-ghost{background:#eef3fa;color:var(--ik-accent,#1d5fc4);min-height:36px;padding:6px 12px;font-size:14px;margin-top:6px}
 .ik-btn:focus-visible,.ik-x:focus-visible,.ik-bx:focus-visible{outline:3px solid #ffbf47;outline-offset:2px}
 .ik-btn:disabled{opacity:.6}
 .ik-x{position:absolute;top:12px;right:12px;width:44px;height:44px;border:0;border-radius:50%;background:#eef1f5;color:#1b2430;font-size:18px;cursor:pointer}
-.ik-banner{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom));z-index:9000;width:calc(100% - 24px);max-width:520px;display:flex;align-items:center;gap:10px;background:#ffe066;color:#2b2100;border:1.5px solid #e6bf2e;border-radius:14px;padding:8px 4px 8px 10px;box-shadow:0 8px 24px -8px rgba(0,0,0,.35);font:14px/1.3 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;text-align:left}
-.ik-banner img{width:36px;height:36px;border-radius:9px;flex:none}
+.ik-banner{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom));z-index:9000;width:calc(100% - 24px);max-width:520px;display:flex;align-items:center;gap:10px;background:#ffe066;color:#2b2100;border:1.5px solid #e6bf2e;border-radius:var(--r-l,16px);padding:8px 4px 8px 10px;box-shadow:0 8px 24px -8px rgba(0,0,0,.35);font:14px/1.3 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;text-align:left}
+.ik-banner img{width:36px;height:36px;border-radius:var(--r-s,8px);flex:none}
 .ik-banner div{flex:1;min-width:0}
 .ik-banner b{display:block;font-size:15px}
 .ik-banner .ik-btn{background:#2b2100;color:#ffe066;min-height:44px;padding:8px 12px;font-size:14px}
@@ -698,9 +698,9 @@ a.acceso::after{content:"";flex:none;width:9px;height:9px;margin-right:8px;borde
 @media (prefers-reduced-motion:no-preference){.ik-sheet{animation:ik-up .22s ease-out}@keyframes ik-up{from{transform:translateY(30px);opacity:0}}}
 
 /* 3.10: aviso de versión nueva dentro de un dibujo (abajo, sin tapar la cabecera) */
-.ik-nueva{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom));z-index:70;width:min(560px,calc(100% - 24px));display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;padding:12px 12px 12px 16px;border-radius:16px;background:var(--ink,#22201c);color:var(--paper,#f7f7f4);box-shadow:0 10px 30px -10px rgba(0,0,0,.5);font:inherit}
+.ik-nueva{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom));z-index:70;width:min(560px,calc(100% - 24px));display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;padding:12px 12px 12px 16px;border-radius:var(--r-l,16px);background:var(--ink,#22201c);color:var(--paper,#f7f7f4);box-shadow:0 10px 30px -10px rgba(0,0,0,.5);font:inherit}
 .ik-nueva-t{flex:1 1 100%;min-width:0}.ik-nueva-no{margin-left:auto}.ik-nueva-t small{display:block;opacity:.85;font-size:.9em}
-.ik-nueva button{min-height:44px;padding:0 16px;border-radius:22px;font:600 calc(15px * var(--esc,1)) "Alegreya Sans",system-ui,sans-serif;cursor:pointer}
+.ik-nueva button{min-height:44px;padding:0 16px;border-radius:var(--r-xl,22px);font:600 calc(15px * var(--esc,1)) "Alegreya Sans",system-ui,sans-serif;cursor:pointer}
 .ik-nueva-si{background:var(--paper,#f7f7f4);color:var(--ink,#22201c);border:0}
 .ik-nueva-no{background:transparent;color:var(--paper,#f7f7f4);border:1px solid currentColor}
 @media (prefers-reduced-motion:no-preference){.ik-nueva{animation:ik-sube .25s ease-out}@keyframes ik-sube{from{transform:translate(-50%,20px);opacity:0}}}
@@ -714,28 +714,30 @@ a.acceso::after{content:"";flex:none;width:9px;height:9px;margin-right:8px;borde
 .caja .fila{display:flex;align-items:center;gap:8px;min-height:44px;margin:0;cursor:pointer}
 .caja .fila input[type=checkbox]{width:26px;height:26px;flex:none;accent-color:var(--accent)}
 .caja-buscar{display:grid;gap:4px;margin:6px 0 2px}
-.caja-buscar input{min-height:44px;width:100%;box-sizing:border-box;font:inherit;padding:6px 10px;border-radius:10px;border:1px solid var(--line);background:var(--card,#fff);color:var(--ink)}
-.caja-l{max-height:min(360px,50vh);overflow-y:auto;padding:4px 8px;border:1px solid var(--line);border-radius:10px;display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));column-gap:10px}
+.caja-buscar input{min-height:44px;width:100%;box-sizing:border-box;font:inherit;padding:6px 10px;border-radius:var(--r-m,12px);border:1px solid var(--line);background:var(--card,#fff);color:var(--ink)}
+.caja-l{max-height:min(360px,50vh);overflow-y:auto;padding:4px 8px;border:1px solid var(--line);border-radius:var(--r-m,12px);display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));column-gap:10px}
 .caja-l .fila{font-size:calc(14px * var(--esc,1))}
 .caja-l .fila[hidden]{display:none}
-.caja-l i{width:22px;height:22px;border-radius:5px;border:1px solid rgba(0,0,0,.25);flex:none}
+.caja-l i{width:22px;height:22px;border-radius:var(--r-xs,4px);border:1px solid rgba(0,0,0,.25);flex:none}
 .caja-l span{flex:1;min-width:0}
-.caja-l .cl,.muestras .cl{flex:none;min-width:1.6em;text-align:center;font-variant-numeric:tabular-nums;font-weight:700;border:1.5px solid currentColor;border-radius:6px;padding:0 3px;font-size:.85em;line-height:1.35}
+.caja-l .cl,.muestras .cl{flex:none;min-width:1.6em;text-align:center;font-variant-numeric:tabular-nums;font-weight:700;border:1.5px solid currentColor;border-radius:var(--r-s,8px);padding:0 3px;font-size:.85em;line-height:1.35}
 </style>
 <style>
+/* 3.95 · Escala común: cinco radios de esquina (antes, 19 medidas sueltas). La letra no baja de 13 px. */
+:root{--r-xs:4px;--r-s:8px;--r-m:12px;--r-l:16px;--r-xl:22px}
 /* ===== Aspecto común de las cuatro páginas (v3.8, © 2026 Carlos Moreno Otto) =====
    Se incluye la última en index, estrellas, rosetas y alicatados: una sola cabecera, las mismas etapas,
    las mismas tarjetas de lista y la misma portada. Nada depende solo del color: lo elegido lleva además
    relleno, negrita o marca. */
 
 /* --- Cabecera: el mismo botón de volver (texto con flecha) y los mismos botones redondos --- */
-.btn-volver,.volver{border:0;background:none;color:var(--accent);font:600 calc(16px * var(--esc,1))/1.2 "Alegreya Sans",system-ui,sans-serif;padding:8px 6px;min-height:44px;border-radius:10px}
+.btn-volver,.volver{border:0;background:none;color:var(--accent);font:600 calc(16px * var(--esc,1))/1.2 "Alegreya Sans",system-ui,sans-serif;padding:8px 6px;min-height:44px;border-radius:var(--r-m,12px)}
 .btn-volver:hover,.volver:hover{background:var(--suave,var(--tipbg))}
 .btn-redondo,.redondo{border:1px solid var(--line);background:var(--btn);color:var(--ink)}
 
 /* --- Etapas: una fila de partes iguales, siempre enteras a la vista; la elegida, rellena y en negrita --- */
 .etapas,.tabs.etapas{display:grid!important;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);grid-template-columns:none!important;gap:6px;max-width:600px;overflow:visible;padding-bottom:0}
-.etapas button{display:flex;flex-direction:row;align-items:center;justify-content:center;gap:6px;min-width:0;min-height:48px;padding:6px 8px;border-radius:14px;white-space:nowrap;font-weight:500;font-size:min(calc(14px * var(--esc,1)),19px)}
+.etapas button{display:flex;flex-direction:row;align-items:center;justify-content:center;gap:6px;min-width:0;min-height:48px;padding:6px 8px;border-radius:var(--r-l,16px);white-space:nowrap;font-weight:500;font-size:min(calc(14px * var(--esc,1)),19px)}
 .etapas button>span:first-child,.etapas .n{display:inline-grid;place-items:center;flex:none;width:22px;height:22px;border-radius:50%;margin:0;background:var(--suave,var(--line));color:var(--ink);font-size:13px;font-weight:700}
 .etapas button.on,.etapas button[aria-selected="true"],:root[data-monu] .etapas button.on{background:var(--accent);border-color:var(--accent);color:var(--accent-t);font-weight:700}
 .etapas button.on>span:first-child,.etapas button[aria-selected="true"] .n,:root[data-monu] .etapas button.on span{background:var(--accent-t);color:var(--accent)}
@@ -752,8 +754,8 @@ a.acceso::after{content:"";flex:none;width:9px;height:9px;margin-right:8px;borde
 
 /* --- Tarjetas de las listas: miniatura a la izquierda y texto a la derecha, igual en todas las colecciones --- */
 #v-alicatados .galeria,.galeria{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px;margin:0;padding:0;overflow:visible}
-#v-alicatados .pat,.tarjeta{display:grid;grid-template-columns:104px minmax(0,1fr);gap:12px;align-items:center;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px;min-height:0;height:100%;color:var(--ink)}
-#v-alicatados .pat>svg,#v-alicatados .pat>.mini-hueco,.tarjeta>svg{width:104px;height:104px;aspect-ratio:1;border-radius:10px;flex:none}
+#v-alicatados .pat,.tarjeta{display:grid;grid-template-columns:104px minmax(0,1fr);gap:12px;align-items:center;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:var(--r-l,16px);padding:10px;min-height:0;height:100%;color:var(--ink)}
+#v-alicatados .pat>svg,#v-alicatados .pat>.mini-hueco,.tarjeta>svg{width:104px;height:104px;aspect-ratio:1;border-radius:var(--r-m,12px);flex:none}
 .tarjeta>svg{background:var(--d-fondo,#fffdf8);border:1px solid var(--line)}
 /* 3.51: miniatura «tinta sobre papel» de Estrellas y Rosetas: papel crema y tinta oscura también en modo oscuro */
 svg.dib.mini-tinta{background:#fbf7ee;border:1px solid #e0d8c6;color:#2a2620;--line:#d9d0bd}
@@ -770,13 +772,13 @@ svg.dib.mini-tinta .t0{stroke:#2a2620}
 .dib .mf3{fill:color-mix(in srgb,var(--ink) 52%,var(--card))}
 
 /* --- «Seguir donde lo dejaste»: igual en la portada y en cada colección --- */
-.seguir{display:flex;align-items:center;gap:12px;background:var(--accent);color:var(--accent-t);border:0;border-radius:14px;padding:10px 14px;margin:14px 0;text-decoration:none;min-height:60px}
+.seguir{display:flex;align-items:center;gap:12px;background:var(--accent);color:var(--accent-t);border:0;border-radius:var(--r-l,16px);padding:10px 14px;margin:14px 0;text-decoration:none;min-height:60px}
 .seguir small{display:block;color:inherit;opacity:.88}
 .seguir b{font-size:calc(17px * var(--esc,1))}
-.seguir>svg,.seguir .seguir-ic{width:48px;height:48px;flex:none;border-radius:8px;background:#fffdf8;color:#1f1d1a;--d-tinta:#1f1d1a;--card:#fffdf8;--ink:#1f1d1a}
+.seguir>svg,.seguir .seguir-ic{width:48px;height:48px;flex:none;border-radius:var(--r-s,8px);background:#fffdf8;color:#1f1d1a;--d-tinta:#1f1d1a;--card:#fffdf8;--ink:#1f1d1a}
 
 /* --- Portada de cada colección: título y una línea; lo demás, abajo --- */
-.banda{padding:14px 18px;border-radius:16px}
+.banda{padding:14px 18px;border-radius:var(--r-l,16px)}
 .banda p{margin:4px 0 0;font-weight:400;opacity:.95}
 .banda svg{width:84px;height:84px}
 .sobre-col{margin:0 0 8px;color:var(--muted)}
@@ -800,7 +802,7 @@ svg.dib.mini-tinta .t0{stroke:#2a2620}
 
 /* --- Colorear (Mosaicos): cada paleta, una tira ancha con sus colores, como en Estrellas y Rosetas --- */
 .preset{align-items:stretch;gap:6px;padding:8px 10px}
-.preset i{display:flex;gap:0;width:100%;height:22px;border-radius:6px;overflow:hidden;border:1px solid rgba(0,0,0,.3)}
+.preset i{display:flex;gap:0;width:100%;height:22px;border-radius:var(--r-s,8px);overflow:hidden;border:1px solid rgba(0,0,0,.3)}
 .preset i b{flex:1;width:auto;height:auto;border:0;border-radius:0}
 .preset.on i{border-color:rgba(255,255,255,.7)}
 
@@ -826,13 +828,13 @@ summary:has(>svg.ic){display:flex;justify-content:flex-start}
 h2>svg.ic{width:1.05em;height:1.05em}
 h3>svg.ic,legend>svg.ic{width:1.05em;height:1.05em}
 /* --- 3.12: miniaturas de «Aprender a trazar», «Recorrido» y «Mis dibujos», más grandes y del mismo aire que las tarjetas --- */
-.lista-c a{gap:14px;padding:10px 12px;border-radius:14px}
-.lista-c a>svg,.lista-c .mis-ic{width:72px;height:72px;border-radius:10px;background:var(--card);box-shadow:inset 0 0 0 1px var(--line);flex:none}
+.lista-c a{gap:14px;padding:10px 12px;border-radius:var(--r-l,16px)}
+.lista-c a>svg,.lista-c .mis-ic{width:72px;height:72px;border-radius:var(--r-m,12px);background:var(--card);box-shadow:inset 0 0 0 1px var(--line);flex:none}
 #lista-cons .lista-c a>svg{padding:6px}
 #lista-cons .lista-c a>svg :is(line,circle,path,polygon,polyline){vector-effect:non-scaling-stroke;stroke-width:1px}
 #lista-cons .lista-c a>svg [stroke="#1b1b1b"]{stroke-width:1.8px}
 .lista-c a>span{font-weight:500}
-.reco-a>svg{width:104px;height:104px;border-radius:10px}
+.reco-a>svg{width:104px;height:104px;border-radius:var(--r-m,12px)}
 @media (max-width:420px){.reco-a>svg{width:84px;height:84px}}
 .vacio{text-align:center;padding:28px 16px;color:var(--muted)}
 .vacio-ic{width:56px!important;height:56px!important;margin:0 auto 8px!important;display:block;stroke-width:1.3!important}
@@ -840,25 +842,25 @@ h3>svg.ic,legend>svg.ic{width:1.05em;height:1.05em}
 .vacio-a{display:inline-flex;align-items:center;text-decoration:none;color:var(--accent);margin-top:8px}
 /* --- 3.12: marcapáginas calado en «En papel» --- */
 .marca-fila{display:flex;gap:14px;align-items:center;margin-top:12px}
-.marca-caja{flex:none;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px}
+.marca-caja{flex:none;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:var(--r-m,12px);padding:8px}
 .marca-vista{display:block;height:220px;width:auto}
 /* --- 3.12: explorar el ángulo de las estrellas (Hankin) --- */
 .hk-fila{display:flex;justify-content:space-between;align-items:baseline;margin:14px 0 2px;font-weight:600}
 #hk-th{width:100%;min-height:44px;accent-color:var(--accent)}
-.hk-caja{margin-top:10px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);overflow:hidden}
+.hk-caja{margin-top:10px;border:1px solid var(--line);border-radius:var(--r-m,12px);background:var(--card);color:var(--ink);overflow:hidden}
 .hk-svg{display:block;width:100%;height:auto;aspect-ratio:4/3}
 #hk-red button{min-height:44px}
 /* 3.12: lo marcado como oculto queda oculto aunque otra regla le ponga display (Entintar y «En hojas A4 para pegar» se veían) */
 [hidden]{display:none!important}
 /* 3.14 · Colores de la cinta en Pintar (alicatados) */
-.cinta-col{border:1px solid var(--linea,rgba(0,0,0,.18));border-radius:12px;padding:6px 12px 10px;margin:0 0 12px}
+.cinta-col{border:1px solid var(--linea,rgba(0,0,0,.18));border-radius:var(--r-m,12px);padding:6px 12px 10px;margin:0 0 12px}
 .cinta-col legend{font-weight:600;padding:0 4px}
 .ancho-cinta{margin-top:8px}
 /* 3.69 · «¿Cómo la quieres terminar?»: alicatado o lazo, en El objetivo de Trazar. La elegida lleva borde grueso y ✓ (no solo color) */
 .acabado-sel{border:0;padding:0;margin:0 0 12px;min-width:0}
 .acabado-sel legend{font-weight:600;padding:0;margin-bottom:6px}
 .acabado-ops{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.acabado-ops button{display:flex;flex-direction:column;align-items:center;gap:4px;min-height:44px;padding:8px 6px 10px;border:1px solid var(--linea,rgba(0,0,0,.18));border-radius:12px;background:var(--card,transparent);color:inherit;font:inherit;text-align:center;cursor:pointer;position:relative}
+.acabado-ops button{display:flex;flex-direction:column;align-items:center;gap:4px;min-height:44px;padding:8px 6px 10px;border:1px solid var(--linea,rgba(0,0,0,.18));border-radius:var(--r-m,12px);background:var(--card,transparent);color:inherit;font:inherit;text-align:center;cursor:pointer;position:relative}
 .acabado-ops button svg{width:min(96px,100%);height:auto;aspect-ratio:1}
 .acabado-ops button span{display:flex;flex-direction:column;line-height:1.2}
 .acabado-ops button small{opacity:.8}
@@ -867,7 +869,7 @@ h3>svg.ic,legend>svg.ic{width:1.05em;height:1.05em}
 .tambien-lazo{white-space:nowrap}
 .ancho-cinta>div{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 10px}
 .ancho-cinta input{display:block;width:100%;height:44px;margin:0;accent-color:var(--accent)}
-.cinta-c input[type=color]{inline-size:44px;block-size:44px;padding:2px;border-radius:8px;flex:none}
+.cinta-c input[type=color]{inline-size:44px;block-size:44px;padding:2px;border-radius:var(--r-s,8px);flex:none}
 /* 3.14 · Ver la red, juego de simetrías y división exacta */
 .dib .ts-red .ts-redl{stroke:var(--ink);stroke-width:1.6;stroke-dasharray:6 5;vector-effect:non-scaling-stroke;opacity:.7;fill:none}
 .dib .ts-red .ts-nudo{fill:var(--card);stroke:var(--ink);stroke-width:2;vector-effect:non-scaling-stroke}
@@ -878,11 +880,11 @@ h3>svg.ic,legend>svg.ic{width:1.05em;height:1.05em}
 .btn-foto input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer;font-size:0}
 .btn-foto:focus-within{outline:3px solid var(--accent,#1f5f5b);outline-offset:2px}
 .fotos{list-style:none;padding:0;margin:10px 0 0;display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px}
-.fotos figure{margin:0}.fotos img,.fotos-mis img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;display:block}
-.fotos figcaption,.fotos-mis figcaption{font-size:.8rem;color:var(--muted);margin-top:2px}
+.fotos figure{margin:0}.fotos img,.fotos-mis img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:var(--r-m,12px);display:block}
+.fotos figcaption,.fotos-mis figcaption{font-size:.8125rem;color:var(--muted);margin-top:2px}
 .fotos button{min-height:44px;width:100%;margin-top:4px}
 .fotos-mis{display:flex;gap:8px;overflow-x:auto;padding:6px 10px 10px}.fotos-mis figure{margin:0;flex:0 0 84px}
-.cmp-caja{margin-top:8px}.cmp-caja canvas{width:100%;height:auto;border-radius:10px;display:block;cursor:crosshair;touch-action:manipulation}
+.cmp-caja{margin-top:8px}.cmp-caja canvas{width:100%;height:auto;border-radius:var(--r-m,12px);display:block;cursor:crosshair;touch-action:manipulation}
 
 /* 3.17: «Girar el mosaico» baja a dos líneas en pantallas estrechas (a 320 px se salía) */
 .giro .paso{flex-wrap:wrap;row-gap:6px}
@@ -892,23 +894,23 @@ details.plegable>summary::-webkit-details-marker{display:none}
 details.plegable>summary::after{content:"";flex:none;margin-left:auto;width:10px;height:10px;border-right:2.5px solid currentColor;border-bottom:2.5px solid currentColor;transform:rotate(45deg) translate(-2px,-2px);transition:transform .2s}
 details.plegable[open]>summary::after{transform:rotate(225deg) translate(-2px,-2px)}
 details.plegable[open]>summary{margin-bottom:8px}
-details.plegable>summary:focus-visible{outline:3px solid var(--accent);outline-offset:3px;border-radius:6px}
+details.plegable>summary:focus-visible{outline:3px solid var(--accent);outline-offset:3px;border-radius:var(--r-s,8px)}
 @media (prefers-reduced-motion:reduce){details.plegable>summary::after{transition:none}}
 
 /* 3.21 · 6 · Obra: dos campos en fila, la lista de acabado y la vista de la hoja */
 .ob-dos{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .ob-lista{margin:0;padding-left:1.2em}.ob-lista li{margin:6px 0}
-.campo textarea{font:inherit;min-height:88px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--btn);color:var(--ink);width:100%;resize:vertical}
+.campo textarea{font:inherit;min-height:88px;border:1px solid var(--line);border-radius:var(--r-m,12px);padding:8px 10px;background:var(--btn);color:var(--ink);width:100%;resize:vertical}
 .ob-dib{width:100%;height:auto;max-height:70vh}
 .ob-ley{margin:6px 0 0;text-align:center;font-size:.85em}
 
 /* 3.24 · La obra compuesta: la pared a escala, la prueba de valores (dos imágenes y la escala de claro a oscuro) */
-.ob-pared{width:100%;height:auto;display:block;border-radius:10px;border:1px solid var(--line)}
-.mk-props{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}.mk-props li{display:flex;flex-direction:column;gap:6px;border:1px solid var(--line);border-radius:10px;padding:8px}.mk-props img{width:100%;height:120px;object-fit:contain;background:#3a362f;border-radius:6px;padding:6px;box-sizing:border-box}.mk-props div{display:flex;flex-direction:column;gap:4px;flex:1}.mk-props span{font-size:.85em;color:var(--muted)}.mk-props button{margin-top:auto;min-height:44px}
+.ob-pared{width:100%;height:auto;display:block;border-radius:var(--r-m,12px);border:1px solid var(--line)}
+.mk-props{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}.mk-props li{display:flex;flex-direction:column;gap:6px;border:1px solid var(--line);border-radius:var(--r-m,12px);padding:8px}.mk-props img{width:100%;height:120px;object-fit:contain;background:#3a362f;border-radius:var(--r-s,8px);padding:6px;box-sizing:border-box}.mk-props div{display:flex;flex-direction:column;gap:4px;flex:1}.mk-props span{font-size:.85em;color:var(--muted)}.mk-props button{margin-top:auto;min-height:44px}
 .ob-valores{display:grid;grid-template-columns:1fr 1fr;gap:10px}.ob-valores figure{margin:0;text-align:center}
-.ob-valores img{width:100%;height:auto;max-height:42vh;object-fit:contain;display:block;border:1px solid var(--line);border-radius:6px;background:#fffdf8}.ob-valores figcaption{font-size:.85em;color:var(--muted);margin-top:4px}
+.ob-valores img{width:100%;height:auto;max-height:42vh;object-fit:contain;display:block;border:1px solid var(--line);border-radius:var(--r-s,8px);background:#fffdf8}.ob-valores figcaption{font-size:.85em;color:var(--muted);margin-top:4px}
 .ob-escala{list-style:none;margin:10px 0 0;padding:0}.ob-escala li{display:grid;grid-template-columns:28px 28px 1fr auto;gap:8px;align-items:center;margin:4px 0}
-.ob-muestra{display:block;width:28px;height:28px;border-radius:6px;border:1px solid var(--line)}
+.ob-muestra{display:block;width:28px;height:28px;border-radius:var(--r-s,8px);border:1px solid var(--line)}
 
 /* 3.27 · Las mismas casillas en todas las etapas (en Trazar eran las pequeñas del navegador): 24 px y del color de la app;
    la fila entera (label) es la zona de toque */
@@ -939,8 +941,8 @@ details.plegable.maq{margin-top:14px;border-top:1px solid var(--line,#d9d2c3);pa
 @media (prefers-reduced-motion:reduce){@view-transition{navigation:none}}
 /* 3.40 · Pintar en pestañas (Paletas · Pincel · Mis acuarelas · Plan): la elegida, con fondo de tarjeta, letra en negrita y una
    raya gruesa debajo (forma y grosor, no solo color). En el móvil, la barra se queda pegada bajo el dibujo fijo. */
-.pp-pest{display:grid;grid-template-columns:repeat(var(--n,4),minmax(0,1fr));gap:4px;padding:4px;margin:0 0 10px;background:var(--paper);border:1px solid var(--line);border-radius:14px}
-.pp-pest button{min-height:44px;min-width:0;padding:4px 4px 6px;border:0;border-radius:10px;background:transparent;color:var(--ink);font-weight:500;line-height:1.15;white-space:normal;box-shadow:none}
+.pp-pest{display:grid;grid-template-columns:repeat(var(--n,4),minmax(0,1fr));gap:4px;padding:4px;margin:0 0 10px;background:var(--paper);border:1px solid var(--line);border-radius:var(--r-l,16px)}
+.pp-pest button{min-height:44px;min-width:0;padding:4px 4px 6px;border:0;border-radius:var(--r-m,12px);background:transparent;color:var(--ink);font-weight:500;line-height:1.15;white-space:normal;box-shadow:none}
 .pp-pest button[aria-selected="true"]{background:var(--card);font-weight:800;box-shadow:inset 0 -4px 0 var(--accent),0 0 0 1px var(--line)}
 .pp-panel>section.tarj:first-child{margin-top:0}
 .pp-msg:empty{display:none}
@@ -949,7 +951,7 @@ details.plegable.maq{margin-top:14px;border-top:1px solid var(--line,#d9d2c3);pa
 html:has(.pp-pest){scroll-padding-top:calc(var(--cab,60px) + var(--fijo,0px) + var(--pp-alto,0px) + 8px)}
 /* 3.42 · Mi obra, paso a paso: el paso hecho lleva ✓ y tachado suave; el de ahora, una raya gruesa a la izquierda (forma, no color) */
 .cm-lista{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px}
-.cm-paso{display:flex;align-items:flex-start;gap:8px;padding:8px 10px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+.cm-paso{display:flex;align-items:flex-start;gap:8px;padding:8px 10px;border:1px solid var(--line);border-radius:var(--r-m,12px);background:var(--card)}
 .cm-paso label{flex:1;margin:0;align-items:flex-start;gap:10px}
 .cm-paso input{width:22px;height:22px;margin:2px 0 0;flex:none}
 .cm-paso.hecho b{text-decoration:line-through;text-decoration-thickness:1px;opacity:.75}
@@ -962,7 +964,7 @@ html:has(.pp-pest){scroll-padding-top:calc(var(--cab,60px) + var(--fijo,0px) + v
 html.ml-abierta,html.ml-abierta body{overflow:hidden}
 .ml{position:fixed;inset:0;z-index:1000;background:#fff;color:#111;display:flex;flex-direction:column;touch-action:pan-x pan-y}
 .ml-barra{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:calc(6px + env(safe-area-inset-top)) calc(8px + env(safe-area-inset-right)) 6px calc(8px + env(safe-area-inset-left));background:#f2f2f2;border-bottom:1px solid #ccc}
-.ml-b{min-height:44px;min-width:44px;padding:0 12px;border:1px solid #888;border-radius:10px;background:#fff;color:#111;font:inherit;font-size:15px}
+.ml-b{min-height:44px;min-width:44px;padding:0 12px;border:1px solid #888;border-radius:var(--r-m,12px);background:#fff;color:#111;font:inherit;font-size:15px}
 .ml-b[aria-pressed="true"]{background:#111;color:#fff;border-color:#111;font-weight:700}
 .ml-b:focus-visible{outline:3px solid #111;outline-offset:2px}
 .ml-pos{font-size:14px;color:#333;margin-left:auto}
@@ -988,10 +990,10 @@ html.ml-abierta,html.ml-abierta body{overflow:hidden}
   main#principal{padding-top:6px}
 }
 /* 3.42 · El botón «Glosario» con su nombre, igual en las cuatro páginas */
-#cab a#btn-glo.btn-pill{display:inline-grid;place-items:center;min-height:44px;padding:0 16px;border-radius:22px;border:1px solid var(--line);background:var(--btn,var(--card));color:var(--ink);font:500 calc(15px * var(--esc,1)) "Alegreya Sans",system-ui,sans-serif;flex:none;text-decoration:none}
+#cab a#btn-glo.btn-pill{display:inline-grid;place-items:center;min-height:44px;padding:0 16px;border-radius:var(--r-xl,22px);border:1px solid var(--line);background:var(--btn,var(--card));color:var(--ink);font:500 calc(15px * var(--esc,1)) "Alegreya Sans",system-ui,sans-serif;flex:none;text-decoration:none}
 /* 3.42 · Enlace con aspecto de botón (Ajustes › Copia de seguridad) y aviso de copia en la portada (con borde grueso, no solo color) */
-.ops a.btn-enlace{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:12px;background:var(--btn,var(--card));color:var(--ink);text-decoration:none;font-weight:500}
-.aviso-copia{margin:12px 0;padding:12px 14px;border:2px solid var(--ink);border-radius:14px;background:var(--card)}
+.ops a.btn-enlace{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:var(--r-m,12px);background:var(--btn,var(--card));color:var(--ink);text-decoration:none;font-weight:500}
+.aviso-copia{margin:12px 0;padding:12px 14px;border:2px solid var(--ink);border-radius:var(--r-l,16px);background:var(--card)}
 .aviso-copia h2{font:700 calc(16px * var(--esc,1))/1.3 "Alegreya Sans",system-ui,sans-serif;margin:0 0 4px}
 .aviso-copia p{margin:0 0 8px}
 
@@ -1043,7 +1045,7 @@ button.peligro{border:3px solid currentColor;font-weight:800}
 
 /* 3.79 · «Empezar de cero» siempre a la vista, bajo las etapas: borde grueso del color de la app para que no pase desapercibido */
 .cero-fila{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 10px}
-.cero-fila button{min-height:44px;padding:6px 16px;border-radius:14px;font-weight:700;font-size:min(calc(14px * var(--esc,1)),17px)}
+.cero-fila button{min-height:44px;padding:6px 16px;border-radius:var(--r-l,16px);font-weight:700;font-size:min(calc(14px * var(--esc,1)),17px)}
 .cero-fila .cero-ya{background:transparent;color:var(--ink);border:2px solid var(--accent)}
 .cero-fila .cero-ya.peligro{border-width:3px;border-color:currentColor}
 .cero-fila .muted{font-size:min(calc(13px * var(--esc,1)),16px)}
@@ -1058,8 +1060,8 @@ button.peligro{border:3px solid currentColor;font-weight:800}
 /* 3.92 · La flecha de volver es la misma en todas las páginas (antes, «‹» en Estrellas, Rosetas y las etapas) */
 .volver .flecha{vertical-align:-5px;margin:0 2px 0 -4px;flex:none}
 /* 3.92 · Aviso de «No se ha podido guardar» (almacenamiento lleno) */
-.aviso-guardar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));z-index:90;width:min(94vw,520px);display:flex;gap:10px;align-items:flex-start;background:var(--card,#fff);color:var(--ink,#222);border:2px solid currentColor;border-radius:14px;padding:12px 12px 12px 16px;box-shadow:0 10px 30px -10px rgba(0,0,0,.45);font:calc(15px * var(--esc,1))/1.4 "Alegreya Sans",system-ui,sans-serif}
-.aviso-guardar p{margin:0;flex:1}.aviso-guardar button{min-width:44px;min-height:44px;border-radius:12px;flex:none}
+.aviso-guardar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));z-index:90;width:min(94vw,520px);display:flex;gap:10px;align-items:flex-start;background:var(--card,#fff);color:var(--ink,#222);border:2px solid currentColor;border-radius:var(--r-l,16px);padding:12px 12px 12px 16px;box-shadow:0 10px 30px -10px rgba(0,0,0,.45);font:calc(15px * var(--esc,1))/1.4 "Alegreya Sans",system-ui,sans-serif}
+.aviso-guardar p{margin:0;flex:1}.aviso-guardar button{min-width:44px;min-height:44px;border-radius:var(--r-m,12px);flex:none}
 /* 3.93 · Móvil apaisado (poca altura): título y etapas en franjas finas, para que el dibujo, fijo a la izquierda, use casi toda la altura */
 @media (orientation:landscape) and (max-height:500px){
   .cab{padding-top:calc(2px + env(safe-area-inset-top));padding-bottom:2px}
@@ -1080,14 +1082,14 @@ button.peligro{border:3px solid currentColor;font-weight:800}
 /* 3.94 · Barra de abajo con los cuatro apartados (solo en la portada y sus pantallas, nunca encima de un dibujo).
    El apartado actual: palabra en negrita, icono más grueso y una raya encima (no solo color) */
 .barra-inf{position:fixed;left:0;right:0;bottom:0;z-index:30;display:grid;grid-template-columns:repeat(4,1fr);background:color-mix(in srgb,var(--paper) 94%,transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-top:1px solid var(--line);padding:4px max(6px,env(safe-area-inset-left)) calc(4px + env(safe-area-inset-bottom)) max(6px,env(safe-area-inset-right))}
-.barra-inf a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:52px;color:var(--muted,var(--ink));text-decoration:none;font:500 min(calc(13px * var(--esc,1)),16px)/1.15 "Alegreya Sans",system-ui,sans-serif;border-radius:12px;position:relative;text-align:center}
+.barra-inf a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:52px;color:var(--muted,var(--ink));text-decoration:none;font:500 min(calc(13px * var(--esc,1)),16px)/1.15 "Alegreya Sans",system-ui,sans-serif;border-radius:var(--r-m,12px);position:relative;text-align:center}
 .barra-inf a[aria-current="page"]{color:var(--ink);font-weight:700}
 .barra-inf a[aria-current="page"] svg{stroke-width:2.4}
 .barra-inf a[aria-current="page"]::before{content:"";position:absolute;top:-4px;left:22%;right:22%;height:3px;border-radius:0 0 3px 3px;background:currentColor}
 .barra-inf a:focus-visible{outline:3px solid var(--accent);outline-offset:-3px}
 body.con-barra{padding-bottom:calc(70px + env(safe-area-inset-bottom))}
 body.con-barra footer{margin-bottom:8px}
-.acc-ic-l{display:inline-grid;place-items:center;width:40px;height:40px;border-radius:8px;background:var(--suave,var(--line));color:var(--ink)}
+.acc-ic-l{display:inline-grid;place-items:center;width:40px;height:40px;border-radius:var(--r-s,8px);background:var(--suave,var(--line));color:var(--ink)}
 button.acceso{font:inherit;text-align:left;cursor:pointer;width:100%}
 @media print{.barra-inf{display:none}}
 body.con-barra .ik-banner,body.con-barra .aviso-guardar{bottom:calc(78px + env(safe-area-inset-bottom))}
@@ -1110,7 +1112,7 @@ body.con-barra .ik-banner,body.con-barra .aviso-guardar{bottom:calc(78px + env(s
 .u-resumen{margin:0 0 10px;font-weight:600}
 .u-fila{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:flex-end}
 .u-c{display:flex;flex-direction:column;gap:4px;min-width:0;font-size:calc(13px * var(--esc,1));color:var(--muted)}
-.u-c input,.u-c select{font:inherit;font-size:calc(15px * var(--esc,1));color:var(--ink);background:var(--btn);border:1px solid var(--line);border-radius:10px;padding:8px 10px;min-height:44px;width:100%;min-width:0}
+.u-c input,.u-c select{font:inherit;font-size:calc(15px * var(--esc,1));color:var(--ink);background:var(--btn);border:1px solid var(--line);border-radius:var(--r-m,12px);padding:8px 10px;min-height:44px;width:100%;min-width:0}
 .u-c input[type=text]{max-width:170px}
 .u-c select{max-width:100%}
 .u-ancho input{max-width:240px}
@@ -1122,8 +1124,8 @@ body.con-barra .ik-banner,body.con-barra .aviso-guardar{bottom:calc(78px + env(s
 .u-wrap button:disabled{opacity:.55;cursor:default}
 
 /* Cada herramienta, plegable, con su número */
-.u-tool{background:var(--card);border:1px solid var(--line);border-radius:12px}
-.u-tool>summary{display:flex;align-items:center;gap:12px;min-height:56px;padding:8px 14px;cursor:pointer;list-style:none;border-radius:12px}
+.u-tool{background:var(--card);border:1px solid var(--line);border-radius:var(--r-m,12px)}
+.u-tool>summary{display:flex;align-items:center;gap:12px;min-height:56px;padding:8px 14px;cursor:pointer;list-style:none;border-radius:var(--r-m,12px)}
 .u-tool>summary::-webkit-details-marker{display:none}
 .u-tool>summary::after{content:"";margin-left:auto;flex:none;width:9px;height:9px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);transition:transform .15s}
 .u-tool[open]>summary::after{transform:rotate(-135deg)}
@@ -1150,7 +1152,7 @@ body.con-barra .ik-banner,body.con-barra .aviso-guardar{bottom:calc(78px + env(s
 
 /* 2, 3 y 4 · Resultados */
 .u-res{margin:12px 0 0}
-.u-dl{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;margin:12px 0 0;padding:10px 12px;background:var(--tipbg);border-radius:10px}
+.u-dl{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;margin:12px 0 0;padding:10px 12px;background:var(--tipbg);border-radius:var(--r-m,12px)}
 .u-dl dt{color:var(--muted);font-weight:600}
 .u-dl dd{margin:0;overflow-wrap:anywhere}
 .u-marcas{margin:8px 0 0;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
@@ -1860,7 +1862,9 @@ const P={
   etiqueta:'<path d="M3.5 12V3.5H12l8.5 8.5-8.5 8.5z"/><circle cx="7.8" cy="7.8" r="1.3"/>',
   globo:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>',
   ajustes:'<path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/>',
-  pantalla:'<rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M9 20h6M12 16v4"/>'};
+  pantalla:'<rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M9 20h6M12 16v4"/>',
+  guardar:'<path d="M5 4h11l3 3v13H5z"/><path d="M8 4v5h7V4M8 20v-6h8v6"/>',
+  abierto:'<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 7.5-2"/>'};
 const M={'🔖':'marcapaginas','🖊':'lapiz','✏':'lapiz','🖼':'imagen','🎨':'paleta','📐':'compas','▦':'cuadricula','📄':'documento','⬇':'descargar','📲':'instalar',
   '📱':'movil','📖':'libro','↶':'deshacer','🛒':'carrito','✂':'tijeras','🔄':'actualizar','📋':'copiar','🖨':'imprimir','🔀':'mezclar',
   '✓':'hecho','★':'estrella','📏':'regla','✉':'correo','🔒':'candado','✕':'cerrar','↻':'repetir','↺':'reiniciar',
@@ -1869,10 +1873,10 @@ const M={'🔖':'marcapaginas','🖊':'lapiz','✏':'lapiz','🖼':'imagen','�
   '🌸':'roseta','🔷':'rombo','◇':'rombo','🔺':'triangulo','△':'triangulo','⬡':'hexagono','▭':'rectangulo','◻':'rectangulo','🔲':'cuadricula','🪞':'espejo',
   '▶':'play','🧱':'muro','🗂':'carpeta','📂':'carpeta','👁':'ojo','🪢':'lazo','🧵':'lazo','✚':'mas','🏷':'etiqueta','🌍':'globo',
   '🗣':'globo','🔤':'globo','🔠':'globo','⚙':'ajustes','🖥':'pantalla','📚':'libro','📘':'libro','🖌':'lapiz','🖋':'lapiz','✒':'lapiz',
-  '✍':'lapiz','🔁':'repetir','🌀':'repetir','📍':'lugar','📌':'lugar','✔':'hecho','✅':'hecho','✗':'cerrar','🧾':'documento','🪜':'pasos','🔢':'pasos'};
+  '✍':'lapiz','🔁':'repetir','🌀':'repetir','📍':'lugar','📌':'lugar','✔':'hecho','✅':'hecho','✗':'cerrar','🧾':'documento','🪜':'pasos','🔢':'pasos','💾':'guardar','🔓':'abierto'};
 const RE=new RegExp('^(\\s*)('+Object.keys(M).join('|')+')\\uFE0F?\\s*','u');
 window.icono=(n,cl='ic')=>`<svg class="${cl}" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${P[n]}</svg>`;
-const SEL='button,h2,h3,summary,a.btn,label.btn,legend,li,.pal-est';
+const SEL='button,h2,h3,summary,a.btn,a.btn-enlace,label.btn,legend,li,.pal-est,[role=tab]'; // 3.95: también los enlaces con forma de botón y las pestañas
 function poner(el){const t=[...el.childNodes].find(n=>n.nodeType===3&&n.nodeValue.trim());if(!t)return;
   const m=t.nodeValue.match(RE);if(!m||t.previousSibling&&t.previousSibling.nodeType===1&&t.previousSibling.matches('svg.ic'))return;
   t.nodeValue=t.nodeValue.slice(m[0].length);const tmp=document.createElement('span');tmp.innerHTML=icono(M[m[2]],t.nodeValue.trim()?'ic':'ic solo');el.insertBefore(tmp.firstChild,t);}
@@ -6723,6 +6727,7 @@ if (typeof module !== 'undefined') module.exports = { CAJA };
    herramientas/version.js añade aquí cada versión (en español y en inglés). */
 const NOV=(function(){
   const NOVEDADES_EN=[
+    ["3.95",["✏️ Every button with line icons: also the backup ones, the button-like links and the tabs (some emojis were left before).","📏 One shared scale: five corner radii across the app and no text below 13 px."]],
     ["3.94",["🧭 A bar at the bottom with four sections: Collections, My drawings, Learn and Tools. The home page keeps the path and the collections; «My drawings» is always one tap away.","📚 «Learn» brings together the path, My first work, Learn to draw, Mathematics, More to know and the glossary; «Tools», Utilities, My paint box, By families and the map.","📋 Shorter lists: By families and More to know start folded, and Stars and Rosettes can be shown as a list or a grid."]],
     ["3.93",["🗂️ «6 · Artwork» in four tabs on one row: Step by step, See it, Display and Export. The design (frame, sheet, cut) and measurements of the work are only in «1 · Your paper»; from Artwork, «Your work» takes you there.","📱 With the phone in landscape, the title and the stages take less room and the drawing, fixed on the left, uses almost the full height."]],
     ["3.92",["🖼️ More room for the drawing: «Start from scratch» moves to «1 · Your paper › More» (it no longer takes the top strip), the drawing buttons all go on the left and the drawing grows on the phone.","📑 Each stage’s tabs are always right below the drawing (in Transfer and Artwork the card that sat in between now goes inside the first tab).","🔤 Minimum 13 px text, the same back arrow on every page and «Start from scratch» in English.","💾 If the phone cannot save because storage is full, the app now tells you (before, the change was lost silently)."]],
@@ -6867,6 +6872,7 @@ const NOV=(function(){
     ["1.1",["📲 Installs on your phone like an app","📶 Works offline","🔄 Updates itself"]],
   ];
   const NOVEDADES_ES=[
+    ["3.95",["✏️ Todos los botones con iconos de línea: también los de copia de seguridad, los enlaces con forma de botón y las pestañas (antes quedaban algunos emojis).","📏 Una escala común: cinco radios de esquina en toda la app y ninguna letra por debajo de 13 px."]],
     ["3.94",["🧭 Barra abajo con cuatro apartados: Colecciones, Mis dibujos, Aprender y Herramientas. La portada queda con el recorrido y las colecciones; «Mis dibujos» siempre a un toque.","📚 «Aprender» junta el recorrido, Mi primera obra, Aprender a trazar, Matemáticas, Saber más y el glosario; «Herramientas», Utilidades, Mi caja de pinturas, Por familias y el mapa.","📋 Listas más cortas: Por familias y Saber más salen plegados, y Estrellas y Rosetas se pueden ver en lista o en cuadrícula."]],
     ["3.93",["🗂️ «6 · Obra» en cuatro pestañas, en una fila: Paso a paso, Verla, Exponer y Exportar. El diseño (marco, hoja, corte) y las medidas de la obra están solo en «1 · Tu papel»; desde Obra, «Tu obra» lleva a ellos.","📱 Con el móvil apaisado, el título y las etapas ocupan menos y el dibujo, fijo a la izquierda, usa casi toda la altura."]],
     ["3.92",["🖼️ Más sitio para el dibujo: «Empezar de cero» pasa a «1 · Tu papel › Más» (ya no ocupa la franja de arriba), los botones del dibujo van todos a la izquierda y el dibujo crece en el móvil.","📑 Las pestañas de cada etapa salen siempre justo debajo del dibujo (en Calcar y Obra la tarjeta que había en medio va dentro de la primera pestaña).","🔤 Letra mínima de 13 px, la misma flecha de volver en todas las páginas y «Empezar de cero» en inglés.","💾 Si el móvil no deja guardar porque el espacio está lleno, la app lo avisa (antes se perdía el cambio sin decir nada)."]],

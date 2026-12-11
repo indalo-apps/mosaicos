@@ -98,8 +98,7 @@ const num = s => +String(s).replace(',', '.');
       comp(await p.isVisible('#pp') && !(await p.$('.ob-dib')), `${T}: no se vuelve a «Una pieza para aprender»`);
       await ir('obra');
       comp(await p.isVisible('#ob-plan') && (await p.textContent('#ob-propuesta')).includes(es ? 'Propuesta de cuadro' : 'Artwork proposal'), `${T}: la propuesta de cuadro no se distingue de la hoja de práctica`);
-      await p.click('#pp-t-diseno');
-      comp(await p.isVisible('#ob-p') && await p.isVisible('#ob-plan'), `${T}: sin el plan de obra, «6 · Obra» no deja componerla`);
+      comp(!(await p.isVisible('#ob-p')) && !(await p.$('#pp-t-diseno')), `${T}: sin el plan de obra, «6 · Obra» repite el diseño (3.93: solo en Tu papel)`);
       await p.click('#ob-plan'); await p.waitForTimeout(600);
       comp(/\/proyecto$/.test(p.url()) && await p.getAttribute('#plan [data-v="obra"]', 'aria-pressed') === 'true' && await p.getAttribute('#pp-t-diseno', 'aria-selected') === 'true', `${T}: «Planificar el cuadro» no abre el diseño en Tu papel`);
     }

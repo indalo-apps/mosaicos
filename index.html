@@ -7,7 +7,7 @@
   Mosaicos · Lacería con regla y compás (Real Alcázar de Sevilla y la Alhambra)
   © 2026 Carlos Moreno Otto. Todos los derechos reservados.
 -->
-<meta name="app-version" content="3.92">
+<meta name="app-version" content="3.93">
 <meta name="theme-color" content="#1f5f5b" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#15191a" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1060,6 +1060,22 @@ button.peligro{border:3px solid currentColor;font-weight:800}
 /* 3.92 · Aviso de «No se ha podido guardar» (almacenamiento lleno) */
 .aviso-guardar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));z-index:90;width:min(94vw,520px);display:flex;gap:10px;align-items:flex-start;background:var(--card,#fff);color:var(--ink,#222);border:2px solid currentColor;border-radius:14px;padding:12px 12px 12px 16px;box-shadow:0 10px 30px -10px rgba(0,0,0,.45);font:calc(15px * var(--esc,1))/1.4 "Alegreya Sans",system-ui,sans-serif}
 .aviso-guardar p{margin:0;flex:1}.aviso-guardar button{min-width:44px;min-height:44px;border-radius:12px;flex:none}
+/* 3.93 · Móvil apaisado (poca altura): título y etapas en franjas finas, para que el dibujo, fijo a la izquierda, use casi toda la altura */
+@media (orientation:landscape) and (max-height:500px){
+  .cab{padding-top:calc(2px + env(safe-area-inset-top));padding-bottom:2px}
+  .ficha-m{margin:0 0 2px;display:flex;flex-wrap:wrap;align-items:baseline;gap:0 12px}
+  .ficha-m h1{font-size:21px}
+  .ficha-m .sub{margin-top:0;font-size:14px}
+  .etapas,.tabs.etapas{margin:4px 0 6px}
+  .etapas button{min-height:44px;padding:2px 6px}
+  .cz>.lienzo svg.dib{max-height:calc(100dvh - var(--cab,52px) - 34px)}
+  .cz>.lienzo #ob-vista svg,.cz>.lienzo #vista svg{max-height:calc(100dvh - var(--cab,52px) - 80px)}
+  #cab-info{padding-top:2px;padding-bottom:2px}
+  #cab-info h1{font-size:21px;margin:0}
+  #cab-info .ficha{margin:0}
+  .ficha{grid-template-columns:40px minmax(0,1fr);gap:10px}.ficha svg,.ficha img{width:40px;height:40px}.ficha h1{font-size:22px}
+  main .intro,#principal .intro{display:none}
+}
 </style>
 <style>
 /* ===== 3.54 · Utilidades (tamaños de papel, calculadora de módulos, escalador y plantilla a tamaño real) ===== */
@@ -6647,6 +6663,7 @@ if (typeof module !== 'undefined') module.exports = { CAJA };
    herramientas/version.js añade aquí cada versión (en español y en inglés). */
 const NOV=(function(){
   const NOVEDADES_EN=[
+    ["3.93",["🗂️ «6 · Artwork» in four tabs on one row: Step by step, See it, Display and Export. The design (frame, sheet, cut) and measurements of the work are only in «1 · Your paper»; from Artwork, «Your work» takes you there.","📱 With the phone in landscape, the title and the stages take less room and the drawing, fixed on the left, uses almost the full height."]],
     ["3.92",["🖼️ More room for the drawing: «Start from scratch» moves to «1 · Your paper › More» (it no longer takes the top strip), the drawing buttons all go on the left and the drawing grows on the phone.","📑 Each stage’s tabs are always right below the drawing (in Transfer and Artwork the card that sat in between now goes inside the first tab).","🔤 Minimum 13 px text, the same back arrow on every page and «Start from scratch» in English.","💾 If the phone cannot save because storage is full, the app now tells you (before, the change was lost silently)."]],
     ["3.91",["➰ Finished piece (PDF): in the strapwork tile patterns the ribbons now cross over and under, as on screen. Before, the crossings came out open and you could not tell which ribbon went on top."]],
     ["3.90",["🎨 My paint box, in Settings: your watercolour brand and the paints you own now apply to every drawing (and to Stars, Rosettes and the tile patterns). Paint › On paper shows a summary with «Change my paint box».","🖌️ Paint with your paints: the «With my paints» palette (the first one, with «Other of my paints»), «Only my paints» in the brush and the lightness number (1, very light; 9, very dark) on each colour. If two neighbouring pieces end up with the same lightness, you are warned.","🧪 Test sheet as a PDF (On paper): an A4 sheet with the drawing’s colours and your paints, with boxes to try them on your paper before painting."]],
@@ -6789,6 +6806,7 @@ const NOV=(function(){
     ["1.1",["📲 Installs on your phone like an app","📶 Works offline","🔄 Updates itself"]],
   ];
   const NOVEDADES_ES=[
+    ["3.93",["🗂️ «6 · Obra» en cuatro pestañas, en una fila: Paso a paso, Verla, Exponer y Exportar. El diseño (marco, hoja, corte) y las medidas de la obra están solo en «1 · Tu papel»; desde Obra, «Tu obra» lleva a ellos.","📱 Con el móvil apaisado, el título y las etapas ocupan menos y el dibujo, fijo a la izquierda, usa casi toda la altura."]],
     ["3.92",["🖼️ Más sitio para el dibujo: «Empezar de cero» pasa a «1 · Tu papel › Más» (ya no ocupa la franja de arriba), los botones del dibujo van todos a la izquierda y el dibujo crece en el móvil.","📑 Las pestañas de cada etapa salen siempre justo debajo del dibujo (en Calcar y Obra la tarjeta que había en medio va dentro de la primera pestaña).","🔤 Letra mínima de 13 px, la misma flecha de volver en todas las páginas y «Empezar de cero» en inglés.","💾 Si el móvil no deja guardar porque el espacio está lleno, la app lo avisa (antes se perdía el cambio sin decir nada)."]],
     ["3.91",["➰ Obra terminada (PDF): en los alicatados de lazo, las cintas pasan por encima y por debajo, como en pantalla. Antes los cruces salían abiertos y no se sabía qué cinta iba encima."]],
     ["3.90",["🎨 Mi caja de pinturas, en Ajustes: la marca de acuarela y las pinturas que tienes valen para todos los dibujos (y para Estrellas, Rosetas y los alicatados). En Pintar › En papel queda un resumen con «Cambiar mi caja de pinturas».","🖌️ Pintar con tus pinturas: la paleta «Con mis pinturas» (la primera, con «Otras de mis pinturas»), «Solo mis pinturas» en el pincel y el número de claridad (1, muy clara; 9, muy oscura) en cada color. Si dos piezas vecinas quedan con la misma claridad, se avisa.","🧪 Hoja de pruebas en PDF (En papel): una hoja A4 con los colores del dibujo y tus pinturas, con casillas para probarlos en tu papel antes de pintar."]],

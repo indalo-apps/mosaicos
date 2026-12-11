@@ -422,8 +422,12 @@
     // Trazar: el paso (con sus botones) es la primera pestaña, y siempre se empieza en ella; el selector de pasos y el dibujo fijo siguen como antes
     trazar: { clave: 'pestTrazar', aria: ['Partes de Trazar', 'Parts of Draw'], resto: 'paso', olvida: true,
       t: [['paso', 'Paso a paso', 'Step by step', '#paso-t, #med-paso'], ['leer', 'Cómo leerlo', 'How to read it', '#ley-t'], ['fotos', 'Fotos', 'Photos', '#fotos-tarj']] },
-    obra: { clave: 'pestObra', aria: ['Partes de la obra', 'Parts of the work'], resto: 'diseno',
-      t: [['camino', 'Paso a paso', 'Step by step', '#cm-tarj, #mt-tarj'], ['diseno', 'Diseño', 'Design', '#mr-tarj, #ob-p, #ob-res, #fo-tarj, #ob-corte, #ob-marco, #ro-tarj, #ob-pasos'], ['medidas', 'Medidas', 'Measurements', '#ob-lista, #co-tarj'], ['ver', 'Verla', 'See it', '#pa-tarj, #va-tarj'], ['exponer', 'Exponer', 'Display', '#ob-pres, a[href$="#saber"], #fotos-tarj'], EXP('#ob-pdf, #ct-pdf')] }
+    // 3.93 · Obra en cuatro pestañas, en una fila. El diseño (marco, hoja, corte, forma, banda) y las medidas de la obra están solo en
+    // «1 · Tu papel» (antes, repetidos aquí en «Diseño» y «Medidas»): sus tarjetas se quedan ocultas («oculto») y «Tu obra» o la
+    // «Propuesta de cuadro», arriba de «Paso a paso», llevan allí.
+    obra: { clave: 'pestObra', aria: ['Partes de la obra', 'Parts of the work'], resto: 'camino',
+      oculto: '#mr-tarj, #ob-p, #fo-tarj, #ob-corte, #ob-marco, #ro-tarj, #ob-pasos, #ob-lista, #co-tarj',
+      t: [['camino', 'Paso a paso', 'Step by step', '#ob-propuesta, #ob-res, #cm-tarj, #mt-tarj'], ['ver', 'Verla', 'See it', '#pa-tarj, #va-tarj'], ['exponer', 'Exponer', 'Display', '#ob-pres, a[href$="#saber"], #fotos-tarj'], EXP('#ob-pdf, #ct-pdf')] }
   };
   // 3.88 · Qué se exporta en cada etapa, con un botón que abre su pestaña Exportar (Tu papel no sale: lo suyo está también en Calcar u Obra)
   const MAPA_EXP = [
@@ -443,9 +447,10 @@
   }
   function pestanas(etapa, pat) {
     const D = PESTANAS[etapa === 'proyecto' && pat && planObra(pat) ? 'proyectoObra' : etapa], panel = $('etapa').querySelector('.panel'); if (!D || !panel || panel.querySelector(':scope > .pp-pest')) return;
-    const DE = Object.fromEntries(D.t.map(([k]) => [k, []])), arriba = [];
+    const DE = Object.fromEntries(D.t.map(([k]) => [k, []])), arriba = [], oculto = [];
     panel.querySelectorAll(':scope > section.tarj').forEach(x => {
       if (D.modo && x.dataset.m && x.dataset.m !== D.modo) return;
+      if (D.oculto && (x.matches(D.oculto) || x.querySelector(D.oculto))) { oculto.push(x); return; }
       const encaja = D.t.find(([, , , sel]) => x.matches(sel) || x.querySelector(sel));
       if (!encaja && !x.querySelector(':scope > h2, :scope > h3, :scope > details > summary')) { DE[D.t[0][0]].push(x); x.dataset.arriba = 1; return; } // 3.92: antes iban encima de las pestañas
       const t = D.t.find(([, , , sel]) => x.matches(sel) || x.querySelector(sel)); DE[t ? t[0] : D.resto].push(x);
@@ -468,6 +473,7 @@
       const d = document.createElement('div'); d.className = 'pp-panel'; d.id = 'pp-' + k; d.setAttribute('role', 'tabpanel'); d.setAttribute('aria-labelledby', 'pp-t-' + k); d.hidden = k !== act;
       DE[k].forEach(x => d.appendChild(x)); ult.after(d); ult = d;
     }
+    if (oculto.length) { const d = document.createElement('div'); d.className = 'pp-oculto'; d.hidden = true; oculto.forEach(x => d.appendChild(x)); ult.after(d); }
     // Lo que se queda pegado arriba no tapa el elemento con el foco (WCAG 2.4.11): la barra se suma al margen de desplazamiento
     { const alto = () => document.documentElement.style.setProperty('--pp-alto', (barra.isConnected && getComputedStyle(barra).position === 'sticky' ? barra.offsetHeight + 8 : 0) + 'px');
       try { new ResizeObserver(alto).observe(barra); } catch (e) { } alto(); }
@@ -2577,12 +2583,12 @@
     } else delete st.plan;
     guardar();
   }
-  function abrirPlanObra(pat) {
+  function abrirPlanObra(pat, pest = 'diseno') {
     if (!planObra(pat)) ponerPlan(pat, 'obra');
-    EST.pestProyectoObra = 'diseno';
+    EST.pestProyectoObra = pest;
     history.replaceState(null, '', '#e/' + pat.id + '/proyecto');
     verEstrella(pat, 'proyecto');
-    $('pp-t-diseno').focus();
+    $('pp-t-' + pest).focus();
   }
   function proyecto(pat) {
     const ob = planObra(pat);
@@ -2825,11 +2831,11 @@
   }
   // 3.42 · «Mi obra, paso a paso»: los doce pasos de una obra terminada, con lo que suele tardar cada uno en esta obra
   const CAMINO = [
-    ['marco', 'Elige el marco y la obra', 'Choose the frame and the work', 'En «Diseño»: el marco, la hoja y el corte.', 'In «Design»: the frame, the sheet and the cut.', ['obra', 'diseno']],
+    ['marco', 'Elige el marco y la obra', 'Choose the frame and the work', 'En «1 · Tu papel › Diseño»: el marco, la hoja y el corte.', 'In «1 · Your paper › Design»: the frame, the sheet and the cut.', ['proyecto', 'diseno']],
     ['compra', 'Compra lo que necesitas', 'Buy what you need', 'La lista está debajo; compártela.', 'The list is below; share it.', null],
     ['practica', 'Practica en papel barato', 'Practise on cheap paper', '«Hoja de práctica» en «4 · Calcar»: tres intentos pequeños.', '«Practice sheet» in «4 · Trace»: three small tries.', ['papel', 'exportar']],
     ['trazar', 'Traza a lápiz en la hoja buena', 'Draw in pencil on the good sheet', 'Con regla y compás («2 · Trazar») o calcando la plantilla («4 · Calcar»).', 'With ruler and compass («2 · Draw») or tracing the template («4 · Trace»).', ['trazar']],
-    ['control', 'Comprueba que el dibujo cierra', 'Check that the drawing closes', '«Medidas de control», antes de entintar.', '«Control measurements», before inking.', ['obra', 'medidas']],
+    ['control', 'Comprueba que el dibujo cierra', 'Check that the drawing closes', '«Medidas de control», en «1 · Tu papel › Medidas», antes de entintar.', '«Control measurements», in «1 · Your paper › Measurements», before inking.', ['proyecto', 'medidas']],
     ['tinta', 'Entinta y deja secar', 'Ink it and let it dry', 'Rotulador pigmentado o plumilla; una hora de secado.', 'Pigment pen or dip pen; one hour to dry.', null],
     ['limpiar', 'Quita el lápiz', 'Remove the pencil', 'Goma moldeable, a toques y sin frotar.', 'Kneaded eraser, dabbing, without rubbing.', null],
     ['pintar', 'Pinta por tandas, de claro a oscuro', 'Paint in rounds, light to dark', 'Las tandas están en «5 · Pintar › En papel».', 'The rounds are in «5 · Paint › On paper».', ['colorear', 'plan']],
@@ -2858,14 +2864,14 @@
     $('cm-barra').max = CAMINO.length; $('cm-barra').value = n;
     const sig = CAMINO.findIndex(c => !hecho[c[0]]);
     $('cm-lista').innerHTML = CAMINO.map(([k, es, en, des, desEn, ir], i) => { const si = !!hecho[k], m = MIN[k], extra = k === 'aplanar' ? tx('1 día', '1 day') : k === 'tinta' ? durTxt(m) + tx(' + 1 h de secado', ' + 1 h to dry') : m ? durTxt(m) : '';
-      const texto = k === 'marco' && planObra(pat) ? tx('En «Tu papel › Diseño»: el marco, la hoja y el corte.', 'In «Your paper › Design»: the frame, sheet and cut.') : tx(des, desEn);
+      const texto = tx(des, desEn);
       return `<li class="cm-paso${si ? ' hecho' : ''}${i === sig ? ' ahora' : ''}"><label class="fila"><input type="checkbox" data-cm="${k}"${si ? ' checked' : ''}> <span><b>${esc(tx(es, en))}</b>${i === sig ? ` <span class="cm-ahora">${tx('· ahora', '· now')}</span>` : ''}${si ? `<span class="sr-only"> (${tx('hecho', 'done')})</span>` : ''}<br><span class="muted">${esc(texto)}${extra ? ' · ' + extra : ''}</span></span></label>${ir ? `<button type="button" class="cm-ir" data-ir="${i}" aria-label="${esc(tx('Ir a: ', 'Go to: ') + tx(es, en))}">${tx('Ir', 'Go')} ›</button>` : ''}</li>`; }).join('');
     $('cm-lista').onchange = e => { const c = e.target.closest('[data-cm]'); if (!c) return; if (c.checked) hecho[c.dataset.cm] = new Date().toISOString().slice(0, 10); else delete hecho[c.dataset.cm]; guardar(); caminoObra(pat, G); const v = $('cm-lista').querySelector(`[data-cm="${c.dataset.cm}"]`); if (v) v.focus(); };
     $('cm-lista').onclick = e => {
       const b = e.target.closest('[data-ir]');
       if (!b) return;
       const [k, , , , , ir] = CAMINO[+b.dataset.ir];
-      if (k === 'marco' && planObra(pat)) abrirPlanObra(pat);
+      if (ir[0] === 'proyecto') abrirPlanObra(pat, ir[1]);
       else irA(pat, ir[0], ir[1]);
     };
     materialesObra(pat, G);
@@ -2986,7 +2992,8 @@
             <div id="va-cuerpo"></div>
           </section>`;
     const RES = `          <section class="tarj"><h2 style="margin-top:0">Tu obra</h2><p id="ob-res" style="margin:0"></p>
-            <p style="margin:6px 0 0"><a id="ob-editar" href="#e/${pat.id}/proyecto">Cambiar la hoja, el corte o el marco, o ver cómo queda colgada, en «1 · Tu papel» ›</a></p></section>`;
+            <div class="ops mt"><button id="ob-editar">${tx('Diseño: marco, hoja y corte ›', 'Design: frame, sheet and cut ›')}</button><button id="ob-medidas">${tx('Medidas ›', 'Measurements ›')}</button></div>
+            <p class="muted" style="margin:6px 0 0">${tx('Se cambian en «1 · Tu papel».', 'You change them in «1 · Your paper».')}</p></section>`;
     const PUENTE = `          <section class="tarj" id="ob-propuesta" aria-label="${tx('Propuesta de cuadro', 'Artwork proposal')}">
             <p style="margin:0 0 8px"><strong>${tx('Propuesta de cuadro', 'Artwork proposal')}</strong><br>${tx('Esta vista tiene su propia hoja. Tu papel de práctica conserva sus medidas.', 'This preview has its own sheet. Your practice paper keeps its measurements.')}</p>
             <div class="ops"><button class="prim" id="ob-plan">${tx('Planificar el cuadro en «Tu papel»', 'Plan the artwork in «Your paper»')}</button></div></section>`;
@@ -3137,6 +3144,7 @@ ${pro ? PASOS : FIN}
     if ($('ob-r')) { $('ob-r').value = o.r > 0 ? String(o.r) : ''; $('ob-r').onchange = e => { const v = parseFloat(String(e.target.value).replace(',', '.')); if (v > 0) cambiar('r', Math.min(60, v)); }; }
     if ($('ob-plan')) $('ob-plan').onclick = () => abrirPlanObra(pat);
     if ($('ob-editar')) $('ob-editar').onclick = e => { e.preventDefault(); abrirPlanObra(pat); };
+    if ($('ob-medidas')) $('ob-medidas').onclick = () => abrirPlanObra(pat, 'medidas');
     [['ob-p', 'p'], ['ob-o', 'o'], ['ob-corte', 'corte'], ['ob-centro', 'centro'], ['ob-marco', 'marco'], ['ob-forma', 'forma'], ['ob-comp', 'comp'], ['ob-rot', 'rot'], ['ob-pauta', 'pauta'], ['ob-cmp', 'cmp'], ['ob-hojas', 'hojas'], ['ob-hoja', 'hoja']].forEach(([id, k]) => { if ($(id)) $(id).onclick = e => { const b = e.target.closest('button'); if (b) cambiar(k, b.dataset.v); }; });
     if ($('ob-rottxt')) { $('ob-rottxt').value = o.rotTxt || ''; $('ob-rottxt').oninput = e => cambiar('rotTxt', e.target.value.slice(0, 80)); }
     [['ob-w', 'w'], ['ob-h', 'h'], ['ob-aire', 'aire'], ['ob-n', 'n'], ['ob-roth', 'rotH']].forEach(([id, k]) => { const i = $(id); if (!i) return; if (i.tagName === 'SELECT' && ![...i.options].some(op => op.value === String(o[k]))) { const op = new Option(id === 'ob-aire' ? String(o[k]).replace('.', ',') + ' cm' : String(o[k]), String(o[k])); const sig = [...i.options].find(x => +x.value > +o[k]); i.add(op, sig || null); }  /* 3.28: un valor guardado que no está en el menú se añade en su sitio */ i.value = String(o[k]); i.onchange = () => { const v = parseFloat(String(i.value).replace(',', '.')); if (isFinite(v) && v >= 0) cambiar(k, v); else i.value = String(o[k]); }; });

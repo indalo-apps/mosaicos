@@ -335,3 +335,19 @@ button.peligro{border:3px solid currentColor;font-weight:800}
 /* 3.92 · Aviso de «No se ha podido guardar» (almacenamiento lleno) */
 .aviso-guardar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));z-index:90;width:min(94vw,520px);display:flex;gap:10px;align-items:flex-start;background:var(--card,#fff);color:var(--ink,#222);border:2px solid currentColor;border-radius:14px;padding:12px 12px 12px 16px;box-shadow:0 10px 30px -10px rgba(0,0,0,.45);font:calc(15px * var(--esc,1))/1.4 "Alegreya Sans",system-ui,sans-serif}
 .aviso-guardar p{margin:0;flex:1}.aviso-guardar button{min-width:44px;min-height:44px;border-radius:12px;flex:none}
+/* 3.93 · Móvil apaisado (poca altura): título y etapas en franjas finas, para que el dibujo, fijo a la izquierda, use casi toda la altura */
+@media (orientation:landscape) and (max-height:500px){
+  .cab{padding-top:calc(2px + env(safe-area-inset-top));padding-bottom:2px}
+  .ficha-m{margin:0 0 2px;display:flex;flex-wrap:wrap;align-items:baseline;gap:0 12px}
+  .ficha-m h1{font-size:21px}
+  .ficha-m .sub{margin-top:0;font-size:14px}
+  .etapas,.tabs.etapas{margin:4px 0 6px}
+  .etapas button{min-height:44px;padding:2px 6px}
+  .cz>.lienzo svg.dib{max-height:calc(100dvh - var(--cab,52px) - 34px)}
+  .cz>.lienzo #ob-vista svg,.cz>.lienzo #vista svg{max-height:calc(100dvh - var(--cab,52px) - 80px)}
+  #cab-info{padding-top:2px;padding-bottom:2px}
+  #cab-info h1{font-size:21px;margin:0}
+  #cab-info .ficha{margin:0}
+  .ficha{grid-template-columns:40px minmax(0,1fr);gap:10px}.ficha svg,.ficha img{width:40px;height:40px}.ficha h1{font-size:22px}
+  main .intro,#principal .intro{display:none}
+}

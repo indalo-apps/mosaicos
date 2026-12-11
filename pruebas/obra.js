@@ -21,6 +21,11 @@ comp(ACUARELA.nombreLibre('#2F7D5B', [['Verde', '#2f7d5b']]) === 'Verde', 'mayú
       const et = await p.evaluate(() => { const t = document.querySelector('.etapas'); return { cabe: t.scrollWidth <= t.clientWidth + 1, ancho: document.documentElement.scrollWidth, ult: t.lastElementChild.textContent }; });
       comp(et.cabe && et.ancho <= 390, `${pg} ${id}: las seis etapas no caben (${JSON.stringify(et)})`);
       comp(/Obra|Artwork/.test(et.ult), `${pg} ${id}: la última etapa no es Obra`);
+      // 3.93 · El diseño y las medidas de la obra se cambian en «1 · Tu papel» (con el plan de obra); Obra ya no los repite
+      await p.goto(U + pg + '#e/' + id + '/proyecto'); await p.waitForTimeout(500);
+      if (await p.$('#plan [data-v="obra"][aria-pressed="false"]')) { await p.click('#plan [data-v="obra"]'); await p.waitForTimeout(500); }
+      const abrir = () => p.evaluate(() => { document.querySelectorAll('details.plegable').forEach(d => d.open = true); document.querySelectorAll('.pp-panel').forEach(d => { d.hidden = false; }); });
+      await abrir();
       if (idioma === 'es' && id !== 'fez') {
         // Por los centros: el mosaico mide medias repeticiones exactas, centrado en la hoja
         const g = await p.evaluate(() => { const t = document.getElementById('ob-txt').textContent, l = document.getElementById('ob-lista').innerText; return { t, l }; });
@@ -35,8 +40,9 @@ comp(ACUARELA.nombreLibre('#2F7D5B', [['Verde', '#2f7d5b']]) === 'Verde', 'mayú
       }
       for (const m of ['nada', 'filete', 'cinta', 'doble', 'ajedrez', 'sierra']) { await p.click(`#ob-marco [data-v="${m}"]`); await p.waitForTimeout(60); }
       await p.click('#ob-p [data-v="h5676"]'); await p.waitForTimeout(150);
+      await p.goto(U + pg + '#e/' + id + '/obra'); await p.waitForSelector('.ob-dib', { timeout: 8000 }).catch(() => {});
+      await abrir();   // 3.41: y todas las pestañas
       comp(await p.isVisible('#ob-a4'), `${id}: con un pliego no sale «En hojas A4»`);
-      await p.evaluate(() => { document.querySelectorAll('details.plegable').forEach(d => d.open = true); document.querySelectorAll('.pp-panel').forEach(d => { d.hidden = false; }); });   // 3.41: y todas las pestañas
       for (const [sel, re] of [['#ob-pdf', /^obra-.*\.pdf$/], ['#ob-a4', /hojas-A4\.pdf$/], ['#ob-img', /^obra-.*\.png$/], ['#ct-pdf', /^cartela-.*\.pdf$/], ['#ct-ficha', /^ficha-.*\.pdf$/]]) {
         const [d] = await Promise.all([p.waitForEvent('download', { timeout: 8000 }).catch(() => null), p.click(sel)]);
         comp(d && re.test(d.suggestedFilename()), `${id} ${idioma}: ${sel} no descarga (${d && d.suggestedFilename()})`);

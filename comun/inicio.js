@@ -139,6 +139,7 @@ const P={
   ajustes:'<path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/>',
   pantalla:'<rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M9 20h6M12 16v4"/>',
   guardar:'<path d="M5 4h11l3 3v13H5z"/><path d="M8 4v5h7V4M8 20v-6h8v6"/>',
+  lista:'<path d="M8 6h12M8 12h12M8 18h12"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/>',
   abierto:'<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 7.5-2"/>'};
 const M={'🔖':'marcapaginas','🖊':'lapiz','✏':'lapiz','🖼':'imagen','🎨':'paleta','📐':'compas','▦':'cuadricula','📄':'documento','⬇':'descargar','📲':'instalar',
   '📱':'movil','📖':'libro','↶':'deshacer','🛒':'carrito','✂':'tijeras','🔄':'actualizar','📋':'copiar','🖨':'imprimir','🔀':'mezclar',
@@ -148,7 +149,7 @@ const M={'🔖':'marcapaginas','🖊':'lapiz','✏':'lapiz','🖼':'imagen','�
   '🌸':'roseta','🔷':'rombo','◇':'rombo','🔺':'triangulo','△':'triangulo','⬡':'hexagono','▭':'rectangulo','◻':'rectangulo','🔲':'cuadricula','🪞':'espejo',
   '▶':'play','🧱':'muro','🗂':'carpeta','📂':'carpeta','👁':'ojo','🪢':'lazo','🧵':'lazo','✚':'mas','🏷':'etiqueta','🌍':'globo',
   '🗣':'globo','🔤':'globo','🔠':'globo','⚙':'ajustes','🖥':'pantalla','📚':'libro','📘':'libro','🖌':'lapiz','🖋':'lapiz','✒':'lapiz',
-  '✍':'lapiz','🔁':'repetir','🌀':'repetir','📍':'lugar','📌':'lugar','✔':'hecho','✅':'hecho','✗':'cerrar','🧾':'documento','🪜':'pasos','🔢':'pasos','💾':'guardar','🔓':'abierto'};
+  '✍':'lapiz','🔁':'repetir','🌀':'repetir','📍':'lugar','📌':'lugar','✔':'hecho','✅':'hecho','✗':'cerrar','🧾':'documento','🪜':'pasos','🔢':'pasos','💾':'guardar','☰':'lista','🔓':'abierto'};
 const RE=new RegExp('^(\\s*)('+Object.keys(M).join('|')+')\\uFE0F?\\s*','u');
 window.icono=(n,cl='ic')=>`<svg class="${cl}" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${P[n]}</svg>`;
 const SEL='button,h2,h3,summary,a.btn,a.btn-enlace,label.btn,legend,li,.pal-est,[role=tab]'; // 3.95: también los enlaces con forma de botón y las pestañas

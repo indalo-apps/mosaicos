@@ -384,7 +384,7 @@
       ${planObra(pat) ? '<p class="muted prog" id="prog" role="status"></p>' : ''}
       <div id="etapa" role="tabpanel" aria-labelledby="et-${etapa}"></div>
       ${planObra(pat) ? '' : '<p class="muted prog prog-pie" id="prog"></p>'}`;
-    progresoObra(pat, etapa, ET); filaCero(pat, etapa);
+    progresoObra(pat, etapa, ET); // 3.92: «Empezar de cero» ya no va bajo las etapas (está en «Tu papel › Más»)
     // Alicatados (adaptador): Trazar sigue en Mosaicos, con los pasos del libro
     main.querySelectorAll('[data-et]').forEach(b => b.onclick = () => { if (b.dataset.et === 'trazar' && COL.trazarExterno) { location.replace(COL.trazarExterno(pat.id)); return; } if (b.dataset.et !== etapa) { history.replaceState(null, '', '#e/' + pat.id + '/' + b.dataset.et); verEstrella(pat, b.dataset.et); main.querySelector('[aria-selected="true"]').focus(); } });
     main.querySelector('.etapas').addEventListener('keydown', e => { const B = [...main.querySelectorAll('[data-et]')], i = B.indexOf(document.activeElement); if (i < 0) return; const j = { ArrowRight: (i + 1) % B.length, ArrowLeft: (i + B.length - 1) % B.length, Home: 0, End: B.length - 1 }[e.key]; if (j == null) return; e.preventDefault(); B[j].focus(); });
@@ -447,11 +447,11 @@
     panel.querySelectorAll(':scope > section.tarj').forEach(x => {
       if (D.modo && x.dataset.m && x.dataset.m !== D.modo) return;
       const encaja = D.t.find(([, , , sel]) => x.matches(sel) || x.querySelector(sel));
-      if (!encaja && !x.querySelector(':scope > h2, :scope > h3, :scope > details > summary')) { arriba.push(x); return; }
+      if (!encaja && !x.querySelector(':scope > h2, :scope > h3, :scope > details > summary')) { DE[D.t[0][0]].push(x); x.dataset.arriba = 1; return; } // 3.92: antes iban encima de las pestañas
       const t = D.t.find(([, , , sel]) => x.matches(sel) || x.querySelector(sel)); DE[t ? t[0] : D.resto].push(x);
     });
     // Dentro de cada pestaña, en el orden de sus selectores (en Calcar, la plantilla antes que el marcapáginas)
-    for (const [k, , , sel] of D.t) { const L = sel.split(',').map(x => x.trim()), pos = x => { const i = L.findIndex(q => x.matches(q) || x.querySelector(q)); return i < 0 ? L.length : i; }; DE[k] = DE[k].map((x, n) => [x, pos(x), n]).sort((a, b) => a[1] - b[1] || a[2] - b[2]).map(a => a[0]); }
+    for (const [k, , , sel] of D.t) { const L = sel.split(',').map(x => x.trim()), pos = x => { const i = L.findIndex(q => x.matches(q) || x.querySelector(q)); return i < 0 ? L.length : i; }; DE[k] = DE[k].map((x, n) => [x, x.dataset.arriba ? -1 : pos(x), n]).sort((a, b) => a[1] - b[1] || a[2] - b[2]).map(a => a[0]); }
     // El título «Paletas» de la tarjeta repite el de su pestaña: queda solo para el lector de pantalla
     if (etapa === 'colorear') { const h = $('paletas') && $('paletas').closest('section.tarj').querySelector(':scope > h2'); if (h) h.classList.add('sr-only'); }
     let act = !D.olvida && D.t.some(t => t[0] === EST[D.clave]) ? EST[D.clave] : D.t[0][0];
@@ -2636,17 +2636,17 @@
     guardar();
   }
   function tarjetaCero(pat, ob) {
-    const que = ob ? 'esta obra' : 'este dibujo', hecho = ultimoCero && ultimoCero.id === pat.id;
-    ($('etapa').querySelector('.panel') || $('etapa')).insertAdjacentHTML('beforeend', `<section class="tarj" id="cero-tarj"><h2 style="margin-top:0">Empezar de cero</h2>
-            <p class="muted" style="margin:0 0 8px">Deja ${que} como la primera vez: el papel, la obra, el trazado, los colores, los trazos a mano y el «Paso a paso». No toca los demás dibujos, tus fotos ni el ajuste de la mesa de luz.</p>
-            <div class="ops"><button type="button" id="cero">↺ Empezar ${que} de cero</button>${hecho ? '<button type="button" id="cero-des">↶ Deshacer</button>' : ''}</div>
-            <p class="muted" id="cero-msg" role="status" style="margin:8px 0 0">${hecho ? 'Hecho: está como la primera vez. Si te has equivocado, toca «Deshacer».' : ''}</p></section>`);
+    const hecho = ultimoCero && ultimoCero.id === pat.id, btxt = '↺ ' + (ob ? tx('Empezar esta obra de cero', 'Start this work from scratch') : tx('Empezar este dibujo de cero', 'Start this drawing from scratch'));
+    ($('etapa').querySelector('.panel') || $('etapa')).insertAdjacentHTML('beforeend', `<section class="tarj" id="cero-tarj"><h2 style="margin-top:0">${tx('Empezar de cero', 'Start from scratch')}</h2>
+            <p class="muted" style="margin:0 0 8px">${ob ? tx('Deja esta obra como la primera vez: el papel, la obra, el trazado, los colores, los trazos a mano y el «Paso a paso». No toca los demás dibujos, tus fotos ni el ajuste de la mesa de luz.', 'Puts this work back to how it was the first time: the paper, the artwork, the drawing, the colours, the hand strokes and the «Step by step». It does not touch your other drawings, your photos or the light box setting.') : tx('Deja este dibujo como la primera vez: el papel, la obra, el trazado, los colores, los trazos a mano y el «Paso a paso». No toca los demás dibujos, tus fotos ni el ajuste de la mesa de luz.', 'Puts this drawing back to how it was the first time: the paper, the artwork, the drawing, the colours, the hand strokes and the «Step by step». It does not touch your other drawings, your photos or the light box setting.')}</p>
+            <div class="ops"><button type="button" id="cero">${btxt}</button>${hecho ? `<button type="button" id="cero-des">↶ ${tx('Deshacer', 'Undo')}</button>` : ''}</div>
+            <p class="muted" id="cero-msg" role="status" style="margin:8px 0 0">${hecho ? tx('Hecho: está como la primera vez. Si te has equivocado, toca «Deshacer».', 'Done: it is back to how it was the first time. If that was a mistake, tap «Undo».') : ''}</p></section>`);
     const b = $('cero'); let armado = 0, reloj = null;
-    const desarmar = () => { armado = 0; b.classList.remove('peligro'); b.textContent = `↺ Empezar ${que} de cero`; };
+    const desarmar = () => { armado = 0; b.classList.remove('peligro'); b.textContent = btxt; };
     b.onclick = () => {
       if (Date.now() - armado > 4000) {
-        armado = Date.now(); b.classList.add('peligro'); b.textContent = '¿Borrarlo todo? Toca otra vez';
-        anunciar('¿Borrarlo todo? Toca otra vez para empezar de cero.'); clearTimeout(reloj); reloj = setTimeout(desarmar, 4000); return;
+        armado = Date.now(); b.classList.add('peligro'); b.textContent = tx('¿Borrarlo todo? Toca otra vez', 'Clear everything? Tap again');
+        anunciar(tx('¿Borrarlo todo? Toca otra vez para empezar de cero.', 'Clear everything? Tap again to start from scratch.')); clearTimeout(reloj); reloj = setTimeout(desarmar, 4000); return;
       }
       clearTimeout(reloj); ultimoCero = { id: pat.id, previo: borrarDibujo(pat) };
       verEstrella(pat, 'proyecto');
@@ -2656,7 +2656,7 @@
     if (d) d.onclick = () => {
       const u = ultimoCero; ultimoCero = null; if (!u || u.id !== pat.id) return;
       recuperarDibujo(pat, u.previo); verEstrella(pat, 'proyecto');
-      const m = $('cero-msg'); if (m) { m.textContent = 'Recuperado: está como antes.'; anunciar(m.textContent); }
+      const m = $('cero-msg'); if (m) { m.textContent = tx('Recuperado: está como antes.', 'Restored: it is as it was before.'); anunciar(m.textContent); }
       const c = $('cero'); if (c) { verPestanaDe(c); c.focus(); }
     };
   }

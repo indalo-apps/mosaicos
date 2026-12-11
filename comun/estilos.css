@@ -23,7 +23,7 @@
 .pal-tira i{flex:1}
 .paletas button[aria-pressed="true"] .pal-n::after{content:" ✓"}
 /* Piezas vecinas (kit 1.1): lo que cumple cada paleta, choques y piezas cambiadas (por forma y grosor, no solo por color) */
-.pal-est{font-size:calc(12px * var(--esc))}
+.pal-est{font-size:calc(13px * var(--esc))}
 .paletas button.corta{border-style:dashed}
 .vec-nota{font-size:calc(14px * var(--esc))}
 .dib .m-claro,.dib .m-choque,.dib .m-cambio{fill:none;pointer-events:none;vector-effect:non-scaling-stroke;stroke-linejoin:round}
@@ -48,7 +48,7 @@ details summary{min-height:44px;display:flex;align-items:center;cursor:pointer}
 .cmp-op[aria-pressed="true"]{outline:3px solid var(--accent);outline-offset:1px;background:var(--btn);color:var(--ink)}
 .cmp-op[aria-pressed="true"] small::after{content:" ✓";font-weight:700}
 .cmp-grid.grises svg{filter:grayscale(1)}
-.var-con{display:flex;align-items:flex-end;gap:2px;font-size:calc(12px * var(--esc));color:var(--muted,inherit)}
+.var-con{display:flex;align-items:flex-end;gap:2px;font-size:calc(13px * var(--esc));color:var(--muted,inherit)}
 .var-con i{display:inline-block;width:5px;border:1px solid currentColor;border-radius:1px;box-sizing:border-box}
 .var-con i:nth-child(1){height:6px}.var-con i:nth-child(2){height:9px}.var-con i:nth-child(3){height:12px;margin-right:5px}
 .var-con[data-n="1"] i:nth-child(1),.var-con[data-n="2"] i:nth-child(-n+2),.var-con[data-n="3"] i{background:currentColor}
@@ -165,19 +165,19 @@ label.fila{min-height:44px}label.fila input[type=checkbox]{width:28px;height:28p
 /* --- Etapas: una fila de partes iguales, siempre enteras a la vista; la elegida, rellena y en negrita --- */
 .etapas,.tabs.etapas{display:grid!important;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);grid-template-columns:none!important;gap:6px;max-width:600px;overflow:visible;padding-bottom:0}
 .etapas button{display:flex;flex-direction:row;align-items:center;justify-content:center;gap:6px;min-width:0;min-height:48px;padding:6px 8px;border-radius:14px;white-space:nowrap;font-weight:500;font-size:min(calc(14px * var(--esc,1)),19px)}
-.etapas button>span:first-child,.etapas .n{display:inline-grid;place-items:center;flex:none;width:22px;height:22px;border-radius:50%;margin:0;background:var(--suave,var(--line));color:var(--ink);font-size:12px;font-weight:700}
+.etapas button>span:first-child,.etapas .n{display:inline-grid;place-items:center;flex:none;width:22px;height:22px;border-radius:50%;margin:0;background:var(--suave,var(--line));color:var(--ink);font-size:13px;font-weight:700}
 .etapas button.on,.etapas button[aria-selected="true"],:root[data-monu] .etapas button.on{background:var(--accent);border-color:var(--accent);color:var(--accent-t);font-weight:700}
 .etapas button.on>span:first-child,.etapas button[aria-selected="true"] .n,:root[data-monu] .etapas button.on span{background:var(--accent-t);color:var(--accent)}
 @media (max-width:560px){
   .etapas button{flex-direction:column;gap:1px;padding:3px 2px;min-height:44px;line-height:1.15;font-size:min(calc(13px * var(--esc,1)),16px);white-space:nowrap;text-align:center;letter-spacing:-.015em}
   .etapas,.tabs.etapas{gap:4px}
-  .etapas button>span:first-child,.etapas .n{width:18px;height:18px;font-size:11px}
+  .etapas button>span:first-child,.etapas .n{width:20px;height:20px;font-size:13px}
   /* 3.16: con letra grande o pantalla muy estrecha, «Tu papel» en dos líneas antes que salirse */
   :root[data-letra="grande"] .etapas button,:root[data-letra="muy-grande"] .etapas button{white-space:normal}
 }
 @media (max-width:560px){:root:not([data-letra="grande"]):not([data-letra="muy-grande"]) .etapas button{font-size:13px;letter-spacing:-.02em}} /* 3.27: con la letra del móvil (×1,2) «Tu papel» se cortaba; la letra grande sigue pasando a dos líneas */
 @media (max-width:359px){.etapas button{white-space:normal}}
-@media (max-width:389px){.etapas button{padding:3px 1px;font-size:min(calc(12px * var(--esc,1)),15px)}:root:not([data-letra="grande"]):not([data-letra="muy-grande"]) .etapas button{font-size:12px}} /* 3.27: en móviles de 360 a 389 px «Tu papel» cabía justo o se cortaba */
+@media (max-width:389px){.etapas button{padding:3px 1px;font-size:min(calc(12px * var(--esc,1)),15px)}:root:not([data-letra="grande"]):not([data-letra="muy-grande"]) .etapas button{font-size:13px}} /* 3.27: en móviles de 360 a 389 px «Tu papel» cabía justo o se cortaba */
 
 /* --- Tarjetas de las listas: miniatura a la izquierda y texto a la derecha, igual en todas las colecciones --- */
 #v-alicatados .galeria,.galeria{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px;margin:0;padding:0;overflow:visible}
@@ -465,9 +465,10 @@ button.peligro{border:3px solid currentColor;font-weight:800}
 /* Los botones del dibujo (Deshacer, claro y oscuro, zoom) en una franja debajo: ya no tapan el mosaico */
 /* Los botones del dibujo (Deshacer, claro y oscuro, zoom) ya no tapan el mosaico: van en dos franjas a los lados (Deshacer arriba
    a la izquierda, zoom abajo a la derecha) y el dibujo, en medio, mide lo mismo de alto que antes */
-.lienzo:has(>.zoom-ui),.lienzo:has(>.sobre){padding-left:56px;padding-right:56px}
+.lienzo:has(>.zoom-ui),.lienzo:has(>.sobre){padding-left:56px;padding-right:8px}
 .lienzo>.sobre{top:8px;left:5px;right:auto;flex-direction:column}
-.lienzo>.zoom-ui{bottom:8px;right:5px;flex-direction:column-reverse;align-items:flex-end}
+/* 3.92 · Todos los botones en la franja de la izquierda (Deshacer arriba, zoom abajo): el dibujo gana unos 50 px de ancho en el móvil */
+.lienzo>.zoom-ui{bottom:8px;left:5px;right:auto;flex-direction:column-reverse;align-items:flex-start}
 
 /* 3.79 · «Empezar de cero» siempre a la vista, bajo las etapas: borde grueso del color de la app para que no pase desapercibido */
 .cero-fila{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 10px}
@@ -483,3 +484,8 @@ button.peligro{border:3px solid currentColor;font-weight:800}
 .exp-mapa{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:6px}
 .exp-mapa button{width:100%;min-height:44px;display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;padding:8px 12px}
 .exp-mapa button span{font-weight:400;font-size:.92em;color:var(--muted,inherit)}
+/* 3.92 · La flecha de volver es la misma en todas las páginas (antes, «‹» en Estrellas, Rosetas y las etapas) */
+.volver .flecha{vertical-align:-5px;margin:0 2px 0 -4px;flex:none}
+/* 3.92 · Aviso de «No se ha podido guardar» (almacenamiento lleno) */
+.aviso-guardar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));z-index:90;width:min(94vw,520px);display:flex;gap:10px;align-items:flex-start;background:var(--card,#fff);color:var(--ink,#222);border:2px solid currentColor;border-radius:14px;padding:12px 12px 12px 16px;box-shadow:0 10px 30px -10px rgba(0,0,0,.45);font:calc(15px * var(--esc,1))/1.4 "Alegreya Sans",system-ui,sans-serif}
+.aviso-guardar p{margin:0;flex:1}.aviso-guardar button{min-width:44px;min-height:44px;border-radius:12px;flex:none}

@@ -7,7 +7,7 @@
   Mosaicos · Lacería con regla y compás (Real Alcázar de Sevilla y la Alhambra)
   © 2026 Carlos Moreno Otto. Todos los derechos reservados.
 -->
-<meta name="app-version" content="3.91">
+<meta name="app-version" content="3.92">
 <meta name="theme-color" content="#1f5f5b" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#15191a" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -121,7 +121,7 @@ input[type=range]{width:130px;accent-color:var(--accent)}
 #v-alicatados .pat svg{width:100%;height:auto;aspect-ratio:1;border-radius:8px}
 #v-alicatados .pat span{padding:2px 4px 4px}
 .etapas button{display:flex;align-items:center;gap:6px}
-.etapas button span{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;font-size:12px;background:var(--line);color:var(--ink)}
+.etapas button span{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;font-size:13px;background:var(--line);color:var(--ink)}
 .etapas button.on span{background:var(--btn-on-t);color:var(--btn-on)}
 @media (max-width:560px){.etapas{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))}.etapas button{flex-direction:column;gap:2px;padding:4px 2px;font-size:calc(13px * var(--esc))}}
 .vista-imp{padding:12px 28px 28px;max-width:1100px}
@@ -137,7 +137,7 @@ input[type=range]{width:130px;accent-color:var(--accent)}
 @media (max-width:560px){.barra-tabs{padding:8px 13px}} /* 3.27: el mismo ancho que en las demás etapas, para que «Tu papel» y «Teselar» quepan */ /* 3.10: en el móvil las etapas suben con la página, como en las otras tres; lo fijo es la cabecera */
 .barra-tabs .tabs{margin-top:0}
 
-.paso-chip{font-size:calc(12px * var(--esc));color:var(--muted);margin:0 0 8px;letter-spacing:.04em}
+.paso-chip{font-size:calc(13px * var(--esc));color:var(--muted);margin:0 0 8px;letter-spacing:.04em}
 .gal-n{margin:12px 0 0;color:var(--muted);font-size:calc(12.5px * var(--esc))}
 @media (pointer:coarse),(hover:none){.solo-teclado{display:none}}
 .tabs button{padding:8px 14px}
@@ -148,7 +148,7 @@ section.tab.show{display:block}
 .tzside{display:flex;flex-direction:column;gap:12px}
 .dots{display:flex;gap:4px;flex-wrap:wrap}
 .dots-tit{margin:0 0 6px;font-size:1rem;font-weight:600;color:var(--muted)} /* 3.16: que no se confundan con las etapas 1 a 5 */
-.dots button{width:30px;height:30px;padding:0;border-radius:50%;font-size:12px}
+.dots button{width:30px;height:30px;padding:0;border-radius:50%;font-size:13px}
 .stepn{font-size:13px;color:var(--muted)}
 .card h3,.card h2.steph{font:600 calc(23px * var(--esc))/1.15 Alegreya,Georgia,serif;margin:4px 0 8px;text-transform:none;letter-spacing:0;color:var(--ink)}
 h1 .sub{display:block;font:500 calc(15px * var(--esc))/1.3 "Alegreya Sans",system-ui,sans-serif;color:var(--muted);margin-top:4px;letter-spacing:0}
@@ -167,7 +167,7 @@ button.peligro{border-color:#b5444b;color:#b5444b}
 /* Carta de acuarela (v1.6) */
 
 .card h3.sub-h{font:600 calc(15px * var(--esc)) "Alegreya Sans",system-ui,sans-serif;color:var(--ink);margin:14px 0 8px}
-.pintura{display:block;color:var(--muted);font-size:calc(12px * var(--esc));line-height:1.3}
+.pintura{display:block;color:var(--muted);font-size:calc(13px * var(--esc));line-height:1.3}
 
 .draw line,.draw polygon,.draw path{stroke-dasharray:1;stroke-dashoffset:1;animation:dr .9s ease forwards}
 @keyframes dr{to{stroke-dashoffset:0}}
@@ -208,7 +208,7 @@ details.tesela>summary small{font-weight:400;color:var(--muted)}.capas>*{grid-ar
 .pat{display:flex;align-items:center;gap:9px;flex:none;text-align:left;padding:6px 12px 6px 6px;border-radius:10px;min-height:60px}
 .pat svg{width:48px;height:48px;border-radius:6px;flex:none;background:#fff;display:block}
 .pat span{display:flex;flex-direction:column;line-height:1.2}
-.pat small{color:var(--muted);font-size:calc(12px * var(--esc))}
+.pat small{color:var(--muted);font-size:calc(13px * var(--esc))}
 .pat.on small{color:inherit;opacity:.8}
 footer{padding:0 28px 30px;color:var(--muted);font-size:12.5px;max-width:900px}
 
@@ -357,7 +357,7 @@ html{scroll-padding-top:var(--fijo,0px)}
   .stage{top:var(--alto-tabs,62px);padding:8px;z-index:5}
   #tab-trazado .stage{box-shadow:0 6px 10px -8px rgba(0,0,0,.25)}
   #tab-trazado .paso-chip{display:none}
-  #tzsvg svg{max-height:calc(36vh - 48px)}
+  #tzsvg svg{max-height:calc(42vh - 48px)}
   .leyenda-paso{margin-top:4px}
   
   
@@ -736,19 +736,19 @@ a.acceso::after{content:"";flex:none;width:9px;height:9px;margin-right:8px;borde
 /* --- Etapas: una fila de partes iguales, siempre enteras a la vista; la elegida, rellena y en negrita --- */
 .etapas,.tabs.etapas{display:grid!important;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);grid-template-columns:none!important;gap:6px;max-width:600px;overflow:visible;padding-bottom:0}
 .etapas button{display:flex;flex-direction:row;align-items:center;justify-content:center;gap:6px;min-width:0;min-height:48px;padding:6px 8px;border-radius:14px;white-space:nowrap;font-weight:500;font-size:min(calc(14px * var(--esc,1)),19px)}
-.etapas button>span:first-child,.etapas .n{display:inline-grid;place-items:center;flex:none;width:22px;height:22px;border-radius:50%;margin:0;background:var(--suave,var(--line));color:var(--ink);font-size:12px;font-weight:700}
+.etapas button>span:first-child,.etapas .n{display:inline-grid;place-items:center;flex:none;width:22px;height:22px;border-radius:50%;margin:0;background:var(--suave,var(--line));color:var(--ink);font-size:13px;font-weight:700}
 .etapas button.on,.etapas button[aria-selected="true"],:root[data-monu] .etapas button.on{background:var(--accent);border-color:var(--accent);color:var(--accent-t);font-weight:700}
 .etapas button.on>span:first-child,.etapas button[aria-selected="true"] .n,:root[data-monu] .etapas button.on span{background:var(--accent-t);color:var(--accent)}
 @media (max-width:560px){
   .etapas button{flex-direction:column;gap:1px;padding:3px 2px;min-height:44px;line-height:1.15;font-size:min(calc(13px * var(--esc,1)),16px);white-space:nowrap;text-align:center;letter-spacing:-.015em}
   .etapas,.tabs.etapas{gap:4px}
-  .etapas button>span:first-child,.etapas .n{width:18px;height:18px;font-size:11px}
+  .etapas button>span:first-child,.etapas .n{width:20px;height:20px;font-size:13px}
   /* 3.16: con letra grande o pantalla muy estrecha, «Tu papel» en dos líneas antes que salirse */
   :root[data-letra="grande"] .etapas button,:root[data-letra="muy-grande"] .etapas button{white-space:normal}
 }
 @media (max-width:560px){:root:not([data-letra="grande"]):not([data-letra="muy-grande"]) .etapas button{font-size:13px;letter-spacing:-.02em}} /* 3.27: con la letra del móvil (×1,2) «Tu papel» se cortaba; la letra grande sigue pasando a dos líneas */
 @media (max-width:359px){.etapas button{white-space:normal}}
-@media (max-width:389px){.etapas button{padding:3px 1px;font-size:min(calc(12px * var(--esc,1)),15px)}:root:not([data-letra="grande"]):not([data-letra="muy-grande"]) .etapas button{font-size:12px}} /* 3.27: en móviles de 360 a 389 px «Tu papel» cabía justo o se cortaba */
+@media (max-width:389px){.etapas button{padding:3px 1px;font-size:min(calc(12px * var(--esc,1)),15px)}:root:not([data-letra="grande"]):not([data-letra="muy-grande"]) .etapas button{font-size:13px}} /* 3.27: en móviles de 360 a 389 px «Tu papel» cabía justo o se cortaba */
 
 /* --- Tarjetas de las listas: miniatura a la izquierda y texto a la derecha, igual en todas las colecciones --- */
 #v-alicatados .galeria,.galeria{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px;margin:0;padding:0;overflow:visible}
@@ -1036,9 +1036,10 @@ button.peligro{border:3px solid currentColor;font-weight:800}
 /* Los botones del dibujo (Deshacer, claro y oscuro, zoom) en una franja debajo: ya no tapan el mosaico */
 /* Los botones del dibujo (Deshacer, claro y oscuro, zoom) ya no tapan el mosaico: van en dos franjas a los lados (Deshacer arriba
    a la izquierda, zoom abajo a la derecha) y el dibujo, en medio, mide lo mismo de alto que antes */
-.lienzo:has(>.zoom-ui),.lienzo:has(>.sobre){padding-left:56px;padding-right:56px}
+.lienzo:has(>.zoom-ui),.lienzo:has(>.sobre){padding-left:56px;padding-right:8px}
 .lienzo>.sobre{top:8px;left:5px;right:auto;flex-direction:column}
-.lienzo>.zoom-ui{bottom:8px;right:5px;flex-direction:column-reverse;align-items:flex-end}
+/* 3.92 · Todos los botones en la franja de la izquierda (Deshacer arriba, zoom abajo): el dibujo gana unos 50 px de ancho en el móvil */
+.lienzo>.zoom-ui{bottom:8px;left:5px;right:auto;flex-direction:column-reverse;align-items:flex-start}
 
 /* 3.79 · «Empezar de cero» siempre a la vista, bajo las etapas: borde grueso del color de la app para que no pase desapercibido */
 .cero-fila{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 10px}
@@ -1054,6 +1055,11 @@ button.peligro{border:3px solid currentColor;font-weight:800}
 .exp-mapa{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:6px}
 .exp-mapa button{width:100%;min-height:44px;display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;padding:8px 12px}
 .exp-mapa button span{font-weight:400;font-size:.92em;color:var(--muted,inherit)}
+/* 3.92 · La flecha de volver es la misma en todas las páginas (antes, «‹» en Estrellas, Rosetas y las etapas) */
+.volver .flecha{vertical-align:-5px;margin:0 2px 0 -4px;flex:none}
+/* 3.92 · Aviso de «No se ha podido guardar» (almacenamiento lleno) */
+.aviso-guardar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));z-index:90;width:min(94vw,520px);display:flex;gap:10px;align-items:flex-start;background:var(--card,#fff);color:var(--ink,#222);border:2px solid currentColor;border-radius:14px;padding:12px 12px 12px 16px;box-shadow:0 10px 30px -10px rgba(0,0,0,.45);font:calc(15px * var(--esc,1))/1.4 "Alegreya Sans",system-ui,sans-serif}
+.aviso-guardar p{margin:0;flex:1}.aviso-guardar button{min-width:44px;min-height:44px;border-radius:12px;flex:none}
 </style>
 <style>
 /* ===== 3.54 · Utilidades (tamaños de papel, calculadora de módulos, escalador y plantilla a tamaño real) ===== */
@@ -1129,6 +1135,21 @@ document.documentElement.lang=IDIOMA;
 /* ===== Kit común de las apps de indalo-apps (copiado de la Tabla periódica) =====
    Ayuda para instalar según el móvil, aviso para instalar y búsqueda de versión.
    Uso: IK.init({nombre, clave, version, onBuscar, esInicio})                        */
+/* 3.92 · Si el móvil no deja guardar (almacenamiento lleno), se avisa una vez en lugar de perder el cambio en silencio.
+   Se envuelve localStorage.setItem para todas las partes de la app; el error sigue llegando a quien guardaba. */
+(function(){
+  try{
+    const orig=Storage.prototype.setItem;let ultimo=0;
+    const avisar=()=>{
+      if(Date.now()-ultimo<60000||!document.body)return;ultimo=Date.now();
+      const en=(document.documentElement.lang||'es').startsWith('en');
+      const d=document.createElement('div');d.className='aviso-guardar';d.setAttribute('role','alert');
+      d.innerHTML='<p>'+(en?'<b>Could not save.</b> This device’s storage for the app is full. Make a backup in Settings and delete photos or drawings you no longer use.':'<b>No se ha podido guardar.</b> El espacio de la app en este dispositivo está lleno. Haz una copia en Ajustes y borra fotos o dibujos que ya no uses.')+'</p><button type="button" aria-label="'+(en?'Close':'Cerrar')+'">✕</button>';
+      d.querySelector('button').onclick=()=>d.remove();document.body.appendChild(d);
+    };
+    Storage.prototype.setItem=function(k,v){try{return orig.call(this,k,v);}catch(e){if(e&&(e.name==='QuotaExceededError'||e.code===22||e.code===1014))avisar();throw e;}};
+  }catch(e){}
+})();
 const IK = (function(){
   const UA = navigator.userAgent;
   const IS_IPAD = /iPad/.test(UA) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
@@ -1474,7 +1495,7 @@ function origenMapa(id) {
   <button role="tab" id="t-teselar" aria-controls="tab-teselar" data-tab="teselar"><span>3</span>Teselar</button>
   <button role="tab" id="t-imprimir" aria-controls="tab-imprimir" data-tab="imprimir"><span>4</span>Calcar</button>
   <button role="tab" id="t-colorear" aria-controls="tab-colorear" data-tab="colorear"><span>5</span>Pintar</button>
-  <button role="tab" id="t-obra" data-tab="obra"><span>6</span>Obra</button></div><div class="cero-fila" id="cero-fila"><button type="button" id="cero-ya" class="cero-ya"></button><span class="sr-only" id="cero-msg-ya" role="status"></span></div></div>
+  <button role="tab" id="t-obra" data-tab="obra"><span>6</span>Obra</button></div></div>
 <section id="tab-trazado" class="tab" role="tabpanel" aria-labelledby="t-trazado">
   <div class="tz">
     <div class="stage"><p class="paso-chip" id="paso-chip" aria-hidden="true"></p><div id="tzsvg" role="img" aria-label="Dibujo del paso"></div><p class="leyenda-paso" id="leyenda-paso" hidden><span class="lp-prev" aria-hidden="true"></span>Lo ya trazado <span class="lp-act" aria-hidden="true"></span>Este paso</p></div>
@@ -1562,6 +1583,7 @@ function origenMapa(id) {
 <script>
 // ---------- Inglés (v1.5): textos fijos de la página ----------
 const ES_EN={
+ "Inicio de Mosaicos":"Mosaicos home",
  "💾 Haz una copia de tus dibujos":"💾 Back up your drawings",
  "Tus dibujos, colores, obras y fotos están solo en este dispositivo. Guarda una copia en Archivos o en iCloud Drive (al compartir, «Guardar en Archivos»).":"Your drawings, colours, works and photos are only on this device. Save a backup in Files or iCloud Drive (when sharing, «Save to Files»).",
  "Hacer la copia":"Make the backup",
@@ -6625,6 +6647,7 @@ if (typeof module !== 'undefined') module.exports = { CAJA };
    herramientas/version.js añade aquí cada versión (en español y en inglés). */
 const NOV=(function(){
   const NOVEDADES_EN=[
+    ["3.92",["🖼️ More room for the drawing: «Start from scratch» moves to «1 · Your paper › More» (it no longer takes the top strip), the drawing buttons all go on the left and the drawing grows on the phone.","📑 Each stage’s tabs are always right below the drawing (in Transfer and Artwork the card that sat in between now goes inside the first tab).","🔤 Minimum 13 px text, the same back arrow on every page and «Start from scratch» in English.","💾 If the phone cannot save because storage is full, the app now tells you (before, the change was lost silently)."]],
     ["3.91",["➰ Finished piece (PDF): in the strapwork tile patterns the ribbons now cross over and under, as on screen. Before, the crossings came out open and you could not tell which ribbon went on top."]],
     ["3.90",["🎨 My paint box, in Settings: your watercolour brand and the paints you own now apply to every drawing (and to Stars, Rosettes and the tile patterns). Paint › On paper shows a summary with «Change my paint box».","🖌️ Paint with your paints: the «With my paints» palette (the first one, with «Other of my paints»), «Only my paints» in the brush and the lightness number (1, very light; 9, very dark) on each colour. If two neighbouring pieces end up with the same lightness, you are warned.","🧪 Test sheet as a PDF (On paper): an A4 sheet with the drawing’s colours and your paints, with boxes to try them on your paper before painting."]],
     ["3.89",["🔀 Variations in Paint: the same drawing with the colours distributed in other ways, with their contrast, keep the largest pieces, see in greys and save the ones you like"]],
@@ -6766,6 +6789,7 @@ const NOV=(function(){
     ["1.1",["📲 Installs on your phone like an app","📶 Works offline","🔄 Updates itself"]],
   ];
   const NOVEDADES_ES=[
+    ["3.92",["🖼️ Más sitio para el dibujo: «Empezar de cero» pasa a «1 · Tu papel › Más» (ya no ocupa la franja de arriba), los botones del dibujo van todos a la izquierda y el dibujo crece en el móvil.","📑 Las pestañas de cada etapa salen siempre justo debajo del dibujo (en Calcar y Obra la tarjeta que había en medio va dentro de la primera pestaña).","🔤 Letra mínima de 13 px, la misma flecha de volver en todas las páginas y «Empezar de cero» en inglés.","💾 Si el móvil no deja guardar porque el espacio está lleno, la app lo avisa (antes se perdía el cambio sin decir nada)."]],
     ["3.91",["➰ Obra terminada (PDF): en los alicatados de lazo, las cintas pasan por encima y por debajo, como en pantalla. Antes los cruces salían abiertos y no se sabía qué cinta iba encima."]],
     ["3.90",["🎨 Mi caja de pinturas, en Ajustes: la marca de acuarela y las pinturas que tienes valen para todos los dibujos (y para Estrellas, Rosetas y los alicatados). En Pintar › En papel queda un resumen con «Cambiar mi caja de pinturas».","🖌️ Pintar con tus pinturas: la paleta «Con mis pinturas» (la primera, con «Otras de mis pinturas»), «Solo mis pinturas» en el pincel y el número de claridad (1, muy clara; 9, muy oscura) en cada color. Si dos piezas vecinas quedan con la misma claridad, se avisa.","🧪 Hoja de pruebas en PDF (En papel): una hoja A4 con los colores del dibujo y tus pinturas, con casillas para probarlos en tu papel antes de pintar."]],
     ["3.89",["🔀 Variaciones en Pintar: el mismo dibujo con los colores repartidos de otras maneras, con su contraste, fijar las piezas más grandes, ver en grises y guardar las que te gusten"]],

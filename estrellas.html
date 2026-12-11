@@ -8,7 +8,7 @@
   © 2026 Carlos Moreno Otto. Todos los derechos reservados.
 -->
 <!-- Colección de la app Mosaicos (indalo-apps/mosaicos), antes app aparte (indalo-apps/estrellas). -->
-<meta name="app-version" content="3.91">
+<meta name="app-version" content="3.92">
 <meta name="theme-color" content="#1f5f5b" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#13171d" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -105,7 +105,7 @@ h3{font-size:calc(15px * var(--esc));margin:14px 0 6px}
 .datos{display:flex;flex-wrap:wrap;gap:4px 10px;margin-top:4px;color:var(--muted);font-size:calc(13px * var(--esc))}
 .hechos{display:flex;flex-wrap:wrap;gap:4px 8px;margin-top:4px;font-size:calc(12.5px * var(--esc))}
 .hechos span{border:1px solid var(--line);border-radius:20px;padding:1px 8px}
-.num{display:inline-grid;place-items:center;min-width:24px;height:24px;border-radius:12px;background:var(--suave);font-weight:700;font-size:calc(12px * var(--esc));margin-right:6px;vertical-align:1px}
+.num{display:inline-grid;place-items:center;min-width:24px;height:24px;border-radius:12px;background:var(--suave);font-weight:700;font-size:calc(13px * var(--esc));margin-right:6px;vertical-align:1px}
 .consejos{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px 16px 12px;margin-top:18px}
 .consejos ul{padding-left:20px;margin:6px 0}
 /* Ficha de una estrella */
@@ -117,7 +117,7 @@ h3{font-size:calc(15px * var(--esc));margin:14px 0 6px}
 .etapas{display:flex;gap:6px;margin:14px 0 10px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
 .etapas::-webkit-scrollbar{display:none}
 .etapas button{flex:none;border-radius:22px;padding:8px 14px;white-space:nowrap;font-size:min(calc(14px * var(--esc)),20px)}
-.etapas .n{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:11px;background:var(--suave);color:var(--ink);font-size:12px;font-weight:700;margin-right:6px}
+.etapas .n{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:11px;background:var(--suave);color:var(--ink);font-size:13px;font-weight:700;margin-right:6px}
 .etapas button[aria-selected="true"]{background:var(--btn-on);color:var(--btn-on-t);border-color:var(--btn-on);font-weight:600}
 .etapas button[aria-selected="true"] .n{background:var(--btn-on-t);color:var(--btn-on)}
 /* Lienzo y panel */
@@ -127,7 +127,7 @@ h3{font-size:calc(15px * var(--esc));margin:14px 0 6px}
 .lienzo svg.dib{display:block;width:100%;height:auto;margin:0 auto;aspect-ratio:1}
 @media (max-width:760px) and (orientation:portrait){
   .lienzo.fijo{position:sticky;top:var(--cab,60px);z-index:5;box-shadow:0 8px 18px -12px rgba(0,0,0,.45)}
-  .lienzo.fijo svg.dib{max-height:calc(36vh - 30px);width:auto;max-width:100%}
+  .lienzo.fijo svg.dib{max-height:calc(42vh - 30px);width:auto;max-width:100%}
 }
 .panel{min-width:0}
 .tarj{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:12px}
@@ -238,15 +238,15 @@ label.fila{cursor:pointer}
 /* 3.45 · Cifras de altura de mayúscula y del mismo ancho (las medidas en cm quedan en columna); los títulos en Alegreya conservan las suyas */
 body{font-variant-numeric:lining-nums tabular-nums}
 </style>
-<link rel="stylesheet" href="comun/estilos.css?r=3.91">
+<link rel="stylesheet" href="comun/estilos.css?r=3.92">
 <style>:root{--ik-accent:#1f5f5b}</style>
-<script src="comun/cabeza.js?r=3.91"></script>
+<script src="comun/cabeza.js?r=3.92"></script>
 </head>
 <body>
 <a class="saltar" href="#principal">Saltar al contenido</a>
 <header class="cab" id="cab">
- <button class="volver" id="volver" hidden><span aria-hidden="true">‹</span> <span id="volver-t">Inicio</span><span class="sr-only" id="volver-sr"></span></button>
- <a class="volver a-col" id="a-col" href="./" aria-label="Mosaicos: todas las colecciones"><span aria-hidden="true">‹</span> Mosaicos</a>
+ <button class="volver" id="volver" hidden><svg class="flecha" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg><span id="volver-t">Inicio</span><span class="sr-only" id="volver-sr"></span></button>
+ <a class="volver a-col" id="a-col" href="./" aria-label="Mosaicos: todas las colecciones"><svg class="flecha" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>Mosaicos</a>
  <a class="marca" id="marca" href="#inicio" aria-label="Estrellas, inicio"><svg viewBox="-12 -12 24 24" aria-hidden="true"><use href="#ic-estrella"/></svg><span>Estrellas</span></a>
  <span class="hueco"></span>
  <a class="redondo" id="btn-casa" href="./" aria-label="Inicio de Mosaicos" title="Inicio"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 11.5L12 4l8.5 7.5"/><path d="M6 9.8V20h4.5v-5.5h3V20H18V9.8"/></svg></a>
@@ -315,7 +315,7 @@ body{font-variant-numeric:lining-nums tabular-nums}
 <div class="barra-act" id="barra-act" hidden role="status">Actualizando a la versión nueva…</div>
 <p class="sr-only" id="anuncio" aria-live="polite"></p>
 <script>if(EN)document.write('<script src="en-textos.js?v='+(document.querySelector('meta[name="app-version"]')||{content:""}).content+'"><\/script>')</script>
-<script src="comun/inicio.js?r=3.91"></script>
+<script src="comun/inicio.js?r=3.92"></script>
 <script>
 /* Tramos que se repasan con rotulador en las estrellas 6 y 7, sacados de las figuras del libro y ajustados a los cruces
    exactos de las líneas de construcción (la prueba de geometría comprueba que cada extremo es un cruce).
@@ -1162,7 +1162,7 @@ const LOSETAS = (function () {
 })();
 if (typeof module !== 'undefined') module.exports = LOSETAS;
 </script>
-<script src="comun/kit.js?r=3.91"></script>
+<script src="comun/kit.js?r=3.92"></script>
 <script>
 /* ===== Estrellas · el porqué escrito a mano para cada paso (3.18) · © 2026 Carlos Moreno Otto =====
    Un texto propio por paso, en español e inglés, para los patrones de los dos libros de Eric Broug. Explica la geometría
@@ -1698,7 +1698,7 @@ const HANKIN = (function () {
 })();
 if (typeof module !== 'undefined') module.exports = HANKIN;
 </script>
-<script src="comun/motor.js?r=3.91"></script>
-<script src="comun/ajustes.js?r=3.91"></script>
+<script src="comun/motor.js?r=3.92"></script>
+<script src="comun/ajustes.js?r=3.92"></script>
 </body>
 </html>

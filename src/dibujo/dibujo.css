@@ -22,7 +22,7 @@
 .pal-tira i{flex:1}
 .paletas button[aria-pressed="true"] .pal-n::after{content:" ✓"}
 /* Piezas vecinas (kit 1.1): lo que cumple cada paleta, choques y piezas cambiadas (por forma y grosor, no solo por color) */
-.pal-est{font-size:calc(12px * var(--esc))}
+.pal-est{font-size:calc(13px * var(--esc))}
 .paletas button.corta{border-style:dashed}
 .vec-nota{font-size:calc(14px * var(--esc))}
 .dib .m-claro,.dib .m-choque,.dib .m-cambio{fill:none;pointer-events:none;vector-effect:non-scaling-stroke;stroke-linejoin:round}
@@ -47,7 +47,7 @@ details summary{min-height:44px;display:flex;align-items:center;cursor:pointer}
 .cmp-op[aria-pressed="true"]{outline:3px solid var(--accent);outline-offset:1px;background:var(--btn);color:var(--ink)}
 .cmp-op[aria-pressed="true"] small::after{content:" ✓";font-weight:700}
 .cmp-grid.grises svg{filter:grayscale(1)}
-.var-con{display:flex;align-items:flex-end;gap:2px;font-size:calc(12px * var(--esc));color:var(--muted,inherit)}
+.var-con{display:flex;align-items:flex-end;gap:2px;font-size:calc(13px * var(--esc));color:var(--muted,inherit)}
 .var-con i{display:inline-block;width:5px;border:1px solid currentColor;border-radius:1px;box-sizing:border-box}
 .var-con i:nth-child(1){height:6px}.var-con i:nth-child(2){height:9px}.var-con i:nth-child(3){height:12px;margin-right:5px}
 .var-con[data-n="1"] i:nth-child(1),.var-con[data-n="2"] i:nth-child(-n+2),.var-con[data-n="3"] i{background:currentColor}

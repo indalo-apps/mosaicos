@@ -8,6 +8,21 @@ document.documentElement.lang=IDIOMA;
 /* ===== Kit común de las apps de indalo-apps (copiado de la Tabla periódica) =====
    Ayuda para instalar según el móvil, aviso para instalar y búsqueda de versión.
    Uso: IK.init({nombre, clave, version, onBuscar, esInicio})                        */
+/* 3.92 · Si el móvil no deja guardar (almacenamiento lleno), se avisa una vez en lugar de perder el cambio en silencio.
+   Se envuelve localStorage.setItem para todas las partes de la app; el error sigue llegando a quien guardaba. */
+(function(){
+  try{
+    const orig=Storage.prototype.setItem;let ultimo=0;
+    const avisar=()=>{
+      if(Date.now()-ultimo<60000||!document.body)return;ultimo=Date.now();
+      const en=(document.documentElement.lang||'es').startsWith('en');
+      const d=document.createElement('div');d.className='aviso-guardar';d.setAttribute('role','alert');
+      d.innerHTML='<p>'+(en?'<b>Could not save.</b> This device’s storage for the app is full. Make a backup in Settings and delete photos or drawings you no longer use.':'<b>No se ha podido guardar.</b> El espacio de la app en este dispositivo está lleno. Haz una copia en Ajustes y borra fotos o dibujos que ya no uses.')+'</p><button type="button" aria-label="'+(en?'Close':'Cerrar')+'">✕</button>';
+      d.querySelector('button').onclick=()=>d.remove();document.body.appendChild(d);
+    };
+    Storage.prototype.setItem=function(k,v){try{return orig.call(this,k,v);}catch(e){if(e&&(e.name==='QuotaExceededError'||e.code===22||e.code===1014))avisar();throw e;}};
+  }catch(e){}
+})();
 const IK = (function(){
   const UA = navigator.userAgent;
   const IS_IPAD = /iPad/.test(UA) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);

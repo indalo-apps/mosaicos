@@ -1,5 +1,6 @@
 // ---------- Inglés (v1.5): textos fijos de la página ----------
 const ES_EN={
+ "Inicio de Mosaicos":"Mosaicos home",
  "💾 Haz una copia de tus dibujos":"💾 Back up your drawings",
  "Tus dibujos, colores, obras y fotos están solo en este dispositivo. Guarda una copia en Archivos o en iCloud Drive (al compartir, «Guardar en Archivos»).":"Your drawings, colours, works and photos are only on this device. Save a backup in Files or iCloud Drive (when sharing, «Save to Files»).",
  "Hacer la copia":"Make the backup",

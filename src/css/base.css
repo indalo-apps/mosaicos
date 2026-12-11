@@ -85,7 +85,7 @@ input[type=range]{width:130px;accent-color:var(--accent)}
 #v-alicatados .pat svg{width:100%;height:auto;aspect-ratio:1;border-radius:8px}
 #v-alicatados .pat span{padding:2px 4px 4px}
 .etapas button{display:flex;align-items:center;gap:6px}
-.etapas button span{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;font-size:12px;background:var(--line);color:var(--ink)}
+.etapas button span{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;font-size:13px;background:var(--line);color:var(--ink)}
 .etapas button.on span{background:var(--btn-on-t);color:var(--btn-on)}
 @media (max-width:560px){.etapas{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))}.etapas button{flex-direction:column;gap:2px;padding:4px 2px;font-size:calc(13px * var(--esc))}}
 .vista-imp{padding:12px 28px 28px;max-width:1100px}
@@ -101,7 +101,7 @@ input[type=range]{width:130px;accent-color:var(--accent)}
 @media (max-width:560px){.barra-tabs{padding:8px 13px}} /* 3.27: el mismo ancho que en las demás etapas, para que «Tu papel» y «Teselar» quepan */ /* 3.10: en el móvil las etapas suben con la página, como en las otras tres; lo fijo es la cabecera */
 .barra-tabs .tabs{margin-top:0}
 
-.paso-chip{font-size:calc(12px * var(--esc));color:var(--muted);margin:0 0 8px;letter-spacing:.04em}
+.paso-chip{font-size:calc(13px * var(--esc));color:var(--muted);margin:0 0 8px;letter-spacing:.04em}
 .gal-n{margin:12px 0 0;color:var(--muted);font-size:calc(12.5px * var(--esc))}
 @media (pointer:coarse),(hover:none){.solo-teclado{display:none}}
 .tabs button{padding:8px 14px}
@@ -112,7 +112,7 @@ section.tab.show{display:block}
 .tzside{display:flex;flex-direction:column;gap:12px}
 .dots{display:flex;gap:4px;flex-wrap:wrap}
 .dots-tit{margin:0 0 6px;font-size:1rem;font-weight:600;color:var(--muted)} /* 3.16: que no se confundan con las etapas 1 a 5 */
-.dots button{width:30px;height:30px;padding:0;border-radius:50%;font-size:12px}
+.dots button{width:30px;height:30px;padding:0;border-radius:50%;font-size:13px}
 .stepn{font-size:13px;color:var(--muted)}
 .card h3,.card h2.steph{font:600 calc(23px * var(--esc))/1.15 Alegreya,Georgia,serif;margin:4px 0 8px;text-transform:none;letter-spacing:0;color:var(--ink)}
 h1 .sub{display:block;font:500 calc(15px * var(--esc))/1.3 "Alegreya Sans",system-ui,sans-serif;color:var(--muted);margin-top:4px;letter-spacing:0}
@@ -131,7 +131,7 @@ button.peligro{border-color:#b5444b;color:#b5444b}
 /* Carta de acuarela (v1.6) */
 
 .card h3.sub-h{font:600 calc(15px * var(--esc)) "Alegreya Sans",system-ui,sans-serif;color:var(--ink);margin:14px 0 8px}
-.pintura{display:block;color:var(--muted);font-size:calc(12px * var(--esc));line-height:1.3}
+.pintura{display:block;color:var(--muted);font-size:calc(13px * var(--esc));line-height:1.3}
 
 .draw line,.draw polygon,.draw path{stroke-dasharray:1;stroke-dashoffset:1;animation:dr .9s ease forwards}
 @keyframes dr{to{stroke-dashoffset:0}}
@@ -172,7 +172,7 @@ details.tesela>summary small{font-weight:400;color:var(--muted)}.capas>*{grid-ar
 .pat{display:flex;align-items:center;gap:9px;flex:none;text-align:left;padding:6px 12px 6px 6px;border-radius:10px;min-height:60px}
 .pat svg{width:48px;height:48px;border-radius:6px;flex:none;background:#fff;display:block}
 .pat span{display:flex;flex-direction:column;line-height:1.2}
-.pat small{color:var(--muted);font-size:calc(12px * var(--esc))}
+.pat small{color:var(--muted);font-size:calc(13px * var(--esc))}
 .pat.on small{color:inherit;opacity:.8}
 footer{padding:0 28px 30px;color:var(--muted);font-size:12.5px;max-width:900px}
 
@@ -321,7 +321,7 @@ html{scroll-padding-top:var(--fijo,0px)}
   .stage{top:var(--alto-tabs,62px);padding:8px;z-index:5}
   #tab-trazado .stage{box-shadow:0 6px 10px -8px rgba(0,0,0,.25)}
   #tab-trazado .paso-chip{display:none}
-  #tzsvg svg{max-height:calc(36vh - 48px)}
+  #tzsvg svg{max-height:calc(42vh - 48px)}
   .leyenda-paso{margin-top:4px}
   
   

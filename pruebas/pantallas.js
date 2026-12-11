@@ -46,9 +46,15 @@ let mal = 0; const ok = (c, t) => { console.log((c ? '✓ ' : '✗ ') + t); if (
   await ir('index.html#alicatados');
   ok(await p.evaluate(() => { const t = document.querySelector('#galeria .pat').innerText; return /Fácil|Media|Difícil/.test(t) && !/pasos|piezas|págs/.test(t); }), 'La tarjeta de la lista lleva la dificultad, sin páginas, pasos ni piezas');
   await ir('index.html#inicio');
-  ok(await p.evaluate(() => { const d = document.getElementById('explorar'); return !d.open && d.querySelectorAll('a.acceso').length === 3; }), 'Portada: «Explorar» guarda Por familias, Mapa y Saber más');
-  await p.click('#explorar > summary'); await p.click('#explorar a[href="#lugares"]'); await p.waitForTimeout(400);
-  ok(/#lugares$/.test(p.url()), '«Explorar» › Mapa de lugares abre el mapa');
+  // 3.94 · La portada lleva el recorrido y las colecciones; lo demás, en la barra de abajo (Colecciones, Mis dibujos, Aprender, Herramientas)
+  ok(await p.evaluate(() => { const b = document.getElementById('barra-inf'); return !b.hidden && [...b.querySelectorAll('a')].map(a => a.textContent).join() === 'Colecciones,Mis dibujos,Aprender,Herramientas' && b.querySelector('[aria-current="page"]').dataset.ap === 'inicio' && !document.querySelector('#v-inicio a[href="#utilidades"]'); }), 'Portada: barra de cuatro apartados, con Colecciones marcado');
+  await p.click('#barra-inf a[href="#herramientas"]'); await p.waitForTimeout(400);
+  ok(await p.evaluate(() => [...document.querySelectorAll('#v-herramientas .acceso')].length === 4 && document.querySelector('#barra-inf [aria-current="page"]').dataset.ap === 'herramientas'), 'Herramientas: Utilidades, caja de pinturas, familias y mapa');
+  await p.click('#v-herramientas a[href="#lugares"]'); await p.waitForTimeout(400);
+  ok(/#lugares$/.test(p.url()) && await p.evaluate(() => document.querySelector('#barra-inf [aria-current="page"]').dataset.ap === 'herramientas' && document.getElementById('volver').getAttribute('href') === '#herramientas'), 'Herramientas › Mapa de lugares abre el mapa (y vuelve a Herramientas)');
+  await p.click('#barra-inf a[href="#aprende"]'); await p.waitForTimeout(400);
+  ok(await p.evaluate(() => !!document.querySelector('#v-aprende a[href="#aprender"]') && !!document.querySelector('#v-aprende #primera-obra')), 'Aprender: Aprender a trazar y Mi primera obra');
+  await ir('index.html#a/zaguan/trazado'); ok(await p.evaluate(() => document.getElementById('barra-inf').hidden), 'En un dibujo no sale la barra de abajo');
 
   // 4 · Copia de seguridad: ida y vuelta
   await ir('index.html#inicio');

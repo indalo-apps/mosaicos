@@ -13,9 +13,10 @@ const AXE = fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
     const p = await ctx.newPage(); p.on('pageerror', e => errs.push(e.message)); p.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });
     const en = loc.startsWith('en'), et = `${loc} ${w}px ${tema}`;
     await p.goto(U + 'index.html'); await p.waitForTimeout(1300);
-    // Inicio: la tarjeta
-    const card = p.locator('a.acceso[href="#utilidades"]');
-    ok(await card.count() === 1 && /Utilidades|Utilities/.test(await card.innerText()), `${et}: Inicio tiene la tarjeta «${en ? 'Utilities' : 'Utilidades'}»`);
+    // 3.94 · La tarjeta está en «Herramientas», en la barra de abajo
+    await p.click('#barra-inf a[href="#herramientas"]'); await p.waitForTimeout(500);
+    const card = p.locator('#v-herramientas a.acceso[href="#utilidades"]');
+    ok(await card.count() === 1 && /Utilidades|Utilities/.test(await card.innerText()), `${et}: Herramientas tiene la tarjeta «${en ? 'Utilities' : 'Utilidades'}»`);
     await card.click(); await p.waitForTimeout(700);
     ok(/#utilidades/.test(p.url()) && await p.locator('#v-utilidades').isVisible(), `${et}: la tarjeta abre la pantalla`);
     ok(await p.locator('#v-utilidades details.u-tool').count() === 4, `${et}: cuatro herramientas`);

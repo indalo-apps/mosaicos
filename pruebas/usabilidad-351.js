@@ -37,15 +37,15 @@ let mal = 0; const ok = (c, t) => { console.log((c ? '✓ ' : '✗ ') + t); if (
       return [...document.querySelectorAll('.lienzo .zoom-ui button, .lienzo .sobre button')].filter(e => e.checkVisibility()).filter(e => { const r = e.getBoundingClientRect(); return r.top < sr.bottom - 1 && r.bottom > sr.top + 1 && r.left < sr.right - 1 && r.right > sr.left + 1; }).length; });
     ok(n === 0, `${u}: ningún botón encima del dibujo` + (n ? ` (${n})` : ''));
   }
-  // 5 · Subpestañas: cuatro en una fila; cinco, tres y dos; seis (Obra, 3.88), tres y tres; sin que ninguna se desborde
-  for (const [u, filas] of [['alicatados.html#e/zaguan/colorear', 1], ['alicatados.html#e/zaguan/papel', 1], ['alicatados.html#e/zaguan/obra', 2]]) {
+  // 5 · Subpestañas: cuatro en una fila (también Obra desde la 3.93); cinco, tres y dos; sin que ninguna se desborde
+  for (const [u, filas] of [['alicatados.html#e/zaguan/colorear', 1], ['alicatados.html#e/zaguan/papel', 1], ['alicatados.html#e/zaguan/obra', 1]]) {
     await ir(u);
     const r = await p.evaluate(() => { const B = [...document.querySelectorAll('.pp-pest > button')].filter(e => e.checkVisibility()); return { filas: new Set(B.map(e => Math.round(e.getBoundingClientRect().top))).size, desborda: B.filter(e => e.scrollWidth > e.clientWidth + 1).map(e => e.innerText) }; });
     ok(r.filas === filas && !r.desborda.length, `${u.split('/').pop()}: subpestañas en ${r.filas} fila(s)` + (r.desborda.length ? ', se desborda ' + r.desborda.join(', ') : ''));
   }
   // 6 · «Mi primera obra»: es una obra para colgar y no ofrece «Hacer una obra para colgar»
   await ctx.clearCookies(); await p.evaluate(() => localStorage.clear());
-  await ir('index.html'); await p.click('#primera-obra'); await p.waitForTimeout(2500);
+  await ir('index.html#aprende'); await p.click('#primera-obra'); await p.waitForTimeout(2500);   // 3.94: en «Aprender»
   const pr = await p.evaluate(() => { const x = document.getElementById('prog'); return x && !x.hidden ? x.innerText : ''; });
   ok(/Tu obra para colgar/.test(pr) && !/Hacer una obra/.test(pr), '«Mi primera obra» abre como obra para colgar: ' + pr);
   ok(!errs.length, 'sin errores en la página' + (errs.length ? ': ' + errs[0] : ''));

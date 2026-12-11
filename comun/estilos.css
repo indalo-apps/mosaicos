@@ -505,3 +505,29 @@ button.peligro{border:3px solid currentColor;font-weight:800}
   .ficha{grid-template-columns:40px minmax(0,1fr);gap:10px}.ficha svg,.ficha img{width:40px;height:40px}.ficha h1{font-size:22px}
   main .intro,#principal .intro{display:none}
 }
+
+/* 3.94 · Barra de abajo con los cuatro apartados (solo en la portada y sus pantallas, nunca encima de un dibujo).
+   El apartado actual: palabra en negrita, icono más grueso y una raya encima (no solo color) */
+.barra-inf{position:fixed;left:0;right:0;bottom:0;z-index:30;display:grid;grid-template-columns:repeat(4,1fr);background:color-mix(in srgb,var(--paper) 94%,transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-top:1px solid var(--line);padding:4px max(6px,env(safe-area-inset-left)) calc(4px + env(safe-area-inset-bottom)) max(6px,env(safe-area-inset-right))}
+.barra-inf a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:52px;color:var(--muted,var(--ink));text-decoration:none;font:500 min(calc(13px * var(--esc,1)),16px)/1.15 "Alegreya Sans",system-ui,sans-serif;border-radius:12px;position:relative;text-align:center}
+.barra-inf a[aria-current="page"]{color:var(--ink);font-weight:700}
+.barra-inf a[aria-current="page"] svg{stroke-width:2.4}
+.barra-inf a[aria-current="page"]::before{content:"";position:absolute;top:-4px;left:22%;right:22%;height:3px;border-radius:0 0 3px 3px;background:currentColor}
+.barra-inf a:focus-visible{outline:3px solid var(--accent);outline-offset:-3px}
+body.con-barra{padding-bottom:calc(70px + env(safe-area-inset-bottom))}
+body.con-barra footer{margin-bottom:8px}
+.acc-ic-l{display:inline-grid;place-items:center;width:40px;height:40px;border-radius:8px;background:var(--suave,var(--line));color:var(--ink)}
+button.acceso{font:inherit;text-align:left;cursor:pointer;width:100%}
+@media print{.barra-inf{display:none}}
+body.con-barra .ik-banner,body.con-barra .aviso-guardar{bottom:calc(78px + env(safe-area-inset-bottom))}
+/* 3.94 · Listas de Estrellas y Rosetas más cortas: el lugar en una línea y el dibujo algo menor en el móvil; y la vista en cuadrícula */
+@media (max-width:560px){.galeria .tarjeta{grid-template-columns:76px minmax(0,1fr)}.galeria .tarjeta>svg,.galeria .tarjeta>img{width:76px;height:76px}
+  .galeria .tarjeta .lugar{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}}
+.vista-lista{margin:10px 0 0}
+.galeria.cuadricula{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+.galeria.cuadricula .tarjeta{grid-template-columns:1fr;text-align:center;justify-items:center;gap:6px;padding:10px 8px}
+.galeria.cuadricula .tarjeta>svg,.galeria.cuadricula .tarjeta>img{width:100%;height:auto;max-width:150px;aspect-ratio:1}
+.galeria.cuadricula .tarjeta .lugar,.galeria.cuadricula .tarjeta .datos{display:none}
+.galeria.cuadricula .tarjeta b{font-size:min(calc(17px * var(--esc,1)),22px)}
+/* 3.94 · Por familias y Saber más, plegados: se ve la lista de apartados y se abre el que interesa */
+.fam>details.plegable>summary h2,#v-saber details.plegable>summary h2{margin:0}

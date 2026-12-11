@@ -36,7 +36,7 @@ let mal=0,bien=0;const ok=(c,msg)=>{if(c)bien++;else{mal++;console.log('  ✗',m
           const tb=Math.max(document.getElementById('barra-etapas').getBoundingClientRect().bottom,document.getElementById('cab').getBoundingClientRect().bottom);
           return {tit:t.top>=st.bottom-1&&t.bottom<=abajo,fijo:(st.bottom-tb)/innerHeight,stuck:Math.abs(st.top-parseFloat(getComputedStyle(se).top))<2};});
         ok(r.tit,`${id}: tras tocar Siguiente (paso ${k+1}), el título del paso queda tapado`);
-        if(r.stuck)ok(r.fijo<=0.36,`${id}: el dibujo fijo de Trazar llega al ${Math.round(r.fijo*100)} % de la pantalla`);}
+        if(r.stuck)ok(r.fijo<=0.44,`${id}: el dibujo fijo de Trazar (3.92: 42 vh) llega al ${Math.round(r.fijo*100)} % de la pantalla`);}
       }
     // cabecera, toques, desbordes y final de página sobre el aviso
     for(const r of ['#inicio','#alicatados','#alhambra','#aprender','#mis','#c/movimientos','#a/jambas31/trazado','#saber','#matematicas','#lugares','#familias']){

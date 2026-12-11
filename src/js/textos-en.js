@@ -1,5 +1,13 @@
 // ---------- Inglés (v1.5): textos fijos de la página ----------
 const ES_EN={
+ "Colecciones":"Collections",
+ "Aprender":"Learn",
+ "Herramientas":"Tools",
+ "Los términos de la lacería, con dibujos":"Strapwork terms, with drawings",
+ "Mi caja de pinturas":"My paint box",
+ "La marca de acuarela y las pinturas que tienes":"Your watercolour brand and the paints you have",
+ "Recorrido para empezar":"A path to get started",
+ "Apartados de Mosaicos":"Mosaicos sections",
  "Inicio de Mosaicos":"Mosaicos home",
  "💾 Haz una copia de tus dibujos":"💾 Back up your drawings",
  "Tus dibujos, colores, obras y fotos están solo en este dispositivo. Guarda una copia en Archivos o en iCloud Drive (al compartir, «Guardar en Archivos»).":"Your drawings, colours, works and photos are only on this device. Save a backup in Files or iCloud Drive (when sharing, «Save to Files»).",

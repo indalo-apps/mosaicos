@@ -242,9 +242,11 @@ body{font-variant-numeric:lining-nums tabular-nums}
 /* 3.27 · La vista del papel (Tu papel, Calcar y Obra) usa todo el ancho de su columna, sin pasar de la altura de la pantalla;
    en el móvil queda fija arriba, más pequeña, para ver el cambio al tocar las opciones */
 #vista svg,#ob-vista svg{width:100%;height:auto;max-height:calc(100vh - var(--cab,60px) - 70px)}
+@media (max-width:760px) and (orientation:portrait){
   .lienzo.fijo .papel-vista{padding:6px}
   .lienzo.fijo #vista svg,.lienzo.fijo #ob-vista svg{width:auto;max-width:100%;max-height:calc(42vh - 30px)}
   .lienzo.fijo .ob-ley{font-size:13px;margin:4px 2px 0;line-height:1.3}
+}
 </style>
 <link rel="stylesheet" href="comun/estilos.css?r=3.96">
 <style>:root{--ik-accent:#1f5f5b}</style>

@@ -82,7 +82,7 @@ let mal=0,bien=0;const ok=(c,msg)=>{if(c)bien++;else{mal++;console.log('  ✗',m
     if(CAP){await ir('#a/barca/trazado');await pg.locator('#tinta-on').click();await pg.waitForTimeout(400);await pg.screenshot({path:`${CAP}/taller_${loc}_tinta.png`,fullPage:true});}
     // ---- Recorrido
     await pg.evaluate(()=>localStorage.removeItem('mosaicos-hecho-v1'));await ir('#inicio');await pg.reload();await pg.waitForTimeout(300);
-    ok(await pg.locator('a[href="#recorrido"]').isVisible(),`${loc}: Inicio lleva al recorrido`);
+    ok(await pg.locator('#v-inicio a[href="#recorrido"]').isVisible(),`${loc}: Inicio lleva al recorrido`);
     await ir('#recorrido');
     const reco=await pg.evaluate(()=>({n:document.querySelectorAll('#lista-recorrido>li').length,sig:[...document.querySelectorAll('#lista-recorrido>li')].findIndex(l=>l.classList.contains('sig')),
       rotos:[...document.querySelectorAll('#lista-recorrido a')].map(a=>a.getAttribute('href')).filter(h=>{const m=h.match(/^#a\/([\w-]+)(?:\/|$)/),c=h.match(/^#c\/([\w-]+)$/);return !(m&&PATS[m[1]])&&!(c&&CONS.L.some(x=>x.id===c[1]));})}));

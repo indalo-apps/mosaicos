@@ -7,7 +7,7 @@ const ES = /\b(el|la|los|las|del|que|con|una?|por|para|cada|lado|ángulo|puntas|
   const b = await chromium.launch({ executablePath: process.env.CHROME || undefined, args: ['--no-sandbox'] }), p = await b.newPage({ locale: 'en-US', acceptDownloads: true });
   const errores = []; p.on('pageerror', e => errores.push(e.message));
   await p.addInitScript(() => localStorage.setItem('laceria-pref-v1', JSON.stringify({ idioma: 'en' })));
-  await p.goto((process.env.BASE || 'http://127.0.0.1:8765/') + 'index.html#saber'); await p.waitForTimeout(600);
+  await p.goto((process.env.BASE || 'http://127.0.0.1:8765/') + 'index.html#saber'); await p.waitForTimeout(600); await p.evaluate(() => document.querySelectorAll('#v-saber details').forEach(d => d.open = true));   // 3.94: Saber más sale plegado
   let ok = 0, mal = 0; const comp = (c, m) => c ? ok++ : (mal++, console.log('✗ ' + m));
   const restos = async () => p.evaluate(re => { const d = document.getElementById('dlg-hankin'), out = new Set();
     const w = document.createTreeWalker(d, NodeFilter.SHOW_TEXT); let n; while ((n = w.nextNode())) { const v = n.nodeValue.trim(); if (v && n.parentElement.closest('[hidden]') == null && new RegExp(re, 'i').test(v)) out.add(v); }
@@ -30,7 +30,7 @@ const ES = /\b(el|la|los|las|del|que|con|una?|por|para|cada|lado|ángulo|puntas|
     comp(/worksheet/i.test(dl.suggestedFilename()) && /worksheet/i.test(t) && !/Nombre:|Ficha de/.test(t), `ficha ${n}: no sale en inglés (${dl.suggestedFilename()})`); }
   // Y en español sigue en español
   await p.evaluate(() => localStorage.setItem('laceria-pref-v1', JSON.stringify({ idioma: 'es' })));
-  const q = await b.newPage({ locale: 'es-ES' }); await q.goto((process.env.BASE || 'http://127.0.0.1:8765/') + 'index.html#saber'); await q.waitForTimeout(500);
+  const q = await b.newPage({ locale: 'es-ES' }); await q.goto((process.env.BASE || 'http://127.0.0.1:8765/') + 'index.html#saber'); await q.waitForTimeout(500); await q.evaluate(() => document.querySelectorAll('#v-saber details').forEach(d => d.open = true));
   await q.evaluate(() => HANKIN.abrir()); await q.waitForTimeout(200);
   comp(/ángulo de las estrellas/.test(await q.textContent('#hk-tit')), 'en español, el título cambió');
   comp(!errores.length, 'errores: ' + errores.join(' | '));

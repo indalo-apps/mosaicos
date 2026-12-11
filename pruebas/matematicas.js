@@ -20,7 +20,7 @@ if (typeof process !== 'undefined' && !process.env.BASE) { console.log(mal ? '�
   const { chromium } = require('playwright'), b = await chromium.launch({ executablePath: process.env.CHROME || '/usr/bin/google-chrome' });
   for (const loc of ['es-ES', 'en-US']) {
     const p = await b.newPage({ locale: loc, viewport: { width: 390, height: 844 } }), errs = []; p.on('pageerror', e => errs.push(e.message));
-    await p.goto(process.env.BASE + 'index.html#inicio'); await p.waitForTimeout(300);
+    await p.goto(process.env.BASE + 'index.html#aprende'); await p.waitForTimeout(300);   // 3.94: Matemáticas, en «Aprender»
     await p.click('a[href="#matematicas"]'); await p.waitForTimeout(300);
     ok(await p.evaluate(() => location.hash) === '#matematicas' && await p.locator('#mates > details').count() === 6, loc + ': la pantalla tiene 6 temas');
     const vertice = p.locator('#mates > details').first();

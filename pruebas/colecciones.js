@@ -15,7 +15,7 @@ const leer = f => fs.readFileSync(path.join(RAIZ, f), 'utf8');
 // Sin navegador: versión, caché y archivos
 const sw = leer('sw.js'), cache = (sw.match(/const CACHE = "mosaicos-([^"]+)"/) || [])[1];
 comprobar(cache, 'sw.js sin CACHE');
-const precache = eval('[' + sw.match(/const PAGINAS = \[([^\]]*)\]/)[1] + ']').concat(eval('[' + sw.match(/const PRECACHE = \["\.\/", \.\.\.PAGINAS, (?:\.\.\.COMUN, )?([^\]]*)\]/)[1] + ']'));   // 3.42: …COMUN, el código común (lo mira pruebas/cabeceras.js)
+const precache = eval('[' + sw.match(/const PAGINAS = \[([^\]]*)\]/)[1] + ']').concat(eval('[' + sw.match(/const PRECACHE = \["\.\/", \.\.\.PAGINAS, (?:\.\.\.COMUN, )?([^\]]*)\]/)[1] + ']')).concat(eval('[' + ((sw.match(/const FIJOS = \[([^\]]*)\]/) || [])[1] || '') + ']'));   // 3.42: …COMUN, el código común (lo mira pruebas/cabeceras.js); 4.0: y la caché fija (letras, miniaturas, iconos)
 for (const pag of Object.keys(PAGINAS)) {
   const h = leer(pag), v = (h.match(/<meta name="app-version" content="([^"]+)">/) || [])[1];
   comprobar(v === cache, `${pag}: versión ${v} y caché ${cache} distintas`);

@@ -1,0 +1,687 @@
+/* ===== Motor común · parte 4 de 5: 4 · En papel, 1 · Tu papel y 4 · Calcar (4.0) =====
+   El motor es una sola función (de la parte 1 a la 5): este archivo no se puede leer suelto. herramientas/construir.js
+   junta las cinco partes, en orden, en comun/motor.js. Antes estaba todo en src/patrones/app.js (364 KB). */
+  // ---------- 4 · En papel (el papel, la plantilla y las hojas A4 son del kit de dibujo) ----------
+  const papelElegido = () => DIBUJO.papelElegido(EST);
+  // Lados distintos del borde de la pieza (en radios), de menor a mayor
+  const ladosPieza = pat => [...new Set(pat.borde.v.map((p, i) => GEO.dist(p, pat.borde.v[(i + 1) % pat.borde.v.length]).toFixed(6)))].map(Number).sort((a, b) => a - b);
+  // 3.14 · En las piezas sin circunferencia (alicatados, rectangulares) no se habla de radio: se dan sus lados
+  const tamTxt = (pat, R, de = 'radio de la pieza ') => { if (!COL.sinRadio) return de + cm(R); const L = ladosPieza(pat); return 'pieza de ' + (L.length > 1 ? `${cm(L[0] * R).replace(' cm', '')} × ${cm(L[L.length - 1] * R)}` : cm(L[0] * R) + ' de lado'); };
+  const nombreLado = (pat, i, n) => n > 1 ? `Lado ${i ? 'largo' : 'corto'} de la pieza (${pat.pieza})` : `Lado de la pieza (${pat.pieza})`;
+  // Paso horizontal (sx) y vertical (sy) de la red de la pieza, en radios: los mismos que en Teselar
+  const RED = {}, red = pat => RED[pat.id] || (RED[pat.id] = piezasMosaico(pat, 1, 1));
+  // Tamaño de la pieza: por el radio (cm), por el lado (cm), por las columnas que caben a lo ancho o la más grande que quepa
+  const MODOS = { radio: 'Radio', lado: 'Lado', columnas: 'Columnas', hoja: 'La más grande' };
+  const radioDe = pat => pat.radio || COL.radioDef || 5;
+  const tamPieza = pat => { const st = PP(pat.id), t = st.tam; return t && (MODOS[t.modo] || t.modo === 'mos') ? t : { modo: 'radio', v: +st.radioMos || radioDe(pat) }; };
+  function medidas(pat) { return planObra(pat) ? medidasObra(pat) : medidasPieza(pat); }
+  // 3.22 · Las medidas cuando se empieza por la obra: la hoja de la obra, el corte y la pieza que sale de sus repeticiones.
+  // cx, cy: dónde va el centro de la primera pieza; corte: el rectángulo del mosaico; abajo: lo que queda libre bajo el marco
+  function medidasObra(pat) {
+    const G = obraGeo(pat), P = { p: 'medida', o: 'v', w: G.W, h: G.H, m: G.aire };
+    if (!G.ok) return { w: G.W, h: G.H, m: G.aire, R: 1, Rmax: 0, t: { modo: 'obra', v: 0 }, cabe: false, cols: 0, filas: 0, ok: false, cx: G.cx, cy: G.cy, P };
+    const sl = suelto(pat), R = G.R, F = obraMarco(pat, G).fuera, Rmax = sl ? R : Math.min(G.W, G.H) / 2 / pat.vista, { sx, sy } = sl ? { sx: 1, sy: 1 } : red(pat);
+    return { w: G.W, h: G.H, m: G.aire, R, Rmax, t: { modo: 'obra', v: R }, cabe: R <= Rmax + 1e-9, cols: sl ? 0 : Math.floor(2 * G.hw / (R * sx) + 1e-9), filas: sl ? 0 : Math.floor(2 * G.hh / (R * sy) + 1e-9), ok: true,
+      cx: G.cx - G.c0.x * R, cy: G.cy + G.c0.y * R, P, obra: G, corte: Object.assign([G.cx - G.hw, G.cx + G.hw, G.cy - G.hh, G.cy + G.hh], { forma: G.forma || null }), abajo: G.H - F[3] };
+  }
+  function medidasPieza(pat) {
+    const P = papelElegido(), { w, h, m } = DIBUJO.tamPapel(P), uw = Math.max(0, w - 2 * m), uh = Math.max(0, h - 2 * m);
+    // Rosetón suelto: la circunferencia más grande que cabe dentro de los márgenes (con un poco de aire)
+    if (suelto(pat)) { const R = Math.max(0, Math.min(uw, uh) / 2 / 1.1); return { w, h, m, R, Rmax: R, t: { modo: 'radio', v: R }, cabe: true, cols: 0, filas: 0, ok: R > 0.5, cx: w / 2, cy: h / 2, P }; }
+    const Rmax = Math.min(uw, uh) / 2 / pat.vista;
+    // Sin elegir nada: el radio de Samira Mian, o menos si así no cabe la pieza en el papel
+    // … y si el autor no propone radio (Estrellas, alicatados), el mayor radio en medios centímetros con el que cabe un mosaico de 2 × 2
+    const R22 = pat.radio ? 0 : (c => Math.min(uw / (c[1] - c[0]), uh / (c[3] - c[2])))(bloqueNxN(pat, 2).caja);
+    const t = PP(pat.id).tam || PP(pat.id).radioMos ? tamPieza(pat) : { modo: 'radio', v: Math.max(0.5, pat.radio ? Math.min(radioDe(pat), Math.floor(Rmax * 2) / 2) : Math.floor(R22 * 2 + 1e-9) / 2), auto: true };
+    const v = +t.v || 0, { sx, sy } = red(pat);
+    // Piezas sin circunferencia de partida (alicatados): se elige por el lado, no por el radio
+    if (COL.sinRadio && t.modo === 'radio') { t.modo = 'lado'; t.v = +(v * ladosPieza(pat)[0]).toFixed(2); return medidasCon(pat, t, w, h, m, uw, uh, Rmax, P, sx, sy); }
+    return medidasCon(pat, t, w, h, m, uw, uh, Rmax, P, sx, sy);
+  }
+  function medidasCon(pat, t, w, h, m, uw, uh, Rmax, P, sx, sy) {
+    const v = +t.v || 0;
+    let R = t.modo === 'lado' ? v / ladosPieza(pat)[0] : t.modo === 'columnas' ? uw / (Math.max(1, Math.round(v)) * sx) : t.modo === 'hoja' ? Rmax : t.modo === 'mos' ? (c => Math.min(uw / (c[1] - c[0]), uh / (c[3] - c[2])))(bloqueNxN(pat, nDe(t)).caja) : v;
+    if (!(R > 0)) R = radioDe(pat);
+    R = Math.min(60, Math.max(0.3, R));
+    return { w, h, m, R, Rmax, t, cabe: R <= Rmax + 1e-9, cols: Math.floor(uw / (R * sx) + 1e-9), filas: Math.floor(uh / (R * sy) + 1e-9), ok: Rmax > 0.3 && uw > 1 && uh > 1, cx: w / 2, cy: h / 2, P };
+  }
+  const nombrePapel = M => DIBUJO.nombrePapel(M.P, M.w, M.h);
+  // 3.16 · Los alicatados se trazan en Mosaicos (index.html): se le pasa la escala elegida aquí en «Tu papel»
+  // (k: cm por unidad del alicatado de Mosaicos; el adaptador pasa el periodo a lado mayor 2, factor pat.cinta.k)
+  function enviarTrazar(pat, M) {
+    if (!COL.trazarExterno || !pat.cinta || !M || !M.ok) return;
+    try { const K = 'mosaicos-papel-trazar', o = JSON.parse(localStorage.getItem(K) || '{}'), L = ladosPieza(pat).map(l => +(l * M.R).toFixed(2));
+      const v = { k: +(M.R * pat.cinta.k).toFixed(5), p: M.P.p, o: M.P.o, w: +M.w.toFixed(1), h: +M.h.toFixed(1), l: [L[0], L[L.length - 1]] };
+      if (M.obra) { v.cx = +M.cx.toFixed(1); v.cy = +M.cy.toFixed(1); }
+      if (JSON.stringify(o[pat.id]) !== JSON.stringify(v)) { o[pat.id] = v; localStorage.setItem(K, JSON.stringify(o)); } } catch (e) { }
+  }
+  // Recorta el tramo a-b al rectángulo [x0,x1]×[y0,y1] (Liang-Barsky); null si queda fuera
+  function recortar(a, b, x0, x1, y0, y1) {
+    let t0 = 0, t1 = 1; const dx = b.x - a.x, dy = b.y - a.y;
+    for (const [p, q] of [[-dx, a.x - x0], [dx, x1 - a.x], [-dy, a.y - y0], [dy, y1 - a.y]]) {
+      if (Math.abs(p) < 1e-12) { if (q < 0) return null; continue; }
+      const r = q / p; if (p < 0) { if (r > t1) return null; if (r > t0) t0 = r; } else { if (r < t0) return null; if (r < t1) t1 = r; }
+    }
+    return [GEO.P(a.x + dx * t0, a.y + dy * t0), GEO.P(a.x + dx * t1, a.y + dy * t1)];
+  }
+  // 3.24 · Lo mismo contra el corte de la obra: su caja y, si no es un rectángulo, su forma
+  const recortarEn = (a, b, C) => { const r = recortar(a, b, C[0], C[1], C[2], C[3]); return !r ? [] : C.forma ? OBRAF.segmentos(r[0], r[1], C.forma) : [r]; };   // 3.26: una lista (con entrantes puede haber varios tramos)
+  // Tramos del mosaico en cm sobre el papel (tinta y bordes de las piezas), dentro del margen
+  // Mosaico de n × n piezas (las mismas que en Teselar), en radios y ya girado: tinta, bordes y su caja
+  const BLQ = {};
+  function bloqueNxN(pat, n) {
+    const g = giroDe(pat), k = pat.id + '|' + n + '|' + g; if (BLQ[k]) return BLQ[k];
+    const { lista } = piezasMosaico(pat, n, filasRap(pat, n)), B = CARAS.bordes(pat), Mc = CARAS.copias(pat), base = CARAS.tintaDe(pat), tinta = [], bordes = [], pts = [];
+    lista.forEach(t => {
+      const mueve = q => girar(GEO.add(CARAS.aplica(Mc[t.k], q), t.d), g);
+      base.forEach(([a, b]) => tinta.push([mueve(a), mueve(b)]));
+      const bv = B[t.k].v.map(q => girar(GEO.add(q, t.d), g)); pts.push(...bv);
+      bv.forEach((q, i) => bordes.push([q, bv[(i + 1) % bv.length]]));
+    });
+    const centros = lista.map(t => girar(GEO.add(GEO.mul(B[t.k].v.reduce((s, q) => GEO.add(s, q), GEO.P(0, 0)), 1 / B[t.k].v.length), t.d), g));
+    return (BLQ[k] = { tinta, bordes, caja: cajaPts(pts), piezas: lista.length, centros });
+  }
+  // Dónde pinchar el compás: el centro de cada pieza del mosaico de n × n, en cm desde los bordes del papel (por filas)
+  function centrosPapel(Bq, M) {
+    const [a0, a1, b0, b1] = Bq.caja, mx = (a0 + a1) / 2, my = (b0 + b1) / 2, filas = [];
+    for (const q of Bq.centros) { const x = M.w / 2 + (q.x - mx) * M.R, y = M.h / 2 - (q.y - my) * M.R; let f = filas.find(r => Math.abs(r.y - y) < 0.05); if (!f) filas.push(f = { y, xs: [] }); f.xs.push(x); }
+    filas.sort((a, b) => a.y - b.y);
+    return filas.map((f, i) => [`${i ? 'Centros' : 'Dónde pinchar el compás (centro de cada pieza)'}: a ${cm(f.y)} del borde de arriba`, f.xs.sort((a, b) => a - b).map(x => cm(x).replace(' cm', '')).join(' · ') + ' cm del borde izquierdo']);
+  }
+  const nDe = t => Math.max(1, Math.min(RAPIDO[RAPIDO.length - 1], Math.round(+t.v || 1)));
+  function mosaicoPapel(pat, M, Rm) {
+    if (M.obra) {
+      // 3.22 · La obra: el patrón sin girar, con el punto elegido en el centro de la hoja, cortado por su rectángulo; y las líneas del marco
+      const G = M.obra, [x0, x1, y0, y1] = M.corte, aCm = q => GEO.P(G.cx + (q.x - G.c0.x) * Rm, G.cy - (q.y - G.c0.y) * Rm), alc = Math.hypot(G.hw, G.hh) / Rm + Math.hypot(G.c0.x, G.c0.y) + 2;
+      const D = CARAS.desplazamientos(pat, alc), tinta = [], bordes = [], base = CARAS.motivo(pat), bv = CARAS.bordes(pat).flatMap(CARAS.segsDe);
+      for (const d of D) {
+        for (const [a, b] of base) tinta.push(...recortarEn(aCm(GEO.add(a, d)), aCm(GEO.add(b, d)), M.corte));
+        for (const [a, b] of bv) bordes.push(...recortarEn(aCm(GEO.add(a, d)), aCm(GEO.add(b, d)), M.corte));
+      }
+      const dentroP = c => c.x > x0 + 1e-6 && c.x < x1 - 1e-6 && c.y > y0 + 1e-6 && c.y < y1 - 1e-6 && (!M.corte.forma || OBRAF.dentro(c, M.corte.forma));
+      const vs = D.flatMap(d => CARAS.bordes(pat).flatMap(b => b.v.map(q => GEO.add(q, d))));
+      return { tinta, bordes, marco: obraMarco(pat, G).lineas, ...guiasDe(pat, vs, alc, q => q, aCm, dentroP) };
+    }
+    if (M.t.modo === 'mos') {
+      // Solo las n × n piezas, centradas en el papel
+      const Bq = bloqueNxN(pat, nDe(M.t)), [a0, a1, b0, b1] = Bq.caja, mx = (a0 + a1) / 2, my = (b0 + b1) / 2;
+      const aCm = q => GEO.P(M.w / 2 + (q.x - mx) * Rm, M.h / 2 - (q.y - my) * Rm), cm2 = ([a, b]) => [aCm(a), aCm(b)];
+      const g = giroDe(pat), wx = (a1 - a0) / 2 * Rm + 1e-6, wy = (b1 - b0) / 2 * Rm + 1e-6, okB = c => Math.abs(c.x - M.w / 2) <= wx && Math.abs(c.y - M.h / 2) <= wy;
+      return { tinta: Bq.tinta.map(cm2), bordes: Bq.bordes.map(cm2), ...guiasDe(pat, Bq.bordes.flatMap(r => r), Math.hypot(a1 - a0, b1 - b0) + Math.hypot(mx, my) + 2, q => girar(q, g), aCm, okB) };
+    }
+    const x0 = M.m, x1 = M.w - M.m, y0 = M.m, y1 = M.h - M.m, cx = M.w / 2, cy = M.h / 2;
+    const g = giroDe(pat), aCm = q => { q = girar(q, g); return GEO.P(cx + q.x * Rm, cy - q.y * Rm); }, D = CARAS.desplazamientos(pat, Math.hypot(M.w, M.h) / 2 / Rm + 2);
+    const tinta = [], bordes = [], base = CARAS.motivo(pat), bv = CARAS.bordes(pat).flatMap(CARAS.segsDe);
+    for (const d of D) {
+      for (const [a, b] of base) { const r = recortar(aCm(GEO.add(a, d)), aCm(GEO.add(b, d)), x0, x1, y0, y1); if (r) tinta.push(r); }
+      for (const [a, b] of bv) { const r = recortar(aCm(GEO.add(a, d)), aCm(GEO.add(b, d)), x0, x1, y0, y1); if (r) bordes.push(r); }
+    }
+    const dentroP = c => c.x > x0 + 1e-6 && c.x < x1 - 1e-6 && c.y > y0 + 1e-6 && c.y < y1 - 1e-6;
+    const vs = D.flatMap(d => CARAS.bordes(pat).flatMap(b => b.v.map(q => GEO.add(q, d))));
+    return { tinta, bordes, ...guiasDe(pat, vs, Math.hypot(M.w, M.h) / 2 / Rm + 2, q => q, aCm, dentroP) };
+  }
+  // Marcas para calcar (1.15): una cruz pequeña en cada esquina de pieza y un círculo con cruz en el centro de cada roseta.
+  // vs: esquinas de pieza; mapa: lo que se hace a un centro de roseta antes de pasarlo a cm; aCm: a cm del papel; ok: si un punto (en cm) va
+  function guiasDe(pat, vs, alcance, mapa, aCm, ok) {
+    const vistas = new Map(); vs.forEach(q => vistas.set(q.x.toFixed(4) + ',' + q.y.toFixed(4), q));
+    const esquinas = [...vistas.values()].map(aCm).filter(ok), rosetas = [];
+    const R = RECORTE.red(pat), n = Math.ceil(alcance / Math.min(GEO.len(R.a), GEO.len(R.b))) + 2;
+    for (let i = -n; i <= n; i++) for (let j = -n; j <= n; j++) { const c = aCm(mapa(GEO.add(R.c0, GEO.add(GEO.mul(R.a, i), GEO.mul(R.b, j))))); if (ok(c)) rosetas.push(c); }
+    return { esquinas, rosetas };
+  }
+  // Dibuja las marcas para calcar (en cm del papel) con las funciones de línea y círculo que se le den
+  function pintarGuias(T, linea, circulo) {
+    for (const p of T.esquinas || []) { linea(p.x - 0.25, p.y, p.x + 0.25, p.y); linea(p.x, p.y - 0.25, p.x, p.y + 0.25); }
+    for (const p of T.rosetas || []) { circulo(p.x, p.y, 0.22); linea(p.x - 0.4, p.y, p.x + 0.4, p.y); linea(p.x, p.y - 0.4, p.x, p.y + 0.4); }
+  }
+  // Distancia (en radios) del punto p a la esquina más cercana de su lado de la pieza; null si p no está en el borde
+  function enBorde(pat, p) {
+    if (suelto(pat)) return null;
+    const v = pat.borde.v;
+    for (let i = 0; i < v.length; i++) {
+      const a = v[i], b = v[(i + 1) % v.length], ab = GEO.sub(b, a), L = GEO.len(ab), u = GEO.dot(GEO.sub(p, a), ab) / L / L;
+      if (u < -1e-6 || u > 1 + 1e-6 || GEO.dist(p, GEO.add(a, GEO.mul(ab, u))) > 1e-5) continue;
+      return Math.min(u, 1 - u) * L;
+    }
+    return null;
+  }
+  const mismo = (p, q) => GEO.dist(p, q) < 1e-6;
+  const esLado = (pat, e) => e.t === 'l' && !suelto(pat) && pat.borde.v.some((a, i) => { const b = pat.borde.v[(i + 1) % pat.borde.v.length]; return (mismo(e.a, a) && mismo(e.b, b)) || (mismo(e.a, b) && mismo(e.b, a)); });
+  const radiosDe = p => (p.cons || []).filter(e => e.t === 'c' || e.t === 'k').map(e => e.r);
+  const lista = vs => { const s = [...new Set(vs.filter(x => x >= 0.05).sort((a, b) => a - b).map(x => x.toFixed(1).replace('.', ',')))]; return s.length ? s.join(' · ') + '\u00a0cm' : ''; };
+  // Medidas en cm de un paso (paso 1 = k 0): [qué, cuánto]. Sale en Trazar y en «En papel».
+  function medidasDe(pat, k, M) {
+    const p = pat.pasos[k] || {}, o = [], cons = p.cons || [];
+    if (k === 0) return [['Radio de la circunferencia', cm(M.R)]];
+    // Abertura del compás (circunferencias, arcos y marcas de este paso)
+    let antes = null; for (let j = k - 1; j >= 0 && antes === null; j--) { const r = radiosDe(pat.pasos[j]); if (r.length) antes = r[r.length - 1]; }
+    [...new Set(radiosDe(p).map(r => r.toFixed(6)))].map(Number).forEach(r => o.push([Math.abs(r - (antes ?? -9)) < 1e-6 ? 'Abertura del compás (la misma)' : 'Abertura del compás', cm(r * M.R)]));
+    // Lados de la pieza, si se dibujan en este paso
+    const ls = cons.filter(e => esLado(pat, e)), yaLados = pat.pasos.slice(0, k).some(q => (q.cons || []).filter(e => esLado(pat, e)).length >= 2);
+    if (ls.length >= 2 && !yaLados) { const L = ladosPieza(pat); L.forEach((l, i) => o.push([nombreLado(pat, i, L.length), cm(l * M.R)])); }
+    // Líneas que van de lado a lado: dónde cortan los lados, medido desde la esquina más cercana
+    const ds = cons.filter(e => e.t === 'l' && !esLado(pat, e)).flatMap(e => { const a = enBorde(pat, e.a), b = enBorde(pat, e.b); return a === null || b === null ? [] : [a, b]; }).map(d => d * M.R);
+    const t = lista(ds); if (t) o.push(['Marcas en los lados, desde la esquina más cercana', t]);
+    return o;
+  }
+  // El papel con la circunferencia de partida en su sitio (paso 1 de Trazar)
+  function figuraPartida(M) {
+    const s = 130 / Math.max(M.w, M.h), W = M.w * s, H = M.h * s, cx = M.cx * s, cy = M.cy * s, R = M.R * s, mm = M.m * s, f2 = v => +v.toFixed(1);
+    return `<div class="papel-vista mt"><svg viewBox="-3 -3 ${f2(W + 6)} ${f2(H + 6)}" width="${f2(W + 6)}" height="${f2(H + 6)}" role="img" aria-label="Dónde va la circunferencia en tu papel: en el centro, con radio ${cm(M.R)}${M.cabe ? '' : '; la pieza no cabe entera'}">
+      <rect width="${f2(W)}" height="${f2(H)}" fill="#fff" stroke="#8a8478"/><rect x="${f2(mm)}" y="${f2(mm)}" width="${f2(Math.max(0, W - 2 * mm))}" height="${f2(Math.max(0, H - 2 * mm))}" fill="none" stroke="#b9b2a5" stroke-dasharray="3 2"/>
+      <circle cx="${f2(cx)}" cy="${f2(cy)}" r="${f2(R)}" fill="none" stroke="#1f1d1a" stroke-width="1.2"/><path d="M${f2(cx - 4)} ${f2(cy)}h8M${f2(cx)} ${f2(cy - 4)}v8" stroke="#b3261e" stroke-width="1.2"/>
+      <line x1="0" y1="${f2(cy)}" x2="${f2(cx - 5)}" y2="${f2(cy)}" stroke="#b3261e" stroke-dasharray="2 2"/><line x1="${f2(cx)}" y1="0" x2="${f2(cx)}" y2="${f2(cy - 5)}" stroke="#b3261e" stroke-dasharray="2 2"/></svg></div>`;
+  }
+  // Medidas rotuladas sobre el dibujo de Trazar (1.15): el radio de cada circunferencia o arco del paso, con su abertura en cm,
+  // y los lados de la pieza la primera vez que se trazan. Coordenadas del dibujo (radios); el texto, en cm de tu papel.
+  function rotulosMedidas(pat, k, M) {
+    const p = pat.pasos[k] || {}, cons = p.cons || [], fs = 0.055 * vistaDe(pat), o = [], vistos = new Set();
+    const txt = (q, t, ang) => `<text class="med" x="${f(q.x)}" y="${f(-q.y)}" style="font-size:${f(fs)}px;stroke-width:${f(fs * 0.28)}px" text-anchor="middle" dominant-baseline="middle"${ang ? ` transform="rotate(${f(ang)} ${f(q.x)} ${f(-q.y)})"` : ''}>${t}</text>`;
+    let n = 0;
+    cons.filter(e => e.t === 'c' || e.t === 'k').forEach(e => {
+      const key = e.c.x.toFixed(4) + ',' + e.c.y.toFixed(4) + ',' + e.r.toFixed(4); if (vistos.has(key) || e.r < 0.03) return; vistos.add(key);
+      // Ángulo de la raya del radio: en un arco, su mitad; en una circunferencia, a 45° (y luego girando para no taparse)
+      const a = e.t === 'k' ? (e.a1 + e.a2) / 2 : 45 + 35 * n++, q = GEO.add(e.c, GEO.pol(e.r, a)), m = GEO.mul(GEO.add(e.c, q), 0.5);
+      const off = GEO.pol(fs * 0.9, a + 90), ang = ((-a % 180) + 180) % 180, rot = ang > 90 ? ang - 180 : ang;
+      const rk = e.r.toFixed(4), dicho = vistos.has('r' + rk); vistos.add('r' + rk);
+      o.push(el(GEO.seg(e.c, q), 'med-l') + (dicho ? '' : txt(GEO.add(m, off), cm(e.r * M.R), rot)));
+    });
+    const ls = cons.filter(e => esLado(pat, e)), yaLados = pat.pasos.slice(0, k).some(q => (q.cons || []).filter(e => esLado(pat, e)).length >= 2);
+    if (ls.length >= 2 && !yaLados) {
+      const v = pat.borde.v, hechos = new Set();
+      v.forEach((a, i) => {
+        const b = v[(i + 1) % v.length], L = GEO.dist(a, b).toFixed(4); if (hechos.has(L)) return; hechos.add(L);
+        const m = GEO.mul(GEO.add(a, b), 0.5), fuera = GEO.mul(m, 1 + 1.6 * fs / Math.max(GEO.len(m), 1e-6)), ang = Math.atan2(b.y - a.y, b.x - a.x) / GEO.R, r = ((-ang % 180) + 180) % 180;
+        o.push(txt(fuera, cm(GEO.dist(a, b) * M.R), r > 90 ? r - 180 : r));
+      });
+    }
+    return o.length ? `<g class="medidas-dib" aria-hidden="true">${o.join('')}</g>` : '';
+  }
+  // Tarjeta «Medidas en tu papel» de cada paso de Trazar
+  function tarjetaMedidas(pat, k) {
+    if (k < 0) return '';
+    const M = medidas(pat); if (!M.ok) return '';
+    const L = medidasDe(pat, k, M); if (!L.length) return '';
+    if (k === 0) L.push(['Centro: desde el borde izquierdo', cm(M.cx)], ['Centro: desde el borde de arriba', cm(M.cy)]);
+    return `<h3 style="margin-top:0">Medidas en tu papel</h3><p class="muted" style="margin:0">${nombrePapel(M)}, pieza de radio ${cm(M.R)}.</p>
+      ${M.cabe ? '' : `<p class="aviso">⚠️ La pieza entera no cabe en este papel: como mucho, radio ${cm(M.Rmax)}.</p>`}
+      <ul class="medidas">${L.map(([a, b]) => `<li><span>${a}</span><b${/·/.test(b) ? ' class="largo"' : ''}>${b}</b></li>`).join('')}</ul>${k === 0 ? figuraPartida(M) : ''}
+      <p style="margin:8px 0 0"><a href="#e/${pat.id}/proyecto">Cambiar el papel o el tamaño de la pieza ›</a></p>`;
+  }
+  // Aberturas del compás de cada paso de un rosetón suelto (las circunferencias y arcos, salvo la de partida)
+  function compases(pat) {
+    const o = [];
+    pat.pasos.forEach((p, k) => { if (k === 0) return; const rs = [...new Set((p.cons || []).concat(p.tinta || []).filter(e => e.t === 'c' || e.t === 'k').map(e => e.r.toFixed(6)))]; rs.forEach(r => o.push([k + 1, +r])); });
+    return o;
+  }
+  // ---------- 1 · Tu papel y 4 · Calcar (3.10) ----------
+  // Las dos salen de la misma pantalla de papel: «Tu papel» enseña la hoja y el tamaño de la pieza (se decide antes de trazar);
+  // «Calcar», las medidas, las plantillas y cómo pasar el dibujo al papel de acuarela.
+  const TXT_HOJA = `<section class="tarj" data-m="proyecto"><h2 style="margin-top:0">Tu hoja de acuarela</h2>
+            <p style="margin-top:0">Empieza por la hoja en la que vas a pintar. Con ella, la app calcula el tamaño de la pieza para que el mosaico quepa, y con esas medidas trazas, teselas y calcas.</p>
+            <ul class="consejos-l">
+              <li>Papel de acuarela de 300 g; el de grano fino (satinado) deja las líneas más limpias.</li>
+              <li>Deja al menos 2 cm de margen: la cinta de carrocero que sujeta la hoja tapa 1,5 o 2 cm de cada borde.</li>
+              <li>Para aprender, una pieza grande (${COL.sinRadio ? '6 cm de lado o más; «La más grande» da la mayor que cabe en tu hoja' : '5 cm de radio o más'}): los errores del compás se notan menos.</li>
+            </ul>
+            <div class="ops mt"><button class="prim" id="pp-sig">Siguiente: trazar ›</button></div>
+          </section>`;
+  const txtCalcar = pat => `<section class="tarj" data-m="calcar"><p id="cc-res" style="margin:0"></p><p style="margin:6px 0 0"><a href="#e/${pat.id}/proyecto">Cambiar el papel o el tamaño de la pieza ›</a></p></section>`;
+  const TXT_ACUARELA = `<section class="tarj" data-m="calcar"><h2 style="margin-top:0">Pasar al papel de acuarela</h2>
+            <p style="margin-top:0">Lo que has trazado y teselado en papel normal o cebolla se pasa a la hoja buena calcándolo. Tres maneras:</p>
+            <ul class="consejos-l">
+              <li><b>Grafito por detrás:</b> ennegrece el revés del dibujo con un lápiz blando (2B a 4B), ponlo sobre la hoja y repasa las líneas con un lápiz duro.</li>
+              <li><b>Papel de transferencia de grafito</b> entre el dibujo y la hoja. No uses papel carbón de oficina: su tinta no se borra.</li>
+              <li><b>A contraluz,</b> en una ventana o una mesa de luz. Con papel de 300 g se ve poco: el dibujo tiene que estar repasado en negro.</li>
+            </ul>
+            <p>Al calcar, aprieta poco (el surco recoge pigmento y queda una raya oscura) y deja poco grafito: bajo la acuarela ya no se borra. Aclara lo que sobre con goma moldeable antes de pintar. Encinta la hoja a una tabla antes de calcar, para que no se mueva.</p>
+            <p style="margin-bottom:0">Si no quieres teselar a mano, la plantilla «Mosaico repetido» trae el mosaico entero a tamaño real: imprímela y cálcala igual.</p>
+            <div class="ops mt"><button id="cc-ant"></button><button class="prim" id="cc-sig">Siguiente: pintar ›</button></div>
+          </section>`;
+  function etapaPapel(pat, modo) {
+    const e = $('etapa'), panel = e.querySelector('.panel');
+    // Las tarjetas del papel: cada una a su etapa
+    [['pp', 'proyecto'], ['pt', 'proyecto'], ['mp-a', 'calcar'], ['pq', 'calcar']] /* 3.17: las medidas (y dónde va la pieza en la hoja) también en «Tu papel», antes de trazar; el marcapáginas, solo en Calcar */.forEach(([id, m]) => { const x = $(id); if (x) x.closest('section').dataset.m = m; });
+    panel.insertAdjacentHTML('afterbegin', txtCalcar(pat)); panel.insertAdjacentHTML('beforeend', TXT_HOJA + TXT_ACUARELA);
+    panel.querySelectorAll('[data-m]').forEach(x => { x.hidden = x.dataset.m !== modo; });
+    $('pp-sig').onclick = () => { if (COL.trazarExterno) location.replace(COL.trazarExterno(pat.id)); else location.replace('#e/' + pat.id + '/trazar'); };
+    const ant = suelto(pat) ? 'trazar' : 'teselar';
+    $('cc-ant').textContent = '‹ ' + (ant === 'trazar' ? 'Trazar' : 'Teselar');
+    $('cc-ant').onclick = () => { if (ant === 'trazar' && COL.trazarExterno) location.replace(COL.trazarExterno(pat.id)); else location.replace('#e/' + pat.id + '/' + ant); };
+    $('cc-sig').onclick = () => { location.replace('#e/' + pat.id + '/colorear'); };
+  }
+  // El resumen de arriba en «Calcar»: el papel y el tamaño elegidos en «Tu papel»
+  function resumenCalcar(pat, M) {
+    if (!$('cc-res')) return;
+    $('cc-res').innerHTML = M.ok ? `<b>${DIBUJO.nombrePapel(M.P, M.w, M.h).replace(/^./, c => c.toUpperCase())}</b>, margen ${cm(M.m)} · ${COL.sinRadio ? tamTxt(pat, M.R) : (suelto(pat) ? 'circunferencia de ' : 'pieza de ') + cm(M.R) + ' de radio'}` : 'El margen es demasiado grande para este papel.';
+  }
+  function cintaEnPapel(doc, { borde, cintas }, ancho, { cx, cy, R }, lazo = true) {
+    const puntos = ps => ps.map(p => GEO.P(cx + p.x * R, cy - p.y * R));
+    const limite = puntos(borde.v), ejes = cintas.map(c => puntos(ejeDe(c, ancho)));
+    const mm = ancho * R * 10, gris = lazo ? .1 : .55;
+    doc.conRecorte(limite, () => {
+      ejes.forEach(e => doc.trazo(e, gris, mm));
+      ejes.forEach(e => doc.trazo(e, 1, mm * INTERIOR_CINTA));
+      if (lazo) for (const [a, b] of puentesCinta(cintas, ancho)) {
+        doc.trazo(puntos(a), gris, mm);
+        doc.trazo(puntos(b), 1, mm * INTERIOR_CINTA);
+      }
+    });
+    doc.trazo([...limite, limite[0]], gris, .25);
+  }
+  // En papel de un rosetón suelto: la circunferencia de partida centrada, la más grande que cabe (como en Estrellas)
+  function papelSuelto(pat, modo) {
+    const st = PP(pat.id);
+    const plantillas = [['inicio', 'Circunferencia dividida (paso 1)'], ['lapiz', 'Todas las líneas de lápiz'], ['dibujo', 'Dibujo terminado en gris'], ['numerada', 'Numerada para pintar']];
+    if (pat.cintaTrazado && !pat.rep) plantillas.push(['cinta', 'Cinta entrelazada']);
+    $('etapa').innerHTML = `
+      <div class="cz">
+        <div class="panel" style="order:2">
+          ${DIBUJO.tarjetaPapel('')}
+          <section class="tarj"><h2 style="margin-top:0">Medidas para dibujarla</h2><ul class="medidas" id="lista"></ul></section>
+          ${DIBUJO.tarjetaPlantilla(plantillas, '', (pat.cintaTrazado && !pat.rep ? controlAnchoCinta() : '') + '<p class="muted" id="pnum" style="margin:8px 0 0" hidden></p><ul class="orden-pintar" id="pnum-ley" hidden></ul>' + '<label class="fila mt" id="pnum-g" hidden><input type="checkbox" id="pnum-gris"> En grises: cada pieza con la claridad de su color (para ver el claro y el oscuro)</label>')}
+        </div>
+        <div class="lienzo fijo" style="order:1"><div class="papel-vista" id="vista"></div></div>
+      </div>`;
+    etapaPapel(pat, modo);
+    let que = plantillas.some(([v]) => v === st.plantilla) ? st.plantilla : pat.cintaTrazado && !pat.rep && st.acabado === 'lazo' ? 'cinta' : 'inicio', cinta;
+    const anchoCinta = pat.cintaTrazado && !pat.rep && enlazarAnchoCinta(st, pintar);
+    const ancho = () => anchoCinta.valueAsNumber / 100;
+    const geometriaCinta = () => cinta ||= pat.cintaTrazado(CARAS.calcular(pat).caras);
+    $('hecho').checked = !!st.enPapel; $('hecho').onchange = e => { st.enPapel = e.target.checked; guardar(); };
+    DIBUJO.enlazarPapel(EST, guardar, () => pintar());
+    $('pnum-gris').checked = !!EST.numGris; $('pnum-gris').onchange = e => { EST.numGris = e.target.checked; guardar(); pintar(); };
+    $('pq').onclick = e => { const b = e.target.closest('button'); if (b) { que = st.plantilla = b.dataset.v; guardar(); pintar(); } };
+    function pintar() {
+      const M = medidas(pat), Q = M.P, ok = M.ok;
+      DIBUJO.pintarPapel(Q); resumenCalcar(pat, M);
+      $('pq').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === que)); numeradaUI(pat, M, que);
+      if (anchoCinta) {
+        $('ancho-cinta').hidden = que !== 'cinta';
+        if (que === 'cinta') mostrarAnchoCinta(anchoCinta, M);
+      }
+      const filas = [['Papel', `${cm(M.w).replace(' cm', '')} × ${cm(M.h)}`], ['Radio de la circunferencia de partida', cm(M.R)], ['Centro: desde el borde izquierdo', cm(M.cx)], ['Centro: desde el borde de arriba', cm(M.cy)],
+        ...(pat.marco === 'hexagono' ? [['Lado del hexágono del borde (igual al radio)', cm(M.R)]] : []), ...compases(pat).map(([k, r]) => [`Paso ${k}: abertura del compás`, cm(r * M.R)])];
+      $('lista').innerHTML = ok ? filas.map(([a, b]) => `<li><span>${a}</span><b>${b}</b></li>`).join('') : '<li>El margen es demasiado grande para este papel.</li>';
+      $('pdf').disabled = !ok; DIBUJO.avisoA4(M, ok);
+      const esCinta = que === 'cinta';
+      const g = !ok ? '' : esCinta ? dibujarCinta(geometriaCinta(), ancho(), true, true) : capasPapel(pat, que === 'numerada' ? 'dibujo' : que);
+      const vista = esCinta ? tx(`Plantilla de cinta entrelazada, ancho ${medidaCinta(ancho(), M.R)}`, `Interlaced band template, ${medidaCinta(ancho(), M.R)} wide`) : `Vista del papel ${Q.p === 'medida' ? 'a medida' : Q.p} y la circunferencia de partida de radio ${cm(M.R)}`;
+      $('vista').innerHTML = DIBUJO.vistaPapel(M, vista, s => !ok ? '' :
+        (que === 'numerada' ? (N0 => rellenosVista(N0, s) + `<g font-family="sans-serif" text-anchor="middle" dominant-baseline="central" fill="#1f1d1a">${N0.nums.map(q => numVista(q, s)).join('')}</g>`)(numerosPapel(pat, M)) : '') +
+        (M.obra ? ((L4) => L4.length ? `<path d="${L4.map(([a, b, c, d]) => `M${(a * s).toFixed(2)} ${(b * s).toFixed(2)}L${(c * s).toFixed(2)} ${(d * s).toFixed(2)}`).join('')}" fill="none" stroke="#1f1d1a" stroke-width="1"/>` : '')(obraMarco(pat, M.obra).lineas) : '') +
+        `<g transform="translate(${M.cx * s} ${M.cy * s}) scale(${M.R * s})" style="--d-cons:#a39d91;--d-tinta:#1f1d1a;--d-fondo:#fff" class="dib">${g}</g>` +
+        (esCinta ? '' : `<path d="M${M.cx * s - 4} ${M.cy * s}h8M${M.cx * s} ${M.cy * s - 4}v8" stroke="#b3261e" stroke-width="1.2"/>` + DIBUJO.radioEnVista(M.cx * s, M.cy * s, M.R * s, `R ${cm(M.R)}`)));
+    }
+    const dibujar = (doc, M) => {
+      const ps = pat.pasos, X = p => M.cx + p.x * M.R, Y = p => M.cy - p.y * M.R, poner = (e, g, w) => DIBUJO.poner(doc, e, X, Y, M.R, g, w);
+      if (que === 'inicio') (ps[0].cons || []).forEach(e => poner(e, 0.45, 0.25));
+      else if (que === 'lapiz') ps.forEach(p => (p.cons || []).forEach(e => poner(e, 0.6, 0.2)));
+      else if (que === 'numerada') { const N = numerosPapel(pat, M); rellenosPDF(doc, N); ps.forEach(p => (p.tinta || []).forEach(e => poner(e, EST.numGris ? 0.1 : 0.55, 0.2))); N.nums.forEach(q => doc.texto(q.x - 0.0098 * q.pt * String(q.n).length, q.y + 0.0123 * q.pt, String(q.n), q.pt, numG(q))); leyendaPDF(doc, M, N.ley); return; }
+      else if (que === 'cinta') cintaEnPapel(doc, geometriaCinta(), ancho(), M);
+      else { (ps[0].cons || []).forEach(e => poner(e, 0.8, 0.15)); ps.forEach(p => (p.tinta || []).forEach(e => poner(e, 0.6, 0.35))); }
+      if (que !== 'cinta') { doc.linea(M.cx - 0.3, M.cy, M.cx + 0.3, M.cy, 0, 0.3); doc.linea(M.cx, M.cy - 0.3, M.cx, M.cy + 0.3, 0, 0.3); }
+      // 3.23 · La estrella suelta de una obra: también el marco elegido en «Tu papel»
+      if (M.obra) marcoAlPDF(doc, pat, M.obra, 0.35, 0.3);
+    };
+    const titulo = M => que === 'cinta' ? `${pat.nombre} · Cinta entrelazada · ${medidaCinta(ancho(), M.R)}` : `${pat.nombre} · radio ${cm(M.R)} · ${COL.credito(pat)}`;
+    const nombre = M => `estrella-${pat.id}-${que === 'cinta' ? 'cinta-' : ''}${M.P.p}`;
+    $('pdf').onclick = async () => { const M = medidas(pat); $('pdf-msg').textContent = await DIBUJO.entregar(DIBUJO.pdfPapel(M, doc => dibujar(doc, M), titulo(M)), `${nombre(M)}.pdf`); };
+    $('pdf-a4').onclick = async () => { const M = medidas(pat); $('pdf-msg').textContent = await DIBUJO.entregar(DIBUJO.pdfA4(M, doc => dibujar(doc, M), titulo(M)), `${nombre(M)}-hojas-A4.pdf`); };
+    // 3.42 · También en los rosetones sueltos: calcar en la pantalla y la hoja de práctica
+    $('pdf').parentElement.insertAdjacentHTML('beforeend', `<button id="pdf-luz">💡 ${tx('Calcar en la pantalla', 'Trace on the screen')}</button><button id="pdf-pr">✏️ ${tx('Hoja de práctica (A4)', 'Practice sheet (A4)')}</button>`);
+    $('pdf-luz').onclick = () => { const M = medidas(pat); if (!M.ok) return; TERMINAR.mesaLuz({ titulo: titulo(M), w: M.w, h: M.h, dibujar: d => dibujar(d, M) }); };
+    $('pdf-pr').onclick = async () => {
+      const esCinta = que === 'cinta';
+      const hoja = esCinta ? practicaCinta(pat, geometriaCinta(), ancho()) : hojaPractica(pat);
+      $('pdf-msg').textContent = await DIBUJO.entregar(hoja, `practica-${pat.id}${esCinta ? '-cinta' : ''}.pdf`);
+    };
+    pintar();
+    if (modo !== 'proyecto' && typeof COMPARAR !== 'undefined') { const pn = $('etapa').querySelector('.panel') || $('etapa'); pn.insertAdjacentHTML('beforeend', COMPARAR.tarjeta());
+      COMPARAR.enlazar({ get w() { return medidas(pat).w; }, get h() { return medidas(pat).h; }, segs: () => { const M = medidas(pat), X = q => GEO.P(M.cx + q.x * M.R, M.cy - q.y * M.R); return pat.pasos.flatMap(p => (p.tinta || []).flatMap(e => CARAS.segsDe(e))).map(([a, b]) => [X(a), X(b)]); } }); }
+  }
+  function papel(pat, modo) {
+    if (suelto(pat)) return papelSuelto(pat, modo);
+    const st = PP(pat.id), MDp = MODULOS.de(pat);
+    $('etapa').innerHTML = `
+      <div class="cz">
+        <div class="panel" style="order:2">
+          ${DIBUJO.tarjetaPapel()}
+          <section class="tarj"><h2 style="margin-top:0">Tamaño de la pieza</h2>
+            <p style="margin:0 0 4px">Elegir por</p><div class="ops" role="group" aria-label="Elegir el tamaño de la pieza por" id="pt">${Object.entries(MODOS).filter(([k]) => !(COL.sinRadio && k === 'radio')).map(([k, n]) => `<button data-v="${k}">${n}</button>`).join('')}</div>
+            <p style="margin:12px 0 4px" id="pn-l">O que quepa justo un mosaico de</p><div class="ops" role="group" aria-labelledby="pn-l" id="pn">${RAPIDO.map(n => `<button data-n="${n}" aria-label="${n} × ${n} piezas">${n} × ${n}</button>`).join('')}</div>
+            <label class="campo mt" id="pv-f"><span id="pv-l"></span><input type="number" id="pv" inputmode="decimal"></label>
+            <p id="pt-txt" style="margin:8px 0 0"></p>
+            <div class="aviso" id="pt-aviso" hidden><p style="margin:0" id="pt-aviso-t"></p><div class="ops mt"><button id="pt-max">Usar la más grande que quepa</button></div></div>
+            ${pat.radio && COL.autor ? `<p class="muted" style="margin:8px 0 0">${COL.autor} propone un radio de ${String(pat.radio).replace('.', ',')} cm para un mosaico en A3.</p>
+            <div class="ops mt"><button id="pt-sm">Usar el radio de ${COL.autor}</button></div>` : ''}
+          </section>
+          <section class="tarj"><h2 style="margin-top:0">Medidas para dibujarla</h2><ul class="medidas" id="lista"></ul></section>
+          ${pat.rep ? `<section class="tarj" id="marca-tarj"><h2 style="margin-top:0">🔖 Marcapáginas calado (Cricut)</h2>
+            <p class="muted" style="margin:0">Un marcapáginas de 4,5 × 15 cm con el mosaico calado, listo para Cricut Design Space (Subir › Subir imagen) u otra cortadora. Córtalo en cartulina de 200 a 300 g: cada hueco es una pieza y el papel que queda es la cinta, unida al marco. Arriba lleva un agujero para la borla.</p>
+            <p style="margin:10px 0 4px">Tamaño del dibujo</p><div class="ops" id="mp-a" role="group" aria-label="Tamaño del dibujo"><button data-v="0.5">Grande · ½ pieza</button><button data-v="1">Normal · 1 pieza</button><button data-v="2">Pequeño · 2 piezas</button></div>
+            <p style="margin:10px 0 4px">Ancho de la cinta de papel</p><div class="ops" id="mp-c" role="group" aria-label="Ancho de la cinta de papel"><button data-v="1.2">Fina · 1,2 mm</button><button data-v="1.5">Normal · 1,5 mm</button><button data-v="2">Gruesa · 2 mm</button></div>
+            <div class="marca-fila"><div id="mp-vista" class="marca-caja"></div><p class="muted" id="mp-info" style="margin:0"></p></div>
+            <div class="ops mt"><button id="mp-svg">🔖 Descargar el marcapáginas (SVG)</button></div><p class="muted" id="mp-msg" role="status" style="margin:6px 0 0"></p></section>` : ''}
+          ${DIBUJO.tarjetaPlantilla([['lapiz', 'Líneas de lápiz de la pieza'], ['dibujo', 'Pieza terminada en gris'], ...(MDp.minimo ? [['modulo', 'Módulo para calcar']] : []), ['mosaico', 'Mosaico repetido'], ['numerada', 'Numerada para pintar']], '', '<p class="muted" id="pnum" style="margin:8px 0 0" hidden></p><ul class="orden-pintar" id="pnum-ley" hidden></ul>' + '<label class="fila mt" id="pnum-g" hidden><input type="checkbox" id="pnum-gris"> En grises: cada pieza con la claridad de su color (para ver el claro y el oscuro)</label>' + '<div id="pmos"><div class="ops mt" role="group" aria-label="Línea de la plantilla" id="lam-l"><button data-v="">Con guías</button><button data-v="suave">Lámina: gris suave</button><button data-v="negra">Lámina: negra</button></div><label class="fila"><input type="checkbox" id="lam-lista"> Añadir la lista de pinturas (abajo)</label><p class="muted" id="pmos-t" style="margin:8px 0 0">La plantilla llena tu hoja con la pieza repetida, del tamaño elegido; el borde de cada pieza va a rayas finas.</p><label class="fila mt"><input type="checkbox" id="pt-guias"> Marcas para calcar: una cruz en cada esquina de pieza y un círculo en el centro de cada ' + (COL.deMosaicos ? 'pieza mayor' : 'roseta') + '</label>' + controlGiro('pt-giro') + '<details class="plegable maq" id="maq"><summary><h3 style="margin:0">Con máquina: Cricut o corte láser</h3></summary><div class="ops mt"><button id="svg-rot">✒️ SVG para rotulador (Cricut)</button><button id="svg-las">✂️ Corte láser: piezas</button><button id="svg-cel">✂️ Corte láser: celosía</button></div><p class="muted" style="margin:6px 0 0">Solo las líneas del mosaico, a tamaño real, para que una Cricut u otra máquina las dibuje con rotulador en tu papel; luego lo pintas a mano. Cada línea va una sola vez y lleva un marco por el margen. Corte láser (en rojo, línea fina): «piezas» corta cada pieza por sus líneas; «celosía» deja la cinta y el marco y calca los huecos de las piezas (cinta de ' + (pat.cinta && pat.cinta.w ? 'su ancho' : '2 mm') + ').' + (cintaDoble(pat) ? ' Salen los dos bordes de cada cinta, como en el alicatado.</p><label class="fila mt"><input type="checkbox" id="rot-eje"> Solo el eje de la cinta (una línea por cinta)</label>' : '</p>') + '</details></div><p class="muted" id="pmod" style="margin:8px 0 0" hidden>' + (MDp.minimo ? `El módulo es ${MDp.minimo.frac === 2 ? 'media pieza' : `1/${MDp.minimo.frac} de la pieza`}, a tamaño real, con el borde de la pieza a puntos y una cruz en su centro. Cálcalo en papel vegetal y, copia a copia, gíralo o dale la vuelta alrededor de la cruz hasta llenar la pieza (en Teselar › «Cómo se forma» ves en qué orden).` : '') + '</p>')}
+        </div>
+        <div class="lienzo fijo" style="order:1"><div class="papel-vista" id="vista"></div></div>
+      </div>`;
+    etapaPapel(pat, modo);
+    let que = ['lapiz', 'dibujo', 'mosaico', 'numerada', ...(MDp.minimo ? ['modulo'] : [])].includes(st.plantilla) ? st.plantilla : 'mosaico';
+    // Tamaño de la pieza: al cambiar de modo, el valor nuevo da la misma pieza que había
+    const LADOS = ladosPieza(pat);
+    const ponerTam = (modo, v) => { st.tam = { modo, v }; delete st.radioMos; guardar(); };
+    const valorEn = (modo, M) => modo === 'radio' ? +M.R.toFixed(1) : modo === 'lado' ? +(M.R * LADOS[0]).toFixed(1) : modo === 'columnas' ? Math.max(1, M.cols) : 0;
+    const campoTam = () => {
+      const M = medidas(pat), t = M.t, col = t.modo === 'columnas'; if (M.obra || t.modo === 'obra') return;   // 3.22: con la obra, el tamaño de la pieza no se elige aquí
+      $('pv-f').hidden = t.modo === 'hoja' || t.modo === 'mos';
+      $('pv-l').textContent = t.modo === 'radio' ? 'Radio de la circunferencia (cm)' : t.modo === 'lado' ? (LADOS.length > 1 ? `Lado corto del ${pat.pieza} (cm)` : `Lado del ${pat.pieza} (cm)`) : 'Piezas a lo ancho del papel (columnas)';
+      Object.assign($('pv'), col ? { min: 1, max: 40, step: 1 } : { min: 0.5, max: 60, step: 0.1 });
+      $('pv').value = t.modo === 'hoja' ? '' : col ? Math.max(1, Math.round(+t.v || 1)) : +(+t.v || valorEn(t.modo, M)).toFixed(1);
+    };
+    $('pt').onclick = e => { const b = e.target.closest('button'); if (!b) return; const M = medidas(pat); ponerTam(b.dataset.v, valorEn(b.dataset.v, M)); campoTam(); pintar(); };
+    $('pv').oninput = e => { const v = parseFloat(String(e.target.value).replace(',', '.')); if (!isNaN(v) && v > 0) { ponerTam(medidas(pat).t.modo, v); pintar(); } };
+    $('pn').onclick = e => { const b = e.target.closest('[data-n]'); if (!b) return; ponerTam('mos', +b.dataset.n); que = st.plantilla = 'mosaico'; guardar(); campoTam(); pintar(); };
+    $('pt-max').onclick = () => { ponerTam('hoja', 0); campoTam(); pintar(); $('pt').querySelector('[data-v="hoja"]').focus(); };
+    if ($('pt-sm')) $('pt-sm').onclick = () => { ponerTam('radio', pat.radio); campoTam(); pintar(); };
+    campoTam();
+    $('hecho').checked = !!st.enPapel; $('hecho').onchange = e => { st.enPapel = e.target.checked; guardar(); };
+    DIBUJO.enlazarPapel(EST, guardar, () => pintar());
+    $('pnum-gris').checked = !!EST.numGris; $('pnum-gris').onchange = e => { EST.numGris = e.target.checked; guardar(); pintar(); };
+    $('pq').onclick = e => { const b = e.target.closest('button'); if (b) { que = st.plantilla = b.dataset.v; guardar(); pintar(); } };
+    enlazarGiro('pt-giro', pat, () => pintar());
+    $('pt-guias').checked = st.guias !== false; $('pt-guias').onchange = e => { st.guias = e.target.checked; guardar(); pintar(); };
+    function pintar() {
+      const M = medidas(pat), Q = M.P;
+      DIBUJO.pintarPapel(Q); resumenCalcar(pat, M); enviarTrazar(pat, M);
+      $('pq').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === que));
+      $('pmos').hidden = que !== 'mosaico'; $('pmod').hidden = que !== 'modulo'; numeradaUI(pat, M, que);
+      if ($('pt-giro')) $('pt-giro').hidden = !!M.obra;
+      $('pmos-t').textContent = M.obra ? 'La plantilla lleva tu obra a tamaño real: el patrón cortado como en «1 · Tu papel» y las líneas de su marco; el borde de cada pieza va a rayas finas. Los SVG para Cricut y corte láser llevan también el corte de la obra y su marco.' : M.t.modo === 'mos' ? `La plantilla lleva solo ${(n => n === 1 ? 'la pieza' : `las ${n} piezas`)(bloqueNxN(pat, nDe(M.t)).piezas)} del mosaico de ${nDe(M.t)} × ${nDe(M.t)}, centradas en tu hoja; el borde de cada pieza va a rayas finas.` : 'La plantilla llena tu hoja con la pieza repetida, del tamaño elegido; el borde de cada pieza va a rayas finas.';
+      const mos = que === 'mosaico' || que === 'numerada', Rd = M.R, ok = M.ok;
+      $('pt').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === M.t.modo));
+      const nn = M.t.modo === 'mos' ? nDe(M.t) : 0, Bq = nn && bloqueNxN(pat, nn), tamB = Bq ? [(Bq.caja[1] - Bq.caja[0]) * M.R, (Bq.caja[3] - Bq.caja[2]) * M.R] : null;
+      $('pn').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.n === nn));
+      $('pt-txt').textContent = ok ? `${nn ? `Mosaico de ${nn} × ${nn} (${Bq.piezas === 1 ? '1 pieza' : Bq.piezas + ' piezas'}): ${cm(tamB[0]).replace(' cm', '')} × ${cm(tamB[1])}. ` : ''}${COL.sinRadio ? 'Pieza de ' : `Radio ${cm(M.R)} · `}${LADOS.map((l, i) => (LADOS.length > 1 ? (i ? 'lado largo ' : 'lado corto ') : 'lado ') + cm(l * M.R)).join(' · ')}. ${M.cols && M.filas ? `En tu papel caben unas ${M.cols} ${M.cols === 1 ? 'columna' : 'columnas'} y ${M.filas} ${M.filas === 1 ? 'fila' : 'filas'} de piezas.${que === 'mosaico' ? ' En la vista, el borde de cada pieza va a rayas gruesas.' : ''}` : 'En tu papel no cabe ni una pieza entera.'}` : '';
+      $('pt-aviso').hidden = !ok || M.cabe;
+      $('pt-aviso-t').textContent = `⚠️ La pieza entera no cabe en este papel: como mucho, ${tamTxt(pat, M.Rmax, 'radio ')}. La plantilla del mosaico sí se puede hacer.`;
+      $('lista').innerHTML = ok ? [
+        ['Papel', `${cm(M.w).replace(' cm', '')} × ${cm(M.h)}`],
+        ...(mos && nn ? [[`Mosaico de ${nn} × ${nn}`, `${cm(tamB[0]).replace(' cm', '')} × ${cm(tamB[1])}`], ['Mosaico: desde el borde izquierdo', cm((M.w - tamB[0]) / 2)], ['Mosaico: desde el borde de arriba', cm((M.h - tamB[1]) / 2)]] : []),
+        ...(mos && nn ? centrosPapel(Bq, M) : []),
+        ...(M.obra ? obraFilas(pat, M.obra).filas.slice(1) : []),
+        ...(mos && !nn && !giroDe(pat) && !M.obra ? [[COL.sinRadio ? 'La pieza del centro, en el centro del papel' : 'Dónde pinchar el compás: la pieza del centro, en el centro del papel', `${cm(M.cx)} del borde izquierdo · ${cm(M.cy)} del de arriba`], ['De una pieza a la siguiente', `${cm(red(pat).sx * M.R)} a lo ancho · ${cm(red(pat).sy * M.R)} a lo alto${Math.abs(pat.rep.v2.x) > 1e-6 && Math.abs(pat.rep.v1.y) < 1e-6 ? ' (las filas alternas, corridas media pieza)' : ''}`]] : []),
+        ...(COL.sinRadio ? [] : [[mos ? 'Radio de la circunferencia de cada pieza' : 'Radio de la circunferencia de partida', cm(Rd)]]),
+        ...(mos ? [] : [['Centro: desde el borde izquierdo', cm(M.cx)], ['Centro: desde el borde de arriba', cm(M.cy)]]),
+        ...LADOS.map((l, i) => [nombreLado(pat, i, LADOS.length), cm(l * Rd)]),
+        ...pat.pasos.flatMap((p, k) => k ? medidasDe(pat, k, M).filter(([a]) => !/^Lado/.test(a)).map(([a, b]) => [`Paso ${k + 1}: ${a.charAt(0).toLowerCase() + a.slice(1)}`, b]) : [])
+      ].map(([a, b]) => `<li><span>${a}</span><b${/·/.test(b) ? ' class="largo"' : ''}>${b}</b></li>`).join('') : '<li>El margen es demasiado grande para este papel.</li>';
+      const puede = ok && (mos || M.cabe);
+      $('pdf').disabled = !puede; DIBUJO.avisoA4(M, puede);
+      // Vista del papel a escala
+      const g = ok && !mos ? capasPapel(pat, que) : '';
+      $('vista').innerHTML = DIBUJO.vistaPapel(M, `Vista del papel ${Q.p === 'medida' ? 'a medida' : Q.p}, ${mos ? `con ${nn ? `un mosaico de ${nn} × ${nn} (${Bq.piezas === 1 ? '1 pieza' : Bq.piezas + ' piezas'})` : M.obra ? 'tu obra' : 'el mosaico repetido'}${giroDe(pat) && !M.obra ? `, girado ${textoGiro(giroDe(pat))}` : ''}; ${tamTxt(pat, Rd, 'radio de cada pieza ')}` : COL.sinRadio ? `con la ${tamTxt(pat, M.R)}` : `con la circunferencia de radio ${cm(M.R)}`}`, s => {
+        const cx = M.cx * s, cy = M.cy * s, R = M.R * s;
+        if (ok && mos) {
+          const T = mosaicoPapel(pat, M, Rd), mc = ((L4) => L4.length ? `<path d="${L4.map(([a, b, c, d]) => `M${f(a * s)} ${f(b * s)}L${f(c * s)} ${f(d * s)}`).join('')}" fill="none" stroke="#1f1d1a" stroke-width="1"/>` : '')(T.marco || []), lnP = (rs, at) => rs.length ? `<path d="${rs.map(r => `M${f(r[0].x * s)} ${f(r[0].y * s)}L${f(r[1].x * s)} ${f(r[1].y * s)}`).join('')}" fill="none" ${at}/>` : '', ln = (r, a) => `<line x1="${f(r[0].x * s)}" y1="${f(r[0].y * s)}" x2="${f(r[1].x * s)}" y2="${f(r[1].y * s)}" ${a}/>`;
+          let gu = ''; if (st.guias !== false) pintarGuias(T, (a, b, c, d) => { gu += `<line x1="${f(a * s)}" y1="${f(b * s)}" x2="${f(c * s)}" y2="${f(d * s)}"/>`; }, (x, y, r) => { gu += `<circle cx="${f(x * s)}" cy="${f(y * s)}" r="${f(r * s)}"/>`; });
+          if (que === 'numerada') { const N0 = numerosPapel(pat, M); return rellenosVista(N0, s) + lnP(T.tinta, 'stroke="#1f1d1a" stroke-width=".8" stroke-linecap="round"') + `<g font-family="sans-serif" text-anchor="middle" dominant-baseline="central" fill="#1f1d1a">${N0.nums.map(q => numVista(q, s)).join('')}</g>` + mc; }
+          // 3.17: el borde de cada pieza, grueso y a trazos (se distingue por grosor, no por color); las cruces, finas y por debajo
+          return (gu ? `<g class="guias" fill="none" stroke="#b3261e" stroke-width=".6" opacity=".55">${gu}</g>` : '') + lnP(T.tinta, 'stroke="#1f1d1a" stroke-width=".8" stroke-linecap="round"') + T.bordes.map(r => ln(r, 'class="borde-pieza" stroke="#57514a" stroke-width="2.2" stroke-dasharray="6 3.5" stroke-linecap="butt"')).join('') + mc;
+        }
+        if (!ok) return '';
+        return `<g transform="translate(${cx} ${cy}) scale(${R})" style="--d-cons:#a39d91;--d-tinta:#1f1d1a" class="dib">${g}</g>
+        <path d="M${cx - 6} ${cy}h12M${cx} ${cy - 6}v12" stroke="#b3261e" stroke-width="1.5"/>` + DIBUJO.radioEnVista(cx, cy, R, `R ${cm(M.R)}`);
+      });
+    }
+    // La plantilla, en cm del papel: el mosaico repetido o la pieza en el centro
+    function dibujar(doc, M) {
+      if (que === 'numerada') {
+        // Solo las líneas finales, en gris claro, y el número del color en cada pieza; la leyenda en el margen de abajo
+        const T = mosaicoPapel(pat, M, M.R), N = numerosPapel(pat, M);
+        rellenosPDF(doc, N);
+        T.tinta.forEach(([a, b]) => doc.linea(a.x, a.y, b.x, b.y, EST.numGris ? 0.1 : 0.55, 0.2));
+        N.nums.forEach(q => doc.texto(q.x - 0.0098 * q.pt * String(q.n).length, q.y + 0.0123 * q.pt, String(q.n), q.pt, numG(q)));
+        (T.marco || []).forEach(([a, b, c, d]) => doc.linea(a, b, c, d, 0.35, 0.3));
+        leyendaPDF(doc, M, N.ley);
+        return;
+      }
+      if (que === 'mosaico') {
+        const T = mosaicoPapel(pat, M, M.R);
+        T.bordes.forEach(([a, b]) => doc.linea(a.x, a.y, b.x, b.y, 0.75, 0.15, [1.5, 1.5]));
+        // 3.14 · Lámina para pintar: línea negra o gris suave (casi desaparece bajo la acuarela) y, si hay colores, la lista de pinturas
+        const gl = st.lamLinea === 'negra' ? 0 : st.lamLinea === 'suave' ? 0.7 : 0.35, wl = st.lamLinea === 'suave' ? 0.2 : 0.35;
+        T.tinta.forEach(([a, b]) => doc.linea(a.x, a.y, b.x, b.y, gl, wl));
+        if (st.lamLista) leyendaPDF(doc, M, leyenda(st.colores));
+        if (st.guias !== false && !st.lamLinea) pintarGuias(T, (a, b, c, d) => doc.linea(a, b, c, d, 0.2, 0.2), (x, y, r) => doc.circulo(x, y, r, 0.2, 0.2));
+        (T.marco || []).forEach(([a, b, c, d]) => doc.linea(a, b, c, d, gl, wl));
+        return;
+      }
+      if (que === 'modulo') {
+        // El módulo a tamaño real, con la pieza a puntos y la cruz del centro (alrededor de la que se gira)
+        const X = p => M.cx + p.x * M.R, Y = p => M.cy - p.y * M.R, FMp = MODULOS.formacion(pat), mv = MDp.minimo.v;
+        CARAS.segsDe(pat.borde).forEach(([a, b]) => doc.linea(X(a), Y(a), X(b), Y(b), 0.75, 0.15, [0.4, 1]));
+        mv.forEach((a, i) => { const b = mv[(i + 1) % mv.length]; doc.linea(X(a), Y(a), X(b), Y(b), 0.45, 0.25, [1.5, 1]); });
+        FMp.tinta.forEach(([a, b]) => doc.linea(X(a), Y(a), X(b), Y(b), 0, 0.4));
+        doc.linea(M.cx - 0.5, M.cy, M.cx + 0.5, M.cy, 0, 0.3); doc.linea(M.cx, M.cy - 0.5, M.cx, M.cy + 0.5, 0, 0.3);
+        doc.texto(M.cx + 0.6, M.cy + 0.9, 'centro de la pieza', 8, 0.3);
+        doc.texto(M.m + 0.2, M.m + 0.6, `Módulo: ${MDp.minimo.frac === 2 ? 'media pieza' : `1/${MDp.minimo.frac} de la pieza`} (${MDp.minimo.ops.length} copias forman la pieza).`, 9, 0.25);
+        doc.texto(M.m + 0.2, M.m + 1.1, 'Cálcalo y gíralo o dale la vuelta alrededor de la cruz.', 9, 0.25);
+        return;
+      }
+      const X = p => M.cx + p.x * M.R, Y = p => M.cy - p.y * M.R, poner = (e, g, w) => DIBUJO.poner(doc, e, X, Y, M.R, g, w), ps = pat.pasos;
+      if (que === 'lapiz') ps.forEach(p => (p.cons || []).forEach(e => poner(e, 0.6, 0.2)));
+      else { (ps[0].cons || []).forEach(e => poner(e, 0.8, 0.15)); CARAS.segsDe(pat.borde).forEach(([a, b]) => doc.linea(X(a), Y(a), X(b), Y(b), 0.6, 0.15, [1.5, 1.5])); ps.forEach(p => (p.tinta || []).forEach(e => poner(e, 0.6, 0.35))); }
+      doc.linea(M.cx - 0.3, M.cy, M.cx + 0.3, M.cy, 0, 0.3); doc.linea(M.cx, M.cy - 0.3, M.cx, M.cy + 0.3, 0, 0.3);
+    }
+    const titulo = M => que === 'numerada' ? `${pat.nombre} · numerada para pintar, ${tamTxt(pat, M.R)} · ${COL.credito(pat)}` : que === 'modulo' ? `${pat.nombre} · módulo para calcar, ${tamTxt(pat, M.R)} · ${COL.credito(pat)}` : que === 'mosaico' ? `${pat.nombre} · mosaico${M.t.modo === 'mos' ? ` de ${nDe(M.t)} × ${nDe(M.t)}` : ''}, ${tamTxt(pat, M.R)} · ${COL.credito(pat)}` : `${pat.nombre} · radio ${cm(M.R)} · ${COL.credito(pat)}`;
+    const nombre = M => `${que === 'numerada' ? 'numerada' : que === 'modulo' ? 'modulo' : que === 'mosaico' ? 'mosaico' + (M.t.modo === 'mos' ? `-${nDe(M.t)}x${nDe(M.t)}` : '') : 'pieza'}-${pat.id}-${M.P.p}`;
+    const hacer = async a4 => {
+      const M = medidas(pat);
+      if (que !== 'mosaico' && que !== 'numerada' && !M.cabe) { $('pdf-msg').textContent = 'La pieza no cabe en este papel.'; return; }
+      $('pdf-msg').textContent = await DIBUJO.entregar((a4 ? DIBUJO.pdfA4 : DIBUJO.pdfPapel)(M, doc => dibujar(doc, M), titulo(M)), `${nombre(M)}${a4 ? '-hojas-A4' : ''}.pdf`);
+    };
+    $('pdf').onclick = () => hacer(false); $('pdf-a4').onclick = () => hacer(true);
+    // 3.42 · La misma plantilla en la pantalla, a tamaño real (mesa de luz), y una hoja A4 para practicar antes de la buena
+    $('pdf').parentElement.insertAdjacentHTML('beforeend', `<button id="pdf-luz">💡 ${tx('Calcar en la pantalla', 'Trace on the screen')}</button><button id="pdf-pr">✏️ ${tx('Hoja de práctica (A4)', 'Practice sheet (A4)')}</button>`);
+    $('pdf-luz').onclick = () => { const M = medidas(pat); if (que !== 'mosaico' && que !== 'numerada' && !M.cabe) { $('pdf-msg').textContent = tx('La pieza no cabe en este papel.', 'The piece does not fit on this paper.'); return; } TERMINAR.mesaLuz({ titulo: titulo(M), w: M.w, h: M.h, dibujar: d => dibujar(d, M) }); };
+    $('pdf-pr').onclick = async () => { $('pdf-msg').textContent = await DIBUJO.entregar(hojaPractica(pat), `practica-${pat.id}.pdf`); };
+    // Rotulador para Cricut (3.8): el mosaico de la plantilla, solo líneas, en mm y con el tamaño del papel
+    $('svg-rot').onclick = async () => {
+      const M = medidas(pat); if (!M.ok) { $('pdf-msg').textContent = 'El margen es demasiado grande para este papel.'; return; }
+      $('pdf-msg').textContent = await DIBUJO.entregar(new Blob([svgRotulador(pat, M, !!st.rotEje)], { type: 'image/svg+xml' }), `rotulador-${pat.id}-${M.P.p}.svg`);
+    };
+    // 3.14 · Lámina y corte láser (como en Mosaicos)
+    const lamPintar = () => $('lam-l').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === (st.lamLinea || '')));
+    $('lam-l').onclick = e => { const b = e.target.closest('[data-v]'); if (!b) return; st.lamLinea = b.dataset.v || undefined; guardar(); lamPintar(); pintar(); };
+    $('lam-lista').checked = !!st.lamLista; $('lam-lista').onchange = e => { st.lamLista = e.target.checked; guardar(); };
+    lamPintar();
+    for (const [id, modo] of [['svg-las', 'piezas'], ['svg-cel', 'celosia']]) $(id).onclick = async () => {
+      const M = medidas(pat); if (!M.ok) { $('pdf-msg').textContent = 'El margen es demasiado grande para este papel.'; return; }
+      $('pdf-msg').textContent = await DIBUJO.entregar(new Blob([svgLaser(pat, M, modo)], { type: 'image/svg+xml' }), `laser-${modo}-${pat.id}-${M.P.p}.svg`);
+    };
+    if ($('rot-eje')) { $('rot-eje').checked = !!st.rotEje; $('rot-eje').onchange = e => { st.rotEje = e.target.checked; guardar(); }; }
+    // Marcapáginas (3.10)
+    if ($('marca-tarj')) {
+      const mpA = () => +(st.mpa || 1), mpC = () => +(st.mpc || 1.5);
+      const pintarMarca = () => {
+        for (const [id, v] of [['mp-a', mpA()], ['mp-c', mpC()]]) $(id).querySelectorAll('button').forEach(b => { const on = +b.dataset.v === v; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+        const R = svgMarca(pat, mpA(), mpC(), true); $('mp-vista').innerHTML = R.svg;
+        $('mp-info').textContent = (R.n < 20 ? '⚠️ Con este tamaño las piezas salen demasiado pequeñas para cortarlas: elige «Grande». ' : '') + `4,5 × 15 cm · ${R.n} huecos para cortar · cinta de ${String(mpC()).replace('.', ',')} mm. Los huecos demasiado pequeños o estrechos para la cuchilla no se cortan.`;
+      };
+      $('mp-a').onclick = e => { const b = e.target.closest('[data-v]'); if (!b) return; st.mpa = b.dataset.v; guardar(); pintarMarca(); };
+      $('mp-c').onclick = e => { const b = e.target.closest('[data-v]'); if (!b) return; st.mpc = b.dataset.v; guardar(); pintarMarca(); };
+      $('mp-svg').onclick = async () => { $('mp-msg').textContent = await DIBUJO.entregar(new Blob([svgMarca(pat, mpA(), mpC(), false).svg], { type: 'image/svg+xml' }), `marcapaginas-${pat.id}.svg`); };
+      pintarMarca();
+    }
+    pintar();
+    // 3.14 · Compara tu dibujo (en Calcar): la foto del papel contra las líneas del mosaico de la plantilla
+    if (modo !== 'proyecto' && typeof COMPARAR !== 'undefined') { const pn = $('etapa').querySelector('.panel') || $('etapa'); pn.insertAdjacentHTML('beforeend', COMPARAR.tarjeta());
+      COMPARAR.enlazar({ get w() { return medidas(pat).w; }, get h() { return medidas(pat).h; }, segs: () => { const M = medidas(pat); return mosaicoPapel(pat, M, M.R).tinta; } }); }
+  }
+  // ---- 3.10: polígonos para Cricut (rotulador con los dos bordes de la cinta y marcapáginas calado), como en Mosaicos ----
+  const areaPol = P => { let a = 0; for (let i = 0; i < P.length; i++) { const p = P[i], q = P[(i + 1) % P.length]; a += p[0] * q[1] - q[0] * p[1]; } return a / 2; };
+  function recortarPol(P, x0, y0, x1, y1) { // Sutherland–Hodgman contra un rectángulo
+    const lados = [[p => p[0] >= x0, (a, b) => [x0, a[1] + (x0 - a[0]) / (b[0] - a[0]) * (b[1] - a[1])]], [p => p[0] <= x1, (a, b) => [x1, a[1] + (x1 - a[0]) / (b[0] - a[0]) * (b[1] - a[1])]],
+      [p => p[1] >= y0, (a, b) => [a[0] + (y0 - a[1]) / (b[1] - a[1]) * (b[0] - a[0]), y0]], [p => p[1] <= y1, (a, b) => [a[0] + (y1 - a[1]) / (b[1] - a[1]) * (b[0] - a[0]), y1]]];
+    let out = P;
+    for (const [dentro, corte] of lados) { const inp = out; out = []; if (!inp.length) break;
+      for (let i = 0; i < inp.length; i++) { const cur = inp[i], prev = inp[(i + inp.length - 1) % inp.length];
+        if (dentro(cur)) { if (!dentro(prev)) out.push(corte(prev, cur)); out.push(cur); } else if (dentro(prev)) out.push(corte(prev, cur)); } }
+    return out;
+  }
+  function encogerPol(P0, d) { // cada lado, d hacia dentro; null si la pieza desaparece o se da la vuelta
+    const P = P0.filter((p, i) => { const q = P0[(i + 1) % P0.length]; return Math.hypot(q[0] - p[0], q[1] - p[1]) > 1e-9; });
+    const sg = Math.sign(areaPol(P)), n = P.length, L = [];
+    for (let i = 0; i < n; i++) { const a = P[i], b = P[(i + 1) % n], dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy); L.push([[a[0] - dy / l * sg * d, a[1] + dx / l * sg * d], [dx, dy]]); }
+    const Q = [];
+    for (let i = 0; i < n; i++) { const [p1, v1] = L[(i + n - 1) % n], [p2, v2] = L[i], cr = v1[0] * v2[1] - v1[1] * v2[0];
+      if (Math.abs(cr) < 1e-9 * Math.hypot(...v1) * Math.hypot(...v2)) { Q.push(p2); continue; }
+      const t = ((p2[0] - p1[0]) * v2[1] - (p2[1] - p1[1]) * v2[0]) / cr; Q.push([p1[0] + v1[0] * t, p1[1] + v1[1] * t]); }
+    if (Math.sign(areaPol(Q)) !== sg) return null;
+    for (let i = 0; i < n; i++) { const a = Q[i], b = Q[(i + 1) % n], v = L[i][1]; if ((b[0] - a[0]) * v[0] + (b[1] - a[1]) * v[1] <= 0) return null; }
+    return Q;
+  }
+  // Las piezas para colorear del mosaico, ya en el papel: aMm lleva un punto del patrón al papel; ok dice qué copias entran
+  function piezasEn(pat, aMm, alcance, ok) {
+    const { caras } = CARAS.calcular(pat), out = [];
+    for (const dd of CARAS.desplazamientos(pat, alcance)) for (const c of caras) { const ce = c.v.reduce((a, q) => GEO.add(a, q), GEO.P(0, 0)), cc = GEO.P(ce.x / c.v.length + dd.x, ce.y / c.v.length + dd.y);
+      if (ok && !ok(cc)) continue; out.push(c.v.map(q => aMm(GEO.add(q, dd)))); }
+    return out;
+  }
+  const cintaDoble = pat => !!(pat.cinta && pat.cinta.w > 0 && pat.tipoLibro && pat.tipoLibro !== 'mosaico');
+  // El SVG para rotulador: cada tramo una sola vez (los repetidos entre piezas vecinas se quitan), recortado al margen, y el marco.
+  // 3.10: en los alicatados de cinta, los dos bordes de la cinta (cada pieza encogida media cinta), como en Mosaicos
+  // 3.23 · Dónde se dibuja o se corta: el margen del papel o, con la obra, el rectángulo del mosaico y las líneas de su marco
+  const zonaCorte = M => M.obra ? M.corte : [M.m, M.w - M.m, M.m, M.h - M.m];
+  const marcoSVG = (M, pat, mm) => M.obra
+    ? obraMarco(pat, M.obra).lineas.map(([a, b, c, d]) => `M${mm(a)},${mm(b)}L${mm(c)},${mm(d)}`)
+    : [`M${mm(M.m)},${mm(M.m)}H${mm(M.w - M.m)}V${mm(M.h - M.m)}H${mm(M.m)}Z`];
+  // El papel con la obra sin girar y el punto elegido en el centro de la hoja (como mosaicoPapel); y hasta dónde hay que repetir
+  const aCmObra = (M, Rm) => { const G = M.obra; return q => [G.cx + (q.x - G.c0.x) * Rm, G.cy - (q.y - G.c0.y) * Rm]; };
+  const alcanceObra = (M, Rm) => Math.hypot(M.obra.hw, M.obra.hh) / Rm + Math.hypot(M.obra.c0.x, M.obra.c0.y) + 2;
+  const SVG_PIE = (M, pat, mm, d, txt, estilo) => `<svg xmlns="http://www.w3.org/2000/svg" width="${mm(M.w)}mm" height="${mm(M.h)}mm" viewBox="0 0 ${mm(M.w)} ${mm(M.h)}"><title>${txt}${pat.nombre} · ${COL.nombre} · Mosaicos</title><path d="${d.join('')}" fill="none" ${estilo}/></svg>`;
+  const EST_ROT = 'stroke="#222222" stroke-width="0.3" stroke-linecap="round" stroke-linejoin="round"', EST_LAS = 'stroke="#ff0000" stroke-width="0.1" stroke-linejoin="round"';
+  // El SVG para rotulador: cada tramo una sola vez (los repetidos entre piezas vecinas se quitan), recortado al margen (o al corte de la obra), y el marco.
+  // 3.10: en los alicatados de cinta, los dos bordes de la cinta (cada pieza encogida media cinta), como en Mosaicos
+  function svgRotulador(pat, M, eje) {
+    if (cintaDoble(pat) && !eje) return svgRotuladorCinta(pat, M);
+    const T = mosaicoPapel(pat, M, M.R), mm = v => (v * 10).toFixed(2), [x0, x1, y0, y1] = zonaCorte(M), vistos = new Set(), d = [];
+    const C = zonaCorte(M), recorta = (a, b) => recortarEn(a, b, C);
+    for (const [a0, b0] of T.tinta) for (const [a, b] of recorta(a0, b0)) { const ka = mm(a.x) + ',' + mm(a.y), kb = mm(b.x) + ',' + mm(b.y); if (ka === kb) continue;
+      const k = ka < kb ? ka + ' ' + kb : kb + ' ' + ka; if (vistos.has(k)) continue; vistos.add(k); d.push(`M${ka}L${kb}`); }
+    d.push(...marcoSVG(M, pat, mm));
+    return SVG_PIE(M, pat, mm, d, '', EST_ROT);
+  }
+  function svgRotuladorCinta(pat, M) {
+    const mm = v => (v * 10).toFixed(2), d = lineasCinta(pat, M).map(([a, b, c, e]) => `M${mm(a)},${mm(b)}L${mm(c)},${mm(e)}`);
+    d.push(...marcoSVG(M, pat, mm));
+    return SVG_PIE(M, pat, mm, d, '', EST_ROT);
+  }
+  // 3.86 · Los dos bordes de cada cinta (cada pieza encogida media cinta), en cm del papel y sin el marco: para el rotulador y la obra terminada
+  // 3.91 · entrelazar: además, en cada cruce, los dos bordes de la cinta que va por encima (como en la vista). Sin ellos, el cruce
+  // quedaba abierto y en el PDF de la obra terminada no se veía qué cinta pasa por encima (Damas 37).
+  function lineasCinta(pat, M, entrelazar) {
+    const [x0, x1, y0, y1] = zonaCorte(M), e = 1e-6, d = [], Rm = M.R, Fm = zonaCorte(M).forma, encogidas = [];
+    const g = giroDe(pat), cx = M.w / 2, cy = M.h / 2;
+    let aCm = q => { q = girar(q, g); return [cx + q.x * Rm, cy - q.y * Rm]; }, ok = null, alc = Math.hypot(M.w, M.h) / 2 / Rm + 2;
+    if (M.obra) { aCm = aCmObra(M, Rm); alc = alcanceObra(M, Rm); }
+    else if (M.t.modo === 'mos') { // solo las n × n piezas, centradas en el papel, como la plantilla
+      const n = nDe(M.t), Bq = bloqueNxN(pat, n), [a0, a1, b0, b1] = Bq.caja, mx = (a0 + a1) / 2, my = (b0 + b1) / 2, { lista } = piezasMosaico(pat, n, filasRap(pat, n)), B = CARAS.bordes(pat);
+      aCm = q => { q = girar(q, g); return [cx + (q.x - mx) * Rm, cy - (q.y - my) * Rm]; };
+      const polis = lista.map(t => B[t.k].v.map(q => GEO.add(q, t.d)));
+      const dentro = (v, q) => { let s2 = false; for (let i = 0, j = v.length - 1; i < v.length; j = i++) if ((v[i].y > q.y) !== (v[j].y > q.y) && q.x < (v[j].x - v[i].x) * (q.y - v[i].y) / (v[j].y - v[i].y) + v[i].x) s2 = !s2; return s2; };
+      ok = c => polis.some(v => dentro(v, c));
+    }
+    const media = (pat.cinta.w + 2 * (pat.cinta.o || 0)) / 2 * Rm;
+    for (const P of piezasEn(pat, aCm, alc, ok)) {
+      const I = encogerPol(P, media); if (!I) continue; encogidas.push(I);
+      const Q0 = recortarPol(I, x0, y0, x1, y1); if (Q0.length < 3) continue;
+      for (const Q of Fm ? OBRAF.cortarTodos(Q0.map(([x, y]) => ({ x, y })), Fm).map(v => v.map(p => [p.x, p.y])) : [Q0]) {   // 3.26: con entrantes, varios trozos
+      for (let i = 0; i < Q.length; i++) { const a = Q[i], b = Q[(i + 1) % Q.length];
+        const enBorde = (Fm && OBRAF.enLado({ x: a[0], y: a[1] }, { x: b[0], y: b[1] }, Fm)) || (Math.abs(a[0] - b[0]) < e && (Math.abs(a[0] - x0) < e || Math.abs(a[0] - x1) < e)) || (Math.abs(a[1] - b[1]) < e && (Math.abs(a[1] - y0) < e || Math.abs(a[1] - y1) < e));
+        if (!enBorde && Math.hypot(a[0] - b[0], a[1] - b[1]) > 1e-4) d.push([a[0], a[1], b[0], b[1]]); } } }
+    if (entrelazar && pat.cruces && pat.cruces.length) d.push(...puentesCintaPapel(pat, aCm, alc, encogidas, 2 * media, zonaCorte(M)));
+    return d;
+  }
+  // Los bordes de la cinta de encima en cada cruce, en cm del papel: cada borde va de la esquina de una pieza encogida a la de la
+  // pieza del otro lado de la cinta de abajo (las dos esquinas están en la recta del borde, una a cada lado del cruce).
+  function puentesCintaPapel(pat, aCm, alc, encogidas, W, C) {
+    const celda = W * 4, rej = new Map(), clave = (i, j) => i + ',' + j, out = [];
+    for (const Q of encogidas) for (const v of Q) { const k = clave(Math.floor(v[0] / celda), Math.floor(v[1] / celda)); if (!rej.has(k)) rej.set(k, []); rej.get(k).push(v); }
+    const cerca = (x, y) => { const i = Math.floor(x / celda), j = Math.floor(y / celda), r = []; for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) r.push(...(rej.get(clave(i + a, j + b)) || [])); return r; };
+    for (const dd of CARAS.desplazamientos(pat, alc)) for (const c of pat.cruces) {
+      const q = GEO.add(c.p, dd), [px, py] = aCm(q), [qx, qy] = aCm(GEO.add(q, c.d)), l0 = Math.hypot(qx - px, qy - py); if (!(l0 > 0)) continue;
+      const ux = (qx - px) / l0, uy = (qy - py) / l0, nx = -uy, ny = ux, sn = Math.max(0.05, Math.abs(c.sn || 1)), Lm = W * (1 + Math.sqrt(Math.max(0, 1 - sn * sn))) / (2 * sn) * 1.02;
+      const V = cerca(px, py); if (!V.length) continue;
+      for (const s of [-1, 1]) {
+        const ox = px + nx * s * W / 2, oy = py + ny * s * W / 2; let tn = null, tp = null;
+        for (const v of V) { const rx = v[0] - ox, ry = v[1] - oy, t = rx * ux + ry * uy; if (Math.abs(rx * nx + ry * ny) > 1e-4 || Math.abs(t) > Lm || Math.abs(t) < 1e-6) continue;
+          if (t > 0 && (tp == null || t < tp)) tp = t; if (t < 0 && (tn == null || t > tn)) tn = t; }
+        if (tn == null && tp == null) continue;   // ninguna pieza toca este cruce: queda fuera del dibujo
+        if (tn == null) tn = -Lm; if (tp == null) tp = Lm;
+        for (const r of recortarEn(GEO.P(ox + ux * tn, oy + uy * tn), GEO.P(ox + ux * tp, oy + uy * tp), C)) if (Math.hypot(r[1].x - r[0].x, r[1].y - r[0].y) > 1e-4) out.push([r[0].x, r[0].y, r[1].x, r[1].y]);
+      }
+    }
+    return out;
+  }
+  // 3.14 · Corte láser, como en Mosaicos: «piezas» (cada línea del mosaico una vez, más el marco) o «celosía» (el marco y los huecos
+  // de las piezas encogidas media cinta: queda la cinta de una pieza). En rojo y línea fina, lo que suelen pedir las cortadoras.
+  // 3.23: con la obra, el corte es el rectángulo del mosaico y el marco el elegido en «Tu papel».
+  function svgLaser(pat, M, modo) {
+    const rojo = t => t.replace(/stroke="#222222" stroke-width="0\.3"/, 'stroke="#ff0000" stroke-width="0.1"');
+    if (modo === 'piezas') return rojo(svgRotulador(pat, M, true)).replace('<title>', '<title>Corte láser · piezas · ');
+    const mm = v => (v * 10).toFixed(2), [x0, x1, y0, y1] = zonaCorte(M), Rm = M.R, g = giroDe(pat), cx = M.w / 2, cy = M.h / 2;
+    let aCm = q => { q = girar(q, g); return [cx + q.x * Rm, cy - q.y * Rm]; }, ok = null, alc = Math.hypot(M.w, M.h) / 2 / Rm + 2;
+    if (M.obra) { aCm = aCmObra(M, Rm); alc = alcanceObra(M, Rm); }
+    else if (M.t.modo === 'mos') {
+      const n = nDe(M.t), Bq = bloqueNxN(pat, n), [a0, a1, b0, b1] = Bq.caja, mx = (a0 + a1) / 2, my = (b0 + b1) / 2, { lista } = piezasMosaico(pat, n, filasRap(pat, n)), B = CARAS.bordes(pat);
+      aCm = q => { q = girar(q, g); return [cx + (q.x - mx) * Rm, cy - (q.y - my) * Rm]; };
+      const polis = lista.map(t => B[t.k].v.map(q => GEO.add(q, t.d)));
+      ok = c => polis.some(v => dentroPoli(c, v));
+    }
+    const media = pat.cinta && pat.cinta.w ? (pat.cinta.w + 2 * (pat.cinta.o || 0)) / 2 * Rm : 0.1, d = [...marcoSVG(M, pat, mm)], Fl = zonaCorte(M).forma && OBRAF.crecer(zonaCorte(M).forma, -media);
+    for (const P of piezasEn(pat, aCm, alc, ok)) {
+      const I = encogerPol(P, media); if (!I) continue;
+      const Q0 = recortarPol(I, x0 + media, y0 + media, x1 - media, y1 - media); if (Q0.length < 3) continue;
+      for (const Q of Fl ? OBRAF.cortarTodos(Q0.map(([x, y]) => ({ x, y })), Fl).map(v => v.map(p => [p.x, p.y])) : [Q0]) {   // 3.26: con entrantes, varios huecos
+        if (Q.length < 3 || Math.abs(areaPol(Q)) < 0.01) continue;
+        d.push('M' + Q.map(p => mm(p[0]) + ',' + mm(p[1])).join('L') + 'Z');
+      }
+    }
+    return SVG_PIE(M, pat, mm, d, 'Corte láser · celosía · ', EST_LAS);
+  }
+  // Marcapáginas calado para Cricut (3.10, como el de Mosaicos 2.23): 4,5 × 15 cm, marco, cabecera maciza con agujero para la borla
+  // y el mosaico calado: cada hueco es una pieza encogida media cinta, así que el papel que queda es la cinta, unida al marco.
+  // El centro de la pieza (el punto de más simetría) va en el centro de la zona calada.
+  const MP = { W: 45, H: 150, marco: 3.5, cab: 20, radio: 3, borla: 2.5, minArea: 4, minAncho: 0.8 };
+  function huecosMarca(pat, a, cinta) {
+    const x0 = MP.marco, x1 = MP.W - MP.marco, y0 = MP.cab, y1 = MP.H - MP.marco, cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
+    const U = Math.abs(pat.rep.v1.x) > 1e-9 ? Math.abs(pat.rep.v1.x) : GEO.len(pat.rep.v1), u = (x1 - x0) / (U * a);
+    const out = [];
+    for (const P of piezasEn(pat, q => [cx + q.x * u, cy - q.y * u], Math.hypot(x1 - x0, y1 - y0) / 2 / u + 2)) {
+      if (P.every(p => p[0] <= x0) || P.every(p => p[0] >= x1) || P.every(p => p[1] <= y0) || P.every(p => p[1] >= y1)) continue;
+      const I = encogerPol(P, cinta / 2); if (!I) continue;
+      const Q = recortarPol(I, x0, y0, x1, y1); if (Q.length < 3) continue;
+      const A = Math.abs(areaPol(Q)); let per = 0; for (let k = 0; k < Q.length; k++) { const p = Q[k], q = Q[(k + 1) % Q.length]; per += Math.hypot(q[0] - p[0], q[1] - p[1]); }
+      if (A < MP.minArea || A / (per / 2) < MP.minAncho) continue; // huecos que la cuchilla no corta bien
+      out.push(Q);
+    }
+    return out;
+  }
+  function svgMarca(pat, a, cinta, vista) {
+    const H = huecosMarca(pat, a, cinta), { W, radio: r } = MP, L = MP.H, cx = W / 2, cy = MP.cab / 2, b = MP.borla, f = v => (+v).toFixed(3).replace(/\.?0+$/, '');
+    let d = `M${r},0H${W - r}A${r},${r} 0 0 1 ${W},${r}V${L - r}A${r},${r} 0 0 1 ${W - r},${L}H${r}A${r},${r} 0 0 1 0,${L - r}V${r}A${r},${r} 0 0 1 ${r},0Z`;
+    d += `M${cx - b},${cy}A${b},${b} 0 1 0 ${cx + b},${cy}A${b},${b} 0 1 0 ${cx - b},${cy}Z`;
+    for (const Q of H) d += 'M' + Q.map(p => f(p[0]) + ',' + f(p[1])).join('L') + 'Z';
+    const tam = vista ? 'class="marca-vista" role="img" aria-label="Vista del marcapáginas"' : `width="${W}mm" height="${L}mm"`;
+    return { n: H.length, svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${L}" ${tam}><title>${pat.nombre} · marcapáginas · Mosaicos</title><path d="${d}" fill="${vista ? 'currentColor' : '#1f3a5f'}" fill-rule="evenodd"/></svg>` };
+  }
+  function capasPapel(pat, que) {
+    const ps = pat.pasos, ch = s => s.replace(/class="t0"/g, 'class="t0" style="stroke-width:1.2"');
+    if (que === 'modulo') { const F = MODULOS.formacion(pat); return el(pat.borde, 'ts-fina') + el(GEO.poli(F.v, true), 'borde') + ch(F.tinta.map(([a, b]) => el(GEO.seg(a, b), 't0')).join('')); }
+    if (que === 'inicio') return (ps[0].cons || []).map(e => el(e, 'c0')).join('');
+    if (que === 'lapiz') return ps.flatMap(p => (p.cons || []).filter(e => e.t !== 'x').map(e => el(e, 'c0'))).join('');
+    return (ps[0].cons || []).map(e => el(e, 'c0')).join('') + (suelto(pat) ? '' : el(pat.borde, 'borde')) + ch(tintaFinal(pat));
+  }

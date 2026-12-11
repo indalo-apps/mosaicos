@@ -5,6 +5,7 @@
    herramientas/version.js añade aquí cada versión (en español y en inglés). */
 const NOV=(function(){
   const NOVEDADES_EN=[
+    ["3.96",["🎨 Each drawing’s colours are also saved by a point inside each piece: if a new version changes a pattern’s pieces, each colour goes back to its place by itself.","⚡ Updates download less: fonts, thumbnails and icons are kept separately and are no longer downloaded again with every version."]],
     ["3.95",["✏️ Every button with line icons: also the backup ones, the button-like links and the tabs (some emojis were left before).","📏 One shared scale: five corner radii across the app and no text below 13 px."]],
     ["3.94",["🧭 A bar at the bottom with four sections: Collections, My drawings, Learn and Tools. The home page keeps the path and the collections; «My drawings» is always one tap away.","📚 «Learn» brings together the path, My first work, Learn to draw, Mathematics, More to know and the glossary; «Tools», Utilities, My paint box, By families and the map.","📋 Shorter lists: By families and More to know start folded, and Stars and Rosettes can be shown as a list or a grid."]],
     ["3.93",["🗂️ «6 · Artwork» in four tabs on one row: Step by step, See it, Display and Export. The design (frame, sheet, cut) and measurements of the work are only in «1 · Your paper»; from Artwork, «Your work» takes you there.","📱 With the phone in landscape, the title and the stages take less room and the drawing, fixed on the left, uses almost the full height."]],
@@ -150,6 +151,7 @@ const NOV=(function(){
     ["1.1",["📲 Installs on your phone like an app","📶 Works offline","🔄 Updates itself"]],
   ];
   const NOVEDADES_ES=[
+    ["3.96",["🎨 Los colores de cada dibujo se guardan también por un punto de dentro de cada pieza: si una versión nueva cambia las piezas de un patrón, cada color vuelve a su sitio solo.","⚡ Las actualizaciones bajan menos: las letras, las miniaturas y los iconos se guardan aparte y ya no se vuelven a descargar en cada versión."]],
     ["3.95",["✏️ Todos los botones con iconos de línea: también los de copia de seguridad, los enlaces con forma de botón y las pestañas (antes quedaban algunos emojis).","📏 Una escala común: cinco radios de esquina en toda la app y ninguna letra por debajo de 13 px."]],
     ["3.94",["🧭 Barra abajo con cuatro apartados: Colecciones, Mis dibujos, Aprender y Herramientas. La portada queda con el recorrido y las colecciones; «Mis dibujos» siempre a un toque.","📚 «Aprender» junta el recorrido, Mi primera obra, Aprender a trazar, Matemáticas, Saber más y el glosario; «Herramientas», Utilidades, Mi caja de pinturas, Por familias y el mapa.","📋 Listas más cortas: Por familias y Saber más salen plegados, y Estrellas y Rosetas se pueden ver en lista o en cuadrícula."]],
     ["3.93",["🗂️ «6 · Obra» en cuatro pestañas, en una fila: Paso a paso, Verla, Exponer y Exportar. El diseño (marco, hoja, corte) y las medidas de la obra están solo en «1 · Tu papel»; desde Obra, «Tu obra» lleva a ellos.","📱 Con el móvil apaisado, el título y las etapas ocupan menos y el dibujo, fijo a la izquierda, usa casi toda la altura."]],

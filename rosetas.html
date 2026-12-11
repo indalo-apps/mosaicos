@@ -8,7 +8,7 @@
   © 2026 Carlos Moreno Otto. Todos los derechos reservados.
 -->
 <!-- Colección de la app Mosaicos (indalo-apps/mosaicos), antes app aparte (indalo-apps/rosetas). -->
-<meta name="app-version" content="3.95">
+<meta name="app-version" content="3.96">
 <meta name="theme-color" content="#1f5f5b" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#13171d" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -35,7 +35,8 @@
 <link rel="preload" href="fonts/alegreya-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/alegreya-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <style>
-/* ===== Rosetas · estilos (© 2026 Carlos Moreno Otto) ===== */
+/* ===== Estrellas, Rosetas y alicatados · estilos comunes de las colecciones (© 2026 Carlos Moreno Otto) =====
+   4.0: antes, una copia casi igual en cada colección; aquí lo común, y en el base.css de cada una solo lo suyo */
 /* ===== 3.45 · Tipos de letra dentro de la app: Alegreya (títulos) y Alegreya Sans (texto y medidas, con cifras tabulares). Licencia SIL OFL (fonts/OFL.txt). Cada archivo cubre un margen de pesos, para no descargar más de seis ===== */
 @font-face{font-family:"Alegreya";font-style:normal;font-weight:500 600;font-display:swap;src:url(fonts/alegreya-latin-500-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 @font-face{font-family:"Alegreya";font-style:normal;font-weight:500 600;font-display:swap;src:url(fonts/alegreya-latin-ext-500-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
@@ -227,10 +228,11 @@ label.fila{cursor:pointer}
 
 /* 3.45 · Cifras de altura de mayúscula y del mismo ancho (las medidas en cm quedan en columna); los títulos en Alegreya conservan las suyas */
 body{font-variant-numeric:lining-nums tabular-nums}
+/* ===== Rosetas · estilos propios: ninguno; lo común está en src/css/coleccion.css (© 2026 Carlos Moreno Otto) ===== */
 </style>
-<link rel="stylesheet" href="comun/estilos.css?r=3.95">
+<link rel="stylesheet" href="comun/estilos.css?r=3.96">
 <style>:root{--ik-accent:#1f5f5b}</style>
-<script src="comun/cabeza.js?r=3.95"></script>
+<script src="comun/cabeza.js?r=3.96"></script>
 </head>
 <body>
 <a class="saltar" href="#principal">Saltar al contenido</a>
@@ -329,7 +331,7 @@ body{font-variant-numeric:lining-nums tabular-nums}
  </div>
 </div>
 <script>if(EN)document.write('<script src="en-textos.js?v='+(document.querySelector('meta[name="app-version"]')||{content:""}).content+'"><\/script>')</script>
-<script src="comun/inicio.js?r=3.95"></script>
+<script src="comun/inicio.js?r=3.96"></script>
 <script>
 /* ===== Los patrones de Samira Mian, paso a paso (Rosetas · © 2026 Carlos Moreno Otto) =====
    Cada patrón es una pieza (hexágono, rombo o rectángulo) que se repite para formar el mosaico.
@@ -954,7 +956,7 @@ const PATRONES = (function () {
 })();
 if (typeof module !== 'undefined') module.exports = PATRONES;
 </script>
-<script src="comun/kit.js?r=3.95"></script>
+<script src="comun/kit.js?r=3.96"></script>
 <script>
 /* ===== Rosetas · la colección para el motor común (src/patrones) · © 2026 Carlos Moreno Otto =====
    Los «Tutorial Packs» de Samira Mian (PATRONES, en patrones.js), ya en el formato común de patrón. */
@@ -1112,7 +1114,7 @@ const HANKIN = (function () {
 })();
 if (typeof module !== 'undefined') module.exports = HANKIN;
 </script>
-<script src="comun/motor.js?r=3.95"></script>
-<script src="comun/ajustes.js?r=3.95"></script>
+<script src="comun/motor.js?r=3.96"></script>
+<script src="comun/ajustes.js?r=3.96"></script>
 </body>
 </html>

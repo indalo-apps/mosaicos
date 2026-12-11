@@ -1,4 +1,4 @@
-/* Mosaicos · comun/motor.js · © 2026 Carlos Moreno Otto. Se construye desde src/ (patrones/terminar.js, patrones/app.js): no se edita a mano. */
+/* Mosaicos · comun/motor.js · © 2026 Carlos Moreno Otto. Se construye desde src/ (patrones/terminar.js, patrones/motor/motor-1-base.js, patrones/motor/motor-2-trazar-teselar.js, patrones/motor/motor-3-pintar.js, patrones/motor/motor-4-papel.js, patrones/motor/motor-5-obra.js): no se edita a mano. */
 /* ===== Mosaicos · para terminar la obra (3.42) · © 2026 Carlos Moreno Otto =====
    - TERMINAR.docSVG(w, h): un «documento» con la misma forma que los de PDFS (linea, circulo, relleno, texto…) que, en vez de
      un PDF, guarda un dibujo SVG en centímetros. Así la plantilla que se imprime y la que se ve en la pantalla son la misma.
@@ -191,7 +191,37 @@ const TERMINAR = (function () {
     if (ultimo) R.ultimo = Object.assign({ pag: COL.pagina, coleccion: COL.nombre, t: Date.now() }, ultimo);
     try { localStorage.setItem(RESUMEN, JSON.stringify(R)); } catch (e) { }
   }
-  const guardar = () => { store.set(COL.clave, EST); resumir(); };
+  const guardar = () => { anotarPuntos(); store.set(COL.clave, EST); resumir(); };
+  // 4.0 · Los colores se guardan también por un punto de dentro de cada pieza pintada (st.ptos: { número: [x, y] }). Si una versión
+  // nueva calcula las piezas de otra forma (más, menos o en otro orden, como pasó en Fez y Sultán Hasán), al abrir el dibujo cada
+  // color vuelve a la pieza que contiene su punto. Así no hace falta una migración a medida para cada patrón.
+  const CARAS_YA = new Map(), REVISADO = new Set(); let ACTIVO = null;
+  const carasDe = id => { if (!CARAS_YA.has(id)) { try { CARAS_YA.set(id, CARAS.calcular(porId(id)).caras); } catch (e) { CARAS_YA.set(id, null); } } return CARAS_YA.get(id); };
+  const r4 = x => Math.round(x * 1e4) / 1e4;
+  function anotarPuntos() {
+    const id = ACTIVO, st = id && EST.p[id]; if (!st || !REVISADO.has(id)) return;
+    const col = st.colores || {}, K = Object.keys(col); if (!K.length) { delete st.ptos; return; }
+    const C = carasDe(id); if (!C) return; const P = st.ptos || (st.ptos = {});
+    for (const k of Object.keys(P)) if (col[k] == null) delete P[k];
+    for (const k of K) if (!P[k] && C[+k]) { const q = CARAS.puntoDentro(C[+k].v, C[+k].c); P[k] = [r4(q.x), r4(q.y)]; }
+  }
+  function porPuntos(id, st) {
+    if (!String(location.hash).startsWith('#e/' + id + '/')) return st;   // solo con el dibujo abierto (en las listas no se calculan piezas)
+    ACTIVO = id; if (REVISADO.has(id)) return st; REVISADO.add(id);
+    const P = st.ptos, col = st.colores || {}; if (!P || !Object.keys(col).length) return st;
+    const C = carasDe(id); if (!C) return st;
+    const dentro = (i, q) => C[i] && CARAS.dentroPoli(C[i].v, q);
+    if (Object.entries(P).every(([k, [x, y]]) => dentro(+k, { x, y }))) return st;   // las piezas no han cambiado
+    const nuevos = {}, ptos = {};
+    for (const [k, c] of Object.entries(col)) {
+      const pt = P[k]; if (!pt) continue;
+      const q = { x: pt[0], y: pt[1] }, j = C.findIndex(cr => CARAS.dentroPoli(cr.v, q));
+      if (j >= 0) { nuevos[j] = c; ptos[j] = pt; }
+    }
+    if (st.colorAuto === JSON.stringify(col)) st.colorAuto = JSON.stringify(nuevos);
+    st.colores = nuevos; st.ptos = ptos; setTimeout(guardar, 0);
+    return st;
+  }
   const PATS = window.PATS = COL.patrones;
   const porId = id => PATS.find(p => p.id === id);
   const suelto = p => !p.rep;
@@ -261,7 +291,7 @@ const TERMINAR = (function () {
   }
   const PP = id => {
     const st = EST.p[id] ? migrar(id, EST.p[id]) : (EST.p[id] = { paso: 0, colores: {}, lineas: 'tinta', carasV2: true });
-    return deMosaicos(id, COL.pagina === 'estrellas.html' ? (id === 'fez' ? migrarFez(st) : id === 'cairo-hasan' ? migrarHasan(st) : st) : st);
+    return porPuntos(id, deMosaicos(id, COL.pagina === 'estrellas.html' ? (id === 'fez' ? migrarFez(st) : id === 'cairo-hasan' ? migrarHasan(st) : st) : st));
   };
   const DIF = ['', 'Fácil', 'Media', 'Difícil'], PUN = ['', '●○○', '●●○', '●●●'];
   // Lo común de las apps de dibujo (src/dibujo, el kit de dibujo)
@@ -692,7 +722,9 @@ const TERMINAR = (function () {
 
   // Pantalla encendida mientras se traza (kit de dibujo), si se ha pedido
   DIBUJO.encendida.iniciar({ quiere: () => pantalla === 'trazar' && EST.encendida !== false && location.hash.indexOf('#e/') === 0 });
-
+/* ===== Motor común · parte 2 de 5: 1 · Trazar y 2 · Teselar (4.0) =====
+   El motor es una sola función (de la parte 1 a la 5): este archivo no se puede leer suelto. herramientas/construir.js
+   junta las cinco partes, en orden, en comun/motor.js. Antes estaba todo en src/patrones/app.js (364 KB). */
   // ---------- 1 · Trazar ----------
   const ACABADO_CINTA = {
     ancho: 'Con el dibujo a lápiz o calcado, usa las líneas interiores como ejes. Traza un borde a cada lado, a la misma distancia del eje, y une los bordes en cada doblez.',
@@ -1394,6 +1426,9 @@ const TERMINAR = (function () {
     }
     return fondo + fin(gGiro(g, o + `<g style="--d-tinta:${L[1]}">${mosaico(pat, h, { giro: !!g })}</g>`));
   }
+/* ===== Motor común · parte 3 de 5: tandas de pintura, plantilla numerada y 5 · Pintar (4.0) =====
+   El motor es una sola función (de la parte 1 a la 5): este archivo no se puede leer suelto. herramientas/construir.js
+   junta las cinco partes, en orden, en comun/motor.js. Antes estaba todo en src/patrones/app.js (364 KB). */
   // ---------- 3.11 · Tandas de pintura y plantilla numerada ----------
   // Nombre de un color: la pintura de la carta elegida (si hay) o el nombre en su paleta
   function nombreColor(h) {
@@ -1657,7 +1692,9 @@ const TERMINAR = (function () {
     const n = (b.querySelector('.pal-n, b, strong') || b).textContent.trim().split('\n')[0], m = $('col-msg');
     if (m) m.textContent = `Empieza con los colores de «${n}». Toca otra paleta, o una pieza, para cambiarlos.`;
   }
-
+/* ===== Motor común · parte 4 de 5: 4 · En papel, 1 · Tu papel y 4 · Calcar (4.0) =====
+   El motor es una sola función (de la parte 1 a la 5): este archivo no se puede leer suelto. herramientas/construir.js
+   junta las cinco partes, en orden, en comun/motor.js. Antes estaba todo en src/patrones/app.js (364 KB). */
   // ---------- 4 · En papel (el papel, la plantilla y las hojas A4 son del kit de dibujo) ----------
   const papelElegido = () => DIBUJO.papelElegido(EST);
   // Lados distintos del borde de la pieza (en radios), de menor a mayor
@@ -2342,7 +2379,9 @@ const TERMINAR = (function () {
     if (que === 'lapiz') return ps.flatMap(p => (p.cons || []).filter(e => e.t !== 'x').map(e => el(e, 'c0'))).join('');
     return (ps[0].cons || []).map(e => el(e, 'c0')).join('') + (suelto(pat) ? '' : el(pat.borde, 'borde')) + ch(tintaFinal(pat));
   }
-
+/* ===== Motor común · parte 5 de 5: 6 · Obra, cartela, acabado y exportar (4.0) =====
+   El motor es una sola función (de la parte 1 a la 5): este archivo no se puede leer suelto. herramientas/construir.js
+   junta las cinco partes, en orden, en comun/motor.js. Antes estaba todo en src/patrones/app.js (364 KB). */
   // ---------- 6 · Obra (3.21): componer la obra para exponerla, su cartela y el acabado ----------
   // El patrón se corta por un rectángulo centrado en una pieza (o entre dos). Con «Por los centros», el rectángulo mide justo
   // medias repeticiones, así que cada borde pasa por centros de piezas y los bordes opuestos quedan iguales. Alrededor va un

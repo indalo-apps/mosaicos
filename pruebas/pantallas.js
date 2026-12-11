@@ -80,7 +80,10 @@ let mal = 0; const ok = (c, t) => { console.log((c ? '✓ ' : '✗ ') + t); if (
   ok(!es.pidio && /Paletas/.test(es.h2), 'En español no se pide en-textos.js');
   ok(en.pidio && /Palettes/.test(en.h2), 'En inglés se pide y la página sale traducida');
   for (const f of ['estrellas.html', 'rosetas.html', 'alicatados.html']) ok(!/const TEXTOS_EN\s*=/.test(fs.readFileSync(path.join(__dirname, '..', f), 'utf8')), `${f} ya no lleva dentro el diccionario de inglés`);
-  ok(/"en-textos\.js"/.test(fs.readFileSync(path.join(__dirname, '..', 'sw.js'), 'utf8')), 'sw.js guarda en-textos.js para usarla sin conexión');
+  { const sw = fs.readFileSync(path.join(__dirname, '..', 'sw.js'), 'utf8');
+    ok(!/const PRECACHE = [^\n]*en-textos\.js/.test(sw), '3.97 · sw.js ya no baja en-textos.js para quien usa el castellano');
+    ok(/const SI_YA_ESTABA = \["en-textos\.js"\]/.test(sw) && /SI_YA_ESTABA\.map/.test(sw), '3.97 · sw.js vuelve a guardar en-textos.js al actualizar si ya estaba (inglés sin conexión)');
+    ok(!fs.readdirSync(path.join(__dirname, '..')).some(f => /^undefined-\d+\.png$/.test(f)), '3.97 · No hay capturas «undefined-N.png» en la raíz'); }
 
   ok(!errs.length, 'sin errores de página' + (errs.length ? ': ' + errs.slice(0, 3).join(' | ') : ''));
   await b.close(); console.log(`Pantallas 3.35: ${mal ? mal + ' mal' : 'todo bien'}`); process.exit(mal ? 1 : 0);

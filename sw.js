@@ -1,7 +1,7 @@
 // © 2026 Carlos Moreno Otto. Todos los derechos reservados.
 // Service worker de Mosaicos (Alcázar y Alhambra, Estrellas de Eric Broug y Rosetas de Samira Mian): permite usarla sin conexión.
 // Al subir una versión nueva, cambia el nombre de la caché y se borra la anterior.
-const CACHE = "mosaicos-3.96";
+const CACHE = "mosaicos-3.98";
 const PAGINAS = ["index.html", "estrellas.html", "rosetas.html", "alicatados.html"];
 // 3.16: PRECACHE lleva también las miniaturas de «Por familias» (miniaturas/, herramientas/miniaturas.js), para que salgan sin conexión
 // 3.42: el código común de Estrellas, Rosetas y los alicatados va aparte (comun/), con ?r=versión: se guarda con esa dirección
@@ -12,10 +12,14 @@ const COMUN = ["comun/cabeza.js", "comun/inicio.js", "comun/kit.js", "comun/moto
 const FIJOS_CACHE = "mosaicos-fijos-1";
 const FIJOS = ["miniaturas/estrellas-abd-al-samad.webp", "miniaturas/estrellas-ak-medrese.webp", "miniaturas/estrellas-al-fahidi.webp", "miniaturas/estrellas-alcazar.webp", "miniaturas/estrellas-alhambra.webp", "miniaturas/estrellas-bagdad.webp", "miniaturas/estrellas-ben-yusuf.webp", "miniaturas/estrellas-cairo-hasan.webp", "miniaturas/estrellas-cairo-qaytbay.webp", "miniaturas/estrellas-chella.webp", "miniaturas/estrellas-cordoba.webp", "miniaturas/estrellas-damasco.webp", "miniaturas/estrellas-delhi.webp", "miniaturas/estrellas-esrefoglu.webp", "miniaturas/estrellas-fez.webp", "miniaturas/estrellas-herat.webp", "miniaturas/estrellas-ibn-tulun.webp", "miniaturas/estrellas-itimad.webp", "miniaturas/estrellas-jarraqan.webp", "miniaturas/estrellas-kairuan.webp", "miniaturas/estrellas-konya.webp", "miniaturas/estrellas-mustansiriya.webp", "miniaturas/estrellas-omeyas.webp", "miniaturas/estrellas-palatina.webp", "miniaturas/estrellas-shah-jahan.webp", "miniaturas/rosetas-alhambra-barca.webp", "miniaturas/rosetas-el-cairo.webp", "miniaturas/rosetas-karakhanid.webp", "miniaturas/rosetas-lisboa-rabat.webp", "miniaturas/rosetas-estrella-ocho.webp", "miniaturas/rosetas-bayt-kritliya.webp", "miniaturas/rosetas-magrebi.webp", "miniaturas/rosetas-malaga.webp", "miniaturas/rosetas-samarcanda.webp", "miniaturas/rosetas-thatta.webp", "estrellas-icono.svg", "rosetas-icono.svg", "icon.svg", "apple-touch-icon.png", "icon-192.png", "icon-512.png", "icon-152.png", "icon-167.png", "icon-maskable-512.png", "favicon-32.png",
   "fonts/alegreya-latin-500-normal.woff2", "fonts/alegreya-latin-ext-500-normal.woff2", "fonts/alegreya-latin-500-italic.woff2", "fonts/alegreya-latin-ext-500-italic.woff2", "fonts/alegreya-sans-latin-400-normal.woff2", "fonts/alegreya-sans-latin-ext-400-normal.woff2", "fonts/alegreya-sans-latin-400-italic.woff2", "fonts/alegreya-sans-latin-ext-400-italic.woff2", "fonts/alegreya-sans-latin-500-normal.woff2", "fonts/alegreya-sans-latin-ext-500-normal.woff2", "fonts/alegreya-sans-latin-700-normal.woff2", "fonts/alegreya-sans-latin-ext-700-normal.woff2"];
-const PRECACHE = ["./", ...PAGINAS, ...COMUN, "en-textos.js", "manifest.webmanifest"];
+// 3.97 · El diccionario de inglés (en-textos.js, 300 KB) ya no se baja para todos: solo se vuelve a guardar al actualizar
+// si este dispositivo ya lo tenía (es decir, si usa la app en inglés). La primera vez lo guarda el «fetch» de abajo al pedirlo la página.
+const PRECACHE = ["./", ...PAGINAS, ...COMUN, "manifest.webmanifest"];
+const SI_YA_ESTABA = ["en-textos.js"];
 self.addEventListener("install", e => {
   e.waitUntil(Promise.all([
     caches.open(CACHE).then(c => c.addAll(PRECACHE)),
+    Promise.all(SI_YA_ESTABA.map(f => caches.match(f, { ignoreSearch: true }).then(h => h ? caches.open(CACHE).then(c => c.add(f)).catch(() => { }) : null))),
     caches.open(FIJOS_CACHE).then(c => Promise.all(FIJOS.map(f => c.match(f).then(h => h || c.add(f)))))
   ]).then(() => self.skipWaiting()));
 });

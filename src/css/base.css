@@ -623,3 +623,26 @@ a.acceso::after{content:"";flex:none;width:9px;height:9px;margin-right:8px;borde
 .accesos.accesos-inicio{margin:0 0 14px;border-top:0}
 .accesos-inicio .acceso{border:2px solid var(--ink);border-radius:var(--r-l,16px);padding:10px 12px;background:var(--card)}
 .empieza{display:inline-block;font:700 calc(12px * var(--esc,1))/1.2 "Alegreya Sans",system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;margin-bottom:2px}
+
+/* 3.98 · Buscador de patrones, filtros por estado y «Quiero dibujar» */
+.bus-acc{display:flex;align-items:center;gap:10px;min-height:48px;margin:0 0 14px;padding:0 16px;border:1px solid var(--muted);border-radius:var(--r-xl,22px);background:var(--card);color:var(--muted);text-decoration:none;font-weight:500}
+.bus-acc svg{flex:none;color:var(--ink)}
+.bus-acc:hover{border-color:var(--ink);color:var(--ink)}
+.bus-campo{display:block;font-weight:600}
+.bus-campo input{display:block;width:min(100%,28rem);min-height:48px;margin-top:.35rem;padding:.45rem .8rem;border:1px solid var(--muted);border-radius:var(--r-m,12px);background:var(--card);color:var(--ink);font:inherit;font-weight:400}
+.bus-filtros{margin:12px 0 4px;flex-wrap:wrap;gap:6px}
+.bus-filtros button{display:inline-flex;align-items:center;gap:5px;min-height:44px;padding-inline:12px}
+.bus-filtros button .ic{width:18px;height:18px}
+.bus-filtros button[aria-pressed="true"]{border-width:2px;border-color:var(--ink);font-weight:700}
+.bus-cu{color:var(--muted);font-weight:400}
+.lista-bus li{display:flex;align-items:center;gap:6px}
+.lista-bus li>a{flex:1;min-width:0;align-self:stretch;gap:10px;padding:8px 10px}
+.lista-bus li>a>svg,.lista-bus li>a>.mis-ic{width:56px;height:56px}
+.bus-marca{flex:none;width:48px;height:48px;display:grid;place-items:center;border:1px solid var(--line);border-radius:var(--r-m,12px);background:var(--card);color:var(--muted);cursor:pointer;padding:0}
+.bus-marca .ic{width:24px;height:24px}
+.bus-marca[aria-pressed="true"]{color:var(--ink);border-color:var(--ink);border-width:2px}
+.bus-marca[aria-pressed="true"] .ic{fill:currentColor}
+.bus-est{color:var(--ink)!important;font-weight:600}
+.bus-est .ic{width:15px;height:15px;vertical-align:-2px;margin-right:3px}
+#quiero-mis{margin-top:22px}
+#quiero-mis h2{margin:0 0 10px}

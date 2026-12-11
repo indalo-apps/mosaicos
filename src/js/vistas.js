@@ -32,9 +32,9 @@ function ficha(p){const pal=Object.values(p.paletas)[0],w=2*p.W,h=w/3.2;
 const tono=col=>{if(col)document.documentElement.dataset.monu=col;else delete document.documentElement.dataset.monu;};
 // 3.35 · En un alicatado, la ficha del libro y la presentación van debajo del trazado (como en las demás etapas: título, etapas y dibujo)
 const SOBRE_ALI=document.createElement('div');SOBRE_ALI.id='sobre-ali';SOBRE_ALI.className='sobre-ali';$('tab-trazado').appendChild(SOBRE_ALI);
-function mostrar(v){tono(null);(v==='a'?SOBRE_ALI:$('cab-info')).append($('ficha'),$('intro'),$('intro-mas'));['inicio','aprende','herramientas','aprender','alicatados','mis','recorrido','familias','lugares','saber','utilidades','matematicas'].forEach(n=>$('v-'+n).hidden=n!==v);
+function mostrar(v){tono(null);(v==='a'?SOBRE_ALI:$('cab-info')).append($('ficha'),$('intro'),$('intro-mas'));['inicio','aprende','herramientas','aprender','alicatados','mis','recorrido','familias','lugares','saber','utilidades','matematicas','buscar'].forEach(n=>$('v-'+n).hidden=n!==v);
   // 3.94 · La barra de abajo con los cuatro apartados (Colecciones, Mis dibujos, Aprender, Herramientas), fuera de los dibujos
-  {const AP={inicio:'inicio',alicatados:'inicio',mis:'mis',aprende:'aprende',aprender:'aprende',recorrido:'aprende',matematicas:'aprende',saber:'aprende',herramientas:'herramientas',utilidades:'herramientas',familias:'herramientas',lugares:'herramientas'},ap=AP[v],bi=$('barra-inf');
+  {const AP={buscar:'inicio',inicio:'inicio',alicatados:'inicio',mis:'mis',aprende:'aprende',aprender:'aprende',recorrido:'aprende',matematicas:'aprende',saber:'aprende',herramientas:'herramientas',utilidades:'herramientas',familias:'herramientas',lugares:'herramientas'},ap=AP[v],bi=$('barra-inf');
    bi.hidden=!ap;document.body.classList.toggle('con-barra',!!ap);bi.querySelectorAll('[data-ap]').forEach(a=>{if(a.dataset.ap===ap)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});}
   const ali=v==='a',con=v==='c';$('barra-etapas').hidden=!ali;
   if(!ali&&!con)document.querySelectorAll('.tab').forEach(x=>x.classList.remove('show'));
@@ -147,6 +147,47 @@ function familias(){mostrar('familias');const T=FAMILIAS.textos(EN);
   cab(tr('Por familias','By families'),tr('Las estrellas según sus puntas y su red','Stars by their points and their grid'),'#herramientas',tr('Cada familia de estrellas va en su red: las de 8 en la cuadrada, las de 6 y 12 en la hexagonal, y las de 10 se las arreglan como pueden. Toca un patrón para abrirlo.','Each family of stars goes on its own grid: 8-pointed ones on the square grid, 6 and 12 on the hexagonal one, and 10-pointed ones manage as best they can. Tap a pattern to open it.'));
   $('lista-familias').innerHTML=['f8','f6','f10','otras'].map(k=>{const L=INDICE.filter(x=>x.fam===k);if(!L.length)return '';const [n,r]=T.nombres[k];
     return `<section class="fam" aria-labelledby="fam-${k}"><details class="plegable"><summary><h2 id="fam-${k}">${n} <span class="mis-col">· ${r} · ${L.length}</span></h2></summary><details class="fam-porque"><summary>${tr('¿Por qué en esta red?','Why this grid?')}</summary><p>${T.porque[k]}</p></details><ul class="lista-c">${L.map(itemIdx).join('')}</ul></details></section>`;}).join('');}
+// ---- 3.98 · Buscador de todos los patrones, filtros por estado y «Quiero dibujar»
+// QUIERO guarda las direcciones (x.h del índice) de los patrones apartados para más adelante. Entra en la copia de seguridad (mosaicos-…).
+const QUIERO={k:'mosaicos-quiero-v1',L:[],
+  tiene(h){return this.L.includes(h);},
+  cambia(h){const i=this.L.indexOf(h);if(i<0)this.L.push(h);else this.L.splice(i,1);try{localStorage.setItem(this.k,JSON.stringify(this.L));}catch(e){}return i<0;}};
+try{const g=JSON.parse(localStorage.getItem(QUIERO.k)||'[]');if(Array.isArray(g))QUIERO.L=g.filter(x=>typeof x==='string');}catch(e){}
+// Estado de cada patrón: 0 sin empezar, 1 a medias (trazado, coloreado o repasado) y 2 terminado (dibujado en papel)
+function estadosIdx(){const M=new Map(),R=resumenCol().dib||{};let E={},PR={};
+  try{E=JSON.parse(localStorage.getItem('laceria-estado-v2')||'{}').p||{};}catch(e){}
+  try{PR=JSON.parse(localStorage.getItem('laceria-practica-v1')||'{}')||{};}catch(e){}
+  for(const x of INDICE){let algo=false,pap=false;
+    if(x.h.startsWith('#a/')){const p=PATS[x.id],h=HECHO.d[x.id]||{};if(p){algo=!!h.t||pintado(p,E[p.id])||(PR[p.id]||[]).length>0;pap=!!h.p;}
+      const o=(Array.isArray(R['alicatados.html'])?R['alicatados.html']:[]).find(y=>y.id===x.id);if(o){algo=true;pap=pap||!!o.pap;}}
+    else{const pag=x.h.split('#')[0],o=(Array.isArray(R[pag])?R[pag]:[]).find(y=>y.id===x.id);if(o){algo=true;pap=!!o.pap;}}
+    M.set(x.h,pap?2:algo?1:0);}
+  return M;}
+const BUS={q:'',f:'todos'};
+const FILTROS_BUS=[['todos','Todos','All'],['quiero','Quiero dibujar','Want to draw'],['sin','Sin empezar','Not started'],['medias','A medias','In progress'],['hechos','Terminados','Finished']];
+const pasaBus=(x,f,M)=>f==='todos'||(f==='quiero'?QUIERO.tiene(x.h):M.get(x.h)===({sin:0,medias:1,hechos:2})[f]);
+const textoBus=x=>normalLug([x.nombre,x.lugar,x.ciudad,x.col,COL_IDX(x),x.fecha,...(x.lugares||[]).map(l=>l.ciudad+' '+((l.sitio||{}).n||'')+' '+((l.sitio||{}).en||''))].filter(Boolean).join(' '));
+const MARCA_SVG=on=>`<svg class="ic" viewBox="0 0 24 24" width="24" height="24" fill="${on?'currentColor':'none'}" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 3h10v18l-5-4-5 4z"/></svg>`;
+function itemBus(x,M){const on=QUIERO.tiene(x.h),e=M.get(x.h),est=[on&&tr('Quiero dibujarlo','Want to draw'),e===1&&tr('A medias','In progress'),e===2&&tr('Terminado','Finished')].filter(Boolean);
+  return `<li data-h="${esc0(x.h)}"><a href="${x.h}">${imgIdx(x,48)}<span>${esc0(x.nombre)} <span class="mis-col">· ${COL_IDX(x)}</span><small class="idx-l">${esc0(x.lugar||'')}${x.ciudad?' · '+esc0(x.ciudad):''}</small>${est.length?`<small class="idx-l bus-est">${e===2?icono('hecho'):''}${est.join(' · ')}</small>`:''}</span></a><button type="button" class="bus-marca" data-quiero="${esc0(x.h)}" aria-pressed="${on}" aria-label="${tr('Quiero dibujar','Want to draw')}: ${esc0(x.nombre)}" title="${tr('Quiero dibujar','Want to draw')}">${MARCA_SVG(on)}</button></li>`;}
+function pintarBus(){const M=estadosIdx(),P=normalLug(BUS.q.trim()).split(/\s+/).filter(Boolean),porTexto=INDICE.filter(x=>{const t=textoBus(x);return P.every(p=>t.includes(p));});
+  $('bus-filtros').innerHTML=FILTROS_BUS.map(([k,es,en])=>`<button type="button" data-f="${k}" aria-pressed="${BUS.f===k}">${BUS.f===k?icono('hecho'):''}${tr(es,en)} <span class="bus-cu">${porTexto.filter(x=>pasaBus(x,k,M)).length}</span></button>`).join('');
+  const L=porTexto.filter(x=>pasaBus(x,BUS.f,M));
+  $('lista-buscar').innerHTML=L.map(x=>itemBus(x,M)).join('');
+  $('bus-n').textContent=L.length===1?tr('1 patrón','1 pattern'):tr(`${L.length} patrones`,`${L.length} patterns`);
+  const v=$('bus-vacio');v.hidden=L.length>0;
+  if(!L.length)v.innerHTML=`${icono('lupa','ic vacio-ic')}<p>${BUS.f==='quiero'&&!P.length?tr('Todavía no has apartado ningún patrón. Toca el marcapáginas de un patrón para guardarlo aquí.','You have not set any pattern aside yet. Tap a pattern’s bookmark to keep it here.'):tr('No hay ningún patrón así. Prueba con otra palabra o con «Todos».','No pattern matches. Try another word or “All”.')}</p>${BUS.f!=='todos'||P.length?`<p><button type="button" class="btn-pill" id="bus-limpiar">${tr('Ver todos','Show all')}</button></p>`:''}`;}
+function buscar(){mostrar('buscar');cab(tr('Buscar un patrón','Find a pattern'),tr(`Los ${INDICE.length} patrones de las cuatro colecciones`,`All ${INDICE.length} patterns in the four collections`),'#inicio','');
+  $('bus-etq').textContent=tr('Nombre, lugar o ciudad','Name, place or city');$('bus-filtros').setAttribute('aria-label',tr('Mostrar','Show'));$('bus-q').value=BUS.q;pintarBus();}
+function quieroMis(){const M=estadosIdx(),L=INDICE.filter(x=>QUIERO.tiene(x.h)),s=$('quiero-mis');s.hidden=!L.length;
+  $('quiero-mis-t').textContent=tr('Quiero dibujar','Want to draw');$('lista-quiero').innerHTML=L.map(x=>itemBus(x,M)).join('');}
+$('bus-q').addEventListener('input',e=>{BUS.q=e.target.value;pintarBus();});
+$('bus-filtros').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(!b)return;BUS.f=b.dataset.f;pintarBus();const n=$('bus-filtros').querySelector(`[data-f="${BUS.f}"]`);if(n)n.focus();});
+$('v-buscar').addEventListener('click',e=>{if(e.target.closest('#bus-limpiar')){BUS.q='';BUS.f='todos';$('bus-q').value='';pintarBus();$('bus-q').focus();}});
+// El marcapáginas vale igual en el buscador y en «Mis dibujos»: se vuelve a pintar la lista y el foco sigue en el mismo botón
+document.addEventListener('click',e=>{const b=e.target.closest('[data-quiero]');if(!b)return;const h=b.dataset.quiero;QUIERO.cambia(h);
+  if(!$('v-buscar').hidden)pintarBus();if(!$('v-mis').hidden)quieroMis();
+  const n=[...document.querySelectorAll('[data-quiero]')].find(y=>y.dataset.quiero===h&&y.offsetParent);if(n)n.focus();});
 // 3.94 · Pliega cada tarjeta con título de una pantalla de la portada (Saber más): una lista de apartados que se abren al tocarlos
 function plegarTarjetas(v){$(v).querySelectorAll('section.tarj').forEach(sec=>{const h=sec.querySelector(':scope > h2');if(!h||sec.querySelector(':scope > details.plegable'))return;
   const d=document.createElement('details'),sm=document.createElement('summary');d.className='sab2';h.className='sab2-t';h.style.margin='0';sm.appendChild(h);
@@ -484,7 +525,7 @@ async function fotosMis(){if(typeof FOTOS==='undefined')return;const F=await FOT
   for(const [k,L] of Object.entries(G)){const [pag,id]=k.split('|'),h=(pag==='index.html'?'':pag)+'#',li=[...ul.children].find(x=>{const a=x.querySelector('a');const hr=a&&a.getAttribute('href')||'';return hr.startsWith(pag==='index.html'?'#a/'+id+'/':pag+'#e/'+id+'/');});
     const tira=`<div class="fotos-mis" role="group" aria-label="${tr('Fotos de','Photos of')} ${esc0(L[0].nombre)}">${L.map(x=>`<figure><img src="${URL.createObjectURL(x.blob)}" alt="${tr('Foto de','Photo of')} ${FOTOS.ETQ[x.etapa]||x.etapa}, ${FOTOS.fecha(x.t)}"><figcaption>${FOTOS.ETQ[x.etapa]||x.etapa}</figcaption></figure>`).join('')}</div>`;
     if(li)li.insertAdjacentHTML('beforeend',tira);else ul.insertAdjacentHTML('beforeend',`<li><a href="${pag==='index.html'?'#a/'+id+'/trazado':pag+'#e/'+id+'/colorear'}"><span>${esc0(L[0].nombre)}</span><small>${L.length} ${L.length===1?tr('foto','photo'):tr('fotos','photos')}</small></a>${tira}</li>`);}}
-function mis(){mostrar('mis');setTimeout(fotosMis,0);cab(tr('Mis dibujos','My drawings'),tr('Guardados en este dispositivo','Saved on this device'),'#inicio','');const L=misDibujos();
+function mis(){mostrar('mis');setTimeout(fotosMis,0);quieroMis();cab(tr('Mis dibujos','My drawings'),tr('Guardados en este dispositivo','Saved on this device'),'#inicio','');const L=misDibujos();
   let E={};try{E=JSON.parse(localStorage.getItem('laceria-estado-v2')||'{}').p||{};}catch(e){}
   $('lista-mis').innerHTML=L.length?'<ul class="lista-c">'+L.map(x=>{
     if(x.c)return `<li><a href="#c/${x.c.id}">${mini(x.c)}<span>${lt(x.c.nombre)}</span><small>${tr('Repasado a mano','Traced by hand')}</small></a></li>`;
@@ -608,7 +649,7 @@ function ruta(){if (/^#lugares(?:\?|$)/.test(location.hash)) return lugares();
   if(!h||h==='inicio')return inicio();
   if(h==='glosario'){inicio();setTimeout(abrirGlo,60);return;} // 3.5: enlace al glosario desde Estrellas y Rosetas
   if(h==='aprende')return aprende();if(h==='herramientas')return herramientas();
-  if(h==='aprender')return aprender();if(h==='alicatados')return alicatados('alcazar');if(h==='alhambra')return alicatados('alhambra');if(h==='mis')return mis();if(h==='utilidades')return utilidades();if(h==='recorrido')return recorrido();if(h==='familias')return familias();if(h==='saber')return saber();if(h==='matematicas')return matematicas();
+  if(h==='aprender')return aprender();if(h==='alicatados')return alicatados('alcazar');if(h==='alhambra')return alicatados('alhambra');if(h==='mis')return mis();if(h==='utilidades')return utilidades();if(h==='recorrido')return recorrido();if(h==='familias')return familias();if(h==='buscar')return buscar();if(h==='saber')return saber();if(h==='matematicas')return matematicas();
   let m=h.match(/^c\/([\w-]+)$/);if(m)return construccion(m[1]);
   m=h.match(/^a\/([\w-]+)(?:\/(\w+))?$/);if(m)return alicatado(m[1],m[2]||entradaAlic(m[1]));
   inicio();}

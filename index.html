@@ -7,7 +7,7 @@
   Mosaicos · Lacería con regla y compás (Real Alcázar de Sevilla y la Alhambra)
   © 2026 Carlos Moreno Otto. Todos los derechos reservados.
 -->
-<meta name="app-version" content="3.96">
+<meta name="app-version" content="3.98">
 <meta name="theme-color" content="#1f5f5b" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#15191a" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -659,6 +659,29 @@ a.acceso::after{content:"";flex:none;width:9px;height:9px;margin-right:8px;borde
 .accesos.accesos-inicio{margin:0 0 14px;border-top:0}
 .accesos-inicio .acceso{border:2px solid var(--ink);border-radius:var(--r-l,16px);padding:10px 12px;background:var(--card)}
 .empieza{display:inline-block;font:700 calc(12px * var(--esc,1))/1.2 "Alegreya Sans",system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;margin-bottom:2px}
+
+/* 3.98 · Buscador de patrones, filtros por estado y «Quiero dibujar» */
+.bus-acc{display:flex;align-items:center;gap:10px;min-height:48px;margin:0 0 14px;padding:0 16px;border:1px solid var(--muted);border-radius:var(--r-xl,22px);background:var(--card);color:var(--muted);text-decoration:none;font-weight:500}
+.bus-acc svg{flex:none;color:var(--ink)}
+.bus-acc:hover{border-color:var(--ink);color:var(--ink)}
+.bus-campo{display:block;font-weight:600}
+.bus-campo input{display:block;width:min(100%,28rem);min-height:48px;margin-top:.35rem;padding:.45rem .8rem;border:1px solid var(--muted);border-radius:var(--r-m,12px);background:var(--card);color:var(--ink);font:inherit;font-weight:400}
+.bus-filtros{margin:12px 0 4px;flex-wrap:wrap;gap:6px}
+.bus-filtros button{display:inline-flex;align-items:center;gap:5px;min-height:44px;padding-inline:12px}
+.bus-filtros button .ic{width:18px;height:18px}
+.bus-filtros button[aria-pressed="true"]{border-width:2px;border-color:var(--ink);font-weight:700}
+.bus-cu{color:var(--muted);font-weight:400}
+.lista-bus li{display:flex;align-items:center;gap:6px}
+.lista-bus li>a{flex:1;min-width:0;align-self:stretch;gap:10px;padding:8px 10px}
+.lista-bus li>a>svg,.lista-bus li>a>.mis-ic{width:56px;height:56px}
+.bus-marca{flex:none;width:48px;height:48px;display:grid;place-items:center;border:1px solid var(--line);border-radius:var(--r-m,12px);background:var(--card);color:var(--muted);cursor:pointer;padding:0}
+.bus-marca .ic{width:24px;height:24px}
+.bus-marca[aria-pressed="true"]{color:var(--ink);border-color:var(--ink);border-width:2px}
+.bus-marca[aria-pressed="true"] .ic{fill:currentColor}
+.bus-est{color:var(--ink)!important;font-weight:600}
+.bus-est .ic{width:15px;height:15px;vertical-align:-2px;margin-right:3px}
+#quiero-mis{margin-top:22px}
+#quiero-mis h2{margin:0 0 10px}
 </style>
 <style>:root{--ik-accent:#1f5f5b}</style>
 <style>
@@ -1458,6 +1481,7 @@ function origenMapa(id) {
   <a class="seguir" id="seguir" href="#inicio" hidden></a>
   <section class="aviso-copia" id="aviso-copia" hidden aria-labelledby="aviso-copia-t"><h2 id="aviso-copia-t">💾 Haz una copia de tus dibujos</h2><p>Tus dibujos, colores, obras y fotos están solo en este dispositivo. Guarda una copia en Archivos o en iCloud Drive (al compartir, «Guardar en Archivos»).</p><div class="ops"><button id="aviso-copia-si">Hacer la copia</button><button id="aviso-copia-no">Ahora no</button></div><p class="muted" id="aviso-copia-msg" role="status" aria-live="polite"></p></section>
   <div id="ik-sitio"></div>
+  <a class="bus-acc" id="bus-acc" href="#buscar"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5.5 5.5"/></svg><span>Buscar un patrón</span></a>
   <div class="accesos accesos-inicio"><a class="acceso acceso-ancho" href="#recorrido"><span class="acc-ic" id="ic-recorrido" aria-hidden="true"></span><span><span class="empieza">Empieza aquí</span><b>Recorrido para empezar</b><small id="n-recorrido"></small></span></a></div>
   <div class="monus">
     <a class="monu" href="#alicatados"><span class="monu-img" id="im-alcazar" aria-hidden="true"></span><span class="monu-txt"><h2>Real Alcázar de Sevilla</h2><small id="n-alcazar"></small></span></a>
@@ -1536,6 +1560,14 @@ function origenMapa(id) {
 </section>
 <section id="v-mis" class="vista" aria-labelledby="titulo" hidden>
   <div id="lista-mis"></div>
+  <section id="quiero-mis" aria-labelledby="quiero-mis-t" hidden><h2 id="quiero-mis-t"></h2><ul class="lista-c lista-bus" id="lista-quiero"></ul></section>
+</section>
+<section id="v-buscar" class="vista" aria-labelledby="titulo" hidden>
+  <label class="bus-campo" for="bus-q"><span id="bus-etq">Nombre, lugar o ciudad</span><input type="search" id="bus-q" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"></label>
+  <div class="ops bus-filtros" role="group" aria-label="Mostrar" id="bus-filtros"></div>
+  <p class="muted" id="bus-n" role="status" aria-live="polite"></p>
+  <ul class="lista-c lista-bus" id="lista-buscar"></ul>
+  <div class="vacio" id="bus-vacio" hidden></div>
 </section>
 <section id="v-utilidades" class="vista" aria-labelledby="titulo" hidden></section>
 <div class="barra-tabs" id="barra-etapas"><div class="tabs etapas" role="tablist" aria-label="Etapas">
@@ -1712,7 +1744,7 @@ const ES_EN={
  "Glosario":"Glossary",
  "Aprender a trazar":"Learn to draw",
  "Alicatados del Alcázar":"Alcázar tile patterns",
- "Mis dibujos":"My drawings",
+ "Mis dibujos":"My drawings","Buscar un patrón":"Find a pattern",
  "Basado en":"Based on",
  ". Funciona sin conexión.":". Works offline.",
  ", los libros de Eric Broug y los Tutorial Packs de Samira Mian. Funciona sin conexión.":", Eric Broug’s books and Samira Mian’s Tutorial Packs. Works offline.",
@@ -5816,9 +5848,9 @@ function ficha(p){const pal=Object.values(p.paletas)[0],w=2*p.W,h=w/3.2;
 const tono=col=>{if(col)document.documentElement.dataset.monu=col;else delete document.documentElement.dataset.monu;};
 // 3.35 · En un alicatado, la ficha del libro y la presentación van debajo del trazado (como en las demás etapas: título, etapas y dibujo)
 const SOBRE_ALI=document.createElement('div');SOBRE_ALI.id='sobre-ali';SOBRE_ALI.className='sobre-ali';$('tab-trazado').appendChild(SOBRE_ALI);
-function mostrar(v){tono(null);(v==='a'?SOBRE_ALI:$('cab-info')).append($('ficha'),$('intro'),$('intro-mas'));['inicio','aprende','herramientas','aprender','alicatados','mis','recorrido','familias','lugares','saber','utilidades','matematicas'].forEach(n=>$('v-'+n).hidden=n!==v);
+function mostrar(v){tono(null);(v==='a'?SOBRE_ALI:$('cab-info')).append($('ficha'),$('intro'),$('intro-mas'));['inicio','aprende','herramientas','aprender','alicatados','mis','recorrido','familias','lugares','saber','utilidades','matematicas','buscar'].forEach(n=>$('v-'+n).hidden=n!==v);
   // 3.94 · La barra de abajo con los cuatro apartados (Colecciones, Mis dibujos, Aprender, Herramientas), fuera de los dibujos
-  {const AP={inicio:'inicio',alicatados:'inicio',mis:'mis',aprende:'aprende',aprender:'aprende',recorrido:'aprende',matematicas:'aprende',saber:'aprende',herramientas:'herramientas',utilidades:'herramientas',familias:'herramientas',lugares:'herramientas'},ap=AP[v],bi=$('barra-inf');
+  {const AP={buscar:'inicio',inicio:'inicio',alicatados:'inicio',mis:'mis',aprende:'aprende',aprender:'aprende',recorrido:'aprende',matematicas:'aprende',saber:'aprende',herramientas:'herramientas',utilidades:'herramientas',familias:'herramientas',lugares:'herramientas'},ap=AP[v],bi=$('barra-inf');
    bi.hidden=!ap;document.body.classList.toggle('con-barra',!!ap);bi.querySelectorAll('[data-ap]').forEach(a=>{if(a.dataset.ap===ap)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});}
   const ali=v==='a',con=v==='c';$('barra-etapas').hidden=!ali;
   if(!ali&&!con)document.querySelectorAll('.tab').forEach(x=>x.classList.remove('show'));
@@ -5931,6 +5963,47 @@ function familias(){mostrar('familias');const T=FAMILIAS.textos(EN);
   cab(tr('Por familias','By families'),tr('Las estrellas según sus puntas y su red','Stars by their points and their grid'),'#herramientas',tr('Cada familia de estrellas va en su red: las de 8 en la cuadrada, las de 6 y 12 en la hexagonal, y las de 10 se las arreglan como pueden. Toca un patrón para abrirlo.','Each family of stars goes on its own grid: 8-pointed ones on the square grid, 6 and 12 on the hexagonal one, and 10-pointed ones manage as best they can. Tap a pattern to open it.'));
   $('lista-familias').innerHTML=['f8','f6','f10','otras'].map(k=>{const L=INDICE.filter(x=>x.fam===k);if(!L.length)return '';const [n,r]=T.nombres[k];
     return `<section class="fam" aria-labelledby="fam-${k}"><details class="plegable"><summary><h2 id="fam-${k}">${n} <span class="mis-col">· ${r} · ${L.length}</span></h2></summary><details class="fam-porque"><summary>${tr('¿Por qué en esta red?','Why this grid?')}</summary><p>${T.porque[k]}</p></details><ul class="lista-c">${L.map(itemIdx).join('')}</ul></details></section>`;}).join('');}
+// ---- 3.98 · Buscador de todos los patrones, filtros por estado y «Quiero dibujar»
+// QUIERO guarda las direcciones (x.h del índice) de los patrones apartados para más adelante. Entra en la copia de seguridad (mosaicos-…).
+const QUIERO={k:'mosaicos-quiero-v1',L:[],
+  tiene(h){return this.L.includes(h);},
+  cambia(h){const i=this.L.indexOf(h);if(i<0)this.L.push(h);else this.L.splice(i,1);try{localStorage.setItem(this.k,JSON.stringify(this.L));}catch(e){}return i<0;}};
+try{const g=JSON.parse(localStorage.getItem(QUIERO.k)||'[]');if(Array.isArray(g))QUIERO.L=g.filter(x=>typeof x==='string');}catch(e){}
+// Estado de cada patrón: 0 sin empezar, 1 a medias (trazado, coloreado o repasado) y 2 terminado (dibujado en papel)
+function estadosIdx(){const M=new Map(),R=resumenCol().dib||{};let E={},PR={};
+  try{E=JSON.parse(localStorage.getItem('laceria-estado-v2')||'{}').p||{};}catch(e){}
+  try{PR=JSON.parse(localStorage.getItem('laceria-practica-v1')||'{}')||{};}catch(e){}
+  for(const x of INDICE){let algo=false,pap=false;
+    if(x.h.startsWith('#a/')){const p=PATS[x.id],h=HECHO.d[x.id]||{};if(p){algo=!!h.t||pintado(p,E[p.id])||(PR[p.id]||[]).length>0;pap=!!h.p;}
+      const o=(Array.isArray(R['alicatados.html'])?R['alicatados.html']:[]).find(y=>y.id===x.id);if(o){algo=true;pap=pap||!!o.pap;}}
+    else{const pag=x.h.split('#')[0],o=(Array.isArray(R[pag])?R[pag]:[]).find(y=>y.id===x.id);if(o){algo=true;pap=!!o.pap;}}
+    M.set(x.h,pap?2:algo?1:0);}
+  return M;}
+const BUS={q:'',f:'todos'};
+const FILTROS_BUS=[['todos','Todos','All'],['quiero','Quiero dibujar','Want to draw'],['sin','Sin empezar','Not started'],['medias','A medias','In progress'],['hechos','Terminados','Finished']];
+const pasaBus=(x,f,M)=>f==='todos'||(f==='quiero'?QUIERO.tiene(x.h):M.get(x.h)===({sin:0,medias:1,hechos:2})[f]);
+const textoBus=x=>normalLug([x.nombre,x.lugar,x.ciudad,x.col,COL_IDX(x),x.fecha,...(x.lugares||[]).map(l=>l.ciudad+' '+((l.sitio||{}).n||'')+' '+((l.sitio||{}).en||''))].filter(Boolean).join(' '));
+const MARCA_SVG=on=>`<svg class="ic" viewBox="0 0 24 24" width="24" height="24" fill="${on?'currentColor':'none'}" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 3h10v18l-5-4-5 4z"/></svg>`;
+function itemBus(x,M){const on=QUIERO.tiene(x.h),e=M.get(x.h),est=[on&&tr('Quiero dibujarlo','Want to draw'),e===1&&tr('A medias','In progress'),e===2&&tr('Terminado','Finished')].filter(Boolean);
+  return `<li data-h="${esc0(x.h)}"><a href="${x.h}">${imgIdx(x,48)}<span>${esc0(x.nombre)} <span class="mis-col">· ${COL_IDX(x)}</span><small class="idx-l">${esc0(x.lugar||'')}${x.ciudad?' · '+esc0(x.ciudad):''}</small>${est.length?`<small class="idx-l bus-est">${e===2?icono('hecho'):''}${est.join(' · ')}</small>`:''}</span></a><button type="button" class="bus-marca" data-quiero="${esc0(x.h)}" aria-pressed="${on}" aria-label="${tr('Quiero dibujar','Want to draw')}: ${esc0(x.nombre)}" title="${tr('Quiero dibujar','Want to draw')}">${MARCA_SVG(on)}</button></li>`;}
+function pintarBus(){const M=estadosIdx(),P=normalLug(BUS.q.trim()).split(/\s+/).filter(Boolean),porTexto=INDICE.filter(x=>{const t=textoBus(x);return P.every(p=>t.includes(p));});
+  $('bus-filtros').innerHTML=FILTROS_BUS.map(([k,es,en])=>`<button type="button" data-f="${k}" aria-pressed="${BUS.f===k}">${BUS.f===k?icono('hecho'):''}${tr(es,en)} <span class="bus-cu">${porTexto.filter(x=>pasaBus(x,k,M)).length}</span></button>`).join('');
+  const L=porTexto.filter(x=>pasaBus(x,BUS.f,M));
+  $('lista-buscar').innerHTML=L.map(x=>itemBus(x,M)).join('');
+  $('bus-n').textContent=L.length===1?tr('1 patrón','1 pattern'):tr(`${L.length} patrones`,`${L.length} patterns`);
+  const v=$('bus-vacio');v.hidden=L.length>0;
+  if(!L.length)v.innerHTML=`${icono('lupa','ic vacio-ic')}<p>${BUS.f==='quiero'&&!P.length?tr('Todavía no has apartado ningún patrón. Toca el marcapáginas de un patrón para guardarlo aquí.','You have not set any pattern aside yet. Tap a pattern’s bookmark to keep it here.'):tr('No hay ningún patrón así. Prueba con otra palabra o con «Todos».','No pattern matches. Try another word or “All”.')}</p>${BUS.f!=='todos'||P.length?`<p><button type="button" class="btn-pill" id="bus-limpiar">${tr('Ver todos','Show all')}</button></p>`:''}`;}
+function buscar(){mostrar('buscar');cab(tr('Buscar un patrón','Find a pattern'),tr(`Los ${INDICE.length} patrones de las cuatro colecciones`,`All ${INDICE.length} patterns in the four collections`),'#inicio','');
+  $('bus-etq').textContent=tr('Nombre, lugar o ciudad','Name, place or city');$('bus-filtros').setAttribute('aria-label',tr('Mostrar','Show'));$('bus-q').value=BUS.q;pintarBus();}
+function quieroMis(){const M=estadosIdx(),L=INDICE.filter(x=>QUIERO.tiene(x.h)),s=$('quiero-mis');s.hidden=!L.length;
+  $('quiero-mis-t').textContent=tr('Quiero dibujar','Want to draw');$('lista-quiero').innerHTML=L.map(x=>itemBus(x,M)).join('');}
+$('bus-q').addEventListener('input',e=>{BUS.q=e.target.value;pintarBus();});
+$('bus-filtros').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(!b)return;BUS.f=b.dataset.f;pintarBus();const n=$('bus-filtros').querySelector(`[data-f="${BUS.f}"]`);if(n)n.focus();});
+$('v-buscar').addEventListener('click',e=>{if(e.target.closest('#bus-limpiar')){BUS.q='';BUS.f='todos';$('bus-q').value='';pintarBus();$('bus-q').focus();}});
+// El marcapáginas vale igual en el buscador y en «Mis dibujos»: se vuelve a pintar la lista y el foco sigue en el mismo botón
+document.addEventListener('click',e=>{const b=e.target.closest('[data-quiero]');if(!b)return;const h=b.dataset.quiero;QUIERO.cambia(h);
+  if(!$('v-buscar').hidden)pintarBus();if(!$('v-mis').hidden)quieroMis();
+  const n=[...document.querySelectorAll('[data-quiero]')].find(y=>y.dataset.quiero===h&&y.offsetParent);if(n)n.focus();});
 // 3.94 · Pliega cada tarjeta con título de una pantalla de la portada (Saber más): una lista de apartados que se abren al tocarlos
 function plegarTarjetas(v){$(v).querySelectorAll('section.tarj').forEach(sec=>{const h=sec.querySelector(':scope > h2');if(!h||sec.querySelector(':scope > details.plegable'))return;
   const d=document.createElement('details'),sm=document.createElement('summary');d.className='sab2';h.className='sab2-t';h.style.margin='0';sm.appendChild(h);
@@ -6268,7 +6341,7 @@ async function fotosMis(){if(typeof FOTOS==='undefined')return;const F=await FOT
   for(const [k,L] of Object.entries(G)){const [pag,id]=k.split('|'),h=(pag==='index.html'?'':pag)+'#',li=[...ul.children].find(x=>{const a=x.querySelector('a');const hr=a&&a.getAttribute('href')||'';return hr.startsWith(pag==='index.html'?'#a/'+id+'/':pag+'#e/'+id+'/');});
     const tira=`<div class="fotos-mis" role="group" aria-label="${tr('Fotos de','Photos of')} ${esc0(L[0].nombre)}">${L.map(x=>`<figure><img src="${URL.createObjectURL(x.blob)}" alt="${tr('Foto de','Photo of')} ${FOTOS.ETQ[x.etapa]||x.etapa}, ${FOTOS.fecha(x.t)}"><figcaption>${FOTOS.ETQ[x.etapa]||x.etapa}</figcaption></figure>`).join('')}</div>`;
     if(li)li.insertAdjacentHTML('beforeend',tira);else ul.insertAdjacentHTML('beforeend',`<li><a href="${pag==='index.html'?'#a/'+id+'/trazado':pag+'#e/'+id+'/colorear'}"><span>${esc0(L[0].nombre)}</span><small>${L.length} ${L.length===1?tr('foto','photo'):tr('fotos','photos')}</small></a>${tira}</li>`);}}
-function mis(){mostrar('mis');setTimeout(fotosMis,0);cab(tr('Mis dibujos','My drawings'),tr('Guardados en este dispositivo','Saved on this device'),'#inicio','');const L=misDibujos();
+function mis(){mostrar('mis');setTimeout(fotosMis,0);quieroMis();cab(tr('Mis dibujos','My drawings'),tr('Guardados en este dispositivo','Saved on this device'),'#inicio','');const L=misDibujos();
   let E={};try{E=JSON.parse(localStorage.getItem('laceria-estado-v2')||'{}').p||{};}catch(e){}
   $('lista-mis').innerHTML=L.length?'<ul class="lista-c">'+L.map(x=>{
     if(x.c)return `<li><a href="#c/${x.c.id}">${mini(x.c)}<span>${lt(x.c.nombre)}</span><small>${tr('Repasado a mano','Traced by hand')}</small></a></li>`;
@@ -6392,7 +6465,7 @@ function ruta(){if (/^#lugares(?:\?|$)/.test(location.hash)) return lugares();
   if(!h||h==='inicio')return inicio();
   if(h==='glosario'){inicio();setTimeout(abrirGlo,60);return;} // 3.5: enlace al glosario desde Estrellas y Rosetas
   if(h==='aprende')return aprende();if(h==='herramientas')return herramientas();
-  if(h==='aprender')return aprender();if(h==='alicatados')return alicatados('alcazar');if(h==='alhambra')return alicatados('alhambra');if(h==='mis')return mis();if(h==='utilidades')return utilidades();if(h==='recorrido')return recorrido();if(h==='familias')return familias();if(h==='saber')return saber();if(h==='matematicas')return matematicas();
+  if(h==='aprender')return aprender();if(h==='alicatados')return alicatados('alcazar');if(h==='alhambra')return alicatados('alhambra');if(h==='mis')return mis();if(h==='utilidades')return utilidades();if(h==='recorrido')return recorrido();if(h==='familias')return familias();if(h==='buscar')return buscar();if(h==='saber')return saber();if(h==='matematicas')return matematicas();
   let m=h.match(/^c\/([\w-]+)$/);if(m)return construccion(m[1]);
   m=h.match(/^a\/([\w-]+)(?:\/(\w+))?$/);if(m)return alicatado(m[1],m[2]||entradaAlic(m[1]));
   inicio();}
@@ -6728,6 +6801,8 @@ if (typeof module !== 'undefined') module.exports = { CAJA };
    herramientas/version.js añade aquí cada versión (en español y en inglés). */
 const NOV=(function(){
   const NOVEDADES_EN=[
+    ["3.98",["🔎 “Find a pattern” on the home screen: all 55 patterns in the four collections, by name, place or city (accents and capitals do not matter)","🗂 One-tap filters, each with its count: Want to draw, Not started, In progress and Finished","🔖 “Want to draw”: tap a pattern’s bookmark to set it aside; the list also shows in “My drawings” and is included in the backup"]],
+    ["3.97",["🧹 Clean-up: eight screenshots uploaded by mistake are gone from the site (1.6 MB)","🌍 The English dictionary is no longer downloaded when you use the app in Spanish: each version is about 300 KB lighter"]],
     ["3.96",["🎨 Each drawing’s colours are also saved by a point inside each piece: if a new version changes a pattern’s pieces, each colour goes back to its place by itself.","⚡ Updates download less: fonts, thumbnails and icons are kept separately and are no longer downloaded again with every version."]],
     ["3.95",["✏️ Every button with line icons: also the backup ones, the button-like links and the tabs (some emojis were left before).","📏 One shared scale: five corner radii across the app and no text below 13 px."]],
     ["3.94",["🧭 A bar at the bottom with four sections: Collections, My drawings, Learn and Tools. The home page keeps the path and the collections; «My drawings» is always one tap away.","📚 «Learn» brings together the path, My first work, Learn to draw, Mathematics, More to know and the glossary; «Tools», Utilities, My paint box, By families and the map.","📋 Shorter lists: By families and More to know start folded, and Stars and Rosettes can be shown as a list or a grid."]],
@@ -6874,6 +6949,8 @@ const NOV=(function(){
     ["1.1",["📲 Installs on your phone like an app","📶 Works offline","🔄 Updates itself"]],
   ];
   const NOVEDADES_ES=[
+    ["3.98",["🔎 «Buscar un patrón» en la portada: los 55 patrones de las cuatro colecciones, por nombre, lugar o ciudad (sin tildes ni mayúsculas)","🗂 Filtros de un toque, con su cuenta: Quiero dibujar, Sin empezar, A medias y Terminados","🔖 «Quiero dibujar»: toca el marcapáginas de un patrón para apartarlo; la lista sale también en «Mis dibujos» y entra en la copia de seguridad"]],
+    ["3.97",["🧹 Limpieza: fuera de la web ocho capturas de pantalla que se subieron por error (1,6 MB)","🌍 El diccionario de inglés ya no se descarga si usas la app en castellano: cada versión baja unos 300 KB menos"]],
     ["3.96",["🎨 Los colores de cada dibujo se guardan también por un punto de dentro de cada pieza: si una versión nueva cambia las piezas de un patrón, cada color vuelve a su sitio solo.","⚡ Las actualizaciones bajan menos: las letras, las miniaturas y los iconos se guardan aparte y ya no se vuelven a descargar en cada versión."]],
     ["3.95",["✏️ Todos los botones con iconos de línea: también los de copia de seguridad, los enlaces con forma de botón y las pestañas (antes quedaban algunos emojis).","📏 Una escala común: cinco radios de esquina en toda la app y ninguna letra por debajo de 13 px."]],
     ["3.94",["🧭 Barra abajo con cuatro apartados: Colecciones, Mis dibujos, Aprender y Herramientas. La portada queda con el recorrido y las colecciones; «Mis dibujos» siempre a un toque.","📚 «Aprender» junta el recorrido, Mi primera obra, Aprender a trazar, Matemáticas, Saber más y el glosario; «Herramientas», Utilidades, Mi caja de pinturas, Por familias y el mapa.","📋 Listas más cortas: Por familias y Saber más salen plegados, y Estrellas y Rosetas se pueden ver en lista o en cuadrícula."]],

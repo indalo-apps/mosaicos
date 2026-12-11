@@ -73,7 +73,7 @@ const ES_EN={
  "Glosario":"Glossary",
  "Aprender a trazar":"Learn to draw",
  "Alicatados del Alcázar":"Alcázar tile patterns",
- "Mis dibujos":"My drawings",
+ "Mis dibujos":"My drawings","Buscar un patrón":"Find a pattern",
  "Basado en":"Based on",
  ". Funciona sin conexión.":". Works offline.",
  ", los libros de Eric Broug y los Tutorial Packs de Samira Mian. Funciona sin conexión.":", Eric Broug’s books and Samira Mian’s Tutorial Packs. Works offline.",

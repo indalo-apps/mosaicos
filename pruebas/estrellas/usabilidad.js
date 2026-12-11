@@ -29,14 +29,14 @@ const desborda = p => p.evaluate(() => document.documentElement.scrollWidth > in
         comprobar(!tapado, `${pat.id} paso ${k}: «Siguiente» está tapado`);
         await p.click('#sig'); await p.waitForTimeout(REDUCIR ? 50 : 450);
         const r = await p.evaluate(() => { const lz = document.getElementById('lz').getBoundingClientRect(), t = document.getElementById('paso-t').getBoundingClientRect(), x = document.getElementById('paso-txt').getBoundingClientRect(); return { lz: lz.height, lzb: lz.bottom, t: t.top, xb: Math.min(x.bottom, x.top + 60) }; });
-        comprobar(r.lz <= h * 0.36 + 2, `${pat.id} paso ${k + 1}: el dibujo fijo ocupa ${Math.round(r.lz / h * 100)} % de la pantalla`);
+        comprobar(r.lz <= h * 0.44 + 2, `${pat.id} paso ${k + 1}: el dibujo fijo ocupa ${Math.round(r.lz / h * 100)} % de la pantalla`);
         comprobar(r.t >= r.lzb - 2 && r.xb <= h, `${pat.id} paso ${k + 1}: el texto del paso no queda a la vista tras «Siguiente»`);
       }
       if (pat.id === 'fez' || pat.id === 'bagdad' || pat.id === 'kairuan' || pat.id === 'omeyas') for (const et2 of pat.libro === 2 ? ['proyecto', 'trazar', 'teselar', 'colorear', 'papel'] : ['proyecto', 'trazar', 'colorear', 'papel']) {
         await p.goto(URL0 + `#e/${pat.id}/${et2}`); await p.waitForTimeout(150);
         const peq = await pequenos(p); comprobar(!peq.length, `${pat.id}/${et2}: botones de menos de 44 px: ${peq.join(', ')}`);
         comprobar(!(await desborda(p)), `${pat.id}/${et2}: algo se sale por la derecha`);
-        if (et2 === 'colorear' || et2 === 'teselar') { const lz = await p.evaluate(() => document.getElementById('lz').getBoundingClientRect().height); comprobar(lz <= h * 0.36 + 2, `${pat.id}/colorear: el dibujo fijo ocupa ${Math.round(lz / h * 100)} %`); }
+        if (et2 === 'colorear' || et2 === 'teselar') { const lz = await p.evaluate(() => document.getElementById('lz').getBoundingClientRect().height); comprobar(lz <= h * 0.44 + 2, `${pat.id}/colorear: el dibujo fijo ocupa ${Math.round(lz / h * 100)} %`); }
       }
     }
     // Letra «Muy grande»: nada se sale

@@ -616,7 +616,7 @@ const TERMINAR = (function () {
       // 3.81 · Tres pestañas, por lo que se hace: elegir los colores, retocar pieza a pieza y llevarlo al papel (las claves no cambian)
       t: [['paletas', 'Colores', 'Colours', '#paletas, #va-tarj'], ['pincel', 'Retocar', 'Touch up', '#muestras'], ['plan', 'En papel', 'On paper', '#cartas, #tarj-mezcla, #tarj-tandas, #tarj-orden, #tarj-pintar'], EXP('#tarj-img')] },
     papel: { clave: 'pestPapel', aria: ['Partes de Calcar', 'Parts of Trace'], resto: 'exportar', modo: 'calcar',
-      t: [['medidas', 'Medidas', 'Measurements', '#lista'], ['acuarela', 'Al papel', 'To paper', '#cc-sig, #cmp-tarj, #fotos-tarj'], EXP('#pq, #marca-tarj')] },
+      t: [['medidas', 'Medidas', 'Measurements', '#lista'], ['acuarela', 'Al papel', 'To paper', '#cc-sig, #cmp-tarj, #fotos-tarj'], EXP('#pq, #marca-tarj, #etsy-tarj')] },
     // 3.54 · Las tres etapas que faltaban, como Pintar, Calcar y Obra. Tu papel cambia de pestañas según el plan (una pieza o una obra)
     proyecto: { clave: 'pestProyecto', aria: ['Partes de Tu papel', 'Parts of Your paper'], resto: 'papel', modo: 'proyecto',
       t: [['papel', 'Papel', 'Paper', '#plan-tarj, #pp, #pt, #pp-sig'], ['medidas', 'Medidas', 'Measurements', '#lista'], ['mas', 'Más', 'More', '#cero-tarj, #fotos-tarj']] },
@@ -636,7 +636,7 @@ const TERMINAR = (function () {
   };
   // 3.88 · Qué se exporta en cada etapa, con un botón que abre su pestaña Exportar (Tu papel no sale: lo suyo está también en Calcar u Obra)
   const MAPA_EXP = [
-    ['papel', 'pestPapel', ['Calcar', 'Transfer'], ['Plantilla a tamaño real (PDF), Cricut y corte láser (SVG) y marcapáginas', 'Full-size template (PDF), Cricut and laser cutting (SVG) and bookmark']],
+    ['papel', 'pestPapel', ['Calcar', 'Transfer'], ['Plantilla a tamaño real (PDF), Cricut y corte láser (SVG), marcapáginas y paquete para vender en Etsy (ZIP)', 'Full-size template (PDF), Cricut and laser cutting (SVG), bookmark and pack to sell on Etsy (ZIP)']],
     ['colorear', 'pestPintar', ['Pintar', 'Paint'], ['Imagen con tus colores (PNG o JPG)', 'Image in your colours (PNG or JPG)']],
     ['obra', 'pestObra', ['Obra', 'Artwork'], ['Plantilla de la obra y obra terminada (PDF), imagen (PNG o JPG), cartela y ficha (PDF)', 'Artwork template and finished work (PDF), image (PNG or JPG), label and sheet (PDF)']]];
   function mapaExportar(pat, etapa) {
@@ -2101,6 +2101,7 @@ const TERMINAR = (function () {
             <p style="margin:10px 0 4px">Ancho de la cinta de papel</p><div class="ops" id="mp-c" role="group" aria-label="Ancho de la cinta de papel"><button data-v="1.2">Fina · 1,2 mm</button><button data-v="1.5">Normal · 1,5 mm</button><button data-v="2">Gruesa · 2 mm</button></div>
             <div class="marca-fila"><div id="mp-vista" class="marca-caja"></div><p class="muted" id="mp-info" style="margin:0"></p></div>
             <div class="ops mt"><button id="mp-svg">🔖 Descargar el marcapáginas (SVG)</button></div><p class="muted" id="mp-msg" role="status" style="margin:6px 0 0"></p></section>` : ''}
+          ${tarjetaEtsy(pat)}
           ${DIBUJO.tarjetaPlantilla([['lapiz', 'Líneas de lápiz de la pieza'], ['dibujo', 'Pieza terminada en gris'], ...(MDp.minimo ? [['modulo', 'Módulo para calcar']] : []), ['mosaico', 'Mosaico repetido'], ['numerada', 'Numerada para pintar']], '', '<p class="muted" id="pnum" style="margin:8px 0 0" hidden></p><ul class="orden-pintar" id="pnum-ley" hidden></ul>' + '<label class="fila mt" id="pnum-g" hidden><input type="checkbox" id="pnum-gris"> En grises: cada pieza con la claridad de su color (para ver el claro y el oscuro)</label>' + '<div id="pmos"><div class="ops mt" role="group" aria-label="Línea de la plantilla" id="lam-l"><button data-v="">Con guías</button><button data-v="suave">Lámina: gris suave</button><button data-v="negra">Lámina: negra</button></div><label class="fila"><input type="checkbox" id="lam-lista"> Añadir la lista de pinturas (abajo)</label><p class="muted" id="pmos-t" style="margin:8px 0 0">La plantilla llena tu hoja con la pieza repetida, del tamaño elegido; el borde de cada pieza va a rayas finas.</p><label class="fila mt"><input type="checkbox" id="pt-guias"> Marcas para calcar: una cruz en cada esquina de pieza y un círculo en el centro de cada ' + (COL.deMosaicos ? 'pieza mayor' : 'roseta') + '</label>' + controlGiro('pt-giro') + '<details class="plegable maq" id="maq"><summary><h3 style="margin:0">Con máquina: Cricut o corte láser</h3></summary><div class="ops mt"><button id="svg-rot">✒️ SVG para rotulador (Cricut)</button><button id="svg-las">✂️ Corte láser: piezas</button><button id="svg-cel">✂️ Corte láser: celosía</button></div><p class="muted" style="margin:6px 0 0">Solo las líneas del mosaico, a tamaño real, para que una Cricut u otra máquina las dibuje con rotulador en tu papel; luego lo pintas a mano. Cada línea va una sola vez y lleva un marco por el margen. Corte láser (en rojo, línea fina): «piezas» corta cada pieza por sus líneas; «celosía» deja la cinta y el marco y calca los huecos de las piezas (cinta de ' + (pat.cinta && pat.cinta.w ? 'su ancho' : '2 mm') + ').' + (cintaDoble(pat) ? ' Salen los dos bordes de cada cinta, como en el alicatado.</p><label class="fila mt"><input type="checkbox" id="rot-eje"> Solo el eje de la cinta (una línea por cinta)</label>' : '</p>') + '</details></div><p class="muted" id="pmod" style="margin:8px 0 0" hidden>' + (MDp.minimo ? `El módulo es ${MDp.minimo.frac === 2 ? 'media pieza' : `1/${MDp.minimo.frac} de la pieza`}, a tamaño real, con el borde de la pieza a puntos y una cruz en su centro. Cálcalo en papel vegetal y, copia a copia, gíralo o dale la vuelta alrededor de la cruz hasta llenar la pieza (en Teselar › «Cómo se forma» ves en qué orden).` : '') + '</p>')}
         </div>
         <div class="lienzo fijo" style="order:1"><div class="papel-vista" id="vista"></div></div>
@@ -2253,10 +2254,101 @@ const TERMINAR = (function () {
       $('mp-svg').onclick = async () => { $('mp-msg').textContent = await DIBUJO.entregar(new Blob([svgMarca(pat, mpA(), mpC(), false).svg], { type: 'image/svg+xml' }), `marcapaginas-${pat.id}.svg`); };
       pintarMarca();
     }
+    enlazarEtsy(pat);
     pintar();
     // 3.14 · Compara tu dibujo (en Calcar): la foto del papel contra las líneas del mosaico de la plantilla
     if (modo !== 'proyecto' && typeof COMPARAR !== 'undefined') { const pn = $('etapa').querySelector('.panel') || $('etapa'); pn.insertAdjacentHTML('beforeend', COMPARAR.tarjeta());
       COMPARAR.enlazar({ get w() { return medidas(pat).w; }, get h() { return medidas(pat).h; }, segs: () => { const M = medidas(pat); return mosaicoPapel(pat, M, M.R).tinta; } }); }
+  }
+  // ---- 4.0 · Paquete para vender (Etsy): un ZIP con la lámina en A4 y Carta, la numerada (si hay colores), los SVG para Cricut y
+  // corte láser, el marcapáginas, dos imágenes para el anuncio (2000 px) y un LEEME con instrucciones y licencia en castellano e inglés.
+  // Usa el tamaño de pieza elegido en Calcar; con el plan de obra, la hoja de la obra (un solo papel).
+  const ETSY_FIRMA = 'Estudio Otto · Almería';
+  const ETSY_PAPELES = [['A4', 'A4', 21, 29.7], ['Carta', 'US Letter', 21.59, 27.94]];
+  const etsyFirma = () => (String(EST.etsyFirma == null ? ETSY_FIRMA : EST.etsyFirma).trim() || ETSY_FIRMA).slice(0, 60);
+  function tarjetaEtsy(pat) {
+    const lic = EST.etsyLic === 'comercial' ? 'comercial' : 'personal';
+    return `<section class="tarj" id="etsy-tarj"><h2 style="margin-top:0">🛍️ ${tx('Paquete para vender (Etsy)', 'Pack to sell (Etsy)')}</h2>
+            <p class="muted" style="margin:0">${tx('Un archivo ZIP listo para venderlo como descarga digital: la lámina para pintar en A4 y en Carta (EE. UU.), la numerada si ya has elegido colores, los SVG para Cricut y corte láser, el marcapáginas, dos imágenes de 2000 px para el anuncio y un LEEME con las instrucciones y la licencia, en castellano e inglés. Lleva la pieza del tamaño elegido arriba.', 'A ZIP file ready to sell as a digital download: the colouring sheet in A4 and US Letter, the paint-by-number sheet if you have chosen colours, the SVG files for Cricut and laser cutting, the bookmark, two 2000 px images for the listing and a README with instructions and licence, in Spanish and English. It uses the piece size chosen above.')}</p>
+            <label class="campo mt"><span>${tx('Firma (va en las láminas y en el LEEME)', 'Signature (on the sheets and the README)')}</span><input type="text" id="etsy-firma" maxlength="60" autocomplete="off" value="${esc(etsyFirma())}"></label>
+            <p style="margin:12px 0 4px" id="etsy-lic-l">${tx('Licencia para el comprador', 'Licence for the buyer')}</p>
+            <div class="ops" role="group" aria-labelledby="etsy-lic-l" id="etsy-lic"><button data-v="personal" aria-pressed="${lic === 'personal'}">${tx('Solo uso personal', 'Personal use only')}</button><button data-v="comercial" aria-pressed="${lic === 'comercial'}">${tx('Personal y venta de objetos hechos a mano', 'Personal and sale of handmade items')}</button></div>
+            <p class="muted" style="margin:10px 0 0">⚖️ ${tx('Antes de ponerlo a la venta, comprueba que puedes vender este diseño. Origen:', 'Before you list it, check that you may sell this design. Source:')} ${esc(COL.credito(pat))}.</p>
+            <div class="ops mt"><button class="prim" id="etsy-zip">📦 ${tx('Descargar el paquete (ZIP)', 'Download the pack (ZIP)')}</button></div>
+            <p class="muted" id="etsy-msg" role="status" style="margin:6px 0 0"></p></section>`;
+  }
+  // El papel del paquete: la pieza del tamaño elegido, en una hoja de w × h cm con 1,5 cm de margen y el mosaico repetido llenándola
+  function etsyMedidas(pat, M0, w, h) {
+    const m = 1.5, uw = w - 2 * m, uh = h - 2 * m, { sx, sy } = red(pat);
+    return medidasCon(pat, { modo: 'radio', v: M0.R }, w, h, m, uw, uh, Math.min(uw, uh) / 2 / pat.vista, { p: 'medida', o: 'v', w, h, m }, sx, sy);
+  }
+  // La lámina para pintar: solo las líneas finales del mosaico, en gris, con su marco (como la plantilla «Mosaico repetido» sin guías)
+  const etsyLamina = (pat, M, titulo) => DIBUJO.pdfPapel(M, doc => { const T = mosaicoPapel(pat, M, M.R); T.tinta.forEach(([a, b]) => doc.linea(a.x, a.y, b.x, b.y, 0.35, 0.3)); (T.marco || []).forEach(([a, b, c, d]) => doc.linea(a, b, c, d, 0.35, 0.3)); }, titulo);
+  // La numerada para pintar: líneas en gris claro, el número del color en cada pieza y la leyenda abajo
+  const etsyNumerada = (pat, M, titulo) => DIBUJO.pdfPapel(M, doc => {
+    const T = mosaicoPapel(pat, M, M.R), N = numerosPapel(pat, M); rellenosPDF(doc, N);
+    T.tinta.forEach(([a, b]) => doc.linea(a.x, a.y, b.x, b.y, EST.numGris ? 0.1 : 0.55, 0.2));
+    N.nums.forEach(q => doc.texto(q.x - 0.0098 * q.pt * String(q.n).length, q.y + 0.0123 * q.pt, String(q.n), q.pt, numG(q)));
+    (T.marco || []).forEach(([a, b, c, d]) => doc.linea(a, b, c, d, 0.35, 0.3)); leyendaPDF(doc, M, N.ley);
+  }, titulo);
+  // Las imágenes del anuncio: la lámina con tus colores (o solo las líneas, si aún no hay colores), entera y en un cuadrado del centro
+  function etsyImagenes(pat, M) {
+    const st = PP(pat.id), hay = leyenda(st.colores).length > 0, T = mosaicoPapel(pat, M, M.R), [x0, x1, y0, y1] = zonaCorte(M);
+    let pz = '';
+    if (hay) { const N = numerosPapel(pat, M.obra ? M : Object.assign({}, M, { m: -4 * M.R })); pz = N.nums.filter(q => q.poli).map(q => `<path d="M${q.poli.map(p => f(p.x) + ' ' + f(p.y)).join('L')}Z" fill="${q.h}" stroke="${q.h}" stroke-width="0.02"/>`).join(''); }
+    const ln = T.tinta.map(([a, b]) => `M${f(a.x)} ${f(a.y)}L${f(b.x)} ${f(b.y)}`).join('') + (T.marco || []).map(([a, b, c, d]) => `M${f(a)} ${f(b)}L${f(c)} ${f(d)}`).join('');
+    const cuerpo = `<defs><clipPath id="etsy-c"><rect x="${f(x0)}" y="${f(y0)}" width="${f(x1 - x0)}" height="${f(y1 - y0)}"/></clipPath></defs><g clip-path="url(#etsy-c)">${pz}</g><path d="${ln}" fill="none" stroke="#1f1d1a" stroke-width="${hay ? 0.045 : 0.035}" stroke-linecap="round" stroke-linejoin="round"/>`;
+    const lado = Math.min(x1 - x0, y1 - y0), cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
+    return { hay, entera: DIBUJO.imagen(cuerpo, `0 0 ${f(M.w)} ${f(M.h)}`), cuadrada: DIBUJO.imagen(cuerpo, `${f(cx - lado / 2)} ${f(cy - lado / 2)} ${f(lado)} ${f(lado)}`) };
+  }
+  function etsyLeeme(pat, M, arch, o) {
+    const pieza = tamTxt(pat, M.R), lic = o.lic === 'comercial', año = new Date().getFullYear();
+    return [`${pat.nombre} — ${COL.nombre}`, o.firma, '',
+      'CONTENIDO', ...arch.map(a => `- ${a[0]}: ${a[1]}`), '',
+      'CONTENTS', ...arch.map(a => `- ${a[0]}: ${a[2]}`), '',
+      `CÓMO IMPRIMIR: imprime los PDF al 100 % («Tamaño real»), sin «Ajustar a la página». Comprueba la medida con la raya de 5 cm del pie. La lámina lleva el mosaico a tamaño real (${pieza}). Para acuarela, imprime en papel de 200 g o más si tu impresora lo admite, o calca la lámina.`,
+      `HOW TO PRINT: print the PDF files at 100% ("Actual size"), not "Fit to page". Check the scale with the 5 cm ruler at the bottom. The sheet shows the pattern at full size (${pieza.replace('radio de la pieza', 'piece radius').replace('pieza de', 'piece').replace('de lado', 'side')}). For watercolour, print on 200 gsm paper or heavier if your printer allows it, or trace the sheet.`, '',
+      'CRICUT: en Design Space, Subir › Subir imagen › elige el SVG. Para dibujar con rotulador, pon las capas en «Dibujar». Para cortar, usa el SVG de corte. Los SVG ya están a tamaño real (en mm): no cambies su tamaño.',
+      'CRICUT: in Design Space, Upload › Upload image › choose the SVG. To draw with a pen, set the layers to "Draw". To cut, use the cutting SVG. The SVG files are already at full size (in mm): do not resize them.', '',
+      'CORTE LÁSER: el SVG de corte va en rojo, con línea de 0,1 mm, en milímetros. Prueba antes en un trozo del material.',
+      'LASER CUTTING: the cutting SVG is in red, with a 0.1 mm line, in millimetres. Test on a scrap of the material first.', '',
+      'LICENCIA', lic
+        ? 'Puedes usar estos archivos para ti y vender los objetos que hagas a mano con ellos (impresos, pintados, cortados o grabados). No puedes revender, compartir ni distribuir los archivos, ni completos ni modificados, en digital.'
+        : 'Solo para uso personal. No puedes revender, compartir ni distribuir los archivos, ni completos ni modificados, ni vender lo que hagas con ellos.',
+      'LICENCE', lic
+        ? 'You may use these files for yourself and sell the items you make by hand with them (printed, painted, cut or engraved). You may not resell, share or distribute the files, whole or modified, in digital form.'
+        : 'Personal use only. You may not resell, share or distribute the files, whole or modified, or sell what you make with them.', '',
+      `Origen del diseño / Design source: ${COL.credito(pat)}.`,
+      `© ${año} ${o.firma}.`, ''].join('\r\n');
+  }
+  async function paqueteEtsy(pat) {
+    const M0 = medidas(pat); if (!M0.ok) throw new Error(tx('El margen es demasiado grande para este papel.', 'The margin is too large for this paper.'));
+    const o = { firma: etsyFirma(), lic: EST.etsyLic === 'comercial' ? 'comercial' : 'personal' }, st = PP(pat.id), hay = leyenda(st.colores).length > 0;
+    const titulo = `${pat.nombre} · ${o.firma}`, out = [], arch = [], poner = (nombre, datos, es, en) => { out.push({ nombre, datos }); arch.push([nombre, es, en]); };
+    const papeles = M0.obra ? [['obra', 'tu obra', 'your artwork', M0]] : ETSY_PAPELES.map(([k, es, w, h]) => [k, es, k === 'A4' ? 'A4' : 'US Letter', etsyMedidas(pat, M0, w, h)]);
+    for (const [k, es, en, M] of papeles) poner(`lamina-${k}.pdf`, etsyLamina(pat, M, titulo), `lámina para pintar, ${es}`, `colouring sheet, ${en}`);
+    if (hay) for (const [k, es, en, M] of papeles) poner(`numerada-${k}.pdf`, etsyNumerada(pat, M, titulo), `numerada para pintar con su leyenda de colores, ${es}`, `paint-by-number sheet with its colour key, ${en}`);
+    const M = papeles[0][3];
+    poner(`cricut-rotulador-${papeles[0][0]}.svg`, svgRotulador(pat, M, false), 'líneas para dibujar con rotulador (Cricut), a tamaño real', 'lines to draw with a pen (Cricut), full size');
+    poner(`corte-laser-celosia-${papeles[0][0]}.svg`, svgLaser(pat, M, 'celosia'), 'celosía para corte láser o Cricut, a tamaño real', 'lattice for laser or Cricut cutting, full size');
+    if (pat.rep) poner('marcapaginas.svg', svgMarca(pat, 1, 1.5, false).svg, 'marcapáginas calado de 4,5 × 15 cm (Cricut)', 'cut-out bookmark, 4.5 × 15 cm (Cricut)');
+    const I = etsyImagenes(pat, M);
+    poner('anuncio-entera.png', await I.entera, `imagen de la lámina para el anuncio (2000 px)${I.hay ? ', con los colores' : ''}`, `listing image of the sheet (2000 px)${I.hay ? ', in colour' : ''}`);
+    poner('anuncio-cuadrada.png', await I.cuadrada, 'imagen cuadrada para la miniatura del anuncio (2000 × 2000 px)', 'square image for the listing thumbnail (2000 × 2000 px)');
+    out.unshift({ nombre: 'LEEME-README.txt', datos: etsyLeeme(pat, M, arch, o) });
+    return { blob: await ZIP.crear(out), n: out.length };
+  }
+  function enlazarEtsy(pat) {
+    if (!$('etsy-tarj')) return;
+    $('etsy-firma').onchange = e => { EST.etsyFirma = e.target.value; guardar(); };
+    $('etsy-lic').onclick = e => { const b = e.target.closest('[data-v]'); if (!b) return; EST.etsyLic = b.dataset.v; guardar(); $('etsy-lic').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); };
+    $('etsy-zip').onclick = async () => {
+      const b = $('etsy-zip'), msg = $('etsy-msg'); EST.etsyFirma = $('etsy-firma').value; guardar();
+      b.disabled = true; msg.textContent = tx('Preparando el paquete…', 'Preparing the pack…');
+      try { const R = await paqueteEtsy(pat); msg.textContent = await DIBUJO.entregar(R.blob, `etsy-${pat.id}.zip`); }
+      catch (e) { msg.textContent = (e && e.message && /margen|margin/.test(e.message)) ? e.message : tx('No se ha podido preparar el paquete.', 'The pack could not be prepared.'); }
+      finally { b.disabled = false; }
+    };
   }
   // ---- 3.10: polígonos para Cricut (rotulador con los dos bordes de la cinta y marcapáginas calado), como en Mosaicos ----
   const areaPol = P => { let a = 0; for (let i = 0; i < P.length; i++) { const p = P[i], q = P[(i + 1) % P.length]; a += p[0] * q[1] - q[0] * p[1]; } return a / 2; };

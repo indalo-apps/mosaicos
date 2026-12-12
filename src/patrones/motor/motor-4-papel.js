@@ -535,7 +535,7 @@
             <label class="campo mt"><span>${tx('Firma (va en las láminas y en el LEEME)', 'Signature (on the sheets and the README)')}</span><input type="text" id="etsy-firma" maxlength="60" autocomplete="off" value="${esc(etsyFirma())}"></label>
             <p style="margin:12px 0 4px" id="etsy-lic-l">${tx('Licencia para el comprador', 'Licence for the buyer')}</p>
             <div class="ops" role="group" aria-labelledby="etsy-lic-l" id="etsy-lic"><button data-v="personal" aria-pressed="${lic === 'personal'}">${tx('Solo uso personal', 'Personal use only')}</button><button data-v="comercial" aria-pressed="${lic === 'comercial'}">${tx('Personal y venta de objetos hechos a mano', 'Personal and sale of handmade items')}</button></div>
-            <p class="muted" style="margin:10px 0 0">⚖️ ${tx('Antes de ponerlo a la venta, comprueba que puedes vender este diseño. Origen:', 'Before you list it, check that you may sell this design. Source:')} ${esc(COL.credito(pat))}.</p>
+            <p class="muted" style="margin:10px 0 0">⚖️ ${tx('Antes de ponerlo a la venta, comprueba que puedes vender este diseño. Origen:', 'Before you list it, check that you may sell this design. Source:')} <span translate="no">${esc(COL.credito(pat))}</span>.</p>
             <div class="ops mt"><button class="prim" id="etsy-zip">${tx('Descargar el paquete (ZIP)', 'Download the pack (ZIP)')}</button></div>
             <p class="muted" id="etsy-msg" role="status" style="margin:6px 0 0"></p></section>`;
   }

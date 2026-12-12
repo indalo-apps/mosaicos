@@ -530,13 +530,13 @@
   const etsyFirma = () => (String(EST.etsyFirma == null ? ETSY_FIRMA : EST.etsyFirma).trim() || ETSY_FIRMA).slice(0, 60);
   function tarjetaEtsy(pat) {
     const lic = EST.etsyLic === 'comercial' ? 'comercial' : 'personal';
-    return `<section class="tarj" id="etsy-tarj"><h2 style="margin-top:0">🛍️ ${tx('Paquete para vender (Etsy)', 'Pack to sell (Etsy)')}</h2>
+    return `<section class="tarj" id="etsy-tarj"><h2 style="margin-top:0">${tx('Paquete para vender (Etsy)', 'Pack to sell (Etsy)')}</h2>
             <p class="muted" style="margin:0">${tx('Un archivo ZIP listo para venderlo como descarga digital: la lámina para pintar en A4 y en Carta (EE. UU.), la numerada si ya has elegido colores, los SVG para Cricut y corte láser, el marcapáginas, dos imágenes de 2000 px para el anuncio y un LEEME con las instrucciones y la licencia, en castellano e inglés. Lleva la pieza del tamaño elegido arriba.', 'A ZIP file ready to sell as a digital download: the colouring sheet in A4 and US Letter, the paint-by-number sheet if you have chosen colours, the SVG files for Cricut and laser cutting, the bookmark, two 2000 px images for the listing and a README with instructions and licence, in Spanish and English. It uses the piece size chosen above.')}</p>
             <label class="campo mt"><span>${tx('Firma (va en las láminas y en el LEEME)', 'Signature (on the sheets and the README)')}</span><input type="text" id="etsy-firma" maxlength="60" autocomplete="off" value="${esc(etsyFirma())}"></label>
             <p style="margin:12px 0 4px" id="etsy-lic-l">${tx('Licencia para el comprador', 'Licence for the buyer')}</p>
             <div class="ops" role="group" aria-labelledby="etsy-lic-l" id="etsy-lic"><button data-v="personal" aria-pressed="${lic === 'personal'}">${tx('Solo uso personal', 'Personal use only')}</button><button data-v="comercial" aria-pressed="${lic === 'comercial'}">${tx('Personal y venta de objetos hechos a mano', 'Personal and sale of handmade items')}</button></div>
             <p class="muted" style="margin:10px 0 0">⚖️ ${tx('Antes de ponerlo a la venta, comprueba que puedes vender este diseño. Origen:', 'Before you list it, check that you may sell this design. Source:')} ${esc(COL.credito(pat))}.</p>
-            <div class="ops mt"><button class="prim" id="etsy-zip">📦 ${tx('Descargar el paquete (ZIP)', 'Download the pack (ZIP)')}</button></div>
+            <div class="ops mt"><button class="prim" id="etsy-zip">${tx('Descargar el paquete (ZIP)', 'Download the pack (ZIP)')}</button></div>
             <p class="muted" id="etsy-msg" role="status" style="margin:6px 0 0"></p></section>`;
   }
   // El papel del paquete: la pieza del tamaño elegido, en una hoja de w × h cm con 1,5 cm de margen y el mosaico repetido llenándola

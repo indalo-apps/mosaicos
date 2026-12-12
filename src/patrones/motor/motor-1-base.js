@@ -455,7 +455,7 @@
     proyectoObra: { clave: 'pestProyectoObra', aria: ['Partes de Tu papel', 'Parts of Your paper'], resto: 'diseno', modo: 'proyecto',
       t: [['diseno', 'Diseño', 'Design', '#plan-tarj, #mr-tarj, #ob-p, #fo-tarj, #ob-corte, #ob-marco, #ro-tarj, #ob-pasos'], ['medidas', 'Medidas', 'Measurements', '#ob-lista, #co-tarj'], ['ver', 'Verla', 'See it', '#pa-tarj, #va-tarj'], ['mas', 'Más', 'More', '#cero-tarj, #fotos-tarj'], EXP('#fin-tarj')] },
     teselar: { clave: 'pestTeselar', aria: ['Partes de Teselar', 'Parts of Tessellate'], resto: 'mosaico',
-      t: [['mosaico', 'Teselar', 'Tessellate', '#ts-obra, #ts-form'], ['porque', 'Por qué así', 'Why this way', '#tarj-porque'], ['cebolla', 'Papel cebolla', 'Tracing paper', '#tarj-cebolla, #fotos-tarj']] },
+      t: [['mosaico', 'Teselar', 'Tessellate', '#ts-obra, #ts-form'], ['porque', 'Por qué así', 'Why this way', '#tarj-porque, #tarj-piezas'], ['cebolla', 'Papel cebolla', 'Tracing paper', '#tarj-cebolla, #fotos-tarj']] },
     // Trazar: el paso (con sus botones) es la primera pestaña, y siempre se empieza en ella; el selector de pasos y el dibujo fijo siguen como antes
     trazar: { clave: 'pestTrazar', aria: ['Partes de Trazar', 'Parts of Draw'], resto: 'paso', olvida: true,
       t: [['paso', 'Paso a paso', 'Step by step', '#paso-t, #med-paso'], ['leer', 'Cómo leerlo', 'How to read it', '#ley-t'], ['fotos', 'Fotos', 'Photos', '#fotos-tarj']] },

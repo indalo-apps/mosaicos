@@ -379,3 +379,11 @@ body.con-barra .ik-banner,body.con-barra .aviso-guardar{bottom:calc(78px + env(s
 .galeria.cuadricula .tarjeta b{font-size:min(calc(17px * var(--esc,1)),22px)}
 /* 3.94 · Por familias y Saber más, plegados: se ve la lista de apartados y se abre el que interesa */
 .fam>details.plegable>summary h2,#v-saber details.plegable>summary h2{margin:0}
+/* 3.99 · Las piezas y sus nombres (Teselar › Por qué así): la pieza elegida, oscura sobre las demás claras; el nombre, con ✓ y borde grueso */
+.pz-dib{display:block;width:100%;max-width:420px;aspect-ratio:1;margin:0 auto;border:1px solid var(--line);border-radius:var(--r-s,8px);background:#fffdf8;touch-action:manipulation}
+.pz-dib path{fill:#f3ecdb;stroke:#1f1d1a;stroke-width:1;stroke-linejoin:round;vector-effect:non-scaling-stroke;cursor:pointer}
+.pz-dib path.es{fill:#1f1d1a;stroke:#fffdf8;stroke-width:1.5}
+.pz-nombres{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.pz-nombres button{min-height:44px;text-align:left}
+.pz-nombres button[aria-pressed="true"]{border-width:3px;font-weight:700}
+.pz-nombres button[aria-pressed="true"]::before{content:"✓ "}

@@ -7,7 +7,7 @@
   Mosaicos · Lacería con regla y compás (Real Alcázar de Sevilla y la Alhambra)
   © 2026 Carlos Moreno Otto. Todos los derechos reservados.
 -->
-<meta name="app-version" content="3.98">
+<meta name="app-version" content="3.99">
 <meta name="theme-color" content="#1f5f5b" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#15191a" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1127,6 +1127,14 @@ body.con-barra .ik-banner,body.con-barra .aviso-guardar{bottom:calc(78px + env(s
 .galeria.cuadricula .tarjeta b{font-size:min(calc(17px * var(--esc,1)),22px)}
 /* 3.94 · Por familias y Saber más, plegados: se ve la lista de apartados y se abre el que interesa */
 .fam>details.plegable>summary h2,#v-saber details.plegable>summary h2{margin:0}
+/* 3.99 · Las piezas y sus nombres (Teselar › Por qué así): la pieza elegida, oscura sobre las demás claras; el nombre, con ✓ y borde grueso */
+.pz-dib{display:block;width:100%;max-width:420px;aspect-ratio:1;margin:0 auto;border:1px solid var(--line);border-radius:var(--r-s,8px);background:#fffdf8;touch-action:manipulation}
+.pz-dib path{fill:#f3ecdb;stroke:#1f1d1a;stroke-width:1;stroke-linejoin:round;vector-effect:non-scaling-stroke;cursor:pointer}
+.pz-dib path.es{fill:#1f1d1a;stroke:#fffdf8;stroke-width:1.5}
+.pz-nombres{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.pz-nombres button{min-height:44px;text-align:left}
+.pz-nombres button[aria-pressed="true"]{border-width:3px;font-weight:700}
+.pz-nombres button[aria-pressed="true"]::before{content:"✓ "}
 </style>
 <style>
 /* ===== 3.54 · Utilidades (tamaños de papel, calculadora de módulos, escalador y plantilla a tamaño real) ===== */
@@ -6801,6 +6809,7 @@ if (typeof module !== 'undefined') module.exports = { CAJA };
    herramientas/version.js añade aquí cada versión (en español y en inglés). */
 const NOV=(function(){
   const NOVEDADES_EN=[
+    ["3.99",["🧩 The pieces and their names: in Tessellate › Why this way of each alicatado, tap a piece in the drawing, or one of the names, and every piece of that kind is marked in dark, with its name (sino, zafate, almendrilla, candilejo, alfardón…), how many there are and its glossary definition"]],
     ["3.98",["🔎 “Find a pattern” on the home screen: all 55 patterns in the four collections, by name, place or city (accents and capitals do not matter)","🗂 One-tap filters, each with its count: Want to draw, Not started, In progress and Finished","🔖 “Want to draw”: tap a pattern’s bookmark to set it aside; the list also shows in “My drawings” and is included in the backup"]],
     ["3.97",["🧹 Clean-up: eight screenshots uploaded by mistake are gone from the site (1.6 MB)","🌍 The English dictionary is no longer downloaded when you use the app in Spanish: each version is about 300 KB lighter"]],
     ["3.96",["🎨 Each drawing’s colours are also saved by a point inside each piece: if a new version changes a pattern’s pieces, each colour goes back to its place by itself.","⚡ Updates download less: fonts, thumbnails and icons are kept separately and are no longer downloaded again with every version."]],
@@ -6949,6 +6958,7 @@ const NOV=(function(){
     ["1.1",["📲 Installs on your phone like an app","📶 Works offline","🔄 Updates itself"]],
   ];
   const NOVEDADES_ES=[
+    ["3.99",["🧩 Las piezas y sus nombres: en Teselar › Por qué así de cada alicatado, toca una pieza del dibujo, o uno de los nombres, y se marcan en oscuro todas las de ese tipo, con su nombre (sino, zafate, almendrilla, candilejo, alfardón…), cuántas hay y su definición del glosario"]],
     ["3.98",["🔎 «Buscar un patrón» en la portada: los 55 patrones de las cuatro colecciones, por nombre, lugar o ciudad (sin tildes ni mayúsculas)","🗂 Filtros de un toque, con su cuenta: Quiero dibujar, Sin empezar, A medias y Terminados","🔖 «Quiero dibujar»: toca el marcapáginas de un patrón para apartarlo; la lista sale también en «Mis dibujos» y entra en la copia de seguridad"]],
     ["3.97",["🧹 Limpieza: fuera de la web ocho capturas de pantalla que se subieron por error (1,6 MB)","🌍 El diccionario de inglés ya no se descarga si usas la app en castellano: cada versión baja unos 300 KB menos"]],
     ["3.96",["🎨 Los colores de cada dibujo se guardan también por un punto de dentro de cada pieza: si una versión nueva cambia las piezas de un patrón, cada color vuelve a su sitio solo.","⚡ Las actualizaciones bajan menos: las letras, las miniaturas y los iconos se guardan aparte y ya no se vuelven a descargar en cada versión."]],

@@ -623,7 +623,7 @@ const TERMINAR = (function () {
     proyectoObra: { clave: 'pestProyectoObra', aria: ['Partes de Tu papel', 'Parts of Your paper'], resto: 'diseno', modo: 'proyecto',
       t: [['diseno', 'Diseño', 'Design', '#plan-tarj, #mr-tarj, #ob-p, #fo-tarj, #ob-corte, #ob-marco, #ro-tarj, #ob-pasos'], ['medidas', 'Medidas', 'Measurements', '#ob-lista, #co-tarj'], ['ver', 'Verla', 'See it', '#pa-tarj, #va-tarj'], ['mas', 'Más', 'More', '#cero-tarj, #fotos-tarj'], EXP('#fin-tarj')] },
     teselar: { clave: 'pestTeselar', aria: ['Partes de Teselar', 'Parts of Tessellate'], resto: 'mosaico',
-      t: [['mosaico', 'Teselar', 'Tessellate', '#ts-obra, #ts-form'], ['porque', 'Por qué así', 'Why this way', '#tarj-porque'], ['cebolla', 'Papel cebolla', 'Tracing paper', '#tarj-cebolla, #fotos-tarj']] },
+      t: [['mosaico', 'Teselar', 'Tessellate', '#ts-obra, #ts-form'], ['porque', 'Por qué así', 'Why this way', '#tarj-porque, #tarj-piezas'], ['cebolla', 'Papel cebolla', 'Tracing paper', '#tarj-cebolla, #fotos-tarj']] },
     // Trazar: el paso (con sus botones) es la primera pestaña, y siempre se empieza en ella; el selector de pasos y el dibujo fijo siguen como antes
     trazar: { clave: 'pestTrazar', aria: ['Partes de Trazar', 'Parts of Draw'], resto: 'paso', olvida: true,
       t: [['paso', 'Paso a paso', 'Step by step', '#paso-t, #med-paso'], ['leer', 'Cómo leerlo', 'How to read it', '#ley-t'], ['fotos', 'Fotos', 'Photos', '#fotos-tarj']] },
@@ -995,6 +995,47 @@ const TERMINAR = (function () {
     return `<g class="obra-corte" aria-hidden="true" pointer-events="none"><polygon points="${pts}" fill="none" stroke="var(--d-fondo,#fffdf8)" stroke-width="6" vector-effect="non-scaling-stroke" stroke-linejoin="round"/><polygon points="${pts}" fill="none" stroke="var(--ink,#222)" stroke-width="3" vector-effect="non-scaling-stroke" stroke-linejoin="round"/></g>`; };
   const clipObra = (CO, x) => { const id = 'obra-clip-' + (++nClipObra); return `<defs><clipPath id="${id}"><polygon points="${CO.v.map(p => f(p.x) + ',' + f(-p.y)).join(' ')}"/></clipPath></defs><g clip-path="url(#${id})">${x}</g>${contornoObra(CO)}`; };
   const vbCaja = (k, m) => { m = m == null ? 0.06 * Math.max(k[1] - k[0], k[3] - k[2]) : m; return `${f(k[0] - m)} ${f(-k[3] - m)} ${f(k[1] - k[0] + 2 * m)} ${f(k[3] - k[2] + 2 * m)}`; };
+  // 3.99 · Las piezas y sus nombres (alicatados): se toca una pieza del mosaico, o su nombre, y se marcan todas las de ese tipo.
+  // Los nombres son los de cada alicatado (pat.nombres); las definiciones, las del glosario. La marca es por claridad
+  // (pieza oscura sobre claras) y el nombre elegido lleva ✓ y borde grueso: nada depende solo del color.
+  const DEF_PIEZA = [
+    [/\bsino\b/i, 'Sino', 'En una rueda de lazo, la estrella central de la que parte todo el dibujo.'],
+    [/\bzafates?\b/i, 'Zafate', 'En una rueda de lazo, cada pieza hexagonal que rodea al sino.', /pentágono/i],
+    [/\balmendrilla/i, 'Almendrilla', 'En una rueda de lazo, pieza con forma de rombo entre los zafates y el sino.'],
+    [/\bcandilejo/i, 'Candilejo', 'En una rueda de lazo, cada estrella de cinco puntas que rodea a los zafates.'],
+    [/\balfard[oó]n/i, 'Alfardón', 'Pieza de azulejo con forma de hexágono alargado.', /estrella/i]];   // el cuarto: si el nombre dice otra forma, no se pone la definición general
+  function piezasNombres(pat) {
+    const nada = { html: '', iniciar() { } };
+    if (!pat.nombres || !pat.claseDe || suelto(pat)) return nada;
+    const { caras } = CARAS.calcular(pat), cuenta = pat.nombres.map((_, g) => caras.filter(c => c.g === g).length), G = pat.nombres.map((_, g) => g).filter(g => cuenta[g]);
+    if (G.length < 2) return nada;
+    const html = `<section class="tarj" id="tarj-piezas"><h2 style="margin-top:0">Las piezas y sus nombres</h2>
+            <p style="margin-top:0">Toca una pieza del dibujo, o uno de los nombres, y se marcan en oscuro todas las de ese tipo.</p>
+            <svg class="pz-dib" id="pz-dib" role="img" aria-label="El mosaico con sus piezas. Toca una pieza para ver cómo se llama; con el teclado, usa los botones de los nombres."></svg>
+            <div id="pz-info" role="status" aria-live="polite"><p class="muted" style="margin:8px 0 0">Aún no has elegido ninguna pieza.</p></div>
+            <div class="pz-nombres" role="group" aria-label="Nombres de las piezas">${G.map(g => `<button type="button" data-g="${g}" aria-pressed="false">${pat.nombres[g]}</button>`).join('')}</div>
+            <p class="muted" style="margin-bottom:0">Los nombres siguen el alicatado original; por eso algunos llevan su color. Cada pieza recortada de un alicatado se llama alicer.</p>
+          </section>`;
+    function iniciar() {
+      const svg = $('pz-dib'); if (!svg) return;
+      const h = pat.vistaRep, g = giroDe(pat), hv = g ? h * Math.SQRT2 : h, D = CARAS.desplazamientos(pat, h * 1.5 + 1.5 + alcRep(pat)); let o = '';
+      for (const d of D) caras.forEach(c => {
+        if (!cuenta[c.g] || !cajaVe([c.caja[0] + d.x, c.caja[1] + d.x, c.caja[2] + d.y, c.caja[3] + d.y], hv)) return;
+        o += `<path data-g="${c.g}" d="M${c.v.map(p => f(p.x + d.x) + ' ' + f(-(p.y + d.y))).join('L')}Z"/>`;
+      });
+      svg.setAttribute('viewBox', vb(h)); svg.innerHTML = gGiro(g, o);
+      const info = $('pz-info'), caja = $('etapa').querySelector('.pz-nombres');
+      const elegir = k => {
+        svg.querySelectorAll('path').forEach(p => p.classList.toggle('es', +p.dataset.g === k));
+        caja.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.g === k));
+        const n = pat.nombres[k], def = DEF_PIEZA.find(x => x[0].test(n) && !(x[3] && x[3].test(n)));
+        info.innerHTML = `<p style="margin:8px 0 0"><b>${n}</b> · <span>${cuenta[k]} en cada trozo que se repite</span></p>` + (def ? `<p class="muted" style="margin:4px 0 0"><b>${def[1]}.</b> <span>${def[2]}</span></p>` : '');
+      };
+      svg.addEventListener('click', e => { const p = e.target.closest('path[data-g]'); if (p) elegir(+p.dataset.g); });
+      caja.addEventListener('click', e => { const b = e.target.closest('button[data-g]'); if (b) elegir(+b.dataset.g); });
+    }
+    return { html, iniciar };
+  }
   function teselar(pat) {
     const st = PP(pat.id), refl = !!pat.rep.copias, FAM = FAMILIAS.de(pat);
     // Si las filas van al tresbolillo (medio paso), se empieza con las filas que hacen el dibujo más o menos cuadrado
@@ -1011,6 +1052,7 @@ const TERMINAR = (function () {
     const notaMod = !MD.minimo ? 'Esta pieza no tiene simetrías por dentro (ni espejos ni giros): ella misma es el módulo mínimo.' : !MD.bloque ? 'Aquí la pieza ya se repite sin girarla ni darle la vuelta: es también el bloque.' : '';
     // «Cómo se forma» (1.15): el módulo y sus copias, una a una, hasta llenar la pieza (o la pieza y su reflejo, en Samarcanda)
     const FM = MODULOS.formacion(pat), NF = FM.ops.length;
+    const PZ = piezasNombres(pat);
     let ver = st.tsVer === 'formar' ? 'formar' : 'mosaico', nf = Math.max(1, Math.min(NF, st.tsN || 1)), reloj = null;
     $('etapa').innerHTML = `
       <div class="cz">
@@ -1078,6 +1120,7 @@ const TERMINAR = (function () {
             <p class="muted" style="margin-top:0">${FAM.red.charAt(0).toUpperCase() + FAM.red.slice(1)}</p>
             <p style="margin-bottom:0">${FAM.porque}</p>
           </section>
+          ${PZ.html}
           <section class="tarj" id="tarj-cebolla"><h2 style="margin-top:0">Teselar con papel cebolla</h2>
             <p style="margin-top:0">En el papel se tesela calcando: no hace falta trazar cada pieza con el compás.</p>
             <ol class="consejos-l">
@@ -1091,7 +1134,7 @@ const TERMINAR = (function () {
           </section>
         </div>
       </div>`;
-    const dib = $('dib'); fijar($('lz')); DIBUJO.zoomable($('lz'));
+    const dib = $('dib'); fijar($('lz')); DIBUJO.zoomable($('lz')); PZ.iniciar();
     const defsRayado = s => '<defs><pattern id="ts-rayado" patternUnits="userSpaceOnUse" width="' + f(s / 14) + '" height="' + f(s / 14) + '" patternTransform="rotate(45)"><rect width="' + f(s / 28) + '" height="' + f(s / 14) + '" fill="var(--d-marca)" fill-opacity=".22"/></pattern></defs>';
     const ponerVB = (pts, g) => { const [x0, x1, y0, y1] = cajaPts(pts.map(q => girar(q, g))), m = 0.08 * Math.max(x1 - x0, y1 - y0); dib.setAttribute('viewBox', `${f(x0 - m)} ${f(-y1 - m)} ${f(x1 - x0 + 2 * m)} ${f(y1 - y0 + 2 * m)}`); };
     // Las marcas de pieza, bloque o módulo de una lista de piezas {d, k, x, y}

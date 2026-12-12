@@ -12,8 +12,8 @@ function medir(){
   if(tabsVis()&&enTrazar()&&MQ.matches){const st=document.querySelector('#tab-trazado .stage');if(st)fijo+=st.offsetHeight;}
   raiz.style.setProperty('--fijo',(fijo?fijo+8:0)+'px');}
 // Trazar: que se vea el texto del paso nuevo
-window.verPaso=()=>{if(!MQ.matches)return;requestAnimationFrame(()=>{const st=document.querySelector('#tab-trazado .stage'),c=$('dots-tit')||$('stepn')&&$('stepn').closest('.card');if(!st||!c||!c.offsetParent)return; /* 3.17: desde el rótulo de los pasos, que no queden bajo el dibujo */
-  const a=st.getBoundingClientRect().bottom+8,r=c.getBoundingClientRect();if(r.top<a||r.top>innerHeight-120)scrollBy(0,r.top-a);});};
+window.verPaso=()=>{if(!MQ.matches)return;requestAnimationFrame(()=>{const st=document.querySelector('#tab-trazado .stage'),c=$('dots')||$('stepn')&&$('stepn').closest('.card');if(!st||!c||!c.offsetParent)return; /* 3.17: desde la fila de pasos, que no queden bajo el dibujo */
+  const a=st.getBoundingClientRect().bottom+8,r=c.getBoundingClientRect();if(r.top<a||r.top>innerHeight-166)scrollBy(0,r.top-a);});};
 const todo=()=>medir();
 const ro=new ResizeObserver(todo);
 ['barra-etapas','tab-trazado'].forEach(id=>{const e=$(id);if(e)ro.observe(e);});

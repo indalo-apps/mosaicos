@@ -805,7 +805,7 @@ const TERMINAR = (function () {
     const geometriaCinta = () => cinta ||= pat.cintaTrazado(CARAS.calcular(pat).caras);
     const DV = pat.division || [];
     $('etapa').innerHTML = `
-      <div class="cz">
+      <div class="cz cz-trazado">
         <div class="lienzo fijo" id="lz"><svg class="dib" id="dib" viewBox="${vb(vistaDe(pat))}" role="img"></svg></div>
         <div class="panel">
           <section class="tarj" aria-labelledby="paso-t">
@@ -3120,9 +3120,10 @@ const TERMINAR = (function () {
     $('cm-prog').textContent = n === CAMINO.length ? tx('¡Obra terminada! Los doce pasos hechos.', 'Work finished! All twelve steps done.') : tx(`${n} de ${CAMINO.length} pasos hechos · el trabajo de mesa de esta obra: ${durTxt(Object.values(MIN).reduce((a, b) => a + b, 0))}, en varias sesiones`, `${n} of ${CAMINO.length} steps done · the hands-on work for this work: ${durTxt(Object.values(MIN).reduce((a, b) => a + b, 0))}, over several sessions`);
     $('cm-barra').max = CAMINO.length; $('cm-barra').value = n;
     const sig = CAMINO.findIndex(c => !hecho[c[0]]);
+    const fases = { marco: tx('Preparación', 'Preparation'), trazar: tx('Dibujo y color', 'Drawing and colour'), aplanar: tx('Acabado y montaje', 'Finishing and framing') };
     $('cm-lista').innerHTML = CAMINO.map(([k, es, en, des, desEn, ir], i) => { const si = !!hecho[k], m = MIN[k], extra = k === 'aplanar' ? tx('1 día', '1 day') : k === 'tinta' ? durTxt(m) + tx(' + 1 h de secado', ' + 1 h to dry') : m ? durTxt(m) : '';
       const texto = tx(des, desEn);
-      return `<li class="cm-paso${si ? ' hecho' : ''}${i === sig ? ' ahora' : ''}"><label class="fila"><input type="checkbox" data-cm="${k}"${si ? ' checked' : ''}> <span><b>${esc(tx(es, en))}</b>${i === sig ? ` <span class="cm-ahora">${tx('· ahora', '· now')}</span>` : ''}${si ? `<span class="sr-only"> (${tx('hecho', 'done')})</span>` : ''}<br><span class="muted">${esc(texto)}${extra ? ' · ' + extra : ''}</span></span></label>${ir ? `<button type="button" class="cm-ir" data-ir="${i}" aria-label="${esc(tx('Ir a: ', 'Go to: ') + tx(es, en))}">${tx('Ir', 'Go')} ›</button>` : ''}</li>`; }).join('');
+      return `<li class="cm-paso${si ? ' hecho' : ''}${i === sig ? ' ahora' : ''}">${fases[k] ? `<span class="cm-fase">${fases[k]}</span>` : ''}<label class="fila"><input type="checkbox" data-cm="${k}"${si ? ' checked' : ''}> <span><b>${esc(tx(es, en))}</b>${i === sig ? ` <span class="cm-ahora">${tx('· ahora', '· now')}</span>` : ''}${si ? `<span class="sr-only"> (${tx('hecho', 'done')})</span>` : ''}<br><span class="muted">${esc(texto)}${extra ? `<span class="cm-tiempo">${esc(extra)}</span>` : ''}</span></span></label>${ir ? `<button type="button" class="cm-ir" data-ir="${i}" aria-label="${esc(tx('Ir a: ', 'Go to: ') + tx(es, en))}">${tx('Ir', 'Go')} ›</button>` : ''}</li>`; }).join('');
     $('cm-lista').onchange = e => { const c = e.target.closest('[data-cm]'); if (!c) return; if (c.checked) hecho[c.dataset.cm] = new Date().toISOString().slice(0, 10); else delete hecho[c.dataset.cm]; guardar(); caminoObra(pat, G); const v = $('cm-lista').querySelector(`[data-cm="${c.dataset.cm}"]`); if (v) v.focus(); };
     $('cm-lista').onclick = e => {
       const b = e.target.closest('[data-ir]');

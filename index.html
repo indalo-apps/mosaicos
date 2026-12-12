@@ -7,7 +7,7 @@
   Mosaicos · Lacería con regla y compás (Real Alcázar de Sevilla y la Alhambra)
   © 2026 Carlos Moreno Otto. Todos los derechos reservados.
 -->
-<meta name="app-version" content="3.99">
+<meta name="app-version" content="3.99.1">
 <meta name="theme-color" content="#1f5f5b" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#15191a" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1135,6 +1135,71 @@ body.con-barra .ik-banner,body.con-barra .aviso-guardar{bottom:calc(78px + env(s
 .pz-nombres button{min-height:44px;text-align:left}
 .pz-nombres button[aria-pressed="true"]{border-width:3px;font-weight:700}
 .pz-nombres button[aria-pressed="true"]::before{content:"✓ "}
+
+/* 3.99.1 · Jerarquía de taller. Los temas mantienen sus colores y el tamaño de letra elegido. */
+:root{--ayuda:#e8efeb}
+:root[data-tema="oscuro"]{--ayuda:#223534}
+@media(prefers-color-scheme:dark){:root:not([data-tema="claro"]){--ayuda:#223534}}
+@supports (color:color-mix(in srgb,red,blue)){
+  :root[data-tema]:not([data-tema="claro"]){--ayuda:color-mix(in srgb,var(--accent) 10%,var(--paper))}
+}
+.accesos-inicio .acceso{background:var(--ayuda);border:0;border-radius:var(--r-m);padding:10px 14px;gap:14px}
+.accesos-inicio .acceso:hover{box-shadow:inset 0 0 0 1px var(--accent)}
+.bus-acc{border-color:var(--line);border-radius:var(--r-m);margin-bottom:10px}
+.monu-txt small,#v-alicatados .pat small,#v-alicatados .pat .pat-datos,.ficha-datos{font-size:calc(14px * var(--esc,1))}
+.monu-txt{gap:4px}
+#ficha.ficha{border:0;border-top:2px solid var(--accent);border-radius:var(--r-s);background:var(--card)}
+#ficha .ficha-datos{gap:6px;align-content:center;line-height:1.45}
+#intro{max-width:68ch;line-height:1.55}
+@media(max-width:560px){
+  .portada.con-obra{margin:8px 0 14px;gap:12px}
+  .portada.con-obra .pc{width:66px}
+  .portada.con-obra .portada-t{font-size:min(calc(36px * var(--esc,1)),11vw)}
+  .portada.con-obra .portada-s{font-size:calc(16px * var(--esc,1));margin-top:3px}
+  .monu-txt{padding:9px}
+  .monu-txt h2{font-size:calc(20px * var(--esc,1))}
+  .bus-acc{min-height:44px}
+}
+#tab-trazado .tzside>.card{border:0;background:transparent;padding:0;box-shadow:none}
+#tab-trazado .tzside{min-width:0;gap:10px}
+#stepn{font-size:calc(15px * var(--esc,1));font-weight:600;color:var(--accent)}
+#stepc{background:none;border-left:2px solid var(--line);border-radius:0;padding:4px 10px}
+#stepok,#comprueba.comprueba{background:var(--ayuda);color:var(--ink);border:0;border-left:3px solid var(--accent);border-radius:0;padding:10px 12px}
+#tab-trazado .tzside>.card>.row button,#pp-paso .nav button{min-height:44px;min-width:44px}
+#tab-trazado .tzside>.card>.row{flex-wrap:wrap}
+#tab-trazado .dots{min-width:0}
+@media(max-width:760px),(min-width:761px) and (orientation:portrait){
+  #dots-tit{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  #tab-trazado .tz{gap:10px}
+  #tab-trazado #dots{flex-wrap:nowrap;overflow-x:auto;justify-content:safe center;padding:3px;margin:-3px}
+  #dots button{flex:none}
+  #paso-chip{display:none}
+  .cz-trazado #pp-paso .tarj[aria-labelledby="paso-t"]{display:flex;flex-direction:column;min-width:0}
+  .cz-trazado #pp-paso .nav{order:-1;margin:0 0 12px}
+}
+@media(max-width:760px){
+  #tab-trazado .tzside>.card{display:flex;flex-direction:column}
+  #tab-trazado .tzside>.card>.row{order:-1;margin:0 0 10px!important}
+  #next,#gocolor{flex:1 1 auto}
+  #tab-trazado .tz{padding-inline:14px}
+}
+@media(min-width:761px) and (orientation:portrait){
+  #tab-trazado .tz,.cz.cz-trazado{grid-template-columns:minmax(0,1fr)}
+  #tab-trazado .stage,.cz.cz-trazado>.lienzo{position:relative;top:auto;width:min(100%,560px);justify-self:center}
+  #tab-trazado .tzside,.cz.cz-trazado>.panel{width:min(100%,680px);justify-self:center}
+  #tab-trazado #dots{gap:10px}
+  #tab-trazado .tzside>.card{display:grid;grid-template-columns:minmax(0,1fr) minmax(252px,40%);gap:10px 24px;align-items:start}
+  #tab-trazado .tzside>.card>div:first-child{grid-row:1/4;min-width:0}
+  #tab-trazado .tzside>.card>.row,#stepok,#stepm{grid-column:2;margin-top:0!important}
+}
+.paletas .pal-tira{height:30px}
+.paletas button[aria-pressed="true"]{background:var(--card);color:var(--ink);border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.paletas button[aria-pressed="true"] .pal-n::after{color:var(--accent)}
+.cm-lista .cm-paso{border:0;border-bottom:1px solid var(--line);border-radius:0;background:transparent;padding:10px 8px;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start}
+.cm-lista .cm-paso.ahora{background:var(--ayuda);padding-left:14px}
+.cm-paso .cm-tiempo{display:block;font-size:calc(13px * var(--esc,1));margin-top:4px;color:var(--muted)}
+.cm-fase{grid-column:1/-1;font:600 calc(19px * var(--esc,1))/1.2 Alegreya,Georgia,serif;color:var(--ink)}
+.cm-paso label,.cm-paso label>span{min-width:0;overflow-wrap:anywhere}
 </style>
 <style>
 /* ===== 3.54 · Utilidades (tamaños de papel, calculadora de módulos, escalador y plantilla a tamaño real) ===== */
@@ -5874,6 +5939,7 @@ function inicio(){try { sessionStorage.removeItem('mosaicos-recorrido'); } catch
   const R=resumenCol(),ICO=ICO_COL,ETQ={proyecto:tr('Tu papel','Your paper'),trazar:tr('Trazar','Draw'),teselar:tr('Teselar','Tessellate'),papel:tr('Calcar','Transfer'),colorear:tr('Pintar','Paint'),obra:tr('Obra','Artwork')};
   const otra=R.ultimo&&ICO[R.ultimo.pag]&&R.ultimo.t>(store.get(ULT+'-t',0)||0)?R.ultimo:null;
   if(otra)html=`<img src="${ICO[otra.pag]}" alt="" width="44" height="44" class="seguir-ic"><span><small>${tr('Seguir donde lo dejaste','Continue where you left off')} · ${otra.coleccion}</small><b>${otra.nombre} · ${ETQ[otra.etapa]||''}</b></span>`;
+  $('portada').classList.toggle('con-obra',!!html);
   $('seguir').hidden=!html;if(html){$('seguir').innerHTML=html;$('seguir').href=otra?otra.pag+otra.h:'#'+u;}
   $('ic-aprender').innerHTML=`<svg viewBox="0 0 40 40" width="40" height="40" aria-hidden="true"><rect width="40" height="40" rx="8" fill="#1f5f5b"/><circle cx="20" cy="20" r="13" fill="none" stroke="#e2a93b" stroke-width="1.6" stroke-dasharray="2.4 1.6"/><rect x="10.8" y="10.8" width="18.4" height="18.4" fill="none" stroke="#fbf4e2" stroke-width="2.2"/><rect x="10.8" y="10.8" width="18.4" height="18.4" fill="none" stroke="#fbf4e2" stroke-width="2.2" transform="rotate(45 20 20)"/><circle cx="20" cy="20" r="1.8" fill="#e2a93b"/></svg>`;
   if($('ic-mis'))$('ic-mis').innerHTML=`<svg viewBox="0 0 2 2" width="40" height="40"><rect width="1" height="1" fill="#1f5f5b"/><rect x="1" width="1" height="1" fill="#c98b2b"/><rect y="1" width="1" height="1" fill="#2f4fa3"/><rect x="1" y="1" width="1" height="1" fill="#161616"/></svg>`;
@@ -5886,8 +5952,11 @@ function inicio(){try { sessionStorage.removeItem('mosaicos-recorrido'); } catch
   if(!$('im-alhambra').firstChild&&PATS.barca)$('im-alhambra').innerHTML=banda(PATS.barca,0,0,24,9);
   const na=deCol('alcazar').length,nh=deCol('alhambra').length;
   const enPapel=col=>{const k=deCol(col).filter(p=>(HECHO.d[p.id]||{}).p).length;return k?tr(` · ${k} en papel`,` · ${k} on paper`):'';};
-  $('n-alcazar').textContent=tr(`${na} alicatados`,`${na} tile patterns`)+enPapel('alcazar');
-  $('n-alhambra').textContent=tr(`${nh} ${nh===1?'alicatado':'alicatados'}`,`${nh} tile ${nh===1?'pattern':'patterns'}`)+(enPapel('alhambra')||tr(' · se irán añadiendo más',' · more coming'));
+  const cantidad=n=>tr(n===1?'1 patrón':n+' patrones',n===1?'1 pattern':n+' patterns');
+  $('n-alcazar').textContent=cantidad(na)+enPapel('alcazar');
+  $('n-alhambra').textContent=cantidad(nh)+enPapel('alhambra');
+  $('n-broug').textContent=cantidad(INDICE.filter(x=>x.col==='Estrellas').length);
+  $('n-mian').textContent=cantidad(INDICE.filter(x=>x.col==='Rosetas').length);
   $('n-aprender').textContent=tr(`${CONS.L.length} construcciones`,`${CONS.L.length} constructions`);
   {const k=recoHechos(),N=RECORRIDO.length;$('n-recorrido').textContent=k?tr(`${k} de ${N} con el trazado completo`,`${k} of ${N} with all steps done`):tr(`${N} alicatados para aprender paso a paso`,`${N} tile patterns to learn step by step`);
    $('ic-recorrido').innerHTML=`<svg viewBox="0 0 40 40" width="40" height="40" aria-hidden="true"><rect width="40" height="40" rx="8" fill="#1f5f5b"/><path d="M8 31h8v-7h8v-7h8v-7" fill="none" stroke="#fbf4e2" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="32" cy="10" r="2.6" fill="#e2a93b"/></svg>`;}
@@ -6548,8 +6617,8 @@ function medir(){
   if(tabsVis()&&enTrazar()&&MQ.matches){const st=document.querySelector('#tab-trazado .stage');if(st)fijo+=st.offsetHeight;}
   raiz.style.setProperty('--fijo',(fijo?fijo+8:0)+'px');}
 // Trazar: que se vea el texto del paso nuevo
-window.verPaso=()=>{if(!MQ.matches)return;requestAnimationFrame(()=>{const st=document.querySelector('#tab-trazado .stage'),c=$('dots-tit')||$('stepn')&&$('stepn').closest('.card');if(!st||!c||!c.offsetParent)return; /* 3.17: desde el rótulo de los pasos, que no queden bajo el dibujo */
-  const a=st.getBoundingClientRect().bottom+8,r=c.getBoundingClientRect();if(r.top<a||r.top>innerHeight-120)scrollBy(0,r.top-a);});};
+window.verPaso=()=>{if(!MQ.matches)return;requestAnimationFrame(()=>{const st=document.querySelector('#tab-trazado .stage'),c=$('dots')||$('stepn')&&$('stepn').closest('.card');if(!st||!c||!c.offsetParent)return; /* 3.17: desde la fila de pasos, que no queden bajo el dibujo */
+  const a=st.getBoundingClientRect().bottom+8,r=c.getBoundingClientRect();if(r.top<a||r.top>innerHeight-166)scrollBy(0,r.top-a);});};
 const todo=()=>medir();
 const ro=new ResizeObserver(todo);
 ['barra-etapas','tab-trazado'].forEach(id=>{const e=$(id);if(e)ro.observe(e);});
@@ -6809,6 +6878,7 @@ if (typeof module !== 'undefined') module.exports = { CAJA };
    herramientas/version.js añade aquí cada versión (en español y en inglés). */
 const NOV=(function(){
   const NOVEDADES_EN=[
+    ["3.99.1",["A lighter home screen, a larger drawing on portrait tablets and controls next to the drawing on phones. Larger colour swatches and three project phases."]],
     ["3.99",["🧩 The pieces and their names: in Tessellate › Why this way of each alicatado, tap a piece in the drawing, or one of the names, and every piece of that kind is marked in dark, with its name (sino, zafate, almendrilla, candilejo, alfardón…), how many there are and its glossary definition"]],
     ["3.98",["🔎 “Find a pattern” on the home screen: all 55 patterns in the four collections, by name, place or city (accents and capitals do not matter)","🗂 One-tap filters, each with its count: Want to draw, Not started, In progress and Finished","🔖 “Want to draw”: tap a pattern’s bookmark to set it aside; the list also shows in “My drawings” and is included in the backup"]],
     ["3.97",["🧹 Clean-up: eight screenshots uploaded by mistake are gone from the site (1.6 MB)","🌍 The English dictionary is no longer downloaded when you use the app in Spanish: each version is about 300 KB lighter"]],
@@ -6958,6 +7028,7 @@ const NOV=(function(){
     ["1.1",["📲 Installs on your phone like an app","📶 Works offline","🔄 Updates itself"]],
   ];
   const NOVEDADES_ES=[
+    ["3.99.1",["Portada más ligera, trazado ampliado en tableta vertical y controles junto al dibujo en móvil. Paletas más grandes y obra organizada en tres fases."]],
     ["3.99",["🧩 Las piezas y sus nombres: en Teselar › Por qué así de cada alicatado, toca una pieza del dibujo, o uno de los nombres, y se marcan en oscuro todas las de ese tipo, con su nombre (sino, zafate, almendrilla, candilejo, alfardón…), cuántas hay y su definición del glosario"]],
     ["3.98",["🔎 «Buscar un patrón» en la portada: los 55 patrones de las cuatro colecciones, por nombre, lugar o ciudad (sin tildes ni mayúsculas)","🗂 Filtros de un toque, con su cuenta: Quiero dibujar, Sin empezar, A medias y Terminados","🔖 «Quiero dibujar»: toca el marcapáginas de un patrón para apartarlo; la lista sale también en «Mis dibujos» y entra en la copia de seguridad"]],
     ["3.97",["🧹 Limpieza: fuera de la web ocho capturas de pantalla que se subieron por error (1,6 MB)","🌍 El diccionario de inglés ya no se descarga si usas la app en castellano: cada versión baja unos 300 KB menos"]],

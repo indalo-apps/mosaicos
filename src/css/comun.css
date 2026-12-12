@@ -387,3 +387,68 @@ body.con-barra .ik-banner,body.con-barra .aviso-guardar{bottom:calc(78px + env(s
 .pz-nombres button{min-height:44px;text-align:left}
 .pz-nombres button[aria-pressed="true"]{border-width:3px;font-weight:700}
 .pz-nombres button[aria-pressed="true"]::before{content:"✓ "}
+
+/* 3.99.1 · Jerarquía de taller. Los temas mantienen sus colores y el tamaño de letra elegido. */
+:root{--ayuda:#e8efeb}
+:root[data-tema="oscuro"]{--ayuda:#223534}
+@media(prefers-color-scheme:dark){:root:not([data-tema="claro"]){--ayuda:#223534}}
+@supports (color:color-mix(in srgb,red,blue)){
+  :root[data-tema]:not([data-tema="claro"]){--ayuda:color-mix(in srgb,var(--accent) 10%,var(--paper))}
+}
+.accesos-inicio .acceso{background:var(--ayuda);border:0;border-radius:var(--r-m);padding:10px 14px;gap:14px}
+.accesos-inicio .acceso:hover{box-shadow:inset 0 0 0 1px var(--accent)}
+.bus-acc{border-color:var(--line);border-radius:var(--r-m);margin-bottom:10px}
+.monu-txt small,#v-alicatados .pat small,#v-alicatados .pat .pat-datos,.ficha-datos{font-size:calc(14px * var(--esc,1))}
+.monu-txt{gap:4px}
+#ficha.ficha{border:0;border-top:2px solid var(--accent);border-radius:var(--r-s);background:var(--card)}
+#ficha .ficha-datos{gap:6px;align-content:center;line-height:1.45}
+#intro{max-width:68ch;line-height:1.55}
+@media(max-width:560px){
+  .portada.con-obra{margin:8px 0 14px;gap:12px}
+  .portada.con-obra .pc{width:66px}
+  .portada.con-obra .portada-t{font-size:min(calc(36px * var(--esc,1)),11vw)}
+  .portada.con-obra .portada-s{font-size:calc(16px * var(--esc,1));margin-top:3px}
+  .monu-txt{padding:9px}
+  .monu-txt h2{font-size:calc(20px * var(--esc,1))}
+  .bus-acc{min-height:44px}
+}
+#tab-trazado .tzside>.card{border:0;background:transparent;padding:0;box-shadow:none}
+#tab-trazado .tzside{min-width:0;gap:10px}
+#stepn{font-size:calc(15px * var(--esc,1));font-weight:600;color:var(--accent)}
+#stepc{background:none;border-left:2px solid var(--line);border-radius:0;padding:4px 10px}
+#stepok,#comprueba.comprueba{background:var(--ayuda);color:var(--ink);border:0;border-left:3px solid var(--accent);border-radius:0;padding:10px 12px}
+#tab-trazado .tzside>.card>.row button,#pp-paso .nav button{min-height:44px;min-width:44px}
+#tab-trazado .tzside>.card>.row{flex-wrap:wrap}
+#tab-trazado .dots{min-width:0}
+@media(max-width:760px),(min-width:761px) and (orientation:portrait){
+  #dots-tit{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  #tab-trazado .tz{gap:10px}
+  #tab-trazado #dots{flex-wrap:nowrap;overflow-x:auto;justify-content:safe center;padding:3px;margin:-3px}
+  #dots button{flex:none}
+  #paso-chip{display:none}
+  .cz-trazado #pp-paso .tarj[aria-labelledby="paso-t"]{display:flex;flex-direction:column;min-width:0}
+  .cz-trazado #pp-paso .nav{order:-1;margin:0 0 12px}
+}
+@media(max-width:760px){
+  #tab-trazado .tzside>.card{display:flex;flex-direction:column}
+  #tab-trazado .tzside>.card>.row{order:-1;margin:0 0 10px!important}
+  #next,#gocolor{flex:1 1 auto}
+  #tab-trazado .tz{padding-inline:14px}
+}
+@media(min-width:761px) and (orientation:portrait){
+  #tab-trazado .tz,.cz.cz-trazado{grid-template-columns:minmax(0,1fr)}
+  #tab-trazado .stage,.cz.cz-trazado>.lienzo{position:relative;top:auto;width:min(100%,560px);justify-self:center}
+  #tab-trazado .tzside,.cz.cz-trazado>.panel{width:min(100%,680px);justify-self:center}
+  #tab-trazado #dots{gap:10px}
+  #tab-trazado .tzside>.card{display:grid;grid-template-columns:minmax(0,1fr) minmax(252px,40%);gap:10px 24px;align-items:start}
+  #tab-trazado .tzside>.card>div:first-child{grid-row:1/4;min-width:0}
+  #tab-trazado .tzside>.card>.row,#stepok,#stepm{grid-column:2;margin-top:0!important}
+}
+.paletas .pal-tira{height:30px}
+.paletas button[aria-pressed="true"]{background:var(--card);color:var(--ink);border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.paletas button[aria-pressed="true"] .pal-n::after{color:var(--accent)}
+.cm-lista .cm-paso{border:0;border-bottom:1px solid var(--line);border-radius:0;background:transparent;padding:10px 8px;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start}
+.cm-lista .cm-paso.ahora{background:var(--ayuda);padding-left:14px}
+.cm-paso .cm-tiempo{display:block;font-size:calc(13px * var(--esc,1));margin-top:4px;color:var(--muted)}
+.cm-fase{grid-column:1/-1;font:600 calc(19px * var(--esc,1))/1.2 Alegreya,Georgia,serif;color:var(--ink)}
+.cm-paso label,.cm-paso label>span{min-width:0;overflow-wrap:anywhere}

@@ -81,7 +81,7 @@
     const geometriaCinta = () => cinta ||= pat.cintaTrazado(CARAS.calcular(pat).caras);
     const DV = pat.division || [];
     $('etapa').innerHTML = `
-      <div class="cz">
+      <div class="cz cz-trazado">
         <div class="lienzo fijo" id="lz"><svg class="dib" id="dib" viewBox="${vb(vistaDe(pat))}" role="img"></svg></div>
         <div class="panel">
           <section class="tarj" aria-labelledby="paso-t">

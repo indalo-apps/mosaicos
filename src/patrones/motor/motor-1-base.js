@@ -448,7 +448,7 @@
       // 3.81 · Tres pestañas, por lo que se hace: elegir los colores, retocar pieza a pieza y llevarlo al papel (las claves no cambian)
       t: [['paletas', 'Colores', 'Colours', '#paletas, #va-tarj'], ['pincel', 'Retocar', 'Touch up', '#muestras'], ['plan', 'En papel', 'On paper', '#cartas, #tarj-mezcla, #tarj-tandas, #tarj-orden, #tarj-pintar'], EXP('#tarj-img')] },
     papel: { clave: 'pestPapel', aria: ['Partes de Calcar', 'Parts of Trace'], resto: 'exportar', modo: 'calcar',
-      t: [['medidas', 'Medidas', 'Measurements', '#lista'], ['acuarela', 'Al papel', 'To paper', '#cc-sig, #cmp-tarj, #fotos-tarj'], EXP('#pq, #marca-tarj')] },
+      t: [['medidas', 'Medidas', 'Measurements', '#lista'], ['acuarela', 'Al papel', 'To paper', '#cc-sig, #cmp-tarj, #fotos-tarj'], EXP('#pq, #marca-tarj, #etsy-tarj')] },
     // 3.54 · Las tres etapas que faltaban, como Pintar, Calcar y Obra. Tu papel cambia de pestañas según el plan (una pieza o una obra)
     proyecto: { clave: 'pestProyecto', aria: ['Partes de Tu papel', 'Parts of Your paper'], resto: 'papel', modo: 'proyecto',
       t: [['papel', 'Papel', 'Paper', '#plan-tarj, #pp, #pt, #pp-sig'], ['medidas', 'Medidas', 'Measurements', '#lista'], ['mas', 'Más', 'More', '#cero-tarj, #fotos-tarj']] },
@@ -468,7 +468,7 @@
   };
   // 3.88 · Qué se exporta en cada etapa, con un botón que abre su pestaña Exportar (Tu papel no sale: lo suyo está también en Calcar u Obra)
   const MAPA_EXP = [
-    ['papel', 'pestPapel', ['Calcar', 'Transfer'], ['Plantilla a tamaño real (PDF), Cricut y corte láser (SVG) y marcapáginas', 'Full-size template (PDF), Cricut and laser cutting (SVG) and bookmark']],
+    ['papel', 'pestPapel', ['Calcar', 'Transfer'], ['Plantilla a tamaño real (PDF), Cricut y corte láser (SVG), marcapáginas y paquete para vender en Etsy (ZIP)', 'Full-size template (PDF), Cricut and laser cutting (SVG), bookmark and pack to sell on Etsy (ZIP)']],
     ['colorear', 'pestPintar', ['Pintar', 'Paint'], ['Imagen con tus colores (PNG o JPG)', 'Image in your colours (PNG or JPG)']],
     ['obra', 'pestObra', ['Obra', 'Artwork'], ['Plantilla de la obra y obra terminada (PDF), imagen (PNG o JPG), cartela y ficha (PDF)', 'Artwork template and finished work (PDF), image (PNG or JPG), label and sheet (PDF)']]];
   function mapaExportar(pat, etapa) {

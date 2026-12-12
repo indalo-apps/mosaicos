@@ -4,6 +4,7 @@
    herramientas/version.js añade aquí cada versión (en español y en inglés). */
 const NOV=(function(){
   const NOVEDADES_EN=[
+    ["4.0",["🛍️ Pack to sell on Etsy (Transfer › Export): a ZIP with the colouring sheet in A4 and US Letter, the paint-by-number sheet, the SVG files for Cricut and laser, the bookmark, two listing images and a README with the licence, in Spanish and English"]],
     ["3.99.1",["A lighter home screen, a larger drawing on portrait tablets and controls next to the drawing on phones. Larger colour swatches and three project phases."]],
     ["3.99",["🧩 The pieces and their names: in Tessellate › Why this way of each alicatado, tap a piece in the drawing, or one of the names, and every piece of that kind is marked in dark, with its name (sino, zafate, almendrilla, candilejo, alfardón…), how many there are and its glossary definition"]],
     ["3.98",["🔎 “Find a pattern” on the home screen: all 55 patterns in the four collections, by name, place or city (accents and capitals do not matter)","🗂 One-tap filters, each with its count: Want to draw, Not started, In progress and Finished","🔖 “Want to draw”: tap a pattern’s bookmark to set it aside; the list also shows in “My drawings” and is included in the backup"]],
@@ -154,6 +155,7 @@ const NOV=(function(){
     ["1.1",["📲 Installs on your phone like an app","📶 Works offline","🔄 Updates itself"]],
   ];
   const NOVEDADES_ES=[
+    ["4.0",["🛍️ Paquete para vender en Etsy (Calcar › Exportar): un ZIP con la lámina en A4 y Carta, la numerada, los SVG para Cricut y láser, el marcapáginas, dos imágenes para el anuncio y un LEEME con la licencia, en castellano e inglés"]],
     ["3.99.1",["Portada más ligera, trazado ampliado en tableta vertical y controles junto al dibujo en móvil. Paletas más grandes y obra organizada en tres fases."]],
     ["3.99",["🧩 Las piezas y sus nombres: en Teselar › Por qué así de cada alicatado, toca una pieza del dibujo, o uno de los nombres, y se marcan en oscuro todas las de ese tipo, con su nombre (sino, zafate, almendrilla, candilejo, alfardón…), cuántas hay y su definición del glosario"]],
     ["3.98",["🔎 «Buscar un patrón» en la portada: los 55 patrones de las cuatro colecciones, por nombre, lugar o ciudad (sin tildes ni mayúsculas)","🗂 Filtros de un toque, con su cuenta: Quiero dibujar, Sin empezar, A medias y Terminados","🔖 «Quiero dibujar»: toca el marcapáginas de un patrón para apartarlo; la lista sale también en «Mis dibujos» y entra en la copia de seguridad"]],

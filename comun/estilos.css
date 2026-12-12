@@ -589,6 +589,12 @@ body.con-barra .ik-banner,body.con-barra .aviso-guardar{bottom:calc(78px + env(s
   #next,#gocolor{flex:1 1 auto}
   #tab-trazado .tz{padding-inline:14px}
 }
+/* En teléfonos bajos caben el dibujo, la navegación y el título aun con el aviso de instalación. */
+@media(max-width:760px) and (max-height:720px) and (orientation:portrait){
+  #tab-trazado #tzsvg svg{max-height:calc(35vh - 48px)}
+  #tab-trazado .tzside{gap:6px}
+  #tab-trazado .tzside>.card>.row{margin-bottom:4px!important}
+}
 @media(min-width:761px) and (orientation:portrait){
   #tab-trazado .tz,.cz.cz-trazado{grid-template-columns:minmax(0,1fr)}
   #tab-trazado .stage,.cz.cz-trazado>.lienzo{position:relative;top:auto;width:min(100%,560px);justify-self:center}

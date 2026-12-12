@@ -942,7 +942,8 @@ const TERMINAR = (function () {
     // Que el texto del paso nuevo quede a la vista (bajo el dibujo fijo)
     const verTexto = foco => {
       const t = $('paso-t'), r = t.getBoundingClientRect(), fijo = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--fijo')) || 0;
-      if (r.top < (cab.offsetHeight + fijo) || r.bottom > innerHeight) t.scrollIntoView({ block: 'start', behavior: REDUCIR.matches ? 'auto' : 'smooth' });
+      const x = $('paso-txt') && $('paso-txt').getBoundingClientRect(); /* 3.99.1: con «Anterior/Siguiente» encima del título, que también se vea el principio del texto */
+      if (r.top < (cab.offsetHeight + fijo) || r.bottom > innerHeight || (x && Math.min(x.bottom, x.top + 60) > innerHeight)) t.scrollIntoView({ block: 'start', behavior: REDUCIR.matches ? 'auto' : 'smooth' });
       if (foco) t.focus({ preventScroll: true });
     };
     $('ant').onclick = () => ir(-1); $('sig').onclick = () => ir(1);

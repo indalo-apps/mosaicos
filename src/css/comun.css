@@ -458,3 +458,23 @@ body.con-barra .ik-banner,body.con-barra .aviso-guardar{bottom:calc(78px + env(s
 .cm-paso .cm-tiempo{display:block;font-size:calc(13px * var(--esc,1));margin-top:4px;color:var(--muted)}
 .cm-fase{grid-column:1/-1;font:600 calc(19px * var(--esc,1))/1.2 Alegreya,Georgia,serif;color:var(--ink)}
 .cm-paso label,.cm-paso label>span{min-width:0;overflow-wrap:anywhere}
+
+/* ── 4.1 · Mejoras de aspecto ── */
+/* Lo elegido se marca igual en toda la app: relleno del color de la app (antes, negro en Lista/Cuadrícula, Mosaico/Módulo y los números de paso, y verde en las etapas) */
+:root:root:root{--btn-on:var(--accent);--btn-on-t:var(--accent-t)}
+/* Jerarquía en Trazar: el título de la pantalla (25 px) pesa más que el encabezado del paso */
+.card h2.steph{font-size:min(calc(19px * var(--esc,1)),23px)}
+/* Lo de este paso, más grueso que lo ya trazado (se distingue por grosor, no solo por el azul) */
+.dib .c1{stroke-width:3.4}.dib .t1{stroke-width:4.8}
+/* Mis dibujos: por dónde va cada dibujo */
+.lista-c small.mis-et{display:flex;flex-direction:column;gap:2px;white-space:nowrap;font-size:calc(13px * var(--esc,1));line-height:1.25}
+.mis-et>span{flex:none;display:block}.mis-et i{font-style:normal;display:inline-block;width:1.1em;text-align:center}
+.mis-et .h{color:var(--ink);font-weight:700}
+.mis-et .mis-mas{font-weight:500;white-space:normal}
+.vacio-dib{display:block;width:120px;height:120px;margin:0 auto 12px;color:var(--ink);opacity:.85}
+/* Verla colgada: el cuadro de cerca */
+.ob-cerca{margin:12px 0 0}.ob-cerca svg{display:block;width:100%;height:auto;max-height:60vh;border-radius:var(--r-m,12px);border:1px solid var(--line)}
+.ob-cerca figcaption{font-size:calc(13px * var(--esc,1));color:var(--muted);text-align:center;margin-top:6px}
+/* En oscuro, el papel de los dibujos del Alcázar y la Alhambra no deslumbra: algo más apagado (Pintar y la prueba de valores no cambian) */
+:root[data-tema="oscuro"] :is(#tzsvg,#ob-vista svg,.ob-pared,.ob-cerca svg){filter:brightness(.86)}
+@media (prefers-color-scheme:dark){:root:not([data-tema="claro"]) :is(#tzsvg,#ob-vista svg,.ob-pared,.ob-cerca svg){filter:brightness(.86)}}

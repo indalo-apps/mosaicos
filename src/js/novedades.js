@@ -4,6 +4,7 @@
    herramientas/version.js añade aquí cada versión (en español y en inglés). */
 const NOV=(function(){
   const NOVEDADES_EN=[
+    ["4.1",["The selected option looks the same across the app, in green: List and Grid, Mosaic and Module, the step numbers and the “Your paper” options are no longer black","Draw: the drawing’s title outweighs the step title, “Goal” no longer appears twice and each step’s line is thicker than what is already drawn","My drawings: each card shows where you are (Draw, Paint, On paper), and the empty screen has its eight-pointed star","Artwork › See it: the picture “up close”, with its moulding, bevelled mat and shadow on the wall","Dark mode: the paper of the Alcázar and Alhambra drawings is no longer pure white"]],
     ["4.0",["🛍️ Pack to sell on Etsy (Transfer › Export): a ZIP with the colouring sheet in A4 and US Letter, the paint-by-number sheet, the SVG files for Cricut and laser, the bookmark, two listing images and a README with the licence, in Spanish and English"]],
     ["3.99.1",["A lighter home screen, a larger drawing on portrait tablets and controls next to the drawing on phones. Larger colour swatches and three project phases."]],
     ["3.99",["🧩 The pieces and their names: in Tessellate › Why this way of each alicatado, tap a piece in the drawing, or one of the names, and every piece of that kind is marked in dark, with its name (sino, zafate, almendrilla, candilejo, alfardón…), how many there are and its glossary definition"]],
@@ -155,6 +156,7 @@ const NOV=(function(){
     ["1.1",["📲 Installs on your phone like an app","📶 Works offline","🔄 Updates itself"]],
   ];
   const NOVEDADES_ES=[
+    ["4.1",["Lo elegido se marca igual en toda la app, con el verde: Lista y Cuadrícula, Mosaico y Módulo, los números de paso y las opciones de «Tu papel» ya no van en negro","Trazar: el título del dibujo pesa más que el del paso, «Objetivo» ya no sale dos veces y la línea de cada paso va más gruesa que lo ya trazado","Mis dibujos: cada tarjeta enseña por dónde vas (Trazar, Pintar, En papel), y la pantalla vacía lleva su estrella de ocho","Obra › Verla: el cuadro «de cerca», con su moldura, su paspartú biselado y su sombra en la pared","Modo oscuro: el papel de los dibujos del Alcázar y la Alhambra ya no va en blanco puro"]],
     ["4.0",["🛍️ Paquete para vender en Etsy (Calcar › Exportar): un ZIP con la lámina en A4 y Carta, la numerada, los SVG para Cricut y láser, el marcapáginas, dos imágenes para el anuncio y un LEEME con la licencia, en castellano e inglés"]],
     ["3.99.1",["Portada más ligera, trazado ampliado en tableta vertical y controles junto al dibujo en móvil. Paletas más grandes y obra organizada en tres fases."]],
     ["3.99",["🧩 Las piezas y sus nombres: en Teselar › Por qué así de cada alicatado, toca una pieza del dibujo, o uno de los nombres, y se marcan en oscuro todas las de ese tipo, con su nombre (sino, zafate, almendrilla, candilejo, alfardón…), cuántas hay y su definición del glosario"]],

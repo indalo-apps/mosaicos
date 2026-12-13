@@ -42,7 +42,7 @@ let mal=0,bien=0;const ok=(c,msg)=>{if(c)bien++;else{mal++;console.log('  ✗',m
     ok(await pg.locator('[data-pat="toledanos"] .pat-hecho svg').count()===2,`${loc}: cada marca lleva su icono`);
     ok(await pg.locator('.pat-hecho').count()===1,`${loc}: solo se marca el alicatado trabajado`);
     if(CAP)await pg.screenshot({path:`${CAP}/taller_${loc}_galeria.png`});
-    await ir('#mis');ok((await pg.locator('#lista-mis').innerText()).includes(EN?'Drawn on paper':'Dibujado en papel'),`${loc}: Mis dibujos recoge lo dibujado en papel`);
+    await ir('#mis');ok(await pg.evaluate(en=>[...document.querySelectorAll('#lista-mis .mis-et .h')].some(x=>x.textContent.includes(en?'On paper':'En papel')),EN),/* 4.1: la etapa «En papel», con ✓ */`${loc}: Mis dibujos recoge lo dibujado en papel`);
     await ir('#inicio');ok((await pg.locator('#n-alcazar').innerText()).includes(EN?'1 on paper':'1 en papel'),`${loc}: Inicio cuenta los dibujados en papel`);
     await ir('#a/toledanos/trazado');await pg.evaluate(n=>document.querySelector(`[data-step="${n}"]`).click(),N);await pg.waitForTimeout(150);await pg.locator('#tz-hecho').uncheck();
     ok(await pg.evaluate(()=>!hechoDe(PATS.toledanos).p),`${loc}: la casilla se puede quitar`);

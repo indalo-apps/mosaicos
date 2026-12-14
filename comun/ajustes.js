@@ -5,6 +5,7 @@
    herramientas/version.js añade aquí cada versión (en español y en inglés). */
 const NOV=(function(){
   const NOVEDADES_EN=[
+    ["4.3.3",["🎯 More centred icons: “Octagons and four-pointed stars” (Alcázar) and “Eight-pointed stars and keys” (Alhambra)","🔍 “Twelve of Imam Bukhari”, “Twelve and six of Al-Rifa’i” and “Four of the Maghreb” (Rosettes): the icon shows less of the pattern and no longer looks like a blot"]],
     ["4.3.2",["🎯 The icons of “Twelve-pointed stars” and “Wheels of twelve zafates” (Alhambra) now have the star in the centre; it used to be cut off at the bottom"]],
     ["4.3.1",["🖼️ Finishes: the “See finishes” button is now in Paint › Export, next to “Save image”","⚡ Gloss and Relief respond instantly; watercolour looks like a wash and wood keeps your colours","↩️ The viewer remembers the finish you chose, and “back” closes it without leaving Paint","🏠 Home: a larger title and the tile in the colours of the Alcázar, softer in dark mode"]],
     ["4.3",["🏛️ The app is now called “Mosaicos with ruler and compass” and has a new home banner: a tile drawn with a compass and then glazed","🖼️ Finishes viewer in Paint: your drawing in ceramic, watercolour, paper or wood, with zoom, full screen and PNG","📱 On iPad and desktop, the four collections in one row"]],
@@ -161,6 +162,7 @@ const NOV=(function(){
     ["1.1",["📲 Installs on your phone like an app","📶 Works offline","🔄 Updates itself"]],
   ];
   const NOVEDADES_ES=[
+    ["4.3.3",["🎯 Más iconos centrados: «Octógonos y estrellas de cuatro» (Alcázar) y «Estrellas de ocho y llaves» (Alhambra)","🔍 «Doce del imán Bujari», «Doce y seis de Al-Rifa’i» y «Cuatro del Magreb» (Rosetas): el icono enseña menos mosaico y ya no parece una mancha"]],
     ["4.3.2",["🎯 Los iconos de «Estrellas de doce» y «Ruedas de doce zafates» (Alhambra) llevan ahora la estrella en el centro; antes salía cortada abajo"]],
     ["4.3.1",["🖼️ Acabados: el botón «Ver acabados» está ahora en Pintar › Exportar, junto a «Guardar imagen»","⚡ Brillo y Relieve responden al momento; la acuarela parece una aguada y la madera respeta tus colores","↩️ El visor recuerda el acabado elegido, y «atrás» lo cierra sin salir de Pintar","🏠 Portada: el título más grande y el azulejo con los colores del Alcázar, más suave en oscuro"]],
     ["4.3",["🏛️ La app se llama ahora «Mosaicos con regla y compás» y estrena portada: un azulejo que se traza con compás y luego se esmalta","🖼️ Visor de acabados en Pintar: tu dibujo en cerámica, acuarela, papel o madera, con zoom, pantalla completa y PNG","📱 En el iPad y el ordenador, las cuatro colecciones en una fila"]],

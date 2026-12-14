@@ -268,7 +268,11 @@
   // Miniatura de líneas (se pinta al momento; la portada de color la usa siempre)
   function miniLineas(pat) {
     if (!miniCache[pat.id] && suelto(pat)) miniCache[pat.id] = `<svg class="dib" viewBox="${VB}" aria-hidden="true" style="--d-tinta:currentColor">${bordeSVG(pat, 'fill="none" stroke="var(--line)" stroke-width="1" vector-effect="non-scaling-stroke"')}${tintaFinal(pat).replace(/class="t0"/g, 'class="t0" style="stroke-width:1.6"')}</svg>`;
-    if (!miniCache[pat.id]) miniCache[pat.id] = `<svg class="dib" viewBox="${vb(1.6)}" aria-hidden="true" style="--d-tinta:currentColor">${mosaico(pat, 1.6).replace(/class="t0"/g, 'class="t0" style="stroke-width:1.4"')}</svg>`;
+    // 4.3.3 · pat.miniR: cuánto mosaico se ve en la miniatura (1,6 por defecto). En las piezas con muchas líneas (Doce del imán Bujari,
+    // Doce y seis de Al-Rifa'i, Cuatro del Magreb) 1,6 daba una mancha; con menos se reconoce la estrella del centro.
+    // pat.miniC: centro del icono (en coordenadas del dibujo, y hacia abajo como en el SVG), para que caiga en una estrella.
+    const mr = pat.miniR || 1.6, mc = pat.miniC || [0, 0], vbm = `${f(mc[0] - mr)} ${f(mc[1] - mr)} ${f(2 * mr)} ${f(2 * mr)}`;
+    if (!miniCache[pat.id]) miniCache[pat.id] = `<svg class="dib" viewBox="${vbm}" aria-hidden="true" style="--d-tinta:currentColor">${mosaico(pat, mr + Math.hypot(mc[0], mc[1])).replace(/class="t0"/g, 'class="t0" style="stroke-width:1.4"')}</svg>`;
     return miniCache[pat.id];
   }
   // Miniatura rellena (3.8): las piezas se rellenan por familias en claro y oscuro (la familia de piezas más grandes, clara; las demás,

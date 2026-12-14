@@ -40,6 +40,16 @@ let mal = 0; const ok = (c, t) => { console.log((c ? '✓ ' : '✗ ') + t); if (
         const j = Math.round((y + h / 2 - m.cy) / ay), dx = (x + w / 2 - m.cx - (j % 2 ? ax / 2 : 0)) / ax; return { cuadrada: Math.abs(w - h) < 1e-6, dy: Math.abs(y + h / 2 - m.cy - j * ay), dx: Math.abs(dx - Math.round(dx)) * ax, nombre: q.nombre }; }, id);
       ok(mi && mi.cuadrada && mi.dx < 0.01 && mi.dy < 0.01, `${et} Miniatura de «${mi ? mi.nombre : id}»: el centro del icono cae en el centro de una estrella`);
     }
+    // 1c · 4.3.3 · Octógonos y estrellas de cuatro (Alcázar) y Estrellas de ocho y llaves (Alhambra): la pieza principal, en el centro del icono
+    for (const [id, pag] of [['octogonos', 'index.html#alicatados'], ['mexuar', 'index.html#alhambra']]) {
+      await ir(pag, 1500);
+      const vb = await p.evaluate(id => { const s = document.querySelector(`#galeria [data-pat="${id}"] svg`); return s && s.getAttribute('viewBox').split(/\s+/).map(Number); }, id);
+      ok(vb && Math.abs(vb[0] + vb[2] / 2 - 36) < 0.01 && Math.abs(vb[1] + vb[3] / 2 - 36) < 0.01, `${et} Icono de ${id}: centrado en su pieza principal`);
+    }
+    // 1d · 4.3.3 · Rosetas con muchas líneas: el icono enseña menos mosaico, para que no sea una mancha
+    await ir('rosetas.html#inicio', 1500);
+    const rz = await p.evaluate(() => ['samarcanda', 'el-cairo', 'magrebi', 'malaga'].map(id => { const s = document.querySelector(`a.tarjeta[href^="#e/${id}"] svg.dib`); return s ? +s.getAttribute('viewBox').split(/\s+/)[2] : 0; }));
+    ok(rz[0] > 0 && rz[0] < 2.5 && rz[1] < 2 && rz[2] < 2.5 && rz[3] > 3, `${et} Rosetas: Doce del imán, Doce y seis y Cuatro del Magreb, más de cerca (${rz.map(x => x.toFixed(1)).join(' · ')})`);
     await ir('index.html');
 
     // 2 · Portada

@@ -1,3 +1,4 @@
+# 4.7 · En cada PR a main se pasan las mismas pruebas, sin publicar: main está protegida y solo admite PR con todas en verde.
 # Cada vez que se sube algo a main: comprueba que las páginas están al día con src/, pasa todas las pruebas (repartidas en trabajos paralelos)
 # (geometría de los libros, navegador con axe, usabilidad en el móvil, taller y las colecciones Estrellas y Rosetas)
 # y, solo si todo sale bien, publica la app en GitHub Pages. Si algo falla, la web sigue con la versión anterior.
@@ -5,14 +6,17 @@ name: Probar y publicar
 on:
   push:
     branches: [main]
+  pull_request:
+    branches: [main]
   workflow_dispatch:
 permissions:
   contents: read
   pages: write
   id-token: write
 concurrency:
-  group: pages
-  cancel-in-progress: false
+  # las PR, cada una por su lado (y se cancela la prueba vieja al subir otro cambio); la publicación, de una en una
+  group: ${{ github.event_name == 'pull_request' && format('pr-{0}', github.ref) || 'pages' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
   probar:
     # Las pruebas se reparten en trabajos que corren a la vez (cada uno es un script «ci-*» de package.json).
@@ -38,6 +42,7 @@ jobs:
         run: npm run ${{ matrix.prueba }}
   publicar:
     needs: probar
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     environment:
       name: github-pages

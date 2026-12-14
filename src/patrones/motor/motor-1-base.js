@@ -289,12 +289,13 @@
     let r;
     if (suelto(pat)) r = { vb: VB, cuerpo: caras.map(c => camino(c, { x: 0, y: 0 })).join('') + bordeSVG(pat, 'fill="none" stroke="var(--line)" stroke-width="1" vector-effect="non-scaling-stroke"') + tintaFinal(pat).replace(/class="t0"/g, 'class="t0" style="stroke-width:1.5"') };
     else {
-      const h = pat.cinta ? 1 : 1.6, D = CARAS.desplazamientos(pat, h * 1.5 + 1.5 + alcRep(pat)); let o = '';
+      // 4.4: también la miniatura pintada respeta pat.miniR y pat.miniC (4.3.3), como la de líneas
+      const mr = pat.cinta ? 1 : (pat.miniR || 1.6), mc = pat.miniC || [0, 0], h = mr + Math.hypot(mc[0], mc[1]), D = CARAS.desplazamientos(pat, h * 1.5 + 1.5 + alcRep(pat)); let o = '';
       for (const d of D) for (const c of caras) if (cajaVe([c.caja[0] + d.x, c.caja[1] + d.x, c.caja[2] + d.y, c.caja[3] + d.y], h)) o += camino(c, d);
       const m = mosaico(pat, h);
       if (pat.cinta) o += (pat.cinta.o ? `<g class="cinta-g" style="--d-tinta:${pal ? pal.contorno : '#1f1d1a'};--cw:${f(pat.cinta.w + 2 * pat.cinta.o)}">${m}</g>` : '') + `<g class="cinta-g" style="--d-tinta:${pal ? pal.cinta : '#ffffff'};--cw:${f(pat.cinta.w)}">${m}</g>`;
       else o += m.replace(/class="t0"/g, 'class="t0" style="stroke-width:1.2"');
-      r = { vb: vb(h), cuerpo: o };
+      r = { vb: (pat.miniR || pat.miniC) && !pat.cinta ? `${f(mc[0] - mr)} ${f(mc[1] - mr)} ${f(2 * mr)} ${f(2 * mr)}` : vb(mr), cuerpo: o };
     }
     return llenaCache[pat.id] = r;
   }
@@ -357,13 +358,13 @@
     const dif = p => p.nivel ? `<span><span aria-hidden="true">${PUN[p.nivel]}</span> Nivel ${p.nivel} · ${DIF[p.nivel]}</span>` : `<span><span aria-hidden="true">${PUN[p.dificultad]}</span> ${DIF[p.dificultad]}</span>`;
     const forma = p => suelto(p) ? (p.libro === 2 ? 'Rosetón suelto' : `Círculo en ${p.div} partes`) : COL.piezaTxt(p);
     main.innerHTML = `
-      <section class="banda"><div><h1>${esc(COL.nombre)}</h1><p>${esc(L.corto || L.texto)}</p></div>${miniLineas(portada).replace('class="dib"', 'class="dib" style="--d-tinta:var(--accent);color:var(--accent)"')}</section>
+      <section class="banda"><h1>${esc(COL.nombre)}</h1><p>${esc(L.corto || L.texto)}</p></section>
       ${u ? `<a class="seguir" href="#e/${u.id}/${EST.ultimo.etapa}">${mini(u)}<span><small>Seguir donde lo dejaste</small><b>${esc(u.nombre)}</b> · ${ETAPA[EST.ultimo.etapa] || 'Trazar'}${EST.ultimo.etapa === 'trazar' && PP(u.id).paso ? `, paso ${PP(u.id).paso} de ${u.pasos.length + (u.cintaTrazado && PP(u.id).acabado === 'lazo' ? 2 : 0)}` : ''}</span></a>` : ''}
       ${LB ? `<div class="libros-sel mt" role="group" aria-label="Libro">${Object.keys(LB).map(Number).map(k => `<button data-libro="${k}" aria-pressed="${k === libro}"><span class="lb-n">${LB[k].boton}</span><span class="lb-c">${PATS.filter(p => (p.libro || 1) === k).length} dibujos</span></button>`).join('')}</div>` : ''}
       <div class="ops vista-lista" role="group" aria-label="${tx('Ver la lista como', 'Show the list as')}"><button data-vl="lista" aria-pressed="${EST.vistaLista !== 'cuadricula'}">☰ ${tx('Lista', 'List')}</button><button data-vl="cuadricula" aria-pressed="${EST.vistaLista === 'cuadricula'}">▦ ${tx('Cuadrícula', 'Grid')}</button></div>
       ${grupos.map(([tit, gr]) => `<h2>${tit}</h2>
-      <ul class="galeria${EST.vistaLista === 'cuadricula' ? ' cuadricula' : ''}">${gr.map(p => `<li><a class="tarjeta" href="#e/${p.id}/${entrada(p)}">${mini(p)}<span><b><span class="num">${p.n}</span>${esc(p.nombre)}</b><span class="lugar">${esc(p.lugar)}, ${esc(p.ciudad)} · ${esc(COL.fechaLista(p))}</span>
-        <span class="datos">${COL.deMosaicos ? '' : `<span>${p.pasos.length} ${p.pasos.length === 1 ? 'paso' : 'pasos'}</span>`}<span>${esc(forma(p))}</span>${COL.deMosaicos ? '' : dif(p)}${p.cintaTrazado ? '<span class="tambien-lazo"><span aria-hidden="true">➰</span> También en lazo</span>' : ''}</span>${hechos(p.id)}</span></a></li>`).join('')}</ul>`).join('')}
+      <ul class="galeria${EST.vistaLista === 'cuadricula' ? ' cuadricula' : ''}">${gr.map(p => `<li><a class="tarjeta" href="#e/${p.id}/${entrada(p)}">${mini(p)}<span><b>${esc(p.nombre)}</b><span class="lugar">${esc(p.lugar)}, ${esc(p.ciudad)}</span>
+        <span class="datos">${COL.deMosaicos ? `<span>${esc(forma(p))}</span>` : dif(p)}${p.cintaTrazado ? '<span class="tambien-lazo"><svg class="ic-l" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="9" cy="12" r="5.5"/><path d="M13.2 8.4A5.5 5.5 0 1 1 13.2 15.6"/></svg> También en lazo</span>' : ''}</span>${hechos(p.id)}</span></a></li>`).join('')}</ul>`).join('')}
       ${COL.notaLista ? COL.notaLista(libro, lista) : ''}
       ${typeof HANKIN !== 'undefined' ? `<section class="consejos hk-sec"><h2>Explorar: el ángulo de las estrellas</h2><p class="sobre-col">Con una red de polígonos y un solo ángulo salen familias enteras de estrellas (método de Hankin). Mueve el ángulo y mira cómo se abren o se afilan. En «Tu estrella» eliges las puntas y te la llevas al papel.</p><div class="ops"><button id="btn-hankin">⭐ Explorar el ángulo</button><button id="btn-tu-estrella">✏️ Crea tu estrella</button></div></section>` : ''}
       <section class="consejos"><h2>Antes de empezar</h2>${L.corto ? `<p class="sobre-col">${esc(L.texto)}</p>` : ''}<ul>${COL.consejos(libro)}</ul></section>`;
@@ -419,7 +420,7 @@
     const ET = [['proyecto', 'Tu papel'], ['trazar', 'Trazar'], ...(suelto(pat) ? [] : [['teselar', 'Teselar']]), ['papel', 'Calcar'], ['colorear', 'Pintar'], ['obra', 'Obra']];
     const HE = etapasHechas(pat);
     main.innerHTML = `
-      ${COL.deMosaicos ? `<div class="ficha-m"><h1>${esc(pat.nombre)}<span class="sub"><a class="mapa-l" href="https://www.google.com/maps/search/?api=1&amp;query=${encodeURIComponent(pat.lugar + ', ' + pat.ciudad)}" target="_blank" rel="noopener">${esc(pat.lugar)}, ${esc(pat.ciudad)}<span class="sr-only"> (ver en Google Maps)</span></a> · ${esc(COL.fechaFicha(pat))}</span></h1></div>` : `<div class="ficha">${mini(pat)}<div><h1>${esc(pat.nombre)}</h1><a class="mapa" href="https://www.google.com/maps/search/?api=1&amp;query=${encodeURIComponent(pat.lugar + ', ' + pat.ciudad)}" target="_blank" rel="noopener"><span class="pin" aria-hidden="true">📍</span><span><u>${esc(pat.lugar)}, ${esc(pat.ciudad)}</u> · ${esc(COL.fechaFicha(pat))}<span class="sr-only"> (ver en Google Maps)</span></span></a></div></div>`}
+      ${COL.deMosaicos ? `<div class="ficha-m"><h1>${esc(pat.nombre)}<span class="sub"><a class="mapa-l" href="https://www.google.com/maps/search/?api=1&amp;query=${encodeURIComponent(pat.lugar + ', ' + pat.ciudad)}" target="_blank" rel="noopener">${esc(pat.lugar)}, ${esc(pat.ciudad)}<span class="sr-only"> (ver en Google Maps)</span></a> · ${esc(COL.fechaFicha(pat))}</span></h1></div>` : `<div class="ficha">${mini(pat)}<div><h1>${esc(pat.nombre)}</h1><a class="mapa" href="https://www.google.com/maps/search/?api=1&amp;query=${encodeURIComponent(pat.lugar + ', ' + pat.ciudad)}" target="_blank" rel="noopener"><span class="pin" aria-hidden="true"><svg class="ic-l" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg></span><span><u>${esc(pat.lugar)}, ${esc(pat.ciudad)}</u> · ${esc(COL.fechaFicha(pat))}<span class="sr-only"> (ver en Google Maps)</span></span></a></div></div>`}
       <div class="etapas" role="tablist" aria-label="Etapas">${ET.map(([k, t], i) => `<button role="tab" id="et-${k}" aria-controls="etapa" aria-selected="${k === etapa}" tabindex="${k === etapa ? 0 : -1}" data-et="${k}"${HE[k] ? ' class="hecha"' : ''}><span class="n" aria-hidden="true">${HE[k] ? '✓' : i + 1}</span>${t}${HE[k] ? `<span class="sr-only"> (${tx('hecha', 'done')})</span>` : ''}</button>`).join('')}</div>
       ${etapa === 'trazar' ? `<p class="intro">${esc(pat.intro)}</p>` : ''}
       ${planObra(pat) ? '<p class="muted prog" id="prog" role="status"></p>' : ''}

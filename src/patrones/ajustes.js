@@ -5,7 +5,6 @@
   const VERSION=(q('meta[name="app-version"]')||{}).content||'dev';
   // 3.35: un solo archivo para Estrellas, Rosetas y los alicatados; cada colección dice dónde guarda letra y tema (COLECCION.pref)
   const CLAVE_PREF=(window.COLECCION&&window.COLECCION.pref)||'rosetas-pref-v1';
-  const NOVEDADES=NOV.lista(EN);
   const verCmp=(a,b)=>{const x=String(a).split('.').map(Number),y=String(b).split('.').map(Number);for(let i=0;i<3;i++){const d=(x[i]||0)-(y[i]||0);if(d)return d}return 0};
   const EN_WEB=/\.github\.io$/.test(location.hostname)||location.hostname==='localhost';
   // ---- Preferencias: letra y tema ----
@@ -59,6 +58,11 @@
   });
   // ---- Novedades ----
   function verNovedades(desde){
+    // 4.4: la lista se baja al hacer falta; sin conexión, Ajustes › Ver novedades lo dice
+    NOV.cargar().then(()=>verNovedadesYa(desde)).catch(()=>{if(!desde){q('#nov-titulo').textContent=tr('Novedades','What’s new');q('#nov-lista').innerHTML=`<p class="muted">${tr('Las novedades se ven con conexión a internet.','You need an internet connection to see what’s new.')}</p>`;abrir('dlg-novedades');}});
+  }
+  function verNovedadesYa(desde){
+    const NOVEDADES=NOV.lista(EN);
     const todas=NOVEDADES.filter(([v])=>!desde||verCmp(v,desde)>0);if(!todas.length)return;
     const lista=todas.slice(0,4),mas=todas.length-lista.length;
     q('#nov-titulo').textContent=desde?tr('¡La app se ha actualizado!','The app has been updated!'):tr('Novedades','What’s new');

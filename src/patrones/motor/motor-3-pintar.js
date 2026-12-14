@@ -299,7 +299,7 @@
         <div class="mt-lista" role="group" aria-labelledby="mt-titulo">${nombres.map((n,i)=>'<button data-mat="'+i+'" aria-pressed="'+(i===tipo)+'"><span>'+n+'</span></button>').join('')}</div>
         <label><span>${tx('Brillo','Gloss')}</span><input type="range" min="0" max="100" value="${clamp(mem.b, 54)}"><output aria-hidden="true"></output></label>
         <label><span>${tx('Relieve','Relief')}</span><input type="range" min="0" max="100" value="${clamp(mem.r, 62)}"><output aria-hidden="true"></output></label>
-        <button class="prim mt-png" disabled>${tx('Guardar PNG','Save PNG')}</button>
+        <button class="prim mt-png" disabled>${tx('Guardar imagen','Save image')}</button>
         <div role="status"></div>
       </section>`;
       document.body.append(d);
@@ -307,7 +307,7 @@
       const [brillo, relieve] = d.querySelectorAll('input'), [oBrillo, oRelieve] = d.querySelectorAll('output'), msg = q('[role=status]'), png = q('.mt-png'), full = q('.mt-ampliar');
       q('.mt-nombre').textContent = pat.nombre;
       canvas.setAttribute('aria-label',pat.nombre);
-      let fuente, zoom = 1, x = 0, y = 0, drag, timer, frame, previa, base, salida, campoV, campoB, tipoCalc = -1;
+      let fuente, zoom = 1, x = 0, y = 0, drag, timer, frame, previa, base, salida, campoV, campoB, tipoCalc = -1, region;
       const mandos = () => { brillo.disabled = relieve.disabled = tipo === 4; oBrillo.textContent = brillo.value; oRelieve.textContent = relieve.value; };
       mandos();
       const mover = () => {
@@ -398,6 +398,20 @@
         }
         return mapa;
       }
+      // 4.6 · Cada pieza, su propio craquelado: se buscan las piezas (zonas del mismo color, unidas) y cada una toma el dibujo
+      // de grietas desde otro sitio. Así las grietas no cruzan las juntas ni se ve que se repiten cada 512 px. El fondo
+      // (una zona grande que toca el borde de la imagen) y las zonas muy pequeñas (líneas y bordes suavizados) van sin grietas.
+      function regiones(){
+        const w=canvas.width,h=canvas.height,n=w*h,a=base.data,lab=new Int32Array(n).fill(-1),pila=new Int32Array(n);
+        const ox=[],oy=[],sin=[];let k=0,s=7;const rnd=()=>((s=Math.imul(s,48271)>>>0)%512);
+        for(let p0=0;p0<n;p0++){ if(lab[p0]>=0) continue;
+          const c=p0*4,r=a[c],g=a[c+1],b=a[c+2];let top=0,cuenta=0,toca=false;pila[top++]=p0;lab[p0]=k;
+          while(top){const p=pila[--top];cuenta++;const x=p%w,y=(p-x)/w;if(x===0||y===0||x===w-1||y===h-1)toca=true;
+            const v=[x>0?p-1:-1,x<w-1?p+1:-1,y>0?p-w:-1,y<h-1?p+w:-1];
+            for(const q2 of v){ if(q2<0||lab[q2]>=0) continue; const d=q2*4; if(a[d]===r&&a[d+1]===g&&a[d+2]===b){lab[q2]=k;pila[top++]=q2;} } }
+          ox.push(rnd());oy.push(rnd());sin.push(cuenta<64||(toca&&cuenta>n*.15)||a[c+3]===0);k++; }
+        return {lab,ox,oy,sin};
+      }
       // Ruido suave (sin dibujo que se repita) para las aguadas de la acuarela
       const azar2=(a,b)=>{let n=(Math.imul(a,374761393)+Math.imul(b,668265263))|0;n=Math.imul(n^(n>>>13),1274126177);return ((n^(n>>>16))>>>0)/4294967296;};
       const liso=(u,v)=>{const a=Math.floor(u),b=Math.floor(v),fu=u-a,fv=v-b,su=fu*fu*(3-2*fu),sv=fv*fv*(3-2*fv),p=azar2(a,b),q2=azar2(a+1,b),r=azar2(a,b+1),s=azar2(a+1,b+1);return p+(q2-p)*su+(r-p)*sv+(p-q2-r+s)*su*sv;};
@@ -406,6 +420,7 @@
         const w=canvas.width, h=canvas.height, n=w*h, paso=Math.max(1,Math.round(w/800)), l=previa;
         campoV=campoV||new Int16Array(n); campoB=campoB||new Uint8Array(n);
         if(!tipo && !grietas) grietas=craquelado();
+        if(!tipo && !region) region=regiones();
         const f1=5/w, f2=13/w, f3=37/w;
         let seed=501;
         const azar=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)-.5;
@@ -418,7 +433,8 @@
             let v=0, b=0;
             if(tipo===0){
               const reflejo=Math.max(0,Math.sin(i*.007+j*.011+onda*.15+r*.09));
-              v=borde+22*r+5*onda+grietas[(j&511)*512+(i&511)]; b=.025+.21*reflejo**14;
+              const z=region.lab[p], gr=region.sin[z]?0:grietas[((j+region.oy[z])&511)*512+((i+region.ox[z])&511)];
+              v=borde+22*r+5*onda+gr; b=.025+.21*reflejo**14;
             } else if(tipo===1){
               const agua=(liso(i*f1,j*f1)-.5)*2.4+(liso(i*f2+7,j*f2+3)-.5)*1.2+(liso(i*f3+19,j*f3+11)-.5)*.6;
               b=.13+.055*agua; v=r*27+agua*6;
@@ -458,9 +474,10 @@
         png.disabled=true;
         cancelAnimationFrame(frame); pintar();
         try {
-          const blob=await new Promise(ok=>canvas.toBlob(ok,'image/png'));
+          // 4.6: con grano (cerámica, acuarela, papel, madera) en JPG de calidad alta (un PNG pesaba unos 8 MB); el color plano, en PNG
+          const jpg=tipo!==4, blob=await new Promise(ok=>canvas.toBlob(ok,jpg?'image/jpeg':'image/png',.92));
           if(!blob) throw Error();
-          msg.textContent=await DIBUJO.entregar(blob,'mosaicos-'+pat.id+'-'+MAT[tipo]+'.png');
+          msg.textContent=await DIBUJO.entregar(blob,'mosaicos-'+pat.id+'-'+MAT[tipo]+(jpg?'.jpg':'.png'));
         } catch(e){msg.textContent=tx('No se pudo guardar.','Could not save.');}
         finally {png.disabled=false;}
       };

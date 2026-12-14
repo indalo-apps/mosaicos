@@ -24,7 +24,7 @@ let mal = 0; const ok = (c, t) => { console.log((c ? '✓ ' : '✗ ') + t); if (
 
     // 1 · Novedades: la versión de la app es la primera de la lista, y al llegar de la anterior sale el aviso
     await ir('index.html');
-    const nv = await p.evaluate(() => ({ app: document.querySelector('meta[name="app-version"]').content, es: NOV.lista(false)[0][0], en: NOV.lista(true)[0][0] }));
+    const nv = await p.evaluate(() => NOV.cargar().then(() => ({ app: document.querySelector('meta[name="app-version"]').content, es: NOV.lista(false)[0][0], en: NOV.lista(true)[0][0] })));
     ok(nv.es === nv.app && nv.en === nv.app, `${et} Novedades: la versión ${nv.app} tiene su entrada en castellano y en inglés`);
     const ctx2 = await b.newContext({ viewport: { width: ancho, height: 844 }, locale: loc, serviceWorkers: 'block' }), p2 = await ctx2.newPage();
     await p2.addInitScript(() => { try { if (!sessionStorage.getItem('prueba-43')) { localStorage.setItem('mosaicos-version', JSON.stringify('4.2')); sessionStorage.setItem('prueba-43', '1'); } } catch (e) { } });
@@ -112,7 +112,7 @@ let mal = 0; const ok = (c, t) => { console.log((c ? '✓ ' : '✗ ') + t); if (
 
     // 6 · PNG con el nombre del acabado; Escape cierra y el foco vuelve; recuerda el acabado; «atrás» cierra sin salir de Pintar
     const [dl] = await Promise.all([p.waitForEvent('download', { timeout: 20000 }).catch(() => null), p.click('#materia .mt-png')]);
-    ok(dl && dl.suggestedFilename() === 'mosaicos-bagdad-madera.png', `${et} Visor: el PNG se llama ${dl ? dl.suggestedFilename() : '(no se descargó)'}`);
+    ok(dl && dl.suggestedFilename() === 'mosaicos-bagdad-madera.jpg', `${et} Visor: el PNG se llama ${dl ? dl.suggestedFilename() : '(no se descargó)'}`);
     await p.keyboard.press('Escape'); await p.waitForTimeout(400);
     ok(await p.evaluate(() => !document.getElementById('materia') && document.activeElement.id === 'ver-materia' && location.hash === '#e/bagdad/colorear' && !(history.state && history.state.acabados)), `${et} Visor: Escape lo cierra, el foco vuelve al botón y no deja nada en el historial`);
     await abrir();

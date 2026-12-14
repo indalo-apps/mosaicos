@@ -1,9 +1,12 @@
 /* ===== Novedades de Mosaicos: una sola lista para las cuatro páginas (3.13) =====
    La versión vista se apunta en una sola clave (mosaicos-version), así el aviso
    «¡La app se ha actualizado!» sale una vez por versión aunque se entre en Estrellas, Rosetas o los alicatados.
-   herramientas/version.js añade aquí cada versión (en español y en inglés). */
-const NOV=(function(){
+   herramientas/version.js añade aquí cada versión (en español y en inglés).
+   4.4 · Esta lista (unos 100 KB) va aparte, en comun/novedades.js, y solo se baja al hacer falta (aviso de versión nueva o
+   Ajustes › Ver novedades): la carga src/js/nov.js. */
+self.NOV_LISTAS=(function(){
   const NOVEDADES_EN=[
+    ["4.4",["🎨 Stars and Rosettes, like the Alcázar: thumbnails painted in the books’ palette, a plain title and cleaner cards","🏠 New covers for Stars and Rosettes on Home, painted in the Alcázar and Alhambra palette","🧭 The Glossary is always an icon in the header; the Learn and Tools icons are all the same green","✏️ Guides and marks in honey and thicker (they were thin red); “Start here” without capitals; Paint’s fold-outs show their arrow","⚡ The list of what’s new is downloaded only when needed: the page is 100 KB lighter","🏺 Finishes: each ceramic piece has its own crackle (it no longer crosses the joints) and the image is saved as JPG, about six times lighter"]],
     ["4.3.3",["🎯 More centred icons: “Octagons and four-pointed stars” (Alcázar) and “Eight-pointed stars and keys” (Alhambra)","🔍 “Twelve of Imam Bukhari”, “Twelve and six of Al-Rifa’i” and “Four of the Maghreb” (Rosettes): the icon shows less of the pattern and no longer looks like a blot"]],
     ["4.3.2",["🎯 The icons of “Twelve-pointed stars” and “Wheels of twelve zafates” (Alhambra) now have the star in the centre; it used to be cut off at the bottom"]],
     ["4.3.1",["🖼️ Finishes: the “See finishes” button is now in Paint › Export, next to “Save image”","⚡ Gloss and Relief respond instantly; watercolour looks like a wash and wood keeps your colours","↩️ The viewer remembers the finish you chose, and “back” closes it without leaving Paint","🏠 Home: a larger title and the tile in the colours of the Alcázar, softer in dark mode"]],
@@ -161,6 +164,7 @@ const NOV=(function(){
     ["1.1",["📲 Installs on your phone like an app","📶 Works offline","🔄 Updates itself"]],
   ];
   const NOVEDADES_ES=[
+    ["4.4",["🎨 Estrellas y Rosetas, como el Alcázar: miniaturas pintadas con la paleta de los libros, título suelto y tarjetas más limpias (sin número ni datos de más)","🏠 Portadas nuevas de Estrellas y Rosetas en Inicio, pintadas con la paleta del Alcázar y la Alhambra","🧭 El Glosario, siempre como icono en la cabecera; los iconos de Aprender y Herramientas, todos en el mismo verde","✏️ Guías y marcas en melado y más gruesas (antes, rojo fino); «Empieza aquí» sin mayúsculas; los plegables de Pintar con su flecha","⚡ La lista de novedades se baja solo cuando hace falta: la página pesa 100 KB menos","🏺 Acabados: cada pieza de cerámica tiene su propio craquelado (ya no cruza las juntas) y la imagen se guarda en JPG, unas seis veces más ligera"]],
     ["4.3.3",["🎯 Más iconos centrados: «Octógonos y estrellas de cuatro» (Alcázar) y «Estrellas de ocho y llaves» (Alhambra)","🔍 «Doce del imán Bujari», «Doce y seis de Al-Rifa’i» y «Cuatro del Magreb» (Rosetas): el icono enseña menos mosaico y ya no parece una mancha"]],
     ["4.3.2",["🎯 Los iconos de «Estrellas de doce» y «Ruedas de doce zafates» (Alhambra) llevan ahora la estrella en el centro; antes salía cortada abajo"]],
     ["4.3.1",["🖼️ Acabados: el botón «Ver acabados» está ahora en Pintar › Exportar, junto a «Guardar imagen»","⚡ Brillo y Relieve responden al momento; la acuarela parece una aguada y la madera respeta tus colores","↩️ El visor recuerda el acabado elegido, y «atrás» lo cierra sin salir de Pintar","🏠 Portada: el título más grande y el azulejo con los colores del Alcázar, más suave en oscuro"]],
@@ -318,14 +322,5 @@ const NOV=(function(){
     ["1.2",["⬇️ Botón Exportar en Colorear: descarga el dibujo en lugar de solo copiarlo","🎨 SVG en color en milímetros, para imprimir o cortar vinilo","🖼️ Imagen PNG de 2000 o 4000 píxeles","✂️ Láser: piezas del mosaico o celosía con marco, en líneas rojas de 0,1 mm","🔁 Elige cuántos módulos repetir: encajan sin costuras"]],
     ["1.1",["📲 Se instala en el móvil como una app, con su icono","📶 Funciona sin conexión","🔄 Se actualiza sola y te cuenta las novedades","⚙️ Ajustes: tamaño de letra, tema claro u oscuro, instalar, autores y versión","💾 El coloreado y el paso del trazado se guardan en el móvil","👆 Botones más grandes en el móvil"]],
   ];
-  const CLAVE='mosaicos-version',VIEJAS=['laceria-version','estrellas-version','rosetas-version'];
-  const verCmp=(a,b)=>{const x=String(a).split('.').map(Number),y=String(b).split('.').map(Number);for(let i=0;i<3;i++){const d=(x[i]||0)-(y[i]||0);if(d)return d}return 0};
-  const leer=k=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):null}catch(e){return null}};
-  // Devuelve la última versión vista en cualquiera de las páginas (también las claves viejas) y apunta la actual.
-  function vistaYApuntar(v){
-    let vista=null;for(const k of [CLAVE,...VIEJAS]){const x=leer(k);if(x&&(!vista||verCmp(x,vista)>0))vista=x;}
-    if(!vista||verCmp(v,vista)>0)try{localStorage.setItem(CLAVE,JSON.stringify(v))}catch(e){}
-    return vista;
-  }
-  return {lista:en=>en?NOVEDADES_EN:NOVEDADES_ES,vistaYApuntar,verCmp};
+  return {es:NOVEDADES_ES,en:NOVEDADES_EN};
 })();

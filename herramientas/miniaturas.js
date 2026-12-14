@@ -5,7 +5,7 @@
 const http = require('http'), fs = require('fs'), path = require('path');
 const { chromium } = require('playwright');
 const RAIZ = path.join(__dirname, '..'), SAL = path.join(RAIZ, 'miniaturas');
-const TIPOS = { '.html': 'text/html', '.js': 'application/javascript', '.svg': 'image/svg+xml', '.png': 'image/png', '.woff2': 'font/woff2', '.json': 'application/json', '.webmanifest': 'application/json' };
+const TIPOS = { '.html': 'text/html', '.css': 'text/css', '.webp': 'image/webp', '.js': 'application/javascript', '.svg': 'image/svg+xml', '.png': 'image/png', '.woff2': 'font/woff2', '.json': 'application/json', '.webmanifest': 'application/json' };
 const srv = http.createServer((q, r) => { let p = decodeURIComponent(q.url.split('?')[0]); if (p === '/') p = '/index.html';
   fs.readFile(path.join(RAIZ, p), (e, d) => { if (e) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'Content-Type': TIPOS[path.extname(p)] || 'application/octet-stream' }); r.end(d); }); });
 (async () => {
@@ -18,10 +18,12 @@ const srv = http.createServer((q, r) => { let p = decodeURIComponent(q.url.split
     const libros = await p.$$eval('[data-libro]', L => L.map(x => x.dataset.libro)).catch(() => []);
     for (const lb of (libros.length ? [...new Set(libros)] : [null])) {
       if (lb) { await p.click(`[data-libro="${lb}"]`); await p.waitForTimeout(1500); }
+      // 4.4: las miniaturas salen pintadas: se espera a que estén todas rellenas
+      await p.waitForFunction(() => !document.querySelector('.tarjeta svg[data-mini]'), null, { timeout: 30000 }).catch(() => { });
       const ids = await p.$$eval('a.tarjeta[href*="#e/"]', L => L.map(a => a.getAttribute('href').match(/#e\/([\w-]+)/)[1]));
       for (const id of ids) {
         const el = await p.$(`a.tarjeta[href^="#e/${id}/"] svg.dib, a.tarjeta[href="#e/${id}"] svg.dib`); if (!el) continue;
-        await el.evaluate(s => { s.style.width = '96px'; s.style.height = '96px'; s.removeAttribute('data-mini'); });
+        await el.evaluate(s => { s.style.width = '96px'; s.style.height = '96px'; s.style.borderRadius = '0'; s.style.border = '0'; });
         await p.waitForTimeout(30);
         await el.screenshot({ path: path.join(SAL, `${pag}-${id}.png`), omitBackground: true }); n++;
       }

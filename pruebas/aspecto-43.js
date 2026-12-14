@@ -33,6 +33,15 @@ let mal = 0; const ok = (c, t) => { console.log((c ? '✓ ' : '✗ ') + t); if (
     ok(av.visible && av.lista.includes(nv.app) && av.lista.includes('4.3'), `${et} Al llegar de la 4.2 sale el aviso de actualización, con la ${nv.app} y la 4.3`);
     await ctx2.close();
 
+    // 1b · 4.3.2 · Miniaturas de los alicatados de red hexagonal (Estrellas de doce, Ruedas de doce zafates): la estrella, en el centro del icono
+    await ir('index.html#alhambra', 1500);
+    for (const id of ['arrayanes', 'reyes29']) {
+      const mi = await p.evaluate(id => { const q = PATS[id], b = document.querySelector(`#galeria [data-pat="${id}"] svg`); if (!b) return null; const [x, y, w, h] = b.getAttribute('viewBox').split(/\s+/).map(Number), m = q.modulo, ax = Math.sqrt(3) * q.k, ay = 1.5 * q.k;
+        const j = Math.round((y + h / 2 - m.cy) / ay), dx = (x + w / 2 - m.cx - (j % 2 ? ax / 2 : 0)) / ax; return { cuadrada: Math.abs(w - h) < 1e-6, dy: Math.abs(y + h / 2 - m.cy - j * ay), dx: Math.abs(dx - Math.round(dx)) * ax, nombre: q.nombre }; }, id);
+      ok(mi && mi.cuadrada && mi.dx < 0.01 && mi.dy < 0.01, `${et} Miniatura de «${mi ? mi.nombre : id}»: el centro del icono cae en el centro de una estrella`);
+    }
+    await ir('index.html');
+
     // 2 · Portada
     const po = await p.evaluate(() => {
       const P = document.getElementById('portada'), t = P.querySelector('.portada-t'), s = P.querySelector('.portada-s'), m = document.querySelector('#v-inicio .monu'), r = document.createRange(), cs = getComputedStyle;

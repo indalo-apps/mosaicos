@@ -16,9 +16,13 @@ const $=id=>document.getElementById(id);
 // ---------- Galería de patrones ----------
 // Miniaturas (v2.9): se guardan en el móvil la primera vez, para no recalcular cada alicatado al abrir la galería
 const MINI={},VMINI=(document.querySelector('meta[name="app-version"]')||{}).content||'';
+// 4.3.2 · Esquina del cuadrado que se enseña en las miniaturas (galería, «Seguir», recorrido y «Mis dibujos»). Si el módulo es más alto
+// que ancho (los de red hexagonal: Estrellas de doce de los Arrayanes y Ruedas de doce zafates), el cuadrado va centrado en su altura;
+// antes se cogía el de arriba y la estrella quedaba cortada en el borde de abajo.
+function recorteMini(p,l){const [x0,y0,,h]=p.vistas.mod;return [x0,y0+Math.max(0,(h-l)/2)];}
 function miniatura(p){if(MINI[p.id])return MINI[p.id];const kk='mosaicos-mini-'+VMINI+'-'+p.id;
   try{const g=localStorage.getItem(kk);if(g)return MINI[p.id]=g;}catch(e){}
-  const d=datos(p),pal=Object.values(p.paletas)[0],[x0,y0,w,h]=p.vistas.mod,l=Math.min(w,h)*(tiposPieza(p)<=3?2:1); // 3.10: si el módulo tiene pocas piezas (Octógonos), se ven 2 × 2 para que se reconozca el mosaico
+  const d=datos(p),pal=Object.values(p.paletas)[0],[,,w,h]=p.vistas.mod,l=Math.min(w,h)*(tiposPieza(p)<=3?2:1),[x0,y0]=recorteMini(p,l); // 3.10: si el módulo tiene pocas piezas (Octógonos), se ven 2 × 2 para que se reconozca el mosaico
   const sv=renderLazo(d,{x0,y0,w:l,h:l,cols:pal.cols,over:{},ribbon:pal.ribbon,outline:pal.outline,rw:p.rw,ow:p.ow,interlace:false}).replace('width="100%"','width="48" height="48" aria-hidden="true" focusable="false"');
   MINI[p.id]=sv;try{for(const k of Object.keys(localStorage))if(k.startsWith('mosaicos-mini-')&&!k.startsWith('mosaicos-mini-'+VMINI+'-'))localStorage.removeItem(k);if(sv.length<150000)localStorage.setItem(kk,sv);}catch(e){}
   return sv;}

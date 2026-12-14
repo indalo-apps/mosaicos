@@ -537,7 +537,7 @@ function mis(){mostrar('mis');setTimeout(fotosMis,0);quieroMis();cab(tr('Mis dib
   $('lista-mis').innerHTML=L.length?'<ul class="lista-c">'+L.map(x=>{
     if(x.c)return `<li><a href="#c/${x.c.id}">${mini(x.c)}<span>${lt(x.c.nombre)}</span><small>${tr('Repasado a mano','Traced by hand')}</small></a></li>`;
     if(x.otra){const o=x.otra,col=NOM_COL[o.pag];return `<li><a href="${o.pag}#e/${encodeURIComponent(o.id)}/${o.col?'colorear':'trazar'}"><img src="${ICO_COL[o.pag]}" alt="" width="48" height="48" class="mis-ic"><span>${esc0(o.nombre)} <span class="mis-col">· ${col}</span></span>${etMis(o.traz,o.col,o.pap)}</a></li>`;}
-    const g=E[x.p.id],d=datos(x.p),[a,b,w]=x.p.vistas.mod,pal=Object.values(x.p.paletas)[0];
+    const g=E[x.p.id],d=datos(x.p),w=x.p.vistas.mod[2],[a,b]=recorteMini(x.p,w),pal=Object.values(x.p.paletas)[0];
     const sv=renderLazo(d,{x0:a,y0:b,w,h:w,cols:g&&g.cols||pal.cols,over:{},ribbon:g&&g.ribbon||pal.ribbon,outline:g&&g.outline||pal.outline,rw:g&&g.rw||x.p.rw,ow:x.p.ow,interlace:false}).replace('width="100%"','aria-hidden="true" focusable="false"');
     return `<li><a href="#a/${x.p.id}/${x.col?'colorear':'trazado'}">${sv}<span>${x.p.nombre}</span>${etMis(!!(HECHO.d[x.p.id]||{}).t,x.col,x.pap,x.rep&&tr('Repasado a mano','Traced by hand'))}</a></li>`;}).join('')+'</ul>'
     :`<div class="vacio">${VACIO_MIS}<p>${tr('Todavía no has coloreado ni repasado ningún dibujo. Empieza por un alicatado o por «Aprender a trazar».','You have not colored or traced anything yet. Start with a tile pattern or with “Learn to draw”.')}</p><p><a class="btn-pill vacio-a" href="#recorrido">${tr('Recorrido para empezar','A path to get started')}</a></p></div>`;}

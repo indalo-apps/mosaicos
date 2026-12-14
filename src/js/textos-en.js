@@ -60,7 +60,6 @@ const ES_EN={
  "La Alhambra de Granada":"The Alhambra of Granada",
  "Lo ya trazado":"Already drawn",
  "Este paso":"This step",
- "Explorar colecciones →":"Explore collections →",
  "con regla y compás":"with ruler and compass",
  "Real Alcázar de Sevilla":"Royal Alcázar of Seville",
  "La Alhambra":"The Alhambra",

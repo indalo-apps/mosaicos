@@ -404,10 +404,8 @@ body.con-barra .ik-banner,body.con-barra .aviso-guardar{bottom:calc(78px + env(s
 #ficha .ficha-datos{gap:6px;align-content:center;line-height:1.45}
 #intro{max-width:68ch;line-height:1.55}
 @media(max-width:560px){
-  .portada.con-obra{margin:8px 0 14px;gap:12px}
-  .portada.con-obra .pc{width:66px}
-  .portada.con-obra .portada-t{font-size:min(calc(36px * var(--esc,1)),11vw)}
-  .portada.con-obra .portada-s{font-size:calc(16px * var(--esc,1));margin-top:3px}
+  .portada.con-obra{margin:8px 0 14px;min-height:104px}  /* 4.3.1: con un dibujo en curso, la banda más baja (deja sitio a «Seguir») */
+  .portada.con-obra .portada-txt{font-size:11.4cqw}
   .monu-txt{padding:9px}
   .monu-txt h2{font-size:calc(20px * var(--esc,1))}
   .bus-acc{min-height:44px}
@@ -495,43 +493,43 @@ body.con-barra .ik-banner,body.con-barra .aviso-guardar{bottom:calc(78px + env(s
 .vista-obj button::after{content:"";position:absolute;inset:-8px -2px}  /* zona de toque de 44 px aunque el botón se vea pequeño */
 .vista-obj button.on{background:var(--accent);color:var(--accent-t);font-weight:700}
 
-/* Vista de materiales */
+/* 4.3 · Visor de acabados (Pintar › Exportar › «Ver acabados»): la imagen a un lado y el panel al otro; en el móvil en vertical, arriba y abajo.
+   4.3.1 · Sin rótulo sobre la imagen ni mayúsculas espaciadas; el acabado elegido, como la paleta (borde grueso y ✓, 4.2);
+   letra de la app (la que tenga elegida la persona) y deslizadores con 44 px de alto y su cifra. */
 body:has(#materia[open]){overflow:hidden}
-#materia{box-sizing:border-box;position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;border-radius:0;background:var(--paper);color:var(--ink);font:500 17px/1.3 "Alegreya Sans",sans-serif}
+#materia{box-sizing:border-box;position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;border-radius:0;background:var(--paper);color:var(--ink)}
 #materia[open]{display:grid;grid-template-columns:1fr clamp(310px,28vw,440px)}
 #materia .mt-vista{position:relative;display:grid;place-items:center;overflow:hidden;background:#102e31;min-width:0;min-height:0}
 #materia canvas{position:absolute;max-width:none;max-height:none;touch-action:none;cursor:grab}
 #materia canvas:active{cursor:grabbing}
-#materia section{padding:clamp(18px,2.4vw,36px);overflow:auto;background:var(--paper);color:var(--ink)}
-#materia small{font:600 13px/1.3 "Alegreya Sans",sans-serif;letter-spacing:.22em}
-#materia h2,#materia .mt-pie span{display:block;font:500 clamp(32px,4vw,60px)/1.07 Alegreya,Georgia,serif;letter-spacing:-.03em;margin:4px 0 20px}
+#materia section{padding:clamp(16px,2.2vw,28px);padding-bottom:calc(18px + env(safe-area-inset-bottom));overflow:auto;background:var(--paper);color:var(--ink)}
+#materia h2{font:600 calc(25px * var(--esc,1))/1.15 Alegreya,Georgia,serif;margin:6px 0 2px}
+#materia .mt-nombre{margin:0 0 14px}
 #materia button{min-height:44px;min-width:44px;cursor:pointer;margin:0}
-#materia .mt-cerrar{float:right;border:0;font:28px/1 sans-serif;background:transparent;color:inherit}
-#materia .mt-lista button{display:flex;width:100%;align-items:center;gap:12px;padding:8px 0;border:0;border-top:1px solid var(--line);border-radius:0;background:transparent;color:inherit;font:500 21px/1.15 Alegreya,Georgia,serif}
-#materia .mt-lista button[aria-pressed=true]::after{content:"✓";margin-left:auto;color:var(--accent)}
-#materia .mt-lista button::before{content:"";width:44px;height:44px;border-radius:5px;background:linear-gradient(135deg,#06134a,#1858b2 43%,#83bfeb 46%,#103792 50%,#061a5c)}
-#materia .mt-lista button[data-mat="1"]::before{background:radial-gradient(at 20% 20%,#e0efe0,transparent 65%),linear-gradient(145deg,#38a2a3,#037876,#abdfcf)}
+#materia .mt-cerrar{float:right;border:0;font:28px/1 sans-serif;background:transparent;color:inherit;box-shadow:none}
+#materia .mt-lista{display:grid;grid-template-columns:1fr;gap:8px;margin-bottom:6px}
+#materia .mt-lista button{display:flex;width:100%;align-items:center;gap:10px;padding:6px 10px;border:1px solid var(--line);border-radius:var(--r-m,12px);background:var(--card);color:var(--ink);font-weight:500;text-align:left;box-shadow:none}
+#materia .mt-lista button[aria-pressed=true]{border-color:var(--accent);box-shadow:inset 0 0 0 1.5px var(--accent);font-weight:700}
+#materia .mt-lista button[aria-pressed=true]::after{content:"✓";margin-left:auto;color:var(--accent);font-weight:700}
+#materia .mt-lista button::before{content:"";flex:none;width:32px;height:32px;border-radius:var(--r-s,8px);border:1px solid var(--line);background:linear-gradient(135deg,#1d2a55,#2f4fa3 43%,#9ab6dc 46%,#2f4fa3 50%,#1d2a55)}
+#materia .mt-lista button[data-mat="1"]::before{background:radial-gradient(at 20% 20%,#e0efe0,transparent 65%),linear-gradient(145deg,#2f7a6d,#2b5d5c,#abdfcf)}
 #materia .mt-lista button[data-mat="2"]::before{background:repeating-linear-gradient(15deg,#e6d9c4,#faf0dc 3px)}
 #materia .mt-lista button[data-mat="3"]::before{background:repeating-radial-gradient(ellipse at 0 -500%,#b47639,#eab97a 5px,#be8051 9px)}
-#materia .mt-lista button[data-mat="4"]::before{background:#d9921d}
-#materia label{display:flex;align-items:center;justify-content:space-between;margin:14px 0;gap:12px}
-#materia input{width:63%;accent-color:var(--accent)}
-#materia .mt-png{width:100%;margin:12px 0;border-radius:5px}
-#materia .mt-pie{position:absolute;inset:auto 0 0;padding:70px 4% 12px;color:white;background:linear-gradient(transparent,#071f26ed);pointer-events:none}
-#materia .mt-pie span{font-size:clamp(22px,3vw,42px)}
-#materia .mt-ampliar,#materia .mt-zoom{position:absolute;top:max(14px,env(safe-area-inset-top));right:16px;background:#082c32ed;color:white;border:0;border-radius:30px;display:flex;align-items:center;justify-content:center}
+#materia .mt-lista button[data-mat="4"]::before{background:var(--accent)}
+#materia label{display:flex;align-items:center;gap:12px;margin:2px 0}
+#materia label span{flex:none;width:4.6em}
+#materia input[type=range]{flex:1;min-width:0;width:auto;height:44px;margin:0;accent-color:var(--accent)}
+#materia output{flex:none;width:2.2em;text-align:right;color:var(--muted);font-variant-numeric:tabular-nums}
+#materia .mt-png{width:100%;margin:10px 0}
+#materia .mt-ampliar,#materia .mt-zoom{position:absolute;top:max(14px,env(safe-area-inset-top));right:16px;background:#082c32ed;color:white;border:0;border-radius:30px;display:flex;align-items:center;justify-content:center;box-shadow:none}
 #materia .mt-zoom{right:auto;left:16px}
-#materia .mt-zoom button{background:transparent;color:white;border:0;padding:0 10px}
+#materia .mt-zoom button{background:transparent;color:white;border:0;padding:0 10px;box-shadow:none}
 #materia.mt-total[open]{grid-template-columns:1fr;grid-template-rows:1fr}
 #materia.mt-total section{display:none}
 #materia.mt-quieto .mt-vista>:not(canvas){opacity:0;transition:opacity .4s}
 #materia.mt-quieto .mt-vista:has(:focus-visible)>:not(canvas){opacity:1}
 @media(max-width:720px) and (orientation:portrait){
- #materia[open]{grid-template-columns:1fr;grid-template-rows:48% 52%}
- #materia section{padding:14px 18px calc(18px + env(safe-area-inset-bottom))}
- #materia .mt-lista{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
- #materia .mt-lista button{font-size:16px;gap:5px}
- #materia .mt-lista button::before{width:26px;height:26px}
- #materia h2{margin-bottom:8px}
- #materia .mt-pie span{margin-bottom:6px}
+ #materia[open]{grid-template-columns:1fr;grid-template-rows:46% 54%}
+ #materia .mt-lista{grid-template-columns:1fr 1fr}
 }
+@media(max-width:359px){#materia .mt-lista{grid-template-columns:1fr}}

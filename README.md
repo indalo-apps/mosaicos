@@ -1,4 +1,4 @@
-# Mosaicos · Lacería con regla y compás
+# Mosaicos con regla y compás
 
 © 2026 **Carlos Moreno Otto**. Todos los derechos reservados (ver [LICENSE](LICENSE)).
 

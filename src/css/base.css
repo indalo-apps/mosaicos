@@ -576,29 +576,6 @@ details.sab2[open]>summary::before{transform:rotate(90deg)}
 /* 3.45 · Cifras de altura de mayúscula y del mismo ancho (las medidas en cm quedan en columna); los títulos en Alegreya conservan las suyas */
 body{font-variant-numeric:lining-nums tabular-nums}
 
-/* 3.46 · Portada: el trazado con regla y compás en lugar de la foto oscurecida. Líneas de construcción finas y discontinuas;
-   los dos cuadrados de la estrella de ocho, gruesos (se distinguen por grosor, no por color). Un solo dibujo animado, al abrir */
-.portada{display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px;margin:6px 0 20px}
-.portada .pc{flex:none;width:clamp(96px,28vw,132px);height:auto;overflow:visible}
-.pc-c{fill:none;stroke:var(--muted);stroke-width:.9}
-.pc-d{stroke:var(--muted);stroke-width:.7;stroke-dasharray:2.5 2.5}
-.pc-p{fill:var(--ink)}
-.pc-q{fill:none;stroke:var(--ink);stroke-width:2.6;stroke-linejoin:miter}
-.pc-e{fill:color-mix(in srgb,var(--accent) 30%,var(--paper))}
-.portada-txt{display:flex;flex-direction:column;min-width:0;flex:1 1 170px}
-.portada-t{font:500 min(calc(46px * var(--esc,1)),13vw)/1 Alegreya,Georgia,serif;color:var(--ink);letter-spacing:-.01em}
-.portada-s{font-size:calc(17px * var(--esc,1));color:var(--muted);margin-top:6px}
-@media (prefers-reduced-motion:no-preference){
-  .portada.anim .pc-c{stroke-dasharray:100;stroke-dashoffset:100;animation:pc-traza .9s ease-out forwards}
-  .portada.anim .pc-d{opacity:0;animation:pc-sale .4s ease-out .8s forwards}
-  .portada.anim .pc-p{opacity:0;transform-box:fill-box;transform-origin:center;animation:pc-punto .3s ease-out calc(1.05s + var(--i) * 60ms) forwards}
-  .portada.anim .pc-q{stroke-dasharray:100;stroke-dashoffset:100;animation:pc-traza .9s ease-in-out 1.6s forwards}
-  .portada.anim .pc-q2{animation-delay:2.1s}
-  .portada.anim .pc-e{opacity:0;animation:pc-sale .6s ease-out 2.9s forwards}
-}
-@keyframes pc-traza{to{stroke-dashoffset:0}}
-@keyframes pc-sale{to{opacity:1}}
-@keyframes pc-punto{from{opacity:0;transform:scale(.2)}to{opacity:1;transform:scale(1)}}
 
 /* 3.46 · Accesos de Inicio en filas, sin caja: separadas por una línea fina; «Explorar» igual */
 .accesos{display:flex;flex-direction:column;gap:0;border-top:1px solid var(--line);margin-top:6px}
@@ -646,37 +623,32 @@ a.acceso::after{content:"";flex:none;width:9px;height:9px;margin-right:8px;borde
 .bus-est .ic{width:15px;height:15px;vertical-align:-2px;margin-right:3px}
 #quiero-mis{margin-top:22px}
 #quiero-mis h2{margin:0 0 10px}
-/* Mosaicos con regla y compás · portada */
-#portada{position:relative;isolation:isolate;overflow:hidden;margin:6px 0 18px;background:color-mix(in srgb,var(--paper) 89%,#e0ad5c);min-height:clamp(210px,29vw,320px);border-block:1px solid var(--line);container-type:inline-size}
-#portada .pc{display:none}
-#portada .azulejo{position:absolute;inset:0 0 0 auto;width:62%;height:100%;mask-image:linear-gradient(90deg,transparent,#000 32%);z-index:-1}
-#portada .portada-txt{display:block;flex:none;padding:3% 0 3% 4%;font:500 6.8cqw/.98 Alegreya,Georgia,serif;letter-spacing:-.04em}
-#portada .portada-t,#portada .portada-s{display:block;color:var(--ink);font:inherit;letter-spacing:inherit;margin:0}
-#portada .portada-s{font-size:.77em;font-style:italic;letter-spacing:-.028em}
-#portada .explorar{display:inline-flex;align-items:center;margin-top:2.6cqw;background:var(--accent);color:var(--accent-t);padding:0 1.15em;min-height:44px;font:500 clamp(15px,1.8cqw,20px)/1.2 "Alegreya Sans",sans-serif;letter-spacing:0;border:0;border-radius:4px}
-#v-inicio .monu{border-radius:4px}
-#v-inicio .monu h2{font-weight:500;letter-spacing:-.02em}
-#v-inicio .monus{scroll-margin-top:90px}
-@media(max-width:620px){
- #portada{min-height:180px}
- #portada .portada-txt{font-size:9cqw}
- #portada .azulejo{width:53%;mask-image:linear-gradient(90deg,transparent,#000 44%)}
- #portada .explorar{margin-top:16px;padding:0 .6em;font-size:14px}
-}
-@media(prefers-reduced-motion:no-preference){
- #portada.anim .compas{animation:aguja 2s ease-out both}
- #portada.anim .esmalte{animation:vidriado 3s 1.85s ease-in-out both}
-}
-@keyframes aguja{from{stroke-dasharray:0 900;opacity:.1}to{stroke-dasharray:900 900;opacity:1}}
-@keyframes vidriado{0%{clip-path:circle(0% at center);opacity:0}20%{opacity:1}100%{clip-path:circle(75% at center);opacity:1}}
+/* 4.3 · Portada «Mosaicos con regla y compás»: una banda con un azulejo que se traza con compás y luego se esmalta (una vez por sesión).
+   4.3.1 · El azulejo va con la paleta de los libros (verde, negro, melado y azul del Alcázar), sin grano y apagado en oscuro; el título, más grande;
+   la banda, con el borde y la esquina de las tarjetas; sin el botón «Explorar colecciones» (solo bajaba la página) ni el emblema antiguo. */
 #v-inicio{margin-inline:auto;max-width:1260px}
-#portada .azulejo{width:58%;mask-image:linear-gradient(90deg,transparent,#000 34%)}
-#portada .portada-txt{font-size:6.5cqw}
+#v-inicio .monus{scroll-margin-top:90px}
+.portada{position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:center;margin:6px 0 18px;min-height:clamp(210px,29vw,320px);background:var(--card);border:1px solid var(--line);border-radius:var(--r-l,16px);container-type:inline-size}
+.portada .azulejo{position:absolute;inset:0 0 0 auto;width:58%;height:100%;mask-image:linear-gradient(90deg,transparent,#000 34%);z-index:-1}
+.portada-txt{display:block;flex:none;padding:3% 0 3% 4%;font:500 6.5cqw/.98 Alegreya,Georgia,serif;letter-spacing:-.03em}
+.portada-t,.portada-s{display:block;color:var(--ink)}
+.portada-s{font-size:.72em;font-style:italic;letter-spacing:-.02em;margin-top:.08em}
 @media(min-width:950px){
  #v-inicio .monus{grid-template-columns:repeat(4,minmax(0,1fr))}
  #v-inicio .monu-img svg,#v-inicio .monu-col{height:142px}
 }
 @media(max-width:620px){
- #portada .portada-txt{font-size:8.4cqw}
- #portada .azulejo{width:49%;mask-image:linear-gradient(90deg,transparent,#000 52%)}
+ .portada{min-height:128px}
+ .portada-txt{font-size:13.6cqw}
+ .portada-s{font-size:.53em;margin-top:.14em}
+ .portada .azulejo{width:42%;mask-image:linear-gradient(90deg,transparent,#000 45%)}
 }
+@media(prefers-reduced-motion:no-preference){
+ .portada.anim .compas{animation:aguja 2s ease-out both}
+ .portada.anim .esmalte{animation:vidriado 3s 1.85s ease-in-out both}
+}
+@keyframes aguja{from{stroke-dasharray:0 900;opacity:.1}to{stroke-dasharray:900 900;opacity:1}}
+@keyframes vidriado{0%{clip-path:circle(0% at center);opacity:0}20%{opacity:1}100%{clip-path:circle(75% at center);opacity:1}}
+/* En oscuro el azulejo no deslumbra (como el papel de los dibujos desde la 4.1) */
+:root[data-tema="oscuro"] .portada .azulejo{filter:brightness(.78)}
+@media (prefers-color-scheme:dark){:root:not([data-tema="claro"]) .portada .azulejo{filter:brightness(.78)}}

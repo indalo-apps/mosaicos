@@ -11,7 +11,7 @@ const VCORTO={'#aprender':['Aprender','Learn']}; // v2.15: el nombre corto cabe 
 const VOLVER={'#inicio':['Inicio','Home'],'#aprende':['Aprender','Learn'],'#herramientas':['Herramientas','Tools'],'#recorrido':['Recorrido para empezar','Getting started'],'#aprender':['Aprender a trazar','Learn to draw'],'#alicatados':['Alcázar','Alcázar'],'#alhambra':['Alhambra','Alhambra']};
 function cab(t,sub,volver,intro){$('titulo').innerHTML=t+(sub?`<span class="sub">${sub}</span>`:'');
   if(volver){const mapa=volver.startsWith('index.html#lugares'),n=mapa?tr('Mapa de lugares','Map of places'):lt(VOLVER[volver]||VOLVER['#inicio']),corto=mapa?tr('Mapa','Map'):lt(VCORTO[volver]||n);$('volver-txt').textContent=corto;$('volver').setAttribute('aria-label',tr('Volver a ','Back to ')+n);}
-  document.querySelector('.cab-top').classList.toggle('con-volver',!!volver);document.querySelector('.cab-top').classList.toggle('en-inicio',t==='Mosaicos'&&!volver);document.title=(t==='Mosaicos'?'':t.replace(/<[^>]+>/g,'')+' · ')+'Mosaicos';
+  document.querySelector('.cab-top').classList.toggle('con-volver',!!volver);document.querySelector('.cab-top').classList.toggle('en-inicio',t==='Mosaicos'&&!volver);document.title=t==='Mosaicos'?tr('Mosaicos con regla y compás','Mosaics with ruler and compass'):(t.replace(/<[^>]+>/g,'')+' · ')+'Mosaicos';
   $('volver').hidden=!volver;$('casa').hidden=(t==='Mosaicos'&&!volver)||volver==='#inicio';if(volver)$('volver').href=volver;$('intro').hidden=!intro;$('intro').innerHTML=intro||'';$('ficha').hidden=true;plegarIntro(false);}
 // v2.15: en el móvil, la presentación de cada alicatado sale plegada (dos líneas y «Seguir leyendo») para que se vean las etapas y el dibujo
 function plegarIntro(si){const p=$('intro'),b=$('intro-mas');p.classList.toggle('plegado',!!si);b.hidden=true;b.setAttribute('aria-expanded','false');
@@ -40,7 +40,7 @@ function mostrar(v){tono(null);(v==='a'?SOBRE_ALI:$('cab-info')).append($('ficha
   if(!ali&&!con)document.querySelectorAll('.tab').forEach(x=>x.classList.remove('show'));
   document.querySelector('footer #pie').hidden=!ali;}
 // ---- Inicio
-function inicio(){try { sessionStorage.removeItem('mosaicos-recorrido'); } catch (e) { } mostrar('inicio');cab('Mosaicos',tr('Lacería con regla y compás','Strapwork with ruler and compass'),null,'');
+function inicio(){try { sessionStorage.removeItem('mosaicos-recorrido'); } catch (e) { } mostrar('inicio');cab('Mosaicos',tr('con regla y compás','with ruler and compass'),null,'');
   const u=store.get(ULT,null);let html='';
   if(u){const m=u.match(/^a\/([\w-]+)\/(\w+)$/),c=u.match(/^c\/([\w-]+)$/);
     if(m&&PATS[m[1]]){const p=PATS[m[1]],e={trazado:tr('Trazar','Draw'),teselar:tr('Teselar','Tessellate'),colorear:tr('Pintar','Paint'),imprimir:tr('Calcar','Transfer'),obra:tr('Obra','Artwork')}[m[2]]||'';
@@ -50,6 +50,7 @@ function inicio(){try { sessionStorage.removeItem('mosaicos-recorrido'); } catch
   const R=resumenCol(),ICO=ICO_COL,ETQ={proyecto:tr('Tu papel','Your paper'),trazar:tr('Trazar','Draw'),teselar:tr('Teselar','Tessellate'),papel:tr('Calcar','Transfer'),colorear:tr('Pintar','Paint'),obra:tr('Obra','Artwork')};
   const otra=R.ultimo&&ICO[R.ultimo.pag]&&R.ultimo.t>(store.get(ULT+'-t',0)||0)?R.ultimo:null;
   if(otra)html=`<img src="${ICO[otra.pag]}" alt="" width="44" height="44" class="seguir-ic"><span><small>${tr('Seguir donde lo dejaste','Continue where you left off')} · ${otra.coleccion}</small><b>${otra.nombre} · ${ETQ[otra.etapa]||''}</b></span>`;
+  $('explorar-mosaicos').onclick=()=>{const a=document.querySelector('#v-inicio .monus a');a.focus({preventScroll:true});a.parentNode.scrollIntoView({block:'start'});};
   $('portada').classList.toggle('con-obra',!!html);
   $('seguir').hidden=!html;if(html){$('seguir').innerHTML=html;$('seguir').href=otra?otra.pag+otra.h:'#'+u;}
   $('ic-aprender').innerHTML=`<svg viewBox="0 0 40 40" width="40" height="40" aria-hidden="true"><rect width="40" height="40" rx="8" fill="#1f5f5b"/><circle cx="20" cy="20" r="13" fill="none" stroke="#e2a93b" stroke-width="1.6" stroke-dasharray="2.4 1.6"/><rect x="10.8" y="10.8" width="18.4" height="18.4" fill="none" stroke="#fbf4e2" stroke-width="2.2"/><rect x="10.8" y="10.8" width="18.4" height="18.4" fill="none" stroke="#fbf4e2" stroke-width="2.2" transform="rotate(45 20 20)"/><circle cx="20" cy="20" r="1.8" fill="#e2a93b"/></svg>`;

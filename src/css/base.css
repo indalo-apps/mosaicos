@@ -646,3 +646,37 @@ a.acceso::after{content:"";flex:none;width:9px;height:9px;margin-right:8px;borde
 .bus-est .ic{width:15px;height:15px;vertical-align:-2px;margin-right:3px}
 #quiero-mis{margin-top:22px}
 #quiero-mis h2{margin:0 0 10px}
+/* Mosaicos con regla y compás · portada */
+#portada{position:relative;isolation:isolate;overflow:hidden;margin:6px 0 18px;background:color-mix(in srgb,var(--paper) 89%,#e0ad5c);min-height:clamp(210px,29vw,320px);border-block:1px solid var(--line);container-type:inline-size}
+#portada .pc{display:none}
+#portada .azulejo{position:absolute;inset:0 0 0 auto;width:62%;height:100%;mask-image:linear-gradient(90deg,transparent,#000 32%);z-index:-1}
+#portada .portada-txt{display:block;flex:none;padding:3% 0 3% 4%;font:500 6.8cqw/.98 Alegreya,Georgia,serif;letter-spacing:-.04em}
+#portada .portada-t,#portada .portada-s{display:block;color:var(--ink);font:inherit;letter-spacing:inherit;margin:0}
+#portada .portada-s{font-size:.77em;font-style:italic;letter-spacing:-.028em}
+#portada .explorar{display:inline-flex;align-items:center;margin-top:2.6cqw;background:var(--accent);color:var(--accent-t);padding:0 1.15em;min-height:44px;font:500 clamp(15px,1.8cqw,20px)/1.2 "Alegreya Sans",sans-serif;letter-spacing:0;border:0;border-radius:4px}
+#v-inicio .monu{border-radius:4px}
+#v-inicio .monu h2{font-weight:500;letter-spacing:-.02em}
+#v-inicio .monus{scroll-margin-top:90px}
+@media(max-width:620px){
+ #portada{min-height:180px}
+ #portada .portada-txt{font-size:9cqw}
+ #portada .azulejo{width:53%;mask-image:linear-gradient(90deg,transparent,#000 44%)}
+ #portada .explorar{margin-top:16px;padding:0 .6em;font-size:14px}
+}
+@media(prefers-reduced-motion:no-preference){
+ #portada.anim .compas{animation:aguja 2s ease-out both}
+ #portada.anim .esmalte{animation:vidriado 3s 1.85s ease-in-out both}
+}
+@keyframes aguja{from{stroke-dasharray:0 900;opacity:.1}to{stroke-dasharray:900 900;opacity:1}}
+@keyframes vidriado{0%{clip-path:circle(0% at center);opacity:0}20%{opacity:1}100%{clip-path:circle(75% at center);opacity:1}}
+#v-inicio{margin-inline:auto;max-width:1260px}
+#portada .azulejo{width:58%;mask-image:linear-gradient(90deg,transparent,#000 34%)}
+#portada .portada-txt{font-size:6.5cqw}
+@media(min-width:950px){
+ #v-inicio .monus{grid-template-columns:repeat(4,minmax(0,1fr))}
+ #v-inicio .monu-img svg,#v-inicio .monu-col{height:142px}
+}
+@media(max-width:620px){
+ #portada .portada-txt{font-size:8.4cqw}
+ #portada .azulejo{width:49%;mask-image:linear-gradient(90deg,transparent,#000 52%)}
+}

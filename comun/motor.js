@@ -1661,6 +1661,7 @@ const TERMINAR = (function () {
       imagen: () => ({ cuerpo: svg(st.colores, st.lineas, -1), vb: VB, trazo: 0.012, nombre: `estrella-${pat.id}.png` }),
       otroColor: !!COL.otroColor, alPintar: () => pintarTandas(st, PVs)
     });
+    materia(pat, () => ({ cuerpo: svg(st.colores, st.lineas, -1), vb: VB, trazo: 0.012 }));
     cintaEnlazar(pat, st, () => api.pintar());
     consejosPintar(st, PVs, pat); empezarConColor(st); botonGrises();
   }
@@ -1715,6 +1716,7 @@ const TERMINAR = (function () {
       nav, otroColor: !!COL.otroColor, vecinas: PVm, alPintar: () => pintarTandas(st, PVm || VECINAS.deLados(caras)), propias: pat.propias, tituloPropias: 'Colores del alicatado', tituloOriginal: 'Como el original', tituloVariantes: 'Variantes de este alicatado', reserva: cintaDoble(pat),
       mini: cols => `<svg viewBox="${vbP(H * 0.7)}" aria-hidden="true" focusable="false">${svgColor(pat, cols, st.lineas, -1, H * 0.7)}</svg>`
     });
+    materia(pat, () => ({ cuerpo: svgColor(pat, st.colores, st.lineas, -1, H), vb: vbP(H) }));
     cintaEnlazar(pat, st, () => api.pintar());
     if (nRefl) { $('refl-osc').checked = !!st.reflOscuro; $('refl-osc').onchange = e => { st.reflOscuro = e.target.checked; guardar(); api.pintar(); }; }
     consejosPintar(st, PVm || VECINAS.deLados(caras), pat); empezarConColor(st); botonGrises();
@@ -1735,6 +1737,187 @@ const TERMINAR = (function () {
     st.colorInicial = true; b.click(); st.colorAuto = JSON.stringify(st.colores); guardar();
     const n = (b.querySelector('.pal-n, b, strong') || b).textContent.trim().split('\n')[0], m = $('col-msg');
     if (m) m.textContent = `Empieza con los colores de «${n}». Toca otra paleta, o una pieza, para cambiarlos.`;
+  }
+  // Previsualización independiente. Se usa el SVG limpio de exportación, sin selección ni guías.
+  function materia(pat, imagen) {
+    const abrir = document.createElement('button');
+    abrir.type = 'button';
+    abrir.id = 'ver-materia';
+    abrir.textContent = tx('Acabados y pantalla completa ↗', 'Finishes and full screen ↗');
+    abrir.style.cssText = 'background:var(--accent);color:var(--accent-t);width:100%;margin:0 0 12px';
+    $('paletas').before(abrir);
+    abrir.onclick = async () => {
+      const d = document.createElement('dialog');
+      d.id = 'materia';
+      d.setAttribute('aria-labelledby', 'mt-titulo');
+      const nombres = [tx('Cerámica','Ceramic'), tx('Acuarela','Watercolour'), tx('Papel','Paper'), tx('Madera','Wood'), tx('Color plano','Flat colour')];
+      const cerrar = tx('Cerrar','Close'), ampliar = tx('Pantalla completa','Full screen');
+      d.innerHTML = `<div class="mt-vista">
+        <canvas role="img"></canvas>
+        <div class="mt-pie"><small>MOSAICOS</small><span></span></div>
+        <button class="mt-ampliar" aria-label="${ampliar}" title="${ampliar}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9V3H9M15 3H21V9M21 15V21H15M9 21H3V15"/></svg></button>
+        <div class="mt-zoom"><button aria-label="${tx('Alejar','Zoom out')}">−</button><button>100%</button><button aria-label="${tx('Acercar','Zoom in')}">+</button></div>
+      </div>
+      <section><button class="mt-cerrar" aria-label="${cerrar}">×</button>
+        <small>${tx('ACABADO','FINISH')}</small><h2 id="mt-titulo">${tx('Materia','Material')}</h2>
+        <div class="mt-lista">${nombres.map((n,i)=>'<button data-mat="'+i+'" aria-pressed="'+(i===0)+'">'+n+'</button>').join('')}</div>
+        <label>${tx('Brillo','Gloss')}<input type="range" min="0" max="100" value="54"></label>
+        <label>${tx('Relieve','Relief')}<input type="range" min="0" max="100" value="62"></label>
+        <button class="prim mt-png" disabled>${tx('Exportar PNG','Export PNG')} ↗</button>
+        <div role="status"></div>
+      </section>`;
+      document.body.append(d);
+      const q = s => d.querySelector(s), vista = q('.mt-vista'), canvas = q('canvas'), ctx = canvas.getContext('2d');
+      const [brillo, relieve] = d.querySelectorAll('input'), msg = q('[role=status]'), png = q('.mt-png'), full = q('.mt-ampliar');
+      q('.mt-pie span').textContent = pat.nombre;
+      canvas.setAttribute('aria-label',pat.nombre);
+      let tipo = 0, fuente, zoom = 1, x = 0, y = 0, drag, timer, frame, previa;
+      const mover = () => {
+        const topeX = Math.max(0,(canvas.clientWidth*zoom-vista.clientWidth)/2);
+        const topeY = Math.max(0,(canvas.clientHeight*zoom-vista.clientHeight)/2);
+        x = Math.max(-topeX,Math.min(x,topeX)); y = Math.max(-topeY,Math.min(y,topeY));
+        canvas.style.transform = 'translate('+x+'px,'+y+'px) scale('+zoom+')';
+        q('.mt-zoom button:nth-child(2)').textContent = Math.round(100*zoom)+'%';
+      };
+      const ajustar = () => {
+        const k = Math.min(vista.clientWidth/canvas.width,vista.clientHeight/canvas.height);
+        canvas.style.width = canvas.width*k+'px'; canvas.style.height = canvas.height*k+'px'; mover();
+      };
+      const ro = new ResizeObserver(ajustar);
+      const despertar = () => {
+        clearTimeout(timer); d.classList.remove('mt-quieto');
+        if(d.classList.contains('mt-total')) timer = setTimeout(()=>d.classList.add('mt-quieto'),2600);
+      };
+      const modo = v => {
+        d.classList.toggle('mt-total',v);
+        full.title = v ? tx('Volver al editor','Back to editor') : ampliar;
+        full.setAttribute('aria-label', full.title);
+        full.querySelector('path').setAttribute('d', v?'M3 9H9V3M15 3V9H21M21 15H15V21M9 21V15H3':'M3 9V3H9M15 3H21V9M21 15V21H15M9 21H3V15');
+        despertar(); ajustar();
+      };
+      // Un diálogo modal no puede solicitar Fullscreen. Se amplía la raíz y el diálogo sigue en primer plano.
+      let propio = false;
+      const salir = () => {
+        modo(false);
+        if (propio && document.fullscreenElement) document.exitFullscreen().catch(()=>{});
+        propio = false;
+      };
+      full.onclick = async () => {
+        if(d.classList.contains('mt-total')) return salir();
+        modo(true);
+        if(!document.fullscreenElement && document.documentElement.requestFullscreen) {
+          try { await document.documentElement.requestFullscreen(); propio = true;
+            if(!d.open || !d.classList.contains('mt-total')) salir();
+          } catch(e) { /* Safari y vistas incrustadas conservan el modo inmersivo CSS. */ }
+        }
+      };
+      const cambio = () => { if(propio && !document.fullscreenElement){propio=false;modo(false);} };
+      const fin = () => d.close();
+      d.oncancel = e => { if(d.classList.contains('mt-total')){e.preventDefault();salir();} };
+      d.onclose = () => {
+        salir(); ro.disconnect(); clearTimeout(timer); cancelAnimationFrame(frame);
+        document.removeEventListener('fullscreenchange',cambio);
+        window.removeEventListener('hashchange',fin);
+        if(fuente) fuente.close(); d.remove();
+      };
+      document.addEventListener('fullscreenchange',cambio);
+      window.addEventListener('hashchange',fin);
+      q('.mt-cerrar').onclick = fin;
+      d.onpointermove = d.onpointerdown = despertar;
+      d.onkeydown = e => { despertar();e.stopPropagation(); };
+      d.querySelectorAll('.mt-zoom button').forEach((b,i)=>b.onclick=()=>{
+        zoom = i===1 ? 1 : Math.max(1,Math.min(5,zoom*(i===0 ? .8 : 1.25)));mover();
+      });
+      canvas.onpointerdown = e => {drag=[e.clientX-x,e.clientY-y];canvas.setPointerCapture(e.pointerId);};
+      canvas.onpointermove = e => { if(drag){x=e.clientX-drag[0];y=e.clientY-drag[1];mover();} };
+      canvas.onlostpointercapture = () => {drag=null;};
+      d.showModal(); ro.observe(vista);
+      // Craquelado irregular de esmalte sobre un campo periódico de celdas de Voronoi.
+      let grietas;
+      function craquelado(){
+        const mapa=new Int8Array(512*512);
+        let s=19;
+        const rnd=()=> (s=Math.imul(s,16807)>>>0)/4294967296;
+        const puntos=Array.from({length:256},()=>[rnd()*32,rnd()*32]);
+        for(let y=0;y<512;y++) for(let x=0;x<512;x++){
+          const u=x+2*Math.sin(y*.09)+.6*Math.cos(y*.25),v=y+2*Math.cos(x*.1)+.4*Math.sin(x*.31);
+          const a=Math.floor(u/32),b=Math.floor(v/32);
+          let d1=Infinity,d2=Infinity;
+          for(let j=b-1;j<=b+1;j++) for(let i=a-1;i<=a+1;i++){
+            const p=puntos[(j&15)*16+(i&15)],r=(u-i*32-p[0])**2+(v-j*32-p[1])**2;
+            if(r<d1){d2=d1;d1=r;}else if(r<d2)d2=r;
+          }
+          const t=Math.sqrt(d2)-Math.sqrt(d1);
+          mapa[y*512+x]=t<1.1 ? -42 : t<2.1 ? 18 : 0;
+        }
+        return mapa;
+      }
+      function pintar() {
+        if(!fuente || !d.open) return;
+        const w=canvas.width, h=canvas.height, luz=+brillo.value/100, alto=+relieve.value/100;
+        ctx.drawImage(fuente,0,0);
+        if(tipo===4) return;
+        // La diferencia de luminosidad entre vecinos produce un bisel en cada junta.
+        const img=ctx.getImageData(0,0,w,h), a=img.data, paso=Math.max(1,Math.round(w/800));
+        const l=previa;
+        if(!tipo && !grietas) grietas=craquelado();
+        let seed=501;
+        const azar=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)-.5;
+        for(let j=0,p=0;j<h;j++) {
+          const veta=Math.sin(j*.14);
+          for(let i=0;i<w;i++,p++){
+            const t=p*4, r=azar(), onda=Math.sin(i*.032+j*.018)+Math.cos(j*.051-i*.009);
+            const borde=i>=paso&&j>=paso&&i<w-paso&&j<h-paso ? (l[p-paso]-l[p+paso]+l[p-paso*w]-l[p+paso*w])*.42 : 0;
+            let v=0, blanco=0;
+            if(tipo===0){
+              const reflejo=Math.max(0,Math.sin(i*.007+j*.011+onda*.15+r*.09));
+              v=alto*(borde+22*r+5*onda+grietas[(j&511)*512+(i&511)]); blanco=luz*(.025+.21*reflejo**14);
+            } else if(tipo===1){
+              blanco=.13+luz*.18+.055*onda; v=alto*(r*27+onda*6);
+            } else if(tipo===2){
+              v=alto*(r*39+veta*3); blanco=luz*.17;
+            } else {
+              v=alto*(r*20+11*Math.sin(j*.52+Math.sin(i*.023)+onda)+veta*6+borde*.4);
+              blanco=luz*.12;
+            }
+            for(let c=0;c<3;c++){
+              const tono=tipo===3?1.06-c*.17:tipo===2?1-c*.035:1;
+              a[t+c]=(a[t+c]*(1-blanco)+255*blanco+v)*tono;
+            }
+          }
+        }
+        ctx.putImageData(img,0,0);
+      }
+      const actualizar=()=>{cancelAnimationFrame(frame);frame=requestAnimationFrame(pintar);};
+      d.querySelectorAll('[data-mat]').forEach((b,i)=>b.onclick=()=>{
+        q('[aria-pressed=true]').setAttribute('aria-pressed','false'); b.setAttribute('aria-pressed','true');
+        tipo=i; brillo.disabled=relieve.disabled=i===4; actualizar();
+      });
+      brillo.oninput=relieve.oninput=actualizar;
+      png.onclick=async()=>{
+        png.disabled=true;
+        cancelAnimationFrame(frame); pintar();
+        try {
+          const blob=await new Promise(ok=>canvas.toBlob(ok,'image/png'));
+          if(!blob) throw Error();
+          msg.textContent=await DIBUJO.entregar(blob,'mosaicos-'+pat.id+'-'+tipo+'.png');
+        } catch(e){msg.textContent=tx('No se pudo guardar.','Could not save.');}
+        finally {png.disabled=false;}
+      };
+      try {
+        msg.textContent=tx('Preparando la imagen…','Preparing image…');
+        const im=imagen();
+        const blob=await DIBUJO.imagen(im.cuerpo,im.vb,{trazo:im.trazo,px:2000});
+        fuente=await createImageBitmap(blob);
+        if(!d.open){fuente.close();return;}
+        canvas.width=fuente.width;canvas.height=fuente.height;ajustar();
+        ctx.drawImage(fuente,0,0);
+        const datos=ctx.getImageData(0,0,canvas.width,canvas.height).data;
+        previa=new Uint8Array(datos.length/4);
+        for(let p=0;p<previa.length;p++) previa[p]=(datos[p*4]+2*datos[p*4+1]+datos[p*4+2])/4;
+        pintar();png.disabled=false;msg.textContent='';
+      } catch(e){msg.textContent=tx('No se pudo abrir la vista.','Could not open preview.');}
+    };
   }
 /* ===== Motor común · parte 4 de 5: 4 · En papel, 1 · Tu papel y 4 · Calcar (4.0) =====
    El motor es una sola función (de la parte 1 a la 5): este archivo no se puede leer suelto. herramientas/construir.js

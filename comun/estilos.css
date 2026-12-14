@@ -648,3 +648,44 @@ body.con-barra .ik-banner,body.con-barra .aviso-guardar{bottom:calc(78px + env(s
 .vista-obj button{position:relative;min-height:32px;min-width:0;padding:2px 12px;border:0;border-radius:999px;background:transparent;color:var(--ink);font-size:min(calc(13px * var(--esc,1)),17px);font-weight:500;line-height:1.1;box-shadow:none;white-space:nowrap}
 .vista-obj button::after{content:"";position:absolute;inset:-8px -2px}  /* zona de toque de 44 px aunque el botón se vea pequeño */
 .vista-obj button.on{background:var(--accent);color:var(--accent-t);font-weight:700}
+
+/* Vista de materiales */
+body:has(#materia[open]){overflow:hidden}
+#materia{box-sizing:border-box;position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;border-radius:0;background:var(--paper);color:var(--ink);font:500 17px/1.3 "Alegreya Sans",sans-serif}
+#materia[open]{display:grid;grid-template-columns:1fr clamp(310px,28vw,440px)}
+#materia .mt-vista{position:relative;display:grid;place-items:center;overflow:hidden;background:#102e31;min-width:0;min-height:0}
+#materia canvas{position:absolute;max-width:none;max-height:none;touch-action:none;cursor:grab}
+#materia canvas:active{cursor:grabbing}
+#materia section{padding:clamp(18px,2.4vw,36px);overflow:auto;background:var(--paper);color:var(--ink)}
+#materia small{font:600 13px/1.3 "Alegreya Sans",sans-serif;letter-spacing:.22em}
+#materia h2,#materia .mt-pie span{display:block;font:500 clamp(32px,4vw,60px)/1.07 Alegreya,Georgia,serif;letter-spacing:-.03em;margin:4px 0 20px}
+#materia button{min-height:44px;min-width:44px;cursor:pointer;margin:0}
+#materia .mt-cerrar{float:right;border:0;font:28px/1 sans-serif;background:transparent;color:inherit}
+#materia .mt-lista button{display:flex;width:100%;align-items:center;gap:12px;padding:8px 0;border:0;border-top:1px solid var(--line);border-radius:0;background:transparent;color:inherit;font:500 21px/1.15 Alegreya,Georgia,serif}
+#materia .mt-lista button[aria-pressed=true]::after{content:"✓";margin-left:auto;color:var(--accent)}
+#materia .mt-lista button::before{content:"";width:44px;height:44px;border-radius:5px;background:linear-gradient(135deg,#06134a,#1858b2 43%,#83bfeb 46%,#103792 50%,#061a5c)}
+#materia .mt-lista button[data-mat="1"]::before{background:radial-gradient(at 20% 20%,#e0efe0,transparent 65%),linear-gradient(145deg,#38a2a3,#037876,#abdfcf)}
+#materia .mt-lista button[data-mat="2"]::before{background:repeating-linear-gradient(15deg,#e6d9c4,#faf0dc 3px)}
+#materia .mt-lista button[data-mat="3"]::before{background:repeating-radial-gradient(ellipse at 0 -500%,#b47639,#eab97a 5px,#be8051 9px)}
+#materia .mt-lista button[data-mat="4"]::before{background:#d9921d}
+#materia label{display:flex;align-items:center;justify-content:space-between;margin:14px 0;gap:12px}
+#materia input{width:63%;accent-color:var(--accent)}
+#materia .mt-png{width:100%;margin:12px 0;border-radius:5px}
+#materia .mt-pie{position:absolute;inset:auto 0 0;padding:70px 4% 12px;color:white;background:linear-gradient(transparent,#071f26ed);pointer-events:none}
+#materia .mt-pie span{font-size:clamp(22px,3vw,42px)}
+#materia .mt-ampliar,#materia .mt-zoom{position:absolute;top:max(14px,env(safe-area-inset-top));right:16px;background:#082c32ed;color:white;border:0;border-radius:30px;display:flex;align-items:center;justify-content:center}
+#materia .mt-zoom{right:auto;left:16px}
+#materia .mt-zoom button{background:transparent;color:white;border:0;padding:0 10px}
+#materia.mt-total[open]{grid-template-columns:1fr;grid-template-rows:1fr}
+#materia.mt-total section{display:none}
+#materia.mt-quieto .mt-vista>:not(canvas){opacity:0;transition:opacity .4s}
+#materia.mt-quieto .mt-vista:has(:focus-visible)>:not(canvas){opacity:1}
+@media(max-width:720px) and (orientation:portrait){
+ #materia[open]{grid-template-columns:1fr;grid-template-rows:48% 52%}
+ #materia section{padding:14px 18px calc(18px + env(safe-area-inset-bottom))}
+ #materia .mt-lista{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+ #materia .mt-lista button{font-size:16px;gap:5px}
+ #materia .mt-lista button::before{width:26px;height:26px}
+ #materia h2{margin-bottom:8px}
+ #materia .mt-pie span{margin-bottom:6px}
+}

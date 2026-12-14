@@ -6,13 +6,13 @@
    relleno, negrita o marca. */
 
 /* --- Cabecera: el mismo botón de volver (texto con flecha) y los mismos botones redondos --- */
-.btn-volver,.volver{border:0;background:none;color:var(--accent);font:600 calc(16px * var(--esc,1))/1.2 "Alegreya Sans",system-ui,sans-serif;padding:8px 6px;min-height:44px;border-radius:var(--r-m,12px)}
+.btn-volver,.volver{border:0;background:none;color:var(--accent);font:600 calc(15px * var(--esc,1))/1.2 "Alegreya Sans",system-ui,sans-serif;padding:8px 6px;min-height:44px;border-radius:var(--r-m,12px)}
 .btn-volver:hover,.volver:hover{background:var(--suave,var(--tipbg))}
 .btn-redondo,.redondo{border:1px solid var(--line);background:var(--btn);color:var(--ink)}
 
 /* --- Etapas: una fila de partes iguales, siempre enteras a la vista; la elegida, rellena y en negrita --- */
 .etapas,.tabs.etapas{display:grid!important;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);grid-template-columns:none!important;gap:6px;max-width:600px;overflow:visible;padding-bottom:0}
-.etapas button{display:flex;flex-direction:row;align-items:center;justify-content:center;gap:6px;min-width:0;min-height:48px;padding:6px 8px;border-radius:var(--r-l,16px);white-space:nowrap;font-weight:500;font-size:min(calc(14px * var(--esc,1)),19px)}
+.etapas button{display:flex;flex-direction:row;align-items:center;justify-content:center;gap:6px;min-width:0;min-height:48px;padding:6px 8px;border-radius:var(--r-l,16px);white-space:nowrap;font-weight:600;font-size:min(calc(15px * var(--esc,1)),19px)}
 .etapas button>span:first-child,.etapas .n{display:inline-grid;place-items:center;flex:none;width:22px;height:22px;border-radius:50%;margin:0;background:var(--suave,var(--line));color:var(--ink);font-size:13px;font-weight:700}
 .etapas button.on,.etapas button[aria-selected="true"],:root[data-monu] .etapas button.on{background:var(--accent);border-color:var(--accent);color:var(--accent-t);font-weight:700}
 .etapas button.on>span:first-child,.etapas button[aria-selected="true"] .n,:root[data-monu] .etapas button.on span{background:var(--accent-t);color:var(--accent)}
@@ -25,7 +25,7 @@
 }
 @media (max-width:560px){:root:not([data-letra="grande"]):not([data-letra="muy-grande"]) .etapas button{font-size:13px;letter-spacing:-.02em}} /* 3.27: con la letra del móvil (×1,2) «Tu papel» se cortaba; la letra grande sigue pasando a dos líneas */
 @media (max-width:359px){.etapas button{white-space:normal}}
-@media (max-width:389px){.etapas button{padding:3px 1px;font-size:min(calc(12px * var(--esc,1)),15px)}:root:not([data-letra="grande"]):not([data-letra="muy-grande"]) .etapas button{font-size:13px}} /* 3.27: en móviles de 360 a 389 px «Tu papel» cabía justo o se cortaba */
+@media (max-width:389px){.etapas button{padding:3px 1px;font-size:min(calc(13px * var(--esc,1)),15px)}:root:not([data-letra="grande"]):not([data-letra="muy-grande"]) .etapas button{font-size:13px}} /* 3.27: en móviles de 360 a 389 px «Tu papel» cabía justo o se cortaba */
 
 /* --- Tarjetas de las listas: miniatura a la izquierda y texto a la derecha, igual en todas las colecciones --- */
 #v-alicatados .galeria,.galeria{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px;margin:0;padding:0;overflow:visible}
@@ -70,7 +70,7 @@ svg.dib.mini-tinta .t0{stroke:#2a2620}
 .monu-img svg,.monu-col{height:clamp(72px,17vw,110px)}
 .monu-col{background-size:auto 100%}
 .monu-txt{padding:10px 12px 12px}
-.monu-txt h2{font-size:min(calc(21px * var(--esc,1)),calc(15px + 2.4vw));hyphens:manual;-webkit-hyphens:manual;overflow-wrap:break-word} /* 3.16: sin guiones a mitad de nombre (Sa-mira) */
+.monu-txt h2{font-size:min(calc(20px * var(--esc,1)),calc(15px + 2.4vw));hyphens:manual;-webkit-hyphens:manual;overflow-wrap:break-word} /* 3.16: sin guiones a mitad de nombre (Sa-mira) */
 .monu-txt small{font-size:calc(13px * var(--esc,1))}
 
 /* --- Trazar en el móvil (Mosaicos): los números de paso, en una sola fila que se desliza --- */
@@ -88,7 +88,7 @@ svg.dib.mini-tinta .t0{stroke:#2a2620}
 .preset.on i{border-color:rgba(255,255,255,.7)}
 
 /* --- Selector de libro: el elegido, relleno con el tono de la colección (y con su marca ✓) --- */
-.libros-sel button[aria-pressed="true"]{background:var(--card);border-color:var(--accent);color:var(--ink);font-weight:800;box-shadow:inset 0 -4px 0 var(--accent)}
+.libros-sel button[aria-pressed="true"]{background:var(--card);border-color:var(--accent);color:var(--ink);font-weight:700;box-shadow:inset 0 -4px 0 var(--accent)}
 /* En Estrellas, Rosetas y Alicatados las etapas suben con la página: siguen siendo una fila con su propio desplazamiento (aunque caben enteras) */
 .etapas:not(.tabs){overflow-x:auto;scrollbar-width:none;padding:3px;margin:6px -3px 7px}
 .etapas:not(.tabs)::-webkit-scrollbar{display:none}
@@ -114,7 +114,7 @@ h3>svg.ic,legend>svg.ic{width:1.05em;height:1.05em}
 #lista-cons .lista-c a>svg{padding:6px}
 #lista-cons .lista-c a>svg :is(line,circle,path,polygon,polyline){vector-effect:non-scaling-stroke;stroke-width:1px}
 #lista-cons .lista-c a>svg [stroke="#1b1b1b"]{stroke-width:1.8px}
-.lista-c a>span{font-weight:500}
+.lista-c a>span{font-weight:600}
 .reco-a>svg{width:104px;height:104px;border-radius:var(--r-m,12px)}
 @media (max-width:420px){.reco-a>svg{width:84px;height:84px}}
 .vacio{text-align:center;padding:28px 16px;color:var(--muted)}
@@ -202,7 +202,7 @@ input[type=checkbox],label.fila input[type=checkbox],.fila input[type=checkbox]{
 .prog a{font-weight:600;white-space:nowrap;display:inline-block;min-height:44px;line-height:44px}
 details.plegable.maq{margin-top:14px;border-top:1px solid var(--line,#d9d2c3);padding-top:4px}
 /* 3.35 · Etapas hechas: ✓ en lugar del número y aro más grueso (forma, no color) */
-.etapas button.hecha>span:first-child,.etapas button.hecha .n{background:transparent;box-shadow:inset 0 0 0 2px currentColor;font-weight:800}
+.etapas button.hecha>span:first-child,.etapas button.hecha .n{background:transparent;box-shadow:inset 0 0 0 2px currentColor;font-weight:700}
 .etapas button.hecha[aria-selected="true"]>span:first-child,.etapas button.hecha.on>span:first-child{background:var(--accent-t);color:var(--accent);box-shadow:none}
 /* 3.35 · La invitación a hacer una obra va al pie de la etapa, no entre las pestañas y el dibujo */
 .prog-pie{margin:18px 0 0;padding-top:10px;border-top:1px solid var(--line,#d9d2c3)}
@@ -223,8 +223,8 @@ details.plegable.maq{margin-top:14px;border-top:1px solid var(--line,#d9d2c3);pa
 /* 3.40 · Pintar en pestañas (Paletas · Pincel · Mis acuarelas · Plan): la elegida, con fondo de tarjeta, letra en negrita y una
    raya gruesa debajo (forma y grosor, no solo color). En el móvil, la barra se queda pegada bajo el dibujo fijo. */
 .pp-pest{display:grid;grid-template-columns:repeat(var(--n,4),minmax(0,1fr));gap:4px;padding:4px;margin:0 0 10px;background:var(--paper);border:1px solid var(--line);border-radius:var(--r-l,16px)}
-.pp-pest button{min-height:44px;min-width:0;padding:4px 4px 6px;border:0;border-radius:var(--r-m,12px);background:transparent;color:var(--ink);font-weight:500;line-height:1.15;white-space:normal;box-shadow:none}
-.pp-pest button[aria-selected="true"]{background:var(--card);font-weight:800;box-shadow:inset 0 -4px 0 var(--accent),0 0 0 1px var(--line)}
+.pp-pest button{min-height:44px;min-width:0;padding:4px 4px 6px;border:0;border-radius:var(--r-m,12px);background:transparent;color:var(--ink);font-weight:600;line-height:1.15;white-space:normal;box-shadow:none}
+.pp-pest button[aria-selected="true"]{background:var(--card);font-weight:700;box-shadow:inset 0 -4px 0 var(--accent),0 0 0 1px var(--line)}
 .pp-panel>section.tarj:first-child{margin-top:0}
 .pp-msg:empty{display:none}
 .pp-msg{margin:0 0 10px}
@@ -237,7 +237,7 @@ html:has(.pp-pest){scroll-padding-top:calc(var(--cab,60px) + var(--fijo,0px) + v
 .cm-paso input{width:22px;height:22px;margin:2px 0 0;flex:none}
 .cm-paso.hecho b{text-decoration:line-through;text-decoration-thickness:1px;opacity:.75}
 .cm-paso.ahora{box-shadow:inset 5px 0 0 var(--accent)}
-.cm-ahora{font-weight:800}
+.cm-ahora{font-weight:700}
 .cm-ir{flex:none;min-height:44px;min-width:56px;padding:0 10px}
 #cm-barra{width:100%;height:10px;accent-color:var(--accent)}
 .mt-h{font-size:1rem;margin:14px 0 4px}.mt-h:first-child{margin-top:0}
@@ -248,7 +248,7 @@ html.ml-abierta,html.ml-abierta body{overflow:hidden}
 .ml-b{min-height:44px;min-width:44px;padding:0 12px;border:1px solid #888;border-radius:var(--r-m,12px);background:#fff;color:#111;font:inherit;font-size:15px}
 .ml-b[aria-pressed="true"]{background:#111;color:#fff;border-color:#111;font-weight:700}
 .ml-b:focus-visible{outline:3px solid #111;outline-offset:2px}
-.ml-pos{font-size:14px;color:#333;margin-left:auto}
+.ml-pos{font-size:15px;color:#333;margin-left:auto}
 .ml-zona{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;background:#fff}
 .ml-hoja svg{display:block}
 .ml-mover{position:fixed;right:calc(10px + env(safe-area-inset-right));bottom:calc(10px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(4,auto);gap:6px;opacity:.9}
@@ -256,11 +256,11 @@ html.ml-abierta,html.ml-abierta body{overflow:hidden}
 .ml-tapa{position:fixed;inset:0;z-index:2;background:transparent;touch-action:none}
 .ml-des{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom));opacity:.55;background:#fff}
 .ml-cal{position:fixed;inset:0;z-index:3;background:#fff;overflow:auto;display:flex;justify-content:center;padding:calc(16px + env(safe-area-inset-top)) 16px 16px}
-.ml-cal-in{max-width:560px}.ml-cal-in h2{margin:0 0 8px;font-size:22px}
+.ml-cal-in{max-width:560px}.ml-cal-in h2{margin:0 0 8px;font-size:20px}
 .ml-regla{margin:18px 0;padding:10px 0;border-top:1px dashed #999;border-bottom:1px dashed #999}
 .ml-barra5{height:14px;background:#000;border-left:2px solid #000}
 .ml-cal-b{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.ml-cal-b span{min-width:90px;text-align:center;font-variant-numeric:tabular-nums}
-.ml-nota{font-size:14px;color:#444}.ml-prim{background:#111;color:#fff;border-color:#111;font-weight:700;margin-top:6px}
+.ml-nota{font-size:15px;color:#444}.ml-prim{background:#111;color:#fff;border-color:#111;font-weight:700;margin-top:6px}
 /* 3.42 · Las cuatro páginas, iguales arriba: el enlace al mapa del subtítulo subrayado también en Trazar, el mismo tamaño de
    título en el móvil para Estrellas y Rosetas, y la barra de etapas a la misma altura */
 .cab-info .sub .mapa-l{color:inherit;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px;display:inline-block;padding:14px 0;margin:-14px 0;position:relative}
@@ -271,22 +271,22 @@ html.ml-abierta,html.ml-abierta body{overflow:hidden}
   main#principal{padding-top:6px}
 }
 /* 3.42 · El botón «Glosario» con su nombre, igual en las cuatro páginas */
-#cab a#btn-glo.btn-pill{display:inline-grid;place-items:center;min-height:44px;padding:0 16px;border-radius:var(--r-xl,22px);border:1px solid var(--line);background:var(--btn,var(--card));color:var(--ink);font:500 calc(15px * var(--esc,1)) "Alegreya Sans",system-ui,sans-serif;flex:none;text-decoration:none}
+#cab a#btn-glo.btn-pill{display:inline-grid;place-items:center;min-height:44px;padding:0 16px;border-radius:var(--r-xl,22px);border:1px solid var(--line);background:var(--btn,var(--card));color:var(--ink);font:600 calc(15px * var(--esc,1)) "Alegreya Sans",system-ui,sans-serif;flex:none;text-decoration:none}
 /* 3.42 · Enlace con aspecto de botón (Ajustes › Copia de seguridad) y aviso de copia en la portada (con borde grueso, no solo color) */
-.ops a.btn-enlace{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:var(--r-m,12px);background:var(--btn,var(--card));color:var(--ink);text-decoration:none;font-weight:500}
+.ops a.btn-enlace{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:var(--r-m,12px);background:var(--btn,var(--card));color:var(--ink);text-decoration:none;font-weight:600}
 .aviso-copia{margin:12px 0;padding:12px 14px;border:2px solid var(--ink);border-radius:var(--r-l,16px);background:var(--card)}
-.aviso-copia h2{font:700 calc(16px * var(--esc,1))/1.3 "Alegreya Sans",system-ui,sans-serif;margin:0 0 4px}
+.aviso-copia h2{font:700 calc(15px * var(--esc,1))/1.3 "Alegreya Sans",system-ui,sans-serif;margin:0 0 4px}
 .aviso-copia p{margin:0 0 8px}
 
 /* 3.43 · Botón que pide un segundo toque antes de borrar: borde grueso y negrita (no depende del color) */
-button.peligro{border:3px solid currentColor;font-weight:800}
+button.peligro{border:3px solid currentColor;font-weight:700}
 
 /* 3.44 · Pestañas que no caben (la Obra a 320 px, o en inglés): cada una entera, en una sola línea; si no caben todas, pasan a una segunda fila */
 .pp-pest{display:flex;flex-wrap:wrap}
 .pp-pest button{flex:1 1 auto;white-space:nowrap}
 /* 3.44 · En inglés, las etapas pueden ir en dos líneas («Your / paper», «Tessel-/late» con su guion) antes que salirse del botón */
 @media (max-width:560px){:root:lang(en) .etapas button{white-space:normal;hyphens:manual;overflow-wrap:normal;line-height:1.05}}
-@media (max-width:359px){:root:lang(en):not([data-letra="grande"]):not([data-letra="muy-grande"]) .etapas button{font-size:11.5px;letter-spacing:-.035em}}
+@media (max-width:359px){:root:lang(en):not([data-letra="grande"]):not([data-letra="muy-grande"]) .etapas button{font-size:13px;letter-spacing:-.035em}}
 @media (max-width:400px){.pp-pest:has(>:nth-child(5)) button{min-width:30%}} /* con cinco pestañas en un móvil estrecho, tres y dos, no cuatro y una sola */
 
 /* 3.46 · Dentro de una pestaña (Pintar, Calcar, Obra), las partes ya van agrupadas por la barra: sin caja alrededor de cada una,
@@ -326,12 +326,12 @@ button.peligro{border:3px solid currentColor;font-weight:800}
 
 /* 3.79 · «Empezar de cero» siempre a la vista, bajo las etapas: borde grueso del color de la app para que no pase desapercibido */
 .cero-fila{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 10px}
-.cero-fila button{min-height:44px;padding:6px 16px;border-radius:var(--r-l,16px);font-weight:700;font-size:min(calc(14px * var(--esc,1)),17px)}
+.cero-fila button{min-height:44px;padding:6px 16px;border-radius:var(--r-l,16px);font-weight:700;font-size:min(calc(15px * var(--esc,1)),17px)}
 .cero-fila .cero-ya{background:transparent;color:var(--ink);border:2px solid var(--accent)}
 .cero-fila .cero-ya.peligro{border-width:3px;border-color:currentColor}
 .cero-fila .muted{font-size:min(calc(13px * var(--esc,1)),16px)}
 /* 3.79 · Jerarquía: el título de la pantalla pesa más que el encabezado del paso («El objetivo», «Paso 3…») */
-.cuenta h2{font-size:calc(19px * var(--esc,1))}
+.cuenta h2{font-size:calc(20px * var(--esc,1))}
 
 /* 3.88 · Pestaña Exportar: con seis pestañas (Obra), en el móvil van en dos filas de tres. Los accesos a otras etapas, como filas de 44 px */
 @media (max-width:560px){:root:lang(es) .pp-pest:has(>:nth-child(6)){grid-template-columns:repeat(6,minmax(0,1fr))}:root:lang(es) .pp-pest:has(>:nth-child(6))>:nth-child(n){grid-column:span 2;min-width:0}}
@@ -347,23 +347,23 @@ button.peligro{border:3px solid currentColor;font-weight:800}
 @media (orientation:landscape) and (max-height:500px){
   .cab{padding-top:calc(2px + env(safe-area-inset-top));padding-bottom:2px}
   .ficha-m{margin:0 0 2px;display:flex;flex-wrap:wrap;align-items:baseline;gap:0 12px}
-  .ficha-m h1{font-size:21px}
-  .ficha-m .sub{margin-top:0;font-size:14px}
+  .ficha-m h1{font-size:20px}
+  .ficha-m .sub{margin-top:0;font-size:15px}
   .etapas,.tabs.etapas{margin:4px 0 6px}
   .etapas button{min-height:44px;padding:2px 6px}
   .cz>.lienzo svg.dib{max-height:calc(100dvh - var(--cab,52px) - 34px)}
   .cz>.lienzo #ob-vista svg,.cz>.lienzo #vista svg{max-height:calc(100dvh - var(--cab,52px) - 80px)}
   #cab-info{padding-top:2px;padding-bottom:2px}
-  #cab-info h1{font-size:21px;margin:0}
+  #cab-info h1{font-size:20px;margin:0}
   #cab-info .ficha{margin:0}
-  .ficha{grid-template-columns:40px minmax(0,1fr);gap:10px}.ficha svg,.ficha img{width:40px;height:40px}.ficha h1{font-size:22px}
+  .ficha{grid-template-columns:40px minmax(0,1fr);gap:10px}.ficha svg,.ficha img{width:40px;height:40px}.ficha h1{font-size:20px}
   main .intro,#principal .intro{display:none}
 }
 
 /* 3.94 · Barra de abajo con los cuatro apartados (solo en la portada y sus pantallas, nunca encima de un dibujo).
    El apartado actual: palabra en negrita, icono más grueso y una raya encima (no solo color) */
 .barra-inf{position:fixed;left:0;right:0;bottom:0;z-index:30;display:grid;grid-template-columns:repeat(4,1fr);background:color-mix(in srgb,var(--paper) 94%,transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-top:1px solid var(--line);padding:4px max(6px,env(safe-area-inset-left)) calc(4px + env(safe-area-inset-bottom)) max(6px,env(safe-area-inset-right))}
-.barra-inf a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:52px;color:var(--muted,var(--ink));text-decoration:none;font:500 min(calc(13px * var(--esc,1)),16px)/1.15 "Alegreya Sans",system-ui,sans-serif;border-radius:var(--r-m,12px);position:relative;text-align:center}
+.barra-inf a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:52px;color:var(--muted,var(--ink));text-decoration:none;font:600 min(calc(13px * var(--esc,1)),16px)/1.15 "Alegreya Sans",system-ui,sans-serif;border-radius:var(--r-m,12px);position:relative;text-align:center}
 .barra-inf a[aria-current="page"]{color:var(--ink);font-weight:700}
 .barra-inf a[aria-current="page"] svg{stroke-width:2.4}
 .barra-inf a[aria-current="page"]::before{content:"";position:absolute;top:-4px;left:22%;right:22%;height:3px;border-radius:0 0 3px 3px;background:currentColor}
@@ -403,7 +403,7 @@ body.con-barra .ik-banner,body.con-barra .aviso-guardar{bottom:calc(78px + env(s
 .accesos-inicio .acceso{background:var(--ayuda);border:0;border-radius:var(--r-m);padding:10px 14px;gap:14px}
 .accesos-inicio .acceso:hover{box-shadow:inset 0 0 0 1px var(--accent)}
 .bus-acc{border-color:var(--line);border-radius:var(--r-m);margin-bottom:10px}
-.monu-txt small,#v-alicatados .pat small,#v-alicatados .pat .pat-datos,.ficha-datos{font-size:calc(14px * var(--esc,1))}
+.monu-txt small,#v-alicatados .pat small,#v-alicatados .pat .pat-datos,.ficha-datos{font-size:calc(15px * var(--esc,1))}
 .monu-txt{gap:4px}
 #ficha.ficha{border:0;border-top:2px solid var(--accent);border-radius:var(--r-s);background:var(--card)}
 #ficha .ficha-datos{gap:6px;align-content:center;line-height:1.45}
@@ -459,21 +459,21 @@ body.con-barra .ik-banner,body.con-barra .aviso-guardar{bottom:calc(78px + env(s
 .cm-lista .cm-paso{border:0;border-bottom:1px solid var(--line);border-radius:0;background:transparent;padding:10px 8px;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start}
 .cm-lista .cm-paso.ahora{background:var(--ayuda);padding-left:14px}
 .cm-paso .cm-tiempo{display:block;font-size:calc(13px * var(--esc,1));margin-top:4px;color:var(--muted)}
-.cm-fase{grid-column:1/-1;font:600 calc(19px * var(--esc,1))/1.2 Alegreya,Georgia,serif;color:var(--ink)}
+.cm-fase{grid-column:1/-1;font:600 calc(20px * var(--esc,1))/1.2 Alegreya,Georgia,serif;color:var(--ink)}
 .cm-paso label,.cm-paso label>span{min-width:0;overflow-wrap:anywhere}
 
 /* ── 4.1 · Mejoras de aspecto ── */
 /* Lo elegido se marca igual en toda la app: relleno del color de la app (antes, negro en Lista/Cuadrícula, Mosaico/Módulo y los números de paso, y verde en las etapas) */
 :root:root:root{--btn-on:var(--accent);--btn-on-t:var(--accent-t)}
 /* Jerarquía en Trazar: el título de la pantalla (25 px) pesa más que el encabezado del paso */
-.card h2.steph{font-size:min(calc(19px * var(--esc,1)),23px)}
+.card h2.steph{font-size:min(calc(20px * var(--esc,1)),23px)}
 /* Lo de este paso, más grueso que lo ya trazado (se distingue por grosor, no solo por el azul) */
 .dib .c1{stroke-width:3.4}.dib .t1{stroke-width:4.8}
 /* Mis dibujos: por dónde va cada dibujo */
 .lista-c small.mis-et{display:flex;flex-direction:column;gap:2px;white-space:nowrap;font-size:calc(13px * var(--esc,1));line-height:1.25}
 .mis-et>span{flex:none;display:block}.mis-et i{font-style:normal;display:inline-block;width:1.1em;text-align:center}
 .mis-et .h{color:var(--ink);font-weight:700}
-.mis-et .mis-mas{font-weight:500;white-space:normal}
+.mis-et .mis-mas{font-weight:600;white-space:normal}
 .vacio-dib{display:block;width:120px;height:120px;margin:0 auto 12px;color:var(--ink);opacity:.85}
 /* Verla colgada: el cuadro de cerca */
 .ob-cerca{margin:12px 0 0}.ob-cerca svg{display:block;width:100%;height:auto;max-height:60vh;border-radius:var(--r-m,12px);border:1px solid var(--line)}
@@ -494,7 +494,7 @@ body.con-barra .ik-banner,body.con-barra .aviso-guardar{bottom:calc(78px + env(s
 /* C) Trazar · «Mosaico / Módulo» deja de ser un bloque del tamaño de «Empezar»: selector pequeño de dos partes al pie del dibujo (dentro de su marco, sin taparlo) */
 .vista-obj{display:flex;width:fit-content;gap:0;margin:8px auto 0;padding:2px;background:var(--paper);border:1px solid var(--line);border-radius:999px}
 .vista-obj[hidden]{display:none}
-.vista-obj button{position:relative;min-height:32px;min-width:0;padding:2px 12px;border:0;border-radius:999px;background:transparent;color:var(--ink);font-size:min(calc(13px * var(--esc,1)),17px);font-weight:500;line-height:1.1;box-shadow:none;white-space:nowrap}
+.vista-obj button{position:relative;min-height:32px;min-width:0;padding:2px 12px;border:0;border-radius:999px;background:transparent;color:var(--ink);font-size:min(calc(13px * var(--esc,1)),17px);font-weight:600;line-height:1.1;box-shadow:none;white-space:nowrap}
 .vista-obj button::after{content:"";position:absolute;inset:-8px -2px}  /* zona de toque de 44 px aunque el botón se vea pequeño */
 .vista-obj button.on{background:var(--accent);color:var(--accent-t);font-weight:700}
 
@@ -511,9 +511,9 @@ body:has(#materia[open]){overflow:hidden}
 #materia h2{font:600 calc(25px * var(--esc,1))/1.15 Alegreya,Georgia,serif;margin:6px 0 2px}
 #materia .mt-nombre{margin:0 0 14px}
 #materia button{min-height:44px;min-width:44px;cursor:pointer;margin:0}
-#materia .mt-cerrar{float:right;border:0;font:28px/1 sans-serif;background:transparent;color:inherit;box-shadow:none}
+#materia .mt-cerrar{float:right;border:0;font:25px/1 sans-serif;background:transparent;color:inherit;box-shadow:none}
 #materia .mt-lista{display:grid;grid-template-columns:1fr;gap:8px;margin-bottom:6px}
-#materia .mt-lista button{display:flex;width:100%;align-items:center;gap:10px;padding:6px 10px;border:1px solid var(--line);border-radius:var(--r-m,12px);background:var(--card);color:var(--ink);font-weight:500;text-align:left;box-shadow:none}
+#materia .mt-lista button{display:flex;width:100%;align-items:center;gap:10px;padding:6px 10px;border:1px solid var(--line);border-radius:var(--r-m,12px);background:var(--card);color:var(--ink);font-weight:600;text-align:left;box-shadow:none}
 #materia .mt-lista button[aria-pressed=true]{border-color:var(--accent);box-shadow:inset 0 0 0 1.5px var(--accent);font-weight:700}
 #materia .mt-lista button[aria-pressed=true]::after{content:"✓";margin-left:auto;color:var(--accent);font-weight:700}
 #materia .mt-lista button::before{content:"";flex:none;width:32px;height:32px;border-radius:var(--r-s,8px);border:1px solid var(--line);background:linear-gradient(135deg,#1d2a55,#2f4fa3 43%,#9ab6dc 46%,#2f4fa3 50%,#1d2a55)}
@@ -543,3 +543,13 @@ body:has(#materia[open]){overflow:hidden}
 #cab .btn-glo,#cab a#btn-glo.btn-pill{width:44px;min-width:44px;padding:0;border-radius:50%;display:inline-flex;align-items:center;justify-content:center}
 #cab .btn-glo .glo-ic,#cab #btn-glo .glo-ic{display:block;width:22px;height:22px}
 #cab .btn-glo .glo-txt,#cab #btn-glo .glo-txt{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+/* 4.5 · Menos contornos: los botones de la cabecera, solo icono (sin borde ni fondo); al pasar o al tocar, un fondo suave */
+#cab :is(.btn-redondo,.redondo,.btn-pill,#btn-glo,.btn-glo,#btn-ajustes,#btn-casa){border-color:transparent;background:transparent;box-shadow:none}
+#cab :is(.btn-redondo,.redondo,.btn-pill,#btn-glo,.btn-glo,#btn-ajustes,#btn-casa):hover{background:color-mix(in srgb,var(--ink) 7%,transparent)}
+/* 4.5 · Aprender a trazar: filas con una línea de separación (como Aprender), en vez de 23 tarjetas con borde */
+#lista-cons .lista-c{gap:0}
+#lista-cons .lista-c a{background:none;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:8px 2px;min-height:68px}
+#lista-cons .lista-c a:hover{background:color-mix(in srgb,var(--ink) 4%,transparent)}
+/* 4.4 · El icono del lugar en la ficha, del tamaño de la letra */
+.ficha .pin svg.ic-l,.ficha-m .pin svg.ic-l,.pin svg.ic-l{width:1.05em;height:1.05em;background:none;border:0;border-radius:0;box-shadow:none}
+#cab a#btn-glo.btn-pill{border-color:transparent;background:transparent}

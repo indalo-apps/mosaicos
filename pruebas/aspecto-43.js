@@ -30,7 +30,9 @@ let mal = 0; const ok = (c, t) => { console.log((c ? '✓ ' : '✗ ') + t); if (
     await p2.addInitScript(() => { try { if (!sessionStorage.getItem('prueba-43')) { localStorage.setItem('mosaicos-version', JSON.stringify('4.2')); sessionStorage.setItem('prueba-43', '1'); } } catch (e) { } });
     await p2.goto(U + 'index.html'); await p2.waitForTimeout(1500);
     const av = await p2.evaluate(() => { const t = document.getElementById('nov-titulo'), l = document.getElementById('nov-lista'); return { visible: !!(t && t.offsetParent), lista: l ? l.textContent : '' }; });
-    ok(av.visible && av.lista.includes(nv.app) && av.lista.includes('4.3'), `${et} Al llegar de la 4.2 sale el aviso de actualización, con la ${nv.app} y la 4.3`);
+    // 4.7: el aviso enseña las 4 versiones más recientes desde la 4.2 (antes se pedía siempre la 4.3, que con la 4.7 ya no cabe)
+    const cuarta = await p.evaluate(() => { const L = NOV.lista(false).map(x => x[0]).filter(v => NOV.verCmp(v, '4.2') > 0); return L[Math.min(3, L.length - 1)]; });
+    ok(av.visible && av.lista.includes(nv.app) && av.lista.includes('Versión ' + cuarta) === !en && (!en || av.lista.includes('Version ' + cuarta)), `${et} Al llegar de la 4.2 sale el aviso de actualización, de la ${nv.app} a la ${cuarta}`);
     await ctx2.close();
 
     // 1b · 4.3.2 · Miniaturas de los alicatados de red hexagonal (Estrellas de doce, Ruedas de doce zafates): la estrella, en el centro del icono

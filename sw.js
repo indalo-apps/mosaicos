@@ -1,7 +1,7 @@
 // © 2026 Carlos Moreno Otto. Todos los derechos reservados.
 // Service worker de Mosaicos (Alcázar y Alhambra, Estrellas de Eric Broug y Rosetas de Samira Mian): permite usarla sin conexión.
 // Al subir una versión nueva, cambia el nombre de la caché y se borra la anterior.
-const CACHE = "mosaicos-4.4";
+const CACHE = "mosaicos-4.6";
 const PAGINAS = ["index.html", "estrellas.html", "rosetas.html", "alicatados.html"];
 // 3.16: PRECACHE lleva también las miniaturas de «Por familias» (miniaturas/, herramientas/miniaturas.js), para que salgan sin conexión
 // 3.42: el código común de Estrellas, Rosetas y los alicatados va aparte (comun/), con ?r=versión: se guarda con esa dirección
@@ -30,6 +30,8 @@ self.addEventListener("activate", e => {
 self.addEventListener("fetch", e => {
   const req = e.request, url = new URL(req.url);
   if (req.method !== "GET") return;
+  // 4.6 · El servidor de sincronización (y cualquier petición con clave) va siempre a la red, nunca a la caché
+  if (req.headers.has("Authorization") || url.hostname.endsWith(".workers.dev")) return;
   // Comprobación de versión nueva: siempre a la red
   if (url.origin === location.origin && url.searchParams.has("v")) return;
   // La página: primero la red (lo último) y, sin conexión, la copia guardada

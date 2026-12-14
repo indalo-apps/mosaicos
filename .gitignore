@@ -1,3 +1,4 @@
 node_modules
 undefined-*.png
 *.captura.png
+.wrangler

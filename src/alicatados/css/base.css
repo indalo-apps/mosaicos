@@ -1,10 +1,10 @@
 /* ===== Alicatados · estilos propios (lo común está en src/css/coleccion.css) (© 2026 Carlos Moreno Otto) ===== */
 .banda{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:center;background:var(--accent);color:var(--accent-t);border-radius:var(--r-l,16px);padding:18px 20px;margin-top:6px}
 /* 3.27 · La misma cabecera que Trazar (index.html): título con su lugar debajo, «Glosario» con texto y el mismo ancho de página */
-.btn-pill{display:inline-grid;place-items:center;min-height:44px;padding:0 16px;border-radius:var(--r-xl,22px);border:1px solid var(--line);background:var(--btn);color:var(--ink);font:500 calc(15px * var(--esc,1)) "Alegreya Sans",system-ui,sans-serif;flex:none;text-decoration:none}
+.btn-pill{display:inline-grid;place-items:center;min-height:44px;padding:0 16px;border-radius:var(--r-xl,22px);border:1px solid var(--line);background:var(--btn);color:var(--ink);font:600 calc(15px * var(--esc,1)) "Alegreya Sans",system-ui,sans-serif;flex:none;text-decoration:none}
 .ficha-m{margin:4px 0 10px}
-.ficha-m h1{font-size:30px;margin:0;letter-spacing:.2px}
-.ficha-m .sub{display:block;font:500 calc(15px * var(--esc))/1.3 "Alegreya Sans",system-ui,sans-serif;color:var(--accent);margin-top:4px;letter-spacing:0}
+.ficha-m h1{font-size:32px;margin:0;letter-spacing:.2px}
+.ficha-m .sub{display:block;font:600 calc(15px * var(--esc))/1.3 "Alegreya Sans",system-ui,sans-serif;color:var(--accent);margin-top:4px;letter-spacing:0}
 .ficha-m .mapa-l{color:inherit;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px;display:inline-block;min-height:24px}
 @media (max-width:520px){.ficha-m h1{font-size:25px}}
 @media (min-width:761px){main{max-width:none;padding-left:28px;padding-right:28px}}

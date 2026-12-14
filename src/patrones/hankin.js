@@ -5,7 +5,7 @@
 const HANKIN = (function () {
   // 3.20: en español o en inglés (EN, de la página); antes, en inglés solo lo traducía ingles.js en Estrellas y Rosetas
   const EN_ = typeof EN !== 'undefined' && !!EN, T = (es, en) => EN_ ? en : es, nom = R => EN_ ? R.en : R.n;
-  const R3 = Math.sqrt(3), S2 = Math.SQRT2;
+  const R3 = Math.sqrt(3), S2 = Math.SQRT2, AP10 = 1 / (2 * Math.tan(Math.PI / 10));   // AP10: apotema del decágono de lado 1
   const reg = (n, cx, cy, R, a0) => Array.from({ length: n }, (_, k) => { const a = (a0 + 360 * k / n) * Math.PI / 180; return [cx + R * Math.cos(a), cy + R * Math.sin(a)]; });
   // Redes: celda que se repite (v1, v2) y sus polígonos regulares (lado 1, en sentido antihorario)
   const REDES = {
@@ -24,13 +24,19 @@ const HANKIN = (function () {
       const sq = a => reg(4, d / 2 * Math.cos(a * Math.PI / 180), d / 2 * Math.sin(a * Math.PI / 180), 1 / S2, a + 45);
       return [reg(6, 0, 0, 1, 30), sq(0), sq(60), sq(120), reg(3, h * Math.cos(Math.PI / 6), h * Math.sin(Math.PI / 6), 1 / R3, 90), reg(3, h * Math.cos(Math.PI / 2), h * Math.sin(Math.PI / 2), 1 / R3, 30)]; }, def: 60, sis: 'reg' },
     e33344: { n: 'Cuadrados y triángulos en hileras', en: 'Squares and triangles in rows', v1: [1, 0], v2: [0.5, 1 + R3 / 2], pol: () => [[[0, 0], [1, 0], [1, 1], [0, 1]], [[0, 1], [1, 1], [0.5, 1 + R3 / 2]], [[1, 1], [1.5, 1 + R3 / 2], [0.5, 1 + R3 / 2]]], def: 60, sis: 'reg' },
+    // 4.7 · Red de diez (girih): decágonos que comparten lados, en una red de 72°, y entre ellos hexágonos alargados (dos de las
+    // cinco teselas girih). Con 54° (abertura de 72°) salen las estrellas de diez clásicas de las teselas girih.
+    dec: { n: 'Decágonos y hexágonos (girih)', en: 'Decagons and hexagons (girih)', v1: [2 * AP10, 0], v2: [2 * AP10 * Math.cos(Math.PI * 2 / 5), 2 * AP10 * Math.sin(Math.PI * 2 / 5)], pol: () => {
+      const Rd = 1 / (2 * Math.sin(Math.PI / 10)), v = (c, g) => [c[0] + Rd * Math.cos(g * Math.PI / 180), c[1] + Rd * Math.sin(g * Math.PI / 180)];
+      const O = [0, 0], B = [2 * AP10, 0], C = [2 * AP10 * Math.cos(Math.PI * 2 / 5), 2 * AP10 * Math.sin(Math.PI * 2 / 5)], D = [B[0] + C[0], B[1] + C[1]];
+      return [reg(10, 0, 0, Rd, 18), [v(O, 18), v(B, 126), v(B, 90), v(D, 198), v(C, 306), v(O, 54)]]; }, def: 54, sis: 'diez' },
     // 3.14 · Crea tu estrella: un polígono de n lados (5 a 16) con las líneas de Hankin; no se repite
     tu: { n: 'Tu estrella', en: 'Your star', suelta: true, pol: n => [reg(n, 0, 0, 2.7, 90)], def: 60 }
   };
   // 3.19 · Las tres familias de Jay Bonner (Islamic Geometric Patterns, 2017, cap. 2): por la abertura de las dos líneas que se
   // cruzan en el centro de cada lado. Abertura = 180° − 2 × ángulo de contacto. En el sistema de polígonos regulares, 60°, 90° y 120°;
   // en los sistemas de cuatro, 45°, 90° y 135°. (La cuarta familia, «de dos puntos», no sale con este método: va explicada en Saber más.)
-  const FAM = { reg: { aguda: 60, media: 45, obtusa: 30 }, cuatro: { aguda: 67.5, media: 45, obtusa: 22.5 } };
+  const FAM = { reg: { aguda: 60, media: 45, obtusa: 30 }, cuatro: { aguda: 67.5, media: 45, obtusa: 22.5 }, diez: { aguda: 72, media: 54, obtusa: 36 } };   // 4.7: diez, aberturas de 36°, 72° y 108°
   const FAMN = EN_ ? { aguda: 'Acute', media: 'Median', obtusa: 'Obtuse' } : { aguda: 'Aguda', media: 'Mediana', obtusa: 'Obtusa' };
   const num = v => { const t = (Math.round(v * 10) / 10).toString(); return EN_ ? t : t.replace('.', ','); };
   const area = P => P.reduce((s, p, i) => { const q = P[(i + 1) % P.length]; return s + p[0] * q[1] - q[0] * p[1]; }, 0) / 2;

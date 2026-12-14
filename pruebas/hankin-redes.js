@@ -17,7 +17,9 @@ for (const [k, R] of Object.entries(H.REDES)) {
   if (!H.svg(k, R.def, true).includes('<path')) mal(`${k}: no se dibuja`);
 }
 const ab = th => 180 - 2 * th;
-const esperado = { reg: [60, 90, 120], cuatro: [45, 90, 135] };
+const esperado = { reg: [60, 90, 120], cuatro: [45, 90, 135], diez: [36, 72, 108] };
+// 4.7 · La red de decágonos (girih) abre con 54°, el ángulo de las teselas girih
+if (!H.REDES.dec || H.REDES.dec.def !== 54) mal('dec: falta la red de decágonos o no abre en 54°');
 for (const [s, F] of Object.entries(H.FAM)) { const v = [ab(F.aguda), ab(F.media), ab(F.obtusa)]; if (v.join() !== esperado[s].join()) mal(`familias ${s}: ${v}`); }
 // 3.75 · La estrella clásica de ocho sale con 45° (abertura de 90°): ese es el ángulo con el que abre la red 4.8.8
 if (H.REDES.oct.def !== 45) mal(`oct: abre en ${H.REDES.oct.def}° y debería abrir en 45°`);

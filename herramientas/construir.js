@@ -23,7 +23,7 @@ const COMUN={
   'comun/inicio.js':['patrones/ingles.js','js/iconos.js','js/fotos.js','dibujo/geometria.js','patrones/cintas.js'],
   'comun/kit.js':['dibujo/acuarela.js','dibujo/caja.js','dibujo/pdf.js','dibujo/dibujo.js','dibujo/paletas.js','dibujo/vecinas.js','dibujo/colorear.js','patrones/caras-suelto.js','patrones/caras.js','patrones/modulos.js','patrones/obra-formas.js','patrones/recorte.js','patrones/familias.js','patrones/comparar.js','patrones/zip.js'],
   'comun/motor.js':['patrones/terminar.js','patrones/motor/motor-1-base.js','patrones/motor/motor-2-trazar-teselar.js','patrones/motor/motor-3-pintar.js','patrones/motor/motor-4-papel.js','patrones/motor/motor-5-obra.js'],   // 4.0: el motor, en cinco partes por etapas (antes, patrones/app.js)
-  'comun/ajustes.js':['js/nov.js','patrones/ajustes.js'],
+  'comun/ajustes.js':['js/nov.js','patrones/ajustes.js','js/nube.js'],   // 4.6: nube.js, la sincronización (en las cuatro páginas)
   'comun/novedades.js':['js/novedades.js'],   // 4.4: la lista de novedades, aparte; la baja src/js/nov.js al hacer falta
   'comun/estilos.css':['dibujo/dibujo.css','css/kit.css','css/comun.css']
 };

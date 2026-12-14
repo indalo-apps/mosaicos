@@ -42,7 +42,7 @@ const AXE = fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
     ok(tiene(e.tarj.exponer, 'Presentarla') && !tiene(e.tarj.exponer, 'Cartela') && tiene(e.tarj.exponer, 'Acabar y exponer') && /Tu dibujo en fotos/.test(e.tarj.exponer.slice(-1)[0]), `${n} · Obra: presentarla, acabar y fotos en Exponer`);
     const altos = [];
     for (const k of ['camino', 'ver', 'exponer', 'exportar']) { await p.click(`[data-pp="${k}"]`); await p.waitForTimeout(150); altos.push((await estado()).alto); }
-    ok(Math.max(...altos) < 3200, `${n} · Obra: cada pestaña mide menos de 3.200 px (${altos.join(', ')}; antes, más de 4.100 con casi todo plegado)`);
+    ok(Math.max(...altos) < 3400, `${n} · Obra: cada pestaña mide menos de 3.400 px (4.5: letra de lectura a 15 px, antes 14; límite 3.200) (${altos.join(', ')}; antes, más de 4.100 con casi todo plegado)`);
   }
 
   // Cada etapa recuerda su pestaña

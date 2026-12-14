@@ -61,7 +61,7 @@ const GIRIH = (function () {
       <div class="gc-marco">${svg()}</div>
       <p class="gc-msg muted" role="status" aria-live="polite">${tr(`${st.piezas.length} ${st.piezas.length === 1 ? 'pieza' : 'piezas'}`, `${st.piezas.length} ${st.piezas.length === 1 ? 'tile' : 'tiles'}`)}</p>
       <div class="ops"><button data-acc="girar">${tr('Girar la pieza', 'Turn the tile')}</button><button data-acc="deshacer"${st.piezas.length > 1 ? '' : ' disabled'}>${tr('Deshacer', 'Undo')}</button><button data-acc="nuevo">${tr('Empezar de nuevo', 'Start again')}</button>
-      <label class="fila"><input type="checkbox" data-acc="ver"${st.verPiezas ? ' checked' : ''}> ${tr('Ver las piezas', 'Show the tiles')}</label></div>`;
+      <label class="row"><input type="checkbox" data-acc="ver"${st.verPiezas ? ' checked' : ''}> ${tr('Ver las piezas', 'Show the tiles')}</label></div>`;
     raiz.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { st.elegida = b.dataset.k; st.giro = 0; pintar(); raiz.querySelector(`[data-k="${st.elegida}"]`).focus(); });
     const msg = t => { raiz.querySelector('.gc-msg').textContent = t; };
     const tocar = g => { const ok = poner(+g.dataset.i); pintar(); if (!ok) msg(tr('Esa pieza no cabe ahí: prueba con otra o en otro lado.', 'That tile does not fit there: try another one or another side.')); };

@@ -38,13 +38,22 @@ svg.dib.mini-tinta .t0{stroke:#2a2620}
 #v-alicatados .pat>span{padding:0;min-width:0}
 #v-alicatados .pat b,.tarjeta b,.reco-txt>b{font:600 calc(20px * var(--esc,1))/1.15 Alegreya,Georgia,serif;letter-spacing:.1px}
 #v-alicatados .pat:hover,.tarjeta:hover{border-color:var(--accent)}
-.tarjeta .num{vertical-align:2px}
 
 /* --- Miniaturas en claro y oscuro (Estrellas y Rosetas): las piezas se distinguen por la claridad, no por el color --- */
-.dib .mf0{fill:var(--card)}
-.dib .mf1{fill:color-mix(in srgb,var(--accent) 78%,var(--ink))}
-.dib .mf2{fill:color-mix(in srgb,var(--accent) 34%,var(--card))}
-.dib .mf3{fill:color-mix(in srgb,var(--ink) 52%,var(--card))}
+/* 4.4 · Con la paleta de los libros del Alcázar y la Alhambra (blanco, verde, melado y negro): cuatro claridades bien distintas */
+.dib .mf0{fill:#f6f3ec}
+.dib .mf1{fill:#2b5d5c}
+.dib .mf2{fill:#b8772f}
+.dib .mf3{fill:#171615}
+.tarjeta>svg.dib{background:#f6f3ec}
+:root[data-tema="oscuro"] .tarjeta>svg.dib,:root[data-tema="oscuro"] .seguir svg.dib{filter:brightness(.78)}
+@media (prefers-color-scheme:dark){:root:not([data-tema="claro"]) :is(.tarjeta>svg.dib,.seguir svg.dib){filter:brightness(.78)}}
+/* 4.4 · Título de Estrellas y Rosetas suelto sobre el papel, como el del Alcázar y la Alhambra (sin caja ni dibujo) */
+.banda{display:block;background:none;border:0;border-radius:0;padding:2px 0 0;margin:0}
+.banda h1{font:600 calc(25px * var(--esc,1))/1.15 Alegreya,Georgia,serif;margin:0}
+.banda p{margin:4px 0 0;color:var(--muted);opacity:1;font-size:calc(15px * var(--esc,1));max-width:620px}
+.ic-l,.tarjeta svg.ic-l,.galeria .tarjeta svg.ic-l{display:inline-block;width:1.05em;height:1.05em;vertical-align:-.15em;flex:none;background:none;border:0;border-radius:0}
+.tambien-lazo{display:inline-flex;align-items:center;gap:4px}
 
 /* --- «Seguir donde lo dejaste»: igual en la portada y en cada colección --- */
 .seguir{display:flex;align-items:center;gap:12px;background:var(--accent);color:var(--accent-t);border:0;border-radius:var(--r-l,16px);padding:10px 14px;margin:14px 0;text-decoration:none;min-height:60px}
@@ -53,9 +62,6 @@ svg.dib.mini-tinta .t0{stroke:#2a2620}
 .seguir>svg,.seguir .seguir-ic{width:48px;height:48px;flex:none;border-radius:var(--r-s,8px);background:#fffdf8;color:#1f1d1a;--d-tinta:#1f1d1a;--card:#fffdf8;--ink:#1f1d1a}
 
 /* --- Portada de cada colección: título y una línea; lo demás, abajo --- */
-.banda{padding:14px 18px;border-radius:var(--r-l,16px)}
-.banda p{margin:4px 0 0;font-weight:400;opacity:.95}
-.banda svg{width:84px;height:84px}
 .sobre-col{margin:0 0 8px;color:var(--muted)}
 
 /* --- Portada de Mosaicos: las cuatro colecciones en cuadrícula de 2 × 2 (cuatro en fila en pantallas anchas) --- */
@@ -369,8 +375,7 @@ button.acceso{font:inherit;text-align:left;cursor:pointer;width:100%}
 @media print{.barra-inf{display:none}}
 body.con-barra .ik-banner,body.con-barra .aviso-guardar{bottom:calc(78px + env(safe-area-inset-bottom))}
 /* 3.94 · Listas de Estrellas y Rosetas más cortas: el lugar en una línea y el dibujo algo menor en el móvil; y la vista en cuadrícula */
-@media (max-width:560px){.galeria .tarjeta{grid-template-columns:76px minmax(0,1fr)}.galeria .tarjeta>svg,.galeria .tarjeta>img{width:76px;height:76px}
-  .galeria .tarjeta .lugar{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}}
+@media (max-width:560px){.galeria .tarjeta .lugar{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}}
 .vista-lista{margin:10px 0 0}
 .galeria.cuadricula{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
 .galeria.cuadricula .tarjeta{grid-template-columns:1fr;text-align:center;justify-items:center;gap:6px;padding:10px 8px}
@@ -533,3 +538,8 @@ body:has(#materia[open]){overflow:hidden}
  #materia .mt-lista{grid-template-columns:1fr 1fr}
 }
 @media(max-width:359px){#materia .mt-lista{grid-template-columns:1fr}}
+
+/* 4.4 · Cabecera igual en todas las pantallas: el Glosario siempre como icono (con su nombre para el lector de pantalla) */
+#cab .btn-glo,#cab a#btn-glo.btn-pill{width:44px;min-width:44px;padding:0;border-radius:50%;display:inline-flex;align-items:center;justify-content:center}
+#cab .btn-glo .glo-ic,#cab #btn-glo .glo-ic{display:block;width:22px;height:22px}
+#cab .btn-glo .glo-txt,#cab #btn-glo .glo-txt{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}

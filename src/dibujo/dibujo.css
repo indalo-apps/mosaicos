@@ -76,7 +76,11 @@ details summary{min-height:44px;display:flex;align-items:center;cursor:pointer}
 label.fila{min-height:44px}label.fila input[type=checkbox]{width:28px;height:28px;flex:none}
 
 /* Kit 1.10 (Mosaicos 3.36): Mis pinturas, dominante y acento, comparar dos paletas */
-.kit-mas>summary{font-weight:600}
+.kit-mas>summary{font-weight:600;display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer;list-style:none}
+.kit-mas>summary::-webkit-details-marker{display:none}
+/* 4.4 · Los plegables de Pintar llevan la flecha de abrir, como los demás de la app */
+.kit-mas>summary::after{content:"";flex:none;margin-left:auto;width:9px;height:9px;border-right:2.5px solid currentColor;border-bottom:2.5px solid currentColor;transform:rotate(45deg) translate(-2px,-2px)}
+.kit-mas[open]>summary::after{transform:rotate(225deg) translate(-2px,-2px)}
 .kit-dos{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .kit-campo{display:grid;gap:4px;font-size:calc(14px * var(--esc))}
 .kit-campo select{min-height:44px;width:100%;font:inherit;padding:6px 8px;border-radius:var(--r-m,12px);border:1px solid var(--line);background:var(--card,#fff);color:var(--ink)}

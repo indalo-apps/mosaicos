@@ -149,6 +149,10 @@ button.peligro{border-color:#b5444b;color:#b5444b}
 .monu:hover{border-color:#b8b6ad}
 .monu-img svg{display:block;width:100%;height:110px}
 .monu-col{display:block;height:110px;background:var(--col) center/110px 110px repeat-x}
+/* 4.4 · Portadas de Estrellas y Rosetas pintadas con la paleta de los libros, como las del Alcázar y la Alhambra */
+.monu-col.monu-rep{background:#f6f3ec var(--col) center/auto 100% repeat-x}.monu-col.monu-cubre{background:#f6f3ec var(--col) center/cover no-repeat}
+:root[data-tema="oscuro"] :is(.monu-rep,.monu-cubre){filter:brightness(.78)}
+@media (prefers-color-scheme:dark){:root:not([data-tema="claro"]) :is(.monu-rep,.monu-cubre){filter:brightness(.78)}}
 .monu-txt{padding:12px 14px 14px;display:flex;flex-direction:column;gap:2px}
 .monu-txt h2{font:600 calc(24px * var(--esc,1))/1.1 Alegreya,Georgia,serif;margin:0}
 .monu-txt small{color:var(--muted);font-size:calc(14px * var(--esc,1))}
@@ -599,7 +603,7 @@ a.acceso::after{content:"";flex:none;width:9px;height:9px;margin-right:8px;borde
 /* «Empieza aquí»: el recorrido, destacado con borde grueso (no solo color) y antes de las colecciones */
 .accesos.accesos-inicio{margin:0 0 14px;border-top:0}
 .accesos-inicio .acceso{border:2px solid var(--ink);border-radius:var(--r-l,16px);padding:10px 12px;background:var(--card)}
-.empieza{display:inline-block;font:700 calc(12px * var(--esc,1))/1.2 "Alegreya Sans",system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;margin-bottom:2px}
+.empieza{display:inline-block;font:600 calc(13px * var(--esc,1))/1.2 "Alegreya Sans",system-ui,sans-serif;color:var(--accent);margin-bottom:2px}  /* 4.4: sin mayúsculas espaciadas */
 
 /* 3.98 · Buscador de patrones, filtros por estado y «Quiero dibujar» */
 .bus-acc{display:flex;align-items:center;gap:10px;min-height:48px;margin:0 0 14px;padding:0 16px;border:1px solid var(--muted);border-radius:var(--r-xl,22px);background:var(--card);color:var(--muted);text-decoration:none;font-weight:500}
@@ -652,3 +656,11 @@ a.acceso::after{content:"";flex:none;width:9px;height:9px;margin-right:8px;borde
 /* En oscuro el azulejo no deslumbra (como el papel de los dibujos desde la 4.1) */
 :root[data-tema="oscuro"] .portada .azulejo{filter:brightness(.78)}
 @media (prefers-color-scheme:dark){:root:not([data-tema="claro"]) .portada .azulejo{filter:brightness(.78)}}
+
+/* 4.4 · Iconos de Aprender y Herramientas: todos el mismo cuadro verde con el dibujo en claro (antes, seis colores de fondo distintos,
+   que es justo lo que la Guía pide evitar: ahora los distingue solo el dibujo) */
+.acc-ic-l{background:var(--accent)!important;color:var(--accent-t)!important}
+.acc-ic svg>rect:first-child,.acc-ic svg [fill="#1f5f5b"],.acc-ic svg [fill="#2f4fa3"],.acc-ic svg [fill="#c98b2b"],.acc-ic svg [fill="#7a5a2b"]{fill:var(--accent)}
+.acc-ic svg [fill="#fbf4e2"],.acc-ic svg [fill="#e2a93b"]{fill:var(--accent-t)}
+.acc-ic svg [stroke="#fbf4e2"],.acc-ic svg [stroke="#e2a93b"],.acc-ic svg [stroke="#7a5a2b"]{stroke:var(--accent-t)}
+.acc-ic svg [fill="#e2a93b"],.acc-ic svg [stroke="#e2a93b"]{opacity:.8}

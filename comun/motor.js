@@ -457,12 +457,13 @@ const TERMINAR = (function () {
     let r;
     if (suelto(pat)) r = { vb: VB, cuerpo: caras.map(c => camino(c, { x: 0, y: 0 })).join('') + bordeSVG(pat, 'fill="none" stroke="var(--line)" stroke-width="1" vector-effect="non-scaling-stroke"') + tintaFinal(pat).replace(/class="t0"/g, 'class="t0" style="stroke-width:1.5"') };
     else {
-      const h = pat.cinta ? 1 : 1.6, D = CARAS.desplazamientos(pat, h * 1.5 + 1.5 + alcRep(pat)); let o = '';
+      // 4.4: también la miniatura pintada respeta pat.miniR y pat.miniC (4.3.3), como la de líneas
+      const mr = pat.cinta ? 1 : (pat.miniR || 1.6), mc = pat.miniC || [0, 0], h = mr + Math.hypot(mc[0], mc[1]), D = CARAS.desplazamientos(pat, h * 1.5 + 1.5 + alcRep(pat)); let o = '';
       for (const d of D) for (const c of caras) if (cajaVe([c.caja[0] + d.x, c.caja[1] + d.x, c.caja[2] + d.y, c.caja[3] + d.y], h)) o += camino(c, d);
       const m = mosaico(pat, h);
       if (pat.cinta) o += (pat.cinta.o ? `<g class="cinta-g" style="--d-tinta:${pal ? pal.contorno : '#1f1d1a'};--cw:${f(pat.cinta.w + 2 * pat.cinta.o)}">${m}</g>` : '') + `<g class="cinta-g" style="--d-tinta:${pal ? pal.cinta : '#ffffff'};--cw:${f(pat.cinta.w)}">${m}</g>`;
       else o += m.replace(/class="t0"/g, 'class="t0" style="stroke-width:1.2"');
-      r = { vb: vb(h), cuerpo: o };
+      r = { vb: (pat.miniR || pat.miniC) && !pat.cinta ? `${f(mc[0] - mr)} ${f(mc[1] - mr)} ${f(2 * mr)} ${f(2 * mr)}` : vb(mr), cuerpo: o };
     }
     return llenaCache[pat.id] = r;
   }
@@ -525,13 +526,13 @@ const TERMINAR = (function () {
     const dif = p => p.nivel ? `<span><span aria-hidden="true">${PUN[p.nivel]}</span> Nivel ${p.nivel} · ${DIF[p.nivel]}</span>` : `<span><span aria-hidden="true">${PUN[p.dificultad]}</span> ${DIF[p.dificultad]}</span>`;
     const forma = p => suelto(p) ? (p.libro === 2 ? 'Rosetón suelto' : `Círculo en ${p.div} partes`) : COL.piezaTxt(p);
     main.innerHTML = `
-      <section class="banda"><div><h1>${esc(COL.nombre)}</h1><p>${esc(L.corto || L.texto)}</p></div>${miniLineas(portada).replace('class="dib"', 'class="dib" style="--d-tinta:var(--accent);color:var(--accent)"')}</section>
+      <section class="banda"><h1>${esc(COL.nombre)}</h1><p>${esc(L.corto || L.texto)}</p></section>
       ${u ? `<a class="seguir" href="#e/${u.id}/${EST.ultimo.etapa}">${mini(u)}<span><small>Seguir donde lo dejaste</small><b>${esc(u.nombre)}</b> · ${ETAPA[EST.ultimo.etapa] || 'Trazar'}${EST.ultimo.etapa === 'trazar' && PP(u.id).paso ? `, paso ${PP(u.id).paso} de ${u.pasos.length + (u.cintaTrazado && PP(u.id).acabado === 'lazo' ? 2 : 0)}` : ''}</span></a>` : ''}
       ${LB ? `<div class="libros-sel mt" role="group" aria-label="Libro">${Object.keys(LB).map(Number).map(k => `<button data-libro="${k}" aria-pressed="${k === libro}"><span class="lb-n">${LB[k].boton}</span><span class="lb-c">${PATS.filter(p => (p.libro || 1) === k).length} dibujos</span></button>`).join('')}</div>` : ''}
       <div class="ops vista-lista" role="group" aria-label="${tx('Ver la lista como', 'Show the list as')}"><button data-vl="lista" aria-pressed="${EST.vistaLista !== 'cuadricula'}">☰ ${tx('Lista', 'List')}</button><button data-vl="cuadricula" aria-pressed="${EST.vistaLista === 'cuadricula'}">▦ ${tx('Cuadrícula', 'Grid')}</button></div>
       ${grupos.map(([tit, gr]) => `<h2>${tit}</h2>
-      <ul class="galeria${EST.vistaLista === 'cuadricula' ? ' cuadricula' : ''}">${gr.map(p => `<li><a class="tarjeta" href="#e/${p.id}/${entrada(p)}">${mini(p)}<span><b><span class="num">${p.n}</span>${esc(p.nombre)}</b><span class="lugar">${esc(p.lugar)}, ${esc(p.ciudad)} · ${esc(COL.fechaLista(p))}</span>
-        <span class="datos">${COL.deMosaicos ? '' : `<span>${p.pasos.length} ${p.pasos.length === 1 ? 'paso' : 'pasos'}</span>`}<span>${esc(forma(p))}</span>${COL.deMosaicos ? '' : dif(p)}${p.cintaTrazado ? '<span class="tambien-lazo"><span aria-hidden="true">➰</span> También en lazo</span>' : ''}</span>${hechos(p.id)}</span></a></li>`).join('')}</ul>`).join('')}
+      <ul class="galeria${EST.vistaLista === 'cuadricula' ? ' cuadricula' : ''}">${gr.map(p => `<li><a class="tarjeta" href="#e/${p.id}/${entrada(p)}">${mini(p)}<span><b>${esc(p.nombre)}</b><span class="lugar">${esc(p.lugar)}, ${esc(p.ciudad)}</span>
+        <span class="datos">${COL.deMosaicos ? `<span>${esc(forma(p))}</span>` : dif(p)}${p.cintaTrazado ? '<span class="tambien-lazo"><svg class="ic-l" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="9" cy="12" r="5.5"/><path d="M13.2 8.4A5.5 5.5 0 1 1 13.2 15.6"/></svg> También en lazo</span>' : ''}</span>${hechos(p.id)}</span></a></li>`).join('')}</ul>`).join('')}
       ${COL.notaLista ? COL.notaLista(libro, lista) : ''}
       ${typeof HANKIN !== 'undefined' ? `<section class="consejos hk-sec"><h2>Explorar: el ángulo de las estrellas</h2><p class="sobre-col">Con una red de polígonos y un solo ángulo salen familias enteras de estrellas (método de Hankin). Mueve el ángulo y mira cómo se abren o se afilan. En «Tu estrella» eliges las puntas y te la llevas al papel.</p><div class="ops"><button id="btn-hankin">⭐ Explorar el ángulo</button><button id="btn-tu-estrella">✏️ Crea tu estrella</button></div></section>` : ''}
       <section class="consejos"><h2>Antes de empezar</h2>${L.corto ? `<p class="sobre-col">${esc(L.texto)}</p>` : ''}<ul>${COL.consejos(libro)}</ul></section>`;
@@ -587,7 +588,7 @@ const TERMINAR = (function () {
     const ET = [['proyecto', 'Tu papel'], ['trazar', 'Trazar'], ...(suelto(pat) ? [] : [['teselar', 'Teselar']]), ['papel', 'Calcar'], ['colorear', 'Pintar'], ['obra', 'Obra']];
     const HE = etapasHechas(pat);
     main.innerHTML = `
-      ${COL.deMosaicos ? `<div class="ficha-m"><h1>${esc(pat.nombre)}<span class="sub"><a class="mapa-l" href="https://www.google.com/maps/search/?api=1&amp;query=${encodeURIComponent(pat.lugar + ', ' + pat.ciudad)}" target="_blank" rel="noopener">${esc(pat.lugar)}, ${esc(pat.ciudad)}<span class="sr-only"> (ver en Google Maps)</span></a> · ${esc(COL.fechaFicha(pat))}</span></h1></div>` : `<div class="ficha">${mini(pat)}<div><h1>${esc(pat.nombre)}</h1><a class="mapa" href="https://www.google.com/maps/search/?api=1&amp;query=${encodeURIComponent(pat.lugar + ', ' + pat.ciudad)}" target="_blank" rel="noopener"><span class="pin" aria-hidden="true">📍</span><span><u>${esc(pat.lugar)}, ${esc(pat.ciudad)}</u> · ${esc(COL.fechaFicha(pat))}<span class="sr-only"> (ver en Google Maps)</span></span></a></div></div>`}
+      ${COL.deMosaicos ? `<div class="ficha-m"><h1>${esc(pat.nombre)}<span class="sub"><a class="mapa-l" href="https://www.google.com/maps/search/?api=1&amp;query=${encodeURIComponent(pat.lugar + ', ' + pat.ciudad)}" target="_blank" rel="noopener">${esc(pat.lugar)}, ${esc(pat.ciudad)}<span class="sr-only"> (ver en Google Maps)</span></a> · ${esc(COL.fechaFicha(pat))}</span></h1></div>` : `<div class="ficha">${mini(pat)}<div><h1>${esc(pat.nombre)}</h1><a class="mapa" href="https://www.google.com/maps/search/?api=1&amp;query=${encodeURIComponent(pat.lugar + ', ' + pat.ciudad)}" target="_blank" rel="noopener"><span class="pin" aria-hidden="true"><svg class="ic-l" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg></span><span><u>${esc(pat.lugar)}, ${esc(pat.ciudad)}</u> · ${esc(COL.fechaFicha(pat))}<span class="sr-only"> (ver en Google Maps)</span></span></a></div></div>`}
       <div class="etapas" role="tablist" aria-label="Etapas">${ET.map(([k, t], i) => `<button role="tab" id="et-${k}" aria-controls="etapa" aria-selected="${k === etapa}" tabindex="${k === etapa ? 0 : -1}" data-et="${k}"${HE[k] ? ' class="hecha"' : ''}><span class="n" aria-hidden="true">${HE[k] ? '✓' : i + 1}</span>${t}${HE[k] ? `<span class="sr-only"> (${tx('hecha', 'done')})</span>` : ''}</button>`).join('')}</div>
       ${etapa === 'trazar' ? `<p class="intro">${esc(pat.intro)}</p>` : ''}
       ${planObra(pat) ? '<p class="muted prog" id="prog" role="status"></p>' : ''}
@@ -1775,7 +1776,7 @@ const TERMINAR = (function () {
         <div class="mt-lista" role="group" aria-labelledby="mt-titulo">${nombres.map((n,i)=>'<button data-mat="'+i+'" aria-pressed="'+(i===tipo)+'"><span>'+n+'</span></button>').join('')}</div>
         <label><span>${tx('Brillo','Gloss')}</span><input type="range" min="0" max="100" value="${clamp(mem.b, 54)}"><output aria-hidden="true"></output></label>
         <label><span>${tx('Relieve','Relief')}</span><input type="range" min="0" max="100" value="${clamp(mem.r, 62)}"><output aria-hidden="true"></output></label>
-        <button class="prim mt-png" disabled>${tx('Guardar PNG','Save PNG')}</button>
+        <button class="prim mt-png" disabled>${tx('Guardar imagen','Save image')}</button>
         <div role="status"></div>
       </section>`;
       document.body.append(d);
@@ -1783,7 +1784,7 @@ const TERMINAR = (function () {
       const [brillo, relieve] = d.querySelectorAll('input'), [oBrillo, oRelieve] = d.querySelectorAll('output'), msg = q('[role=status]'), png = q('.mt-png'), full = q('.mt-ampliar');
       q('.mt-nombre').textContent = pat.nombre;
       canvas.setAttribute('aria-label',pat.nombre);
-      let fuente, zoom = 1, x = 0, y = 0, drag, timer, frame, previa, base, salida, campoV, campoB, tipoCalc = -1;
+      let fuente, zoom = 1, x = 0, y = 0, drag, timer, frame, previa, base, salida, campoV, campoB, tipoCalc = -1, region;
       const mandos = () => { brillo.disabled = relieve.disabled = tipo === 4; oBrillo.textContent = brillo.value; oRelieve.textContent = relieve.value; };
       mandos();
       const mover = () => {
@@ -1874,6 +1875,20 @@ const TERMINAR = (function () {
         }
         return mapa;
       }
+      // 4.6 · Cada pieza, su propio craquelado: se buscan las piezas (zonas del mismo color, unidas) y cada una toma el dibujo
+      // de grietas desde otro sitio. Así las grietas no cruzan las juntas ni se ve que se repiten cada 512 px. El fondo
+      // (una zona grande que toca el borde de la imagen) y las zonas muy pequeñas (líneas y bordes suavizados) van sin grietas.
+      function regiones(){
+        const w=canvas.width,h=canvas.height,n=w*h,a=base.data,lab=new Int32Array(n).fill(-1),pila=new Int32Array(n);
+        const ox=[],oy=[],sin=[];let k=0,s=7;const rnd=()=>((s=Math.imul(s,48271)>>>0)%512);
+        for(let p0=0;p0<n;p0++){ if(lab[p0]>=0) continue;
+          const c=p0*4,r=a[c],g=a[c+1],b=a[c+2];let top=0,cuenta=0,toca=false;pila[top++]=p0;lab[p0]=k;
+          while(top){const p=pila[--top];cuenta++;const x=p%w,y=(p-x)/w;if(x===0||y===0||x===w-1||y===h-1)toca=true;
+            const v=[x>0?p-1:-1,x<w-1?p+1:-1,y>0?p-w:-1,y<h-1?p+w:-1];
+            for(const q2 of v){ if(q2<0||lab[q2]>=0) continue; const d=q2*4; if(a[d]===r&&a[d+1]===g&&a[d+2]===b){lab[q2]=k;pila[top++]=q2;} } }
+          ox.push(rnd());oy.push(rnd());sin.push(cuenta<64||(toca&&cuenta>n*.15)||a[c+3]===0);k++; }
+        return {lab,ox,oy,sin};
+      }
       // Ruido suave (sin dibujo que se repita) para las aguadas de la acuarela
       const azar2=(a,b)=>{let n=(Math.imul(a,374761393)+Math.imul(b,668265263))|0;n=Math.imul(n^(n>>>13),1274126177);return ((n^(n>>>16))>>>0)/4294967296;};
       const liso=(u,v)=>{const a=Math.floor(u),b=Math.floor(v),fu=u-a,fv=v-b,su=fu*fu*(3-2*fu),sv=fv*fv*(3-2*fv),p=azar2(a,b),q2=azar2(a+1,b),r=azar2(a,b+1),s=azar2(a+1,b+1);return p+(q2-p)*su+(r-p)*sv+(p-q2-r+s)*su*sv;};
@@ -1882,6 +1897,7 @@ const TERMINAR = (function () {
         const w=canvas.width, h=canvas.height, n=w*h, paso=Math.max(1,Math.round(w/800)), l=previa;
         campoV=campoV||new Int16Array(n); campoB=campoB||new Uint8Array(n);
         if(!tipo && !grietas) grietas=craquelado();
+        if(!tipo && !region) region=regiones();
         const f1=5/w, f2=13/w, f3=37/w;
         let seed=501;
         const azar=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)-.5;
@@ -1894,7 +1910,8 @@ const TERMINAR = (function () {
             let v=0, b=0;
             if(tipo===0){
               const reflejo=Math.max(0,Math.sin(i*.007+j*.011+onda*.15+r*.09));
-              v=borde+22*r+5*onda+grietas[(j&511)*512+(i&511)]; b=.025+.21*reflejo**14;
+              const z=region.lab[p], gr=region.sin[z]?0:grietas[((j+region.oy[z])&511)*512+((i+region.ox[z])&511)];
+              v=borde+22*r+5*onda+gr; b=.025+.21*reflejo**14;
             } else if(tipo===1){
               const agua=(liso(i*f1,j*f1)-.5)*2.4+(liso(i*f2+7,j*f2+3)-.5)*1.2+(liso(i*f3+19,j*f3+11)-.5)*.6;
               b=.13+.055*agua; v=r*27+agua*6;
@@ -1934,9 +1951,10 @@ const TERMINAR = (function () {
         png.disabled=true;
         cancelAnimationFrame(frame); pintar();
         try {
-          const blob=await new Promise(ok=>canvas.toBlob(ok,'image/png'));
+          // 4.6: con grano (cerámica, acuarela, papel, madera) en JPG de calidad alta (un PNG pesaba unos 8 MB); el color plano, en PNG
+          const jpg=tipo!==4, blob=await new Promise(ok=>canvas.toBlob(ok,jpg?'image/jpeg':'image/png',.92));
           if(!blob) throw Error();
-          msg.textContent=await DIBUJO.entregar(blob,'mosaicos-'+pat.id+'-'+MAT[tipo]+'.png');
+          msg.textContent=await DIBUJO.entregar(blob,'mosaicos-'+pat.id+'-'+MAT[tipo]+(jpg?'.jpg':'.png'));
         } catch(e){msg.textContent=tx('No se pudo guardar.','Could not save.');}
         finally {png.disabled=false;}
       };
@@ -2127,8 +2145,8 @@ const TERMINAR = (function () {
     const s = 130 / Math.max(M.w, M.h), W = M.w * s, H = M.h * s, cx = M.cx * s, cy = M.cy * s, R = M.R * s, mm = M.m * s, f2 = v => +v.toFixed(1);
     return `<div class="papel-vista mt"><svg viewBox="-3 -3 ${f2(W + 6)} ${f2(H + 6)}" width="${f2(W + 6)}" height="${f2(H + 6)}" role="img" aria-label="Dónde va la circunferencia en tu papel: en el centro, con radio ${cm(M.R)}${M.cabe ? '' : '; la pieza no cabe entera'}">
       <rect width="${f2(W)}" height="${f2(H)}" fill="#fff" stroke="#8a8478"/><rect x="${f2(mm)}" y="${f2(mm)}" width="${f2(Math.max(0, W - 2 * mm))}" height="${f2(Math.max(0, H - 2 * mm))}" fill="none" stroke="#b9b2a5" stroke-dasharray="3 2"/>
-      <circle cx="${f2(cx)}" cy="${f2(cy)}" r="${f2(R)}" fill="none" stroke="#1f1d1a" stroke-width="1.2"/><path d="M${f2(cx - 4)} ${f2(cy)}h8M${f2(cx)} ${f2(cy - 4)}v8" stroke="#b3261e" stroke-width="1.2"/>
-      <line x1="0" y1="${f2(cy)}" x2="${f2(cx - 5)}" y2="${f2(cy)}" stroke="#b3261e" stroke-dasharray="2 2"/><line x1="${f2(cx)}" y1="0" x2="${f2(cx)}" y2="${f2(cy - 5)}" stroke="#b3261e" stroke-dasharray="2 2"/></svg></div>`;
+      <circle cx="${f2(cx)}" cy="${f2(cy)}" r="${f2(R)}" fill="none" stroke="#1f1d1a" stroke-width="1.2"/><path d="M${f2(cx - 4)} ${f2(cy)}h8M${f2(cx)} ${f2(cy - 4)}v8" stroke="#a8742a" stroke-width="1.2"/>
+      <line x1="0" y1="${f2(cy)}" x2="${f2(cx - 5)}" y2="${f2(cy)}" stroke="#a8742a" stroke-dasharray="2 2"/><line x1="${f2(cx)}" y1="0" x2="${f2(cx)}" y2="${f2(cy - 5)}" stroke="#a8742a" stroke-dasharray="2 2"/></svg></div>`;
   }
   // Medidas rotuladas sobre el dibujo de Trazar (1.15): el radio de cada circunferencia o arco del paso, con su abertura en cm,
   // y los lados de la pieza la primera vez que se trazan. Coordenadas del dibujo (radios); el texto, en cm de tu papel.
@@ -2269,7 +2287,7 @@ const TERMINAR = (function () {
         (que === 'numerada' ? (N0 => rellenosVista(N0, s) + `<g font-family="sans-serif" text-anchor="middle" dominant-baseline="central" fill="#1f1d1a">${N0.nums.map(q => numVista(q, s)).join('')}</g>`)(numerosPapel(pat, M)) : '') +
         (M.obra ? ((L4) => L4.length ? `<path d="${L4.map(([a, b, c, d]) => `M${(a * s).toFixed(2)} ${(b * s).toFixed(2)}L${(c * s).toFixed(2)} ${(d * s).toFixed(2)}`).join('')}" fill="none" stroke="#1f1d1a" stroke-width="1"/>` : '')(obraMarco(pat, M.obra).lineas) : '') +
         `<g transform="translate(${M.cx * s} ${M.cy * s}) scale(${M.R * s})" style="--d-cons:#a39d91;--d-tinta:#1f1d1a;--d-fondo:#fff" class="dib">${g}</g>` +
-        (esCinta ? '' : `<path d="M${M.cx * s - 4} ${M.cy * s}h8M${M.cx * s} ${M.cy * s - 4}v8" stroke="#b3261e" stroke-width="1.2"/>` + DIBUJO.radioEnVista(M.cx * s, M.cy * s, M.R * s, `R ${cm(M.R)}`)));
+        (esCinta ? '' : `<path d="M${M.cx * s - 4} ${M.cy * s}h8M${M.cx * s} ${M.cy * s - 4}v8" stroke="#a8742a" stroke-width="1.2"/>` + DIBUJO.radioEnVista(M.cx * s, M.cy * s, M.R * s, `R ${cm(M.R)}`)));
     }
     const dibujar = (doc, M) => {
       const ps = pat.pasos, X = p => M.cx + p.x * M.R, Y = p => M.cy - p.y * M.R, poner = (e, g, w) => DIBUJO.poner(doc, e, X, Y, M.R, g, w);
@@ -2387,11 +2405,11 @@ const TERMINAR = (function () {
           let gu = ''; if (st.guias !== false) pintarGuias(T, (a, b, c, d) => { gu += `<line x1="${f(a * s)}" y1="${f(b * s)}" x2="${f(c * s)}" y2="${f(d * s)}"/>`; }, (x, y, r) => { gu += `<circle cx="${f(x * s)}" cy="${f(y * s)}" r="${f(r * s)}"/>`; });
           if (que === 'numerada') { const N0 = numerosPapel(pat, M); return rellenosVista(N0, s) + lnP(T.tinta, 'stroke="#1f1d1a" stroke-width=".8" stroke-linecap="round"') + `<g font-family="sans-serif" text-anchor="middle" dominant-baseline="central" fill="#1f1d1a">${N0.nums.map(q => numVista(q, s)).join('')}</g>` + mc; }
           // 3.17: el borde de cada pieza, grueso y a trazos (se distingue por grosor, no por color); las cruces, finas y por debajo
-          return (gu ? `<g class="guias" fill="none" stroke="#b3261e" stroke-width=".6" opacity=".55">${gu}</g>` : '') + lnP(T.tinta, 'stroke="#1f1d1a" stroke-width=".8" stroke-linecap="round"') + T.bordes.map(r => ln(r, 'class="borde-pieza" stroke="#57514a" stroke-width="2.2" stroke-dasharray="6 3.5" stroke-linecap="butt"')).join('') + mc;
+          return (gu ? `<g class="guias" fill="none" stroke="#a8742a" stroke-width="1" opacity=".85">${gu}</g>` : '') + lnP(T.tinta, 'stroke="#1f1d1a" stroke-width=".8" stroke-linecap="round"') + T.bordes.map(r => ln(r, 'class="borde-pieza" stroke="#57514a" stroke-width="2.2" stroke-dasharray="6 3.5" stroke-linecap="butt"')).join('') + mc;
         }
         if (!ok) return '';
         return `<g transform="translate(${cx} ${cy}) scale(${R})" style="--d-cons:#a39d91;--d-tinta:#1f1d1a" class="dib">${g}</g>
-        <path d="M${cx - 6} ${cy}h12M${cx} ${cy - 6}v12" stroke="#b3261e" stroke-width="1.5"/>` + DIBUJO.radioEnVista(cx, cy, R, `R ${cm(M.R)}`);
+        <path d="M${cx - 6} ${cy}h12M${cx} ${cy - 6}v12" stroke="#a8742a" stroke-width="1.5"/>` + DIBUJO.radioEnVista(cx, cy, R, `R ${cm(M.R)}`);
       });
     }
     // La plantilla, en cm del papel: el mosaico repetido o la pieza en el centro
@@ -2989,7 +3007,7 @@ const TERMINAR = (function () {
       extra = (P.redonda ? `<circle cx="${k((a + c) / 2)}" cy="${k((b + d) / 2)}" r="${k(P.vw / 2)}" ${raya}/>` : `<rect x="${k(vx)}" y="${k(vy)}" width="${k(P.vw)}" height="${k(P.vh)}" ${raya}/>`)
         + `<text x="${k(P.redonda ? (a + c) / 2 : vx + P.vw - 0.3)}" y="${k(d + Math.min(P.e, 1.2) * 0.75 + 0.2)}" font-size="0.55" text-anchor="${P.redonda ? 'middle' : 'end'}" fill="#7a756b" font-style="italic">${esc(tx('firma', 'signature'))}</text>`;
       if (F.pauta) extra += `<g stroke="#8d877b" stroke-width="0.03">${F.pauta.lineas.map(lin).join('')}</g>`;
-      if (op.control && op.control.puntos) extra += Object.entries(op.control.puntos).map(([n, [x, y]]) => `<g stroke="#b3261e" stroke-width="0.09"><line x1="${k(x - 0.45)}" y1="${k(y)}" x2="${k(x + 0.45)}" y2="${k(y)}"/><line x1="${k(x)}" y1="${k(y - 0.45)}" x2="${k(x)}" y2="${k(y + 0.45)}"/></g><text x="${k(x + 0.3)}" y="${k(y - 0.3)}" font-size="0.9" font-weight="700" fill="#b3261e" stroke="#fffdf8" stroke-width="0.18" paint-order="stroke">${n}</text>`).join('');
+      if (op.control && op.control.puntos) extra += Object.entries(op.control.puntos).map(([n, [x, y]]) => `<g stroke="#a8742a" stroke-width="0.14"><line x1="${k(x - 0.45)}" y1="${k(y)}" x2="${k(x + 0.45)}" y2="${k(y)}"/><line x1="${k(x)}" y1="${k(y - 0.45)}" x2="${k(x)}" y2="${k(y + 0.45)}"/></g><text x="${k(x + 0.3)}" y="${k(y - 0.3)}" font-size="0.9" font-weight="700" fill="#8a5c1c" stroke="#fffdf8" stroke-width="0.18" paint-order="stroke">${n}</text>`).join('');
     }
     // El rótulo escrito (si lo hay), sobre el renglón de base, a un tamaño que quepa en la banda
     const rotulo = F.pauta && G.o.rotTxt ? (() => { const tam = Math.min(F.pauta.altoOjo * 2.2, (F.caja[2] - F.caja[0] - 1) / Math.max(1, String(G.o.rotTxt).length) * 2.1); return `<text x="${k((F.caja[0] + F.caja[2]) / 2)}" y="${k(F.pauta.base)}" font-size="${k(tam)}" text-anchor="middle" font-style="italic" font-family="Georgia, 'Times New Roman', serif" fill="${F.tinta}" translate="no">${esc(G.o.rotTxt)}</text>`; })() : '';

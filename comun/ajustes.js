@@ -5,6 +5,7 @@
    herramientas/version.js añade aquí cada versión (en español y en inglés). */
 const NOV=(function(){
   const NOVEDADES_EN=[
+    ["4.3.2",["🎯 The icons of “Twelve-pointed stars” and “Wheels of twelve zafates” (Alhambra) now have the star in the centre; it used to be cut off at the bottom"]],
     ["4.3.1",["🖼️ Finishes: the “See finishes” button is now in Paint › Export, next to “Save image”","⚡ Gloss and Relief respond instantly; watercolour looks like a wash and wood keeps your colours","↩️ The viewer remembers the finish you chose, and “back” closes it without leaving Paint","🏠 Home: a larger title and the tile in the colours of the Alcázar, softer in dark mode"]],
     ["4.3",["🏛️ The app is now called “Mosaicos with ruler and compass” and has a new home banner: a tile drawn with a compass and then glazed","🖼️ Finishes viewer in Paint: your drawing in ceramic, watercolour, paper or wood, with zoom, full screen and PNG","📱 On iPad and desktop, the four collections in one row"]],
     ["4.2",["🎯 Selected items are now marked in just two ways: views (stages, tabs, steps) are filled green; objects (palette, collection) get a thick border and ✓","▶️ Trace: “Tiling / Module” is now a small switch below the drawing; the only large button is “Start”"]],
@@ -160,6 +161,7 @@ const NOV=(function(){
     ["1.1",["📲 Installs on your phone like an app","📶 Works offline","🔄 Updates itself"]],
   ];
   const NOVEDADES_ES=[
+    ["4.3.2",["🎯 Los iconos de «Estrellas de doce» y «Ruedas de doce zafates» (Alhambra) llevan ahora la estrella en el centro; antes salía cortada abajo"]],
     ["4.3.1",["🖼️ Acabados: el botón «Ver acabados» está ahora en Pintar › Exportar, junto a «Guardar imagen»","⚡ Brillo y Relieve responden al momento; la acuarela parece una aguada y la madera respeta tus colores","↩️ El visor recuerda el acabado elegido, y «atrás» lo cierra sin salir de Pintar","🏠 Portada: el título más grande y el azulejo con los colores del Alcázar, más suave en oscuro"]],
     ["4.3",["🏛️ La app se llama ahora «Mosaicos con regla y compás» y estrena portada: un azulejo que se traza con compás y luego se esmalta","🖼️ Visor de acabados en Pintar: tu dibujo en cerámica, acuarela, papel o madera, con zoom, pantalla completa y PNG","📱 En el iPad y el ordenador, las cuatro colecciones en una fila"]],
     ["4.2",["🎯 Lo elegido se marca de dos maneras y nada más: las vistas (etapas, pestañas, pasos), rellenas de verde; los objetos (paleta, colección), con borde grueso y ✓","▶️ Trazar: «Mosaico / Módulo» es ahora un selector pequeño al pie del dibujo; el único botón grande es «Empezar»"]],

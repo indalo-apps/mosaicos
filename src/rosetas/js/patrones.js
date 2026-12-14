@@ -244,7 +244,7 @@ const PATRONES = (function () {
     const L6a = cortada(C2, 120, [seg(P(-1.2, h), P(1.2, h)), seg(P(-1.2, -1.2), P(1.2, -1.2))].concat([seg(P(1.2, -1.2), P(1.2, 1.2))]));
     const ink = n => ({ libre: true, tinta: de(SAMA['p' + n]), cuadros: ext(SAMA['p' + n]) });
     L.push({
-      id: 'samarcanda', casiIguales: 0.05, n: 5, nombre: 'Doce del imán Bujari', lugar: 'Imán Bujari', ciudad: 'Samarcanda', fecha: 'enero de 2024', pack: '#SMPJan24',
+      id: 'samarcanda', miniR: 1.1, miniC: [-0.8, -0.8], casiIguales: 0.05, n: 5, nombre: 'Doce del imán Bujari', lugar: 'Imán Bujari', ciudad: 'Samarcanda', fecha: 'enero de 2024', pack: '#SMPJan24',
       div: 12, giro: 0, dificultad: 3, radio: 8, vista: 1.17, vistaRep: 2.1,
       pieza: 'rectángulo', borde: poli(rect, true),
       rep: { v1: P(4 * w, 0), v2: P(2 * w, 2 * h), copias: [[1, 0, 0, 1, 0, 0], [-1, 0, 0, 1, 2 * w, 0]] },
@@ -310,7 +310,7 @@ const PATRONES = (function () {
     const ext = L => L.flatMap(t => [P(t[0], t[1]), P(t[2], t[3])]);
     const pasoT = (n, txt) => ({ txt, tinta: de(CAIRO['p' + n]), cuadros: ext(CAIRO['p' + n]) });
     L.push({
-      id: 'el-cairo', n: 6, nombre: 'Doce y seis de Al-Rifa’i', lugar: 'Mezquita de Al-Rifa’i', ciudad: 'El Cairo', fecha: 'abril de 2024', pack: '#SMPApr24',
+      id: 'el-cairo', miniR: 0.8, n: 6, nombre: 'Doce y seis de Al-Rifa’i', lugar: 'Mezquita de Al-Rifa’i', ciudad: 'El Cairo', fecha: 'abril de 2024', pack: '#SMPApr24',
       div: 6, giro: 60, dificultad: 3, radio: 10, vista: 1.36, vistaRep: 2.1,
       pieza: 'hexágono', borde: poli(hex, true), rep: { v1: P(1.5, S3 / 2), v2: P(1.5, -S3 / 2) },
       intro: 'Una roseta de doce pétalos en un hexágono que se repite. Todo con compás y regla.',
@@ -378,7 +378,7 @@ const PATRONES = (function () {
     const ext = L => L.flatMap(t => [P(t[0], t[1]), P(t[2], t[3])]);
     const pasoT = (n, txt) => ({ txt, tinta: de(MAGH['p' + n]), cuadros: ext(MAGH['p' + n]) });
     L.push({
-      id: 'magrebi', n: 7, nombre: 'Cuatro del Magreb', lugar: 'Magreb (sin ejemplo conocido)', ciudad: 'Libro de Bujará', fecha: 'septiembre de 2026', pack: '2026 09',
+      id: 'magrebi', miniR: 1.1, n: 7, nombre: 'Cuatro del Magreb', lugar: 'Magreb (sin ejemplo conocido)', ciudad: 'Libro de Bujará', fecha: 'septiembre de 2026', pack: '2026 09',
       div: 8, giro: 90, dificultad: 2, radio: 7, vista: 1.36, vistaRep: 2.4,
       pieza: 'cuadrado', borde: poli(sq, true), rep: { v1: P(2, 0), v2: P(0, 2) },
       intro: 'Dos estrellas de ocho que se superponen, con estrellas de cuatro entre ellas. Un cuadrado que se repite.',

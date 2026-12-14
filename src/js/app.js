@@ -19,7 +19,10 @@ const MINI={},VMINI=(document.querySelector('meta[name="app-version"]')||{}).con
 // 4.3.2 · Esquina del cuadrado que se enseña en las miniaturas (galería, «Seguir», recorrido y «Mis dibujos»). Si el módulo es más alto
 // que ancho (los de red hexagonal: Estrellas de doce de los Arrayanes y Ruedas de doce zafates), el cuadrado va centrado en su altura;
 // antes se cogía el de arriba y la estrella quedaba cortada en el borde de abajo.
-function recorteMini(p,l){const [x0,y0,,h]=p.vistas.mod;return [x0,y0+Math.max(0,(h-l)/2)];}
+// 4.3.3 · MINI_C: el punto que va en el centro del icono cuando el recorte normal deja la pieza principal cortada en un borde
+// (Octógonos y estrellas de cuatro: un octógono; Estrellas de ocho y llaves: una estrella de ocho).
+const MINI_C={octogonos:[36,36],mexuar:[36,36]};
+function recorteMini(p,l){const c=MINI_C[p.id];if(c)return [c[0]-l/2,c[1]-l/2];const [x0,y0,,h]=p.vistas.mod;return [x0,y0+Math.max(0,(h-l)/2)];}
 function miniatura(p){if(MINI[p.id])return MINI[p.id];const kk='mosaicos-mini-'+VMINI+'-'+p.id;
   try{const g=localStorage.getItem(kk);if(g)return MINI[p.id]=g;}catch(e){}
   const d=datos(p),pal=Object.values(p.paletas)[0],[,,w,h]=p.vistas.mod,l=Math.min(w,h)*(tiposPieza(p)<=3?2:1),[x0,y0]=recorteMini(p,l); // 3.10: si el módulo tiene pocas piezas (Octógonos), se ven 2 × 2 para que se reconozca el mosaico

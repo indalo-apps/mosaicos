@@ -92,7 +92,7 @@ const AXE = fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
   ok(await p.evaluate(() => { const t = document.querySelector('.pp-pest').getBoundingClientRect().bottom, d = document.getElementById('pp-pincel').getBoundingClientRect().top; return d >= t - 1 && d - t < 40; }), 'Al cambiar de pestaña desde abajo, se ve su principio');
 
   // La pestaña elegida no depende solo del color: negrita y raya gruesa debajo
-  ok(await p.evaluate(() => { const s = getComputedStyle(document.querySelector('.pp-pest [aria-selected=true]')), o = getComputedStyle(document.querySelector('.pp-pest [aria-selected=false]')); return +s.fontWeight >= 700 && +o.fontWeight < 700 && /inset/.test(s.boxShadow); }), 'La pestaña elegida va en negrita y con una raya gruesa (no solo de color)');
+  ok(await p.evaluate(() => { const s = getComputedStyle(document.querySelector('.pp-pest [aria-selected=true]')), o = getComputedStyle(document.querySelector('.pp-pest [aria-selected=false]')); return +s.fontWeight >= 700 && +o.fontWeight < 700 && s.backgroundColor !== o.backgroundColor && s.backgroundColor === getComputedStyle(document.querySelector('.etapas [aria-selected=true]')).backgroundColor; }), 'La pestaña elegida va en negrita y rellena, como la etapa elegida (4.2)');
   ok(await p.evaluate(() => [...document.querySelectorAll('.pp-pest [role=tab]')].every(x => x.getBoundingClientRect().height >= 44)), 'Pestañas de 44 px o más');
 
   // axe en claro y en oscuro, en cada pestaña

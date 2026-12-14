@@ -632,3 +632,19 @@ body.con-barra .ik-banner,body.con-barra .aviso-guardar{bottom:calc(78px + env(s
 /* En oscuro, el papel de los dibujos del Alcázar y la Alhambra no deslumbra: algo más apagado (Pintar y la prueba de valores no cambian) */
 :root[data-tema="oscuro"] :is(#tzsvg,#ob-vista svg,.ob-pared,.ob-cerca svg){filter:brightness(.86)}
 @media (prefers-color-scheme:dark){:root:not([data-tema="claro"]) :is(#tzsvg,#ob-vista svg,.ob-pared,.ob-cerca svg){filter:brightness(.86)}}
+
+/* ── 4.2 · Una sola forma de «elegido» y un solo botón principal en Trazar ── */
+/* A) Elegir una VISTA (etapas, pestañas, Lista/Cuadrícula, pasos, Mosaico/Módulo): relleno del color de la app, letra en negrita.
+      Las pestañas de dentro de cada etapa dejan la tarjeta blanca con raya y pasan a ir rellenas, como las etapas. */
+.pp-pest button[aria-selected="true"]{background:var(--accent);color:var(--accent-t);font-weight:700;box-shadow:none}
+/* B) Elegir un OBJETO (paleta, colección o libro, acabado): fondo de tarjeta, borde grueso de 2,5 px y ✓ (grosor y marca, no relleno) */
+.paletas button[aria-pressed="true"],.libros-sel button[aria-pressed="true"]{background:var(--card);color:var(--ink);border-color:var(--accent);box-shadow:inset 0 0 0 1.5px var(--accent)}
+.libros-sel button[aria-pressed="true"]{font-weight:700}
+.acabado-ops button[aria-pressed="true"]{border:1px solid var(--accent);padding:8px 6px 10px;box-shadow:inset 0 0 0 1.5px var(--accent)}
+.acabado-ops button[aria-pressed="true"]::after{color:var(--accent)}
+/* C) Trazar · «Mosaico / Módulo» deja de ser un bloque del tamaño de «Empezar»: selector pequeño de dos partes al pie del dibujo (dentro de su marco, sin taparlo) */
+.vista-obj{display:flex;width:fit-content;gap:0;margin:8px auto 0;padding:2px;background:var(--paper);border:1px solid var(--line);border-radius:999px}
+.vista-obj[hidden]{display:none}
+.vista-obj button{position:relative;min-height:32px;min-width:0;padding:2px 12px;border:0;border-radius:999px;background:transparent;color:var(--ink);font-size:min(calc(13px * var(--esc,1)),17px);font-weight:500;line-height:1.1;box-shadow:none;white-space:nowrap}
+.vista-obj button::after{content:"";position:absolute;inset:-8px -2px}  /* zona de toque de 44 px aunque el botón se vea pequeño */
+.vista-obj button.on{background:var(--accent);color:var(--accent-t);font-weight:700}

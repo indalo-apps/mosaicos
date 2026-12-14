@@ -200,10 +200,10 @@ function medPaso(){const el=document.getElementById('stepm');if(!el)return;
 let vistaObj='mosaico'; // 3.54: en el objetivo, «Mosaico» (2 × 2) o «Módulo» (la pieza que se repite, grande)
 function pintarVistaObj(){
   let g=document.getElementById('vista-obj');
-  if(!g){const m=document.getElementById('metodo');if(!m)return;g=document.createElement('div');g.className='ops metodo';g.id='vista-obj';g.setAttribute('role','group');g.setAttribute('aria-label',tr('Qué ver del objetivo','What to see of the goal'));
-    g.innerHTML=`<button type="button" data-vo="mosaico">▦ ${tr('Mosaico','Tiling')}</button><button type="button" data-vo="modulo">◻ ${tr('Módulo','Module')}</button>`;
+  if(!g){const m=document.querySelector('#tab-trazado .stage');if(!m)return;g=document.createElement('div');g.className='vista-obj';g.id='vista-obj';g.setAttribute('role','group');g.setAttribute('aria-label',tr('Qué ver del objetivo','What to see of the goal'));
+    g.innerHTML=`<button type="button" data-vo="mosaico">${tr('Mosaico','Tiling')}</button><button type="button" data-vo="modulo">${tr('Módulo','Module')}</button>`;
     g.addEventListener('click',e=>{const b=e.target.closest('[data-vo]');if(!b)return;vistaObj=b.dataset.vo;show();b.focus();});
-    m.parentNode.insertBefore(g,m);}
+    const d=document.getElementById('tzsvg');m.insertBefore(g,d?d.nextSibling:null);} // 4.2: al pie del dibujo, dentro de su marco y pequeño; el único bloque grande es «Empezar»
   g.hidden=!(step===0&&!MODO.c);
   g.querySelectorAll('[data-vo]').forEach(b=>{const on=b.dataset.vo===vistaObj;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);});}
 let tinta=false; // v2.18: «Entintar» enseña qué se repasa con tinta; cualquier cambio de paso vuelve al trazado

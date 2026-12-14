@@ -45,7 +45,7 @@ jobs:
     steps:
       - uses: actions/checkout@v5
       - name: Quitar lo que no hace falta en la web
-        run: rm -rf src herramientas pruebas .github package.json package-lock.json
+        run: rm -rf src herramientas pruebas servidor .github package.json package-lock.json
       - uses: actions/upload-pages-artifact@v4
         with: { path: . }
       - id: despliegue

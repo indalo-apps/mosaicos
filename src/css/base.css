@@ -678,3 +678,9 @@ a.acceso::after{content:"";flex:none;width:9px;height:9px;margin-right:8px;borde
 .gc-lado:focus{outline:none}
 :root[data-tema="oscuro"] .gc-marco{filter:brightness(.86)}
 @media (prefers-color-scheme:dark){:root:not([data-tema="claro"]) .gc-marco{filter:brightness(.86)}}
+
+/* 4.6 · Sincronizar entre dispositivos (Ajustes) */
+#aj-nube input[type=password],#aj-nube input[type=url]{width:100%;min-height:44px;box-sizing:border-box;padding:8px 12px;border:1px solid var(--line);border-radius:var(--r-m,12px);background:var(--card);color:var(--ink);font:inherit;margin-top:6px}
+#aj-nube .campo{display:block;margin-top:8px}
+#aj-nube details>summary{min-height:44px;display:flex;align-items:center;cursor:pointer}
+.nube-aviso{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:10px 16px;border-radius:var(--r-l,16px);z-index:60;max-width:90vw}

@@ -7,7 +7,7 @@
   Mosaicos · Lacería con regla y compás (Real Alcázar de Sevilla y la Alhambra)
   © 2026 Carlos Moreno Otto. Todos los derechos reservados.
 -->
-<meta name="app-version" content="4.1">
+<meta name="app-version" content="4.2">
 <meta name="theme-color" content="#1f5f5b" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#15191a" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1226,6 +1226,22 @@ body.con-barra .ik-banner,body.con-barra .aviso-guardar{bottom:calc(78px + env(s
 /* En oscuro, el papel de los dibujos del Alcázar y la Alhambra no deslumbra: algo más apagado (Pintar y la prueba de valores no cambian) */
 :root[data-tema="oscuro"] :is(#tzsvg,#ob-vista svg,.ob-pared,.ob-cerca svg){filter:brightness(.86)}
 @media (prefers-color-scheme:dark){:root:not([data-tema="claro"]) :is(#tzsvg,#ob-vista svg,.ob-pared,.ob-cerca svg){filter:brightness(.86)}}
+
+/* ── 4.2 · Una sola forma de «elegido» y un solo botón principal en Trazar ── */
+/* A) Elegir una VISTA (etapas, pestañas, Lista/Cuadrícula, pasos, Mosaico/Módulo): relleno del color de la app, letra en negrita.
+      Las pestañas de dentro de cada etapa dejan la tarjeta blanca con raya y pasan a ir rellenas, como las etapas. */
+.pp-pest button[aria-selected="true"]{background:var(--accent);color:var(--accent-t);font-weight:700;box-shadow:none}
+/* B) Elegir un OBJETO (paleta, colección o libro, acabado): fondo de tarjeta, borde grueso de 2,5 px y ✓ (grosor y marca, no relleno) */
+.paletas button[aria-pressed="true"],.libros-sel button[aria-pressed="true"]{background:var(--card);color:var(--ink);border-color:var(--accent);box-shadow:inset 0 0 0 1.5px var(--accent)}
+.libros-sel button[aria-pressed="true"]{font-weight:700}
+.acabado-ops button[aria-pressed="true"]{border:1px solid var(--accent);padding:8px 6px 10px;box-shadow:inset 0 0 0 1.5px var(--accent)}
+.acabado-ops button[aria-pressed="true"]::after{color:var(--accent)}
+/* C) Trazar · «Mosaico / Módulo» deja de ser un bloque del tamaño de «Empezar»: selector pequeño de dos partes al pie del dibujo (dentro de su marco, sin taparlo) */
+.vista-obj{display:flex;width:fit-content;gap:0;margin:8px auto 0;padding:2px;background:var(--paper);border:1px solid var(--line);border-radius:999px}
+.vista-obj[hidden]{display:none}
+.vista-obj button{position:relative;min-height:32px;min-width:0;padding:2px 12px;border:0;border-radius:999px;background:transparent;color:var(--ink);font-size:min(calc(13px * var(--esc,1)),17px);font-weight:500;line-height:1.1;box-shadow:none;white-space:nowrap}
+.vista-obj button::after{content:"";position:absolute;inset:-8px -2px}  /* zona de toque de 44 px aunque el botón se vea pequeño */
+.vista-obj button.on{background:var(--accent);color:var(--accent-t);font-weight:700}
 </style>
 <style>
 /* ===== 3.54 · Utilidades (tamaños de papel, calculadora de módulos, escalador y plantilla a tamaño real) ===== */
@@ -4423,10 +4439,10 @@ function medPaso(){const el=document.getElementById('stepm');if(!el)return;
 let vistaObj='mosaico'; // 3.54: en el objetivo, «Mosaico» (2 × 2) o «Módulo» (la pieza que se repite, grande)
 function pintarVistaObj(){
   let g=document.getElementById('vista-obj');
-  if(!g){const m=document.getElementById('metodo');if(!m)return;g=document.createElement('div');g.className='ops metodo';g.id='vista-obj';g.setAttribute('role','group');g.setAttribute('aria-label',tr('Qué ver del objetivo','What to see of the goal'));
-    g.innerHTML=`<button type="button" data-vo="mosaico">▦ ${tr('Mosaico','Tiling')}</button><button type="button" data-vo="modulo">◻ ${tr('Módulo','Module')}</button>`;
+  if(!g){const m=document.querySelector('#tab-trazado .stage');if(!m)return;g=document.createElement('div');g.className='vista-obj';g.id='vista-obj';g.setAttribute('role','group');g.setAttribute('aria-label',tr('Qué ver del objetivo','What to see of the goal'));
+    g.innerHTML=`<button type="button" data-vo="mosaico">${tr('Mosaico','Tiling')}</button><button type="button" data-vo="modulo">${tr('Módulo','Module')}</button>`;
     g.addEventListener('click',e=>{const b=e.target.closest('[data-vo]');if(!b)return;vistaObj=b.dataset.vo;show();b.focus();});
-    m.parentNode.insertBefore(g,m);}
+    const d=document.getElementById('tzsvg');m.insertBefore(g,d?d.nextSibling:null);} // 4.2: al pie del dibujo, dentro de su marco y pequeño; el único bloque grande es «Empezar»
   g.hidden=!(step===0&&!MODO.c);
   g.querySelectorAll('[data-vo]').forEach(b=>{const on=b.dataset.vo===vistaObj;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);});}
 let tinta=false; // v2.18: «Entintar» enseña qué se repasa con tinta; cualquier cambio de paso vuelve al trazado
@@ -6918,6 +6934,7 @@ if (typeof module !== 'undefined') module.exports = { CAJA };
    herramientas/version.js añade aquí cada versión (en español y en inglés). */
 const NOV=(function(){
   const NOVEDADES_EN=[
+    ["4.2",["🎯 Selected items are now marked in just two ways: views (stages, tabs, steps) are filled green; objects (palette, collection) get a thick border and ✓","▶️ Trace: “Tiling / Module” is now a small switch below the drawing; the only large button is “Start”"]],
     ["4.1",["The selected option looks the same across the app, in green: List and Grid, Mosaic and Module, the step numbers and the “Your paper” options are no longer black","Draw: the drawing’s title outweighs the step title, “Goal” no longer appears twice and each step’s line is thicker than what is already drawn","My drawings: each card shows where you are (Draw, Paint, On paper), and the empty screen has its eight-pointed star","Artwork › See it: the picture “up close”, with its moulding, bevelled mat and shadow on the wall","Dark mode: the paper of the Alcázar and Alhambra drawings is no longer pure white"]],
     ["4.0",["🛍️ Pack to sell on Etsy (Transfer › Export): a ZIP with the colouring sheet in A4 and US Letter, the paint-by-number sheet, the SVG files for Cricut and laser, the bookmark, two listing images and a README with the licence, in Spanish and English"]],
     ["3.99.1",["A lighter home screen, a larger drawing on portrait tablets and controls next to the drawing on phones. Larger colour swatches and three project phases."]],
@@ -7070,6 +7087,7 @@ const NOV=(function(){
     ["1.1",["📲 Installs on your phone like an app","📶 Works offline","🔄 Updates itself"]],
   ];
   const NOVEDADES_ES=[
+    ["4.2",["🎯 Lo elegido se marca de dos maneras y nada más: las vistas (etapas, pestañas, pasos), rellenas de verde; los objetos (paleta, colección), con borde grueso y ✓","▶️ Trazar: «Mosaico / Módulo» es ahora un selector pequeño al pie del dibujo; el único botón grande es «Empezar»"]],
     ["4.1",["Lo elegido se marca igual en toda la app, con el verde: Lista y Cuadrícula, Mosaico y Módulo, los números de paso y las opciones de «Tu papel» ya no van en negro","Trazar: el título del dibujo pesa más que el del paso, «Objetivo» ya no sale dos veces y la línea de cada paso va más gruesa que lo ya trazado","Mis dibujos: cada tarjeta enseña por dónde vas (Trazar, Pintar, En papel), y la pantalla vacía lleva su estrella de ocho","Obra › Verla: el cuadro «de cerca», con su moldura, su paspartú biselado y su sombra en la pared","Modo oscuro: el papel de los dibujos del Alcázar y la Alhambra ya no va en blanco puro"]],
     ["4.0",["🛍️ Paquete para vender en Etsy (Calcar › Exportar): un ZIP con la lámina en A4 y Carta, la numerada, los SVG para Cricut y láser, el marcapáginas, dos imágenes para el anuncio y un LEEME con la licencia, en castellano e inglés"]],
     ["3.99.1",["Portada más ligera, trazado ampliado en tableta vertical y controles junto al dibujo en móvil. Paletas más grandes y obra organizada en tres fases."]],

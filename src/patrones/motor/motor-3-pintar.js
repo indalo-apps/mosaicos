@@ -266,40 +266,50 @@
     const n = (b.querySelector('.pal-n, b, strong') || b).textContent.trim().split('\n')[0], m = $('col-msg');
     if (m) m.textContent = `Empieza con los colores de «${n}». Toca otra paleta, o una pieza, para cambiarlos.`;
   }
-  // Previsualización independiente. Se usa el SVG limpio de exportación, sin selección ni guías.
+  // 4.3 · Visor de acabados: el dibujo de Pintar visto en cerámica, acuarela, papel, madera o color plano, con zoom,
+  // pantalla completa y PNG. Usa el SVG limpio de exportación, sin selección ni guías.
+  // 4.3.1 · El botón va en la pestaña Exportar (tarjeta «Guardar imagen»), no en medio de las paletas. Un solo nombre («Acabados»).
+  // El nombre del dibujo va en el panel, no encima de la imagen. Lo que no depende de Brillo ni Relieve se calcula una vez por
+  // acabado (campoV y campoB), así que mover los deslizadores es una pasada sencilla por la imagen. Recuerda el acabado y los mandos.
+  const MAT = ['ceramica', 'acuarela', 'papel', 'madera', 'plano'];
   function materia(pat, imagen) {
+    const bajar = $('bajar'); if (!bajar || !bajar.closest('#tarj-img') || $('ver-materia')) return; // junto a «Guardar imagen», en la pestaña Exportar
     const abrir = document.createElement('button');
     abrir.type = 'button';
     abrir.id = 'ver-materia';
-    abrir.textContent = tx('Acabados y pantalla completa ↗', 'Finishes and full screen ↗');
-    abrir.style.cssText = 'background:var(--accent);color:var(--accent-t);width:100%;margin:0 0 12px';
-    $('paletas').before(abrir);
+    abrir.textContent = tx('Ver acabados', 'See finishes');
+    bajar.after(abrir);
     abrir.onclick = async () => {
+      if ($('materia')) return;
       const d = document.createElement('dialog');
       d.id = 'materia';
       d.setAttribute('aria-labelledby', 'mt-titulo');
       const nombres = [tx('Cerámica','Ceramic'), tx('Acuarela','Watercolour'), tx('Papel','Paper'), tx('Madera','Wood'), tx('Color plano','Flat colour')];
       const cerrar = tx('Cerrar','Close'), ampliar = tx('Pantalla completa','Full screen');
+      const mem = EST.acabados || {}, clamp = (v, def) => Number.isFinite(+v) ? Math.max(0, Math.min(100, Math.round(+v))) : def;
+      let tipo = MAT[mem.t] ? mem.t : 0;
       d.innerHTML = `<div class="mt-vista">
         <canvas role="img"></canvas>
-        <div class="mt-pie"><small>MOSAICOS</small><span></span></div>
-        <button class="mt-ampliar" aria-label="${ampliar}" title="${ampliar}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9V3H9M15 3H21V9M21 15V21H15M9 21H3V15"/></svg></button>
+        <button class="mt-ampliar" aria-label="${ampliar}" title="${ampliar}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><path d="M3 9V3H9M15 3H21V9M21 15V21H15M9 21H3V15"/></svg></button>
         <div class="mt-zoom"><button aria-label="${tx('Alejar','Zoom out')}">−</button><button>100%</button><button aria-label="${tx('Acercar','Zoom in')}">+</button></div>
       </div>
       <section><button class="mt-cerrar" aria-label="${cerrar}">×</button>
-        <small>${tx('ACABADO','FINISH')}</small><h2 id="mt-titulo">${tx('Materia','Material')}</h2>
-        <div class="mt-lista">${nombres.map((n,i)=>'<button data-mat="'+i+'" aria-pressed="'+(i===0)+'">'+n+'</button>').join('')}</div>
-        <label>${tx('Brillo','Gloss')}<input type="range" min="0" max="100" value="54"></label>
-        <label>${tx('Relieve','Relief')}<input type="range" min="0" max="100" value="62"></label>
-        <button class="prim mt-png" disabled>${tx('Exportar PNG','Export PNG')} ↗</button>
+        <h2 id="mt-titulo">${tx('Acabados','Finishes')}</h2>
+        <p class="mt-nombre muted"></p>
+        <div class="mt-lista" role="group" aria-labelledby="mt-titulo">${nombres.map((n,i)=>'<button data-mat="'+i+'" aria-pressed="'+(i===tipo)+'"><span>'+n+'</span></button>').join('')}</div>
+        <label><span>${tx('Brillo','Gloss')}</span><input type="range" min="0" max="100" value="${clamp(mem.b, 54)}"><output aria-hidden="true"></output></label>
+        <label><span>${tx('Relieve','Relief')}</span><input type="range" min="0" max="100" value="${clamp(mem.r, 62)}"><output aria-hidden="true"></output></label>
+        <button class="prim mt-png" disabled>${tx('Guardar PNG','Save PNG')}</button>
         <div role="status"></div>
       </section>`;
       document.body.append(d);
       const q = s => d.querySelector(s), vista = q('.mt-vista'), canvas = q('canvas'), ctx = canvas.getContext('2d');
-      const [brillo, relieve] = d.querySelectorAll('input'), msg = q('[role=status]'), png = q('.mt-png'), full = q('.mt-ampliar');
-      q('.mt-pie span').textContent = pat.nombre;
+      const [brillo, relieve] = d.querySelectorAll('input'), [oBrillo, oRelieve] = d.querySelectorAll('output'), msg = q('[role=status]'), png = q('.mt-png'), full = q('.mt-ampliar');
+      q('.mt-nombre').textContent = pat.nombre;
       canvas.setAttribute('aria-label',pat.nombre);
-      let tipo = 0, fuente, zoom = 1, x = 0, y = 0, drag, timer, frame, previa;
+      let fuente, zoom = 1, x = 0, y = 0, drag, timer, frame, previa, base, salida, campoV, campoB, tipoCalc = -1;
+      const mandos = () => { brillo.disabled = relieve.disabled = tipo === 4; oBrillo.textContent = brillo.value; oRelieve.textContent = relieve.value; };
+      mandos();
       const mover = () => {
         const topeX = Math.max(0,(canvas.clientWidth*zoom-vista.clientWidth)/2);
         const topeY = Math.max(0,(canvas.clientHeight*zoom-vista.clientHeight)/2);
@@ -340,16 +350,24 @@
         }
       };
       const cambio = () => { if(propio && !document.fullscreenElement){propio=false;modo(false);} };
-      const fin = () => d.close();
+      const fin = () => { if (d.open) d.close(); };
+      // «Atrás» cierra el visor y se queda en Pintar: al abrir se apunta una entrada en el historial (misma dirección) y, al cerrar de otro modo, se retira.
+      let entrada = false;
+      try { history.pushState({ acabados: 1 }, ''); entrada = true; } catch (e) { }
+      const atras = () => { entrada = false; fin(); };
       d.oncancel = e => { if(d.classList.contains('mt-total')){e.preventDefault();salir();} };
       d.onclose = () => {
         salir(); ro.disconnect(); clearTimeout(timer); cancelAnimationFrame(frame);
         document.removeEventListener('fullscreenchange',cambio);
         window.removeEventListener('hashchange',fin);
+        window.removeEventListener('popstate',atras);
         if(fuente) fuente.close(); d.remove();
+        if (entrada && history.state && history.state.acabados) { entrada = false; history.back(); }
+        if (abrir.isConnected) abrir.focus();
       };
       document.addEventListener('fullscreenchange',cambio);
       window.addEventListener('hashchange',fin);
+      window.addEventListener('popstate',atras);
       q('.mt-cerrar').onclick = fin;
       d.onpointermove = d.onpointerdown = despertar;
       d.onkeydown = e => { despertar();e.stopPropagation(); };
@@ -380,55 +398,69 @@
         }
         return mapa;
       }
-      function pintar() {
-        if(!fuente || !d.open) return;
-        const w=canvas.width, h=canvas.height, luz=+brillo.value/100, alto=+relieve.value/100;
-        ctx.drawImage(fuente,0,0);
-        if(tipo===4) return;
-        // La diferencia de luminosidad entre vecinos produce un bisel en cada junta.
-        const img=ctx.getImageData(0,0,w,h), a=img.data, paso=Math.max(1,Math.round(w/800));
-        const l=previa;
+      // Ruido suave (sin dibujo que se repita) para las aguadas de la acuarela
+      const azar2=(a,b)=>{let n=(Math.imul(a,374761393)+Math.imul(b,668265263))|0;n=Math.imul(n^(n>>>13),1274126177);return ((n^(n>>>16))>>>0)/4294967296;};
+      const liso=(u,v)=>{const a=Math.floor(u),b=Math.floor(v),fu=u-a,fv=v-b,su=fu*fu*(3-2*fu),sv=fv*fv*(3-2*fv),p=azar2(a,b),q2=azar2(a+1,b),r=azar2(a,b+1),s=azar2(a+1,b+1);return p+(q2-p)*su+(r-p)*sv+(p-q2-r+s)*su*sv;};
+      // Lo que no depende de los mandos, una vez por acabado. campoV: relieve por píxel (×16); campoB: blanco por píxel (×1000).
+      function preparar(){
+        const w=canvas.width, h=canvas.height, n=w*h, paso=Math.max(1,Math.round(w/800)), l=previa;
+        campoV=campoV||new Int16Array(n); campoB=campoB||new Uint8Array(n);
         if(!tipo && !grietas) grietas=craquelado();
+        const f1=5/w, f2=13/w, f3=37/w;
         let seed=501;
         const azar=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)-.5;
         for(let j=0,p=0;j<h;j++) {
           const veta=Math.sin(j*.14);
           for(let i=0;i<w;i++,p++){
-            const t=p*4, r=azar(), onda=Math.sin(i*.032+j*.018)+Math.cos(j*.051-i*.009);
+            const r=azar(), onda=Math.sin(i*.032+j*.018)+Math.cos(j*.051-i*.009);
+            // La diferencia de luminosidad entre vecinos produce un bisel en cada junta.
             const borde=i>=paso&&j>=paso&&i<w-paso&&j<h-paso ? (l[p-paso]-l[p+paso]+l[p-paso*w]-l[p+paso*w])*.42 : 0;
-            let v=0, blanco=0;
+            let v=0, b=0;
             if(tipo===0){
               const reflejo=Math.max(0,Math.sin(i*.007+j*.011+onda*.15+r*.09));
-              v=alto*(borde+22*r+5*onda+grietas[(j&511)*512+(i&511)]); blanco=luz*(.025+.21*reflejo**14);
+              v=borde+22*r+5*onda+grietas[(j&511)*512+(i&511)]; b=.025+.21*reflejo**14;
             } else if(tipo===1){
-              blanco=.13+luz*.18+.055*onda; v=alto*(r*27+onda*6);
+              const agua=(liso(i*f1,j*f1)-.5)*2.4+(liso(i*f2+7,j*f2+3)-.5)*1.2+(liso(i*f3+19,j*f3+11)-.5)*.6;
+              b=.13+.055*agua; v=r*27+agua*6;
             } else if(tipo===2){
-              v=alto*(r*39+veta*3); blanco=luz*.17;
+              v=r*39+veta*3;
             } else {
-              v=alto*(r*20+11*Math.sin(j*.52+Math.sin(i*.023)+onda)+veta*6+borde*.4);
-              blanco=luz*.12;
+              v=r*20+11*Math.sin(j*.52+Math.sin(i*.023)+onda)+veta*6+borde*.4;
             }
-            for(let c=0;c<3;c++){
-              const tono=tipo===3?1.06-c*.17:tipo===2?1-c*.035:1;
-              a[t+c]=(a[t+c]*(1-blanco)+255*blanco+v)*tono;
-            }
+            campoV[p]=v*16; campoB[p]=b*1000;
           }
         }
-        ctx.putImageData(img,0,0);
+        tipoCalc=tipo;
+      }
+      function pintar() {
+        if(!base || !d.open) return;
+        if(tipo===4){ ctx.putImageData(base,0,0); return; }
+        if(tipoCalc!==tipo) preparar();
+        const luz=+brillo.value/100, alto=+relieve.value/1600, a=base.data, o=salida.data, n=campoV.length;
+        // blanco = b0 + kb·campoB; el tono tiñe el papel y la madera
+        const b0=tipo===1?luz*.18:tipo===2?luz*.17:tipo===3?luz*.12:0, kb=tipo===0?luz/1000:tipo===1?.001:0;
+        const t0=tipo===3?1.04:1, t1=tipo===3?.95:tipo===2?.965:1, t2=tipo===3?.86:tipo===2?.93:1;
+        for(let p=0,t=0;p<n;p++,t+=4){
+          const bl=b0+kb*campoB[p], k=1-bl, s=255*bl+campoV[p]*alto;
+          o[t]=(a[t]*k+s)*t0; o[t+1]=(a[t+1]*k+s)*t1; o[t+2]=(a[t+2]*k+s)*t2; o[t+3]=a[t+3];
+        }
+        ctx.putImageData(salida,0,0);
       }
       const actualizar=()=>{cancelAnimationFrame(frame);frame=requestAnimationFrame(pintar);};
+      const recordar=()=>{ EST.acabados={t:tipo,b:+brillo.value,r:+relieve.value}; guardar(); };
       d.querySelectorAll('[data-mat]').forEach((b,i)=>b.onclick=()=>{
         q('[aria-pressed=true]').setAttribute('aria-pressed','false'); b.setAttribute('aria-pressed','true');
-        tipo=i; brillo.disabled=relieve.disabled=i===4; actualizar();
+        tipo=i; mandos(); recordar(); actualizar();
       });
-      brillo.oninput=relieve.oninput=actualizar;
+      brillo.oninput=relieve.oninput=()=>{ mandos(); actualizar(); };
+      brillo.onchange=relieve.onchange=recordar;
       png.onclick=async()=>{
         png.disabled=true;
         cancelAnimationFrame(frame); pintar();
         try {
           const blob=await new Promise(ok=>canvas.toBlob(ok,'image/png'));
           if(!blob) throw Error();
-          msg.textContent=await DIBUJO.entregar(blob,'mosaicos-'+pat.id+'-'+tipo+'.png');
+          msg.textContent=await DIBUJO.entregar(blob,'mosaicos-'+pat.id+'-'+MAT[tipo]+'.png');
         } catch(e){msg.textContent=tx('No se pudo guardar.','Could not save.');}
         finally {png.disabled=false;}
       };
@@ -440,7 +472,8 @@
         if(!d.open){fuente.close();return;}
         canvas.width=fuente.width;canvas.height=fuente.height;ajustar();
         ctx.drawImage(fuente,0,0);
-        const datos=ctx.getImageData(0,0,canvas.width,canvas.height).data;
+        base=ctx.getImageData(0,0,canvas.width,canvas.height); salida=ctx.createImageData(canvas.width,canvas.height);
+        const datos=base.data;
         previa=new Uint8Array(datos.length/4);
         for(let p=0;p<previa.length;p++) previa[p]=(datos[p*4]+2*datos[p*4+1]+datos[p*4+2])/4;
         pintar();png.disabled=false;msg.textContent='';

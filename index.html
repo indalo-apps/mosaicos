@@ -7,7 +7,7 @@
   Mosaicos con regla y compás (Real Alcázar de Sevilla y la Alhambra)
   © 2026 Carlos Moreno Otto. Todos los derechos reservados.
 -->
-<meta name="app-version" content="4.3">
+<meta name="app-version" content="4.3.1">
 <meta name="theme-color" content="#1f5f5b" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#15191a" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -612,29 +612,6 @@ details.sab2[open]>summary::before{transform:rotate(90deg)}
 /* 3.45 · Cifras de altura de mayúscula y del mismo ancho (las medidas en cm quedan en columna); los títulos en Alegreya conservan las suyas */
 body{font-variant-numeric:lining-nums tabular-nums}
 
-/* 3.46 · Portada: el trazado con regla y compás en lugar de la foto oscurecida. Líneas de construcción finas y discontinuas;
-   los dos cuadrados de la estrella de ocho, gruesos (se distinguen por grosor, no por color). Un solo dibujo animado, al abrir */
-.portada{display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px;margin:6px 0 20px}
-.portada .pc{flex:none;width:clamp(96px,28vw,132px);height:auto;overflow:visible}
-.pc-c{fill:none;stroke:var(--muted);stroke-width:.9}
-.pc-d{stroke:var(--muted);stroke-width:.7;stroke-dasharray:2.5 2.5}
-.pc-p{fill:var(--ink)}
-.pc-q{fill:none;stroke:var(--ink);stroke-width:2.6;stroke-linejoin:miter}
-.pc-e{fill:color-mix(in srgb,var(--accent) 30%,var(--paper))}
-.portada-txt{display:flex;flex-direction:column;min-width:0;flex:1 1 170px}
-.portada-t{font:500 min(calc(46px * var(--esc,1)),13vw)/1 Alegreya,Georgia,serif;color:var(--ink);letter-spacing:-.01em}
-.portada-s{font-size:calc(17px * var(--esc,1));color:var(--muted);margin-top:6px}
-@media (prefers-reduced-motion:no-preference){
-  .portada.anim .pc-c{stroke-dasharray:100;stroke-dashoffset:100;animation:pc-traza .9s ease-out forwards}
-  .portada.anim .pc-d{opacity:0;animation:pc-sale .4s ease-out .8s forwards}
-  .portada.anim .pc-p{opacity:0;transform-box:fill-box;transform-origin:center;animation:pc-punto .3s ease-out calc(1.05s + var(--i) * 60ms) forwards}
-  .portada.anim .pc-q{stroke-dasharray:100;stroke-dashoffset:100;animation:pc-traza .9s ease-in-out 1.6s forwards}
-  .portada.anim .pc-q2{animation-delay:2.1s}
-  .portada.anim .pc-e{opacity:0;animation:pc-sale .6s ease-out 2.9s forwards}
-}
-@keyframes pc-traza{to{stroke-dashoffset:0}}
-@keyframes pc-sale{to{opacity:1}}
-@keyframes pc-punto{from{opacity:0;transform:scale(.2)}to{opacity:1;transform:scale(1)}}
 
 /* 3.46 · Accesos de Inicio en filas, sin caja: separadas por una línea fina; «Explorar» igual */
 .accesos{display:flex;flex-direction:column;gap:0;border-top:1px solid var(--line);margin-top:6px}
@@ -682,40 +659,35 @@ a.acceso::after{content:"";flex:none;width:9px;height:9px;margin-right:8px;borde
 .bus-est .ic{width:15px;height:15px;vertical-align:-2px;margin-right:3px}
 #quiero-mis{margin-top:22px}
 #quiero-mis h2{margin:0 0 10px}
-/* Mosaicos con regla y compás · portada */
-#portada{position:relative;isolation:isolate;overflow:hidden;margin:6px 0 18px;background:color-mix(in srgb,var(--paper) 89%,#e0ad5c);min-height:clamp(210px,29vw,320px);border-block:1px solid var(--line);container-type:inline-size}
-#portada .pc{display:none}
-#portada .azulejo{position:absolute;inset:0 0 0 auto;width:62%;height:100%;mask-image:linear-gradient(90deg,transparent,#000 32%);z-index:-1}
-#portada .portada-txt{display:block;flex:none;padding:3% 0 3% 4%;font:500 6.8cqw/.98 Alegreya,Georgia,serif;letter-spacing:-.04em}
-#portada .portada-t,#portada .portada-s{display:block;color:var(--ink);font:inherit;letter-spacing:inherit;margin:0}
-#portada .portada-s{font-size:.77em;font-style:italic;letter-spacing:-.028em}
-#portada .explorar{display:inline-flex;align-items:center;margin-top:2.6cqw;background:var(--accent);color:var(--accent-t);padding:0 1.15em;min-height:44px;font:500 clamp(15px,1.8cqw,20px)/1.2 "Alegreya Sans",sans-serif;letter-spacing:0;border:0;border-radius:4px}
-#v-inicio .monu{border-radius:4px}
-#v-inicio .monu h2{font-weight:500;letter-spacing:-.02em}
-#v-inicio .monus{scroll-margin-top:90px}
-@media(max-width:620px){
- #portada{min-height:180px}
- #portada .portada-txt{font-size:9cqw}
- #portada .azulejo{width:53%;mask-image:linear-gradient(90deg,transparent,#000 44%)}
- #portada .explorar{margin-top:16px;padding:0 .6em;font-size:14px}
-}
-@media(prefers-reduced-motion:no-preference){
- #portada.anim .compas{animation:aguja 2s ease-out both}
- #portada.anim .esmalte{animation:vidriado 3s 1.85s ease-in-out both}
-}
-@keyframes aguja{from{stroke-dasharray:0 900;opacity:.1}to{stroke-dasharray:900 900;opacity:1}}
-@keyframes vidriado{0%{clip-path:circle(0% at center);opacity:0}20%{opacity:1}100%{clip-path:circle(75% at center);opacity:1}}
+/* 4.3 · Portada «Mosaicos con regla y compás»: una banda con un azulejo que se traza con compás y luego se esmalta (una vez por sesión).
+   4.3.1 · El azulejo va con la paleta de los libros (verde, negro, melado y azul del Alcázar), sin grano y apagado en oscuro; el título, más grande;
+   la banda, con el borde y la esquina de las tarjetas; sin el botón «Explorar colecciones» (solo bajaba la página) ni el emblema antiguo. */
 #v-inicio{margin-inline:auto;max-width:1260px}
-#portada .azulejo{width:58%;mask-image:linear-gradient(90deg,transparent,#000 34%)}
-#portada .portada-txt{font-size:6.5cqw}
+#v-inicio .monus{scroll-margin-top:90px}
+.portada{position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:center;margin:6px 0 18px;min-height:clamp(210px,29vw,320px);background:var(--card);border:1px solid var(--line);border-radius:var(--r-l,16px);container-type:inline-size}
+.portada .azulejo{position:absolute;inset:0 0 0 auto;width:58%;height:100%;mask-image:linear-gradient(90deg,transparent,#000 34%);z-index:-1}
+.portada-txt{display:block;flex:none;padding:3% 0 3% 4%;font:500 6.5cqw/.98 Alegreya,Georgia,serif;letter-spacing:-.03em}
+.portada-t,.portada-s{display:block;color:var(--ink)}
+.portada-s{font-size:.72em;font-style:italic;letter-spacing:-.02em;margin-top:.08em}
 @media(min-width:950px){
  #v-inicio .monus{grid-template-columns:repeat(4,minmax(0,1fr))}
  #v-inicio .monu-img svg,#v-inicio .monu-col{height:142px}
 }
 @media(max-width:620px){
- #portada .portada-txt{font-size:8.4cqw}
- #portada .azulejo{width:49%;mask-image:linear-gradient(90deg,transparent,#000 52%)}
+ .portada{min-height:128px}
+ .portada-txt{font-size:13.6cqw}
+ .portada-s{font-size:.53em;margin-top:.14em}
+ .portada .azulejo{width:42%;mask-image:linear-gradient(90deg,transparent,#000 45%)}
 }
+@media(prefers-reduced-motion:no-preference){
+ .portada.anim .compas{animation:aguja 2s ease-out both}
+ .portada.anim .esmalte{animation:vidriado 3s 1.85s ease-in-out both}
+}
+@keyframes aguja{from{stroke-dasharray:0 900;opacity:.1}to{stroke-dasharray:900 900;opacity:1}}
+@keyframes vidriado{0%{clip-path:circle(0% at center);opacity:0}20%{opacity:1}100%{clip-path:circle(75% at center);opacity:1}}
+/* En oscuro el azulejo no deslumbra (como el papel de los dibujos desde la 4.1) */
+:root[data-tema="oscuro"] .portada .azulejo{filter:brightness(.78)}
+@media (prefers-color-scheme:dark){:root:not([data-tema="claro"]) .portada .azulejo{filter:brightness(.78)}}
 </style>
 <style>:root{--ik-accent:#1f5f5b}</style>
 <style>
@@ -1186,10 +1158,8 @@ body.con-barra .ik-banner,body.con-barra .aviso-guardar{bottom:calc(78px + env(s
 #ficha .ficha-datos{gap:6px;align-content:center;line-height:1.45}
 #intro{max-width:68ch;line-height:1.55}
 @media(max-width:560px){
-  .portada.con-obra{margin:8px 0 14px;gap:12px}
-  .portada.con-obra .pc{width:66px}
-  .portada.con-obra .portada-t{font-size:min(calc(36px * var(--esc,1)),11vw)}
-  .portada.con-obra .portada-s{font-size:calc(16px * var(--esc,1));margin-top:3px}
+  .portada.con-obra{margin:8px 0 14px;min-height:104px}  /* 4.3.1: con un dibujo en curso, la banda más baja (deja sitio a «Seguir») */
+  .portada.con-obra .portada-txt{font-size:11.4cqw}
   .monu-txt{padding:9px}
   .monu-txt h2{font-size:calc(20px * var(--esc,1))}
   .bus-acc{min-height:44px}
@@ -1277,46 +1247,46 @@ body.con-barra .ik-banner,body.con-barra .aviso-guardar{bottom:calc(78px + env(s
 .vista-obj button::after{content:"";position:absolute;inset:-8px -2px}  /* zona de toque de 44 px aunque el botón se vea pequeño */
 .vista-obj button.on{background:var(--accent);color:var(--accent-t);font-weight:700}
 
-/* Vista de materiales */
+/* 4.3 · Visor de acabados (Pintar › Exportar › «Ver acabados»): la imagen a un lado y el panel al otro; en el móvil en vertical, arriba y abajo.
+   4.3.1 · Sin rótulo sobre la imagen ni mayúsculas espaciadas; el acabado elegido, como la paleta (borde grueso y ✓, 4.2);
+   letra de la app (la que tenga elegida la persona) y deslizadores con 44 px de alto y su cifra. */
 body:has(#materia[open]){overflow:hidden}
-#materia{box-sizing:border-box;position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;border-radius:0;background:var(--paper);color:var(--ink);font:500 17px/1.3 "Alegreya Sans",sans-serif}
+#materia{box-sizing:border-box;position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;border-radius:0;background:var(--paper);color:var(--ink)}
 #materia[open]{display:grid;grid-template-columns:1fr clamp(310px,28vw,440px)}
 #materia .mt-vista{position:relative;display:grid;place-items:center;overflow:hidden;background:#102e31;min-width:0;min-height:0}
 #materia canvas{position:absolute;max-width:none;max-height:none;touch-action:none;cursor:grab}
 #materia canvas:active{cursor:grabbing}
-#materia section{padding:clamp(18px,2.4vw,36px);overflow:auto;background:var(--paper);color:var(--ink)}
-#materia small{font:600 13px/1.3 "Alegreya Sans",sans-serif;letter-spacing:.22em}
-#materia h2,#materia .mt-pie span{display:block;font:500 clamp(32px,4vw,60px)/1.07 Alegreya,Georgia,serif;letter-spacing:-.03em;margin:4px 0 20px}
+#materia section{padding:clamp(16px,2.2vw,28px);padding-bottom:calc(18px + env(safe-area-inset-bottom));overflow:auto;background:var(--paper);color:var(--ink)}
+#materia h2{font:600 calc(25px * var(--esc,1))/1.15 Alegreya,Georgia,serif;margin:6px 0 2px}
+#materia .mt-nombre{margin:0 0 14px}
 #materia button{min-height:44px;min-width:44px;cursor:pointer;margin:0}
-#materia .mt-cerrar{float:right;border:0;font:28px/1 sans-serif;background:transparent;color:inherit}
-#materia .mt-lista button{display:flex;width:100%;align-items:center;gap:12px;padding:8px 0;border:0;border-top:1px solid var(--line);border-radius:0;background:transparent;color:inherit;font:500 21px/1.15 Alegreya,Georgia,serif}
-#materia .mt-lista button[aria-pressed=true]::after{content:"✓";margin-left:auto;color:var(--accent)}
-#materia .mt-lista button::before{content:"";width:44px;height:44px;border-radius:5px;background:linear-gradient(135deg,#06134a,#1858b2 43%,#83bfeb 46%,#103792 50%,#061a5c)}
-#materia .mt-lista button[data-mat="1"]::before{background:radial-gradient(at 20% 20%,#e0efe0,transparent 65%),linear-gradient(145deg,#38a2a3,#037876,#abdfcf)}
+#materia .mt-cerrar{float:right;border:0;font:28px/1 sans-serif;background:transparent;color:inherit;box-shadow:none}
+#materia .mt-lista{display:grid;grid-template-columns:1fr;gap:8px;margin-bottom:6px}
+#materia .mt-lista button{display:flex;width:100%;align-items:center;gap:10px;padding:6px 10px;border:1px solid var(--line);border-radius:var(--r-m,12px);background:var(--card);color:var(--ink);font-weight:500;text-align:left;box-shadow:none}
+#materia .mt-lista button[aria-pressed=true]{border-color:var(--accent);box-shadow:inset 0 0 0 1.5px var(--accent);font-weight:700}
+#materia .mt-lista button[aria-pressed=true]::after{content:"✓";margin-left:auto;color:var(--accent);font-weight:700}
+#materia .mt-lista button::before{content:"";flex:none;width:32px;height:32px;border-radius:var(--r-s,8px);border:1px solid var(--line);background:linear-gradient(135deg,#1d2a55,#2f4fa3 43%,#9ab6dc 46%,#2f4fa3 50%,#1d2a55)}
+#materia .mt-lista button[data-mat="1"]::before{background:radial-gradient(at 20% 20%,#e0efe0,transparent 65%),linear-gradient(145deg,#2f7a6d,#2b5d5c,#abdfcf)}
 #materia .mt-lista button[data-mat="2"]::before{background:repeating-linear-gradient(15deg,#e6d9c4,#faf0dc 3px)}
 #materia .mt-lista button[data-mat="3"]::before{background:repeating-radial-gradient(ellipse at 0 -500%,#b47639,#eab97a 5px,#be8051 9px)}
-#materia .mt-lista button[data-mat="4"]::before{background:#d9921d}
-#materia label{display:flex;align-items:center;justify-content:space-between;margin:14px 0;gap:12px}
-#materia input{width:63%;accent-color:var(--accent)}
-#materia .mt-png{width:100%;margin:12px 0;border-radius:5px}
-#materia .mt-pie{position:absolute;inset:auto 0 0;padding:70px 4% 12px;color:white;background:linear-gradient(transparent,#071f26ed);pointer-events:none}
-#materia .mt-pie span{font-size:clamp(22px,3vw,42px)}
-#materia .mt-ampliar,#materia .mt-zoom{position:absolute;top:max(14px,env(safe-area-inset-top));right:16px;background:#082c32ed;color:white;border:0;border-radius:30px;display:flex;align-items:center;justify-content:center}
+#materia .mt-lista button[data-mat="4"]::before{background:var(--accent)}
+#materia label{display:flex;align-items:center;gap:12px;margin:2px 0}
+#materia label span{flex:none;width:4.6em}
+#materia input[type=range]{flex:1;min-width:0;width:auto;height:44px;margin:0;accent-color:var(--accent)}
+#materia output{flex:none;width:2.2em;text-align:right;color:var(--muted);font-variant-numeric:tabular-nums}
+#materia .mt-png{width:100%;margin:10px 0}
+#materia .mt-ampliar,#materia .mt-zoom{position:absolute;top:max(14px,env(safe-area-inset-top));right:16px;background:#082c32ed;color:white;border:0;border-radius:30px;display:flex;align-items:center;justify-content:center;box-shadow:none}
 #materia .mt-zoom{right:auto;left:16px}
-#materia .mt-zoom button{background:transparent;color:white;border:0;padding:0 10px}
+#materia .mt-zoom button{background:transparent;color:white;border:0;padding:0 10px;box-shadow:none}
 #materia.mt-total[open]{grid-template-columns:1fr;grid-template-rows:1fr}
 #materia.mt-total section{display:none}
 #materia.mt-quieto .mt-vista>:not(canvas){opacity:0;transition:opacity .4s}
 #materia.mt-quieto .mt-vista:has(:focus-visible)>:not(canvas){opacity:1}
 @media(max-width:720px) and (orientation:portrait){
- #materia[open]{grid-template-columns:1fr;grid-template-rows:48% 52%}
- #materia section{padding:14px 18px calc(18px + env(safe-area-inset-bottom))}
- #materia .mt-lista{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
- #materia .mt-lista button{font-size:16px;gap:5px}
- #materia .mt-lista button::before{width:26px;height:26px}
- #materia h2{margin-bottom:8px}
- #materia .mt-pie span{margin-bottom:6px}
+ #materia[open]{grid-template-columns:1fr;grid-template-rows:46% 54%}
+ #materia .mt-lista{grid-template-columns:1fr 1fr}
 }
+@media(max-width:359px){#materia .mt-lista{grid-template-columns:1fr}}
 </style>
 <style>
 /* ===== 3.54 · Utilidades (tamaños de papel, calculadora de módulos, escalador y plantilla a tamaño real) ===== */
@@ -1669,13 +1639,12 @@ function origenMapa(id) {
 <section id="v-inicio" class="vista" aria-labelledby="titulo" hidden>
   <div class="portada" id="portada"><svg class="azulejo" aria-hidden="true" viewBox="-200 -104 400 208" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
 <defs>
-<linearGradient id="vidrio" x2=".35" y2="1"><stop stop-color="#fff" stop-opacity=".32"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#071832" stop-opacity=".2"/></linearGradient>
-<filter id="barro"><feTurbulence type="fractalNoise" baseFrequency=".48" numOctaves="3" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter>
-<g id="gajo"><path fill="#008d91" d="M37 15L54 6 88 6 101 15 68 29 47 28Z"/><path fill="#006749" d="M51 0L70 -10 93 0 70 10Z"/><path fill="#e69a27" d="M75 31L103 19 96 40Z"/><path fill="#164493" d="M104 -15L128 -26 144 0 128 26 104 15 114 0Z"/></g>
-<g id="rueda" stroke="#fff1d7" stroke-width="2.7" stroke-linejoin="round"><use href="#gajo" transform="rotate(0)"/><use href="#gajo" transform="rotate(45)"/><use href="#gajo" transform="rotate(90)"/><use href="#gajo" transform="rotate(135)"/><use href="#gajo" transform="rotate(180)"/><use href="#gajo" transform="rotate(225)"/><use href="#gajo" transform="rotate(270)"/><use href="#gajo" transform="rotate(315)"/><polygon points="42.00,0.00 29.56,12.25 29.70,29.70 12.25,29.56 0.00,42.00 -12.25,29.56 -29.70,29.70 -29.56,12.25 -42.00,0.00 -29.56,-12.25 -29.70,-29.70 -12.25,-29.56 -0.00,-42.00 12.25,-29.56 29.70,-29.70 29.56,-12.25" fill="#103899"/><circle r="126" fill="url(#vidrio)" stroke="none"/></g>
-<pattern id="alicatado" x="-126" y="-126" width="252" height="252" patternUnits="userSpaceOnUse" viewBox="0 0 252 252"><rect width="252" height="252" fill="#faf0db"/><use href="#rueda" x="126" y="126"/><use href="#rueda" transform="translate(0 0) scale(.61)"/><use href="#rueda" transform="translate(0 252) scale(.61)"/><use href="#rueda" transform="translate(252 0) scale(.61)"/><use href="#rueda" transform="translate(252 252) scale(.61)"/></pattern></defs>
+<linearGradient id="vidrio" x2=".35" y2="1"><stop stop-color="#fff" stop-opacity=".16"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#171615" stop-opacity=".1"/></linearGradient>
+<g id="gajo"><path fill="#2b5d5c" d="M37 15L54 6 88 6 101 15 68 29 47 28Z"/><path fill="#171615" d="M51 0L70 -10 93 0 70 10Z"/><path fill="#b8772f" d="M75 31L103 19 96 40Z"/><path fill="#2f4fa3" d="M104 -15L128 -26 144 0 128 26 104 15 114 0Z"/></g>
+<g id="rueda" stroke="#fbfaf5" stroke-width="2.7" stroke-linejoin="round"><use href="#gajo" transform="rotate(0)"/><use href="#gajo" transform="rotate(45)"/><use href="#gajo" transform="rotate(90)"/><use href="#gajo" transform="rotate(135)"/><use href="#gajo" transform="rotate(180)"/><use href="#gajo" transform="rotate(225)"/><use href="#gajo" transform="rotate(270)"/><use href="#gajo" transform="rotate(315)"/><polygon points="42.00,0.00 29.56,12.25 29.70,29.70 12.25,29.56 0.00,42.00 -12.25,29.56 -29.70,29.70 -29.56,12.25 -42.00,0.00 -29.56,-12.25 -29.70,-29.70 -12.25,-29.56 -0.00,-42.00 12.25,-29.56 29.70,-29.70 29.56,-12.25" fill="#1d2a55"/><circle r="126" fill="url(#vidrio)" stroke="none"/></g>
+<pattern id="alicatado" x="-126" y="-126" width="252" height="252" patternUnits="userSpaceOnUse" viewBox="0 0 252 252"><rect width="252" height="252" fill="#f6f3ec"/><use href="#rueda" x="126" y="126"/><use href="#rueda" transform="translate(0 0) scale(.61)"/><use href="#rueda" transform="translate(0 252) scale(.61)"/><use href="#rueda" transform="translate(252 0) scale(.61)"/><use href="#rueda" transform="translate(252 252) scale(.61)"/></pattern></defs>
 <g class="compas" stroke="currentColor" stroke-width=".45" fill="none"><circle r="42"/><circle r="70"/><circle r="102"/><circle r="126"/><g transform="rotate(0)"><circle cx="70" r="70"/><path d="M0 0H212M42 0L70 70 0 42"/><circle cx="42" r="1.6" fill="currentColor"/></g><g transform="rotate(45)"><circle cx="70" r="70"/><path d="M0 0H212M42 0L70 70 0 42"/><circle cx="42" r="1.6" fill="currentColor"/></g><g transform="rotate(90)"><circle cx="70" r="70"/><path d="M0 0H212M42 0L70 70 0 42"/><circle cx="42" r="1.6" fill="currentColor"/></g><g transform="rotate(135)"><circle cx="70" r="70"/><path d="M0 0H212M42 0L70 70 0 42"/><circle cx="42" r="1.6" fill="currentColor"/></g><g transform="rotate(180)"><circle cx="70" r="70"/><path d="M0 0H212M42 0L70 70 0 42"/><circle cx="42" r="1.6" fill="currentColor"/></g><g transform="rotate(225)"><circle cx="70" r="70"/><path d="M0 0H212M42 0L70 70 0 42"/><circle cx="42" r="1.6" fill="currentColor"/></g><g transform="rotate(270)"><circle cx="70" r="70"/><path d="M0 0H212M42 0L70 70 0 42"/><circle cx="42" r="1.6" fill="currentColor"/></g><g transform="rotate(315)"><circle cx="70" r="70"/><path d="M0 0H212M42 0L70 70 0 42"/><circle cx="42" r="1.6" fill="currentColor"/></g><polygon points="42.00,0.00 29.56,12.25 29.70,29.70 12.25,29.56 0.00,42.00 -12.25,29.56 -29.70,29.70 -29.56,12.25 -42.00,0.00 -29.56,-12.25 -29.70,-29.70 -12.25,-29.56 -0.00,-42.00 12.25,-29.56 29.70,-29.70 29.56,-12.25" stroke-width="1.4"/></g>
-<g class="esmalte"><rect x="-200" y="-104" width="400" height="208" fill="url(#alicatado)"/><rect x="-200" y="-104" width="400" height="208" filter="url(#barro)" opacity=".29" style="mix-blend-mode:overlay"/></g></svg><svg aria-hidden="true" class="pc" viewBox="-58 -58 116 116" width="116" height="116" focusable="false"><circle class="pc-c" r="50" pathLength="100"/><line class="pc-d" x1="-50" y1="-0" x2="50" y2="0"/><line class="pc-d" x1="-35.36" y1="-35.36" x2="35.36" y2="35.36"/><line class="pc-d" x1="-0" y1="-50" x2="0" y2="50"/><line class="pc-d" x1="35.36" y1="-35.36" x2="-35.36" y2="35.36"/><polygon class="pc-e" points="50,0 35.36,14.64 35.36,35.36 14.64,35.36 0,50 -14.64,35.36 -35.36,35.36 -35.36,14.64 -50,0 -35.36,-14.64 -35.36,-35.36 -14.64,-35.36 -0,-50 14.64,-35.36 35.36,-35.36 35.36,-14.64"/><polygon class="pc-q" points="50,0 0,50 -50,0 -0,-50" pathLength="100"/><polygon class="pc-q pc-q2" points="35.36,35.36 -35.36,35.36 -35.36,-35.36 35.36,-35.36" pathLength="100"/><circle class="pc-p" style="--i:0" cx="50" cy="0" r="2.6"/><circle class="pc-p" style="--i:1" cx="35.36" cy="35.36" r="2.6"/><circle class="pc-p" style="--i:2" cx="0" cy="50" r="2.6"/><circle class="pc-p" style="--i:3" cx="-35.36" cy="35.36" r="2.6"/><circle class="pc-p" style="--i:4" cx="-50" cy="0" r="2.6"/><circle class="pc-p" style="--i:5" cx="-35.36" cy="-35.36" r="2.6"/><circle class="pc-p" style="--i:6" cx="-0" cy="-50" r="2.6"/><circle class="pc-p" style="--i:7" cx="35.36" cy="-35.36" r="2.6"/></svg><div class="portada-txt"><div aria-hidden="true"><span class="portada-t">Mosaicos</span><span class="portada-s">con regla y compás</span></div><button type="button" class="explorar" id="explorar-mosaicos">Explorar colecciones →</button></div></div>
+<g class="esmalte"><rect x="-200" y="-104" width="400" height="208" fill="url(#alicatado)"/></g></svg><div class="portada-txt" aria-hidden="true"><span class="portada-t">Mosaicos</span><span class="portada-s">con regla y compás</span></div></div>
   <a class="seguir" id="seguir" href="#inicio" hidden></a>
   <section class="aviso-copia" id="aviso-copia" hidden aria-labelledby="aviso-copia-t"><h2 id="aviso-copia-t">💾 Haz una copia de tus dibujos</h2><p>Tus dibujos, colores, obras y fotos están solo en este dispositivo. Guarda una copia en Archivos o en iCloud Drive (al compartir, «Guardar en Archivos»).</p><div class="ops"><button id="aviso-copia-si">Hacer la copia</button><button id="aviso-copia-no">Ahora no</button></div><p class="muted" id="aviso-copia-msg" role="status" aria-live="polite"></p></section>
   <div id="ik-sitio"></div>
@@ -1929,7 +1898,6 @@ const ES_EN={
  "La Alhambra de Granada":"The Alhambra of Granada",
  "Lo ya trazado":"Already drawn",
  "Este paso":"This step",
- "Explorar colecciones →":"Explore collections →",
  "con regla y compás":"with ruler and compass",
  "Real Alcázar de Sevilla":"Royal Alcázar of Seville",
  "La Alhambra":"The Alhambra",
@@ -6026,7 +5994,7 @@ const VCORTO={'#aprender':['Aprender','Learn']}; // v2.15: el nombre corto cabe 
 const VOLVER={'#inicio':['Inicio','Home'],'#aprende':['Aprender','Learn'],'#herramientas':['Herramientas','Tools'],'#recorrido':['Recorrido para empezar','Getting started'],'#aprender':['Aprender a trazar','Learn to draw'],'#alicatados':['Alcázar','Alcázar'],'#alhambra':['Alhambra','Alhambra']};
 function cab(t,sub,volver,intro){$('titulo').innerHTML=t+(sub?`<span class="sub">${sub}</span>`:'');
   if(volver){const mapa=volver.startsWith('index.html#lugares'),n=mapa?tr('Mapa de lugares','Map of places'):lt(VOLVER[volver]||VOLVER['#inicio']),corto=mapa?tr('Mapa','Map'):lt(VCORTO[volver]||n);$('volver-txt').textContent=corto;$('volver').setAttribute('aria-label',tr('Volver a ','Back to ')+n);}
-  document.querySelector('.cab-top').classList.toggle('con-volver',!!volver);document.querySelector('.cab-top').classList.toggle('en-inicio',t==='Mosaicos'&&!volver);document.title=t==='Mosaicos'?tr('Mosaicos con regla y compás','Mosaics with ruler and compass'):(t.replace(/<[^>]+>/g,'')+' · ')+'Mosaicos';
+  document.querySelector('.cab-top').classList.toggle('con-volver',!!volver);document.querySelector('.cab-top').classList.toggle('en-inicio',t==='Mosaicos'&&!volver);document.title=t==='Mosaicos'?tr('Mosaicos con regla y compás','Mosaicos with ruler and compass'):(t.replace(/<[^>]+>/g,'')+' · ')+'Mosaicos';
   $('volver').hidden=!volver;$('casa').hidden=(t==='Mosaicos'&&!volver)||volver==='#inicio';if(volver)$('volver').href=volver;$('intro').hidden=!intro;$('intro').innerHTML=intro||'';$('ficha').hidden=true;plegarIntro(false);}
 // v2.15: en el móvil, la presentación de cada alicatado sale plegada (dos líneas y «Seguir leyendo») para que se vean las etapas y el dibujo
 function plegarIntro(si){const p=$('intro'),b=$('intro-mas');p.classList.toggle('plegado',!!si);b.hidden=true;b.setAttribute('aria-expanded','false');
@@ -6065,7 +6033,6 @@ function inicio(){try { sessionStorage.removeItem('mosaicos-recorrido'); } catch
   const R=resumenCol(),ICO=ICO_COL,ETQ={proyecto:tr('Tu papel','Your paper'),trazar:tr('Trazar','Draw'),teselar:tr('Teselar','Tessellate'),papel:tr('Calcar','Transfer'),colorear:tr('Pintar','Paint'),obra:tr('Obra','Artwork')};
   const otra=R.ultimo&&ICO[R.ultimo.pag]&&R.ultimo.t>(store.get(ULT+'-t',0)||0)?R.ultimo:null;
   if(otra)html=`<img src="${ICO[otra.pag]}" alt="" width="44" height="44" class="seguir-ic"><span><small>${tr('Seguir donde lo dejaste','Continue where you left off')} · ${otra.coleccion}</small><b>${otra.nombre} · ${ETQ[otra.etapa]||''}</b></span>`;
-  $('explorar-mosaicos').onclick=()=>{const a=document.querySelector('#v-inicio .monus a');a.focus({preventScroll:true});a.parentNode.scrollIntoView({block:'start'});};
   $('portada').classList.toggle('con-obra',!!html);
   $('seguir').hidden=!html;if(html){$('seguir').innerHTML=html;$('seguir').href=otra?otra.pag+otra.h:'#'+u;}
   $('ic-aprender').innerHTML=`<svg viewBox="0 0 40 40" width="40" height="40" aria-hidden="true"><rect width="40" height="40" rx="8" fill="#1f5f5b"/><circle cx="20" cy="20" r="13" fill="none" stroke="#e2a93b" stroke-width="1.6" stroke-dasharray="2.4 1.6"/><rect x="10.8" y="10.8" width="18.4" height="18.4" fill="none" stroke="#fbf4e2" stroke-width="2.2"/><rect x="10.8" y="10.8" width="18.4" height="18.4" fill="none" stroke="#fbf4e2" stroke-width="2.2" transform="rotate(45 20 20)"/><circle cx="20" cy="20" r="1.8" fill="#e2a93b"/></svg>`;
@@ -7019,6 +6986,8 @@ if (typeof module !== 'undefined') module.exports = { CAJA };
    herramientas/version.js añade aquí cada versión (en español y en inglés). */
 const NOV=(function(){
   const NOVEDADES_EN=[
+    ["4.3.1",["🖼️ Finishes: the “See finishes” button is now in Paint › Export, next to “Save image”","⚡ Gloss and Relief respond instantly; watercolour looks like a wash and wood keeps your colours","↩️ The viewer remembers the finish you chose, and “back” closes it without leaving Paint","🏠 Home: a larger title and the tile in the colours of the Alcázar, softer in dark mode"]],
+    ["4.3",["🏛️ The app is now called “Mosaicos with ruler and compass” and has a new home banner: a tile drawn with a compass and then glazed","🖼️ Finishes viewer in Paint: your drawing in ceramic, watercolour, paper or wood, with zoom, full screen and PNG","📱 On iPad and desktop, the four collections in one row"]],
     ["4.2",["🎯 Selected items are now marked in just two ways: views (stages, tabs, steps) are filled green; objects (palette, collection) get a thick border and ✓","▶️ Trace: “Tiling / Module” is now a small switch below the drawing; the only large button is “Start”"]],
     ["4.1",["The selected option looks the same across the app, in green: List and Grid, Mosaic and Module, the step numbers and the “Your paper” options are no longer black","Draw: the drawing’s title outweighs the step title, “Goal” no longer appears twice and each step’s line is thicker than what is already drawn","My drawings: each card shows where you are (Draw, Paint, On paper), and the empty screen has its eight-pointed star","Artwork › See it: the picture “up close”, with its moulding, bevelled mat and shadow on the wall","Dark mode: the paper of the Alcázar and Alhambra drawings is no longer pure white"]],
     ["4.0",["🛍️ Pack to sell on Etsy (Transfer › Export): a ZIP with the colouring sheet in A4 and US Letter, the paint-by-number sheet, the SVG files for Cricut and laser, the bookmark, two listing images and a README with the licence, in Spanish and English"]],
@@ -7172,6 +7141,8 @@ const NOV=(function(){
     ["1.1",["📲 Installs on your phone like an app","📶 Works offline","🔄 Updates itself"]],
   ];
   const NOVEDADES_ES=[
+    ["4.3.1",["🖼️ Acabados: el botón «Ver acabados» está ahora en Pintar › Exportar, junto a «Guardar imagen»","⚡ Brillo y Relieve responden al momento; la acuarela parece una aguada y la madera respeta tus colores","↩️ El visor recuerda el acabado elegido, y «atrás» lo cierra sin salir de Pintar","🏠 Portada: el título más grande y el azulejo con los colores del Alcázar, más suave en oscuro"]],
+    ["4.3",["🏛️ La app se llama ahora «Mosaicos con regla y compás» y estrena portada: un azulejo que se traza con compás y luego se esmalta","🖼️ Visor de acabados en Pintar: tu dibujo en cerámica, acuarela, papel o madera, con zoom, pantalla completa y PNG","📱 En el iPad y el ordenador, las cuatro colecciones en una fila"]],
     ["4.2",["🎯 Lo elegido se marca de dos maneras y nada más: las vistas (etapas, pestañas, pasos), rellenas de verde; los objetos (paleta, colección), con borde grueso y ✓","▶️ Trazar: «Mosaico / Módulo» es ahora un selector pequeño al pie del dibujo; el único botón grande es «Empezar»"]],
     ["4.1",["Lo elegido se marca igual en toda la app, con el verde: Lista y Cuadrícula, Mosaico y Módulo, los números de paso y las opciones de «Tu papel» ya no van en negro","Trazar: el título del dibujo pesa más que el del paso, «Objetivo» ya no sale dos veces y la línea de cada paso va más gruesa que lo ya trazado","Mis dibujos: cada tarjeta enseña por dónde vas (Trazar, Pintar, En papel), y la pantalla vacía lleva su estrella de ocho","Obra › Verla: el cuadro «de cerca», con su moldura, su paspartú biselado y su sombra en la pared","Modo oscuro: el papel de los dibujos del Alcázar y la Alhambra ya no va en blanco puro"]],
     ["4.0",["🛍️ Paquete para vender en Etsy (Calcar › Exportar): un ZIP con la lámina en A4 y Carta, la numerada, los SVG para Cricut y láser, el marcapáginas, dos imágenes para el anuncio y un LEEME con la licencia, en castellano e inglés"]],

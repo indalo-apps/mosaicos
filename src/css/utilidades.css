@@ -23,7 +23,7 @@
 .u-tool[open]>summary::after{transform:rotate(-135deg)}
 .u-tool>summary:hover{background:var(--suave,var(--tipbg))}
 .u-n{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;flex:none;border-radius:50%;border:2px solid var(--accent);color:var(--accent);font-weight:700}
-.u-st{font:600 calc(19px * var(--esc,1))/1.15 Alegreya,Georgia,serif}
+.u-st{font:600 calc(20px * var(--esc,1))/1.15 Alegreya,Georgia,serif}
 .u-cuerpo{padding:2px 14px 16px}
 .u-cuerpo>.muted:first-child{margin-top:4px}
 @media (prefers-reduced-motion:reduce){.u-tool>summary::after{transition:none}}

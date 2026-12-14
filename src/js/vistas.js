@@ -505,7 +505,7 @@ function fichaPDF(nivel){const doc=PDFS.pagina(21,29.7),t=(x,y,s,pt,g)=>doc.text
 function saber(){mostrar('saber');
   cab(tr('Saber más','More to know'),tr('La geometría que hay debajo','The geometry underneath'),'#aprende','');
   $('saber-teselas').innerHTML=TESEL.map(([k,v,n])=>`<figure><div class="sab-svg">${HANKIN.svg(k,HANKIN.REDES[k].def,true)}</div><figcaption><b>${v}</b> · ${n}</figcaption></figure>`).join('');
-  $('saber-girih').innerHTML=girihSvg();$('saber-tiempo').innerHTML=lineaTiempo();pintarReto();if(typeof SABER2!=='undefined')SABER2.pintar();
+  $('saber-girih').innerHTML=girihSvg();if(typeof GIRIH!=='undefined')GIRIH.pintar($('girih-comp'));$('saber-tiempo').innerHTML=lineaTiempo();pintarReto();if(typeof SABER2!=='undefined')SABER2.pintar();
   ['primaria','eso'].forEach(n=>{$('ficha-'+n).onclick=async()=>{const b=fichaPDF(n),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=EN?`mosaicos-worksheet-${n==='eso'?'secondary':'primary'}.pdf`:`mosaicos-ficha-${n}.pdf`;document.body.appendChild(a);a.click();a.remove();$('ficha-msg').textContent=tr('Ficha descargada.','Worksheet downloaded.');};});
   $('saber-hk').onclick=()=>HANKIN.abrir();$('saber-tu').onclick=()=>HANKIN.abrir('tu');plegarTarjetas('v-saber');}
 function matematicas(){mostrar('matematicas');

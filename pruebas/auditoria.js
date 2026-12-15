@@ -38,7 +38,7 @@ let mal = 0; const ok = (c, t) => { console.log((c ? '✓ ' : '✗ ') + t); if (
   const d = await p.evaluate(() => { const st = document.getElementById('lz').getBoundingClientRect(), r = document.getElementById('dots').getBoundingClientRect(); return { st: st.bottom, top: r.top, bot: r.bottom, h: innerHeight }; });
   ok(d.top >= d.st - 1 && d.bot <= d.h, `tras «Siguiente», los pasos se ven debajo del dibujo (dibujo hasta ${Math.round(d.st)}, pasos desde ${Math.round(d.top)})`);
   const p2 = await ctx.newPage(); await p2.goto(URL0 + 'index.html#a/arrayanes/trazado'); await p2.waitForTimeout(1500);
-  ok(/aún sin elegir/.test(await p2.evaluate(() => document.getElementById('stepm').innerText)) && !/Cada módulo/.test(await p2.evaluate(() => document.getElementById('stepm').innerText)), 'sin papel elegido, Trazar no da medidas que no coinciden con Tu papel'); await p2.close();
+  ok(/aún sin elegir/.test(await p2.evaluate(() => document.querySelector('#stepm, #med-paso').innerText)) && !/Cada módulo/.test(await p2.evaluate(() => document.querySelector('#stepm, #med-paso').innerText)), 'sin papel elegido, Trazar no da medidas que no coinciden con Tu papel'); await p2.close();
 
   // 4 y 11 · Teselar de un alicatado sin estrellas: textos propios y mosaico no tan estrecho
   await ir('alicatados.html#e/zaguan/teselar');

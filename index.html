@@ -7,7 +7,7 @@
   Mosaicos con regla y compás (Real Alcázar de Sevilla y la Alhambra)
   © 2026 Carlos Moreno Otto. Todos los derechos reservados.
 -->
-<meta name="app-version" content="4.10">
+<meta name="app-version" content="4.11">
 <meta name="theme-color" content="#1f5f5b" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#15191a" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -4422,8 +4422,8 @@ const MEDPASO={
   zaguan2:{1:[['Lado del cuadrado de 8 × 8','Side of the 8 × 8 square',8],['Lado de cada cuadro','Side of each square',1],['Radio de las circunferencias (2 cuadros)','Radius of the circles (2 squares)',2]],
     4:[['Radio de los cuartos de circunferencia','Radius of the quarter circles',Math.SQRT2]]}};
 // 5.0 · Los alicatados que ya se trazan en el motor común (alicatados.html#e/<id>/trazar) y no en index.html.
-// Lo leen las dos páginas: index.html manda allí su Trazar y alicatados.html deja de mandarlo a index.html. El Zaguán fue el piloto (4.9); la 4.10 añade la primera tanda.
-const TRAZAR_AQUI = ['zaguan', 'cenador6', 'munecas17', 'cubos', 'alargadas', 'alfardones', 'octogonos'];
+// Lo leen las dos páginas: index.html manda allí su Trazar y alicatados.html deja de mandarlo a index.html. El Zaguán fue el piloto (4.9); la 4.10 y la 4.11, las dos primeras tandas.
+const TRAZAR_AQUI = ['zaguan', 'cenador6', 'munecas17', 'cubos', 'alargadas', 'alfardones', 'octogonos', 'zaguan2', 'barca', 'arrayanes', 'taca', 'reyes28', 'reyes29'];
 // Las piezas y cintas de los patrones nuevos se calculan la primera vez que se abren
 function datos(p){if(!p.D){p.prep=MOTOR.preparar(p);const mx=p.W*0.1,my=p.H*0.1;p.D=MOTOR.zona(p,p.prep,-mx,-my,4*p.W+mx,3*p.H+my);}return p.D;}
 let PAT=PATS.lazo8,D=D_LAZO,st,CELDA=null;

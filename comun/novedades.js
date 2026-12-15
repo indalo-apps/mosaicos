@@ -7,6 +7,7 @@
    Ajustes › Ver novedades): la carga src/js/nov.js. */
 self.NOV_LISTAS=(function(){
   const NOVEDADES_EN=[
+    ["5.0",["✏️ Drawing is renewed in all 20 tile patterns of the Alcázar and the Alhambra (the Figure-of-eight knot too): it now sits on the same page as Your paper, Tessellate, Transfer, Paint and Artwork, with the same steps from the book","📐 In Felipe II and the Mexuar you can still choose “With compass” or “With a grid”"]],
     ["4.12",["✏️ Drawing is renewed in five more tile patterns, including the “With a grid” method where there is one"]],
     ["4.11",["✏️ Drawing is renewed in six more tile patterns, with the same steps from the book"]],
     ["4.10",["✏️ Drawing is renewed in six more tile patterns too: they now sit on the same page as the other stages, with the same steps from the book"]],
@@ -173,6 +174,7 @@ self.NOV_LISTAS=(function(){
     ["1.1",["📲 Installs on your phone like an app","📶 Works offline","🔄 Updates itself"]],
   ];
   const NOVEDADES_ES=[
+    ["5.0",["✏️ Trazar, renovado en los 20 alicatados del Alcázar y la Alhambra (también el Lazo de 8): ahora va en la misma página que Tu papel, Teselar, Calcar, Pintar y Obra, con los mismos pasos del libro, «Comprueba antes de seguir», Entintar y las medidas de tu papel","📐 En Felipe II y el Mexuar sigues pudiendo elegir «Con compás» o «Con cuadrícula»"]],
     ["4.12",["✏️ Trazar renovado en cinco alicatados más: las Jambas, las dos Damas, el de Felipe II y el del Mexuar, también con su método «Con cuadrícula»"]],
     ["4.11",["✏️ Trazar renovado en seis alicatados más: Estrellas de seis y de ocho, la Barca, Arrayanes, la Taca y los dos del Salón de los Reyes"]],
     ["4.10",["✏️ Trazar renovado también en Estrellas de seis, Octógonos y cuadrados, Cubos, Estrellas alargadas, Alfardones y Octógonos y estrellas de cuatro: ahora van en la misma página que las demás etapas, con los mismos pasos del libro"]],

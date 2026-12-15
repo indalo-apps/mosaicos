@@ -45,7 +45,7 @@ const AXE = fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
   }
 
   // Trazar (index.html): tampoco hay botón bajo las etapas
-  await ir('index.html#a/toledanos/trazado', 1500);
+  await ir('index.html#c/tri-lado', 1500);
   ok(!(await p.$('#cero-ya')), 'Trazar · ya no hay botón «Empezar de cero» bajo las etapas');
 
   // Inglés

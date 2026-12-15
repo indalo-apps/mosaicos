@@ -19,7 +19,7 @@ const EMOJI = /[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{25A0}-\u
 
   // Iconos: ningún emoji a la vista en botones, títulos y listas
   const ids = { 'estrellas.html': await id0('estrellas.html'), 'rosetas.html': await id0('rosetas.html'), 'alicatados.html': 'zaguan' };
-  const rutas = [['index.html', ['#inicio', '#aprender', '#recorrido', '#a/toledanos/trazado', '#a/zaguan/colorear', '#a/zaguan/imprimir']]]
+  const rutas = [['index.html', ['#inicio', '#aprender', '#recorrido', '#c/tri-lado', '#a/zaguan/colorear', '#a/zaguan/imprimir']]]
     .concat(Object.entries(ids).map(([pag, id]) => [pag, ['#inicio', `#e/${id}/trazar`, `#e/${id}/colorear`, `#e/${id}/papel`]]));
   for (const [pag, rs] of rutas) for (const r of rs) {
     await p.goto(URL0 + pag + r); await p.waitForTimeout(500);
@@ -33,7 +33,7 @@ const EMOJI = /[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{25A0}-\u
   }
 
   // Cabecera fija en Mosaicos: al bajar sigue arriba, y la ficha y el título suben
-  await p.goto(URL0 + '#a/toledanos/trazado'); await p.waitForTimeout(500);
+  await p.goto(URL0 + '#c/tri-lado'); await p.waitForTimeout(500);
   await p.evaluate(() => scrollTo(0, 600)); await p.waitForTimeout(300);
   const cab = await p.evaluate(() => { const r = document.getElementById('cab').getBoundingClientRect(), h = document.getElementById('titulo').getBoundingClientRect();
     return { top: r.top, alto: r.height, titulo: h.bottom, volver: !document.getElementById('volver').hidden }; });
@@ -43,7 +43,7 @@ const EMOJI = /[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{25A0}-\u
   comprobar(Math.abs(fijo - cab.alto) < 2, `Mosaicos (móvil): lo fijo arriba mide ${fijo} y la cabecera ${cab.alto}`);
 
   // Zoom en Trazar y Colorear de las cuatro páginas
-  for (const [pag, r] of [['index.html', '#a/toledanos/trazado'], ['index.html', '#a/zaguan/colorear']].concat(Object.entries(ids).flatMap(([pag, id]) => [[pag, `#e/${id}/trazar`], [pag, `#e/${id}/colorear`]]))) {
+  for (const [pag, r] of [['index.html', '#c/tri-lado'], ['index.html', '#a/zaguan/colorear']].concat(Object.entries(ids).flatMap(([pag, id]) => [[pag, `#e/${id}/trazar`], [pag, `#e/${id}/colorear`]]))) {
     await p.goto(URL0 + pag + r); await p.waitForTimeout(600);
     const mas = p.locator('.zoom-ui [data-z=mas]:visible').first();
     const hay = await mas.count();
@@ -94,7 +94,7 @@ const EMOJI = /[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{25A0}-\u
   await ctx.route(/\?v=\d+/, r => r.fulfill({ status: 200, contentType: 'text/html', body: '<meta name="app-version" content="99.0">' }));
   const espera = ms => p.waitForTimeout(ms);
   // dentro de un dibujo: aviso, sin recargar
-  for (const [pag, r] of [['index.html', '#a/toledanos/trazado'], ['estrellas.html', `#e/${ids['estrellas.html']}/trazar`]]) {
+  for (const [pag, r] of [['index.html', '#c/tri-lado'], ['estrellas.html', `#e/${ids['estrellas.html']}/trazar`]]) {
     await p.goto(URL0 + pag + r); await p.evaluate(() => window.__marca = 1); await espera(3800);
     const a = await p.evaluate(() => ({ aviso: !!document.getElementById('ik-nueva'), marca: window.__marca, barra: !document.getElementById('barra-act').hidden }));
     comprobar(a.aviso && a.marca === 1 && !a.barra, `${pag}${r}: con versión nueva dentro de un dibujo no sale el aviso o se recarga (${JSON.stringify(a)})`);

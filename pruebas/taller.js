@@ -27,15 +27,17 @@ let mal=0,bien=0;const ok=(c,msg)=>{if(c)bien++;else{mal++;console.log('  ✗',m
     // ---- Progreso
     await ir('#alicatados');
     ok(await pg.locator('.pat-hecho').count()===0,`${loc}: sin haber hecho nada, la galería no marca ningún progreso`);
+    // 5.0: Trazar se hace en alicatados.html; el progreso sigue en mosaicos-hecho-v1 y se ve en la galería de index.html
+    const H=()=>pg.evaluate(()=>(JSON.parse(localStorage.getItem('mosaicos-hecho-v1')||'{}')||{}).toledanos||{});
     await ir('#a/toledanos/trazado');
-    ok(await pg.locator('#tz-hecho-fila').isHidden(),`${loc}: la casilla de «en papel» no sale hasta el último paso`);
-    const N=await pg.evaluate(()=>PATS.toledanos.pasos.length);
-    for(let i=0;i<N;i++){await pg.locator('#next').click();await pg.waitForTimeout(120);}
-    ok(await pg.locator('#tz-hecho-fila').isVisible(),`${loc}: en el último paso sale «Ya lo he dibujado en papel»`);
-    ok(await pg.evaluate(()=>hechoDe(PATS.toledanos).t),`${loc}: llegar al último paso marca el trazado completo`);
-    await pg.locator('#tz-hecho').check();
+    ok(await pg.locator('#fila-hecho').isHidden(),`${loc}: la casilla de «en papel» no sale hasta el último paso`);
+    const N=await pg.evaluate(()=>LIBRO.PATS.toledanos.pasos.length);
+    for(let i=0;i<N;i++){await pg.locator('#sig').click();await pg.waitForTimeout(120);}
+    ok(await pg.locator('#fila-hecho').isVisible(),`${loc}: en el último paso sale «Lo he dibujado en papel»`);
+    ok((await H()).t,`${loc}: llegar al último paso marca el trazado completo`);
+    await pg.locator('#hecho-papel').check();
     await ir('#inicio');await ir('#a/toledanos/trazado');
-    ok((await pg.locator('#ficha').innerText()).includes(EN?'Drawn on paper':'Dibujado en papel'),`${loc}: la portada del alicatado dice «Dibujado en papel»`);
+    ok(await pg.locator('[data-et="trazar"].hecha').count()===1&&await pg.locator('[data-et="papel"].hecha').count()===1,`${loc}: las etapas marcan Trazar y Calcar (en papel) como hechas`);
     await ir('#alicatados');
     const chips=await pg.locator('[data-pat="toledanos"] .pat-hecho').innerText().catch(()=>'');
     ok(chips.includes(EN?'All steps done':'Trazado completo')&&chips.includes(EN?'Drawn on paper':'Dibujado en papel'),`${loc}: la galería marca el progreso con texto («${chips}»)`);
@@ -44,10 +46,10 @@ let mal=0,bien=0;const ok=(c,msg)=>{if(c)bien++;else{mal++;console.log('  ✗',m
     if(CAP)await pg.screenshot({path:`${CAP}/taller_${loc}_galeria.png`});
     await ir('#mis');ok(await pg.evaluate(en=>[...document.querySelectorAll('#lista-mis .mis-et .h')].some(x=>x.textContent.includes(en?'On paper':'En papel')),EN),/* 4.1: la etapa «En papel», con ✓ */`${loc}: Mis dibujos recoge lo dibujado en papel`);
     await ir('#inicio');ok((await pg.locator('#n-alcazar').innerText()).includes(EN?'1 on paper':'1 en papel'),`${loc}: Inicio cuenta los dibujados en papel`);
-    await ir('#a/toledanos/trazado');await pg.evaluate(n=>document.querySelector(`[data-step="${n}"]`).click(),N);await pg.waitForTimeout(150);await pg.locator('#tz-hecho').uncheck();
-    ok(await pg.evaluate(()=>!hechoDe(PATS.toledanos).p),`${loc}: la casilla se puede quitar`);
-    // ---- Pantalla encendida
-    await ir('#a/toledanos/trazado');
+    await ir('#a/toledanos/trazado');await pg.evaluate(n=>document.querySelector(`[data-step="${n}"]`).click(),N);await pg.waitForTimeout(150);await pg.locator('#hecho-papel').uncheck();
+    ok(!(await H()).p,`${loc}: la casilla se puede quitar`);
+    // ---- Pantalla encendida (en index.html, en las construcciones de «Aprender a trazar»)
+    await ir('#c/tri-lado');
     const puede=await pg.evaluate(()=>'wakeLock' in navigator);
     ok(await pg.locator('#vela-fila').isVisible()===puede,`${loc}: la casilla de la pantalla sale solo si el navegador puede`);
     if(puede){await pg.locator('#vela').uncheck();await pg.reload();await pg.waitForTimeout(300);
@@ -71,13 +73,13 @@ let mal=0,bien=0;const ok=(c,msg)=>{if(c)bien++;else{mal++;console.log('  ✗',m
       ok((await pg.locator('#stepok').innerText().catch(()=>'')).includes(txt),`${loc}: ${id} paso ${paso} debería comprobar «${txt}»`);}
     await ir('#c/tri-lado');ok(await pg.locator('#stepok').isHidden()&&await pg.locator('#tinta-on').isHidden(),`${loc}: las construcciones de Aprender no llevan comprobación ni tinta`);
     // ---- Entintar
-    const pats=await pg.evaluate(()=>Object.keys(PATS).filter(id=>!TRAZAR_AQUI.includes(id))); // 5.0: los de TRAZAR_AQUI se trazan en alicatados.html (los prueba trazar-foto.js)
+    const pats=await pg.evaluate(()=>Object.keys(PATS)); // 5.0: se trazan todos en alicatados.html (mismos ids; «Siguiente» es #sig)
     for(const id of pats){await ir(`#a/${id}/trazado`);await pg.evaluate(()=>document.querySelector('[data-step="1"]').click());await pg.locator('#tinta-on').click();await pg.waitForTimeout(150);
       const t=await pg.evaluate(()=>{const sv=document.querySelector('#tzsvg svg'),lz=sv&&sv.querySelector('.tinta-lapiz');
         return {lapiz:lz?lz.querySelectorAll('line,circle,path,polygon,polyline').length:0,tinta:sv?sv.querySelectorAll('.tinta-tinta line, path, polygon').length:0,panel:!document.getElementById('tinta-panel').hidden,ap:document.getElementById('tinta-on').getAttribute('aria-pressed')};});
       ok(t.lapiz>0&&t.tinta>0&&t.panel&&t.ap==='true',`${loc}: ${id} · Entintar debe enseñar lápiz (${t.lapiz}) y tinta (${t.tinta})`);
       if(CAP&&!EN&&['taca','barca','lazo8','felipe','toledanos','arrayanes','jambas31'].includes(id))await pg.locator('#tzsvg').screenshot({path:`${CAP}/tinta_${id}.png`});
-      await pg.locator('#next').click();await pg.waitForTimeout(120);
+      await pg.locator('#sig').click();await pg.waitForTimeout(120);
       ok(await pg.locator('#tinta-panel').isHidden()&&await pg.locator('#tinta-on').getAttribute('aria-pressed')==='false',`${loc}: ${id} · al cambiar de paso se vuelve al trazado`);}
     if(CAP){await ir('#a/barca/trazado');await pg.locator('#tinta-on').click();await pg.waitForTimeout(400);await pg.screenshot({path:`${CAP}/taller_${loc}_tinta.png`,fullPage:true});}
     // ---- Recorrido

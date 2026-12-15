@@ -52,8 +52,7 @@ comp(ACUARELA.nombreLibre('#2F7D5B', [['Verde', '#2f7d5b']]) === 'Verde', 'mayú
       await p.goto(U + pg + '#e/' + id + '/proyecto'); await p.waitForTimeout(200);
     }
     // Mosaicos: la etapa Obra lleva al motor común
-    await p.goto(U + 'index.html#a/toledanos/trazado'); await p.waitForTimeout(600);
-    await p.click('[data-tab="obra"]'); await p.waitForTimeout(800);
+    await p.goto(U + 'index.html#a/toledanos/obra'); await p.waitForTimeout(1200);   // 5.0: Trazar ya no está en index.html
     comp(/alicatados\.html#e\/toledanos\/obra$/.test(p.url()), 'Mosaicos: «Obra» no lleva al motor común: ' + p.url());
     // Saber más: el apartado nuevo
     await p.goto(U + 'index.html#saber'); await p.waitForTimeout(600);

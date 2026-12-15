@@ -35,11 +35,11 @@ let mal = 0; const ok = (c, t) => { console.log((c ? '✓ ' : '✗ ') + t); if (
   ok(await p.evaluate(() => { const t = document.querySelector('.etapas [data-et="proyecto"]'); return t.classList.contains('hecha') && t.querySelector('.n').textContent === '✓' && /\(hecha\)/.test(t.textContent); }), '«Tu papel» lleva ✓ cuando ya hay plan');
   ok(await p.evaluate(() => { const t = document.querySelector('.etapas [data-et="papel"]'); return !t.classList.contains('hecha') && t.querySelector('.n').textContent === '4'; }), '«Calcar», sin hacer, sigue con su número');
   await p.evaluate(() => localStorage.setItem('mosaicos-hecho-v1', JSON.stringify({ toledanos: { t: 1 } })));
-  await ir('index.html#a/toledanos/trazado');
-  ok(await p.evaluate(() => { const t = document.getElementById('t-trazado'); return t.classList.contains('hecha') && t.querySelector('span').textContent === '✓'; }), 'Trazar (Mosaicos) lleva ✓ con el trazado completo');
-  ok(await p.evaluate(() => document.getElementById('t-proyecto').classList.contains('hecha')), 'y «Tu papel» también, con lo guardado en las demás etapas');
-  // la ficha del libro, debajo del trazado; las etapas, cerca de arriba
-  ok(await p.evaluate(() => document.getElementById('sobre-ali').contains(document.getElementById('ficha')) && document.getElementById('barra-etapas').getBoundingClientRect().top < 160), 'Trazar: las etapas van arriba y la ficha del libro, debajo del trazado');
+  await ir('alicatados.html#e/toledanos/trazar');   // 5.0: Trazar de los alicatados, en el motor común
+  ok(await p.evaluate(() => { const t = document.querySelector('.etapas [data-et="trazar"]'); return t.classList.contains('hecha') && t.querySelector('.n').textContent === '✓'; }), 'Trazar (Mosaicos) lleva ✓ con el trazado completo');
+  ok(await p.evaluate(() => document.querySelector('.etapas [data-et="proyecto"]').classList.contains('hecha')), 'y «Tu papel» también, con lo guardado en las demás etapas');
+  // las etapas, cerca de arriba
+  ok(await p.evaluate(() => document.querySelector('.etapas').getBoundingClientRect().top < 220 && !!document.querySelector('.intro')), 'Trazar: las etapas van arriba y el texto del libro, debajo de ellas');   // 5.0
   await ir('index.html#aprender'); ok(await p.evaluate(() => document.getElementById('cab-info').contains(document.getElementById('intro'))), 'fuera de un alicatado, la presentación vuelve a la cabecera');
 
   // 3 · Lista más ligera y portada con «Explorar»
@@ -54,7 +54,7 @@ let mal = 0; const ok = (c, t) => { console.log((c ? '✓ ' : '✗ ') + t); if (
   ok(/#lugares$/.test(p.url()) && await p.evaluate(() => document.querySelector('#barra-inf [aria-current="page"]').dataset.ap === 'herramientas' && document.getElementById('volver').getAttribute('href') === '#herramientas'), 'Herramientas › Mapa de lugares abre el mapa (y vuelve a Herramientas)');
   await p.click('#barra-inf a[href="#aprende"]'); await p.waitForTimeout(400);
   ok(await p.evaluate(() => !!document.querySelector('#v-aprende a[href="#aprender"]') && !!document.querySelector('#v-aprende #primera-obra')), 'Aprender: Aprender a trazar y Mi primera obra');
-  await ir('index.html#a/toledanos/trazado'); ok(await p.evaluate(() => document.getElementById('barra-inf').hidden), 'En un dibujo no sale la barra de abajo');
+  await ir('index.html#c/tri-lado'); ok(await p.evaluate(() => document.getElementById('barra-inf').hidden), 'En un dibujo no sale la barra de abajo');
 
   // 4 · Copia de seguridad: ida y vuelta
   await ir('index.html#inicio');

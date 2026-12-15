@@ -83,6 +83,22 @@
       return raiz;
     }
 
+    // ---- El dibujo de un paso y el de Entintar. El Lazo de 8 tiene los suyos (layers y su cinta ya dibujada), como en index.html
+    const BLANCO = { cols: Array(9).fill('#ffffff'), ribbon: '#ffffff', outline: '#222222', rw: 0.62, ow: 0.08 };
+    function pasoSvg(n) {
+      if (P.id !== 'lazo8') return LIBRO.PATRONES.dibujarPaso(P, n, LIBRO.renderLazo, PS);
+      if (n <= 6) return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-3.5 -4.5 31 31.5" width="100%"><rect x="-2.5" y="-2.5" width="29" height="29" fill="#fffefa"/><defs><clipPath id="tzclip"><rect x="-2.5" y="-2.5" width="29" height="29"/></clipPath></defs>${LIBRO.layers(n)}</svg>`;
+      const o = { x0: -2.5, y0: -2.5, w: 29, h: 29, ...BLANCO, interlace: n >= 8, frame: true };
+      if (n === 9) { const a = P.paletas['Alcázar']; o.cols = a.cols; o.ribbon = a.ribbon; o.outline = a.outline; }
+      return `<div class="fade">${LIBRO.renderLazo(LIBRO.D_LAZO, o).replace('<svg ', '<svg style="pointer-events:none" ')}</div>`;
+    }
+    function tintaSvg() {
+      if (P.id !== 'lazo8') return LIBRO.PATRONES.dibujarTinta(P, LIBRO.renderLazo, PS);
+      const o = { x0: -2.5, y0: -2.5, w: 29, h: 29, ...BLANCO, outline: '#111111', ow: 0.11, interlace: true, frame: true };
+      const g = LIBRO.PATRONES.lapiz(LIBRO.layers(3).replace(/ clip-path="[^"]*"/g, ''), 1);
+      return LIBRO.renderLazo(LIBRO.D_LAZO, o).replace('<svg ', '<svg style="pointer-events:none" ').replace(/<\/svg>\s*$/, `<defs><clipPath id="tzclip3"><rect x="-2.5" y="-2.5" width="29" height="29"/></clipPath></defs><g class="tinta-lapiz" stroke-dasharray="0.22 0.16" clip-path="url(#tzclip3)">${g}</g></svg>`);
+    }
+
     // ---- Medidas en tu papel (las de index.html: BASE y MEDPASO, en cm, con la pieza elegida en «1 · Tu papel»)
     const num = (v, d = 1) => (Math.round(v * 10 ** d) / 10 ** d).toLocaleString(EN ? 'en' : 'es', { minimumFractionDigits: 0, maximumFractionDigits: d });
     const cmTxt = c => { const q = Math.abs(c * 20 - Math.round(c * 20)) < 1e-6 && Math.abs(c * 10 - Math.round(c * 10)) > 1e-6; return num(c, q ? 2 : 1) + ' cm'; };
@@ -113,7 +129,7 @@
     }
     function verTinta() {
       tinta = true; const cinta = P.tipo === 'cinta', X = papelX(), ancho = X && cinta ? cmTxt(P.rw * X.k) : null;
-      ponerDibujo(`<div class="fade">${LIBRO.PATRONES.dibujarTinta(P, LIBRO.renderLazo, PS)}</div>`, false);
+      ponerDibujo(`<div class="fade">${tintaSvg()}</div>`, false);
       caja.setAttribute('aria-label', tr('Qué se repasa con tinta: el dibujo final, en trazo grueso; el lápiz de la construcción, fino y a rayas', 'What to ink: the final drawing in a thick line; the construction pencil, thin and dashed'));
       $('leyenda-paso').hidden = true; $('vista-obj').hidden = true;
       const m = (d, w) => `<svg class="tinta-m" viewBox="0 0 34 10" width="34" height="10" aria-hidden="true" focusable="false"><line x1="2" y1="5" x2="32" y2="5" stroke="currentColor" stroke-width="${w}" stroke-linecap="round"${d ? ' stroke-dasharray="4 3"' : ''}/></svg>`;
@@ -136,7 +152,7 @@
         : tr(`Este es el mosaico que vas a dibujar, con los colores ${P.coleccion === 'alhambra' ? 'de la Alhambra' : 'del Alcázar'}. Pulsa «Empezar» para ver el primer paso.`, `This is the mosaic you are going to draw, in the ${P.coleccion === 'alhambra' ? 'Alhambra' : 'Alcázar'} colors. Tap “Start” to see the first step.`)) : s.t;
       $('stepn').textContent = obj ? tr('Antes de empezar', 'Before you start') : tr(`Paso ${pos} de ${N}`, `Step ${pos} of ${N}`);
       $('steph').textContent = h; $('stept').textContent = t; $('stepc').textContent = obj ? '' : s.c || ''; $('stepc').hidden = obj || !s.c;
-      const raiz = ponerDibujo(obj ? objetivoSvg() : LIBRO.PATRONES.dibujarPaso(P, pos, LIBRO.renderLazo, PS), anim);
+      const raiz = ponerDibujo(obj ? objetivoSvg() : pasoSvg(pos), anim);
       marcarPaso(raiz);
       caja.setAttribute('aria-label', obj ? h : tr(`Dibujo del paso ${pos}: ${h}`, `Drawing for step ${pos}: ${h}`));
       $('vista-obj').hidden = !obj; $('vista-obj').querySelectorAll('[data-vo]').forEach(b => { b.classList.toggle('on', b.dataset.vo === vistaObj); b.setAttribute('aria-pressed', b.dataset.vo === vistaObj); });

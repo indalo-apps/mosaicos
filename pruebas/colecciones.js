@@ -78,8 +78,8 @@ for (const f of precache.filter(f => f !== './')) comprobar(fs.existsSync(path.j
   comprobar(ms.includes('rosetas.html#e/malaga/colorear'), `Mis dibujos no enseña lo coloreado en Rosetas (${ms})`);
   await axe0(p, 'Mis dibujos con Rosetas');
   // Al abrir después un alicatado, la portada vuelve a seguir con él
-  await p.goto(URL0 + '#a/lazo8/trazado'); await p.waitForTimeout(400); await p.goto(URL0 + '#inicio'); await p.waitForTimeout(300);
-  comprobar(/^#a\//.test(await p.getAttribute('#seguir', 'href')), 'Portada: después de un alicatado, «Seguir» no vuelve a él');
+  await p.goto(URL0 + '#a/lazo8/trazado'); await p.waitForTimeout(1500); await p.goto(URL0 + '#inicio'); await p.waitForTimeout(300);
+  comprobar(/^(#a\/|alicatados\.html#e\/)/.test(await p.getAttribute('#seguir', 'href')), 'Portada: después de un alicatado, «Seguir» no vuelve a él');
   await p.evaluate(() => localStorage.clear());
   // 3.13 · El aviso de novedades sale una sola vez por versión en toda la app (antes salía en cada página)
   {
@@ -236,13 +236,11 @@ for (const f of precache.filter(f => f !== './')) comprobar(fs.existsSync(path.j
   }
   // 3.15 · Mosaicos lleva a las etapas del motor común (Tu papel, Teselar, Calcar, Pintar), y el inglés en Estrellas, Rosetas y alicatados
   {
-    await p.goto(URL0 + '#a/toledanos/trazado'); await p.waitForTimeout(600);
-    await p.click('[data-tab="teselar"]'); await p.waitForTimeout(800);
+    await p.goto(URL0 + '#a/toledanos/teselar'); await p.waitForTimeout(1200);   // 5.0: Trazar ya tampoco está en index.html
     comprobar(/alicatados\.html#e\/toledanos\/teselar$/.test(p.url()), 'Mosaicos: Teselar no lleva al motor común: ' + p.url());
     await p.goto(URL0 + '#a/toledanos/colorear'); await p.waitForTimeout(800);
     comprobar(/alicatados\.html#e\/toledanos\/colorear$/.test(p.url()), 'Mosaicos: #a/…/colorear no lleva a Pintar del motor común: ' + p.url());
-    await p.goto(URL0 + '#a/toledanos/trazado'); await p.waitForTimeout(500);
-    await p.click('[data-tab="proyecto"]'); await p.waitForTimeout(800);
+    await p.goto(URL0 + '#a/toledanos/proyecto'); await p.waitForTimeout(1200);
     comprobar(/alicatados\.html#e\/toledanos\/proyecto$/.test(p.url()), 'Mosaicos: «Tu papel» no lleva al motor común');
     // Inglés: el mismo ajuste que en la portada
     await p.evaluate(() => localStorage.setItem('laceria-pref-v1', JSON.stringify({ idioma: 'en' })));
@@ -255,9 +253,9 @@ for (const f of precache.filter(f => f !== './')) comprobar(fs.existsSync(path.j
     await p.evaluate(() => localStorage.clear());
   }
   // 3.5 · Auditoría: claro y oscuro, consejo de color, centros de cada pieza, tamaño por defecto, repaso y porqué
-  await p.goto(URL0 + '#a/toledanos/trazado'); await p.waitForTimeout(600);
+  await p.goto(URL0 + '#a/toledanos/trazado'); await p.waitForTimeout(1500);   // 5.0: lleva a alicatados.html#e/toledanos/trazar
   // 3.10: orden del trabajo en papel; en Mosaicos, Calcar va antes que Pintar
-  comprobar(await p.$$eval('#barra-etapas [role=tab]', x => x.map(b => b.textContent.replace(/^[\d✓]/, '').replace(/ \((hecha|done)\)$/, '')).join(',')) === 'Tu papel,Trazar,Teselar,Calcar,Pintar,Obra', 'Mosaicos: las etapas no van en el orden Tu papel, Trazar, Teselar, Calcar, Pintar');
+  comprobar(await p.$$eval('#barra-etapas [role=tab], .etapas [role=tab]', x => x.map(b => b.textContent.replace(/^[\d✓]/, '').replace(/ \((hecha|done)\)$/, '')).join(',')) === 'Tu papel,Trazar,Teselar,Calcar,Pintar,Obra', 'Mosaicos: las etapas no van en el orden Tu papel, Trazar, Teselar, Calcar, Pintar');
   await p.evaluate(() => localStorage.clear());
   await p.goto(URL0 + '#a/toledanos/trazado'); await p.waitForTimeout(500);
   await p.goto(URL0 + 'estrellas.html#e/ben-yusuf/proyecto'); await p.waitForTimeout(600);
@@ -346,7 +344,7 @@ for (const f of precache.filter(f => f !== './')) comprobar(fs.existsSync(path.j
   // 3.8: un solo aspecto. Las etapas caben enteras y miden lo mismo en las cuatro páginas; las miniaturas se rellenan;
   // el borde de la loseta no se repite; el aviso de instalar no sale encima de un dibujo
   const altoEt = [];
-  for (const u of ['#a/toledanos/trazado', 'estrellas.html#e/cordoba/trazar', 'rosetas.html#e/malaga/trazar', 'alicatados.html#e/zaguan/teselar']) {
+  for (const u of ['alicatados.html#e/toledanos/trazar', 'estrellas.html#e/cordoba/trazar', 'rosetas.html#e/malaga/trazar', 'alicatados.html#e/zaguan/teselar']) {
     await p.goto(URL0 + u); await p.waitForTimeout(500);
     const e = await p.evaluate(() => { const t = document.querySelector('.etapas'), bs = [...t.querySelectorAll('button')].map(b => b.getBoundingClientRect()); return { cabe: t.scrollWidth <= t.clientWidth + 1 && bs.every(r => r.left >= 0 && r.right <= innerWidth + 1), alto: Math.round(bs[0].height), radio: getComputedStyle(t.querySelector('button')).borderRadius, aviso: !!document.getElementById('ik-banner') }; });
     comprobar(e.cabe, `${u}: las etapas no caben enteras`); comprobar(!e.aviso, `${u}: el aviso de instalar sale encima del dibujo`); altoEt.push(e.alto + '/' + e.radio);
@@ -365,7 +363,7 @@ for (const f of precache.filter(f => f !== './')) comprobar(fs.existsSync(path.j
     const UA = 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1';
     const c2 = await b.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, locale: 'es-ES', userAgent: UA, serviceWorkers: 'block' }), q = await c2.newPage();
     const aviso = async u => { await q.goto(URL0 + u); await q.waitForTimeout(900); await q.evaluate(() => document.querySelectorAll('.dlg:not([hidden]) .listo').forEach(x => x.click())); await q.waitForTimeout(700); return q.evaluate(() => !!document.getElementById('ik-banner')); };
-    for (const [port, dib] of [['#inicio', '#a/toledanos/trazado'], ['estrellas.html#inicio', 'estrellas.html#e/cordoba/trazar']]) {
+    for (const [port, dib] of [['#inicio', '#c/tri-lado'], ['estrellas.html#inicio', 'estrellas.html#e/cordoba/trazar']]) {
       comprobar(await aviso(port), `${port}: en un iPhone sin instalar no sale el aviso de instalar en la portada`);
       comprobar(!(await aviso(dib)), `${dib}: el aviso de instalar sale encima del dibujo`);
     }

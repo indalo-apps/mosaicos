@@ -32,18 +32,18 @@ let mal = 0; const ok = (c, t) => { console.log((c ? '✓ ' : '✗ ') + t); if (
     ok(await p.evaluate(() => /✓/.test(getComputedStyle(document.querySelector('.libros-sel button[aria-pressed="true"] .lb-n'), '::after').content)), `${et} Estrellas: la colección elegida lleva ✓`);
     ok(li && li.f === e.f, `${et} Estrellas: «Lista» elegida, rellena`);
     // 4 · Trazar: Mosaico/Módulo pequeño, dentro del marco del dibujo y sin taparlo; «Empezar» es el único bloque grande relleno
-    await ir('index.html#a/toledanos/trazado');
-    const g = await p.evaluate(() => { const v = document.getElementById('vista-obj'), r = v.getBoundingClientRect(), s = document.querySelector('#tzsvg svg').getBoundingClientRect(), n = document.getElementById('next').getBoundingClientRect(), bs = [...v.querySelectorAll('button')];
-      return { dentro: !!v.closest('.stage'), bajo: r.top >= s.bottom - 1, an: r.width, al: r.height, nan: n.width, nal: n.height, toque: bs.every(x => { const a = getComputedStyle(x, '::after'), h = x.getBoundingClientRect().height - parseFloat(a.top) - parseFloat(a.bottom); return h >= 44; }), on: getComputedStyle(v.querySelector('.on')).backgroundColor, off: getComputedStyle(v.querySelector('button:not(.on)')).backgroundColor }; });
+    await ir('alicatados.html#e/toledanos/trazar');   // 5.0: el Trazar de los alicatados, en el motor común
+    const g = await p.evaluate(() => { const v = document.getElementById('vista-obj'), r = v.getBoundingClientRect(), s = document.querySelector('#tzsvg svg').getBoundingClientRect(), n = document.getElementById('sig').getBoundingClientRect(), bs = [...v.querySelectorAll('button')];
+      return { dentro: !!v.closest('#lz'), bajo: r.top >= s.bottom - 1, an: r.width, al: r.height, nan: n.width, nal: n.height, toque: bs.every(x => { const a = getComputedStyle(x, '::after'), h = x.getBoundingClientRect().height - parseFloat(a.top) - parseFloat(a.bottom); return h >= 44; }), on: getComputedStyle(v.querySelector('.on')).backgroundColor, off: getComputedStyle(v.querySelector('button:not(.on)')).backgroundColor }; });
     ok(g.dentro && g.bajo, `${et} Trazar: Mosaico/Módulo va dentro del marco, al pie del dibujo y sin taparlo`);
     ok(g.al < g.nal && g.an < g.nan, `${et} Trazar: Mosaico/Módulo (${Math.round(g.an)} × ${Math.round(g.al)}) es más pequeño que «Empezar» (${Math.round(g.nan)} × ${Math.round(g.nal)})`);
     ok(g.toque, `${et} Trazar: cada parte del selector responde al toque en 44 px de alto`);
-    ok(g.on === (await est('#t-trazado')).f && g.on !== g.off, `${et} Trazar: la vista elegida, rellena como la etapa`);
-    const grandes = await p.evaluate(() => { const ac = getComputedStyle(document.getElementById('t-trazado')).backgroundColor; return [...document.querySelectorAll('#tab-trazado button')].filter(x => x.offsetParent && getComputedStyle(x).backgroundColor === ac && x.getBoundingClientRect().width > 150 && x.getBoundingClientRect().height >= 44).map(x => x.id); });
-    ok(grandes.length === 1 && grandes[0] === 'next', `${et} Trazar: un solo bloque grande relleno (${grandes.join(', ')})`);
+    ok(g.on === (await est('#et-trazar')).f && g.on !== g.off, `${et} Trazar: la vista elegida, rellena como la etapa`);
+    const grandes = await p.evaluate(() => { const ac = getComputedStyle(document.getElementById('et-trazar')).backgroundColor; return [...document.querySelectorAll('#etapa button')].filter(x => x.offsetParent && getComputedStyle(x).backgroundColor === ac && x.getBoundingClientRect().width > 150 && x.getBoundingClientRect().height >= 44).map(x => x.id); });
+    ok(grandes.length === 1 && grandes[0] === 'sig', `${et} Trazar: un solo bloque grande relleno (${grandes.join(', ')})`);
     await p.click('[data-vo=modulo]'); await p.waitForTimeout(400);
     ok(await p.evaluate(() => document.querySelector('[data-vo=modulo]').getAttribute('aria-pressed') === 'true' && document.querySelector('[data-vo=modulo]').classList.contains('on')), `${et} Trazar: «Módulo» se elige al tocarlo`);
-    await p.click('#next'); await p.waitForTimeout(300);
+    await p.click('#sig'); await p.waitForTimeout(300);
     ok(await p.evaluate(() => document.getElementById('vista-obj').hidden && !document.getElementById('vista-obj').offsetParent), `${et} Trazar: fuera del objetivo el selector se esconde`);
     await ctx.close();
   }

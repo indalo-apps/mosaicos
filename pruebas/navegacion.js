@@ -12,8 +12,8 @@ let mal = 0; const ok = (c, t) => { console.log((c ? '✓ ' : '✗ ') + t); if (
 
   // El recorrido conserva su contexto y las etapas de las colecciones admiten flechas.
   await ir('index.html#recorrido'); await p.locator('.reco-a').first().click(); await p.waitForTimeout(500);
-  ok(await p.locator('#volver').getAttribute('href') === '#recorrido', 'desde el recorrido, volver regresa al recorrido');
-  await p.click('[data-tab="proyecto"]'); await p.waitForTimeout(1000);
+  ok(/#recorrido$/.test(await p.locator('#volver').getAttribute('href') || '') || /Recorrido/.test(await p.locator('#volver').getAttribute('aria-label') || ''), 'desde el recorrido, volver regresa al recorrido');   // 5.0: el alicatado se abre en alicatados.html
+  await p.click('[data-et="proyecto"]'); await p.waitForTimeout(1000);
   ok((await p.locator('#volver').getAttribute('aria-label')).includes('Recorrido'), 'el origen se conserva al cambiar de página y etapa');
   await p.locator('[data-et="proyecto"]').focus(); await p.keyboard.press('ArrowRight');
   ok(await p.locator('[data-et="trazar"]').evaluate(el => el === document.activeElement), 'las flechas mueven el foco entre etapas');

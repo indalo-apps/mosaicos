@@ -7,6 +7,7 @@
    Ajustes › Ver novedades): la carga src/js/nov.js. */
 self.NOV_LISTAS=(function(){
   const NOVEDADES_EN=[
+    ["4.11",["✏️ Drawing is renewed in six more tile patterns, with the same steps from the book"]],
     ["4.10",["✏️ Drawing is renewed in six more tile patterns too: they now sit on the same page as the other stages, with the same steps from the book"]],
     ["4.9",["✏️ Drawing the Zaguán (“Squares and straps”) is renewed: it now sits on the same page as Your paper, Tessellate, Transfer, Paint and Artwork, with the same steps from the book, “Check before you go on”, Inking and your paper's measurements","🧪 It is the trial run before the other tile patterns move the same way"]],
     ["4.8",["📜 Certificate of authenticity (Transfer › Export): an A5 PDF with the thumbnail in your colours, title, number, medium, size, date, design source, the 41 mm circle for the embossed seal and a line for your signature","🖌️ Stencils by colour: one SVG per colour, at full size, with bridges and corner marks to line them up, ready for Cricut (acetate, vinyl or card)","🎬 Video of how it is drawn (Stars and Rosettes): a vertical video of about 20 seconds that draws itself step by step, is painted in your colours and ends with your signature"]],
@@ -171,6 +172,7 @@ self.NOV_LISTAS=(function(){
     ["1.1",["📲 Installs on your phone like an app","📶 Works offline","🔄 Updates itself"]],
   ];
   const NOVEDADES_ES=[
+    ["4.11",["✏️ Trazar renovado en seis alicatados más: Estrellas de seis y de ocho, la Barca, Arrayanes, la Taca y los dos del Salón de los Reyes"]],
     ["4.10",["✏️ Trazar renovado también en Estrellas de seis, Octógonos y cuadrados, Cubos, Estrellas alargadas, Alfardones y Octógonos y estrellas de cuatro: ahora van en la misma página que las demás etapas, con los mismos pasos del libro"]],
     ["4.9",["✏️ Trazar del Zaguán («Cuadrados y cintas») renovado: ahora va en la misma página que Tu papel, Teselar, Calcar, Pintar y Obra, con los mismos pasos del libro, «Comprueba antes de seguir», Entintar y las medidas de tu papel","🧪 Es la prueba antes de pasar así los demás alicatados"]],
     ["4.8",["📜 Certificado de autenticidad (Calcar › Exportar): un PDF en A5 con la miniatura en tus colores, título, número, técnica, medidas, fecha, origen del diseño, el círculo de 41 mm para el sello en seco y la línea para tu firma","🖌️ Plantillas de estarcido por colores: un SVG por color, a tamaño real, con puentes y marcas en las esquinas para colocarlas, listas para la Cricut (acetato, vinilo o cartulina)","🎬 Vídeo de cómo se dibuja (Estrellas y Rosetas): un vídeo vertical de unos 20 segundos que se traza solo, paso a paso, se pinta con tus colores y termina con tu firma"]],

@@ -13,15 +13,15 @@ let mal=0,bien=0;const ok=(c,msg)=>{if(c)bien++;else{mal++;console.log('  ✗',m
 (async()=>{const b=await chromium.launch({executablePath:process.env.CHROME||'/usr/bin/google-chrome'});
   for(const loc of ['es-ES','en-US']){const EN=loc==='en-US';
     const pg=await b.newPage({viewport:{width:390,height:844},locale:loc});pg.on('pageerror',e=>{mal++;console.log('  ✗ error de JavaScript:',e.message);});
-    const ir=async h=>{await pg.goto(U+h);await pg.waitForTimeout(300);};
+    const ir=async h=>{await pg.goto(U+h);await pg.waitForTimeout(300);if(/#a\/[\w-]+\/trazado$/.test(h))await pg.waitForSelector('[data-step]',{timeout:6000}).catch(()=>{});}; // 5.0: los de TRAZAR_AQUI saltan a alicatados.html (mismos ids: data-step, stepok, tinta-on)
     // ---- Tu papel en Trazar (3.18): el papel se elige en «1 · Tu papel» (alicatados.html)
     await ir('#inicio');await pg.evaluate(()=>localStorage.removeItem('mosaicos-papel-trazar'));
     await ir('#a/arrayanes/trazado');await pg.evaluate(()=>document.querySelector('[data-step="1"]').click());await pg.waitForTimeout(150);
-    const sinP=await pg.locator('#stepm').innerText();
-    ok(sinP.includes(EN?'not chosen yet':'aún sin elegir')&&await pg.locator('#stepm a[href*="alicatados.html#e/arrayanes/proyecto"]').count()===1,`${loc}: sin papel, Trazar no da medidas y enlaza a «1 · Tu papel»`);
+    const sinP=await pg.locator('#stepm, #med-paso').innerText();
+    ok(sinP.includes(EN?'not chosen yet':'aún sin elegir')&&await pg.locator('#stepm a[href*="alicatados.html#e/arrayanes/proyecto"], #med-paso #mp-cambiar').count()===1,`${loc}: sin papel, Trazar no da medidas y enlaza a «1 · Tu papel»`);
     await pg.evaluate(()=>localStorage.setItem('mosaicos-papel-trazar',JSON.stringify({arrayanes:{k:0.5,p:'A4',o:'v',w:21,h:29.7,l:[6,6]}})));
     await ir('#inicio');await ir('#a/arrayanes/trazado');await pg.evaluate(()=>document.querySelector('[data-step="1"]').click());await pg.waitForTimeout(150);
-    const conP=await pg.locator('#stepm').innerText();
+    const conP=await pg.locator('#stepm, #med-paso').innerText();
     ok(conP.includes('A4')&&/\d/.test(conP)&&await pg.locator('#mp-cambiar').count()===1,`${loc}: con papel, Trazar resume «Tu papel» y da medidas (${conP.slice(0,80)})`);
     await pg.evaluate(()=>localStorage.removeItem('mosaicos-papel-trazar'));
     // ---- Progreso

@@ -55,7 +55,7 @@ let mal = 0; const ok = (c, t) => { console.log((c ? '✓ ' : '✗ ') + t); if (
   const v = (fs.readFileSync(path.join(__dirname, '..', 'src/plantilla.html'), 'utf8').match(/app-version" content="([^"]+)"/) || [])[1];
   for (const f of ['estrellas.html', 'rosetas.html', 'alicatados.html']) {
     const h = fs.readFileSync(path.join(__dirname, '..', f), 'utf8');
-    ok((h.match(/(?:src|href)="comun\/[\w.]+\?r=([\d.]+)"/g) || []).length === 6 && !h.includes('?r=@V') && h.includes(`comun/motor.js?r=${v}`), `${f}: los seis archivos comunes, con ?r=${v}`);
+    ok((h.match(/(?:src|href)="comun\/[\w.]+\?r=([\d.]+)"/g) || []).length === (f === 'alicatados.html' ? 7 : 6) && !h.includes('?r=@V') && h.includes(`comun/motor.js?r=${v}`), `${f}: los archivos comunes (seis; siete en alicatados.html, con libro.js), con ?r=${v}`);
     ok(h.length < 600 * 1024, `${f}: pesa ${Math.round(h.length / 1024)} KB (antes, de 800 a 1.200)`);
   }
   const sw = fs.readFileSync(path.join(__dirname, '..', 'sw.js'), 'utf8');

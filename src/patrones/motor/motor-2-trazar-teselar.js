@@ -646,7 +646,7 @@
     $('ts-rap').onclick = e => { const b = e.target.closest('[data-n]'); if (!b) return; const n = +b.dataset.n; cols = st.tsC = n; filas = st.tsF = filasRap(pat, n); guardar(); pintar(); };
     $('ts-rombo').querySelector('.ex-rep').onclick = e => { const b = e.target.closest('[data-rb]'); if (!b) return; const v = Math.max(1, Math.min(6, (b.dataset.rb === 'a' ? ra : rb) + +b.dataset.d)); if (b.dataset.rb === 'a') ra = v; else rb = v; guardarCorte(); pintar(); };
     enlazarGiro('ts-giro', pat, () => pintar());
-    $('ts-ant').onclick = () => { parar(); if (COL.trazarExterno) location.replace(COL.trazarExterno(pat.id)); else location.replace('#e/' + pat.id + '/trazar'); };
+    $('ts-ant').onclick = () => { parar(); if (externo(pat.id)) location.replace(externo(pat.id)); else location.replace('#e/' + pat.id + '/trazar'); };
     $('ts-sig').onclick = () => { parar(); location.replace('#e/' + pat.id + '/papel'); };
     pintar();
   }

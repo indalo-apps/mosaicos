@@ -10,7 +10,7 @@ const U=(process.env.BASE_L || 'http://localhost:8765/') + 'index.html',CAP=proc
   for(const [loc,tema,ancho] of casos){
     const pg=await b.newPage({locale:loc,colorScheme:tema,viewport:{width:ancho,height:900}});const errs=[];pg.on('pageerror',e=>errs.push(e.message));
     await pg.goto(U+'#inicio');await pg.waitForTimeout(400);
-    const {pats,cons}=await pg.evaluate(()=>({pats:Object.keys(PATS),cons:CONS.L.map(c=>c.id)}));
+    const {pats,cons}=await pg.evaluate(()=>({pats:Object.keys(PATS).filter(id=>!TRAZAR_AQUI.includes(id)),cons:CONS.L.map(c=>c.id)}));
     const rutas=['#inicio','#aprender','#alicatados','#alhambra','#mis','#recorrido','#familias','#lugares','#saber','#matematicas',...cons.slice(0,4).map(c=>'#c/'+c),
       ...pats.map(p=>`#a/${p}/trazado`)];
     const malas=new Map();

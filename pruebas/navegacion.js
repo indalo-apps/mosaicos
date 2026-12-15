@@ -19,19 +19,21 @@ let mal = 0; const ok = (c, t) => { console.log((c ? '✓ ' : '✗ ') + t); if (
   ok(await p.locator('[data-et="trazar"]').evaluate(el => el === document.activeElement), 'las flechas mueven el foco entre etapas');
 
   // 1 · 3.51: un alicatado se abre siempre por Trazar, también la primera vez (antes, por «1 · Tu papel»)
+  // 5.0: el Zaguán ya se traza en el motor común (alicatados.html#e/zaguan/trazar)
+  const enTrazar = async () => /alicatados\.html#e\/zaguan\/trazar$/.test(p.url()) && await p.isVisible('#steph');
   await ir('index.html#a/zaguan');
-  ok(/index\.html#a\/zaguan$/.test(p.url()) && await p.evaluate(() => document.getElementById('tab-trazado').classList.contains('show')), 'primera vez: entra por Trazar (' + p.url().split('/').pop() + ')');
+  ok(await enTrazar(), 'primera vez: entra por Trazar (' + p.url().split('/').pop() + ')');
   await ir('alicatados.html#e/zaguan/proyecto');
   const pieza = await p.evaluate(() => document.getElementById('pt-txt').textContent);
   await ir('index.html#a/zaguan');
-  ok(/index\.html#a\/zaguan$/.test(p.url()) && await p.evaluate(() => document.getElementById('tab-trazado').classList.contains('show')), 'después de «Tu papel», también por Trazar');
+  ok(await enTrazar(), 'después de «Tu papel», también por Trazar');
 
   // 2 · Trazar usa el papel y el tamaño de Tu papel (el módulo mide lo mismo que la pieza)
-  const m0 = await p.evaluate(() => document.getElementById('stepm').innerText);
+  const m0 = await p.evaluate(() => document.getElementById('med-paso').innerText);
   ok(/A4 vertical · pieza de 6 × 12 cm/.test(m0) && /6,0 cm · lado largo 12,0 cm/.test(pieza), 'Trazar resume Tu papel: ' + m0.split('\n')[0].slice(0, 60));
   ok(!(await p.$('#mpr-papel')), 'Trazar ya no repite la elección de papel');
-  await p.click('#next'); await p.waitForTimeout(300);
-  ok(/Cada módulo: 6 × 12 cm/.test(await p.evaluate(() => document.getElementById('stepm').innerText)), 'el módulo de Trazar mide como la pieza de Tu papel');
+  await p.click('#sig'); await p.waitForTimeout(300);
+  ok(/Cada módulo: 6 × 12 cm/.test(await p.evaluate(() => document.getElementById('med-paso').innerText)), 'el módulo de Trazar mide como la pieza de Tu papel');
   ok(await p.evaluate(() => !!document.getElementById('dots-tit') && document.getElementById('dots').getAttribute('aria-labelledby') === 'dots-tit'), 'los pasos llevan su rótulo (no se confunden con las etapas)');
 
   // 3 · Cabecera de alicatados.html: vuelve a la colección de Mosaicos, con Inicio y Glosario

@@ -32,7 +32,7 @@ let mal = 0; const ok = (c, t) => { console.log((c ? '✓ ' : '✗ ') + t); if (
     ok(await p.evaluate(() => /✓/.test(getComputedStyle(document.querySelector('.libros-sel button[aria-pressed="true"] .lb-n'), '::after').content)), `${et} Estrellas: la colección elegida lleva ✓`);
     ok(li && li.f === e.f, `${et} Estrellas: «Lista» elegida, rellena`);
     // 4 · Trazar: Mosaico/Módulo pequeño, dentro del marco del dibujo y sin taparlo; «Empezar» es el único bloque grande relleno
-    await ir('index.html#a/zaguan/trazado');
+    await ir('index.html#a/toledanos/trazado');
     const g = await p.evaluate(() => { const v = document.getElementById('vista-obj'), r = v.getBoundingClientRect(), s = document.querySelector('#tzsvg svg').getBoundingClientRect(), n = document.getElementById('next').getBoundingClientRect(), bs = [...v.querySelectorAll('button')];
       return { dentro: !!v.closest('.stage'), bajo: r.top >= s.bottom - 1, an: r.width, al: r.height, nan: n.width, nal: n.height, toque: bs.every(x => { const a = getComputedStyle(x, '::after'), h = x.getBoundingClientRect().height - parseFloat(a.top) - parseFloat(a.bottom); return h >= 44; }), on: getComputedStyle(v.querySelector('.on')).backgroundColor, off: getComputedStyle(v.querySelector('button:not(.on)')).backgroundColor }; });
     ok(g.dentro && g.bajo, `${et} Trazar: Mosaico/Módulo va dentro del marco, al pie del dibujo y sin taparlo`);

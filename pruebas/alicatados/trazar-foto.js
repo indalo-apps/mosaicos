@@ -43,7 +43,9 @@ function leerPaso() {
     const L = await p.evaluate(() => ['lazo8'].concat(ALICATADOS_COL.PRUEBA));
     for (const id of L) {
       for (const met of ['A', 'B']) {
-        await p.goto(URL0 + 'index.html#a/' + id + '/trazado');
+        // 5.0 · Los que ya se trazan en el motor común (TRAZAR_AQUI) se fotografían allí: deben salir igual que en index.html
+        const aqui = met === 'A' && await p.evaluate(id => typeof TRAZAR_AQUI !== 'undefined' && TRAZAR_AQUI.includes(id), id);
+        await p.goto(URL0 + (aqui ? 'alicatados.html#e/' + id + '/trazar' : 'index.html#a/' + id + '/trazado'));
         await p.evaluate(([id, met]) => { try { localStorage.setItem('laceria-metodo-' + id, met); localStorage.setItem('laceria-paso-' + id + (met === 'B' ? '-B' : ''), '0'); } catch (e) {} }, [id, met]);
         await p.reload(); await p.waitForTimeout(500);
         const info = await p.evaluate(met => ({ hayB: !!(window.PAT && PAT.pasosB), n: document.querySelectorAll('#dots [data-step]').length - 1 }), met);
@@ -60,6 +62,18 @@ function leerPaso() {
     }
     await ctx.close();
   }
+  // 5.0 · Los de TRAZAR_AQUI: index.html manda su Trazar al motor común, y allí la pestaña Trazar y «‹ Trazar» de Teselar no salen de la página
+  { const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, locale: 'es-ES', reducedMotion: 'reduce' }), p = await ctx.newPage();
+    p.on('pageerror', e => errs.push('aquí: ' + e.message));
+    await p.goto(URL0 + 'alicatados.html'); await p.waitForTimeout(400);
+    for (const id of await p.evaluate(() => TRAZAR_AQUI)) {
+      await p.goto(URL0 + 'index.html#a/' + id + '/trazado'); await p.waitForURL(/alicatados\.html#e\/[\w-]+\/trazar$/, { timeout: 5000 }).catch(() => {});
+      ok(p.url().endsWith('alicatados.html#e/' + id + '/trazar'), `${id}: index.html manda Trazar a alicatados.html`);
+      await p.waitForSelector('#steph'); await p.click('#et-teselar'); await p.waitForTimeout(300); await p.click('#ts-ant'); await p.waitForTimeout(400);
+      ok(p.url().endsWith('alicatados.html#e/' + id + '/trazar') && await p.isVisible('#dots'), `${id}: «‹ Trazar» de Teselar vuelve al Trazar de esta página`);
+      ok(await p.evaluate(() => [...document.querySelectorAll('#dots button')].every(b => b.getBoundingClientRect().height >= 44)), `${id}: los botones de los pasos miden 44 px`);
+    }
+    await ctx.close(); }
   await b.close();
   ok(!errs.length, 'sin errores en la página' + (errs.length ? ': ' + errs.slice(0, 3).join(' · ') : ''));
   const claves = Object.keys(foto), pasosTot = claves.reduce((s, k) => s + foto[k].length, 0);

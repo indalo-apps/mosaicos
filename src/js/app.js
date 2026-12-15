@@ -130,61 +130,7 @@ function marcarPaso(){const raiz=document.querySelector('#tzsvg .capas>.nuevo')|
   pinta('.previo',e=>{e.setAttribute('stroke','#a7a196');});
   pinta('.actual',e=>{e.setAttribute('stroke','#1d4ed8');const w=parseFloat(e.getAttribute('stroke-width'));if(w)e.setAttribute('stroke-width',+(w*1.5).toFixed(3));});
   const hay=!!raiz.querySelector('.previo')&&!!raiz.querySelector('.actual');document.getElementById('leyenda-paso').hidden=!hay;}
-// ---------- Medidas en papel en cada paso (v2.9): en cm, según el papel y los módulos elegidos en Teselar › En papel ----------
-// [texto, texto en inglés, medida en unidades del libro]; 'rw' = ancho de la cinta
-const MEDPASO={
-  mexuar:{1:[['A (lado del cuadrado pequeño)','A (side of the small square)',1],['A√2 (su diagonal)','A√2 (its diagonal)',Math.SQRT2],['Lado del módulo','Side of the module',5*Math.SQRT2+2]],
-    3:[['Puntas de la estrella, desde el centro (A + A√2)','Points of the star, from the center (A + A√2)',1+Math.SQRT2]]},
-  damas36:{1:[['Radio de la circunferencia','Radius of the circle',Math.SQRT2],['Lado del cuadrado (el módulo)','Side of the square (the module)',2]],
-    3:[['Distancia de las paralelas al centro','Distance of the parallels from the center',Math.SQRT1_2]],
-    4:[['Distancia de cada recta al centro','Distance of each line from the center',3*Math.SQRT1_2-2],['Ancho de cada barra (A)','Width of each bar (A)',6*Math.SQRT1_2-4]],
-    5:[['Distancia de las paralelas al centro','Distance of the parallels from the center',5*Math.SQRT1_2-3],['Y de las otras','And of the others',3-3*Math.SQRT1_2]],
-    6:[['Radio AB','Radius AB',4*Math.SQRT2-5],['Radio de la circunferencia menor','Radius of the smaller circle',(3*Math.SQRT1_2-2)/Math.sin(Math.PI/8)]],
-    11:[['A (ancho de las barras del paso 4)','A (width of the bars of step 4)',6*Math.SQRT1_2-4],['Ancho de la cinta (A/4)','Strap width (A/4)','rw']]},
-  damas37:{1:[['Lado del cuadrado','Side of the square',2],['Radio de la circunferencia y de las semicircunferencias','Radius of the circle and of the semicircles',1]],
-    2:[['Lado de los hexágonos','Side of the hexagons',1],['Distancia de sus lados al centro','Distance of their sides from the center',Math.sqrt(3)/2]],
-    3:[['Distancia de los lados de los triángulos al centro','Distance of the sides of the triangles from the center',0.5]],
-    4:[['Puntos de la estrella, desde el centro','Points of the star, from the center',1/Math.sqrt(3)],['Cada recta, desde el centro','Each line, from the center',Math.cos(5*Math.PI/12)/Math.sqrt(3)]],
-    5:[['Radio de las circunferencias de las esquinas','Radius of the corner circles',Math.SQRT2*(1-Math.sqrt(3)/2)]],
-    8:[['A (entre dos brazos paralelos)','A (between two parallel arms)',2*Math.cos(5*Math.PI/12)/Math.sqrt(3)],['Ancho de la cinta (A/4)','Strap width (A/4)','rw']]},
-  jambas31:{1:[['Lado del cuadrado','Side of the square',2],['Radio de la circunferencia','Radius of the circle',1]],
-    3:[['Distancia de las rectas al centro','Distance of the lines from the center',1-Math.SQRT1_2]],
-    5:[['Radio AB','Radius AB',Math.hypot(0.5,Math.SQRT1_2-0.5)],['Radio CD','Radius CD',Math.SQRT1_2-Math.hypot(0.5,Math.SQRT1_2-0.5)],['Radio EF','Radius EF',Math.hypot(0.5,Math.SQRT1_2-0.5)-(1-Math.SQRT1_2)]],
-    6:[['Centros de las ruedas, desde el centro','Centers of the wheels, from the center',Math.hypot(Math.SQRT1_2,1-Math.SQRT1_2)]],
-    12:[['Lado de los cuadrados de la estrella (ancho del zafate)','Side of the squares of the star (zafate width)',2*(Math.SQRT1_2-Math.hypot(0.5,Math.SQRT1_2-0.5))*Math.cos(3*Math.PI/8)]]},
-  reyes29:{1:[['Radio de la circunferencia','Radius of the circle',1]],
-    2:[['Lado del hexágono','Side of the hexagon',1]],
-    4:[['Lados de los triángulos, desde el centro','Sides of the triangles, from the center',Math.sqrt(3)/4]],
-    6:[['Puntas de la estrella de doce, desde el centro','Points of the twelve-pointed star, from the center',Math.sqrt(3)/4/Math.SQRT1_2],['Cada recta, desde el centro (medio ancho del zafate)','Each line, from the center (half the zafate width)',Math.sqrt(3)/4/Math.SQRT1_2*Math.cos(5*Math.PI/12)]],
-    7:[['Lados del hexágono girado, desde el centro','Sides of the turned hexagon, from the center',Math.sqrt(3)/2-Math.sqrt(3)/4/Math.SQRT1_2*Math.cos(5*Math.PI/12)]],
-    8:[['Lado del nuevo hexágono','Side of the new hexagon',Math.sqrt(3)/2]]},
-  reyes28:{1:[['Lado del cuadrado','Side of the square',2],['Radio de la circunferencia','Radius of the circle',1]],
-    2:[['Radio de los arcos','Radius of the arcs',1],['Los arcos cortan las diagonales, desde el centro, a','The arcs cut the diagonals, from the center, at',Math.SQRT2-1]],
-    3:[['Las prolongaciones llegan al lado del cuadrado, desde el eje, a','The extensions reach the side of the square, from the axis, at',2-Math.SQRT2]],
-    4:[['Puntas de la estrella de ocho en los ejes, desde el centro','Points of the eight-pointed star on the axes, from the center',Math.SQRT2-1]]},
-  taca:{1:[['Radio de la circunferencia','Radius of the circle',1],['Lado del cuadrado','Side of the square',2]],
-    2:[['Distancia de las paralelas al centro','Distance of the parallels from the center',Math.SQRT1_2]],
-    3:[['Vértices del octógono central, desde el centro','Vertices of the central octagon, from the center',Math.SQRT1_2/Math.cos(Math.PI/8)]],
-    4:[['Vértices del nuevo octógono central, desde el centro','Vertices of the new central octagon, from the center',(1-Math.SQRT1_2)/Math.cos(Math.PI/8)],['Rectas del segundo octógono estrellado, desde el centro','Lines of the second star octagon, from the center',(1-Math.SQRT1_2)*Math.tan(Math.PI/8)]]},
-  felipe:{1:[['Radio de la circunferencia','Radius of the circle',Math.SQRT2],['Lado de los cuadrados inscritos','Side of the inscribed squares',2]],
-    2:[['Los ocho puntos de corte, desde el centro','The eight crossing points, from the center',1/Math.cos(Math.PI/8)]],
-    3:[['Distancia de las ocho rectas al centro','Distance of the eight lines from the center','G.dB']],
-    4:[['Radio de las circunferencias pequeñas','Radius of the small circles','G.rho']],
-    5:[['Lado del cuadrado del marco','Side of the frame square','G.s2'],['Del centro a cada vértice del rombo','From the center to each vertex of the rhombus','G.q']],
-    8:[['Ancho de la cinta','Strap width','rw']],9:[['Ancho de la cinta','Strap width','rw']]},
-  barca:{1:[['Lado del cuadrado de 8 × 8','Side of the 8 × 8 square',8],['Lado de cada cuadro y radio de la circunferencia','Side of each square and radius of the circle',1]],
-    2:[['Distancia de cada paralela al centro','Distance of each parallel from the center',Math.SQRT1_2]],
-    3:[['Distancia de las paralelas al centro','Distance of the parallels from the center',Math.SQRT1_2]],
-    4:[['Distancia de las paralelas al centro','Distance of the parallels from the center',1+Math.SQRT1_2]],
-    5:[['Las paralelas cortan los ejes, desde el centro, a','The parallels cut the axes, from the center, at',1+Math.SQRT2]],
-    6:[['Distancia de las paralelas al centro','Distance of the parallels from the center',1+3*Math.SQRT1_2]],
-    8:[['A (entre las rectas del paso 4)','A (between the lines of step 4)',2+Math.SQRT2],['B = A/10','B = A/10',(2+Math.SQRT2)/10],['Ancho de la cinta (2B)','Strap width (2B)','rw']]},
-  arrayanes:{1:[['Radio de la circunferencia (y de los arcos)','Radius of the circle (and of the arcs)',1]],
-    2:[['Lado del hexágono','Side of the hexagon',1]],
-    3:[['Radio de la circunferencia tangente','Radius of the tangent circle',Math.sqrt(3)/2]],
-    8:[['Ancho de la cinta','Strap width','rw']]},
-  zaguan2:{1:[['Lado del cuadrado de 8 × 8','Side of the 8 × 8 square',8],['Lado de cada cuadro','Side of each square',1],['Radio de las circunferencias (2 cuadros)','Radius of the circles (2 squares)',2]],
-    4:[['Radio de los cuartos de circunferencia','Radius of the quarter circles',Math.SQRT2]]}};
+// 5.0: MEDPASO está en js/medidas-libro.js
 function medPaso(){const el=document.getElementById('stepm');if(!el)return;
   if(MODO.c||!window.papelActual){el.hidden=true;return;}
   const P=window.papelActual();if(!P){el.hidden=true;return;}

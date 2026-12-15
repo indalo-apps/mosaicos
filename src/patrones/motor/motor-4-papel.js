@@ -244,10 +244,10 @@
     [['pp', 'proyecto'], ['pt', 'proyecto'], ['mp-a', 'calcar'], ['pq', 'calcar']] /* 3.17: las medidas (y dónde va la pieza en la hoja) también en «Tu papel», antes de trazar; el marcapáginas, solo en Calcar */.forEach(([id, m]) => { const x = $(id); if (x) x.closest('section').dataset.m = m; });
     panel.insertAdjacentHTML('afterbegin', txtCalcar(pat)); panel.insertAdjacentHTML('beforeend', TXT_HOJA + TXT_ACUARELA);
     panel.querySelectorAll('[data-m]').forEach(x => { x.hidden = x.dataset.m !== modo; });
-    $('pp-sig').onclick = () => { if (COL.trazarExterno) location.replace(COL.trazarExterno(pat.id)); else location.replace('#e/' + pat.id + '/trazar'); };
+    $('pp-sig').onclick = () => { if (externo(pat.id)) location.replace(externo(pat.id)); else location.replace('#e/' + pat.id + '/trazar'); };
     const ant = suelto(pat) ? 'trazar' : 'teselar';
     $('cc-ant').textContent = '‹ ' + (ant === 'trazar' ? 'Trazar' : 'Teselar');
-    $('cc-ant').onclick = () => { if (ant === 'trazar' && COL.trazarExterno) location.replace(COL.trazarExterno(pat.id)); else location.replace('#e/' + pat.id + '/' + ant); };
+    $('cc-ant').onclick = () => { if (ant === 'trazar' && externo(pat.id)) location.replace(externo(pat.id)); else location.replace('#e/' + pat.id + '/' + ant); };
     $('cc-sig').onclick = () => { location.replace('#e/' + pat.id + '/colorear'); };
   }
   // El resumen de arriba en «Calcar»: el papel y el tamaño elegidos en «Tu papel»

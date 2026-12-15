@@ -24,7 +24,7 @@ let mal = 0; const ok = (c, t) => { console.log((c ? '✓ ' : '✗ ') + t); if (
       ok(en ? /module/i.test(d.txt) : /módulo/i.test(d.txt), `${loc} ${id}: el texto del objetivo habla del módulo (${d.txt.slice(0, 40)}…)`);
       await p.click('[data-vo=mosaico]'); await p.waitForTimeout(400);
       ok(await p.evaluate(() => document.querySelector('#tzsvg svg').getAttribute('viewBox')) === antes, `${loc} ${id}: «Mosaico» vuelve a la vista de antes`);
-      await p.click('#next'); await p.waitForTimeout(500);
+      await p.click(await p.$('#next') ? '#next' : '#sig'); await p.waitForTimeout(500);   // 5.0: el Zaguán se traza en el motor común (#sig)
       ok(await p.evaluate(() => document.getElementById('vista-obj').hidden), `${loc} ${id}: fuera del objetivo los botones se esconden`);
     }
     await ctx.close();

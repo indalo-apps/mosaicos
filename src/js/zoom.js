@@ -45,7 +45,7 @@ function zoomable(el,{activo=()=>true}={}){
   return {reset};}
 const Z=[];
 const tz=document.getElementById('tzsvg');
-if(tz)Z.push(zoomable(tz,{activo:()=>!tz.classList.contains('practicando')}));
+if(tz)Z.push(zoomable(tz));
 // al cambiar de alicatado o de pantalla, el dibujo vuelve a su tamaño
 addEventListener('hashchange',()=>Z.forEach(z=>z.reset()));
 document.addEventListener('click',e=>{if(e.target.closest('[data-met]'))Z.forEach(z=>z.reset());});

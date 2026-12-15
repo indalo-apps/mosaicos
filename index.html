@@ -7,7 +7,7 @@
   Mosaicos con regla y compás (Real Alcázar de Sevilla y la Alhambra)
   © 2026 Carlos Moreno Otto. Todos los derechos reservados.
 -->
-<meta name="app-version" content="5.0">
+<meta name="app-version" content="5.1">
 <meta name="theme-color" content="#1f5f5b" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#15191a" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -159,9 +159,6 @@ h1 .sub{display:block;font:600 calc(15px * var(--esc))/1.3 "Alegreya Sans",syste
 .tip:empty{display:none}
 #tzsvg svg{display:block;max-height:calc(100vh - 250px);margin:auto}
 /* Modo práctica: el dibujo se atenúa y se repasa encima con el dedo o el lápiz */
-#tzsvg.practicando{touch-action:none;cursor:crosshair;-webkit-user-select:none;user-select:none}
-#tzsvg.practicando svg>:not(.trazos){opacity:.38}
-#tzsvg.practicando .fade>svg>:not(.trazos){opacity:.38}
 .practica{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
 button.peligro{border-color:#b5444b;color:#b5444b}
 /* Carta de acuarela (v1.6) */
@@ -1811,10 +1808,9 @@ function origenMapa(id) {
        <li><svg viewBox="0 0 34 12" aria-hidden="true"><line x1="1" y1="6" x2="33" y2="6" stroke="#8d897f" stroke-width="1.2" stroke-dasharray="4 3"/></svg><span>Circunferencias, arcos y líneas auxiliares (a rayas)</span></li>
        <li><svg viewBox="0 0 34 12" aria-hidden="true"><line x1="1" y1="6" x2="33" y2="6" stroke="#1b1b1b" stroke-width="2.2"/></svg><span>Líneas definitivas del dibujo (negras)</span></li></ul></details>
         <div class="row hecho-fila" id="tz-hecho-fila" hidden><label for="tz-hecho">Ya lo he dibujado en papel</label><input type="checkbox" id="tz-hecho"></div>
-        <div class="practica"><button id="tinta-on" aria-pressed="false" hidden>🖋 Entintar</button><button id="pr-on" aria-pressed="false">✏️ Repasar a mano</button><button id="pr-undo" hidden>↶ Deshacer</button><button id="pr-clear" hidden>Borrar mi dibujo</button></div>
+        <div class="practica"><button id="tinta-on" aria-pressed="false" hidden>🖋 Entintar</button></div>
         <div class="medpapel tinta-panel" id="tinta-panel" hidden></div>
         <div class="row vela-fila" id="vela-fila" hidden><label for="vela">Mantener la pantalla encendida mientras trazo</label><input type="checkbox" id="vela" checked></div>
-        <p class="hint" id="pr-hint" hidden>Repasa el dibujo con el dedo, el lápiz o el ratón. Tu trazo se guarda y sigue ahí al cambiar de paso. Si usas un lápiz, el dedo no pinta.</p>
       </div>
       <p class="hint solo-teclado">También puedes avanzar con las flechas del teclado.</p>
     </div>
@@ -4636,7 +4632,6 @@ function show(){
   document.getElementById('gocolor').textContent=MODO.c?(sigC?tr('Siguiente construcción ›','Next construction ›'):tr('Volver a la lista','Back to the list')):tr('Siguiente: teselar ›','Next: tessellate ›');
   const ult=step===N;document.getElementById('next').hidden=ult;document.getElementById('gocolor').hidden=!ult;
   if(ult&&foco==='next')document.getElementById('gocolor').focus();
-  if(typeof pintarTrazos==='function')pintarTrazos();
 }
 // «Comprueba antes de seguir» (v2.18): lo que se puede mirar con la regla o el compás antes de pasar de paso
 function pintarComprobar(PS){const el=document.getElementById('stepok');if(!el)return;
@@ -4665,50 +4660,16 @@ function verTinta(){tinta=true;pintarTintaUI();const cinta=PAT.tipo==='cinta';
     tr('Deja secar la tinta y borra el lápiz: la cuadrícula, las circunferencias y las líneas prolongadas.','Let the ink dry and rub out the pencil: the grid, the circles and the extended lines.')];
   document.getElementById('tinta-panel').innerHTML=`<p class="mp-t"><b>🖋 ${tr('Entintar','Inking')}</b></p><p class="tinta-ley"><span>${m(false,3.2)}${tr('Con tinta','In ink')}</span><span>${m(true,1.2)}${tr('Lápiz: se borra','Pencil: rub it out')}</span></p><ol>`+L.map(t=>`<li>${t}</li>`).join('')+`</ol><div class="ops"><button type="button" id="tinta-off">${tr('Volver al paso','Back to the step')}</button></div>`;
   document.getElementById('tinta-off').onclick=()=>{show();document.getElementById('tinta-on').focus();};
-  if(typeof pintarTrazos==='function')pintarTrazos();}
+}
 document.getElementById('tinta-on').onclick=()=>{if(tinta)show();else{verTinta();const p=document.getElementById('tinta-panel');if(matchMedia('(max-width:760px)').matches)p.scrollIntoView({block:'nearest',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});}};
-// ---------- Repasar a mano (v1.5): trazos guardados por patrón, en las coordenadas del dibujo ----------
-const PR_KEY='laceria-practica-v1';let PR={},practicando=false,lapiz=false,actual=null;
-try{PR=JSON.parse(localStorage.getItem(PR_KEY)||'{}')||{};}catch(e){PR={};}
-const prK=()=>MODO.c?'c-'+MODO.c.id:PAT.id+(metB()?'-B':'');
-const trazos=()=>PR[prK()]||(PR[prK()]=[]);
-function prGuardar(){try{localStorage.setItem(PR_KEY,JSON.stringify(PR))}catch(e){}}
-function prSvg(){return document.querySelector('#tzsvg .nuevo svg')||document.querySelector('#tzsvg svg');}
-function prAncho(sv){const vb=sv.viewBox.baseVal;return Math.max(vb.width,vb.height)/170;}
-const pathD=pts=>{let d='M'+pts[0]+' '+pts[1];for(let i=2;i<pts.length;i+=2)d+='L'+pts[i]+' '+pts[i+1];return pts.length===2?d+'l0.001 0':d;};
-function pintarTrazos(){const sv=prSvg();if(!sv)return;let g=sv.querySelector('.trazos');if(g)g.remove();
-  g=document.createElementNS('http://www.w3.org/2000/svg','g');g.setAttribute('class','trazos');g.setAttribute('fill','none');g.setAttribute('stroke','#1f5f5b');
-  g.setAttribute('stroke-width',prAncho(sv).toFixed(3));g.setAttribute('stroke-linecap','round');g.setAttribute('stroke-linejoin','round');
-  g.innerHTML=trazos().map(t=>`<path d="${pathD(t)}"/>`).join('');sv.appendChild(g);
-  const hay=trazos().length>0;$pr('pr-undo').hidden=!practicando&&!hay;$pr('pr-clear').hidden=!practicando&&!hay;$pr('pr-undo').disabled=!hay;$pr('pr-clear').disabled=!hay;}
-const $pr=id=>document.getElementById(id);
-function punto(e,sv){const m=sv.getScreenCTM();if(!m)return null;const p=sv.createSVGPoint();p.x=e.clientX;p.y=e.clientY;const q=p.matrixTransform(m.inverse());return[+q.x.toFixed(2),+q.y.toFixed(2)];}
-function prModo(on){practicando=on;$pr('tzsvg').classList.toggle('practicando',on);$pr('pr-on').setAttribute('aria-pressed',on);$pr('pr-on').classList.toggle('on',on);
-  $pr('pr-on').textContent=on?tr('✓ Terminar de repasar','✓ Stop tracing'):tr('✏️ Repasar a mano','✏️ Trace by hand');$pr('pr-hint').hidden=!on;pintarTrazos();}
-const tz=$pr('tzsvg');
-tz.addEventListener('pointerdown',e=>{if(!practicando)return;if(e.pointerType==='pen')lapiz=true;if(lapiz&&e.pointerType==='touch')return;
-  const sv=prSvg();if(!sv)return;const q=punto(e,sv);if(!q)return;e.preventDefault();try{tz.setPointerCapture(e.pointerId)}catch(err){}
-  actual={id:e.pointerId,pts:[...q],el:document.createElementNS('http://www.w3.org/2000/svg','path')};
-  let g=sv.querySelector('.trazos');if(!g){pintarTrazos();g=sv.querySelector('.trazos');}g.appendChild(actual.el);actual.el.setAttribute('d',pathD(actual.pts));});
-tz.addEventListener('pointermove',e=>{if(!actual||e.pointerId!==actual.id)return;const sv=prSvg();if(!sv)return;
-  const ev=e.getCoalescedEvents?e.getCoalescedEvents():[e];for(const c of (ev.length?ev:[e])){const q=punto(c,sv);if(!q)continue;const n=actual.pts.length;
-    if(Math.hypot(q[0]-actual.pts[n-2],q[1]-actual.pts[n-1])<prAncho(sv)*0.35)continue;actual.pts.push(...q);}
-  actual.el.setAttribute('d',pathD(actual.pts));});
-function prFin(e){if(!actual||e.pointerId!==actual.id)return;const t=trazos();t.push(actual.pts);if(t.length>400)t.shift();actual=null;prGuardar();pintarTrazos();}
-tz.addEventListener('pointerup',prFin);tz.addEventListener('pointercancel',prFin);
-// Deslizar el dibujo a izquierda o derecha cambia de paso (no mientras se repasa)
+// 5.1: «Repasar a mano» quitado (Carlos no lo usaba)
+const tz=document.getElementById('tzsvg');
+// Deslizar el dibujo a izquierda o derecha cambia de paso 
 let tx=null;
-tz.addEventListener('touchstart',e=>{tx=(!practicando&&!tz.dataset.zoom&&e.touches.length===1)?[e.touches[0].clientX,e.touches[0].clientY]:null;},{passive:true});
+tz.addEventListener('touchstart',e=>{tx=(!tz.dataset.zoom&&e.touches.length===1)?[e.touches[0].clientX,e.touches[0].clientY]:null;},{passive:true});
 tz.addEventListener('touchend',e=>{if(!tx)return;const t=e.changedTouches[0],dx=t.clientX-tx[0],dy=t.clientY-tx[1];tx=null;
   if(Math.abs(dx)<50||Math.abs(dy)>Math.abs(dx)*0.6)return;
   if(dx<0&&step<pasos().length){step++;show();window.verPaso&&verPaso();}else if(dx>0&&step>0){step--;show();window.verPaso&&verPaso();}},{passive:true});
-let borrarArmado=0;
-$pr('pr-on').onclick=()=>prModo(!practicando);
-$pr('pr-undo').onclick=()=>{trazos().pop();prGuardar();pintarTrazos();};
-$pr('pr-clear').onclick=()=>{const b=$pr('pr-clear');
-  if(Date.now()-borrarArmado>4000){borrarArmado=Date.now();b.classList.add('peligro');b.textContent=tr('¿Borrar todo? Toca otra vez','Clear it all? Tap again');
-    setTimeout(()=>{if(Date.now()-borrarArmado>=3900){b.classList.remove('peligro');b.textContent=tr('Borrar mi dibujo','Clear my drawing');}},4000);return;}
-  borrarArmado=0;PR[prK()]=[];prGuardar();b.classList.remove('peligro');b.textContent=tr('Borrar mi dibujo','Clear my drawing');pintarTrazos();};
 document.addEventListener('click',e=>{const t=e.target;
   if(t.dataset.step){step=+t.dataset.step;show();window.verPaso&&verPaso();}
   else if(t.id==='prev'&&step>0){step--;show();window.verPaso&&verPaso();}
@@ -6317,11 +6278,10 @@ const QUIERO={k:'mosaicos-quiero-v1',L:[],
   cambia(h){const i=this.L.indexOf(h);if(i<0)this.L.push(h);else this.L.splice(i,1);try{localStorage.setItem(this.k,JSON.stringify(this.L));}catch(e){}return i<0;}};
 try{const g=JSON.parse(localStorage.getItem(QUIERO.k)||'[]');if(Array.isArray(g))QUIERO.L=g.filter(x=>typeof x==='string');}catch(e){}
 // Estado de cada patrón: 0 sin empezar, 1 a medias (trazado, coloreado o repasado) y 2 terminado (dibujado en papel)
-function estadosIdx(){const M=new Map(),R=resumenCol().dib||{};let E={},PR={};
+function estadosIdx(){const M=new Map(),R=resumenCol().dib||{};let E={};
   try{E=JSON.parse(localStorage.getItem('laceria-estado-v2')||'{}').p||{};}catch(e){}
-  try{PR=JSON.parse(localStorage.getItem('laceria-practica-v1')||'{}')||{};}catch(e){}
   for(const x of INDICE){let algo=false,pap=false;
-    if(x.h.startsWith('#a/')){const p=PATS[x.id],h=HECHO.d[x.id]||{};if(p){algo=!!h.t||pintado(p,E[p.id])||(PR[p.id]||[]).length>0;pap=!!h.p;}
+    if(x.h.startsWith('#a/')){const p=PATS[x.id],h=HECHO.d[x.id]||{};if(p){algo=!!h.t||pintado(p,E[p.id]);pap=!!h.p;}
       const o=(Array.isArray(R['alicatados.html'])?R['alicatados.html']:[]).find(y=>y.id===x.id);if(o){algo=true;pap=pap||!!o.pap;}}
     else{const pag=x.h.split('#')[0],o=(Array.isArray(R[pag])?R[pag]:[]).find(y=>y.id===x.id);if(o){algo=true;pap=!!o.pap;}}
     M.set(x.h,pap?2:algo?1:0);}
@@ -6676,9 +6636,7 @@ const pintado=pintadoPat; // v2.17: la misma regla sirve para el progreso de la 
 const esc0=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
 function resumenCol(){try{const r=JSON.parse(localStorage.getItem('mosaicos-colecciones-v1')||'{}');return r&&typeof r==='object'?r:{};}catch(e){return {};}}
 function misDibujos(){const out=[];let E={};try{E=JSON.parse(localStorage.getItem('laceria-estado-v2')||'{}').p||{};}catch(e){}
-  let PRr={};try{PRr=JSON.parse(localStorage.getItem('laceria-practica-v1')||'{}')||{};}catch(e){}
-  for(const p of Object.values(PATS)){const col=pintado(p,E[p.id]),rep=(PRr[p.id]||[]).length>0,pap=!!(HECHO.d[p.id]||{}).p;if(col||rep||pap)out.push({p,col,rep,pap});}
-  for(const c of CONS.L)if((PRr['c-'+c.id]||[]).length)out.push({c,rep:true});
+  for(const p of Object.values(PATS)){const col=pintado(p,E[p.id]),pap=!!(HECHO.d[p.id]||{}).p;if(col||pap)out.push({p,col,pap});}
   // 3.2: también los de Estrellas y Rosetas (su resumen lo guardan ellas)
   const R=resumenCol();for(const [pag,L] of Object.entries(R.dib||{}))if(ICO_COL[pag]&&Array.isArray(L))for(const x of L)out.push({otra:Object.assign({pag},x)});
   return out;}
@@ -6694,12 +6652,11 @@ const VACIO_MIS='<svg class="vacio-dib" viewBox="-60 -60 120 120" aria-hidden="t
 function mis(){mostrar('mis');setTimeout(fotosMis,0);quieroMis();cab(tr('Mis dibujos','My drawings'),tr('Guardados en este dispositivo','Saved on this device'),'#inicio','');const L=misDibujos();
   let E={};try{E=JSON.parse(localStorage.getItem('laceria-estado-v2')||'{}').p||{};}catch(e){}
   $('lista-mis').innerHTML=L.length?'<ul class="lista-c">'+L.map(x=>{
-    if(x.c)return `<li><a href="#c/${x.c.id}">${mini(x.c)}<span>${lt(x.c.nombre)}</span><small>${tr('Repasado a mano','Traced by hand')}</small></a></li>`;
     if(x.otra){const o=x.otra,col=NOM_COL[o.pag];return `<li><a href="${o.pag}#e/${encodeURIComponent(o.id)}/${o.col?'colorear':'trazar'}"><img src="${ICO_COL[o.pag]}" alt="" width="48" height="48" class="mis-ic"><span>${esc0(o.nombre)} <span class="mis-col">· ${col}</span></span>${etMis(o.traz,o.col,o.pap)}</a></li>`;}
     const g=E[x.p.id],d=datos(x.p),w=x.p.vistas.mod[2],[a,b]=recorteMini(x.p,w),pal=Object.values(x.p.paletas)[0];
     const sv=renderLazo(d,{x0:a,y0:b,w,h:w,cols:g&&g.cols||pal.cols,over:{},ribbon:g&&g.ribbon||pal.ribbon,outline:g&&g.outline||pal.outline,rw:g&&g.rw||x.p.rw,ow:x.p.ow,interlace:false}).replace('width="100%"','aria-hidden="true" focusable="false"');
-    return `<li><a href="#a/${x.p.id}/${x.col?'colorear':'trazado'}">${sv}<span>${x.p.nombre}</span>${etMis(!!(HECHO.d[x.p.id]||{}).t,x.col,x.pap,x.rep&&tr('Repasado a mano','Traced by hand'))}</a></li>`;}).join('')+'</ul>'
-    :`<div class="vacio">${VACIO_MIS}<p>${tr('Todavía no has coloreado ni repasado ningún dibujo. Empieza por un alicatado o por «Aprender a trazar».','You have not colored or traced anything yet. Start with a tile pattern or with “Learn to draw”.')}</p><p><a class="btn-pill vacio-a" href="#recorrido">${tr('Recorrido para empezar','A path to get started')}</a></p></div>`;}
+    return `<li><a href="#a/${x.p.id}/${x.col?'colorear':'trazado'}">${sv}<span>${x.p.nombre}</span>${etMis(!!(HECHO.d[x.p.id]||{}).t,x.col,x.pap)}</a></li>`;}).join('')+'</ul>'
+    :`<div class="vacio">${VACIO_MIS}<p>${tr('Todavía no has trazado ni coloreado ningún dibujo. Empieza por un alicatado o por «Aprender a trazar».','You have not drawn or colored anything yet. Start with a tile pattern or with “Learn to draw”.')}</p><p><a class="btn-pill vacio-a" href="#recorrido">${tr('Recorrido para empezar','A path to get started')}</a></p></div>`;}
 // 3.10: lo fijo arriba es la cabecera (--alto-cab) y, en el ordenador, también las etapas: --alto-tabs es la suma (debajo se fija el dibujo)
 window.altoFijo=()=>{const R=document.documentElement,c=document.getElementById('cab'),b=document.getElementById('barra-etapas');
   const cab=c?c.offsetHeight:0,tabs=b&&!b.hidden&&b.offsetParent!==null&&getComputedStyle(b).position==='sticky'?b.offsetHeight:0;
@@ -6852,7 +6809,7 @@ function zoomable(el,{activo=()=>true}={}){
   return {reset};}
 const Z=[];
 const tz=document.getElementById('tzsvg');
-if(tz)Z.push(zoomable(tz,{activo:()=>!tz.classList.contains('practicando')}));
+if(tz)Z.push(zoomable(tz));
 // al cambiar de alicatado o de pantalla, el dibujo vuelve a su tamaño
 addEventListener('hashchange',()=>Z.forEach(z=>z.reset()));
 document.addEventListener('click',e=>{if(e.target.closest('[data-met]'))Z.forEach(z=>z.reset());});

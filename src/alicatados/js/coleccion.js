@@ -124,8 +124,7 @@ if (typeof window !== 'undefined') window.COLECCION = {
   patrones: ALICATADOS_COL.todos(),
   libros: { 1: { boton: 'Real Alcázar', h2: 'Alicatados del Real Alcázar de Sevilla', corto: 'Teselar, colorear y pasar al papel los alicatados del Real Alcázar.', texto: 'Los alicatados del Real Alcázar con las etapas Tu papel, Teselar, Calcar, Pintar y Obra. Trazar sigue los pasos del libro.' }, 2: { boton: 'Alhambra', h2: 'Alicatados de la Alhambra', corto: 'Teselar, colorear y pasar al papel los alicatados de la Alhambra.', texto: 'Los alicatados de la Alhambra con las etapas Tu papel, Teselar, Calcar, Pintar y Obra. Trazar sigue los pasos del libro.' } },
   texto: 'Las etapas Tu papel, Trazar, Teselar, Calcar, Pintar y Obra de los alicatados del Real Alcázar y la Alhambra. Trazar sigue los pasos del libro.',
-  // 5.0 · Trazar en el motor común, con los pasos del libro (LIBRO, comun/libro.js). Los que aún no han pasado siguen en index.html.
-  trazarExterno: id => TRAZAR_AQUI.includes(id) ? null : `index.html#a/${id}/trazado`,
+  // 5.0 · Trazar en el motor común, con los pasos del libro (LIBRO, comun/libro.js)
   trazarLibro: id => TRAZAR_AQUI.includes(id) && typeof LIBRO !== 'undefined' ? LIBRO.PATS[id] || null : null,
   // 3.27: sin dibujo (o con uno que no existe), a la portada de Mosaicos: la lista antigua de esta página ya no se usa
   inicioExterno: () => 'index.html#inicio',   // un dibujo que no existe

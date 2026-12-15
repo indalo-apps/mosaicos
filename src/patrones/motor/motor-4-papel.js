@@ -280,6 +280,7 @@
           ${DIBUJO.tarjetaPapel('')}
           <section class="tarj"><h2 style="margin-top:0">Medidas para dibujarla</h2><ul class="medidas" id="lista"></ul></section>
           ${DIBUJO.tarjetaPlantilla(plantillas, '', (pat.cintaTrazado && !pat.rep ? controlAnchoCinta() : '') + '<p class="muted" id="pnum" style="margin:8px 0 0" hidden></p><ul class="orden-pintar" id="pnum-ley" hidden></ul>' + '<label class="fila mt" id="pnum-g" hidden><input type="checkbox" id="pnum-gris"> En grises: cada pieza con la claridad de su color (para ver el claro y el oscuro)</label>')}
+          ${tarjetasNuevas(pat)}
         </div>
         <div class="lienzo fijo" style="order:1"><div class="papel-vista" id="vista"></div></div>
       </div>`;
@@ -337,6 +338,7 @@
       $('pdf-msg').textContent = await DIBUJO.entregar(hoja, `practica-${pat.id}${esCinta ? '-cinta' : ''}.pdf`);
     };
     pintar();
+    enlazarNuevas(pat);
     if (modo !== 'proyecto' && typeof COMPARAR !== 'undefined') { const pn = $('etapa').querySelector('.panel') || $('etapa'); pn.insertAdjacentHTML('beforeend', COMPARAR.tarjeta());
       COMPARAR.enlazar({ get w() { return medidas(pat).w; }, get h() { return medidas(pat).h; }, segs: () => { const M = medidas(pat), X = q => GEO.P(M.cx + q.x * M.R, M.cy - q.y * M.R); return pat.pasos.flatMap(p => (p.tinta || []).flatMap(e => CARAS.segsDe(e))).map(([a, b]) => [X(a), X(b)]); } }); }
   }
@@ -364,6 +366,7 @@
             <div class="marca-fila"><div id="mp-vista" class="marca-caja"></div><p class="muted" id="mp-info" style="margin:0"></p></div>
             <div class="ops mt"><button id="mp-svg">🔖 Descargar el marcapáginas (SVG)</button></div><p class="muted" id="mp-msg" role="status" style="margin:6px 0 0"></p></section>` : ''}
           ${tarjetaEtsy(pat)}
+          ${tarjetasNuevas(pat)}
           ${DIBUJO.tarjetaPlantilla([['lapiz', 'Líneas de lápiz de la pieza'], ['dibujo', 'Pieza terminada en gris'], ...(MDp.minimo ? [['modulo', 'Módulo para calcar']] : []), ['mosaico', 'Mosaico repetido'], ['numerada', 'Numerada para pintar']], '', '<p class="muted" id="pnum" style="margin:8px 0 0" hidden></p><ul class="orden-pintar" id="pnum-ley" hidden></ul>' + '<label class="fila mt" id="pnum-g" hidden><input type="checkbox" id="pnum-gris"> En grises: cada pieza con la claridad de su color (para ver el claro y el oscuro)</label>' + '<div id="pmos"><div class="ops mt" role="group" aria-label="Línea de la plantilla" id="lam-l"><button data-v="">Con guías</button><button data-v="suave">Lámina: gris suave</button><button data-v="negra">Lámina: negra</button></div><label class="fila"><input type="checkbox" id="lam-lista"> Añadir la lista de pinturas (abajo)</label><p class="muted" id="pmos-t" style="margin:8px 0 0">La plantilla llena tu hoja con la pieza repetida, del tamaño elegido; el borde de cada pieza va a rayas finas.</p><label class="fila mt"><input type="checkbox" id="pt-guias"> Marcas para calcar: una cruz en cada esquina de pieza y un círculo en el centro de cada ' + (COL.deMosaicos ? 'pieza mayor' : 'roseta') + '</label>' + controlGiro('pt-giro') + '<details class="plegable maq" id="maq"><summary><h3 style="margin:0">Con máquina: Cricut o corte láser</h3></summary><div class="ops mt"><button id="svg-rot">✒️ SVG para rotulador (Cricut)</button><button id="svg-las">✂️ Corte láser: piezas</button><button id="svg-cel">✂️ Corte láser: celosía</button></div><p class="muted" style="margin:6px 0 0">Solo las líneas del mosaico, a tamaño real, para que una Cricut u otra máquina las dibuje con rotulador en tu papel; luego lo pintas a mano. Cada línea va una sola vez y lleva un marco por el margen. Corte láser (en rojo, línea fina): «piezas» corta cada pieza por sus líneas; «celosía» deja la cinta y el marco y calca los huecos de las piezas (cinta de ' + (pat.cinta && pat.cinta.w ? 'su ancho' : '2 mm') + ').' + (cintaDoble(pat) ? ' Salen los dos bordes de cada cinta, como en el alicatado.</p><label class="fila mt"><input type="checkbox" id="rot-eje"> Solo el eje de la cinta (una línea por cinta)</label>' : '</p>') + '</details></div><p class="muted" id="pmod" style="margin:8px 0 0" hidden>' + (MDp.minimo ? `El módulo es ${MDp.minimo.frac === 2 ? 'media pieza' : `1/${MDp.minimo.frac} de la pieza`}, a tamaño real, con el borde de la pieza a puntos y una cruz en su centro. Cálcalo en papel vegetal y, copia a copia, gíralo o dale la vuelta alrededor de la cruz hasta llenar la pieza (en Teselar › «Cómo se forma» ves en qué orden).` : '') + '</p>')}
         </div>
         <div class="lienzo fijo" style="order:1"><div class="papel-vista" id="vista"></div></div>
@@ -516,7 +519,7 @@
       $('mp-svg').onclick = async () => { $('mp-msg').textContent = await DIBUJO.entregar(new Blob([svgMarca(pat, mpA(), mpC(), false).svg], { type: 'image/svg+xml' }), `marcapaginas-${pat.id}.svg`); };
       pintarMarca();
     }
-    enlazarEtsy(pat);
+    enlazarEtsy(pat); enlazarNuevas(pat);
     pintar();
     // 3.14 · Compara tu dibujo (en Calcar): la foto del papel contra las líneas del mosaico de la plantilla
     if (modo !== 'proyecto' && typeof COMPARAR !== 'undefined') { const pn = $('etapa').querySelector('.panel') || $('etapa'); pn.insertAdjacentHTML('beforeend', COMPARAR.tarjeta());
@@ -611,6 +614,181 @@
       catch (e) { msg.textContent = (e && e.message && /margen|margin/.test(e.message)) ? e.message : tx('No se ha podido preparar el paquete.', 'The pack could not be prepared.'); }
       finally { b.disabled = false; }
     };
+  }
+  // ---- 4.8 · Tres exportaciones nuevas en Calcar › Exportar: certificado de autenticidad (PDF A5), plantillas de estarcido
+  // por colores (un SVG por color, en un ZIP) y vídeo vertical de cómo se dibuja (paso a paso, grabado en el navegador).
+  const hoyISO = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+  const fechaTxt = iso => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || ''); return m ? `${+m[3]}-${+m[2]}-${m[1]}` : ''; };
+  const slugN = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'color';
+  const conVideo = pat => !COL.trazarExterno && Array.isArray(pat.pasos) && pat.pasos.some(p => (p.cons || []).length || (p.tinta || []).length);
+  function tarjetasNuevas(pat) {
+    const c = PP(pat.id).cert || {}, pu = String(EST.estP || '1.5');
+    return `<section class="tarj" id="cert-tarj"><h2 style="margin-top:0">${tx('Certificado de autenticidad', 'Certificate of authenticity')}</h2>
+            <p class="muted" style="margin:0">${tx('Un PDF en A5 para acompañar la obra original: la miniatura con tus colores, el título, el número, la técnica, las medidas del papel, la fecha y el origen del diseño. Lleva un círculo de 41 mm para el sello en seco y una línea para tu firma.', 'An A5 PDF to go with the original artwork: the thumbnail in your colours, the title, the number, the medium, the paper size, the date and the design source. It has a 41 mm circle for the embossed seal and a line for your signature.')}</p>
+            <label class="campo mt"><span>${tx('Título de la obra', 'Title of the artwork')}</span><input type="text" id="cert-tit" maxlength="70" autocomplete="off" value="${esc(c.tit || pat.nombre)}"></label>
+            <div class="ob-dos"><label class="campo"><span>${tx('Número', 'Number')}</span><input type="number" id="cert-n" min="1" max="9999" inputmode="numeric" value="${esc(c.n || '')}"></label>
+            <label class="campo"><span>${tx('De (tirada, opcional)', 'Of (edition, optional)')}</span><input type="number" id="cert-de" min="1" max="9999" inputmode="numeric" value="${esc(c.de || '')}"></label></div>
+            <label class="campo"><span>${tx('Técnica', 'Medium')}</span><input type="text" id="cert-tec" maxlength="60" autocomplete="off" value="${esc(c.tec || tx('Acuarela y tinta sobre papel', 'Watercolour and ink on paper'))}"></label>
+            <label class="campo"><span>${tx('Fecha', 'Date')}</span><input type="date" id="cert-f" value="${esc(c.f || hoyISO())}"></label>
+            <p class="muted" style="margin:8px 0 0">${tx('Firma: la del paquete para Etsy', 'Signature: the one in the Etsy pack')} (<span id="cert-firma" translate="no">${esc(etsyFirma())}</span>).</p>
+            <div class="ops mt"><button class="prim" id="cert-pdf">${tx('Descargar el certificado (PDF)', 'Download the certificate (PDF)')}</button></div>
+            <p class="muted" id="cert-msg" role="status" style="margin:6px 0 0"></p></section>
+          <section class="tarj" id="est-tarj"><h2 style="margin-top:0">${tx('Plantillas de estarcido por colores', 'Stencils by colour')}</h2>
+            <p class="muted" style="margin:0">${tx('Una plantilla por color, a tamaño real, para cortarla con la Cricut en acetato, vinilo o cartulina y pintar con esponja o brocha de estarcir en una pared, una caja o una tela. Cada pieza se encoge un poco para dejar un puente que sujeta la plantilla. Las cuatro marcas redondas de las esquinas son iguales en todas: sirven para colocarlas en el mismo sitio.', 'One stencil per colour, at full size, to cut with a Cricut in acetate, vinyl or card and paint with a sponge or stencil brush on a wall, a box or fabric. Each piece shrinks a little to leave a bridge that holds the stencil together. The four round marks in the corners are the same on every stencil: use them to line them up.')}</p>
+            <p style="margin:12px 0 4px" id="est-p-l">${tx('Ancho del puente', 'Bridge width')}</p>
+            <div class="ops" role="group" aria-labelledby="est-p-l" id="est-p">${['1', '1.5', '2'].map(v => `<button data-v="${v}" aria-pressed="${v === pu}">${v.replace('.', ',')} mm</button>`).join('')}</div>
+            <p class="muted" id="est-info" style="margin:8px 0 0"></p>
+            <div class="ops mt"><button class="prim" id="est-zip">${tx('Descargar las plantillas (ZIP)', 'Download the stencils (ZIP)')}</button></div>
+            <p class="muted" id="est-msg" role="status" style="margin:6px 0 0"></p></section>
+          ${conVideo(pat) ? `<section class="tarj" id="vid-tarj"><h2 style="margin-top:0">${tx('Vídeo de cómo se dibuja', 'Video of how it is drawn')}</h2>
+            <p class="muted" style="margin:0">${tx('Un vídeo vertical (1080 × 1920) de unos 20 segundos: el dibujo se traza solo, paso a paso, primero a lápiz y luego a tinta, se pinta con tus colores y termina con tu firma. Para Instagram, TikTok o la ficha de Etsy. Se graba en el momento: deja la app abierta hasta que termine.', 'A vertical video (1080 × 1920) of about 20 seconds: the drawing draws itself, step by step, first in pencil and then in ink, is painted in your colours and ends with your signature. For Instagram, TikTok or the Etsy listing. It is recorded live: keep the app open until it finishes.')}</p>
+            <div class="ops mt"><button class="prim" id="vid-grabar">${tx('Grabar el vídeo', 'Record the video')}</button></div>
+            <p class="muted" id="vid-msg" role="status" style="margin:6px 0 0"></p></section>` : ''}`;
+  }
+  // La hoja del papel elegido, en pequeño, dentro de la caja (bx, by, lado) de otra página: los colores y las líneas finales
+  function miniaturaPDF(doc, pat, M, bx, by, lado) {
+    const s = Math.min(lado / M.w, lado / M.h), ox = bx + (lado - M.w * s) / 2, oy = by + (lado - M.h * s) / 2, P = q => ({ x: ox + q.x * s, y: oy + q.y * s });
+    const [x0, x1, y0, y1] = zonaCorte(M), N = numerosPapel(pat, M);
+    doc.linea(ox, oy, ox + M.w * s, oy, 0.75, 0.15); doc.linea(ox + M.w * s, oy, ox + M.w * s, oy + M.h * s, 0.75, 0.15); doc.linea(ox + M.w * s, oy + M.h * s, ox, oy + M.h * s, 0.75, 0.15); doc.linea(ox, oy + M.h * s, ox, oy, 0.75, 0.15);
+    const caja = [P({ x: x0, y: y0 }), P({ x: x1, y: y0 }), P({ x: x1, y: y1 }), P({ x: x0, y: y1 })];
+    doc.conRecorte(caja, () => {
+      N.nums.forEach(q => q.poli && doc.rellenoColor(q.poli.map(P), q.h));
+      if (suelto(pat)) { const X = p => ox + (M.cx + p.x * M.R) * s, Y = p => oy + (M.cy - p.y * M.R) * s; pat.pasos.forEach(p => (p.tinta || []).forEach(e => DIBUJO.poner(doc, e, X, Y, M.R * s, 0.12, 0.15))); }
+      else { const T = mosaicoPapel(pat, M, M.R); T.tinta.forEach(([a, b]) => { const A = P(a), B = P(b); doc.linea(A.x, A.y, B.x, B.y, 0.12, 0.15); }); (T.marco || []).forEach(([a, b, c, d]) => { const A = P({ x: a, y: b }), B = P({ x: c, y: d }); doc.linea(A.x, A.y, B.x, B.y, 0.12, 0.15); }); }
+    });
+  }
+  function certificadoPDF(pat, o) {
+    const M = medidas(pat); if (!M.ok) throw new Error(tx('El margen es demasiado grande para este papel.', 'The margin is too large for this paper.'));
+    const W = 14.8, H = 21, doc = PDFS.pagina(W, H), ancho = (t, pt) => String(t).length * pt * 0.52 / 28.35, centro = (t, y, pt, g) => doc.texto((W - ancho(t, pt)) / 2, y, t, pt, g, true);
+    const rect = (x, y, w, h, g, ww) => { doc.linea(x, y, x + w, y, g, ww); doc.linea(x + w, y, x + w, y + h, g, ww); doc.linea(x + w, y + h, x, y + h, g, ww); doc.linea(x, y + h, x, y, g, ww); };
+    rect(0.7, 0.7, W - 1.4, H - 1.4, 0.2, 0.5); rect(0.9, 0.9, W - 1.8, H - 1.8, 0.45, 0.15);
+    centro('CERTIFICADO DE AUTENTICIDAD', 2.0, 14, 0.1); centro('Certificate of authenticity', 2.55, 9, 0.4);
+    miniaturaPDF(doc, pat, M, (W - 5.4) / 2, 3.1, 5.4);
+    const num = o.n ? (o.de ? `nº ${o.n} de ${o.de} · no. ${o.n} of ${o.de}` : `nº ${o.n} · no. ${o.n}`) : 'Obra única · One of a kind';
+    const filas = [['Obra · Artwork', o.tit], ['Número · Number', num], ['Técnica · Medium', o.tec], ['Medidas del papel · Paper size', `${String(+M.w.toFixed(1)).replace('.', ',')} × ${String(+M.h.toFixed(1)).replace('.', ',')} cm`],
+      ['Diseño basado en · Design after', COL.credito(pat)], ['Fecha · Date', fechaTxt(o.f)], ['Autor · Artist', o.firma]];
+    let y = 8.95; const corta = (t, n) => t.length > n ? t.slice(0, n - 1) + '…' : t;
+    for (const [k, v] of filas) { doc.texto(1.8, y, k, 7, 0.45, true); doc.texto(1.8, y + 0.42, corta(String(v || '—'), 62), 10, 0.1, true); y += 0.86; }
+    doc.circulo(3.9, 17.55, 2.05, 0.55, 0.2, [1, 1]); doc.texto(3.9 - ancho('Sello en seco', 7) / 2, 17.5, 'Sello en seco', 7, 0.55, true); doc.texto(3.9 - ancho('Embossed seal', 7) / 2, 17.85, 'Embossed seal', 7, 0.55, true);
+    doc.linea(7.4, 18.3, 13.2, 18.3, 0.3, 0.25); doc.texto(7.4, 18.75, 'Firma · Signature', 7, 0.45, true);
+    centro('Acompaña a la obra original descrita arriba. · It accompanies the original artwork above.', 19.9, 6, 0.5);
+    return doc.blob();
+  }
+  // Plantillas de estarcido: las piezas de cada color, ya en el papel, encogidas medio puente y recortadas a la zona del dibujo
+  function plantillasEstarcido(pat, puenteMm) {
+    const M = medidas(pat); if (!M.ok) throw new Error(tx('El margen es demasiado grande para este papel.', 'The margin is too large for this paper.'));
+    const N = numerosPapel(pat, M), C = zonaCorte(M), [x0, x1, y0, y1] = C, Fm = C.forma, mm = v => (v * 10).toFixed(2), d = puenteMm / 20, grupos = new Map();
+    for (const q of N.nums) { if (!q.poli) continue; const k = q.h.toLowerCase(); if (!grupos.has(k)) grupos.set(k, []); grupos.get(k).push(q.poli.map(p => [p.x, p.y])); }
+    const r = Math.min(0.15, Math.max(0.08, M.m / 4)), mk = Math.max(r + 0.1, Math.min(M.m / 2, 0.6)), marcas = [[mk, mk], [M.w - mk, mk], [M.w - mk, M.h - mk], [mk, M.h - mk]]
+      .map(([x, y]) => `M${mm(x + r)},${mm(y)}A${mm(r)},${mm(r)} 0 1 0 ${mm(x - r)},${mm(y)}A${mm(r)},${mm(r)} 0 1 0 ${mm(x + r)},${mm(y)}Z`).join('');
+    const out = [];
+    for (const L of N.ley) {
+      const polis = grupos.get(L.h.toLowerCase()) || [], d0 = [];
+      for (const P of polis) { const I = encogerPol(P, d); if (!I) continue; const Q0 = recortarPol(I, x0, y0, x1, y1); if (Q0.length < 3) continue;
+        for (const Q of Fm ? OBRAF.cortarTodos(Q0.map(([x, y]) => ({ x, y })), Fm).map(v => v.map(p => [p.x, p.y])) : [Q0]) if (Q.length > 2 && Math.abs(areaPol(Q)) > 0.0004) d0.push('M' + Q.map(([x, y]) => mm(x) + ',' + mm(y)).join('L') + 'Z'); }
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${mm(M.w)}mm" height="${mm(M.h)}mm" viewBox="0 0 ${mm(M.w)} ${mm(M.h)}"><title>${esc(`${L.n} · ${L.nombre} · ${pat.nombre} · Mosaicos`)}</title><path d="M0,0H${mm(M.w)}V${mm(M.h)}H0Z${marcas}${d0.join('')}" fill="none" stroke="#000000" stroke-width="0.1" stroke-linejoin="round"/></svg>`;
+      out.push({ L, n: d0.length, nombre: `estarcido-${L.n}-${slugN(L.nombre.replace(/^≈ /, ''))}.svg`, svg });
+    }
+    return { M, out };
+  }
+  function leemeEstarcido(pat, R, puenteMm) {
+    const pz = `${String(+R.M.w.toFixed(1)).replace('.', ',')} × ${String(+R.M.h.toFixed(1)).replace('.', ',')} cm`;
+    return [`${pat.nombre} — ${COL.nombre}`, etsyFirma(), '', 'PLANTILLAS (de claro a oscuro: pinta en este orden)', ...R.out.map(e => `- ${e.nombre}: color ${e.L.n}, ${e.L.nombre} (${e.n} huecos)`), '',
+      'STENCILS (light to dark: paint in this order)', ...R.out.map(e => `- ${e.nombre}: colour ${e.L.n} (${e.n} openings)`), '',
+      `CÓMO CORTARLAS: en Cricut Design Space, Subir › Subir imagen › elige el SVG, sin cambiar su tamaño (ya va en mm, hoja de ${pz}). Corta en acetato para plantillas, vinilo o cartulina de 200 g. Puente de ${String(puenteMm).replace('.', ',')} mm entre piezas del mismo color.`,
+      `HOW TO CUT: in Cricut Design Space, Upload › Upload image › choose the SVG, without resizing it (it is already in mm, sheet ${pz.replace(',', '.')}). Cut in stencil acetate, vinyl or 200 gsm card. ${puenteMm} mm bridge between pieces of the same colour.`, '',
+      'CÓMO PINTAR: fija la primera plantilla con cinta de pintor y marca con lápiz los cuatro círculos de las esquinas. Pinta con esponja o brocha de estarcir casi seca, a toques. Deja secar y coloca la siguiente sobre las mismas marcas. Los huecos que dejan los puentes se repasan a pincel al final o se dejan como junta, como en el alicatado.',
+      'HOW TO PAINT: fix the first stencil with painter\'s tape and mark the four corner circles in pencil. Dab with a sponge or an almost dry stencil brush. Let it dry and place the next one on the same marks. Touch up the bridge gaps with a brush at the end, or leave them as grout lines, as in tilework.', '',
+      `Origen del diseño / Design source: ${COL.credito(pat)}.`, ''].join('\r\n');
+  }
+  // Vídeo: el dibujo se traza solo en un lienzo de 1080 × 1920, que se graba con MediaRecorder (MP4 si el navegador lo sabe hacer; si no, WebM)
+  function tipoVideo() {
+    if (typeof MediaRecorder === 'undefined' || !HTMLCanvasElement.prototype.captureStream) return null;
+    return ['video/mp4;codecs=avc1', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm'].find(t => { try { return MediaRecorder.isTypeSupported(t); } catch (e) { return false; } }) || null;
+  }
+  function grabarVideo(pat, avance, durTotal) {
+    const tipo = tipoVideo(); if (!tipo) return Promise.reject(new Error('sin'));
+    const W = 1080, H = 1920, cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d');
+    const st = PP(pat.id), ps = pat.pasos.filter(p => (p.cons || []).length || (p.tinta || []).length), caras = CARAS.calcular(pat).caras, hay = caras.some((c, i) => st.colores && st.colores[i]);
+    // La caja del dibujo, en unidades del patrón
+    let bx0 = Infinity, bx1 = -Infinity, by0 = Infinity, by1 = -Infinity; const ver = p => { bx0 = Math.min(bx0, p.x); bx1 = Math.max(bx1, p.x); by0 = Math.min(by0, p.y); by1 = Math.max(by1, p.y); };
+    ps.forEach(p => [...(p.cons || []), ...(p.tinta || [])].forEach(e => { if (e.t === 'l') { ver(e.a); ver(e.b); } else if (e.t === 'c' || e.t === 'k') { ver(GEO.P(e.c.x - e.r, e.c.y - e.r)); ver(GEO.P(e.c.x + e.r, e.c.y + e.r)); } else if (e.v) e.v.forEach(ver); }));
+    if (!isFinite(bx0)) { bx0 = by0 = -1; bx1 = by1 = 1; }
+    const S = Math.min(940 / (bx1 - bx0), 1040 / (by1 - by0)), cx = (bx0 + bx1) / 2, cy = (by0 + by1) / 2, X = p => W / 2 + (p.x - cx) * S, Y = p => 960 - (p.y - cy) * S;
+    const fuente = (getComputedStyle(document.body).fontFamily || 'serif');
+    // Un elemento, dibujado hasta la fracción t (0 a 1)
+    const trazar = (e, t) => {
+      if (t <= 0 || e.t === 'x') return; t = Math.min(1, t); g.beginPath();
+      if (e.t === 'l') { g.moveTo(X(e.a), Y(e.a)); g.lineTo(X(e.a) + (X(e.b) - X(e.a)) * t, Y(e.a) + (Y(e.b) - Y(e.a)) * t); }
+      else if (e.t === 'c') g.arc(X(e.c), Y(e.c), e.r * S, 0, -2 * Math.PI * t, true);
+      else if (e.t === 'k') { const n = Math.max(2, Math.ceil(48 * t)); for (let i = 0; i <= n; i++) { const a = e.a1 + (e.a2 - e.a1) * t * i / n, q = GEO.add(e.c, GEO.pol(e.r, a)); i ? g.lineTo(X(q), Y(q)) : g.moveTo(X(q), Y(q)); } }
+      else if (e.v) { const v = e.z ? [...e.v, e.v[0]] : e.v, L = v.length - 1, k = t * L; g.moveTo(X(v[0]), Y(v[0])); for (let i = 1; i <= Math.ceil(k); i++) { const a = v[i - 1], b = v[i], u = Math.min(1, k - (i - 1)); g.lineTo(X(a) + (X(b) - X(a)) * u, Y(a) + (Y(b) - Y(a)) * u); } }
+      g.stroke();
+    };
+    const total = durTotal || 20, fin = 3.2, pintura = hay ? 2.2 : 0, porPaso = Math.max(0.35, (total - fin - pintura - 1) / Math.max(1, ps.length)), tDib = 1 + ps.length * porPaso, tPin = tDib + pintura, tFin = tPin + fin;
+    const firma = etsyFirma(), titulo = pat.nombre;
+    const texto = (t, x, y, px, col, alin = 'center', peso = '') => { g.fillStyle = col; g.font = `${peso} ${px}px ${fuente}`; g.textAlign = alin; g.fillText(t, x, y); };
+    const cuadro = s => {
+      g.fillStyle = '#f7f3ea'; g.fillRect(0, 0, W, H); g.lineCap = 'round'; g.lineJoin = 'round';
+      texto(titulo.length > 34 ? titulo.slice(0, 33) + '…' : titulo, W / 2, 250, 64, '#1f1d1a', 'center', '600'); texto(COL.credito(pat).slice(0, 60), W / 2, 320, 32, '#6b655c');
+      const i = Math.min(ps.length, Math.floor(Math.max(0, s - 1) / porPaso));
+      // Color: las caras se van llenando al final
+      g.save(); g.beginPath(); g.rect(X(GEO.P(bx0, 0)), Y(GEO.P(0, by1)), (bx1 - bx0) * S, (by1 - by0) * S); g.clip();
+      if (hay && s > tDib) { g.globalAlpha = Math.min(1, (s - tDib) / Math.max(0.1, pintura * 0.8)); caras.forEach((c, k) => { const h = st.colores[k]; if (!h) return; g.fillStyle = h; g.beginPath(); c.v.forEach((q, j) => j ? g.lineTo(X(q), Y(q)) : g.moveTo(X(q), Y(q))); g.closePath(); g.fill(); }); g.globalAlpha = 1; }
+      ps.forEach((p, k) => {
+        const t0 = 1 + k * porPaso, u = (s - t0) / porPaso; if (u <= 0) return;
+        const cons = p.cons || [], tin = p.tinta || [], todos = cons.length + tin.length;
+        // Las líneas de lápiz se borran poco a poco al pintar; la tinta queda
+        const fadeL = s > tDib ? Math.max(0.15, 1 - (s - tDib) / 1.5) : 1;
+        g.strokeStyle = `rgba(120,113,103,${0.55 * fadeL})`; g.lineWidth = 2.2; cons.forEach((e, j) => trazar(e, (u - j / todos * 0.7) / Math.max(0.3, 1 / todos)));
+        g.strokeStyle = '#1f1d1a'; g.lineWidth = 5.5; tin.forEach((e, j) => trazar(e, (u - (cons.length + j) / todos * 0.7) / Math.max(0.3, 1 / todos)));
+      });
+      g.restore();
+      if (s < tDib) texto(s < 1 ? '' : tx(`Paso ${Math.min(ps.length, i + 1)} de ${ps.length}`, `Step ${Math.min(ps.length, i + 1)} of ${ps.length}`), W / 2, 1640, 40, '#6b655c');
+      if (s > tPin) { const a = Math.min(1, (s - tPin) / 0.6); g.globalAlpha = a; texto(firma, W / 2, 1650, 54, '#1f1d1a', 'center', '600'); texto(tx('Dibujado con regla y compás', 'Drawn with ruler and compass'), W / 2, 1720, 34, '#6b655c'); g.globalAlpha = 1; }
+    };
+    return new Promise((ok, mal) => {
+      const flujo = cv.captureStream(30), rec = new MediaRecorder(flujo, { mimeType: tipo, videoBitsPerSecond: 6e6 }), trozos = [];
+      rec.ondataavailable = e => { if (e.data && e.data.size) trozos.push(e.data); };
+      rec.onstop = () => ok({ blob: new Blob(trozos, { type: tipo.split(';')[0] }), ext: /mp4/.test(tipo) ? 'mp4' : 'webm' });
+      rec.onerror = e => mal(e.error || new Error('rec'));
+      cuadro(0); rec.start(500); const t0 = performance.now();
+      const paso = () => { const s = (performance.now() - t0) / 1000; cuadro(Math.min(s, tFin)); avance(Math.min(1, s / tFin)); if (s < tFin) setTimeout(paso, 1000 / 30); else setTimeout(() => rec.stop(), 150); };
+      paso();
+    });
+  }
+  function enlazarNuevas(pat) {
+    if (!$('cert-tarj')) return;
+    const st = PP(pat.id), leer = () => ({ tit: $('cert-tit').value.trim() || pat.nombre, n: $('cert-n').value.trim(), de: $('cert-de').value.trim(), tec: $('cert-tec').value.trim(), f: $('cert-f').value || hoyISO() });
+    ['cert-tit', 'cert-n', 'cert-de', 'cert-tec', 'cert-f'].forEach(id => $(id).onchange = () => { st.cert = leer(); guardar(); });
+    $('cert-pdf').onclick = async () => {
+      const o = leer(); st.cert = o; guardar(); o.firma = etsyFirma(); $('cert-firma').textContent = o.firma;
+      try { $('cert-msg').textContent = await DIBUJO.entregar(certificadoPDF(pat, o), `certificado-${pat.id}${o.n ? '-' + o.n : ''}.pdf`); }
+      catch (e) { $('cert-msg').textContent = e && e.message && /margen|margin/.test(e.message) ? e.message : tx('No se ha podido crear el certificado.', 'The certificate could not be made.'); }
+    };
+    const puente = () => +(EST.estP || 1.5);
+    const infoEst = () => { const L = leyenda(st.colores); $('est-zip').disabled = !L.length;
+      $('est-info').textContent = L.length ? tx(`${L.length} ${L.length === 1 ? 'plantilla' : 'plantillas'}, una por color, del tamaño de tu papel en «Tu papel». Se pintan de claro a oscuro: ${L.map(e => `${e.n} · ${e.nombre}`).join('; ')}.`, `${L.length} ${L.length === 1 ? 'stencil' : 'stencils'}, one per colour, the size of your paper in "Your paper". Paint them light to dark: ${L.map(e => `${e.n} · ${e.nombre}`).join('; ')}.`) : tx('Aún no has pintado el dibujo: elige los colores en «Pintar» y aquí saldrá una plantilla por color.', 'You have not painted the drawing yet: choose the colours in «Paint» and you will get one stencil per colour here.'); };
+    $('est-p').onclick = e => { const b = e.target.closest('[data-v]'); if (!b) return; EST.estP = b.dataset.v; guardar(); $('est-p').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); };
+    $('est-zip').onclick = async () => {
+      const b = $('est-zip'), msg = $('est-msg'); b.disabled = true; msg.textContent = tx('Preparando las plantillas…', 'Preparing the stencils…');
+      try { const R = plantillasEstarcido(pat, puente()); if (!R.out.length) throw new Error(tx('Aún no has pintado el dibujo.', 'You have not painted the drawing yet.'));
+        const blob = await ZIP.crear([{ nombre: 'LEEME-README.txt', datos: leemeEstarcido(pat, R, puente()) }, ...R.out.map(e => ({ nombre: e.nombre, datos: e.svg }))]);
+        msg.textContent = await DIBUJO.entregar(blob, `estarcido-${pat.id}.zip`); }
+      catch (e) { msg.textContent = e && e.message && /margen|margin|pintado|painted/.test(e.message) ? e.message : tx('No se han podido preparar las plantillas.', 'The stencils could not be prepared.'); }
+      finally { infoEst(); }
+    };
+    infoEst();
+    if ($('vid-grabar')) {
+      if (!tipoVideo()) { $('vid-grabar').disabled = true; $('vid-msg').textContent = tx('Este navegador no sabe grabar vídeo. Prueba con Safari en el iPhone o con Chrome.', 'This browser cannot record video. Try Safari on iPhone or Chrome.'); return; }
+      $('vid-grabar').onclick = async () => {
+        const b = $('vid-grabar'), msg = $('vid-msg'); b.disabled = true; let ult = -1;
+        try { const R = await grabarVideo(pat, p => { const k = Math.floor(p * 10); if (k !== ult) { ult = k; msg.textContent = tx(`Grabando el vídeo… ${k * 10} %`, `Recording the video… ${k * 10}%`); } }, window.MOSAICOS_VIDEO_S);
+          msg.textContent = await DIBUJO.entregar(R.blob, `video-${pat.id}.${R.ext}`); }
+        catch (e) { msg.textContent = tx('No se ha podido grabar el vídeo.', 'The video could not be recorded.'); }
+        finally { b.disabled = false; }
+      };
+    }
   }
   // ---- 3.10: polígonos para Cricut (rotulador con los dos bordes de la cinta y marcapáginas calado), como en Mosaicos ----
   const areaPol = P => { let a = 0; for (let i = 0; i < P.length; i++) { const p = P[i], q = P[(i + 1) % P.length]; a += p[0] * q[1] - q[0] * p[1]; } return a / 2; };

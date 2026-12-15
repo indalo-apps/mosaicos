@@ -142,7 +142,6 @@ function show(){
   document.getElementById('gocolor').textContent=MODO.c?(sigC?tr('Siguiente construcción ›','Next construction ›'):tr('Volver a la lista','Back to the list')):tr('Siguiente: teselar ›','Next: tessellate ›');
   const ult=step===N;document.getElementById('next').hidden=ult;document.getElementById('gocolor').hidden=!ult;
   if(ult&&foco==='next')document.getElementById('gocolor').focus();
-  if(typeof pintarTrazos==='function')pintarTrazos();
 }
 // «Comprueba antes de seguir» (v2.18): lo que se puede mirar con la regla o el compás antes de pasar de paso
 function pintarComprobar(PS){const el=document.getElementById('stepok');if(!el)return;
@@ -171,50 +170,16 @@ function verTinta(){tinta=true;pintarTintaUI();const cinta=PAT.tipo==='cinta';
     tr('Deja secar la tinta y borra el lápiz: la cuadrícula, las circunferencias y las líneas prolongadas.','Let the ink dry and rub out the pencil: the grid, the circles and the extended lines.')];
   document.getElementById('tinta-panel').innerHTML=`<p class="mp-t"><b>🖋 ${tr('Entintar','Inking')}</b></p><p class="tinta-ley"><span>${m(false,3.2)}${tr('Con tinta','In ink')}</span><span>${m(true,1.2)}${tr('Lápiz: se borra','Pencil: rub it out')}</span></p><ol>`+L.map(t=>`<li>${t}</li>`).join('')+`</ol><div class="ops"><button type="button" id="tinta-off">${tr('Volver al paso','Back to the step')}</button></div>`;
   document.getElementById('tinta-off').onclick=()=>{show();document.getElementById('tinta-on').focus();};
-  if(typeof pintarTrazos==='function')pintarTrazos();}
+}
 document.getElementById('tinta-on').onclick=()=>{if(tinta)show();else{verTinta();const p=document.getElementById('tinta-panel');if(matchMedia('(max-width:760px)').matches)p.scrollIntoView({block:'nearest',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});}};
-// ---------- Repasar a mano (v1.5): trazos guardados por patrón, en las coordenadas del dibujo ----------
-const PR_KEY='laceria-practica-v1';let PR={},practicando=false,lapiz=false,actual=null;
-try{PR=JSON.parse(localStorage.getItem(PR_KEY)||'{}')||{};}catch(e){PR={};}
-const prK=()=>MODO.c?'c-'+MODO.c.id:PAT.id+(metB()?'-B':'');
-const trazos=()=>PR[prK()]||(PR[prK()]=[]);
-function prGuardar(){try{localStorage.setItem(PR_KEY,JSON.stringify(PR))}catch(e){}}
-function prSvg(){return document.querySelector('#tzsvg .nuevo svg')||document.querySelector('#tzsvg svg');}
-function prAncho(sv){const vb=sv.viewBox.baseVal;return Math.max(vb.width,vb.height)/170;}
-const pathD=pts=>{let d='M'+pts[0]+' '+pts[1];for(let i=2;i<pts.length;i+=2)d+='L'+pts[i]+' '+pts[i+1];return pts.length===2?d+'l0.001 0':d;};
-function pintarTrazos(){const sv=prSvg();if(!sv)return;let g=sv.querySelector('.trazos');if(g)g.remove();
-  g=document.createElementNS('http://www.w3.org/2000/svg','g');g.setAttribute('class','trazos');g.setAttribute('fill','none');g.setAttribute('stroke','#1f5f5b');
-  g.setAttribute('stroke-width',prAncho(sv).toFixed(3));g.setAttribute('stroke-linecap','round');g.setAttribute('stroke-linejoin','round');
-  g.innerHTML=trazos().map(t=>`<path d="${pathD(t)}"/>`).join('');sv.appendChild(g);
-  const hay=trazos().length>0;$pr('pr-undo').hidden=!practicando&&!hay;$pr('pr-clear').hidden=!practicando&&!hay;$pr('pr-undo').disabled=!hay;$pr('pr-clear').disabled=!hay;}
-const $pr=id=>document.getElementById(id);
-function punto(e,sv){const m=sv.getScreenCTM();if(!m)return null;const p=sv.createSVGPoint();p.x=e.clientX;p.y=e.clientY;const q=p.matrixTransform(m.inverse());return[+q.x.toFixed(2),+q.y.toFixed(2)];}
-function prModo(on){practicando=on;$pr('tzsvg').classList.toggle('practicando',on);$pr('pr-on').setAttribute('aria-pressed',on);$pr('pr-on').classList.toggle('on',on);
-  $pr('pr-on').textContent=on?tr('✓ Terminar de repasar','✓ Stop tracing'):tr('✏️ Repasar a mano','✏️ Trace by hand');$pr('pr-hint').hidden=!on;pintarTrazos();}
-const tz=$pr('tzsvg');
-tz.addEventListener('pointerdown',e=>{if(!practicando)return;if(e.pointerType==='pen')lapiz=true;if(lapiz&&e.pointerType==='touch')return;
-  const sv=prSvg();if(!sv)return;const q=punto(e,sv);if(!q)return;e.preventDefault();try{tz.setPointerCapture(e.pointerId)}catch(err){}
-  actual={id:e.pointerId,pts:[...q],el:document.createElementNS('http://www.w3.org/2000/svg','path')};
-  let g=sv.querySelector('.trazos');if(!g){pintarTrazos();g=sv.querySelector('.trazos');}g.appendChild(actual.el);actual.el.setAttribute('d',pathD(actual.pts));});
-tz.addEventListener('pointermove',e=>{if(!actual||e.pointerId!==actual.id)return;const sv=prSvg();if(!sv)return;
-  const ev=e.getCoalescedEvents?e.getCoalescedEvents():[e];for(const c of (ev.length?ev:[e])){const q=punto(c,sv);if(!q)continue;const n=actual.pts.length;
-    if(Math.hypot(q[0]-actual.pts[n-2],q[1]-actual.pts[n-1])<prAncho(sv)*0.35)continue;actual.pts.push(...q);}
-  actual.el.setAttribute('d',pathD(actual.pts));});
-function prFin(e){if(!actual||e.pointerId!==actual.id)return;const t=trazos();t.push(actual.pts);if(t.length>400)t.shift();actual=null;prGuardar();pintarTrazos();}
-tz.addEventListener('pointerup',prFin);tz.addEventListener('pointercancel',prFin);
-// Deslizar el dibujo a izquierda o derecha cambia de paso (no mientras se repasa)
+// 5.1: «Repasar a mano» quitado (Carlos no lo usaba)
+const tz=document.getElementById('tzsvg');
+// Deslizar el dibujo a izquierda o derecha cambia de paso 
 let tx=null;
-tz.addEventListener('touchstart',e=>{tx=(!practicando&&!tz.dataset.zoom&&e.touches.length===1)?[e.touches[0].clientX,e.touches[0].clientY]:null;},{passive:true});
+tz.addEventListener('touchstart',e=>{tx=(!tz.dataset.zoom&&e.touches.length===1)?[e.touches[0].clientX,e.touches[0].clientY]:null;},{passive:true});
 tz.addEventListener('touchend',e=>{if(!tx)return;const t=e.changedTouches[0],dx=t.clientX-tx[0],dy=t.clientY-tx[1];tx=null;
   if(Math.abs(dx)<50||Math.abs(dy)>Math.abs(dx)*0.6)return;
   if(dx<0&&step<pasos().length){step++;show();window.verPaso&&verPaso();}else if(dx>0&&step>0){step--;show();window.verPaso&&verPaso();}},{passive:true});
-let borrarArmado=0;
-$pr('pr-on').onclick=()=>prModo(!practicando);
-$pr('pr-undo').onclick=()=>{trazos().pop();prGuardar();pintarTrazos();};
-$pr('pr-clear').onclick=()=>{const b=$pr('pr-clear');
-  if(Date.now()-borrarArmado>4000){borrarArmado=Date.now();b.classList.add('peligro');b.textContent=tr('¿Borrar todo? Toca otra vez','Clear it all? Tap again');
-    setTimeout(()=>{if(Date.now()-borrarArmado>=3900){b.classList.remove('peligro');b.textContent=tr('Borrar mi dibujo','Clear my drawing');}},4000);return;}
-  borrarArmado=0;PR[prK()]=[];prGuardar();b.classList.remove('peligro');b.textContent=tr('Borrar mi dibujo','Clear my drawing');pintarTrazos();};
 document.addEventListener('click',e=>{const t=e.target;
   if(t.dataset.step){step=+t.dataset.step;show();window.verPaso&&verPaso();}
   else if(t.id==='prev'&&step>0){step--;show();window.verPaso&&verPaso();}

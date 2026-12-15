@@ -49,7 +49,7 @@
   // 3.16 · Los alicatados se trazan en Mosaicos (index.html): se le pasa la escala elegida aquí en «Tu papel»
   // (k: cm por unidad del alicatado de Mosaicos; el adaptador pasa el periodo a lado mayor 2, factor pat.cinta.k)
   function enviarTrazar(pat, M) {
-    if (!COL.trazarExterno || !pat.cinta || !M || !M.ok) return;
+    if (!COL.deMosaicos || !pat.cinta || !M || !M.ok) return;
     try { const K = 'mosaicos-papel-trazar', o = JSON.parse(localStorage.getItem(K) || '{}'), L = ladosPieza(pat).map(l => +(l * M.R).toFixed(2));
       const v = { k: +(M.R * pat.cinta.k).toFixed(5), p: M.P.p, o: M.P.o, w: +M.w.toFixed(1), h: +M.h.toFixed(1), l: [L[0], L[L.length - 1]] };
       if (M.obra) { v.cx = +M.cx.toFixed(1); v.cy = +M.cy.toFixed(1); }
@@ -244,10 +244,10 @@
     [['pp', 'proyecto'], ['pt', 'proyecto'], ['mp-a', 'calcar'], ['pq', 'calcar']] /* 3.17: las medidas (y dónde va la pieza en la hoja) también en «Tu papel», antes de trazar; el marcapáginas, solo en Calcar */.forEach(([id, m]) => { const x = $(id); if (x) x.closest('section').dataset.m = m; });
     panel.insertAdjacentHTML('afterbegin', txtCalcar(pat)); panel.insertAdjacentHTML('beforeend', TXT_HOJA + TXT_ACUARELA);
     panel.querySelectorAll('[data-m]').forEach(x => { x.hidden = x.dataset.m !== modo; });
-    $('pp-sig').onclick = () => { if (externo(pat.id)) location.replace(externo(pat.id)); else location.replace('#e/' + pat.id + '/trazar'); };
+    $('pp-sig').onclick = () => location.replace('#e/' + pat.id + '/trazar');
     const ant = suelto(pat) ? 'trazar' : 'teselar';
     $('cc-ant').textContent = '‹ ' + (ant === 'trazar' ? 'Trazar' : 'Teselar');
-    $('cc-ant').onclick = () => { if (ant === 'trazar' && externo(pat.id)) location.replace(externo(pat.id)); else location.replace('#e/' + pat.id + '/' + ant); };
+    $('cc-ant').onclick = () => location.replace('#e/' + pat.id + '/' + ant);
     $('cc-sig').onclick = () => { location.replace('#e/' + pat.id + '/colorear'); };
   }
   // El resumen de arriba en «Calcar»: el papel y el tamaño elegidos en «Tu papel»
@@ -620,7 +620,7 @@
   const hoyISO = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
   const fechaTxt = iso => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || ''); return m ? `${+m[3]}-${+m[2]}-${m[1]}` : ''; };
   const slugN = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'color';
-  const conVideo = pat => !COL.trazarExterno && Array.isArray(pat.pasos) && pat.pasos.some(p => (p.cons || []).length || (p.tinta || []).length);
+  const conVideo = pat => !COL.deMosaicos && Array.isArray(pat.pasos) && pat.pasos.some(p => (p.cons || []).length || (p.tinta || []).length);
   function tarjetasNuevas(pat) {
     const c = PP(pat.id).cert || {}, pu = String(EST.estP || '1.5');
     return `<section class="tarj" id="cert-tarj"><h2 style="margin-top:0">${tx('Certificado de autenticidad', 'Certificate of authenticity')}</h2>

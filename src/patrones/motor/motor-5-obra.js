@@ -525,8 +525,7 @@
     if (d) d.onclick = () => {
       const u = ultimoCero; ultimoCero = null; if (!u || u.id !== pat.id) return;
       recuperarDibujo(pat, u.previo);
-      if (u.etapa === 'trazar' && externo(pat.id)) { location.replace(externo(pat.id)); return; }
-      const et = u.etapa && !(u.etapa === 'trazar' && externo(pat.id)) ? u.etapa : 'proyecto';
+      const et = u.etapa || 'proyecto';
       history.replaceState(null, '', '#e/' + pat.id + '/' + et); verEstrella(pat, et);
       const m = $('cero-msg-ya'); if (m) { m.textContent = tx('Recuperado: está como antes.', 'Restored: it is as it was before.'); anunciar(m.textContent); }
       const c = $('cero-ya'); if (c) c.focus();
@@ -687,7 +686,6 @@
     const CL = { colorear: 'pestPintar', papel: 'pestPapel', obra: 'pestObra' };
     if (pest && CL[et]) { EST[CL[et]] = pest; guardar(); }
     if (et === 'obra' && pest) { const b = $('pp-t-' + pest); if (b) { b.click(); b.focus(); return; } }
-    if (et === 'trazar' && externo(pat.id)) { location.replace(externo(pat.id)); return; }
     location.replace('#e/' + pat.id + '/' + et);
   }
   function caminoObra(pat, G) {
@@ -1004,7 +1002,7 @@ ${pro ? PASOS : FIN}
       else obraDibujar(pat, G, doc, gl, wl);
       $('ob-msg').textContent = await DIBUJO.entregar(doc.blob(), `obra-terminada-${pat.id}-${nCm(G.W).replace(',', '.')}x${nCm(G.H).replace(',', '.')}.pdf`);
     };
-    if (pro) { $('ob-sig').onclick = () => { if (externo(pat.id)) location.replace(externo(pat.id)); else location.replace('#e/' + pat.id + '/trazar'); }; pintar(); return; }
+    if (pro) { $('ob-sig').onclick = () => location.replace('#e/' + pat.id + '/trazar'); pintar(); return; }
     const archivo = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^\w-]+/g, '-').replace(/-+/g, '-').replace(/^-|-$/g, '').toLowerCase();
     const pdf = async a4 => {
       const G = obraGeo(pat); if (!G.ok) return; const M = { w: G.W, h: G.H, m: Math.max(1, Math.min(G.aire, 2)) };
@@ -1065,11 +1063,11 @@ ${pro ? PASOS : FIN}
     const Rc = Math.min(ww / (K[1] - K[0]), sitio / (K[3] - K[2])), cx = x0 + w / 2 - (K[0] + K[1]) / 2 * Rc, cy = y + sitio / 2 + (K[2] + K[3]) / 2 * Rc;
     const X = p => cx + p.x * Rc, Y = p => cy - p.y * Rc, poner = (e, g, wl) => DIBUJO.poner(doc, e, X, Y, Rc, g, wl);
     doc.recortar(cx + K[0] * Rc - 0.05, cy - K[3] * Rc - 0.05, (K[1] - K[0]) * Rc + 0.1, (K[3] - K[2]) * Rc + 0.1, 0, 0);
-    if (ps.length && !COL.trazarExterno) { ps.forEach(p => (p.cons || []).forEach(e => poner(e, 0.75, 0.12))); ps.forEach(p => (p.tinta || []).forEach(e => poner(e, 0, 0.3))); }
+    if (ps.length && !COL.deMosaicos) { ps.forEach(p => (p.cons || []).forEach(e => poner(e, 0.75, 0.12))); ps.forEach(p => (p.tinta || []).forEach(e => poner(e, 0, 0.3))); }
     else CARAS.motivo(pat).forEach(([a, b]) => doc.linea(X(a), Y(a), X(b), Y(b), 0, 0.3));
     doc.finRecorte();
     if (bv) CARAS.segsDe(pat.borde).forEach(([a, b]) => doc.linea(X(a), Y(a), X(b), Y(b), 0.55, 0.15, [1, 1]));
-    doc.texto(x0 + m, y0 + h - m, ps.length && !COL.trazarExterno ? 'La construcción: en gris, las líneas de compás; en negro, el dibujo; a puntos, la pieza que se repite.' : 'El dibujo de la pieza que se repite (a puntos, su borde).', 7, 0.45);
+    doc.texto(x0 + m, y0 + h - m, ps.length && !COL.deMosaicos ? 'La construcción: en gris, las líneas de compás; en negro, el dibujo; a puntos, la pieza que se repite.' : 'El dibujo de la pieza que se repite (a puntos, su borde).', 7, 0.45);
     return doc.blob();
   }
 

@@ -159,11 +159,10 @@ const QUIERO={k:'mosaicos-quiero-v1',L:[],
   cambia(h){const i=this.L.indexOf(h);if(i<0)this.L.push(h);else this.L.splice(i,1);try{localStorage.setItem(this.k,JSON.stringify(this.L));}catch(e){}return i<0;}};
 try{const g=JSON.parse(localStorage.getItem(QUIERO.k)||'[]');if(Array.isArray(g))QUIERO.L=g.filter(x=>typeof x==='string');}catch(e){}
 // Estado de cada patrón: 0 sin empezar, 1 a medias (trazado, coloreado o repasado) y 2 terminado (dibujado en papel)
-function estadosIdx(){const M=new Map(),R=resumenCol().dib||{};let E={},PR={};
+function estadosIdx(){const M=new Map(),R=resumenCol().dib||{};let E={};
   try{E=JSON.parse(localStorage.getItem('laceria-estado-v2')||'{}').p||{};}catch(e){}
-  try{PR=JSON.parse(localStorage.getItem('laceria-practica-v1')||'{}')||{};}catch(e){}
   for(const x of INDICE){let algo=false,pap=false;
-    if(x.h.startsWith('#a/')){const p=PATS[x.id],h=HECHO.d[x.id]||{};if(p){algo=!!h.t||pintado(p,E[p.id])||(PR[p.id]||[]).length>0;pap=!!h.p;}
+    if(x.h.startsWith('#a/')){const p=PATS[x.id],h=HECHO.d[x.id]||{};if(p){algo=!!h.t||pintado(p,E[p.id]);pap=!!h.p;}
       const o=(Array.isArray(R['alicatados.html'])?R['alicatados.html']:[]).find(y=>y.id===x.id);if(o){algo=true;pap=pap||!!o.pap;}}
     else{const pag=x.h.split('#')[0],o=(Array.isArray(R[pag])?R[pag]:[]).find(y=>y.id===x.id);if(o){algo=true;pap=!!o.pap;}}
     M.set(x.h,pap?2:algo?1:0);}
@@ -518,9 +517,7 @@ const pintado=pintadoPat; // v2.17: la misma regla sirve para el progreso de la 
 const esc0=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
 function resumenCol(){try{const r=JSON.parse(localStorage.getItem('mosaicos-colecciones-v1')||'{}');return r&&typeof r==='object'?r:{};}catch(e){return {};}}
 function misDibujos(){const out=[];let E={};try{E=JSON.parse(localStorage.getItem('laceria-estado-v2')||'{}').p||{};}catch(e){}
-  let PRr={};try{PRr=JSON.parse(localStorage.getItem('laceria-practica-v1')||'{}')||{};}catch(e){}
-  for(const p of Object.values(PATS)){const col=pintado(p,E[p.id]),rep=(PRr[p.id]||[]).length>0,pap=!!(HECHO.d[p.id]||{}).p;if(col||rep||pap)out.push({p,col,rep,pap});}
-  for(const c of CONS.L)if((PRr['c-'+c.id]||[]).length)out.push({c,rep:true});
+  for(const p of Object.values(PATS)){const col=pintado(p,E[p.id]),pap=!!(HECHO.d[p.id]||{}).p;if(col||pap)out.push({p,col,pap});}
   // 3.2: también los de Estrellas y Rosetas (su resumen lo guardan ellas)
   const R=resumenCol();for(const [pag,L] of Object.entries(R.dib||{}))if(ICO_COL[pag]&&Array.isArray(L))for(const x of L)out.push({otra:Object.assign({pag},x)});
   return out;}
@@ -536,12 +533,11 @@ const VACIO_MIS='<svg class="vacio-dib" viewBox="-60 -60 120 120" aria-hidden="t
 function mis(){mostrar('mis');setTimeout(fotosMis,0);quieroMis();cab(tr('Mis dibujos','My drawings'),tr('Guardados en este dispositivo','Saved on this device'),'#inicio','');const L=misDibujos();
   let E={};try{E=JSON.parse(localStorage.getItem('laceria-estado-v2')||'{}').p||{};}catch(e){}
   $('lista-mis').innerHTML=L.length?'<ul class="lista-c">'+L.map(x=>{
-    if(x.c)return `<li><a href="#c/${x.c.id}">${mini(x.c)}<span>${lt(x.c.nombre)}</span><small>${tr('Repasado a mano','Traced by hand')}</small></a></li>`;
     if(x.otra){const o=x.otra,col=NOM_COL[o.pag];return `<li><a href="${o.pag}#e/${encodeURIComponent(o.id)}/${o.col?'colorear':'trazar'}"><img src="${ICO_COL[o.pag]}" alt="" width="48" height="48" class="mis-ic"><span>${esc0(o.nombre)} <span class="mis-col">· ${col}</span></span>${etMis(o.traz,o.col,o.pap)}</a></li>`;}
     const g=E[x.p.id],d=datos(x.p),w=x.p.vistas.mod[2],[a,b]=recorteMini(x.p,w),pal=Object.values(x.p.paletas)[0];
     const sv=renderLazo(d,{x0:a,y0:b,w,h:w,cols:g&&g.cols||pal.cols,over:{},ribbon:g&&g.ribbon||pal.ribbon,outline:g&&g.outline||pal.outline,rw:g&&g.rw||x.p.rw,ow:x.p.ow,interlace:false}).replace('width="100%"','aria-hidden="true" focusable="false"');
-    return `<li><a href="#a/${x.p.id}/${x.col?'colorear':'trazado'}">${sv}<span>${x.p.nombre}</span>${etMis(!!(HECHO.d[x.p.id]||{}).t,x.col,x.pap,x.rep&&tr('Repasado a mano','Traced by hand'))}</a></li>`;}).join('')+'</ul>'
-    :`<div class="vacio">${VACIO_MIS}<p>${tr('Todavía no has coloreado ni repasado ningún dibujo. Empieza por un alicatado o por «Aprender a trazar».','You have not colored or traced anything yet. Start with a tile pattern or with “Learn to draw”.')}</p><p><a class="btn-pill vacio-a" href="#recorrido">${tr('Recorrido para empezar','A path to get started')}</a></p></div>`;}
+    return `<li><a href="#a/${x.p.id}/${x.col?'colorear':'trazado'}">${sv}<span>${x.p.nombre}</span>${etMis(!!(HECHO.d[x.p.id]||{}).t,x.col,x.pap)}</a></li>`;}).join('')+'</ul>'
+    :`<div class="vacio">${VACIO_MIS}<p>${tr('Todavía no has trazado ni coloreado ningún dibujo. Empieza por un alicatado o por «Aprender a trazar».','You have not drawn or colored anything yet. Start with a tile pattern or with “Learn to draw”.')}</p><p><a class="btn-pill vacio-a" href="#recorrido">${tr('Recorrido para empezar','A path to get started')}</a></p></div>`;}
 // 3.10: lo fijo arriba es la cabecera (--alto-cab) y, en el ordenador, también las etapas: --alto-tabs es la suma (debajo se fija el dibujo)
 window.altoFijo=()=>{const R=document.documentElement,c=document.getElementById('cab'),b=document.getElementById('barra-etapas');
   const cab=c?c.offsetHeight:0,tabs=b&&!b.hidden&&b.offsetParent!==null&&getComputedStyle(b).position==='sticky'?b.offsetHeight:0;

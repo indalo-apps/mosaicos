@@ -4,8 +4,6 @@
    los sueltos (rosetones, sin rep), tres: se trazan en una circunferencia, se colorean y se pasan al papel. */
 (function () {
   const COL = window.COLECCION;
-  // 5.0 · Adónde va Trazar: a index.html (los alicatados que aún trazan allí) o null (aquí, en el motor común)
-  const externo = id => COL.trazarExterno ? COL.trazarExterno(id) : null;
   // …y, si es aquí, con los pasos del libro (el alicatado tal como lo traza Mosaicos; comun/libro.js)
   const deLibro = pat => COL.trazarLibro ? COL.trazarLibro(pat.id) : null;
   const $ = id => document.getElementById(id), main = $('principal');
@@ -335,7 +333,6 @@
     let m = h.match(/^e\/([\w-]+)(?:\/(proyecto|trazar|teselar|colorear|papel|obra))?$/);
     if (!m) { const m2 = h.match(/^e\/([\w-]+)/); if (m2 && porId(m2[1])) { history.replaceState(null, '', '#e/' + m2[1] + '/' + entrada(porId(m2[1]))); m = [h, m2[1], entrada(porId(m2[1]))]; } }
     if (COL.inicioExterno && /^e\//.test(h) && !(m && porId(m[1]))) { location.replace(COL.inicioExterno()); return; }
-    if (m && porId(m[1]) && externo(m[1]) && (m[2] || 'trazar') === 'trazar') { location.replace(externo(m[1])); return; }
     if (m && porId(m[1])) verEstrella(porId(m[1]), m[2] === 'teselar' && suelto(porId(m[1])) ? 'trazar' : m[2] || 'trazar'); else verInicio();
     DIBUJO.encendida.aplicar();
     const h1 = main.querySelector('h1'); if (h1) { h1.tabIndex = -1; if (ruta.antes) h1.focus({ preventScroll: true }); }
@@ -387,13 +384,13 @@
   // Construcciones de «Aprender a trazar» (Mosaicos) que conviene repasar para este patrón, según cómo se divide su circunferencia
   const REPASO = { 'tri-hex': 'Triángulo y hexágono inscritos', 'cuad-oct-circ': 'Cuadrado y octógono a partir de la circunferencia', 'pent-dec': 'Pentágono y decágono a partir de la circunferencia' };
   function repasoDe(pat) {
-    if (COL.trazarExterno) return '';
+    if (COL.deMosaicos) return '';
     const d = pat.div, id = [5, 10].includes(d) ? 'pent-dec' : [4, 8, 16].includes(d) ? 'cuad-oct-circ' : [3, 6, 12].includes(d) ? 'tri-hex' : pat.pieza === 'cuadrado' ? 'cuad-oct-circ' : /hex|tri|rombo/.test(pat.pieza || '') ? 'tri-hex' : null;
     return `<p class="repaso muted" style="margin:10px 0 0">Para repasar en «Aprender a trazar»: ${id ? `<a href="index.html#c/${id}">${REPASO[id]}</a> · ` : ''}<a href="index.html#c/estrellas">Polígonos estrellados y estrellas</a> · <a href="index.html#glosario">Glosario</a></p>`;
   }
   // Al abrir un dibujo desde la lista: «Tu papel» si aún no se ha empezado; si no, Trazar (o Teselar en los alicatados, que trazan en Mosaicos)
   // 3.51 · La primera vez, por el dibujo (Trazar), no por las medidas: «Tu papel» queda para la obra o para Calcar
-  const entrada = p => { const q = EST.p[p.id]; if (externo(p.id)) return q && (q.paso || q.trazada || q.tam || q.radioMos || q.plan === 'obra') ? 'teselar' : 'proyecto'; return q && q.plan === 'obra' && !q.tam ? 'proyecto' : 'trazar'; };
+  const entrada = p => { const q = EST.p[p.id]; return q && q.plan === 'obra' && !q.tam ? 'proyecto' : 'trazar'; };
   // ---------- Un patrón ----------
   let pantalla = null;
   // 3.34 · Con la obra, una línea bajo las etapas dice en cuál estás y cuál sigue; sin ella, un enlace para empezar una obra para colgar
@@ -432,7 +429,7 @@
       ${planObra(pat) ? '' : '<p class="muted prog prog-pie" id="prog"></p>'}`;
     progresoObra(pat, etapa, ET); // 3.92: «Empezar de cero» ya no va bajo las etapas (está en «Tu papel › Más»)
     // Alicatados (adaptador): Trazar sigue en Mosaicos, con los pasos del libro
-    main.querySelectorAll('[data-et]').forEach(b => b.onclick = () => { if (b.dataset.et === 'trazar' && externo(pat.id)) { location.replace(externo(pat.id)); return; } if (b.dataset.et !== etapa) { history.replaceState(null, '', '#e/' + pat.id + '/' + b.dataset.et); verEstrella(pat, b.dataset.et); main.querySelector('[aria-selected="true"]').focus(); } });
+    main.querySelectorAll('[data-et]').forEach(b => b.onclick = () => { if (b.dataset.et !== etapa) { history.replaceState(null, '', '#e/' + pat.id + '/' + b.dataset.et); verEstrella(pat, b.dataset.et); main.querySelector('[aria-selected="true"]').focus(); } });
     main.querySelector('.etapas').addEventListener('keydown', e => { const B = [...main.querySelectorAll('[data-et]')], i = B.indexOf(document.activeElement); if (i < 0) return; const j = { ArrowRight: (i + 1) % B.length, ArrowLeft: (i + B.length - 1) % B.length, Home: 0, End: B.length - 1 }[e.key]; if (j == null) return; e.preventDefault(); B[j].focus(); });
     pantalla = etapa; llenarMinis();
     if (etapa === 'trazar') { if (deLibro(pat)) trazarLibro(pat, deLibro(pat)); else trazar(pat); } else if (etapa === 'teselar') teselar(pat); else if (etapa === 'colorear') colorear(pat); else if (etapa === 'obra') obra(pat, 'obra'); else if (etapa === 'proyecto') proyecto(pat); else papel(pat, 'calcar');

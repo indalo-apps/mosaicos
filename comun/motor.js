@@ -172,8 +172,6 @@ const TERMINAR = (function () {
    los sueltos (rosetones, sin rep), tres: se trazan en una circunferencia, se colorean y se pasan al papel. */
 (function () {
   const COL = window.COLECCION;
-  // 5.0 · Adónde va Trazar: a index.html (los alicatados que aún trazan allí) o null (aquí, en el motor común)
-  const externo = id => COL.trazarExterno ? COL.trazarExterno(id) : null;
   // …y, si es aquí, con los pasos del libro (el alicatado tal como lo traza Mosaicos; comun/libro.js)
   const deLibro = pat => COL.trazarLibro ? COL.trazarLibro(pat.id) : null;
   const $ = id => document.getElementById(id), main = $('principal');
@@ -503,7 +501,6 @@ const TERMINAR = (function () {
     let m = h.match(/^e\/([\w-]+)(?:\/(proyecto|trazar|teselar|colorear|papel|obra))?$/);
     if (!m) { const m2 = h.match(/^e\/([\w-]+)/); if (m2 && porId(m2[1])) { history.replaceState(null, '', '#e/' + m2[1] + '/' + entrada(porId(m2[1]))); m = [h, m2[1], entrada(porId(m2[1]))]; } }
     if (COL.inicioExterno && /^e\//.test(h) && !(m && porId(m[1]))) { location.replace(COL.inicioExterno()); return; }
-    if (m && porId(m[1]) && externo(m[1]) && (m[2] || 'trazar') === 'trazar') { location.replace(externo(m[1])); return; }
     if (m && porId(m[1])) verEstrella(porId(m[1]), m[2] === 'teselar' && suelto(porId(m[1])) ? 'trazar' : m[2] || 'trazar'); else verInicio();
     DIBUJO.encendida.aplicar();
     const h1 = main.querySelector('h1'); if (h1) { h1.tabIndex = -1; if (ruta.antes) h1.focus({ preventScroll: true }); }
@@ -555,13 +552,13 @@ const TERMINAR = (function () {
   // Construcciones de «Aprender a trazar» (Mosaicos) que conviene repasar para este patrón, según cómo se divide su circunferencia
   const REPASO = { 'tri-hex': 'Triángulo y hexágono inscritos', 'cuad-oct-circ': 'Cuadrado y octógono a partir de la circunferencia', 'pent-dec': 'Pentágono y decágono a partir de la circunferencia' };
   function repasoDe(pat) {
-    if (COL.trazarExterno) return '';
+    if (COL.deMosaicos) return '';
     const d = pat.div, id = [5, 10].includes(d) ? 'pent-dec' : [4, 8, 16].includes(d) ? 'cuad-oct-circ' : [3, 6, 12].includes(d) ? 'tri-hex' : pat.pieza === 'cuadrado' ? 'cuad-oct-circ' : /hex|tri|rombo/.test(pat.pieza || '') ? 'tri-hex' : null;
     return `<p class="repaso muted" style="margin:10px 0 0">Para repasar en «Aprender a trazar»: ${id ? `<a href="index.html#c/${id}">${REPASO[id]}</a> · ` : ''}<a href="index.html#c/estrellas">Polígonos estrellados y estrellas</a> · <a href="index.html#glosario">Glosario</a></p>`;
   }
   // Al abrir un dibujo desde la lista: «Tu papel» si aún no se ha empezado; si no, Trazar (o Teselar en los alicatados, que trazan en Mosaicos)
   // 3.51 · La primera vez, por el dibujo (Trazar), no por las medidas: «Tu papel» queda para la obra o para Calcar
-  const entrada = p => { const q = EST.p[p.id]; if (externo(p.id)) return q && (q.paso || q.trazada || q.tam || q.radioMos || q.plan === 'obra') ? 'teselar' : 'proyecto'; return q && q.plan === 'obra' && !q.tam ? 'proyecto' : 'trazar'; };
+  const entrada = p => { const q = EST.p[p.id]; return q && q.plan === 'obra' && !q.tam ? 'proyecto' : 'trazar'; };
   // ---------- Un patrón ----------
   let pantalla = null;
   // 3.34 · Con la obra, una línea bajo las etapas dice en cuál estás y cuál sigue; sin ella, un enlace para empezar una obra para colgar
@@ -600,7 +597,7 @@ const TERMINAR = (function () {
       ${planObra(pat) ? '' : '<p class="muted prog prog-pie" id="prog"></p>'}`;
     progresoObra(pat, etapa, ET); // 3.92: «Empezar de cero» ya no va bajo las etapas (está en «Tu papel › Más»)
     // Alicatados (adaptador): Trazar sigue en Mosaicos, con los pasos del libro
-    main.querySelectorAll('[data-et]').forEach(b => b.onclick = () => { if (b.dataset.et === 'trazar' && externo(pat.id)) { location.replace(externo(pat.id)); return; } if (b.dataset.et !== etapa) { history.replaceState(null, '', '#e/' + pat.id + '/' + b.dataset.et); verEstrella(pat, b.dataset.et); main.querySelector('[aria-selected="true"]').focus(); } });
+    main.querySelectorAll('[data-et]').forEach(b => b.onclick = () => { if (b.dataset.et !== etapa) { history.replaceState(null, '', '#e/' + pat.id + '/' + b.dataset.et); verEstrella(pat, b.dataset.et); main.querySelector('[aria-selected="true"]').focus(); } });
     main.querySelector('.etapas').addEventListener('keydown', e => { const B = [...main.querySelectorAll('[data-et]')], i = B.indexOf(document.activeElement); if (i < 0) return; const j = { ArrowRight: (i + 1) % B.length, ArrowLeft: (i + B.length - 1) % B.length, Home: 0, End: B.length - 1 }[e.key]; if (j == null) return; e.preventDefault(); B[j].focus(); });
     pantalla = etapa; llenarMinis();
     if (etapa === 'trazar') { if (deLibro(pat)) trazarLibro(pat, deLibro(pat)); else trazar(pat); } else if (etapa === 'teselar') teselar(pat); else if (etapa === 'colorear') colorear(pat); else if (etapa === 'obra') obra(pat, 'obra'); else if (etapa === 'proyecto') proyecto(pat); else papel(pat, 'calcar');
@@ -1379,7 +1376,7 @@ const TERMINAR = (function () {
     $('ts-rap').onclick = e => { const b = e.target.closest('[data-n]'); if (!b) return; const n = +b.dataset.n; cols = st.tsC = n; filas = st.tsF = filasRap(pat, n); guardar(); pintar(); };
     $('ts-rombo').querySelector('.ex-rep').onclick = e => { const b = e.target.closest('[data-rb]'); if (!b) return; const v = Math.max(1, Math.min(6, (b.dataset.rb === 'a' ? ra : rb) + +b.dataset.d)); if (b.dataset.rb === 'a') ra = v; else rb = v; guardarCorte(); pintar(); };
     enlazarGiro('ts-giro', pat, () => pintar());
-    $('ts-ant').onclick = () => { parar(); if (externo(pat.id)) location.replace(externo(pat.id)); else location.replace('#e/' + pat.id + '/trazar'); };
+    $('ts-ant').onclick = () => { parar(); location.replace('#e/' + pat.id + '/trazar'); };
     $('ts-sig').onclick = () => { parar(); location.replace('#e/' + pat.id + '/papel'); };
     pintar();
   }
@@ -2218,7 +2215,7 @@ const TERMINAR = (function () {
   // 3.16 · Los alicatados se trazan en Mosaicos (index.html): se le pasa la escala elegida aquí en «Tu papel»
   // (k: cm por unidad del alicatado de Mosaicos; el adaptador pasa el periodo a lado mayor 2, factor pat.cinta.k)
   function enviarTrazar(pat, M) {
-    if (!COL.trazarExterno || !pat.cinta || !M || !M.ok) return;
+    if (!COL.deMosaicos || !pat.cinta || !M || !M.ok) return;
     try { const K = 'mosaicos-papel-trazar', o = JSON.parse(localStorage.getItem(K) || '{}'), L = ladosPieza(pat).map(l => +(l * M.R).toFixed(2));
       const v = { k: +(M.R * pat.cinta.k).toFixed(5), p: M.P.p, o: M.P.o, w: +M.w.toFixed(1), h: +M.h.toFixed(1), l: [L[0], L[L.length - 1]] };
       if (M.obra) { v.cx = +M.cx.toFixed(1); v.cy = +M.cy.toFixed(1); }
@@ -2413,10 +2410,10 @@ const TERMINAR = (function () {
     [['pp', 'proyecto'], ['pt', 'proyecto'], ['mp-a', 'calcar'], ['pq', 'calcar']] /* 3.17: las medidas (y dónde va la pieza en la hoja) también en «Tu papel», antes de trazar; el marcapáginas, solo en Calcar */.forEach(([id, m]) => { const x = $(id); if (x) x.closest('section').dataset.m = m; });
     panel.insertAdjacentHTML('afterbegin', txtCalcar(pat)); panel.insertAdjacentHTML('beforeend', TXT_HOJA + TXT_ACUARELA);
     panel.querySelectorAll('[data-m]').forEach(x => { x.hidden = x.dataset.m !== modo; });
-    $('pp-sig').onclick = () => { if (externo(pat.id)) location.replace(externo(pat.id)); else location.replace('#e/' + pat.id + '/trazar'); };
+    $('pp-sig').onclick = () => location.replace('#e/' + pat.id + '/trazar');
     const ant = suelto(pat) ? 'trazar' : 'teselar';
     $('cc-ant').textContent = '‹ ' + (ant === 'trazar' ? 'Trazar' : 'Teselar');
-    $('cc-ant').onclick = () => { if (ant === 'trazar' && externo(pat.id)) location.replace(externo(pat.id)); else location.replace('#e/' + pat.id + '/' + ant); };
+    $('cc-ant').onclick = () => location.replace('#e/' + pat.id + '/' + ant);
     $('cc-sig').onclick = () => { location.replace('#e/' + pat.id + '/colorear'); };
   }
   // El resumen de arriba en «Calcar»: el papel y el tamaño elegidos en «Tu papel»
@@ -2789,7 +2786,7 @@ const TERMINAR = (function () {
   const hoyISO = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
   const fechaTxt = iso => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || ''); return m ? `${+m[3]}-${+m[2]}-${m[1]}` : ''; };
   const slugN = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'color';
-  const conVideo = pat => !COL.trazarExterno && Array.isArray(pat.pasos) && pat.pasos.some(p => (p.cons || []).length || (p.tinta || []).length);
+  const conVideo = pat => !COL.deMosaicos && Array.isArray(pat.pasos) && pat.pasos.some(p => (p.cons || []).length || (p.tinta || []).length);
   function tarjetasNuevas(pat) {
     const c = PP(pat.id).cert || {}, pu = String(EST.estP || '1.5');
     return `<section class="tarj" id="cert-tarj"><h2 style="margin-top:0">${tx('Certificado de autenticidad', 'Certificate of authenticity')}</h2>
@@ -3651,8 +3648,7 @@ const TERMINAR = (function () {
     if (d) d.onclick = () => {
       const u = ultimoCero; ultimoCero = null; if (!u || u.id !== pat.id) return;
       recuperarDibujo(pat, u.previo);
-      if (u.etapa === 'trazar' && externo(pat.id)) { location.replace(externo(pat.id)); return; }
-      const et = u.etapa && !(u.etapa === 'trazar' && externo(pat.id)) ? u.etapa : 'proyecto';
+      const et = u.etapa || 'proyecto';
       history.replaceState(null, '', '#e/' + pat.id + '/' + et); verEstrella(pat, et);
       const m = $('cero-msg-ya'); if (m) { m.textContent = tx('Recuperado: está como antes.', 'Restored: it is as it was before.'); anunciar(m.textContent); }
       const c = $('cero-ya'); if (c) c.focus();
@@ -3813,7 +3809,6 @@ const TERMINAR = (function () {
     const CL = { colorear: 'pestPintar', papel: 'pestPapel', obra: 'pestObra' };
     if (pest && CL[et]) { EST[CL[et]] = pest; guardar(); }
     if (et === 'obra' && pest) { const b = $('pp-t-' + pest); if (b) { b.click(); b.focus(); return; } }
-    if (et === 'trazar' && externo(pat.id)) { location.replace(externo(pat.id)); return; }
     location.replace('#e/' + pat.id + '/' + et);
   }
   function caminoObra(pat, G) {
@@ -4130,7 +4125,7 @@ ${pro ? PASOS : FIN}
       else obraDibujar(pat, G, doc, gl, wl);
       $('ob-msg').textContent = await DIBUJO.entregar(doc.blob(), `obra-terminada-${pat.id}-${nCm(G.W).replace(',', '.')}x${nCm(G.H).replace(',', '.')}.pdf`);
     };
-    if (pro) { $('ob-sig').onclick = () => { if (externo(pat.id)) location.replace(externo(pat.id)); else location.replace('#e/' + pat.id + '/trazar'); }; pintar(); return; }
+    if (pro) { $('ob-sig').onclick = () => location.replace('#e/' + pat.id + '/trazar'); pintar(); return; }
     const archivo = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^\w-]+/g, '-').replace(/-+/g, '-').replace(/^-|-$/g, '').toLowerCase();
     const pdf = async a4 => {
       const G = obraGeo(pat); if (!G.ok) return; const M = { w: G.W, h: G.H, m: Math.max(1, Math.min(G.aire, 2)) };
@@ -4191,11 +4186,11 @@ ${pro ? PASOS : FIN}
     const Rc = Math.min(ww / (K[1] - K[0]), sitio / (K[3] - K[2])), cx = x0 + w / 2 - (K[0] + K[1]) / 2 * Rc, cy = y + sitio / 2 + (K[2] + K[3]) / 2 * Rc;
     const X = p => cx + p.x * Rc, Y = p => cy - p.y * Rc, poner = (e, g, wl) => DIBUJO.poner(doc, e, X, Y, Rc, g, wl);
     doc.recortar(cx + K[0] * Rc - 0.05, cy - K[3] * Rc - 0.05, (K[1] - K[0]) * Rc + 0.1, (K[3] - K[2]) * Rc + 0.1, 0, 0);
-    if (ps.length && !COL.trazarExterno) { ps.forEach(p => (p.cons || []).forEach(e => poner(e, 0.75, 0.12))); ps.forEach(p => (p.tinta || []).forEach(e => poner(e, 0, 0.3))); }
+    if (ps.length && !COL.deMosaicos) { ps.forEach(p => (p.cons || []).forEach(e => poner(e, 0.75, 0.12))); ps.forEach(p => (p.tinta || []).forEach(e => poner(e, 0, 0.3))); }
     else CARAS.motivo(pat).forEach(([a, b]) => doc.linea(X(a), Y(a), X(b), Y(b), 0, 0.3));
     doc.finRecorte();
     if (bv) CARAS.segsDe(pat.borde).forEach(([a, b]) => doc.linea(X(a), Y(a), X(b), Y(b), 0.55, 0.15, [1, 1]));
-    doc.texto(x0 + m, y0 + h - m, ps.length && !COL.trazarExterno ? 'La construcción: en gris, las líneas de compás; en negro, el dibujo; a puntos, la pieza que se repite.' : 'El dibujo de la pieza que se repite (a puntos, su borde).', 7, 0.45);
+    doc.texto(x0 + m, y0 + h - m, ps.length && !COL.deMosaicos ? 'La construcción: en gris, las líneas de compás; en negro, el dibujo; a puntos, la pieza que se repite.' : 'El dibujo de la pieza que se repite (a puntos, su borde).', 7, 0.45);
     return doc.blob();
   }
 

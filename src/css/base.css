@@ -123,9 +123,6 @@ h1 .sub{display:block;font:600 calc(15px * var(--esc))/1.3 "Alegreya Sans",syste
 .tip:empty{display:none}
 #tzsvg svg{display:block;max-height:calc(100vh - 250px);margin:auto}
 /* Modo práctica: el dibujo se atenúa y se repasa encima con el dedo o el lápiz */
-#tzsvg.practicando{touch-action:none;cursor:crosshair;-webkit-user-select:none;user-select:none}
-#tzsvg.practicando svg>:not(.trazos){opacity:.38}
-#tzsvg.practicando .fade>svg>:not(.trazos){opacity:.38}
 .practica{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
 button.peligro{border-color:#b5444b;color:#b5444b}
 /* Carta de acuarela (v1.6) */

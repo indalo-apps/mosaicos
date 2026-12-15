@@ -25,7 +25,7 @@ let mal = 0; const ok = (c, t) => { console.log((c ? '✓ ' : '✗ ') + t); if (
   const cab = () => p.evaluate(() => [...document.querySelectorAll('#cab a, #cab button')].filter(e => e.checkVisibility()).map(e => {
     const n = (e.getAttribute('aria-label') || e.innerText || e.title).trim().replace(/^‹\s*/, '').replace(/^Volver a /, ''); return { n, w: Math.round(e.getBoundingClientRect().width), corta: e.scrollWidth > e.clientWidth + 1 }; }));
   const C = {};
-  for (const u of ['index.html#a/zaguan/trazado', 'alicatados.html#e/zaguan/colorear', 'estrellas.html#e/fez/colorear', 'rosetas.html#e/malaga/colorear']) { await ir(u); C[u] = await cab(); }
+  for (const u of ['index.html#a/toledanos/trazado', 'alicatados.html#e/zaguan/colorear', 'estrellas.html#e/fez/colorear', 'rosetas.html#e/malaga/colorear']) { await ir(u); C[u] = await cab(); }
   const forma = L => L.slice(1).map(x => x.n + ':' + x.w).join(' ');
   const F = Object.values(C).map(forma);
   ok(F.every(x => x === F[0]), 'la misma cabecera en las cuatro páginas: ' + F[0]);

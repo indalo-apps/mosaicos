@@ -31,11 +31,11 @@ let mal = 0; const ok = (c, t) => { console.log((c ? '✓ ' : '✗ ') + t); if (
   ok(tp.bordes > 0, `la vista de Tu papel marca el borde de las piezas a rayas gruesas (${tp.bordes})`);
 
   // 5 y 6 · Trazar de los alicatados: con el papel elegido, dónde va la pieza; 2 · los pasos no quedan bajo el dibujo
-  await ir('index.html#a/zaguan');
-  ok(/La pieza del centro, en el centro de tu hoja: 10,5 cm del borde izquierdo · 14,8 cm del de arriba/.test(await p.evaluate(() => document.getElementById('stepm').innerText)), 'Trazar (paso 0) dice dónde va la pieza, como Tu papel');
-  ok(await p.evaluate(() => document.getElementById('next').classList.contains('prim')), 'Trazar de los alicatados con el botón principal de las demás páginas');
-  await p.click('#next'); await p.waitForTimeout(500);
-  const d = await p.evaluate(() => { const st = document.querySelector('#tab-trazado .stage').getBoundingClientRect(), r = document.getElementById('dots').getBoundingClientRect(); return { st: st.bottom, top: r.top, bot: r.bottom, h: innerHeight }; });
+  await ir('index.html#a/zaguan');   // 5.0: el Zaguán se traza ya en el motor común (alicatados.html)
+  ok(/La pieza del centro, en el centro de tu hoja: 10,5 cm del borde izquierdo · 14,8 cm del de arriba/.test(await p.evaluate(() => document.getElementById('med-paso').innerText)), 'Trazar (paso 0) dice dónde va la pieza, como Tu papel');
+  ok(await p.evaluate(() => document.getElementById('sig').classList.contains('prim')), 'Trazar de los alicatados con el botón principal de las demás páginas');
+  await p.click('#sig'); await p.waitForTimeout(500);
+  const d = await p.evaluate(() => { const st = document.getElementById('lz').getBoundingClientRect(), r = document.getElementById('dots').getBoundingClientRect(); return { st: st.bottom, top: r.top, bot: r.bottom, h: innerHeight }; });
   ok(d.top >= d.st - 1 && d.bot <= d.h, `tras «Siguiente», los pasos se ven debajo del dibujo (dibujo hasta ${Math.round(d.st)}, pasos desde ${Math.round(d.top)})`);
   const p2 = await ctx.newPage(); await p2.goto(URL0 + 'index.html#a/arrayanes/trazado'); await p2.waitForTimeout(1500);
   ok(/aún sin elegir/.test(await p2.evaluate(() => document.getElementById('stepm').innerText)) && !/Cada módulo/.test(await p2.evaluate(() => document.getElementById('stepm').innerText)), 'sin papel elegido, Trazar no da medidas que no coinciden con Tu papel'); await p2.close();

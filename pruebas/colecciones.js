@@ -236,14 +236,14 @@ for (const f of precache.filter(f => f !== './')) comprobar(fs.existsSync(path.j
   }
   // 3.15 · Mosaicos lleva a las etapas del motor común (Tu papel, Teselar, Calcar, Pintar), y el inglés en Estrellas, Rosetas y alicatados
   {
-    await p.goto(URL0 + '#a/zaguan/trazado'); await p.waitForTimeout(600);
+    await p.goto(URL0 + '#a/toledanos/trazado'); await p.waitForTimeout(600);
     await p.click('[data-tab="teselar"]'); await p.waitForTimeout(800);
-    comprobar(/alicatados\.html#e\/zaguan\/teselar$/.test(p.url()), 'Mosaicos: Teselar no lleva al motor común: ' + p.url());
-    await p.goto(URL0 + '#a/zaguan/colorear'); await p.waitForTimeout(800);
-    comprobar(/alicatados\.html#e\/zaguan\/colorear$/.test(p.url()), 'Mosaicos: #a/…/colorear no lleva a Pintar del motor común: ' + p.url());
-    await p.goto(URL0 + '#a/zaguan/trazado'); await p.waitForTimeout(500);
+    comprobar(/alicatados\.html#e\/toledanos\/teselar$/.test(p.url()), 'Mosaicos: Teselar no lleva al motor común: ' + p.url());
+    await p.goto(URL0 + '#a/toledanos/colorear'); await p.waitForTimeout(800);
+    comprobar(/alicatados\.html#e\/toledanos\/colorear$/.test(p.url()), 'Mosaicos: #a/…/colorear no lleva a Pintar del motor común: ' + p.url());
+    await p.goto(URL0 + '#a/toledanos/trazado'); await p.waitForTimeout(500);
     await p.click('[data-tab="proyecto"]'); await p.waitForTimeout(800);
-    comprobar(/alicatados\.html#e\/zaguan\/proyecto$/.test(p.url()), 'Mosaicos: «Tu papel» no lleva al motor común');
+    comprobar(/alicatados\.html#e\/toledanos\/proyecto$/.test(p.url()), 'Mosaicos: «Tu papel» no lleva al motor común');
     // Inglés: el mismo ajuste que en la portada
     await p.evaluate(() => localStorage.setItem('laceria-pref-v1', JSON.stringify({ idioma: 'en' })));
     for (const [pag, h, txt] of [['estrellas.html', '#e/bagdad/trazar', /The goal/], ['rosetas.html', '#e/malaga/teselar', /Tessellating with tracing paper/], ['alicatados.html', '#e/damas36/colorear', /Palettes/], ['estrellas.html', '#e/cordoba/papel', /Actual-size template|Transfer to watercolour paper/]]) {
@@ -259,7 +259,7 @@ for (const f of precache.filter(f => f !== './')) comprobar(fs.existsSync(path.j
   // 3.10: orden del trabajo en papel; en Mosaicos, Calcar va antes que Pintar
   comprobar(await p.$$eval('#barra-etapas [role=tab]', x => x.map(b => b.textContent.replace(/^[\d✓]/, '').replace(/ \((hecha|done)\)$/, '')).join(',')) === 'Tu papel,Trazar,Teselar,Calcar,Pintar,Obra', 'Mosaicos: las etapas no van en el orden Tu papel, Trazar, Teselar, Calcar, Pintar');
   await p.evaluate(() => localStorage.clear());
-  await p.goto(URL0 + '#a/zaguan/trazado'); await p.waitForTimeout(500);
+  await p.goto(URL0 + '#a/toledanos/trazado'); await p.waitForTimeout(500);
   await p.goto(URL0 + 'estrellas.html#e/ben-yusuf/proyecto'); await p.waitForTimeout(600);
   const def = await p.textContent('#pt-txt'); comprobar(/caben unas 2 columnas/.test(def) && /Radio \d+,[05] cm/.test(def), `Estrellas: el tamaño por defecto no llena la hoja con 2 columnas y radio redondo (${def.slice(0, 90)})`);
   await p.click('#pn [data-n="2"]'); await p.waitForTimeout(300);
@@ -346,7 +346,7 @@ for (const f of precache.filter(f => f !== './')) comprobar(fs.existsSync(path.j
   // 3.8: un solo aspecto. Las etapas caben enteras y miden lo mismo en las cuatro páginas; las miniaturas se rellenan;
   // el borde de la loseta no se repite; el aviso de instalar no sale encima de un dibujo
   const altoEt = [];
-  for (const u of ['#a/zaguan/trazado', 'estrellas.html#e/cordoba/trazar', 'rosetas.html#e/malaga/trazar', 'alicatados.html#e/zaguan/teselar']) {
+  for (const u of ['#a/toledanos/trazado', 'estrellas.html#e/cordoba/trazar', 'rosetas.html#e/malaga/trazar', 'alicatados.html#e/zaguan/teselar']) {
     await p.goto(URL0 + u); await p.waitForTimeout(500);
     const e = await p.evaluate(() => { const t = document.querySelector('.etapas'), bs = [...t.querySelectorAll('button')].map(b => b.getBoundingClientRect()); return { cabe: t.scrollWidth <= t.clientWidth + 1 && bs.every(r => r.left >= 0 && r.right <= innerWidth + 1), alto: Math.round(bs[0].height), radio: getComputedStyle(t.querySelector('button')).borderRadius, aviso: !!document.getElementById('ik-banner') }; });
     comprobar(e.cabe, `${u}: las etapas no caben enteras`); comprobar(!e.aviso, `${u}: el aviso de instalar sale encima del dibujo`); altoEt.push(e.alto + '/' + e.radio);
@@ -365,7 +365,7 @@ for (const f of precache.filter(f => f !== './')) comprobar(fs.existsSync(path.j
     const UA = 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1';
     const c2 = await b.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, locale: 'es-ES', userAgent: UA, serviceWorkers: 'block' }), q = await c2.newPage();
     const aviso = async u => { await q.goto(URL0 + u); await q.waitForTimeout(900); await q.evaluate(() => document.querySelectorAll('.dlg:not([hidden]) .listo').forEach(x => x.click())); await q.waitForTimeout(700); return q.evaluate(() => !!document.getElementById('ik-banner')); };
-    for (const [port, dib] of [['#inicio', '#a/zaguan/trazado'], ['estrellas.html#inicio', 'estrellas.html#e/cordoba/trazar']]) {
+    for (const [port, dib] of [['#inicio', '#a/toledanos/trazado'], ['estrellas.html#inicio', 'estrellas.html#e/cordoba/trazar']]) {
       comprobar(await aviso(port), `${port}: en un iPhone sin instalar no sale el aviso de instalar en la portada`);
       comprobar(!(await aviso(dib)), `${dib}: el aviso de instalar sale encima del dibujo`);
     }

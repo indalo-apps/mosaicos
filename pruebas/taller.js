@@ -71,7 +71,7 @@ let mal=0,bien=0;const ok=(c,msg)=>{if(c)bien++;else{mal++;console.log('  ✗',m
       ok((await pg.locator('#stepok').innerText().catch(()=>'')).includes(txt),`${loc}: ${id} paso ${paso} debería comprobar «${txt}»`);}
     await ir('#c/tri-lado');ok(await pg.locator('#stepok').isHidden()&&await pg.locator('#tinta-on').isHidden(),`${loc}: las construcciones de Aprender no llevan comprobación ni tinta`);
     // ---- Entintar
-    const pats=await pg.evaluate(()=>Object.keys(PATS));
+    const pats=await pg.evaluate(()=>Object.keys(PATS).filter(id=>!TRAZAR_AQUI.includes(id))); // 5.0: los de TRAZAR_AQUI se trazan en alicatados.html (los prueba trazar-foto.js)
     for(const id of pats){await ir(`#a/${id}/trazado`);await pg.evaluate(()=>document.querySelector('[data-step="1"]').click());await pg.locator('#tinta-on').click();await pg.waitForTimeout(150);
       const t=await pg.evaluate(()=>{const sv=document.querySelector('#tzsvg svg'),lz=sv&&sv.querySelector('.tinta-lapiz');
         return {lapiz:lz?lz.querySelectorAll('line,circle,path,polygon,polyline').length:0,tinta:sv?sv.querySelectorAll('.tinta-tinta line, path, polygon').length:0,panel:!document.getElementById('tinta-panel').hidden,ap:document.getElementById('tinta-on').getAttribute('aria-pressed')};});

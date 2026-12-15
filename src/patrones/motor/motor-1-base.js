@@ -4,6 +4,10 @@
    los sueltos (rosetones, sin rep), tres: se trazan en una circunferencia, se colorean y se pasan al papel. */
 (function () {
   const COL = window.COLECCION;
+  // 5.0 · Adónde va Trazar: a index.html (los alicatados que aún trazan allí) o null (aquí, en el motor común)
+  const externo = id => COL.trazarExterno ? COL.trazarExterno(id) : null;
+  // …y, si es aquí, con los pasos del libro (el alicatado tal como lo traza Mosaicos; comun/libro.js)
+  const deLibro = pat => COL.trazarLibro ? COL.trazarLibro(pat.id) : null;
   const $ = id => document.getElementById(id), main = $('principal');
   const store = { get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } } };
   const EST = store.get(COL.clave, {}); EST.p = EST.p || {};
@@ -331,7 +335,7 @@
     let m = h.match(/^e\/([\w-]+)(?:\/(proyecto|trazar|teselar|colorear|papel|obra))?$/);
     if (!m) { const m2 = h.match(/^e\/([\w-]+)/); if (m2 && porId(m2[1])) { history.replaceState(null, '', '#e/' + m2[1] + '/' + entrada(porId(m2[1]))); m = [h, m2[1], entrada(porId(m2[1]))]; } }
     if (COL.inicioExterno && /^e\//.test(h) && !(m && porId(m[1]))) { location.replace(COL.inicioExterno()); return; }
-    if (m && porId(m[1]) && COL.trazarExterno && (m[2] || 'trazar') === 'trazar') { location.replace(COL.trazarExterno(m[1])); return; }
+    if (m && porId(m[1]) && externo(m[1]) && (m[2] || 'trazar') === 'trazar') { location.replace(externo(m[1])); return; }
     if (m && porId(m[1])) verEstrella(porId(m[1]), m[2] === 'teselar' && suelto(porId(m[1])) ? 'trazar' : m[2] || 'trazar'); else verInicio();
     DIBUJO.encendida.aplicar();
     const h1 = main.querySelector('h1'); if (h1) { h1.tabIndex = -1; if (ruta.antes) h1.focus({ preventScroll: true }); }
@@ -389,7 +393,7 @@
   }
   // Al abrir un dibujo desde la lista: «Tu papel» si aún no se ha empezado; si no, Trazar (o Teselar en los alicatados, que trazan en Mosaicos)
   // 3.51 · La primera vez, por el dibujo (Trazar), no por las medidas: «Tu papel» queda para la obra o para Calcar
-  const entrada = p => { const q = EST.p[p.id]; if (COL.trazarExterno) return q && (q.paso || q.trazada || q.tam || q.radioMos || q.plan === 'obra') ? 'teselar' : 'proyecto'; return q && q.plan === 'obra' && !q.tam ? 'proyecto' : 'trazar'; };
+  const entrada = p => { const q = EST.p[p.id]; if (externo(p.id)) return q && (q.paso || q.trazada || q.tam || q.radioMos || q.plan === 'obra') ? 'teselar' : 'proyecto'; return q && q.plan === 'obra' && !q.tam ? 'proyecto' : 'trazar'; };
   // ---------- Un patrón ----------
   let pantalla = null;
   // 3.34 · Con la obra, una línea bajo las etapas dice en cuál estás y cuál sigue; sin ella, un enlace para empezar una obra para colgar
@@ -422,16 +426,16 @@
     main.innerHTML = `
       ${COL.deMosaicos ? `<div class="ficha-m"><h1>${esc(pat.nombre)}<span class="sub"><a class="mapa-l" href="https://www.google.com/maps/search/?api=1&amp;query=${encodeURIComponent(pat.lugar + ', ' + pat.ciudad)}" target="_blank" rel="noopener">${esc(pat.lugar)}, ${esc(pat.ciudad)}<span class="sr-only"> (ver en Google Maps)</span></a> · ${esc(COL.fechaFicha(pat))}</span></h1></div>` : `<div class="ficha">${mini(pat)}<div><h1>${esc(pat.nombre)}</h1><a class="mapa" href="https://www.google.com/maps/search/?api=1&amp;query=${encodeURIComponent(pat.lugar + ', ' + pat.ciudad)}" target="_blank" rel="noopener"><span class="pin" aria-hidden="true"><svg class="ic-l" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg></span><span><u>${esc(pat.lugar)}, ${esc(pat.ciudad)}</u> · ${esc(COL.fechaFicha(pat))}<span class="sr-only"> (ver en Google Maps)</span></span></a></div></div>`}
       <div class="etapas" role="tablist" aria-label="Etapas">${ET.map(([k, t], i) => `<button role="tab" id="et-${k}" aria-controls="etapa" aria-selected="${k === etapa}" tabindex="${k === etapa ? 0 : -1}" data-et="${k}"${HE[k] ? ' class="hecha"' : ''}><span class="n" aria-hidden="true">${HE[k] ? '✓' : i + 1}</span>${t}${HE[k] ? `<span class="sr-only"> (${tx('hecha', 'done')})</span>` : ''}</button>`).join('')}</div>
-      ${etapa === 'trazar' ? `<p class="intro">${esc(pat.intro)}</p>` : ''}
+      ${etapa === 'trazar' && (pat.intro || deLibro(pat)) ? `<p class="intro">${pat.intro ? esc(pat.intro) : deLibro(pat).intro /* 5.0: el texto del libro (lleva <em> con el título) */}</p>` : ''}
       ${planObra(pat) ? '<p class="muted prog" id="prog" role="status"></p>' : ''}
       <div id="etapa" role="tabpanel" aria-labelledby="et-${etapa}"></div>
       ${planObra(pat) ? '' : '<p class="muted prog prog-pie" id="prog"></p>'}`;
     progresoObra(pat, etapa, ET); // 3.92: «Empezar de cero» ya no va bajo las etapas (está en «Tu papel › Más»)
     // Alicatados (adaptador): Trazar sigue en Mosaicos, con los pasos del libro
-    main.querySelectorAll('[data-et]').forEach(b => b.onclick = () => { if (b.dataset.et === 'trazar' && COL.trazarExterno) { location.replace(COL.trazarExterno(pat.id)); return; } if (b.dataset.et !== etapa) { history.replaceState(null, '', '#e/' + pat.id + '/' + b.dataset.et); verEstrella(pat, b.dataset.et); main.querySelector('[aria-selected="true"]').focus(); } });
+    main.querySelectorAll('[data-et]').forEach(b => b.onclick = () => { if (b.dataset.et === 'trazar' && externo(pat.id)) { location.replace(externo(pat.id)); return; } if (b.dataset.et !== etapa) { history.replaceState(null, '', '#e/' + pat.id + '/' + b.dataset.et); verEstrella(pat, b.dataset.et); main.querySelector('[aria-selected="true"]').focus(); } });
     main.querySelector('.etapas').addEventListener('keydown', e => { const B = [...main.querySelectorAll('[data-et]')], i = B.indexOf(document.activeElement); if (i < 0) return; const j = { ArrowRight: (i + 1) % B.length, ArrowLeft: (i + B.length - 1) % B.length, Home: 0, End: B.length - 1 }[e.key]; if (j == null) return; e.preventDefault(); B[j].focus(); });
     pantalla = etapa; llenarMinis();
-    if (etapa === 'trazar') trazar(pat); else if (etapa === 'teselar') teselar(pat); else if (etapa === 'colorear') colorear(pat); else if (etapa === 'obra') obra(pat, 'obra'); else if (etapa === 'proyecto') proyecto(pat); else papel(pat, 'calcar');
+    if (etapa === 'trazar') { if (deLibro(pat)) trazarLibro(pat, deLibro(pat)); else trazar(pat); } else if (etapa === 'teselar') teselar(pat); else if (etapa === 'colorear') colorear(pat); else if (etapa === 'obra') obra(pat, 'obra'); else if (etapa === 'proyecto') proyecto(pat); else papel(pat, 'calcar');
     { const lzf = $('etapa').querySelector('.lienzo.fijo:not(#lz)'); if (lzf) fijar(lzf); }   // 3.27: el dibujo queda arriba en el móvil también en Tu papel, Calcar y Obra
     if (etapa === 'teselar' && planObra(pat)) obraEnTeselar(pat);
     if (etapa === 'colorear' && planObra(pat)) obraEnPintar(pat);

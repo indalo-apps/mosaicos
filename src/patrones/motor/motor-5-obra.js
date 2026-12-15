@@ -525,8 +525,8 @@
     if (d) d.onclick = () => {
       const u = ultimoCero; ultimoCero = null; if (!u || u.id !== pat.id) return;
       recuperarDibujo(pat, u.previo);
-      if (u.etapa === 'trazar' && COL.trazarExterno) { location.replace(COL.trazarExterno(pat.id)); return; }
-      const et = u.etapa && !(u.etapa === 'trazar' && COL.trazarExterno) ? u.etapa : 'proyecto';
+      if (u.etapa === 'trazar' && externo(pat.id)) { location.replace(externo(pat.id)); return; }
+      const et = u.etapa && !(u.etapa === 'trazar' && externo(pat.id)) ? u.etapa : 'proyecto';
       history.replaceState(null, '', '#e/' + pat.id + '/' + et); verEstrella(pat, et);
       const m = $('cero-msg-ya'); if (m) { m.textContent = tx('Recuperado: está como antes.', 'Restored: it is as it was before.'); anunciar(m.textContent); }
       const c = $('cero-ya'); if (c) c.focus();
@@ -687,7 +687,7 @@
     const CL = { colorear: 'pestPintar', papel: 'pestPapel', obra: 'pestObra' };
     if (pest && CL[et]) { EST[CL[et]] = pest; guardar(); }
     if (et === 'obra' && pest) { const b = $('pp-t-' + pest); if (b) { b.click(); b.focus(); return; } }
-    if (et === 'trazar' && COL.trazarExterno) { location.replace(COL.trazarExterno(pat.id)); return; }
+    if (et === 'trazar' && externo(pat.id)) { location.replace(externo(pat.id)); return; }
     location.replace('#e/' + pat.id + '/' + et);
   }
   function caminoObra(pat, G) {
@@ -1004,7 +1004,7 @@ ${pro ? PASOS : FIN}
       else obraDibujar(pat, G, doc, gl, wl);
       $('ob-msg').textContent = await DIBUJO.entregar(doc.blob(), `obra-terminada-${pat.id}-${nCm(G.W).replace(',', '.')}x${nCm(G.H).replace(',', '.')}.pdf`);
     };
-    if (pro) { $('ob-sig').onclick = () => { if (COL.trazarExterno) location.replace(COL.trazarExterno(pat.id)); else location.replace('#e/' + pat.id + '/trazar'); }; pintar(); return; }
+    if (pro) { $('ob-sig').onclick = () => { if (externo(pat.id)) location.replace(externo(pat.id)); else location.replace('#e/' + pat.id + '/trazar'); }; pintar(); return; }
     const archivo = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^\w-]+/g, '-').replace(/-+/g, '-').replace(/^-|-$/g, '').toLowerCase();
     const pdf = async a4 => {
       const G = obraGeo(pat); if (!G.ok) return; const M = { w: G.W, h: G.H, m: Math.max(1, Math.min(G.aire, 2)) };

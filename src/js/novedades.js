@@ -6,6 +6,7 @@
    Ajustes › Ver novedades): la carga src/js/nov.js. */
 self.NOV_LISTAS=(function(){
   const NOVEDADES_EN=[
+    ["4.9",["✏️ Drawing the Zaguán (“Squares and straps”) is renewed: it now sits on the same page as Your paper, Tessellate, Transfer, Paint and Artwork, with the same steps from the book, “Check before you go on”, Inking and your paper's measurements","🧪 It is the trial run before the other tile patterns move the same way"]],
     ["4.8",["📜 Certificate of authenticity (Transfer › Export): an A5 PDF with the thumbnail in your colours, title, number, medium, size, date, design source, the 41 mm circle for the embossed seal and a line for your signature","🖌️ Stencils by colour: one SVG per colour, at full size, with bridges and corner marks to line them up, ready for Cricut (acetate, vinyl or card)","🎬 Video of how it is drawn (Stars and Rosettes): a vertical video of about 20 seconds that draws itself step by step, is painted in your colours and ends with your signature"]],
     ["4.7",["🧭 Under the hood: the app keeps a “snapshot” of Draw for the 20 tilings (steps, texts and drawing) so it can be renewed without changing anything you see","✅ Every change passes all the tests before it reaches the app"]],
     ["4.6",["🔄 Sync between devices (Settings): your drawings, colours, papers and artworks move on their own between iPhone, iPad and computer, through your own server and key","🛡️ Nothing changes while a drawing is open: changes from another device arrive when you leave it; if two change the same thing, the latest wins"]],
@@ -168,6 +169,7 @@ self.NOV_LISTAS=(function(){
     ["1.1",["📲 Installs on your phone like an app","📶 Works offline","🔄 Updates itself"]],
   ];
   const NOVEDADES_ES=[
+    ["4.9",["✏️ Trazar del Zaguán («Cuadrados y cintas») renovado: ahora va en la misma página que Tu papel, Teselar, Calcar, Pintar y Obra, con los mismos pasos del libro, «Comprueba antes de seguir», Entintar y las medidas de tu papel","🧪 Es la prueba antes de pasar así los demás alicatados"]],
     ["4.8",["📜 Certificado de autenticidad (Calcar › Exportar): un PDF en A5 con la miniatura en tus colores, título, número, técnica, medidas, fecha, origen del diseño, el círculo de 41 mm para el sello en seco y la línea para tu firma","🖌️ Plantillas de estarcido por colores: un SVG por color, a tamaño real, con puentes y marcas en las esquinas para colocarlas, listas para la Cricut (acetato, vinilo o cartulina)","🎬 Vídeo de cómo se dibuja (Estrellas y Rosetas): un vídeo vertical de unos 20 segundos que se traza solo, paso a paso, se pinta con tus colores y termina con tu firma"]],
     ["4.7",["🧭 Por dentro: la app guarda una «foto» de Trazar en los 20 alicatados (pasos, textos y dibujo) para poder renovarlo sin que cambie nada de lo que ves","✅ Cada cambio pasa todas las pruebas antes de llegar a la app"]],
     ["4.6",["🔄 Sincronizar entre dispositivos (Ajustes): tus dibujos, colores, papeles y obras pasan solos del iPhone al iPad y al ordenador, con tu servidor propio y tu clave","🛡️ Con un dibujo abierto no se toca nada: los cambios de otro dispositivo llegan al salir; si dos cambian lo mismo, gana el último"]],

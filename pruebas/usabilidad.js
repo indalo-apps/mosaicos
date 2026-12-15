@@ -17,7 +17,7 @@ let mal=0,bien=0;const ok=(c,msg)=>{if(c)bien++;else{mal++;console.log('  ✗',m
   for(const [w,h] of TAM){console.log(`· ${w}×${h}`);
     const [c,p]=await nuevo(w,h);await p.goto(U+'#inicio');await p.waitForSelector('#ik-banner',{timeout:6000}).catch(()=>{});
     ok(await p.locator('#ik-banner').count()===1,`${w}: debería salir el aviso de instalar (la prueba lo necesita)`);
-    const pats=await p.evaluate(()=>Object.keys(PATS));
+    const pats=await p.evaluate(()=>Object.keys(PATS).filter(id=>!TRAZAR_AQUI.includes(id))); // 5.0: los de TRAZAR_AQUI se trazan en alicatados.html
     for(const id of pats){
       await p.goto(U+`#a/${id}/trazado`);await p.waitForTimeout(350);
       // etapas a la vista al entrar

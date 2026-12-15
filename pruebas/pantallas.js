@@ -54,7 +54,7 @@ let mal = 0; const ok = (c, t) => { console.log((c ? '✓ ' : '✗ ') + t); if (
   ok(/#lugares$/.test(p.url()) && await p.evaluate(() => document.querySelector('#barra-inf [aria-current="page"]').dataset.ap === 'herramientas' && document.getElementById('volver').getAttribute('href') === '#herramientas'), 'Herramientas › Mapa de lugares abre el mapa (y vuelve a Herramientas)');
   await p.click('#barra-inf a[href="#aprende"]'); await p.waitForTimeout(400);
   ok(await p.evaluate(() => !!document.querySelector('#v-aprende a[href="#aprender"]') && !!document.querySelector('#v-aprende #primera-obra')), 'Aprender: Aprender a trazar y Mi primera obra');
-  await ir('index.html#a/zaguan/trazado'); ok(await p.evaluate(() => document.getElementById('barra-inf').hidden), 'En un dibujo no sale la barra de abajo');
+  await ir('index.html#a/toledanos/trazado'); ok(await p.evaluate(() => document.getElementById('barra-inf').hidden), 'En un dibujo no sale la barra de abajo');
 
   // 4 · Copia de seguridad: ida y vuelta
   await ir('index.html#inicio');

@@ -111,7 +111,8 @@ function alicatados(col){try { sessionStorage.removeItem('mosaicos-recorrido'); 
 // 3.15: Tu papel, Teselar, Calcar y Pintar de los alicatados son ya los del motor común (alicatados.html), como en Estrellas y Rosetas.
 // Aquí queda Trazar (con los pasos del libro, comprobar, entintar y el taller). 3.18: el código de las etapas viejas, borrado.
 const ETAPA_NUEVA={proyecto:'proyecto',teselar:'teselar',imprimir:'papel',colorear:'colorear',obra:'obra'};
-window.etapaNueva=(id,etapa)=>{if(!ETAPA_NUEVA[etapa])return false;const h='alicatados.html#e/'+id+'/'+ETAPA_NUEVA[etapa],mapa=origenMapa(id);location.replace(mapa?enlaceDesdeMapa(h,mapa):h);return true;};
+// 5.0: el Trazar de los alicatados de TRAZAR_AQUI también está ya allí
+window.etapaNueva=(id,etapa)=>{const aqui=etapa==='trazado'&&TRAZAR_AQUI.includes(id);if(!ETAPA_NUEVA[etapa]&&!aqui)return false;const h='alicatados.html#e/'+id+'/'+(aqui?'trazar':ETAPA_NUEVA[etapa]),mapa=origenMapa(id);location.replace(mapa?enlaceDesdeMapa(h,mapa):h);return true;};
 // 3.16: abrir un alicatado sin etapa lleva la primera vez a «1 · Tu papel» (el orden del trabajo en papel); después, a Trazar
 const papelTrazar=id=>{try{return (JSON.parse(localStorage.getItem('mosaicos-papel-trazar')||'{}'))[id]||null;}catch(e){return null;}};
 // 3.51 · Un alicatado se abre siempre por el dibujo (Trazar); «Tu papel» queda para la obra o para Calcar
@@ -548,26 +549,7 @@ window.altoFijo=()=>{const R=document.documentElement,c=document.getElementById(
 addEventListener('resize',altoFijo);addEventListener('hashchange',()=>setTimeout(altoFijo,50));setTimeout(altoFijo,300);altoFijo();
 // ---- Medidas en el papel para Trazar (v2.9; 3.18: las de «1 · Tu papel», en alicatados.html)
 // Figura de partida de cada alicatado, en unidades del libro: [texto, texto en inglés, medida]. La primera es la principal.
-const BASE={mexuar:[['Lado del módulo (5A√2 + 2A)','Side of the module (5A√2 + 2A)',5*Math.SQRT2+2],['A, lado del cuadrado pequeño de la red','A, side of the small square of the grid',1]],
-  damas36:[['Lado del cuadrado (el módulo)','Side of the square (the module)',2],['Radio de la circunferencia inicial','Radius of the starting circle',Math.SQRT2]],
-  damas37:[['Lado del cuadrado','Side of the square',2],['Radio de la circunferencia inscrita','Radius of the inscribed circle',1]],
-  lazo8:[['Lado de cada cuadro de la cuadrícula','Side of each grid square',1]],
-  zaguan:[['Lado de cada cuadro (el ancho de la cinta)','Side of each square (the strap width)',1]],
-  toledanos:[['Lado de cada triángulo de la red','Side of each triangle in the grid',1]],
-  cenador6:[['Lado de cada triángulo de la red','Side of each triangle in the grid',1]],
-  munecas17:[['Lado del cuadrado de 3 × 3','Side of the 3 × 3 square',3],['Lado de cada cuadro','Side of each square',1]],
-  cubos:[['Lado de cada cuadro','Side of each square',1]],
-  alargadas:[['Radio de las circunferencias (el lado de un cuadro)','Radius of the circles (the side of a square)',1]],
-  alfardones:[['Lado de cada cuadro de la cuadrícula','Side of each grid square',1]],
-  octogonos:[['Lado de cada cuadro','Side of each square',1],['Radio de la circunferencia inscrita','Radius of the inscribed circle',0.5]],
-  zaguan2:[['Lado del cuadrado de 8 × 8','Side of the 8 × 8 square',8],['Lado de cada cuadro','Side of each square',1],['Radio de las circunferencias (2 cuadros)','Radius of the circles (2 squares)',2]],
-  felipe:[['Radio de la circunferencia inicial','Radius of the starting circle',Math.SQRT2],['Lado del cuadrado inscrito','Side of the inscribed square',2]],
-  barca:[['Lado del cuadrado de 8 × 8','Side of the 8 × 8 square',8],['Radio de la circunferencia (un cuadro)','Radius of the circle (one square)',1]],
-  arrayanes:[['Radio de la circunferencia inicial','Radius of the starting circle',1]],
-  jambas31:[['Lado del cuadrado inicial','Side of the starting square',2],['Radio de la circunferencia inscrita','Radius of the inscribed circle',1]],
-  reyes29:[['Radio de la circunferencia (y lado del hexágono)','Radius of the circle (and side of the hexagon)',1]],
-  reyes28:[['Lado del cuadrado de cada módulo','Side of the square of each module',2],['Radio de la circunferencia inscrita','Radius of the inscribed circle',1]],
-  taca:[['Lado del cuadrado inicial','Side of the starting square',2],['Radio de la circunferencia inscrita','Radius of the inscribed circle',1]]};
+// 5.0: BASE está en js/medidas-libro.js
 // todas las medidas, en centímetros (internamente se guardan en milímetros)
 const num=(v,d=1)=>(Math.round(v*10**d)/10**d).toLocaleString(EN?'en':'es',{minimumFractionDigits:0,maximumFractionDigits:d});
 const cm=v=>{const c=v/10,q=Math.abs(c*20-Math.round(c*20))<1e-6&&Math.abs(c*10-Math.round(c*10))>1e-6;return num(c,q?2:1)+' cm';}; // 2,25 cm (la mitad de 4,5) se escribe entero, no «2,3»

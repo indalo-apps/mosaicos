@@ -18,7 +18,7 @@ let mal = 0; const ok = (c, t) => { console.log((c ? '✓ ' : '✗ ') + t); if (
   ok(await p.isVisible('#lista-mis .vacio svg.vacio-dib') && await p.isVisible('#lista-mis .vacio a[href="#recorrido"]'), 'Mis dibujos vacío: dibujo de la estrella y enlace al recorrido');
 
   // 2 · Lo elegido, del color de la app en las cuatro páginas
-  await ir('index.html#a/zaguan/trazado');
+  await ir('index.html#a/toledanos/trazado');
   const etapa = await fondo('#t-trazado');
   ok(await fondo('.dots button.on') === etapa && await fondo('#tab-trazado button.on') === etapa, `Mosaicos: el paso y la vista elegidos, como la etapa elegida (${etapa})`);
   ok(await px('#steph') < await px('h1'), `Mosaicos · Trazar: el título (${await px('h1')} px) pesa más que el encabezado del paso (${await px('#steph')} px)`);
@@ -46,7 +46,7 @@ let mal = 0; const ok = (c, t) => { console.log((c ? '✓ ' : '✗ ') + t); if (
 
   // 5 · En oscuro, el papel del Alcázar va apagado (y en claro, no)
   const q = await abrir('dark');
-  await q.goto(U + 'index.html#a/zaguan/trazado'); await q.waitForTimeout(900);
+  await q.goto(U + 'index.html#a/toledanos/trazado'); await q.waitForTimeout(900);
   ok(/brightness/.test(await q.evaluate(() => getComputedStyle(document.getElementById('tzsvg')).filter)), 'Oscuro: el papel de Trazar no va en blanco puro');
   await q.evaluate(() => { document.documentElement.dataset.tema = 'claro'; });
   ok(await q.evaluate(() => getComputedStyle(document.getElementById('tzsvg')).filter) === 'none', 'Con el tema claro elegido, el papel va sin apagar');

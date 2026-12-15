@@ -56,7 +56,7 @@ let mal = 0; const ok = (c, t) => { console.log((c ? '✓ ' : '✗ ') + t); if (
   for (const w of [360, 375]) {
     const c = await b.newContext({ viewport: { width: w, height: 760 }, locale: 'es-ES', hasTouch: true, isMobile: true });
     const q = await c.newPage(); q.on('pageerror', e => errs.push(e.message));
-    for (const u of ['index.html#a/zaguan/trazado', 'alicatados.html#e/zaguan/obra']) {
+    for (const u of ['index.html#a/toledanos/trazado', 'alicatados.html#e/zaguan/obra']) {
       await q.goto(URL0 + u); await q.waitForTimeout(1500);
       const cort = await q.evaluate(() => [...document.querySelectorAll('.etapas button')].filter(x => x.offsetParent && x.scrollWidth > x.clientWidth + 1).map(x => x.textContent));
       ok(!cort.length, `a ${w} px, las etapas de ${u.split('#')[0]} caben` + (cort.length ? ': ' + cort.join(', ') : ''));

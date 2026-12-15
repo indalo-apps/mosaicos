@@ -191,7 +191,7 @@
     });
     materia(pat, () => ({ cuerpo: svg(st.colores, st.lineas, -1), vb: VB, trazo: 0.012 }));
     cintaEnlazar(pat, st, () => api.pintar());
-    consejosPintar(st, PVs, pat); empezarConColor(st); botonGrises();
+    consejosPintar(st, PVs, pat); empezarConColor(st); botonGrises(); botonNumeros();
   }
   // El rosetón suelto coloreado (también para «6 · Obra», 3.21)
   function svgSuelto(pat, cols, lin, sel) {
@@ -247,7 +247,7 @@
     materia(pat, () => ({ cuerpo: svgColor(pat, st.colores, st.lineas, -1, H), vb: vbP(H) }));
     cintaEnlazar(pat, st, () => api.pintar());
     if (nRefl) { $('refl-osc').checked = !!st.reflOscuro; $('refl-osc').onchange = e => { st.reflOscuro = e.target.checked; guardar(); api.pintar(); }; }
-    consejosPintar(st, PVm || VECINAS.deLados(caras), pat); empezarConColor(st); botonGrises();
+    consejosPintar(st, PVm || VECINAS.deLados(caras), pat); empezarConColor(st); botonGrises(); botonNumeros();
   }
   // 3.17 · «En grises» como botón junto al dibujo (además de la casilla), y se recuerda: el claro y el oscuro mandan al pintar
   function botonGrises() {
@@ -257,6 +257,38 @@
     b.onclick = () => poner(!c.checked);
     c.addEventListener('change', () => { b.setAttribute('aria-pressed', c.checked); if (EST.verGris !== c.checked) { EST.verGris = c.checked; guardar(); } });
     if (EST.verGris) poner(true);
+  }
+  // 5.2 · «Números»: encima de cada pieza pintada, la claridad de su color (1, muy clara; 9, muy oscura), la misma cifra que
+  // llevan los colores de Retocar. Así se ve qué pieza lleva qué color sin tener que distinguirlos. Se recuerda (EST.verNum).
+  function botonNumeros() {
+    const g0 = $('ver-gris'), lz = $('lz'); if (!g0 || !lz || $('ver-num')) return;
+    g0.insertAdjacentHTML('afterend', '<button class="redondo" id="ver-num" aria-pressed="false" aria-label="Números: la claridad de cada pieza, del 1 (muy clara) al 9 (muy oscura)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 8.5 8 7v10M13 9.2c.4-1.3 1.5-2.2 2.9-2.2 1.6 0 2.8 1.1 2.8 2.6 0 2.4-3.9 4-5.7 7.4h5.9"/></svg></button>');
+    const b = $('ver-num'); let pend = 0;
+    const NS = 'http://www.w3.org/2000/svg';
+    const poner = () => {
+      pend = 0; const s = lz.querySelector('svg.dib') || lz.querySelector('svg'); if (!s) return;
+      const viejo = s.querySelector('#num-cl'); if (viejo) viejo.remove();
+      if (!EST.verNum) return;
+      const vb = (s.viewBox && s.viewBox.baseVal) || { width: 1, height: 1 }, g = document.createElementNS(NS, 'g');
+      g.id = 'num-cl'; g.setAttribute('class', 'num-cl'); g.setAttribute('aria-hidden', 'true');
+      let o = '';
+      s.querySelectorAll('path.cara').forEach(p => {
+        const f = p.getAttribute('fill'); if (!f || !/^#[0-9a-f]{6}$/i.test(f)) return;
+        let r; try { r = p.getBBox(); } catch (e) { return; }
+        if (!r.width || r.width > vb.width / 3 || r.height > vb.height / 3) return; // las cintas largas, no
+        const m = p.getScreenCTM && p.getScreenCTM(), esc = m ? Math.hypot(m.a, m.b) : 1, lado = Math.min(r.width, r.height);
+        if (lado * esc < 11 || Math.max(r.width, r.height) > lado * 2.6) return; // ni piezas diminutas en pantalla ni tramos de cinta (largos y estrechos) // piezas tan pequeñas en pantalla que la cifra no cabe: se amplía con +
+        const n = ACUARELA.n9(f), fs = Math.min(lado * .62, 26 / esc), osc = n >= 5;
+        o += `<text x="${(r.x + r.width / 2).toFixed(3)}" y="${(r.y + r.height / 2).toFixed(3)}" font-size="${fs.toFixed(3)}" stroke-width="${(fs * .22).toFixed(3)}" class="${osc ? 'n-osc' : 'n-cla'}">${n}</text>`;
+      });
+      g.innerHTML = o; s.appendChild(g);
+    };
+    const luego = () => { if (!pend) pend = requestAnimationFrame(poner); };
+    new MutationObserver(L => { if (L.some(m => !(m.target.closest && m.target.closest('#num-cl')) && !(m.type === 'childList' && [...m.addedNodes, ...m.removedNodes].every(x => x.id === 'num-cl')))) luego(); })
+      .observe(lz, { subtree: true, childList: true, attributes: true, attributeFilter: ['fill', 'viewBox', 'transform', 'style'] });
+    const fijar = v => { EST.verNum = v; b.setAttribute('aria-pressed', v); guardar(); poner(); };
+    b.onclick = () => fijar(!EST.verNum);
+    if (EST.verNum) { b.setAttribute('aria-pressed', 'true'); luego(); }
   }
   // 3.17 · La primera vez, Pintar no empieza en blanco: con la primera paleta (la del original o la histórica), como consejo de partida
   function empezarConColor(st) {

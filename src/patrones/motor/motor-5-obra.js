@@ -895,8 +895,9 @@ ${po ? '' : PUENTE}${CAM}${cfg ? MK + CFG : RES}
 ${VER}${pro && !Object.keys(st.colores || {}).length ? '' : VAL}
 ${pro ? PASOS : FIN}
         </div>
-        <div class="lienzo fijo" style="order:1"><div class="papel-vista" id="ob-vista"></div><p class="muted ob-ley" id="ob-ley"></p></div>
+        <div class="lienzo fijo" style="order:1"><button type="button" class="redondo ob-ampliar" id="ob-ampliar" aria-pressed="false" aria-label="${tx('Ver la obra más grande', 'Show the artwork larger')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M10 20H4v-6M20 4l-6.5 6.5M4 20l6.5-6.5"/></svg></button><div class="papel-vista" id="ob-vista"></div><p class="muted ob-ley" id="ob-ley"></p></div>
       </div>`;
+    { const bA = $('ob-ampliar'); if (bA) bA.onclick = () => { const lz = bA.parentElement, v = !lz.classList.contains('ob-grande'); lz.classList.toggle('ob-grande', v); bA.setAttribute('aria-pressed', String(v)); bA.setAttribute('aria-label', v ? tx('Volver al tamaño normal', 'Back to normal size') : tx('Ver la obra más grande', 'Show the artwork larger')); if (v && lz.scrollIntoView) lz.scrollIntoView({ block: 'start' }); }; }
     const marcar = (id, v) => $(id) && $(id).querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === String(v))));
     const MARCO_TXT = { nada: 'El patrón llega hasta el corte, sin nada alrededor.', filete: 'Una línea de tinta por el corte: lo mínimo para que el borde no quede deshilachado.', cinta: 'Una cinta de 0,6 cm alrededor, del color de la cinta del lazo (o del papel): como si el lazo cerrara el panel.', doble: 'La cinta y, a 0,4 cm, un filete fino: un marco más rico, como en los zócalos.', ajedrez: 'Dos filas de cuadros de unos 5 mm, el oscuro del color más oscuro de tu dibujo. Las cuatro esquinas quedan iguales.', sierra: 'Una banda de 1 cm con triángulos del color más oscuro de tu dibujo, de punta hacia el mosaico, de unos 1 cm de ancho. Las cuatro esquinas quedan iguales.', lazo: tx('Una banda de 1 cm con dos cintas que se cruzan, una vez por encima y otra por debajo, sobre el color más oscuro de tu dibujo. En cada esquina, un cuadro con un rombo.', 'A 1 cm band with two ribbons that cross, once over and once under, on the darkest colour of your drawing. In each corner, a square with a lozenge.') };
     function pintar() {
@@ -914,7 +915,8 @@ ${pro ? PASOS : FIN}
       const S = obraSVG(pat, G);
       const tituloVista = po ? tx('Vista de la obra', 'Artwork preview') : tx('Propuesta de cuadro', 'Artwork proposal');
       const hoja = `${nCm(G.W)} × ${nCm(G.H)} cm`;
-      $('ob-vista').innerHTML = `<svg class="dib ob-dib" viewBox="${S.vb}" role="img" aria-label="${esc(`${tituloVista}: ${pat.nombre} · ${hoja}`)}">${S.cuerpo}</svg>`;
+      const vbN = String(S.vb).trim().split(/[\s,]+/).map(Number), asp = vbN[2] > 0 && vbN[3] > 0 ? `${vbN[2].toFixed(3)} / ${vbN[3].toFixed(3)}` : '1'; // 5.2: con la forma de la hoja (antes, cuadrada: la hoja salía pequeña)
+      $('ob-vista').innerHTML = `<svg class="dib ob-dib" style="aspect-ratio:${asp}" viewBox="${S.vb}" role="img" aria-label="${esc(`${tituloVista}: ${pat.nombre} · ${hoja}`)}">${S.cuerpo}</svg>`;
       $('ob-ley').textContent = (po ? '' : `${tituloVista} · ${hoja}. `) + (Object.keys(st.colores || {}).length ? '' : 'Aún no has pintado: la vista saldrá con tus colores de «5 · Pintar». ') + 'A rayas, la ventana del paspartú; en cursiva, dónde firmar.';
       if ($('ob-r-f')) $('ob-r-f').hidden = !(po && G.sinRed);
       if ($('ob-medio')) $('ob-medio').closest('label').hidden = !!G.sinRed || !(+o.n > 0);

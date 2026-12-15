@@ -6,6 +6,7 @@
    Ajustes › Ver novedades): la carga src/js/nov.js. */
 self.NOV_LISTAS=(function(){
   const NOVEDADES_EN=[
+    ["5.2",["🔢 Paint: a «Numbers» button next to the drawing, with each piece's lightness (1 to 9) on top: you can see which colour goes where without telling them apart","🧩 Tessellate: the chosen piece in ink and thicker (it used to be a honey-coloured outline)","🖼 Artwork: the preview has the shape of the sheet, is larger and has a button to see it full screen","⚡ The Mosaicos home page is a third lighter: it uses the same shared Draw file as the tile patterns","🌍 In English: English quotation marks, «margin» in Transfer and the «Tile» stage without a hyphen"]],
     ["5.1",["🧹 Removed “Trace by hand” from “Learn to draw”, which was not being used","🛠️ Under the hood: tidying up after moving Drawing to the page of the other stages"]],
     ["5.0",["✏️ Drawing is renewed in all 20 tile patterns of the Alcázar and the Alhambra (the Figure-of-eight knot too): it now sits on the same page as Your paper, Tessellate, Transfer, Paint and Artwork, with the same steps from the book","📐 In Felipe II and the Mexuar you can still choose “With compass” or “With a grid”"]],
     ["4.12",["✏️ Drawing is renewed in five more tile patterns, including the “With a grid” method where there is one"]],
@@ -174,6 +175,7 @@ self.NOV_LISTAS=(function(){
     ["1.1",["📲 Installs on your phone like an app","📶 Works offline","🔄 Updates itself"]],
   ];
   const NOVEDADES_ES=[
+    ["5.2",["🔢 Pintar: botón «Números» junto al dibujo, con la claridad (1 a 9) de cada pieza encima: se ve qué color lleva cada una sin distinguirlos","🧩 Teselar: la pieza elegida, en tinta y más gruesa (antes, un borde melado)","🖼 Obra: la vista sale con la forma de la hoja, más grande, y con un botón para verla a toda la pantalla","⚡ La portada de Mosaicos pesa un tercio menos: usa el mismo archivo común del Trazar que los alicatados","🌍 En inglés: comillas inglesas, «margin» en Calcar y la etapa «Tile» sin partir"]],
     ["5.1",["🧹 Quitado «Repasar a mano» en «Aprender a trazar», que no se usaba","🛠️ Por dentro: limpieza tras pasar Trazar a la página de las demás etapas"]],
     ["5.0",["✏️ Trazar, renovado en los 20 alicatados del Alcázar y la Alhambra (también el Lazo de 8): ahora va en la misma página que Tu papel, Teselar, Calcar, Pintar y Obra, con los mismos pasos del libro, «Comprueba antes de seguir», Entintar y las medidas de tu papel","📐 En Felipe II y el Mexuar sigues pudiendo elegir «Con compás» o «Con cuadrícula»"]],
     ["4.12",["✏️ Trazar renovado en cinco alicatados más: las Jambas, las dos Damas, el de Felipe II y el del Mexuar, también con su método «Con cuadrícula»"]],

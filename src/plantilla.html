@@ -7,7 +7,7 @@
   Mosaicos con regla y compás (Real Alcázar de Sevilla y la Alhambra)
   © 2026 Carlos Moreno Otto. Todos los derechos reservados.
 -->
-<meta name="app-version" content="5.1">
+<meta name="app-version" content="5.2">
 <meta name="theme-color" content="#1f5f5b" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#15191a" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -56,23 +56,19 @@
 </head>
 <body>
 <!--@incluir cuerpo.html-->
+<!--@comun comun/libro.js-->
 <script>
+/* 5.2 · Lacería, pasos, inglés de los alicatados, «Comprueba» y medidas: del archivo común comun/libro.js (el mismo de alicatados.html),
+   en vez de una copia dentro de esta página. Sus nombres se sacan aquí como antes. */
+const {D_LAZO,renderLazo,MOTOR,PATRONES,VIEWS,NAMES,PRESETS,BRUSH,BRUSH_N,PATS,MONU,monu,LIBRO_EN,PAL_EN,PAT_EN,palNombre,COMPROBAR,COMPROBAR_B,proporcionPiezas,comprobaciones,BASE,MEDPASO,LAZO8_PASOS}=LIBRO;
+delete PATS.lazo8.pasos; // los pasos del Lazo de 8 se los pone comun/libro.js para su Trazar; aquí se cuentan como antes
 /*@incluir js/textos-en.js*/
 /*@incluir js/iconos.js*/
 /*@incluir js/fotos.js*/
-/*@incluir js/lazo.js*/
 /*@incluir js/construcciones.js*/
 /*@incluir js/glosario.js*/
 /*@incluir js/glosario-dibujos.js*/
-/*@incluir js/lazo8-dibujo.js*/
-/*@incluir js/motor.js*/
-/*@incluir js/patrones.js*/
-/*@incluir js/lazo8.js*/
-/*@incluir js/patrones-en.js*/
-/*@incluir js/comprobar.js*/
-/*@incluir js/medidas-libro.js*/
 /*@incluir js/trazar-aqui.js*/
-/*@incluir js/lazo8-pasos.js*/
 /*@incluir js/app.js*/
 /*@incluir js/progreso.js*/
 </script>

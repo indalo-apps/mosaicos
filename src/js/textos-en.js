@@ -155,7 +155,7 @@ const ES_EN={
 function traducirPagina(){
   const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);const L=[];while(w.nextNode())L.push(w.currentNode);
   for(const n of L){if(n.parentNode&&/^(SCRIPT|STYLE)$/.test(n.parentNode.nodeName))continue;const t=n.nodeValue.replace(/\s+/g,' ').trim();if(!t||!(t in ES_EN))continue;
-    const m=n.nodeValue.match(/^\s*/)[0],z=n.nodeValue.match(/\s*$/)[0];n.nodeValue=m+ES_EN[t]+z;}
+    const m=n.nodeValue.match(/^\s*/)[0],z=n.nodeValue.match(/\s*$/)[0];n.nodeValue=m+ES_EN[t].replace(/«/g,'“').replace(/»/g,'”')+z;}
   document.querySelectorAll('[aria-label],[title],[aria-roledescription]').forEach(el=>{for(const a of ['aria-label','title','aria-roledescription']){const v=el.getAttribute(a);if(v&&v in ES_EN)el.setAttribute(a,ES_EN[v]);}});
 }
 if(EN)traducirPagina();

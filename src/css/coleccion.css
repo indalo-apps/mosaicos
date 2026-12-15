@@ -130,7 +130,9 @@ label.fila{cursor:pointer}
 .ts-ley{display:flex;flex-wrap:wrap;gap:6px 16px;margin:8px 0 0;padding:0;list-style:none;font-size:calc(15px * var(--esc))}
 .ts-ley li{display:flex;align-items:center;gap:6px}
 .ts-ley svg{width:34px;height:16px;flex:none}
-.dib .ts-pieza{fill:var(--d-fondo,#fffdf8);fill-opacity:.55;stroke:var(--d-marca);stroke-width:3;vector-effect:non-scaling-stroke}
+.dib .num-cl text{font-family:"Alegreya Sans",system-ui,sans-serif;font-weight:700;text-anchor:middle;dominant-baseline:central;paint-order:stroke;stroke-linejoin:round;pointer-events:none}
+.dib .num-cl .n-osc{fill:#fff;stroke:#1f1d1a}.dib .num-cl .n-cla{fill:#1f1d1a;stroke:#fff} /* 5.2: cifras de claridad en Pintar */
+.dib .ts-pieza{fill:var(--d-fondo,#fffdf8);fill-opacity:.7;stroke:var(--d-tinta);stroke-width:4.5;stroke-linejoin:round;vector-effect:non-scaling-stroke} /* 5.2: la pieza elegida, en tinta y gruesa (antes melado de 3): no depende del color */
 .dib .ts-fina{fill:none;stroke:var(--d-marca);stroke-width:1.6;stroke-opacity:.8;vector-effect:non-scaling-stroke}
 .dib .med{fill:var(--ink);stroke:var(--card);paint-order:stroke;font-family:inherit;font-weight:700;stroke-linejoin:round}
 .dib .med-l{fill:none;stroke:var(--d-marca);stroke-width:2;stroke-dasharray:1 3;stroke-linecap:round;vector-effect:non-scaling-stroke}
@@ -191,3 +193,10 @@ label.fila{cursor:pointer}
 
 /* 3.45 · Cifras de altura de mayúscula y del mismo ancho (las medidas en cm quedan en columna); los títulos en Alegreya conservan las suyas */
 body{font-variant-numeric:lining-nums tabular-nums}
+
+/* 5.2 · Obra: la vista con la forma de la hoja y un botón para verla grande (en el móvil deja de ir fija arriba) */
+.lienzo svg.dib.ob-dib{aspect-ratio:auto}
+.lienzo .ob-ampliar{position:absolute;top:8px;right:8px;z-index:3;background:var(--card);border:1px solid var(--line)}
+.lienzo.ob-grande{position:relative !important;top:auto !important;box-shadow:none}
+.lienzo.ob-grande #ob-vista svg{max-height:calc(100dvh - var(--cab,60px) - 40px) !important;width:100%}
+.lienzo .sobre .redondo[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff} /* 5.2: «En grises» y «Números» encendidos se ven (antes, icono blanco sobre blanco) */

@@ -52,10 +52,12 @@ const INGLES = (function () {
     return e;
   }
   const SALTAR = /^(SCRIPT|STYLE|TEXTAREA|CODE)$/;
+  // 5.2 · En inglés, las comillas «…» pasan a “…” (también en lo que ya venía en inglés o no está en el diccionario)
+  const comillas = s => s.replace(/«/g, '“').replace(/»/g, '”');
   function nodo(n) {
-    if (n.nodeType === 3) { const p = n.parentNode; if (!p || SALTAR.test(p.nodeName) || (p.getAttribute && p.getAttribute('translate') === 'no')) return;   /* 3.24: lo que escribe el usuario (translate="no") no se traduce */ const v = n.nodeValue, e = t(v); if (e != null && e !== v.trim()) n.nodeValue = v.match(/^\s*/)[0] + e + v.match(/\s*$/)[0]; return; }
+    if (n.nodeType === 3) { const p = n.parentNode; if (!p || SALTAR.test(p.nodeName) || (p.getAttribute && p.getAttribute('translate') === 'no')) return;   /* 3.24: lo que escribe el usuario (translate="no") no se traduce */ const v = n.nodeValue, e = t(v); if (e != null && e !== v.trim()) n.nodeValue = v.match(/^\s*/)[0] + comillas(e) + v.match(/\s*$/)[0]; else if (/[«»]/.test(v)) n.nodeValue = comillas(v); return; }
     if (n.nodeType !== 1 || SALTAR.test(n.nodeName) || n.getAttribute('translate') === 'no') return;
-    for (const a of ['aria-label', 'title', 'placeholder', 'alt', 'aria-valuetext']) { const v = n.getAttribute(a); if (v) { const e = t(v); if (e != null && e !== v) n.setAttribute(a, e); } }
+    for (const a of ['aria-label', 'title', 'placeholder', 'alt', 'aria-valuetext']) { const v = n.getAttribute(a); if (v) { const e = t(v); if (e != null && e !== v) n.setAttribute(a, comillas(e)); else if (/[«»]/.test(v)) n.setAttribute(a, comillas(v)); } }
     for (let c = n.firstChild; c; c = c.nextSibling) nodo(c);
   }
   let ocupado = false;
@@ -65,9 +67,9 @@ const INGLES = (function () {
       for (const m of L) {
         if (m.type === 'childList') m.addedNodes.forEach(nodo);
         else if (m.type === 'characterData') nodo(m.target);
-        else if (m.type === 'attributes') { const v = m.target.getAttribute(m.attributeName); if (v) { const e = t(v); if (e != null && e !== v) m.target.setAttribute(m.attributeName, e); } }
+        else if (m.type === 'attributes') { const v = m.target.getAttribute(m.attributeName); if (v) { const e = t(v); if (e != null && e !== v) m.target.setAttribute(m.attributeName, comillas(e)); else if (/[«»]/.test(v)) m.target.setAttribute(m.attributeName, comillas(v)); } }
       }
-      const ti = t(document.title); if (ti) document.title = ti;
+      const ti = t(document.title); if (ti) document.title = comillas(ti);
     } finally { ocupado = false; }
   });
   function empezar() { nodo(document.body); const ti = t(document.title); if (ti) document.title = ti; obs.observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['aria-label', 'title', 'placeholder', 'alt', 'aria-valuetext'] }); }

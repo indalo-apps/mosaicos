@@ -69,7 +69,7 @@ function inicio(){try { sessionStorage.removeItem('mosaicos-recorrido'); } catch
   $('n-broug').textContent=cantidad(INDICE.filter(x=>x.col==='Estrellas').length);
   $('n-mian').textContent=cantidad(INDICE.filter(x=>x.col==='Rosetas').length);
   $('n-aprender').textContent=tr(`${CONS.L.length} construcciones`,`${CONS.L.length} constructions`);
-  {const k=recoHechos(),N=RECORRIDO.length;$('n-recorrido').textContent=k?tr(`${k} de ${N} con el trazado completo`,`${k} of ${N} with all steps done`):tr(`${N} alicatados para aprender paso a paso`,`${N} tile patterns to learn step by step`);
+  {const k=recoHechos(),N=RECORRIDO.length;$('n-recorrido').textContent=k?tr(`${k} de ${N} con el trazado completo`,`${k} of ${N} with all steps done`):tr(`${N} alicatados, de fácil a difícil`,`${N} tile patterns, easy to hard`);
    $('ic-recorrido').innerHTML=`<svg viewBox="0 0 40 40" width="40" height="40" aria-hidden="true"><rect width="40" height="40" rx="8" fill="#1f5f5b"/><path d="M8 31h8v-7h8v-7h8v-7" fill="none" stroke="#fbf4e2" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="32" cy="10" r="2.6" fill="#e2a93b"/></svg>`;}
   // 3.14: familias y mapa
   $('n-saber').textContent=tr('Teselaciones, girih, proporciones, historia, errores típicos y más','Tilings, girih, proportions, history, common mistakes and more');

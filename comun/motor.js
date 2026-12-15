@@ -586,7 +586,7 @@ const TERMINAR = (function () {
     EST.ultimo = { id: pat.id, etapa }; if (COL.libros) EST.libro = pat.libro || 1; guardar();
     resumir({ h: '#e/' + pat.id + '/' + etapa, nombre: pat.nombre, etapa });
     // Orden del trabajo en papel (3.10): elegir la hoja, trazar, teselar con papel cebolla, calcar al papel de acuarela y pintar
-    const ET = [['proyecto', 'Tu papel'], ['trazar', 'Trazar'], ...(suelto(pat) ? [] : [['teselar', 'Teselar']]), ['papel', 'Calcar'], ['colorear', 'Pintar'], ['obra', 'Obra']];
+    const ET = [['proyecto', 'Tu papel'], ['trazar', 'Trazar'], ...(suelto(pat) ? [] : [['teselar', tx('Teselar', 'Tile') /* 5.2: en inglés, corto (antes «Tessel-late» partido) */]]), ['papel', 'Calcar'], ['colorear', 'Pintar'], ['obra', 'Obra']];
     const HE = etapasHechas(pat);
     main.innerHTML = `
       ${COL.deMosaicos ? `<div class="ficha-m"><h1>${esc(pat.nombre)}<span class="sub"><a class="mapa-l" href="https://www.google.com/maps/search/?api=1&amp;query=${encodeURIComponent(pat.lugar + ', ' + pat.ciudad)}" target="_blank" rel="noopener">${esc(pat.lugar)}, ${esc(pat.ciudad)}<span class="sr-only"> (ver en Google Maps)</span></a> · ${esc(COL.fechaFicha(pat))}</span></h1></div>` : `<div class="ficha">${mini(pat)}<div><h1>${esc(pat.nombre)}</h1><a class="mapa" href="https://www.google.com/maps/search/?api=1&amp;query=${encodeURIComponent(pat.lugar + ', ' + pat.ciudad)}" target="_blank" rel="noopener"><span class="pin" aria-hidden="true"><svg class="ic-l" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg></span><span><u>${esc(pat.lugar)}, ${esc(pat.ciudad)}</u> · ${esc(COL.fechaFicha(pat))}<span class="sr-only"> (ver en Google Maps)</span></span></a></div></div>`}
@@ -1858,7 +1858,7 @@ const TERMINAR = (function () {
     });
     materia(pat, () => ({ cuerpo: svg(st.colores, st.lineas, -1), vb: VB, trazo: 0.012 }));
     cintaEnlazar(pat, st, () => api.pintar());
-    consejosPintar(st, PVs, pat); empezarConColor(st); botonGrises();
+    consejosPintar(st, PVs, pat); empezarConColor(st); botonGrises(); botonNumeros();
   }
   // El rosetón suelto coloreado (también para «6 · Obra», 3.21)
   function svgSuelto(pat, cols, lin, sel) {
@@ -1914,7 +1914,7 @@ const TERMINAR = (function () {
     materia(pat, () => ({ cuerpo: svgColor(pat, st.colores, st.lineas, -1, H), vb: vbP(H) }));
     cintaEnlazar(pat, st, () => api.pintar());
     if (nRefl) { $('refl-osc').checked = !!st.reflOscuro; $('refl-osc').onchange = e => { st.reflOscuro = e.target.checked; guardar(); api.pintar(); }; }
-    consejosPintar(st, PVm || VECINAS.deLados(caras), pat); empezarConColor(st); botonGrises();
+    consejosPintar(st, PVm || VECINAS.deLados(caras), pat); empezarConColor(st); botonGrises(); botonNumeros();
   }
   // 3.17 · «En grises» como botón junto al dibujo (además de la casilla), y se recuerda: el claro y el oscuro mandan al pintar
   function botonGrises() {
@@ -1924,6 +1924,38 @@ const TERMINAR = (function () {
     b.onclick = () => poner(!c.checked);
     c.addEventListener('change', () => { b.setAttribute('aria-pressed', c.checked); if (EST.verGris !== c.checked) { EST.verGris = c.checked; guardar(); } });
     if (EST.verGris) poner(true);
+  }
+  // 5.2 · «Números»: encima de cada pieza pintada, la claridad de su color (1, muy clara; 9, muy oscura), la misma cifra que
+  // llevan los colores de Retocar. Así se ve qué pieza lleva qué color sin tener que distinguirlos. Se recuerda (EST.verNum).
+  function botonNumeros() {
+    const g0 = $('ver-gris'), lz = $('lz'); if (!g0 || !lz || $('ver-num')) return;
+    g0.insertAdjacentHTML('afterend', '<button class="redondo" id="ver-num" aria-pressed="false" aria-label="Números: la claridad de cada pieza, del 1 (muy clara) al 9 (muy oscura)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 8.5 8 7v10M13 9.2c.4-1.3 1.5-2.2 2.9-2.2 1.6 0 2.8 1.1 2.8 2.6 0 2.4-3.9 4-5.7 7.4h5.9"/></svg></button>');
+    const b = $('ver-num'); let pend = 0;
+    const NS = 'http://www.w3.org/2000/svg';
+    const poner = () => {
+      pend = 0; const s = lz.querySelector('svg.dib') || lz.querySelector('svg'); if (!s) return;
+      const viejo = s.querySelector('#num-cl'); if (viejo) viejo.remove();
+      if (!EST.verNum) return;
+      const vb = (s.viewBox && s.viewBox.baseVal) || { width: 1, height: 1 }, g = document.createElementNS(NS, 'g');
+      g.id = 'num-cl'; g.setAttribute('class', 'num-cl'); g.setAttribute('aria-hidden', 'true');
+      let o = '';
+      s.querySelectorAll('path.cara').forEach(p => {
+        const f = p.getAttribute('fill'); if (!f || !/^#[0-9a-f]{6}$/i.test(f)) return;
+        let r; try { r = p.getBBox(); } catch (e) { return; }
+        if (!r.width || r.width > vb.width / 3 || r.height > vb.height / 3) return; // las cintas largas, no
+        const m = p.getScreenCTM && p.getScreenCTM(), esc = m ? Math.hypot(m.a, m.b) : 1, lado = Math.min(r.width, r.height);
+        if (lado * esc < 11 || Math.max(r.width, r.height) > lado * 2.6) return; // ni piezas diminutas en pantalla ni tramos de cinta (largos y estrechos) // piezas tan pequeñas en pantalla que la cifra no cabe: se amplía con +
+        const n = ACUARELA.n9(f), fs = Math.min(lado * .62, 26 / esc), osc = n >= 5;
+        o += `<text x="${(r.x + r.width / 2).toFixed(3)}" y="${(r.y + r.height / 2).toFixed(3)}" font-size="${fs.toFixed(3)}" stroke-width="${(fs * .22).toFixed(3)}" class="${osc ? 'n-osc' : 'n-cla'}">${n}</text>`;
+      });
+      g.innerHTML = o; s.appendChild(g);
+    };
+    const luego = () => { if (!pend) pend = requestAnimationFrame(poner); };
+    new MutationObserver(L => { if (L.some(m => !(m.target.closest && m.target.closest('#num-cl')) && !(m.type === 'childList' && [...m.addedNodes, ...m.removedNodes].every(x => x.id === 'num-cl')))) luego(); })
+      .observe(lz, { subtree: true, childList: true, attributes: true, attributeFilter: ['fill', 'viewBox', 'transform', 'style'] });
+    const fijar = v => { EST.verNum = v; b.setAttribute('aria-pressed', v); guardar(); poner(); };
+    b.onclick = () => fijar(!EST.verNum);
+    if (EST.verNum) { b.setAttribute('aria-pressed', 'true'); luego(); }
   }
   // 3.17 · La primera vez, Pintar no empieza en blanco: con la primera paleta (la del original o la histórica), como consejo de partida
   function empezarConColor(st) {
@@ -4018,8 +4050,9 @@ ${po ? '' : PUENTE}${CAM}${cfg ? MK + CFG : RES}
 ${VER}${pro && !Object.keys(st.colores || {}).length ? '' : VAL}
 ${pro ? PASOS : FIN}
         </div>
-        <div class="lienzo fijo" style="order:1"><div class="papel-vista" id="ob-vista"></div><p class="muted ob-ley" id="ob-ley"></p></div>
+        <div class="lienzo fijo" style="order:1"><button type="button" class="redondo ob-ampliar" id="ob-ampliar" aria-pressed="false" aria-label="${tx('Ver la obra más grande', 'Show the artwork larger')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M10 20H4v-6M20 4l-6.5 6.5M4 20l6.5-6.5"/></svg></button><div class="papel-vista" id="ob-vista"></div><p class="muted ob-ley" id="ob-ley"></p></div>
       </div>`;
+    { const bA = $('ob-ampliar'); if (bA) bA.onclick = () => { const lz = bA.parentElement, v = !lz.classList.contains('ob-grande'); lz.classList.toggle('ob-grande', v); bA.setAttribute('aria-pressed', String(v)); bA.setAttribute('aria-label', v ? tx('Volver al tamaño normal', 'Back to normal size') : tx('Ver la obra más grande', 'Show the artwork larger')); if (v && lz.scrollIntoView) lz.scrollIntoView({ block: 'start' }); }; }
     const marcar = (id, v) => $(id) && $(id).querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === String(v))));
     const MARCO_TXT = { nada: 'El patrón llega hasta el corte, sin nada alrededor.', filete: 'Una línea de tinta por el corte: lo mínimo para que el borde no quede deshilachado.', cinta: 'Una cinta de 0,6 cm alrededor, del color de la cinta del lazo (o del papel): como si el lazo cerrara el panel.', doble: 'La cinta y, a 0,4 cm, un filete fino: un marco más rico, como en los zócalos.', ajedrez: 'Dos filas de cuadros de unos 5 mm, el oscuro del color más oscuro de tu dibujo. Las cuatro esquinas quedan iguales.', sierra: 'Una banda de 1 cm con triángulos del color más oscuro de tu dibujo, de punta hacia el mosaico, de unos 1 cm de ancho. Las cuatro esquinas quedan iguales.', lazo: tx('Una banda de 1 cm con dos cintas que se cruzan, una vez por encima y otra por debajo, sobre el color más oscuro de tu dibujo. En cada esquina, un cuadro con un rombo.', 'A 1 cm band with two ribbons that cross, once over and once under, on the darkest colour of your drawing. In each corner, a square with a lozenge.') };
     function pintar() {
@@ -4037,7 +4070,8 @@ ${pro ? PASOS : FIN}
       const S = obraSVG(pat, G);
       const tituloVista = po ? tx('Vista de la obra', 'Artwork preview') : tx('Propuesta de cuadro', 'Artwork proposal');
       const hoja = `${nCm(G.W)} × ${nCm(G.H)} cm`;
-      $('ob-vista').innerHTML = `<svg class="dib ob-dib" viewBox="${S.vb}" role="img" aria-label="${esc(`${tituloVista}: ${pat.nombre} · ${hoja}`)}">${S.cuerpo}</svg>`;
+      const vbN = String(S.vb).trim().split(/[\s,]+/).map(Number), asp = vbN[2] > 0 && vbN[3] > 0 ? `${vbN[2].toFixed(3)} / ${vbN[3].toFixed(3)}` : '1'; // 5.2: con la forma de la hoja (antes, cuadrada: la hoja salía pequeña)
+      $('ob-vista').innerHTML = `<svg class="dib ob-dib" style="aspect-ratio:${asp}" viewBox="${S.vb}" role="img" aria-label="${esc(`${tituloVista}: ${pat.nombre} · ${hoja}`)}">${S.cuerpo}</svg>`;
       $('ob-ley').textContent = (po ? '' : `${tituloVista} · ${hoja}. `) + (Object.keys(st.colores || {}).length ? '' : 'Aún no has pintado: la vista saldrá con tus colores de «5 · Pintar». ') + 'A rayas, la ventana del paspartú; en cursiva, dónde firmar.';
       if ($('ob-r-f')) $('ob-r-f').hidden = !(po && G.sinRed);
       if ($('ob-medio')) $('ob-medio').closest('label').hidden = !!G.sinRed || !(+o.n > 0);

@@ -6,6 +6,7 @@
    Ajustes › Ver novedades): la carga src/js/nov.js. */
 self.NOV_LISTAS=(function(){
   const NOVEDADES_EN=[
+    ["4.12",["✏️ Drawing is renewed in five more tile patterns, including the “With a grid” method where there is one"]],
     ["4.11",["✏️ Drawing is renewed in six more tile patterns, with the same steps from the book"]],
     ["4.10",["✏️ Drawing is renewed in six more tile patterns too: they now sit on the same page as the other stages, with the same steps from the book"]],
     ["4.9",["✏️ Drawing the Zaguán (“Squares and straps”) is renewed: it now sits on the same page as Your paper, Tessellate, Transfer, Paint and Artwork, with the same steps from the book, “Check before you go on”, Inking and your paper's measurements","🧪 It is the trial run before the other tile patterns move the same way"]],
@@ -171,6 +172,7 @@ self.NOV_LISTAS=(function(){
     ["1.1",["📲 Installs on your phone like an app","📶 Works offline","🔄 Updates itself"]],
   ];
   const NOVEDADES_ES=[
+    ["4.12",["✏️ Trazar renovado en cinco alicatados más: las Jambas, las dos Damas, el de Felipe II y el del Mexuar, también con su método «Con cuadrícula»"]],
     ["4.11",["✏️ Trazar renovado en seis alicatados más: Estrellas de seis y de ocho, la Barca, Arrayanes, la Taca y los dos del Salón de los Reyes"]],
     ["4.10",["✏️ Trazar renovado también en Estrellas de seis, Octógonos y cuadrados, Cubos, Estrellas alargadas, Alfardones y Octógonos y estrellas de cuatro: ahora van en la misma página que las demás etapas, con los mismos pasos del libro"]],
     ["4.9",["✏️ Trazar del Zaguán («Cuadrados y cintas») renovado: ahora va en la misma página que Tu papel, Teselar, Calcar, Pintar y Obra, con los mismos pasos del libro, «Comprueba antes de seguir», Entintar y las medidas de tu papel","🧪 Es la prueba antes de pasar así los demás alicatados"]],

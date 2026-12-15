@@ -4,11 +4,16 @@
   // dibujo que index.html (LIBRO, en comun/libro.js), y pone alrededor lo de esta página: cabecera, etapas, Tu papel, fotos,
   // «Mantener la pantalla encendida» y el paso a Teselar. P es el alicatado tal como lo guarda Mosaicos (pasos, paletas, cintas).
   function trazarLibro(pat, P) {
-    const st = PP(pat.id), PS = P.pasos, N = PS.length;
+    // Felipe y Mexuar se trazan de dos maneras (P.pasosB): con compás o con cuadrícula. La elección y el paso de cada una
+    // se guardan como en index.html (laceria-metodo-<id>, laceria-paso-<id> y laceria-paso-<id>-B)
+    const st = PP(pat.id), hayB = !!P.pasosB;
+    const leerMet = () => { try { return hayB && localStorage.getItem('laceria-metodo-' + pat.id) === 'B'; } catch (e) { return false; } };
+    let metB = leerMet(), PS = metB ? P.pasosB : P.pasos, N = PS.length;
+    const claveP = () => 'laceria-paso-' + pat.id + (metB ? '-B' : '');
+    const leerPos = () => { let v = metB ? st.pasoB : st.paso; if (v == null) { try { const x = localStorage.getItem(claveP()); if (x !== null) v = +x; } catch (e) { } } return Math.min(Math.max(+v || 0, 0), N); };
     LIBRO.datos(P);   // la geometría de lacería (piezas y cintas), antes de dibujar cualquier paso
     // Lo que se llevaba trazado en index.html (laceria-paso-<id>) sigue donde estaba
-    if (st.paso == null) { try { const v = localStorage.getItem('laceria-paso-' + pat.id); if (v !== null && +v >= 0 && +v <= N) st.paso = +v; } catch (e) { } }
-    let pos = Math.min(Math.max(+st.paso || 0, 0), N), vistaObj = 'mosaico', tinta = false;
+    let pos = leerPos(), vistaObj = 'mosaico', tinta = false;
     const HK = 'mosaicos-hecho-v1';
     const hecho = (k, v) => { try { const H = JSON.parse(localStorage.getItem(HK) || '{}') || {}; H[pat.id] = H[pat.id] || {}; if (v) H[pat.id][k] = true; else delete H[pat.id][k]; localStorage.setItem(HK, JSON.stringify(H)); } catch (e) { } };
     const hechoDe = k => { try { return !!((JSON.parse(localStorage.getItem(HK) || '{}') || {})[pat.id] || {})[k]; } catch (e) { return false; } };
@@ -20,6 +25,7 @@
           <p class="leyenda-paso" id="leyenda-paso" hidden><span class="lp-prev" aria-hidden="true"></span>${tr('Lo ya trazado', 'Already drawn')} <span class="lp-act" aria-hidden="true"></span>${tr('Este paso', 'This step')}</p></div>
         <div class="panel">
           <section class="tarj" aria-labelledby="steph">
+            ${hayB ? `<div class="ops metodo" id="metodo" role="group" aria-label="${tr('Método de trazado', 'Drawing method')}"><button type="button" data-met="A">📐 ${tr('Con compás', 'With compass')}</button><button type="button" data-met="B">▦ ${tr('Con cuadrícula', 'With a grid')}</button></div>` : ''}
             <p class="dots-tit" id="dots-tit">${tr('Pasos del trazado', 'Drawing steps')}</p><div class="dots" id="dots" role="group" aria-labelledby="dots-tit"></div>
             <div aria-live="polite" aria-atomic="true"><p class="cuenta" id="stepn"></p><h2 id="steph" tabindex="-1"></h2><p class="texto-paso" id="stept"></p><p class="tip muted" id="stepc"></p></div>
             <div class="nav"><button id="ant">‹ ${tr('Anterior', 'Previous')}</button><button class="prim" id="sig"></button></div>
@@ -45,6 +51,9 @@
     DIBUJO.encendida.casilla($('encendida'), { valor: () => EST.encendida !== false, poner: v => { EST.encendida = v; guardar(); } });
     $('hecho-papel').checked = !!st.enPapel || hechoDe('p');
     $('hecho-papel').onchange = e => { st.enPapel = e.target.checked; hecho('p', st.enPapel); guardar(); };
+    if (hayB) $('metodo').onclick = e => { const b = e.target.closest('[data-met]'); if (!b || (b.dataset.met === 'B') === metB) return;
+      metB = b.dataset.met === 'B'; try { localStorage.setItem('laceria-metodo-' + pat.id, b.dataset.met); } catch (err) { }
+      PS = metB ? P.pasosB : P.pasos; N = PS.length; pos = leerPos(); pintar(false); b.focus(); };
     $('vista-obj').onclick = e => { const b = e.target.closest('[data-vo]'); if (!b) return; vistaObj = b.dataset.vo; pintar(false); b.focus(); };
 
     // ---- El dibujo de cada paso: el de index.html (PATRONES.dibujarPaso), con el paso actual en azul y lo anterior en gris
@@ -84,7 +93,7 @@
       if (!X) { el.innerHTML = `<h3 style="margin-top:0">${tr('Tu papel', 'Your paper')} <span class="muted">· ${tr('aún sin elegir', 'not chosen yet')}</span></h3><p>${tr('Elige el papel y el tamaño de la pieza y aquí verás cuánto mide cada cosa en centímetros.', 'Choose the paper and the size of the piece and you will see here how long each thing is in centimetres.')}</p>` + ir; }
       else {
         const k = P.k || 1, G = P.G || {}, cmv = v => cmTxt(v === 'rw' ? P.rw * X.k : typeof v === 'string' && v.startsWith('G.') ? (v === 'G.s2' ? 2 * G.s : G[v.slice(2)]) * k * X.k : v * k * X.k), base = (LIBRO.BASE[P.id] || []).map(([a, b, v]) => [tr(a, b), cmv(v)]);
-        const propio = pos > 0 && LIBRO.MEDPASO[P.id] && LIBRO.MEDPASO[P.id][pos];
+        const propio = !metB && pos > 0 && LIBRO.MEDPASO[P.id] && LIBRO.MEDPASO[P.id][pos];
         let L = propio ? propio.map(([a, b, v]) => [tr(a, b), cmv(v)]) : pos === 0 ? base : base.slice(0, 1);
         if (pos === 0 && X.w && X.h) L = L.concat([[X.cx != null ? tr('La primera pieza de tu obra', 'The first piece of your artwork') : tr('La pieza del centro, en el centro de tu hoja', 'The middle piece, in the middle of your sheet'), tr(`${cmTxt(+(X.cx != null ? X.cx : X.w / 2).toFixed(1))} del borde izquierdo · ${cmTxt(+(X.cy != null ? X.cy : X.h / 2).toFixed(1))} del de arriba`, `${cmTxt(+(X.cx != null ? X.cx : X.w / 2).toFixed(1))} from the left edge · ${cmTxt(+(X.cy != null ? X.cy : X.h / 2).toFixed(1))} from the top`)]]);
         if (pos > 0 && !propio) { const M = P.modulo, A = M && M.tipo === 'hex' ? [2 * M.R * Math.sqrt(3) / 2, 0] : M ? [M.m, 0] : [P.W, 0], B = M && M.tipo === 'hex' ? [M.R * Math.sqrt(3) / 2, 1.5 * M.R] : M ? [0, M.m] : [0, P.H], a = Math.hypot(...A) * X.k, b = Math.hypot(...B) * X.k;
@@ -98,7 +107,7 @@
     // ---- «Comprueba antes de seguir» y «Entintar» (los de index.html)
     function comprobar() {
       const el = $('stepok'); if (pos === 0) { el.hidden = true; return; }
-      const X = papelX(), ancho = X && P.tipo === 'cinta' ? cmTxt(P.rw * X.k) : null, L = LIBRO.comprobaciones(P, pos, PS, false, ancho);
+      const X = papelX(), ancho = X && P.tipo === 'cinta' ? cmTxt(P.rw * X.k) : null, L = LIBRO.comprobaciones(P, pos, PS, metB, ancho);
       el.hidden = !L.length;
       el.innerHTML = L.length ? `<p class="ok-t">${typeof icono === 'function' ? icono('hecho') : '✓ '}<b>${tr('Comprueba antes de seguir', 'Check before you go on')}</b></p><ul>` + L.map(t => `<li>${t}</li>`).join('') + '</ul>' : '';
     }
@@ -133,14 +142,15 @@
       $('vista-obj').hidden = !obj; $('vista-obj').querySelectorAll('[data-vo]').forEach(b => { b.classList.toggle('on', b.dataset.vo === vistaObj); b.setAttribute('aria-pressed', b.dataset.vo === vistaObj); });
       $('tinta-ops').hidden = obj;
       $('dots').innerHTML = `<button type="button" data-step="0" title="${esc(tr('El objetivo', 'The goal'))}" aria-label="${esc(tr('El objetivo', 'The goal'))}"${obj ? ' class="on" aria-current="step"' : ''}>★</button>` + PS.map((q, i) => `<button type="button" data-step="${i + 1}" title="${esc(q.h)}" aria-label="${esc(tr('Paso', 'Step') + ' ' + (i + 1) + ': ' + q.h)}"${i + 1 === pos ? ' class="on" aria-current="step"' : ''}>${i + 1}</button>`).join('');
+      if (hayB) $('metodo').querySelectorAll('[data-met]').forEach(b => { const on = (b.dataset.met === 'B') === metB; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
       { const ds = $('dots'), on = ds.querySelector('.on'); if (on && ds.scrollWidth > ds.clientWidth) ds.scrollLeft = on.offsetLeft - ds.offsetLeft - (ds.clientWidth - on.offsetWidth) / 2; }
       $('ant').disabled = obj;
       $('sig').textContent = obj ? tr('Empezar ›', 'Start ›') : fin ? tr('Siguiente: teselar ›', 'Next: tessellate ›') : tr('Siguiente ›', 'Next ›');
       $('fila-hecho').hidden = !fin;
       comprobar(); medidasPaso();
       if (fin) { if (!st.trazada) st.trazada = true; hecho('t', true); }
-      st.paso = pos; guardar();
-      try { localStorage.setItem('laceria-paso-' + pat.id, pos); } catch (e) { }
+      if (metB) st.pasoB = pos; else st.paso = pos; guardar();
+      try { localStorage.setItem(claveP(), pos); } catch (e) { }
     }
     // Tras el cambio de paso el dibujo fijo puede cambiar de alto (--fijo se pone al medirlo): se mira dos fotogramas después
     const verTexto = foco => requestAnimationFrame(() => requestAnimationFrame(() => {

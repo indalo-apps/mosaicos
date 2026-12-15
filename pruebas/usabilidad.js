@@ -39,7 +39,7 @@ let mal=0,bien=0;const ok=(c,msg)=>{if(c)bien++;else{mal++;console.log('  ✗',m
         if(r.stuck)ok(r.fijo<=0.44,`${id}: el dibujo fijo de Trazar (3.92: 42 vh) llega al ${Math.round(r.fijo*100)} % de la pantalla`);}
       }
     // cabecera, toques, desbordes y final de página sobre el aviso
-    for(const r of ['#inicio','#alicatados','#alhambra','#aprender','#mis','#c/movimientos','#a/jambas31/trazado','#saber','#matematicas','#lugares','#familias']){
+    for(const r of ['#inicio','#alicatados','#alhambra','#aprender','#mis','#c/movimientos','#a/toledanos/trazado','#saber','#matematicas','#lugares','#familias']){
       await p.goto(U+r);await p.waitForTimeout(350);
       const x=await p.evaluate(()=>{const fila=[...document.querySelectorAll('.cab-top>a,.cab-top>button')].filter(e=>!e.hidden&&e.offsetParent).map(e=>Math.round(e.getBoundingClientRect().top));
         const peq=[...document.querySelectorAll('button,a[href],input,select,summary')].filter(e=>{if(!e.offsetParent||e.closest('.dlg'))return false;let r=e.getBoundingClientRect();const l=e.closest('.row');if(/checkbox|color|range/.test(e.type)&&l)r=l.getBoundingClientRect();return r.width>0&&(r.width<43.5||r.height<43.5);}).map(e=>(e.id||e.className||e.tagName)+' '+(e.innerText||'').trim().slice(0,15));
@@ -65,7 +65,7 @@ let mal=0,bien=0;const ok=(c,msg)=>{if(c)bien++;else{mal++;console.log('  ✗',m
   {const [c,p]=await nuevo(375,667);await p.goto(U+'#inicio');await p.waitForTimeout(300);
     await p.evaluate(()=>{try{const k=Object.keys(localStorage).find(k=>/pref/.test(k));}catch(e){}});
     await p.locator('#btn-ajustes').tap();await p.locator('[data-op=letra] [data-val=muy-grande]').tap();await p.keyboard.press('Escape');
-    for(const r of ['#inicio','#alicatados','#alhambra','#aprender','#mis','#a/lazo8/trazado','#a/felipe/trazado','#saber','#lugares','#c/movimientos']){await p.goto(U+r);await p.waitForTimeout(350);
+    for(const r of ['#inicio','#alicatados','#alhambra','#aprender','#mis','#a/lazo8/trazado','#a/toledanos/trazado','#saber','#lugares','#c/movimientos']){await p.goto(U+r);await p.waitForTimeout(350);
       const x=await p.evaluate(()=>{const t=document.querySelector('.tabs.etapas');return {ancho:document.documentElement.scrollWidth,tabs:t.offsetParent?t.scrollWidth<=t.clientWidth+1:true,fuera:[...document.querySelectorAll('body *')].filter(e=>{const r=e.getBoundingClientRect();return r.width&&r.right>innerWidth+1&&!e.closest('.viewbar,.galeria:not(#galeria),.dlg,#ik-banner')&&getComputedStyle(e).position!=='fixed';}).slice(0,3).map(e=>e.id||String(e.className.baseVal??e.className)||e.tagName)};});
       ok(x.ancho<=375,`Muy grande ${r}: la página mide ${x.ancho} px (${x.fuera.join(', ')})`);ok(x.tabs,`Muy grande ${r}: las etapas no caben`);}
     await c.close();}

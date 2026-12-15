@@ -44,11 +44,12 @@ function leerPaso() {
     for (const id of L) {
       for (const met of ['A', 'B']) {
         // 5.0 · Los que ya se trazan en el motor común (TRAZAR_AQUI) se fotografían allí: deben salir igual que en index.html
-        const aqui = met === 'A' && await p.evaluate(id => typeof TRAZAR_AQUI !== 'undefined' && TRAZAR_AQUI.includes(id), id);
+        const aqui = await p.evaluate(id => typeof TRAZAR_AQUI !== 'undefined' && TRAZAR_AQUI.includes(id), id);
         await p.goto(URL0 + (aqui ? 'alicatados.html#e/' + id + '/trazar' : 'index.html#a/' + id + '/trazado'));
         await p.evaluate(([id, met]) => { try { localStorage.setItem('laceria-metodo-' + id, met); localStorage.setItem('laceria-paso-' + id + (met === 'B' ? '-B' : ''), '0'); } catch (e) {} }, [id, met]);
         await p.reload(); await p.waitForTimeout(500);
-        const info = await p.evaluate(met => ({ hayB: !!(window.PAT && PAT.pasosB), n: document.querySelectorAll('#dots [data-step]').length - 1 }), met);
+        // 5.0: antes miraba window.PAT, que no existe (PAT es let), y la foto de la 4.7 no tenía el método B
+        const info = await p.evaluate(met => ({ hayB: !!(typeof LIBRO !== 'undefined' ? (LIBRO.PATS[location.hash.split('/')[1]] || {}).pasosB : typeof PAT !== 'undefined' && PAT.pasosB), n: document.querySelectorAll('#dots [data-step]').length - 1 }), met);
         if (met === 'B' && !info.hayB) continue;
         const pasos = [];
         for (let k = 1; k <= info.n; k++) {

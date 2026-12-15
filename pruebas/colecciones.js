@@ -255,7 +255,7 @@ for (const f of precache.filter(f => f !== './')) comprobar(fs.existsSync(path.j
     await p.evaluate(() => localStorage.clear());
   }
   // 3.5 · Auditoría: claro y oscuro, consejo de color, centros de cada pieza, tamaño por defecto, repaso y porqué
-  await p.goto(URL0 + '#a/felipe/trazado'); await p.waitForTimeout(600);
+  await p.goto(URL0 + '#a/toledanos/trazado'); await p.waitForTimeout(600);
   // 3.10: orden del trabajo en papel; en Mosaicos, Calcar va antes que Pintar
   comprobar(await p.$$eval('#barra-etapas [role=tab]', x => x.map(b => b.textContent.replace(/^[\d✓]/, '').replace(/ \((hecha|done)\)$/, '')).join(',')) === 'Tu papel,Trazar,Teselar,Calcar,Pintar,Obra', 'Mosaicos: las etapas no van en el orden Tu papel, Trazar, Teselar, Calcar, Pintar');
   await p.evaluate(() => localStorage.clear());

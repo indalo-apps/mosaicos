@@ -44,3 +44,5 @@
 .cz-libro .tinta-m{color:var(--ink);flex:none}
 .cz-libro #tinta-ops[hidden]{display:none}
 .cz-libro #med-paso ul{margin:0 0 6px;padding-left:1.1em}
+.cz-libro .metodo{margin-bottom:10px}
+.cz-libro .metodo button.on{background:var(--accent);color:var(--accent-t);border-color:var(--accent);font-weight:700}

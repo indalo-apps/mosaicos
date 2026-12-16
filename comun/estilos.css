@@ -739,11 +739,10 @@ body:has(#materia[open]){overflow:hidden}
 .exp-aqui{margin:0 0 10px;font-size:calc(15px * var(--esc,1))}
 /* 11 · Tarjetas de Estrellas y Rosetas como las del Alcázar: el nivel, más grande */
 .galeria .tarjeta .datos{font-size:calc(15px * var(--esc,1))}
-/* 12 · Estrellas: el selector de libro, como «Lista / Cuadrícula» (antes parecían dos tarjetas) */
+/* 12 · Estrellas: el selector de libro, en botones redondeados de una línea (antes parecían dos tarjetas); el elegido, con borde grueso y ✓ como las paletas (4.2) */
 .libros-sel{display:flex;flex-wrap:wrap;gap:6px}
 .libros-sel button{flex-direction:row;align-items:center;gap:6px;min-height:44px;padding:6px 16px;border-radius:var(--r-xl,22px)}
 .libros-sel .lb-c::before{content:"· "}
-.libros-sel button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-t);box-shadow:none}
 /* 7 · Alcázar y Alhambra: lista o cuadrícula, y orden del libro o por nivel */
 .gal-ops{display:flex;flex-wrap:wrap;gap:8px 16px;margin:0 0 12px}
 #v-alicatados .galeria.cuadricula{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}

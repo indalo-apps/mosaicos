@@ -1,11 +1,7 @@
 // © 2026 Carlos Moreno Otto. Todos los derechos reservados.
 // Service worker de Mosaicos (Alcázar y Alhambra, Estrellas de Eric Broug y Rosetas de Samira Mian): permite usarla sin conexión.
 // Al subir una versión nueva, cambia el nombre de la caché y se borra la anterior.
-<<<<<<< HEAD
-const CACHE = "mosaicos-5.6.1";
-=======
 const CACHE = "mosaicos-5.7";
->>>>>>> 9940fd6 (5.7 · Calcar en tres pestañas, método y orden para calcar, plantillas principales y «Para contraluz», hojas A4 con montaje, mesa de luz paso a paso, solo líneas finales, solo el centro y escala con tarjeta; Etsy y certificado a Obra)
 const PAGINAS = ["index.html", "estrellas.html", "rosetas.html", "alicatados.html"];
 // 3.16: PRECACHE lleva también las miniaturas de «Por familias» (miniaturas/, herramientas/miniaturas.js), para que salgan sin conexión
 // 3.42: el código común de Estrellas, Rosetas y los alicatados va aparte (comun/), con ?r=versión: se guarda con esa dirección

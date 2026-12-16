@@ -98,3 +98,9 @@ label.fila{min-height:44px}label.fila input[type=checkbox]{width:28px;height:28p
 .receta{display:block;margin-top:2px}
 /* Kit 1.23 · un botón oculto no se ve aunque su grupo lo ponga en flex */
 .ops>button[hidden]{display:none!important}
+/* kit 1.24 (Mosaicos 5.5) · «Ver más paletas» parece un botón (con borde y flecha) y «Afinar los colores» es un título de sección */
+.mas-pal>summary{list-style:none;width:fit-content;padding:0 16px;border:1px solid var(--line);border-radius:var(--r-l,16px);background:var(--card);gap:8px}
+.mas-pal>summary::-webkit-details-marker{display:none}
+.mas-pal>summary::after{content:"";width:8px;height:8px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg) translateY(-2px);transition:transform .15s}
+.mas-pal[open]>summary::after{transform:rotate(-135deg) translateY(-2px)}
+.kit-afinar-t{margin:18px 0 0;padding-top:12px;border-top:1px solid var(--line);font-size:min(calc(17px * var(--esc,1)),21px)}

@@ -702,7 +702,10 @@
     const fases = { marco: tx('Preparación', 'Preparation'), trazar: tx('Dibujo y color', 'Drawing and colour'), aplanar: tx('Acabado y montaje', 'Finishing and framing') };
     $('cm-lista').innerHTML = CAMINO.map(([k, es, en, des, desEn, ir], i) => { const si = !!hecho[k], m = MIN[k], extra = k === 'aplanar' ? tx('1 día', '1 day') : k === 'tinta' ? durTxt(m) + tx(' + 1 h de secado', ' + 1 h to dry') : m ? durTxt(m) : '';
       const texto = tx(des, desEn);
-      return `<li class="cm-paso${si ? ' hecho' : ''}${i === sig ? ' ahora' : ''}">${fases[k] ? `<span class="cm-fase">${fases[k]}</span>` : ''}<label class="fila"><input type="checkbox" data-cm="${k}"${si ? ' checked' : ''}> <span><b>${esc(tx(es, en))}</b>${i === sig ? ` <span class="cm-ahora">${tx('· ahora', '· now')}</span>` : ''}${si ? `<span class="sr-only"> (${tx('hecho', 'done')})</span>` : ''}<br><span class="muted">${esc(texto)}${extra ? `<span class="cm-tiempo">${esc(extra)}</span>` : ''}</span></span></label>${ir ? `<button type="button" class="cm-ir" data-ir="${i}" aria-label="${esc(tx('Ir a: ', 'Go to: ') + tx(es, en))}">${tx('Ir', 'Go')} ›</button>` : ''}</li>`; }).join('');
+      return `<li class="cm-paso${si ? ' hecho' : ''}${i === sig ? ' ahora' : ''}">${fases[k] ? `<span class="cm-fase">${fases[k]}</span>` : ''}<label class="fila"><input type="checkbox" data-cm="${k}"${si ? ' checked' : ''}> <span><b>${esc(tx(es, en))}</b>${i === sig ? ` <span class="cm-ahora">${tx('· ahora', '· now')}</span>` : ''}${si ? `<span class="sr-only"> (${tx('hecho', 'done')})</span>` : ''}<span class="muted cm-desc">${esc(texto)}</span>${extra ? `<span class="cm-tiempo">${esc(extra)}</span>` : ''}</span></label>${ir ? `<button type="button" class="cm-ir" data-ir="${i}" aria-label="${esc(tx('Ir a: ', 'Go to: ') + tx(es, en))}">${tx('Ir', 'Go')} ›</button>` : ''}</li>`; }).join('');
+    // 5.5 · Abierto solo el paso que toca; los demás, en una línea (los hechos con ✓). «Ver todos los pasos con detalle» los abre todos
+    { const b = $('cm-todo'), todo = !!EST.cmTodo; $('cm-lista').classList.toggle('todo', todo); b.setAttribute('aria-pressed', todo); b.textContent = todo ? tx('Ver solo el paso que toca', 'Show only the current step') : tx('Ver todos los pasos con detalle', 'Show every step in full');
+      b.onclick = () => { EST.cmTodo = !EST.cmTodo; guardar(); caminoObra(pat, G); $('cm-todo').focus(); }; }
     $('cm-lista').onchange = e => { const c = e.target.closest('[data-cm]'); if (!c) return; if (c.checked) hecho[c.dataset.cm] = new Date().toISOString().slice(0, 10); else delete hecho[c.dataset.cm]; guardar(); caminoObra(pat, G); const v = $('cm-lista').querySelector(`[data-cm="${c.dataset.cm}"]`); if (v) v.focus(); };
     $('cm-lista').onclick = e => {
       const b = e.target.closest('[data-ir]');
@@ -879,6 +882,7 @@
     const CAM = pro ? '' : `          <section class="tarj" id="cm-tarj"><h2 style="margin-top:0">${tx('Mi obra, paso a paso', 'My work, step by step')}</h2>
             <p class="muted" style="margin:0 0 8px">${tx('Todo lo que hay que hacer, de elegir el marco a colgarla, en orden. Marca cada paso al acabarlo; los tiempos son una orientación para esta obra.', 'Everything to do, from choosing the frame to hanging it, in order. Tick each step when done; the times are a guide for this work.')}</p>
             <p id="cm-prog" style="margin:0 0 4px"></p><progress id="cm-barra" max="12" value="0" aria-labelledby="cm-prog"></progress>
+            <div class="ops mt"><button type="button" id="cm-todo" aria-pressed="false" aria-controls="cm-lista">${tx('Ver todos los pasos con detalle', 'Show every step in full')}</button></div>
             <ol class="cm-lista" id="cm-lista"></ol>
           </section>
           <section class="tarj" id="mt-tarj"><h2 style="margin-top:0">${tx('Lo que necesitas', 'What you need')}</h2>

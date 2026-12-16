@@ -127,7 +127,7 @@ DIBUJO.colorear = function (o) {
             <p class="muted mt" id="pal-nota" aria-live="polite" style="margin-bottom:0"></p>
             <div class="ops mt" id="pal-arreglo" hidden><button id="completar"></button><button id="quitar-extra">Quitar los colores añadidos</button></div>
             <div class="ops mt"><button id="girar">🎲 Barajar</button><button id="otras-mias" hidden>🎨 Otras de mis pinturas</button>${o.otroColor ? '<button id="otro">🔀 Variaciones</button>' : ''}<button id="borrar">Borrar colores</button></div>
-            <p class="grupo-pal mt" id="h-afinar">Afinar</p>
+            <h3 class="kit-afinar-t" id="h-afinar">Afinar los colores</h3>
             <details class="mt kit-mas kit-afinar"><summary>Consejos para elegir los colores</summary><ol class="consejos-color">
               <li>Empieza con un fondo claro, un color dominante y un acento, y repite el dominante siempre en las mismas piezas para que se lea el ritmo del patrón.</li>
               <li>Usa de 3 a 5 colores: la riqueza la pone la geometría.</li>

@@ -19,10 +19,10 @@ let mal=0;
 // En la plantilla, la línea <!--@comun comun/x.js--> se cambia por su <script src> (o <link> si es .css) con ?r=versión,
 // para que una versión nueva no use nunca un archivo común de la anterior.
 const COMUN={
-  'comun/cabeza.js':['patrones/idioma.js','js/kit.js','js/mapa-enlace.js'],
+  'comun/cabeza.js':['patrones/idioma.js','js/kit.js','js/mapa-enlace.js','js/decimales.js'],
   'comun/inicio.js':['patrones/ingles.js','js/iconos.js','js/fotos.js','dibujo/geometria.js','patrones/cintas.js'],
   'comun/kit.js':['dibujo/acuarela.js','dibujo/caja.js','dibujo/pdf.js','dibujo/dibujo.js','dibujo/paletas.js','dibujo/vecinas.js','dibujo/colorear.js','patrones/caras-suelto.js','patrones/caras.js','patrones/modulos.js','patrones/obra-formas.js','patrones/recorte.js','patrones/familias.js','patrones/comparar.js','patrones/zip.js'],
-  'comun/motor.js':['patrones/terminar.js','patrones/motor/motor-1-base.js','patrones/motor/motor-2-trazar-teselar.js','patrones/motor/motor-2b-libro.js','patrones/motor/motor-3-pintar.js','patrones/motor/motor-4-papel.js','patrones/motor/motor-5-obra.js'],   // 4.0: el motor, en cinco partes por etapas (antes, patrones/app.js)
+  'comun/motor.js':['patrones/terminar.js','patrones/taller-trazar.js','patrones/motor/motor-1-base.js','patrones/motor/motor-2-trazar-teselar.js','patrones/motor/motor-2b-libro.js','patrones/motor/motor-3-pintar.js','patrones/motor/motor-4-papel.js','patrones/motor/motor-5-obra.js'],   // 4.0: el motor, en cinco partes por etapas (antes, patrones/app.js)
   'comun/libro.js':['alicatados/js/libro-inicio.js','js/lazo8-dibujo.js','js/lazo.js','js/motor.js','js/patrones.js','js/lazo8.js','js/patrones-en.js','js/comprobar.js','js/medidas-libro.js','js/lazo8-pasos.js','alicatados/js/libro-fin.js'],   // 5.0: los pasos del libro para el Trazar de alicatados.html
   'comun/ajustes.js':['js/nov.js','patrones/ajustes.js','js/nube.js'],   // 4.6: nube.js, la sincronización (en las cuatro páginas)
   'comun/novedades.js':['js/novedades.js'],

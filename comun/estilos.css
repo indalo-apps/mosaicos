@@ -99,6 +99,12 @@ label.fila{min-height:44px}label.fila input[type=checkbox]{width:28px;height:28p
 .receta{display:block;margin-top:2px}
 /* Kit 1.23 · un botón oculto no se ve aunque su grupo lo ponga en flex */
 .ops>button[hidden]{display:none!important}
+/* kit 1.24 (Mosaicos 5.5) · «Ver más paletas» parece un botón (con borde y flecha) y «Afinar los colores» es un título de sección */
+.mas-pal>summary{list-style:none;width:fit-content;padding:0 16px;border:1px solid var(--line);border-radius:var(--r-l,16px);background:var(--card);gap:8px}
+.mas-pal>summary::-webkit-details-marker{display:none}
+.mas-pal>summary::after{content:"";width:8px;height:8px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg) translateY(-2px);transition:transform .15s}
+.mas-pal[open]>summary::after{transform:rotate(-135deg) translateY(-2px)}
+.kit-afinar-t{margin:18px 0 0;padding-top:12px;border-top:1px solid var(--line);font-size:min(calc(17px * var(--esc,1)),21px)}
 /* ===== Kit común: ayuda para instalar y aviso amarillo ===== */
 .ik-bg{position:fixed;inset:0;z-index:9999;background:rgba(10,15,25,.55);display:flex;align-items:flex-end;justify-content:center;padding:0}
 @media (min-width:640px){.ik-bg{align-items:center;padding:20px}}
@@ -655,7 +661,7 @@ body.con-barra .ik-banner,body.con-barra .aviso-guardar{bottom:calc(78px + env(s
 /* C) Trazar · «Mosaico / Módulo» deja de ser un bloque del tamaño de «Empezar»: selector pequeño de dos partes al pie del dibujo (dentro de su marco, sin taparlo) */
 .vista-obj{display:flex;width:fit-content;gap:0;margin:8px auto 0;padding:2px;background:var(--paper);border:1px solid var(--line);border-radius:999px}
 .vista-obj[hidden]{display:none}
-.vista-obj button{position:relative;min-height:32px;min-width:0;padding:2px 12px;border:0;border-radius:999px;background:transparent;color:var(--ink);font-size:min(calc(13px * var(--esc,1)),17px);font-weight:600;line-height:1.1;box-shadow:none;white-space:nowrap}
+.vista-obj button{position:relative;min-height:38px;min-width:0;padding:2px 12px;border:0;border-radius:999px;background:transparent;color:var(--ink);font-size:min(calc(13px * var(--esc,1)),17px);font-weight:600;line-height:1.1;box-shadow:none;white-space:nowrap}
 .vista-obj button::after{content:"";position:absolute;inset:-8px -2px}  /* zona de toque de 44 px aunque el botón se vea pequeño */
 .vista-obj button.on{background:var(--accent);color:var(--accent-t);font-weight:700}
 
@@ -756,3 +762,54 @@ body:has(#materia[open]){overflow:hidden}
 .bus-nivel{margin-top:8px}
 @media (orientation:landscape) and (max-height:500px){.ficha:has(>.quiero-pat){grid-template-columns:40px minmax(0,1fr) 44px}main .intro-pl{display:none}}
 #gal-ops button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-t);font-weight:700}
+
+/* 5.5 · Trazar de los alicatados: el dibujo de cada paso con su forma (apaisado o alto), sin el marco cuadrado del objetivo */
+.cz-libro>#lz.paso svg.dib{aspect-ratio:auto}
+/* 5.5 · «Cómo leer el dibujo»: las muestras de línea sobre papel, como el dibujo (en oscuro, la línea negra no se veía) */
+.leyenda svg,.ley-tz svg{background:#fffdf8;border-radius:3px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08)}
+.leyenda{font-size:calc(14px * var(--esc,1))}
+/* 5.5 · Dentro de un patrón, el pie «Ajustes · Versión · Novedades» sobra (Ajustes está arriba); vuelve si hay novedades sin ver */
+body:has(#etapa) footer.pie:not(:has(.hay-nov)){display:none}
+/* 5.5 · Trazar más corto: «Tu papel» sin elegir en una línea y «Cómo leer el dibujo» plegado */
+.mp-una{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin:0}
+.mp-una .enlace{min-height:44px}
+details.ley-pleg>summary{min-height:44px;display:flex;align-items:center;font-weight:700;cursor:pointer}
+details.ley-pleg[open]>summary{margin-bottom:4px}
+/* 5.5 · Obra › «Mi obra, paso a paso»: solo el paso que toca abierto; los demás en una línea */
+.cm-desc{display:block}
+.cm-lista:not(.todo) .cm-paso:not(.ahora) .cm-desc,.cm-lista:not(.todo) .cm-paso.hecho .cm-tiempo{display:none}
+.cm-lista:not(.todo) .cm-paso:not(.ahora){padding-top:6px;padding-bottom:6px}
+.cm-lista:not(.todo) .cm-paso:not(.ahora) .cm-tiempo{display:inline;margin:0 0 0 6px}
+#cm-barra{height:14px;border-radius:7px}
+#cm-prog{font-weight:600}
+/* 5.5 · Móvil: los botones del dibujo (Deshacer, En grises, Números y el zoom) en una fila debajo del mosaico, no en una columna a la
+   izquierda: el mosaico gana unos 50 px de ancho. Siguen fuera del dibujo (regla de la 3.92): la fila va en su propia franja */
+@media (max-width:760px){
+  .lienzo:has(>.sobre){padding-left:8px;padding-right:8px;padding-bottom:60px}
+  .lienzo:has(>.sobre)>.sobre{top:auto;bottom:8px;left:8px;right:auto;flex-direction:row}
+  .lienzo:has(>.sobre)>.zoom-ui{bottom:8px;left:auto;right:8px;flex-direction:row-reverse;align-items:center}
+}
+/* 5.5 · Barra de abajo: el apartado elegido lleva el icono dentro de una píldora rellena (forma y claridad, no solo un trazo más grueso) */
+.barra-inf a[aria-current="page"]::before{content:none}
+.barra-inf a[aria-current="page"] svg{box-sizing:content-box;padding:2px 16px;border-radius:999px;background:var(--ink);color:var(--paper);stroke-width:2}
+.barra-inf a svg{box-sizing:content-box;padding:2px 16px;border-radius:999px}
+/* 5.5 · Modo taller de Trazar: el dibujo a pantalla completa (al girar el móvil o con «Dibujo a pantalla completa») */
+.taller-tz{position:fixed;inset:0;z-index:60;background:#fffdf8;color:#1b1b1b;display:grid;grid-template-columns:64px minmax(0,1fr) 64px;grid-template-rows:auto minmax(0,1fr) auto;padding:max(6px,env(safe-area-inset-top)) max(6px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) max(6px,env(safe-area-inset-left))}
+.taller-tz .tt-cab{grid-column:1/-1;display:flex;align-items:center;gap:8px}
+.taller-tz .tt-tit{flex:1;margin:0 8px;font:700 min(calc(16px * var(--esc,1)),20px)/1.2 "Alegreya Sans",system-ui,sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.taller-tz .tt-x{min-width:44px;min-height:44px;border-radius:22px;background:#fff;color:#1b1b1b;border:1px solid #cfc9bc;font-size:18px}
+.taller-tz .tt-dib{grid-row:2;grid-column:2;min-height:0;display:flex;align-items:center;justify-content:center;cursor:pointer;touch-action:manipulation}
+.taller-tz .tt-flecha{grid-row:2;align-self:center;width:56px;height:min(160px,70%);min-height:88px;border-radius:28px;font-size:44px;line-height:1;background:#fff;color:#1b1b1b;border:2px solid #1b1b1b;padding:0}
+.taller-tz .tt-flecha:disabled{opacity:.3;border-style:dashed}
+.taller-tz .tt-ant{grid-column:1;justify-self:start}.taller-tz .tt-sig{grid-column:3;justify-self:end;background:#1b1b1b;color:#fffdf8}
+.taller-tz .tt-ayuda{grid-column:1/-1;margin:2px 0 0;text-align:center;font-size:min(calc(14px * var(--esc,1)),17px);color:#5c574d}
+.taller-tz :focus-visible{outline:3px solid #1f55d6;outline-offset:2px}
+html.con-taller,html.con-taller body{overflow:hidden}
+.tz-taller-b{min-height:44px;display:inline-flex;align-items:center;gap:8px}
+.taller-tz:focus{outline:none}
+details.ley-pleg>summary{list-style:none;justify-content:space-between;gap:8px}
+details.ley-pleg>summary::-webkit-details-marker{display:none}
+details.ley-pleg>summary::after{content:"";width:9px;height:9px;margin-right:6px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg) translateY(-3px);transition:transform .15s}
+details.ley-pleg[open]>summary::after{transform:rotate(-135deg) translateY(-3px)}
+.cm-lista:not(.todo) .cm-paso:not(.ahora) .cm-tiempo{white-space:nowrap}
+@media (max-width:760px){.lienzo.fijo:has(>.sobre) svg.dib{max-height:calc(44vh - 72px)}}   /* con la fila debajo, el dibujo fijo sigue sin pasar del 44 % de la pantalla */

@@ -7,7 +7,7 @@
   Mosaicos con regla y compás (Real Alcázar de Sevilla y la Alhambra)
   © 2026 Carlos Moreno Otto. Todos los derechos reservados.
 -->
-<meta name="app-version" content="5.4">
+<meta name="app-version" content="5.5">
 <meta name="theme-color" content="#1f5f5b" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#15191a" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1270,7 +1270,7 @@ body.con-barra .ik-banner,body.con-barra .aviso-guardar{bottom:calc(78px + env(s
 /* C) Trazar · «Mosaico / Módulo» deja de ser un bloque del tamaño de «Empezar»: selector pequeño de dos partes al pie del dibujo (dentro de su marco, sin taparlo) */
 .vista-obj{display:flex;width:fit-content;gap:0;margin:8px auto 0;padding:2px;background:var(--paper);border:1px solid var(--line);border-radius:999px}
 .vista-obj[hidden]{display:none}
-.vista-obj button{position:relative;min-height:32px;min-width:0;padding:2px 12px;border:0;border-radius:999px;background:transparent;color:var(--ink);font-size:min(calc(13px * var(--esc,1)),17px);font-weight:600;line-height:1.1;box-shadow:none;white-space:nowrap}
+.vista-obj button{position:relative;min-height:38px;min-width:0;padding:2px 12px;border:0;border-radius:999px;background:transparent;color:var(--ink);font-size:min(calc(13px * var(--esc,1)),17px);font-weight:600;line-height:1.1;box-shadow:none;white-space:nowrap}
 .vista-obj button::after{content:"";position:absolute;inset:-8px -2px}  /* zona de toque de 44 px aunque el botón se vea pequeño */
 .vista-obj button.on{background:var(--accent);color:var(--accent-t);font-weight:700}
 
@@ -1371,6 +1371,57 @@ body:has(#materia[open]){overflow:hidden}
 .bus-nivel{margin-top:8px}
 @media (orientation:landscape) and (max-height:500px){.ficha:has(>.quiero-pat){grid-template-columns:40px minmax(0,1fr) 44px}main .intro-pl{display:none}}
 #gal-ops button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-t);font-weight:700}
+
+/* 5.5 · Trazar de los alicatados: el dibujo de cada paso con su forma (apaisado o alto), sin el marco cuadrado del objetivo */
+.cz-libro>#lz.paso svg.dib{aspect-ratio:auto}
+/* 5.5 · «Cómo leer el dibujo»: las muestras de línea sobre papel, como el dibujo (en oscuro, la línea negra no se veía) */
+.leyenda svg,.ley-tz svg{background:#fffdf8;border-radius:3px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08)}
+.leyenda{font-size:calc(14px * var(--esc,1))}
+/* 5.5 · Dentro de un patrón, el pie «Ajustes · Versión · Novedades» sobra (Ajustes está arriba); vuelve si hay novedades sin ver */
+body:has(#etapa) footer.pie:not(:has(.hay-nov)){display:none}
+/* 5.5 · Trazar más corto: «Tu papel» sin elegir en una línea y «Cómo leer el dibujo» plegado */
+.mp-una{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin:0}
+.mp-una .enlace{min-height:44px}
+details.ley-pleg>summary{min-height:44px;display:flex;align-items:center;font-weight:700;cursor:pointer}
+details.ley-pleg[open]>summary{margin-bottom:4px}
+/* 5.5 · Obra › «Mi obra, paso a paso»: solo el paso que toca abierto; los demás en una línea */
+.cm-desc{display:block}
+.cm-lista:not(.todo) .cm-paso:not(.ahora) .cm-desc,.cm-lista:not(.todo) .cm-paso.hecho .cm-tiempo{display:none}
+.cm-lista:not(.todo) .cm-paso:not(.ahora){padding-top:6px;padding-bottom:6px}
+.cm-lista:not(.todo) .cm-paso:not(.ahora) .cm-tiempo{display:inline;margin:0 0 0 6px}
+#cm-barra{height:14px;border-radius:7px}
+#cm-prog{font-weight:600}
+/* 5.5 · Móvil: los botones del dibujo (Deshacer, En grises, Números y el zoom) en una fila debajo del mosaico, no en una columna a la
+   izquierda: el mosaico gana unos 50 px de ancho. Siguen fuera del dibujo (regla de la 3.92): la fila va en su propia franja */
+@media (max-width:760px){
+  .lienzo:has(>.sobre){padding-left:8px;padding-right:8px;padding-bottom:60px}
+  .lienzo:has(>.sobre)>.sobre{top:auto;bottom:8px;left:8px;right:auto;flex-direction:row}
+  .lienzo:has(>.sobre)>.zoom-ui{bottom:8px;left:auto;right:8px;flex-direction:row-reverse;align-items:center}
+}
+/* 5.5 · Barra de abajo: el apartado elegido lleva el icono dentro de una píldora rellena (forma y claridad, no solo un trazo más grueso) */
+.barra-inf a[aria-current="page"]::before{content:none}
+.barra-inf a[aria-current="page"] svg{box-sizing:content-box;padding:2px 16px;border-radius:999px;background:var(--ink);color:var(--paper);stroke-width:2}
+.barra-inf a svg{box-sizing:content-box;padding:2px 16px;border-radius:999px}
+/* 5.5 · Modo taller de Trazar: el dibujo a pantalla completa (al girar el móvil o con «Dibujo a pantalla completa») */
+.taller-tz{position:fixed;inset:0;z-index:60;background:#fffdf8;color:#1b1b1b;display:grid;grid-template-columns:64px minmax(0,1fr) 64px;grid-template-rows:auto minmax(0,1fr) auto;padding:max(6px,env(safe-area-inset-top)) max(6px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) max(6px,env(safe-area-inset-left))}
+.taller-tz .tt-cab{grid-column:1/-1;display:flex;align-items:center;gap:8px}
+.taller-tz .tt-tit{flex:1;margin:0 8px;font:700 min(calc(16px * var(--esc,1)),20px)/1.2 "Alegreya Sans",system-ui,sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.taller-tz .tt-x{min-width:44px;min-height:44px;border-radius:22px;background:#fff;color:#1b1b1b;border:1px solid #cfc9bc;font-size:18px}
+.taller-tz .tt-dib{grid-row:2;grid-column:2;min-height:0;display:flex;align-items:center;justify-content:center;cursor:pointer;touch-action:manipulation}
+.taller-tz .tt-flecha{grid-row:2;align-self:center;width:56px;height:min(160px,70%);min-height:88px;border-radius:28px;font-size:44px;line-height:1;background:#fff;color:#1b1b1b;border:2px solid #1b1b1b;padding:0}
+.taller-tz .tt-flecha:disabled{opacity:.3;border-style:dashed}
+.taller-tz .tt-ant{grid-column:1;justify-self:start}.taller-tz .tt-sig{grid-column:3;justify-self:end;background:#1b1b1b;color:#fffdf8}
+.taller-tz .tt-ayuda{grid-column:1/-1;margin:2px 0 0;text-align:center;font-size:min(calc(14px * var(--esc,1)),17px);color:#5c574d}
+.taller-tz :focus-visible{outline:3px solid #1f55d6;outline-offset:2px}
+html.con-taller,html.con-taller body{overflow:hidden}
+.tz-taller-b{min-height:44px;display:inline-flex;align-items:center;gap:8px}
+.taller-tz:focus{outline:none}
+details.ley-pleg>summary{list-style:none;justify-content:space-between;gap:8px}
+details.ley-pleg>summary::-webkit-details-marker{display:none}
+details.ley-pleg>summary::after{content:"";width:9px;height:9px;margin-right:6px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg) translateY(-3px);transition:transform .15s}
+details.ley-pleg[open]>summary::after{transform:rotate(-135deg) translateY(-3px)}
+.cm-lista:not(.todo) .cm-paso:not(.ahora) .cm-tiempo{white-space:nowrap}
+@media (max-width:760px){.lienzo.fijo:has(>.sobre) svg.dib{max-height:calc(44vh - 72px)}}   /* con la fila debajo, el dibujo fijo sigue sin pasar del 44 % de la pantalla */
 </style>
 <style>
 /* ===== 3.54 · Utilidades (tamaños de papel, calculadora de módulos, escalador y plantilla a tamaño real) ===== */
@@ -1703,6 +1754,27 @@ function origenMapa(id) {
   const mapa = params.get('mapa') || '';
   return params.get('patronMapa') === id && /^#lugares(?:\?[a-zA-Z0-9%&=,-]+)?$/.test(mapa) ? mapa : '';
 }
+// 5.5 · Números con coma en español. Los campos de medidas (input type="number" inputmode="decimal") enseñaban «4.6» mientras
+// el resto de la app escribe «4,6 cm». Aquí se pasan a campos de texto con teclado decimal que muestran la coma, pero el código
+// que los lee y los escribe sigue usando el punto: .value se lee con punto y, al poner un número, se enseña con coma.
+// Vale para todo lo que se dibuje después (un MutationObserver mira los campos nuevos). En inglés no se toca nada.
+(function () {
+  const nativo = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value');
+  const esp = () => !/^en/i.test(document.documentElement.lang || 'es');
+  function preparar(el) {
+    if (el.dataset.coma || !esp()) return; el.dataset.coma = '1';
+    const ini = nativo.get.call(el);
+    el.type = 'text'; el.setAttribute('inputmode', 'decimal'); el.setAttribute('autocomplete', 'off'); el.setAttribute('spellcheck', 'false');
+    Object.defineProperty(el, 'value', { configurable: true,
+      get() { return nativo.get.call(this).replace(/\s/g, '').replace(',', '.'); },
+      set(v) { nativo.set.call(this, v == null ? '' : String(v).replace('.', ',')); } });
+    Object.defineProperty(el, 'valueAsNumber', { configurable: true, get() { const v = parseFloat(this.value); return isNaN(v) ? NaN : v; }, set(v) { this.value = v; } });
+    el.value = ini;
+  }
+  const mirar = raiz => { if (!raiz || !raiz.querySelectorAll) return; if (raiz.matches && raiz.matches('input[type="number"][inputmode="decimal"]')) preparar(raiz); raiz.querySelectorAll('input[type="number"][inputmode="decimal"]').forEach(preparar); };
+  const empezar = () => { mirar(document.body); new MutationObserver(L => L.forEach(m => m.addedNodes.forEach(mirar))).observe(document.body, { childList: true, subtree: true }); };
+  if (document.body) empezar(); else document.addEventListener('DOMContentLoaded', empezar);
+})();
 </script>
 </head>
 <body>
@@ -1919,7 +1991,7 @@ function origenMapa(id) {
  </div>
 </div>
 <div class="barra-act" id="barra-act" hidden role="status">Actualizando a la versión nueva…</div>
-<script src="comun/libro.js?r=5.4"></script>
+<script src="comun/libro.js?r=5.5"></script>
 <script>
 /* 5.2 · Lacería, pasos, inglés de los alicatados, «Comprueba» y medidas: del archivo común comun/libro.js (el mismo de alicatados.html),
    en vez de una copia dentro de esta página. Sus nombres se sacan aquí como antes. */
@@ -4231,8 +4303,8 @@ function inicio(){try { sessionStorage.removeItem('mosaicos-recorrido'); } catch
   if($('n-recorrido2'))$('n-recorrido2').textContent=$('n-recorrido').textContent;
   const n=misDibujos().length;if($('n-mis'))$('n-mis').textContent=n?tr(`${n} ${n===1?'guardado':'guardados'}`,`${n} saved`):tr('Aún no hay ninguno','None yet');}
 // ---- 3.94 · Los apartados «Aprender» y «Herramientas» de la barra de abajo (antes, todo en la portada)
-function aprende(){inicio();mostrar('aprende');cab(tr('Aprender','Learn'),tr('Trazar, matemáticas, historia y glosario','Drawing, maths, history and glossary'),null,'');document.querySelector('.cab-top').classList.remove('en-inicio');}
-function herramientas(){inicio();mostrar('herramientas');cab(tr('Herramientas','Tools'),tr('Papel, pinturas, familias y mapa','Paper, paints, families and map'),null,'');document.querySelector('.cab-top').classList.remove('en-inicio');}
+function aprende(){inicio();mostrar('aprende');cab(tr('Aprender','Learn'),tr('Trazar, matemáticas, historia y glosario','Drawing, maths, history and glossary'),null,'');$('casa').hidden=true;document.querySelector('.cab-top').classList.remove('en-inicio');}
+function herramientas(){inicio();mostrar('herramientas');cab(tr('Herramientas','Tools'),tr('Papel, pinturas, familias y mapa','Paper, paints, families and map'),null,'');$('casa').hidden=true;document.querySelector('.cab-top').classList.remove('en-inicio');}
 $('acc-glosario').onclick=()=>abrirGlo();
 $('acc-caja').onclick=()=>{window.abrirDlg('dlg-ajustes');setTimeout(()=>{const t=$('aj-caja-t');if(t){t.scrollIntoView({block:'start'});t.tabIndex=-1;t.focus({preventScroll:true});}},80);};
 // ---- Utilidades: tamaños de papel, calculadora de módulos, escalador y plantilla a tamaño real
@@ -4707,7 +4779,7 @@ async function fotosMis(){if(typeof FOTOS==='undefined')return;const F=await FOT
 // 4.1 · «Mis dibujos»: cada tarjeta enseña por dónde va el dibujo (trazar, pintar, papel), con ✓ y negrita en lo hecho (no solo color)
 function etMis(t,c,p,mas){return `<small class="mis-et">${[[t,tr('Trazar','Draw')],[c,tr('Pintar','Paint')],[p,tr('En papel','On paper')]].map(([h,n])=>`<span class="${h?'h':''}"><i aria-hidden="true">${h?'✓':'○'}</i> ${n}<span class="sr-only"> (${h?tr('hecho','done'):tr('pendiente','to do')})</span></span>`).join('')}${mas?`<span class="h mis-mas">${mas}</span>`:''}</small>`;}
 const VACIO_MIS='<svg class="vacio-dib" viewBox="-60 -60 120 120" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-linejoin="round"><circle r="50" stroke-width="1" stroke-dasharray="3 4"/><path d="M-50 0H50M0-50V50M-35.4-35.4L35.4 35.4M-35.4 35.4L35.4-35.4" stroke-width=".8" stroke-dasharray="2 4"/><path d="M0-50L35.4-35.4L50 0L35.4 35.4L0 50L-35.4 35.4L-50 0L-35.4-35.4Z" stroke-width="1"/><path d="M0-50L14.6-35.4H35.4V-14.6L50 0L35.4 14.6V35.4H14.6L0 50L-14.6 35.4H-35.4V14.6L-50 0L-35.4-14.6V-35.4H-14.6Z" stroke-width="2.6"/></svg>';
-function mis(){mostrar('mis');setTimeout(fotosMis,0);quieroMis();cab(tr('Mis dibujos','My drawings'),tr('Guardados en este dispositivo','Saved on this device'),'#inicio','');const L=misDibujos();
+function mis(){mostrar('mis');setTimeout(fotosMis,0);quieroMis();cab(tr('Mis dibujos','My drawings'),tr('Guardados en este dispositivo','Saved on this device'),null,'');$('casa').hidden=true;document.querySelector('.cab-top').classList.remove('en-inicio');/* 5.5 · los cuatro apartados de la barra de abajo, con la misma cabecera: sin «‹ Inicio» ni casa (Colecciones está abajo) */const L=misDibujos();
   let E={};try{E=JSON.parse(localStorage.getItem('laceria-estado-v2')||'{}').p||{};}catch(e){}
   $('lista-mis').innerHTML=L.length?'<ul class="lista-c">'+L.map(x=>{
     if(x.otra){const o=x.otra,col=NOM_COL[o.pag];return `<li><a href="${o.pag}#e/${encodeURIComponent(o.id)}/${o.col?'colorear':'trazar'}"><img src="${ICO_COL[o.pag]}" alt="" width="48" height="48" class="mis-ic"><span>${esc0(o.nombre)} <span class="mis-col">· ${col}</span></span>${etMis(o.traz,o.col,o.pap)}</a></li>`;}

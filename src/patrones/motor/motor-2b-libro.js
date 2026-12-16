@@ -34,15 +34,17 @@
             <div class="ops mt" id="tinta-ops"><button type="button" id="tinta-on" aria-pressed="false">🖋 ${tr('Entintar', 'Inking')}</button></div>
             <div class="tinta-panel mt" id="tinta-panel" hidden></div>
             ${TACTIL ? `<p class="muted" style="margin:8px 0 0">${tr('También puedes deslizar el dibujo a un lado o al otro.', 'You can also swipe the drawing left or right.')}</p>` : ''}
+            <div class="ops mt"><button type="button" class="tz-taller-b" id="tz-taller"><svg class="ic-taller" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>${tr('Dibujo a pantalla completa', 'Full-screen drawing')}</button></div>
+            ${TACTIL ? `<p class="muted" style="margin:4px 0 0">${tr('Con el móvil en horizontal se abre solo; toca el dibujo para pasar de paso.', 'Turn the phone sideways and it opens by itself; tap the drawing for the next step.')}</p>` : ''}
           </section>
           <section class="tarj" id="med-paso" hidden></section>
-          <section class="tarj"><h3 style="margin-top:0">${tr('Cómo leer el dibujo', 'How to read the drawing')}</h3>
+          <section class="tarj"><details class="ley-pleg"><summary>${tr('Cómo leer el dibujo', 'How to read the drawing')}</summary>
             <ul class="leyenda">
               <li>${linea(3.2, '#1f55d6')}${tr('Lo de este paso (en azul y más grueso)', 'What this step adds (blue and thicker)')}</li>
               <li>${linea(1.2, '#8d897f')}${tr('Líneas de pasos anteriores (finas y grises)', 'Lines from earlier steps (thin and grey)')}</li>
               <li>${linea(1.2, '#8d897f', 1)}${tr('Circunferencias, arcos y líneas auxiliares (a rayas)', 'Circles, arcs and helper lines (dashed)')}</li>
               <li>${linea(2.2, '#1b1b1b')}${tr('Líneas definitivas del dibujo (negras)', 'Final lines of the drawing (black)')}</li>
-            </ul>
+            </ul></details>
             <label class="fila mt" id="fila-hecho" hidden><input type="checkbox" id="hecho-papel"> ${tr('Lo he dibujado en papel', 'I have drawn it on paper')}</label>
             ${DIBUJO.encendida.html}
           </section>
@@ -109,7 +111,8 @@
     const descX = X => (X.p === 'medida' ? tr(`papel de ${num(X.w)} × ${num(X.h)} cm`, `${num(X.w)} × ${num(X.h)} cm paper`) : `${X.p} ${X.o === 'h' ? tr('horizontal', 'landscape') : tr('vertical', 'portrait')}`) + ' · ' + (Math.abs(X.l[0] - X.l[1]) < 0.01 ? tr(`pieza de ${num(X.l[0], 1)} cm de lado`, `${num(X.l[0], 1)} cm tile`) : tr(`pieza de ${num(X.l[0], 1)} × ${num(X.l[1], 1)} cm`, `${num(X.l[0], 1)} × ${num(X.l[1], 1)} cm tile`));
     function medidasPaso() {
       const el = $('med-paso'), X = papelX(), ir = `<p class="mp-mas"><button type="button" class="enlace" id="mp-cambiar">${X ? tr('Cambiar en «1 · Tu papel»', 'Change it in «1 · Your paper»') : tr('Elegir el papel en «1 · Tu papel»', 'Choose the paper in «1 · Your paper»')}</button></p>`;
-      if (!X) { el.innerHTML = `<h3 style="margin-top:0">${tr('Tu papel', 'Your paper')} <span class="muted">· ${tr('aún sin elegir', 'not chosen yet')}</span></h3><p>${tr('Elige el papel y el tamaño de la pieza y aquí verás cuánto mide cada cosa en centímetros.', 'Choose the paper and the size of the piece and you will see here how long each thing is in centimetres.')}</p>` + ir; }
+      // 5.5 · Sin papel elegido, una sola línea (antes, título, párrafo y enlace: unos 150 px debajo de cada paso)
+      if (!X) { el.innerHTML = `<p class="mp-una"><span><b>${tr('Tu papel', 'Your paper')}</b> <span class="muted">· ${tr('aún sin elegir: elígelo para ver las medidas en cm', 'not chosen yet: choose it to see the sizes in cm')}</span></span><button type="button" class="enlace" id="mp-cambiar">${tr('Elegir ›', 'Choose ›')}</button></p>`; el.hidden = false; $('mp-cambiar').onclick = () => location.replace('#e/' + pat.id + '/proyecto'); return; }
       else {
         const k = P.k || 1, G = P.G || {}, cmv = v => cmTxt(v === 'rw' ? P.rw * X.k : typeof v === 'string' && v.startsWith('G.') ? (v === 'G.s2' ? 2 * G.s : G[v.slice(2)]) * k * X.k : v * k * X.k), base = (LIBRO.BASE[P.id] || []).map(([a, b, v]) => [tr(a, b), cmv(v)]);
         const propio = !metB && pos > 0 && LIBRO.MEDPASO[P.id] && LIBRO.MEDPASO[P.id][pos];
@@ -131,7 +134,7 @@
       el.innerHTML = L.length ? `<p class="ok-t">${typeof icono === 'function' ? icono('hecho') : '✓ '}<b>${tr('Comprueba antes de seguir', 'Check before you go on')}</b></p><ul>` + L.map(t => `<li>${t}</li>`).join('') + '</ul>' : '';
     }
     function verTinta() {
-      tinta = true; const cinta = P.tipo === 'cinta', X = papelX(), ancho = X && cinta ? cmTxt(P.rw * X.k) : null;
+      tinta = true; lz.classList.add('paso'); const cinta = P.tipo === 'cinta', X = papelX(), ancho = X && cinta ? cmTxt(P.rw * X.k) : null;
       ponerDibujo(`<div class="fade">${tintaSvg()}</div>`, false);
       caja.setAttribute('aria-label', tr('Qué se repasa con tinta: el dibujo final, en trazo grueso; el lápiz de la construcción, fino y a rayas', 'What to ink: the final drawing in a thick line; the construction pencil, thin and dashed'));
       $('leyenda-paso').hidden = true; $('vista-obj').hidden = true;
@@ -155,6 +158,7 @@
         : tr(`Este es el mosaico que vas a dibujar, con los colores ${P.coleccion === 'alhambra' ? 'de la Alhambra' : 'del Alcázar'}. Pulsa «Empezar» para ver el primer paso.`, `This is the mosaic you are going to draw, in the ${P.coleccion === 'alhambra' ? 'Alhambra' : 'Alcázar'} colors. Tap “Start” to see the first step.`)) : s.t;
       $('stepn').textContent = obj ? tr('Antes de empezar', 'Before you start') : tr(`Paso ${pos} de ${N}`, `Step ${pos} of ${N}`);
       $('steph').textContent = h; $('stept').textContent = t; $('stepc').textContent = obj ? '' : s.c || ''; $('stepc').hidden = obj || !s.c;
+      lz.classList.toggle('paso', !obj);   // 5.5 · los pasos, con el marco a la forma del dibujo (el objetivo llena su cuadro)
       const raiz = ponerDibujo(obj ? objetivoSvg() : pasoSvg(pos), anim);
       marcarPaso(raiz);
       caja.setAttribute('aria-label', obj ? h : tr(`Dibujo del paso ${pos}: ${h}`, `Drawing for step ${pos}: ${h}`));
@@ -171,11 +175,14 @@
       if (metB) st.pasoB = pos; else st.paso = pos; guardar();
       try { localStorage.setItem(claveP(), pos); } catch (e) { }
     }
-    // Tras el cambio de paso el dibujo fijo puede cambiar de alto (--fijo se pone al medirlo): se mira dos fotogramas después
+    // Tras el cambio de paso el dibujo fijo puede cambiar de alto (--fijo se pone al medirlo): se mira dos fotogramas después.
+    // 5.5 · Lo que se deja a la vista es «‹ Anterior / Siguiente ›» (desde la 5.4 van encima de los pasos): antes se bajaba hasta
+    // «Pasos del trazado» y los botones quedaban debajo de la barra fija «Paso a paso · Cómo leerlo · Fotos». scroll-padding-top
+    // ya suma la cabecera, el dibujo fijo y esa barra.
     const verTexto = foco => requestAnimationFrame(() => requestAnimationFrame(() => {
-      const t = $('steph'), r = t.getBoundingClientRect(), fijo = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--fijo')) || 0, x = $('stept').getBoundingClientRect();
-      const d = $('dots-tit').getBoundingClientRect(), bajo = Math.max(cab.offsetHeight + fijo, parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0);   // bajo la cabecera, el dibujo fijo y las pestañas
-      if (d.top < bajo - 1 || r.bottom > innerHeight || Math.min(x.bottom, x.top + 60) > innerHeight) $('dots-tit').scrollIntoView({ block: 'start', behavior: REDUCIR.matches ? 'auto' : 'smooth' });   // los botones de los pasos quedan justo bajo el dibujo, y el título debajo
+      const t = $('steph'), nav = $('sig').parentNode, x = $('stept').getBoundingClientRect(), n = nav.getBoundingClientRect();
+      const bajo = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
+      if (n.top < bajo - 1 || n.bottom > innerHeight || Math.min(x.bottom, x.top + 60) > innerHeight) nav.scrollIntoView({ block: 'start', behavior: REDUCIR.matches ? 'auto' : 'smooth' });
       if (foco) t.focus({ preventScroll: true });
     }));
     const ir = (n, foco) => {
@@ -189,4 +196,5 @@
     lz.addEventListener('touchend', e => { if (x0 == null || lz.classList.contains('ampliado')) return; const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0; x0 = null; if (Math.abs(dx) > 50 && Math.abs(dx) > 1.5 * Math.abs(dy)) ir(pos + (dx < 0 ? 1 : -1)); }, { passive: true });
     teclas = e => { if (pantalla !== 'trazar' || document.querySelector('.dlg:not([hidden])') || (document.activeElement && document.activeElement.closest && document.activeElement.closest('[role=tablist]')) || /INPUT|SELECT|TEXTAREA/.test((document.activeElement || {}).tagName)) return; if (e.key === 'ArrowRight') { ir(pos + 1); e.preventDefault(); } else if (e.key === 'ArrowLeft') { ir(pos - 1); e.preventDefault(); } };
     pintar(false);
+    TALLER_TZ.enlazar({ dibujo: () => caja, titulo: () => $('steph'), cuenta: () => $('stepn'), ant: () => $('ant'), sig: () => $('sig') });   // 5.5
   }

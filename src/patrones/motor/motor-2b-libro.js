@@ -180,6 +180,7 @@
     // «Pasos del trazado» y los botones quedaban debajo de la barra fija «Paso a paso · Cómo leerlo · Fotos». scroll-padding-top
     // ya suma la cabecera, el dibujo fijo y esa barra.
     const verTexto = foco => requestAnimationFrame(() => requestAnimationFrame(() => {
+      if (!$('sig') || !$('paso-t') && !$('steph')) return;   // ya no se está en Trazar
       const t = $('steph'), nav = $('sig').parentNode, x = $('stept').getBoundingClientRect(), n = nav.getBoundingClientRect();
       const bajo = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
       if (n.top < bajo - 1 || n.bottom > innerHeight || Math.min(x.bottom, x.top + 60) > innerHeight) nav.scrollIntoView({ block: 'start', behavior: REDUCIR.matches ? 'auto' : 'smooth' });

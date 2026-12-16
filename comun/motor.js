@@ -1025,6 +1025,7 @@ const TALLER_TZ = (() => {
     // Que el paso nuevo quede a la vista (bajo el dibujo fijo). 5.5 · Con «Anterior/Siguiente» encima del título, lo que se deja a la
     // vista son los botones: antes se bajaba hasta el título y los botones quedaban tapados por el dibujo fijo y la barra de pestañas.
     const verTexto = foco => requestAnimationFrame(() => requestAnimationFrame(() => {
+      if (!$('sig') || !$('paso-t') && !$('steph')) return;   // ya no se está en Trazar
       const t = $('paso-t'), nav = $('sig').parentNode, n = nav.getBoundingClientRect(), bajo = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
       const x = $('paso-txt') && $('paso-txt').getBoundingClientRect();
       if (n.top < bajo - 1 || n.bottom > innerHeight || (x && Math.min(x.bottom, x.top + 60) > innerHeight)) nav.scrollIntoView({ block: 'start', behavior: REDUCIR.matches ? 'auto' : 'smooth' });
@@ -1737,6 +1738,7 @@ const TALLER_TZ = (() => {
     // «Pasos del trazado» y los botones quedaban debajo de la barra fija «Paso a paso · Cómo leerlo · Fotos». scroll-padding-top
     // ya suma la cabecera, el dibujo fijo y esa barra.
     const verTexto = foco => requestAnimationFrame(() => requestAnimationFrame(() => {
+      if (!$('sig') || !$('paso-t') && !$('steph')) return;   // ya no se está en Trazar
       const t = $('steph'), nav = $('sig').parentNode, x = $('stept').getBoundingClientRect(), n = nav.getBoundingClientRect();
       const bajo = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
       if (n.top < bajo - 1 || n.bottom > innerHeight || Math.min(x.bottom, x.top + 60) > innerHeight) nav.scrollIntoView({ block: 'start', behavior: REDUCIR.matches ? 'auto' : 'smooth' });

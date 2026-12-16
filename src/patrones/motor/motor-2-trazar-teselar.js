@@ -98,9 +98,11 @@
             <button id="como-div" class="mt" style="width:100%" hidden>📐 Cómo dividir la circunferencia${{ 8: ' en ocho partes', 10: ' en diez partes', 12: ' en doce partes' }[pat.div] || ''}</button>
             ${pat.div ? `<details class="mt div-exacta"><summary>${FAMILIAS.division(pat.div).exacta ? '✅' : '≈'} ¿Se divide en ${pat.div} partes de forma exacta?</summary><p style="margin:6px 0 0">${FAMILIAS.division(pat.div).texto}</p><p class="muted" style="margin:6px 0 0">Con compás y regla salen exactas 3, 4, 5, 6, 8, 10, 12, 15, 16, 17, 20… partes; nunca 7, 9, 11, 13 o 14.</p></details>` : ''}
             ${TACTIL ? '<p class="muted" style="margin:8px 0 0">También puedes deslizar el dibujo a un lado o al otro.</p>' : ''}
+            <div class="ops mt"><button type="button" class="tz-taller-b" id="tz-taller"><svg class="ic-taller" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>Dibujo a pantalla completa</button></div>
+            ${TACTIL ? '<p class="muted" style="margin:4px 0 0">Con el móvil en horizontal se abre solo; toca el dibujo para pasar de paso.</p>' : ''}
             ${repasoDe(pat)}
           </section>
-          <section class="tarj" id="ley-t"><h3 style="margin-top:0">Cómo leer el dibujo</h3>
+          <section class="tarj" id="ley-t"><details class="ley-pleg"><summary>Cómo leer el dibujo</summary>
             <ul class="leyenda">
               <li><svg viewBox="0 0 34 16" aria-hidden="true"><line x1="0" y1="8" x2="34" y2="8" stroke="var(--d-cons)" stroke-width="1"/></svg>Líneas de lápiz ya trazadas (finas y grises)</li>
               <li><svg viewBox="0 0 34 16" aria-hidden="true"><line x1="0" y1="8" x2="34" y2="8" stroke="var(--d-tinta)" stroke-width="3"/></svg>Tramos ya repasados con rotulador (gruesos)</li>
@@ -109,7 +111,7 @@
               <li><svg viewBox="0 0 34 16" aria-hidden="true"><circle cx="17" cy="8" r="7" fill="none" stroke="var(--d-marca)" stroke-width="2"/><circle cx="17" cy="8" r="2" fill="var(--d-marca)"/></svg>Dónde pinchar el compás</li>
               <li><svg viewBox="0 0 34 16" aria-hidden="true"><rect x="12" y="3" width="10" height="10" fill="var(--d-marca)"/></svg>Dónde empieza o acaba un tramo de rotulador</li>
               ${suelto(pat) ? '' : '<li><svg viewBox="0 0 34 16" aria-hidden="true"><line x1="0" y1="8" x2="34" y2="8" stroke="var(--d-marca)" stroke-width="1.5" stroke-dasharray="4 3"/></svg>Borde de la pieza que se repite (a rayas)</li>'}
-            </ul>
+            </ul></details>
             <label class="fila mt"><input type="checkbox" id="ver-med"> Medidas en cm sobre el dibujo (para tu papel)</label>
             <label class="fila mt" id="fila-lapiz" hidden><input type="checkbox" id="ver-lapiz"> Ver las líneas de lápiz</label>
             <label class="fila" id="fila-hecho" hidden><input type="checkbox" id="hecho-papel"> Lo he dibujado en papel</label>
@@ -215,13 +217,15 @@
       const n = Math.max(0, Math.min(NT(), pos + d)); if (n === pos) return; pos = n; pintar(d > 0);
       verTexto(foco);
     };
-    // Que el texto del paso nuevo quede a la vista (bajo el dibujo fijo)
-    const verTexto = foco => {
-      const t = $('paso-t'), r = t.getBoundingClientRect(), fijo = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--fijo')) || 0;
-      const x = $('paso-txt') && $('paso-txt').getBoundingClientRect(); /* 3.99.1: con «Anterior/Siguiente» encima del título, que también se vea el principio del texto */
-      if (r.top < (cab.offsetHeight + fijo) || r.bottom > innerHeight || (x && Math.min(x.bottom, x.top + 60) > innerHeight)) t.scrollIntoView({ block: 'start', behavior: REDUCIR.matches ? 'auto' : 'smooth' });
+    // Que el paso nuevo quede a la vista (bajo el dibujo fijo). 5.5 · Con «Anterior/Siguiente» encima del título, lo que se deja a la
+    // vista son los botones: antes se bajaba hasta el título y los botones quedaban tapados por el dibujo fijo y la barra de pestañas.
+    const verTexto = foco => requestAnimationFrame(() => requestAnimationFrame(() => {
+      if (!$('sig') || !$('paso-t') && !$('steph')) return;   // ya no se está en Trazar
+      const t = $('paso-t'), nav = $('sig').parentNode, n = nav.getBoundingClientRect(), bajo = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
+      const x = $('paso-txt') && $('paso-txt').getBoundingClientRect();
+      if (n.top < bajo - 1 || n.bottom > innerHeight || (x && Math.min(x.bottom, x.top + 60) > innerHeight)) nav.scrollIntoView({ block: 'start', behavior: REDUCIR.matches ? 'auto' : 'smooth' });
       if (foco) t.focus({ preventScroll: true });
-    };
+    }));
     $('ant').onclick = () => ir(-1); $('sig').onclick = () => ir(1);
     $('como-div').onclick = () => { dv = 0; pintar(true); verTexto(true); };
     let x0 = null, y0 = null;
@@ -229,6 +233,7 @@
     lz.addEventListener('touchend', e => { if (x0 == null || lz.classList.contains('ampliado')) return; const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0; x0 = null; if (Math.abs(dx) > 50 && Math.abs(dx) > 1.5 * Math.abs(dy)) ir(dx < 0 ? 1 : -1); }, { passive: true });
     teclas = e => { if (pantalla !== 'trazar' || document.querySelector('.dlg:not([hidden])') || (document.activeElement && document.activeElement.closest && document.activeElement.closest('[role=tablist]')) || /INPUT|SELECT|TEXTAREA/.test((document.activeElement || {}).tagName)) return; if (e.key === 'ArrowRight') { ir(1); e.preventDefault(); } else if (e.key === 'ArrowLeft') { ir(-1); e.preventDefault(); } };
     pintar(false);
+    TALLER_TZ.enlazar({ dibujo: () => $('dib'), titulo: () => $('paso-t'), cuenta: () => $('paso-n'), ant: () => $('ant'), sig: () => $('sig') });   // 5.5
   }
   let teclas = null; addEventListener('keydown', e => teclas && teclas(e));
 

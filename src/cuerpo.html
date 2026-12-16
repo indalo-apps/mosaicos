@@ -57,6 +57,7 @@
   <p class="hint"><button class="linkbtn" id="glo-aprender">📖 Glosario de términos</button></p>
 </section>
 <section id="v-alicatados" class="vista" aria-labelledby="titulo" hidden>
+  <div class="gal-ops" id="gal-ops"><div class="ops vista-lista" role="group" id="gal-vista" aria-label="Ver la lista como"><button type="button" data-gv="lista">☰ Lista</button><button type="button" data-gv="cuadricula">▦ Cuadrícula</button></div><div class="ops vista-lista" role="group" id="gal-orden" aria-label="Ordenar"><button type="button" data-go="libro">Orden del libro</button><button type="button" data-go="nivel">De fácil a difícil</button></div></div>
   <nav class="galeria" id="galeria" aria-label="Elige el alicatado"></nav>
 </section>
 <section id="v-recorrido" class="vista" aria-labelledby="titulo" hidden>
@@ -109,6 +110,7 @@
 <section id="v-buscar" class="vista" aria-labelledby="titulo" hidden>
   <label class="bus-campo" for="bus-q"><span id="bus-etq">Nombre, lugar o ciudad</span><input type="search" id="bus-q" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"></label>
   <div class="ops bus-filtros" role="group" aria-label="Mostrar" id="bus-filtros"></div>
+  <div class="ops bus-filtros bus-nivel" role="group" aria-label="Nivel" id="bus-niveles"></div>
   <p class="muted" id="bus-n" role="status" aria-live="polite"></p>
   <ul class="lista-c lista-bus" id="lista-buscar"></ul>
   <div class="vacio" id="bus-vacio" hidden></div>

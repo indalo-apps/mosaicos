@@ -392,7 +392,23 @@
   // 3.51 · La primera vez, por el dibujo (Trazar), no por las medidas: «Tu papel» queda para la obra o para Calcar
   const entrada = p => { const q = EST.p[p.id]; return q && q.plan === 'obra' && !q.tam ? 'proyecto' : 'trazar'; };
   // ---------- Un patrón ----------
-  let pantalla = null;
+  let pantalla = null, volverObra = null, porEtapas = false;   // porEtapas: se ha cambiado de etapa con los botones de arriba (entonces no sale «Volver a Obra»)
+  // 5.4 · La descripción del patrón: abierta la primera vez; luego, plegada en «Sobre este patrón» (se recuerda si se abre)
+  function introTrazar(pat) {
+    const L = deLibro(pat), t = pat.intro ? esc(pat.intro) : L ? (L.resumen || L.intro) /* 5.0: el texto del libro; 5.4: sin «Es el alicatado de las páginas…», que ya dice la cabecera */ : '';
+    if (!t) return '';
+    const s = EST.p[pat.id] = EST.p[pat.id] || {}, primera = !s.introVista; s.introVista = 1;
+    return primera ? `<p class="intro">${t}</p>` : `<details class="intro-pl" id="intro-pl"${EST.introPlegada === false ? ' open' : ''}><summary>${tx('Sobre este patrón', 'About this pattern')}</summary><p class="intro">${t}</p></details>`;
+  }
+  // 5.4 · «Quiero dibujar» también en la ficha de cada patrón (la misma lista que el buscador y «Mis dibujos» de la portada)
+  const QUIERO_P = { k: 'mosaicos-quiero-v1',
+    L() { try { const g = JSON.parse(localStorage.getItem(this.k) || '[]'); return Array.isArray(g) ? g.filter(x => typeof x === 'string') : []; } catch (e) { return []; } },
+    tiene(h) { return this.L().includes(h); },
+    cambia(h) { const L = this.L(), i = L.indexOf(h); if (i < 0) L.push(h); else L.splice(i, 1); try { localStorage.setItem(this.k, JSON.stringify(L)); } catch (e) { } return i < 0; } };
+  const hQuiero = pat => COL.deMosaicos ? '#a/' + pat.id : COL.pagina + '#e/' + pat.id;
+  // El marcapáginas, como en el buscador: solo el icono (relleno si está apartado), con su nombre para el lector de pantalla
+  const quieroHTML = on => `<svg class="ic-q" viewBox="0 0 24 24" width="24" height="24" fill="${on ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 3h10v18l-5-4-5 4z"/></svg>`;
+  const botonQuiero = pat => { const on = QUIERO_P.tiene(hQuiero(pat)); return `<button type="button" class="quiero-pat" id="quiero-pat" aria-pressed="${on}" aria-label="${tx('Quiero dibujar', 'Want to draw')}: ${esc(pat.nombre)}" title="${tx('Quiero dibujar', 'Want to draw')}">${quieroHTML(on)}</button>`; };
   // 3.34 · Con la obra, una línea bajo las etapas dice en cuál estás y cuál sigue; sin ella, un enlace para empezar una obra para colgar
   function progresoObra(pat, etapa, ET) {
     const pr = $('prog'); if (!pr) return;
@@ -418,18 +434,23 @@
     EST.ultimo = { id: pat.id, etapa }; if (COL.libros) EST.libro = pat.libro || 1; guardar();
     resumir({ h: '#e/' + pat.id + '/' + etapa, nombre: pat.nombre, etapa });
     // Orden del trabajo en papel (3.10): elegir la hoja, trazar, teselar con papel cebolla, calcar al papel de acuarela y pintar
+    // 5.4 · Si se llega a otra etapa desde Obra (sus botones «Ir ›» o «Planificar el cuadro»), arriba sale «‹ Volver a Obra»
+    if (etapa === 'obra' || porEtapas || (pantalla && pantalla !== etapa && pantalla !== 'obra')) volverObra = null; else if (pantalla === 'obra') volverObra = pat.id;
     const ET = [['proyecto', 'Tu papel'], ['trazar', 'Trazar'], ...(suelto(pat) ? [] : [['teselar', tx('Teselar', 'Tile') /* 5.2: en inglés, corto (antes «Tessel-late» partido) */]]), ['papel', 'Calcar'], ['colorear', 'Pintar'], ['obra', 'Obra']];
     const HE = etapasHechas(pat);
     main.innerHTML = `
-      ${COL.deMosaicos ? `<div class="ficha-m"><h1>${esc(pat.nombre)}<span class="sub"><a class="mapa-l" href="https://www.google.com/maps/search/?api=1&amp;query=${encodeURIComponent(pat.lugar + ', ' + pat.ciudad)}" target="_blank" rel="noopener">${esc(pat.lugar)}, ${esc(pat.ciudad)}<span class="sr-only"> (ver en Google Maps)</span></a> · ${esc(COL.fechaFicha(pat))}</span></h1></div>` : `<div class="ficha">${mini(pat)}<div><h1>${esc(pat.nombre)}</h1><a class="mapa" href="https://www.google.com/maps/search/?api=1&amp;query=${encodeURIComponent(pat.lugar + ', ' + pat.ciudad)}" target="_blank" rel="noopener"><span class="pin" aria-hidden="true"><svg class="ic-l" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg></span><span><u>${esc(pat.lugar)}, ${esc(pat.ciudad)}</u> · ${esc(COL.fechaFicha(pat))}<span class="sr-only"> (ver en Google Maps)</span></span></a></div></div>`}
+      <div class="ficha">${mini(pat)}<div><h1>${esc(pat.nombre)}</h1><div class="ficha-fila"><a class="mapa" href="https://www.google.com/maps/search/?api=1&amp;query=${encodeURIComponent(pat.lugar + ', ' + pat.ciudad)}" target="_blank" rel="noopener"><span class="pin" aria-hidden="true"><svg class="ic-l" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg></span><span><u>${esc(pat.lugar)}, ${esc(pat.ciudad)}</u> · ${esc(COL.fechaFicha(pat))}<span class="sr-only"> (${tx('ver en Google Maps', 'see on Google Maps')})</span></span></a></div></div>${botonQuiero(pat)}</div>
       <div class="etapas" role="tablist" aria-label="Etapas">${ET.map(([k, t], i) => `<button role="tab" id="et-${k}" aria-controls="etapa" aria-selected="${k === etapa}" tabindex="${k === etapa ? 0 : -1}" data-et="${k}"${HE[k] ? ' class="hecha"' : ''}><span class="n" aria-hidden="true">${HE[k] ? '✓' : i + 1}</span>${t}${HE[k] ? `<span class="sr-only"> (${tx('hecha', 'done')})</span>` : ''}</button>`).join('')}</div>
-      ${etapa === 'trazar' && (pat.intro || deLibro(pat)) ? `<p class="intro">${pat.intro ? esc(pat.intro) : deLibro(pat).intro /* 5.0: el texto del libro (lleva <em> con el título) */}</p>` : ''}
+      ${etapa === 'trazar' ? introTrazar(pat) : ''}
       ${planObra(pat) ? '<p class="muted prog" id="prog" role="status"></p>' : ''}
       <div id="etapa" role="tabpanel" aria-labelledby="et-${etapa}"></div>
       ${planObra(pat) ? '' : '<p class="muted prog prog-pie" id="prog"></p>'}`;
+    if (volverObra === pat.id && etapa !== 'obra') { main.querySelector('.etapas').insertAdjacentHTML('afterend', `<p class="volver-obra"><button type="button" class="btn-pill" id="volver-obra">‹ ${tx('Volver a Obra', 'Back to Artwork')}</button></p>`); $('volver-obra').onclick = () => { history.replaceState(null, '', '#e/' + pat.id + '/obra'); verEstrella(pat, 'obra'); main.querySelector('[aria-selected="true"]').focus(); }; }
+    { const iq = $('intro-pl'); if (iq) iq.addEventListener('toggle', () => { EST.introPlegada = !iq.open; guardar(); }); }
+    { const bq = $('quiero-pat'); if (bq) bq.onclick = () => { const on = QUIERO_P.cambia(hQuiero(pat)); bq.setAttribute('aria-pressed', on); bq.innerHTML = quieroHTML(on); anunciar(on ? tx('Apartado en «Quiero dibujar».', 'Set aside in “Want to draw”.') : tx('Quitado de «Quiero dibujar».', 'Removed from “Want to draw”.')); }; }
     progresoObra(pat, etapa, ET); // 3.92: «Empezar de cero» ya no va bajo las etapas (está en «Tu papel › Más»)
     // Alicatados (adaptador): Trazar sigue en Mosaicos, con los pasos del libro
-    main.querySelectorAll('[data-et]').forEach(b => b.onclick = () => { if (b.dataset.et !== etapa) { history.replaceState(null, '', '#e/' + pat.id + '/' + b.dataset.et); verEstrella(pat, b.dataset.et); main.querySelector('[aria-selected="true"]').focus(); } });
+    main.querySelectorAll('[data-et]').forEach(b => b.onclick = () => { if (b.dataset.et !== etapa) { history.replaceState(null, '', '#e/' + pat.id + '/' + b.dataset.et); porEtapas = true; try { verEstrella(pat, b.dataset.et); } finally { porEtapas = false; } main.querySelector('[aria-selected="true"]').focus(); } });
     main.querySelector('.etapas').addEventListener('keydown', e => { const B = [...main.querySelectorAll('[data-et]')], i = B.indexOf(document.activeElement); if (i < 0) return; const j = { ArrowRight: (i + 1) % B.length, ArrowLeft: (i + B.length - 1) % B.length, Home: 0, End: B.length - 1 }[e.key]; if (j == null) return; e.preventDefault(); B[j].focus(); });
     pantalla = etapa; llenarMinis();
     if (etapa === 'trazar') { if (deLibro(pat)) trazarLibro(pat, deLibro(pat)); else trazar(pat); } else if (etapa === 'teselar') teselar(pat); else if (etapa === 'colorear') colorear(pat); else if (etapa === 'obra') obra(pat, 'obra'); else if (etapa === 'proyecto') proyecto(pat); else papel(pat, 'calcar');
@@ -480,6 +501,7 @@
   function mapaExportar(pat, etapa) {
     const pn = $('pp-exportar'); if (!pn || pn.querySelector('#exp-mapa')) return;
     const L = MAPA_EXP.filter(([k]) => k !== etapa);
+    { const a = MAPA_EXP.find(([k]) => k === etapa); if (a) pn.insertAdjacentHTML('afterbegin', `<p class="exp-aqui">${tx('Desde aquí', 'From here')}: ${esc(tx(...a[3]))}. <a href="#exp-mapa">${tx('Lo demás, en otras etapas ↓', 'The rest, in other stages ↓')}</a></p>`); }
     pn.insertAdjacentHTML('beforeend', `<section class="tarj" id="exp-mapa"><h2 style="margin-top:0">${tx('Exportar desde otras etapas', 'Export from other stages')}</h2>
             <ul class="exp-mapa">${L.map(([k, , n, q]) => `<li><button type="button" data-exp="${k}"><b>${tx(...n)} ›</b><span>${tx(...q)}</span></button></li>`).join('')}</ul></section>`);
     pn.querySelectorAll('[data-exp]').forEach(b => b.onclick = () => {

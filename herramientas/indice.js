@@ -125,7 +125,7 @@ const L = [];
 const poner = (col, pag, h, p) => {
   const lugares = lugaresDe(p), principal = lugares[0], F = FAMILIAS.de(p);
   L.push({ col, h: pag + h, id: p.id, nombre: p.nombre, lugar: p.lugar, ciudad: principal?.ciudad || p.ciudad,
-    fam: F.clave, lugares, ...(principal ? { ll: principal.ll } : {}), ...(col === 'Estrellas' && p.fecha ? { fecha: String(p.fecha) } : {}) });
+    fam: F.clave, lugares, ...(principal ? { ll: principal.ll } : {}), ...(col === 'Estrellas' && p.fecha ? { fecha: String(p.fecha) } : {}), ...(col === 'Estrellas' || col === 'Rosetas' ? { niv: p.dificultad || p.nivel || 1 } : {}) });   // 5.4: el nivel (1 fácil, 2 media, 3 difícil), para el buscador; el de los alicatados se calcula en la portada
 };
 EST.forEach(p => poner('Estrellas', 'estrellas.html', '#e/' + p.id, p));
 ROS.forEach(p => poner('Rosetas', 'rosetas.html', '#e/' + p.id, p));

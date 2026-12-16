@@ -1204,10 +1204,10 @@ DIBUJO.colorear = function (o) {
   }
   const pulsada = () => Object.keys(st.colores).length > 0 && st.giro != null;
   function girar(n) {
-    if (PALETAS[pal].porGrupo) { const PG = PALETAS[pal].porGrupo; st.giro = 0; recordar(); st.colores = {}; caras.forEach((x, k) => st.colores[k] = aPintura(PG[x.g] || PG[0])); ponJunta(null); guardar(); muestras(); pintar(); $('girar').disabled = true; return 1; }
+    if (PALETAS[pal].porGrupo) { const PG = PALETAS[pal].porGrupo; st.giro = 0; recordar(); st.colores = {}; caras.forEach((x, k) => st.colores[k] = aPintura(PG[x.g] || PG[0])); ponJunta(null); guardar(); muestras(); pintar(); barajable(false); return 1; }
     const L = repartos(pal); st.giro = ((n % L.length) + L.length) % L.length;
     recordar(); st.colores = colores(L[st.giro]); ponJunta(pal); guardar(); muestras(); pintar();
-    $('girar').disabled = L.length < 2;
+    barajable(L.length >= 2);
     return L.length;
   }
   // Combinación al azar: pocos colores de la paleta repartidos por grupos de piezas; así aparecen figuras nuevas
@@ -1226,6 +1226,9 @@ DIBUJO.colorear = function (o) {
     elegir(p);
     const est = estado(pal); anunciar(`${T.pintada} con la paleta ${nomPal(pal)}. ${textoEstado(est).replace(/^[✓✗] /, '')}. Puedes deshacerlo.`);
   };
+  // Kit 1.23 (Mosaicos 5.4): «Barajar» se oculta cuando no hay nada que barajar (paletas con un color fijo por pieza, como las
+  // del zócalo, o con un solo color), en lugar de salir en gris sin decir por qué
+  function barajable(si) { const g = $('girar'); g.disabled = !si; g.hidden = !si; }
   $('girar').onclick = () => { const t = girar(pulsada() ? st.giro + 1 : 0); $('col-msg').textContent = `${nomPal(pal)}: combinación ${st.giro + 1} de ${t}.`; };
   // kit 1.18 · «Otras de mis pinturas»: la paleta «Con mis pinturas» con otras de tu caja
   $('otras-mias').onclick = () => { st.miasSem = (st.miasSem || 0) + 1; girar(0); const c = cDe(pal).slice(1).map(x => x[0]); $('col-msg').textContent = `Con mis pinturas: ${c.join(', ')}.`; anunciar($('col-msg').textContent); };
@@ -1480,7 +1483,7 @@ DIBUJO.colorear = function (o) {
       const fm = imgOp(), b = await DIBUJO.imagen(im.cuerpo, im.vb, { trazo: im.trazo, jpg: fm.jpg, transparente: fm.transparente }); $('col-msg').textContent = await DIBUJO.entregar(b, im.nombre.replace(/\.png$/i, '.' + fm.ext)); } catch (e) { $('col-msg').textContent = 'No se ha podido crear la imagen.'; }
   };
   $('a-papel').onclick = () => { location.hash = o.papel; };
-  listaPaletas(); $('girar').disabled = U().n < 2; muestras(); pintar();
+  listaPaletas(); barajable(U().n >= 2); muestras(); pintar();
   return { pintar, deseleccionar() { sel = -1; aqui = null; } };
 };
 // kit 1.10 · Las pinturas con las que está pintado un dibujo, en una línea (para la cartela): «Van Gogh: 506 · Ultramar oscuro, …»

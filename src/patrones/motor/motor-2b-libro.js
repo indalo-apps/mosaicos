@@ -26,9 +26,10 @@
         <div class="panel">
           <section class="tarj" aria-labelledby="steph">
             ${hayB ? `<div class="ops metodo" id="metodo" role="group" aria-label="${tr('Método de trazado', 'Drawing method')}"><button type="button" data-met="A">📐 ${tr('Con compás', 'With compass')}</button><button type="button" data-met="B">▦ ${tr('Con cuadrícula', 'With a grid')}</button></div>` : ''}
+            <!-- 5.4: «Anterior / Empezar» arriba, como en Estrellas y Rosetas (antes, bajo el texto del paso y fuera de la pantalla en el iPhone) -->
+            <div class="nav"><button id="ant">‹ ${tr('Anterior', 'Previous')}</button><button class="prim" id="sig"></button></div>
             <p class="dots-tit" id="dots-tit">${tr('Pasos del trazado', 'Drawing steps')}</p><div class="dots" id="dots" role="group" aria-labelledby="dots-tit"></div>
             <div aria-live="polite" aria-atomic="true"><p class="cuenta" id="stepn"></p><h2 id="steph" tabindex="-1"></h2><p class="texto-paso" id="stept"></p><p class="tip muted" id="stepc"></p></div>
-            <div class="nav"><button id="ant">‹ ${tr('Anterior', 'Previous')}</button><button class="prim" id="sig"></button></div>
             <div class="comprueba mt" id="stepok" hidden></div>
             <div class="ops mt" id="tinta-ops"><button type="button" id="tinta-on" aria-pressed="false">🖋 ${tr('Entintar', 'Inking')}</button></div>
             <div class="tinta-panel mt" id="tinta-panel" hidden></div>
@@ -65,7 +66,9 @@
     }
     function objetivoSvg() {
       const mod = vistaObj === 'modulo', pal = Object.values(P.paletas)[0], [vx, vy, vw, vh] = P.vistas[mod ? 'mod' : '2x2'];
-      let s = LIBRO.renderLazo(LIBRO.datos(P), { x0: vx, y0: vy, w: vw, h: vh, cols: pal.cols, over: {}, ribbon: pal.ribbon, outline: pal.outline, rw: P.rw, ow: P.ow, interlace: P.tipo !== 'mosaico' }).replace('<svg ', '<svg style="pointer-events:none" ');
+      let s = LIBRO.renderLazo(LIBRO.datos(P), { x0: vx, y0: vy, w: vw, h: vh, cols: pal.cols, over: {}, ribbon: pal.ribbon, outline: pal.outline, rw: P.rw, ow: P.ow, interlace: P.tipo !== 'mosaico' }).replace('<svg ', '<svg style="pointer-events:none" ')
+      // 5.4 · El mosaico llena el cuadro del dibujo (antes, apaisado, dejaba dos bandas vacías arriba y abajo); el módulo se ve entero
+      if (!mod) s = s.replace('preserveAspectRatio="xMidYMid meet"', 'preserveAspectRatio="xMidYMid slice"');
       // «Módulo»: la pieza mínima que se repite, grande, con su contorno a rayas
       if (mod) { const i = s.lastIndexOf('</svg>'); s = s.slice(0, i) + `<rect x="0" y="0" width="${vw + 2 * vx}" height="${vh + 2 * vy}" fill="none" stroke="#c0392b" stroke-width="2" stroke-dasharray="6 4" vector-effect="non-scaling-stroke"/>` + s.slice(i); }
       return `<div class="fade">${s}</div>`;

@@ -13,8 +13,8 @@ let mal = 0; const ok = (c, t) => { console.log((c ? '✓ ' : '✗ ') + t); if (
   const cab = () => p.evaluate(() => {
     const c = document.getElementById('cab'), vis = x => x.offsetParent !== null;
     const B = [...c.querySelectorAll('a,button')].filter(vis).map(x => ({ t: (x.textContent.trim() || x.getAttribute('aria-label') || '').replace(/^‹\s*/, ''), w: Math.round(x.getBoundingClientRect().width), h: Math.round(x.getBoundingClientRect().height) }));
-    const h1 = [...document.querySelectorAll('h1')].find(vis), sub = h1 && h1.querySelector('.sub'), et = document.querySelector('.etapas');
-    return { B, alto: Math.round(c.getBoundingClientRect().height), h1: h1 && getComputedStyle(h1).fontSize, sub: sub && sub.textContent, subFs: sub && getComputedStyle(sub).fontSize, mapa: !!(sub && sub.querySelector('a.mapa-l')), etY: et && Math.round(et.getBoundingClientRect().top) };
+    const h1 = [...document.querySelectorAll('h1')].find(vis), sub = h1 && (h1.querySelector('.sub') || document.querySelector('.ficha a.mapa'))  /* 5.4: la ficha común (lugar con icono) */, et = document.querySelector('.etapas');
+    return { B, alto: Math.round(c.getBoundingClientRect().height), h1: h1 && getComputedStyle(h1).fontSize, sub: sub && sub.textContent, subFs: sub && getComputedStyle(sub).fontSize, mapa: !!(sub && (sub.matches('a.mapa') || sub.querySelector('a.mapa-l'))), etY: et && Math.round(et.getBoundingClientRect().top) };
   });
   await ir('index.html#a/zaguan/trazar'); const T = await cab();
   await ir('alicatados.html#e/zaguan/colorear'); const A = await cab();

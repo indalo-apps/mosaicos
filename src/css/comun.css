@@ -375,7 +375,8 @@ button.acceso{font:inherit;text-align:left;cursor:pointer;width:100%}
 @media print{.barra-inf{display:none}}
 body.con-barra .ik-banner,body.con-barra .aviso-guardar{bottom:calc(78px + env(safe-area-inset-bottom))}
 /* 3.94 · Listas de Estrellas y Rosetas más cortas: el lugar en una línea y el dibujo algo menor en el móvil; y la vista en cuadrícula */
-@media (max-width:560px){.galeria .tarjeta .lugar{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}}
+/* 5.4 · El lugar, entero (hasta dos líneas), como en el Alcázar y la Alhambra */
+@media (max-width:560px){.galeria .tarjeta .lugar{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}}
 .vista-lista{margin:10px 0 0}
 .galeria.cuadricula{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
 .galeria.cuadricula .tarjeta{grid-template-columns:1fr;text-align:center;justify-items:center;gap:6px;padding:10px 8px}
@@ -553,3 +554,45 @@ body:has(#materia[open]){overflow:hidden}
 /* 4.4 · El icono del lugar en la ficha, del tamaño de la letra */
 .ficha .pin svg.ic-l,.ficha-m .pin svg.ic-l,.pin svg.ic-l{width:1.05em;height:1.05em;background:none;border:0;border-radius:0;box-shadow:none}
 #cab a#btn-glo.btn-pill{border-color:transparent;background:transparent}
+
+/* ===== 5.4 ===== */
+/* 3 · Trazar de los alicatados: el dibujo centrado (la misma franja a los dos lados); el zoom cabe en la franja de abajo, sin pisar el
+   dibujo. En las demás etapas la franja sigue a la izquierda, porque allí el zoom no tiene otro sitio (regla de la 3.92) */
+.cz-libro>#lz:has(>.zoom-ui):not(:has(>.sobre)){padding-left:32px;padding-right:32px;padding-bottom:54px}
+/* 2 · iPad y ordenador: el dibujo cabe en la pantalla al abrir la etapa (antes, en horizontal, se cortaba por abajo) */
+@media (min-width:761px){.cz>.lienzo svg.dib,.cz-libro #tzsvg svg{max-height:max(360px,calc(100dvh - var(--cab,60px) - 260px));width:auto;max-width:100%;margin:0 auto}}
+/* 14 · Las etapas, con letra algo mayor en el móvil */
+@media (max-width:560px){.etapas button{font-size:min(calc(14px * var(--esc,1)),17px)}}
+@media (max-width:370px){.etapas button{font-size:min(calc(13px * var(--esc,1)),16px)}}
+/* 10 · Una sola ficha en las tres páginas: miniatura, nombre y lugar con icono; al lado, «Quiero dibujar» */
+.ficha:has(>.quiero-pat){grid-template-columns:64px minmax(0,1fr) 44px}
+@media (max-width:560px){main .ficha:has(>.quiero-pat){grid-template-columns:48px minmax(0,1fr) 44px;column-gap:10px}main .ficha:has(>.quiero-pat)>svg,main .ficha:has(>.quiero-pat)>img{width:48px;height:48px}main .ficha .mapa{min-height:36px}}
+#cab-info .ficha:has(>.quiero-pat),.ficha:has(>.quiero-pat){column-gap:12px}
+.ficha>.quiero-pat{width:44px;height:44px;min-height:44px;padding:0;display:grid;place-items:center;align-self:start;border-radius:50%;border:1px solid var(--line);background:var(--btn,var(--card));color:var(--ink)}
+.ficha>.quiero-pat svg.ic-q{width:22px;height:22px;background:none;border:0;border-radius:0;box-shadow:none}
+.ficha>.quiero-pat[aria-pressed="true"]{border:2px solid var(--accent);color:var(--accent)}
+/* 1 · La descripción plegada desde la segunda visita */
+.intro-pl{margin:0 0 8px}.intro-pl>summary{min-height:44px;display:flex;align-items:center;cursor:pointer;color:var(--accent);font-weight:600}
+.intro-pl .intro{margin-top:0}
+/* 5 · «Volver a Obra», si se ha llegado desde Obra */
+.volver-obra{margin:0 0 8px}
+.volver-obra .btn-pill{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:var(--r-xl,22px);border:1px solid var(--line);background:var(--btn,var(--card));color:var(--ink);font:600 calc(15px * var(--esc,1)) "Alegreya Sans",system-ui,sans-serif}
+/* 4 · En cada «Exportar», arriba, qué se guarda desde esa etapa */
+.exp-aqui{margin:0 0 10px;font-size:calc(15px * var(--esc,1))}
+/* 11 · Tarjetas de Estrellas y Rosetas como las del Alcázar: el nivel, más grande */
+.galeria .tarjeta .datos{font-size:calc(15px * var(--esc,1))}
+/* 12 · Estrellas: el selector de libro, en botones redondeados de una línea (antes parecían dos tarjetas); el elegido, con borde grueso y ✓ como las paletas (4.2) */
+.libros-sel{display:flex;flex-wrap:wrap;gap:6px}
+.libros-sel button{flex-direction:row;align-items:center;gap:6px;min-height:44px;padding:6px 16px;border-radius:var(--r-xl,22px)}
+.libros-sel .lb-c::before{content:"· "}
+/* 7 · Alcázar y Alhambra: lista o cuadrícula, y orden del libro o por nivel */
+.gal-ops{display:flex;flex-wrap:wrap;gap:8px 16px;margin:0 0 12px}
+#v-alicatados .galeria.cuadricula{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+#v-alicatados .galeria.cuadricula .pat{grid-template-columns:1fr;text-align:center;justify-items:center;gap:6px;padding:10px 8px}
+#v-alicatados .galeria.cuadricula .pat>svg,#v-alicatados .galeria.cuadricula .pat>.mini-hueco{width:100%;height:auto;max-width:150px;aspect-ratio:1}
+#v-alicatados .galeria.cuadricula .pat small,#v-alicatados .galeria.cuadricula .pat .pat-datos,#v-alicatados .galeria.cuadricula .pat .pat-hecho{display:none}
+#v-alicatados .galeria.cuadricula .pat b{font-size:min(calc(17px * var(--esc,1)),22px)}
+/* 6 · Buscador: filtro por nivel y nivel en cada resultado */
+.bus-nivel{margin-top:8px}
+@media (orientation:landscape) and (max-height:500px){.ficha:has(>.quiero-pat){grid-template-columns:40px minmax(0,1fr) 44px}main .intro-pl{display:none}}
+#gal-ops button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-t);font-weight:700}

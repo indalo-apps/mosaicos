@@ -167,27 +167,36 @@ function estadosIdx(){const M=new Map(),R=resumenCol().dib||{};let E={};
     else{const pag=x.h.split('#')[0],o=(Array.isArray(R[pag])?R[pag]:[]).find(y=>y.id===x.id);if(o){algo=true;pap=!!o.pap;}}
     M.set(x.h,pap?2:algo?1:0);}
   return M;}
-const BUS={q:'',f:'todos'};
+const BUS={q:'',f:'todos',n:0};
+// 5.4 · Nivel de cada patrón (1 fácil, 2 media, 3 difícil): Estrellas y Rosetas lo traen en el índice; los alicatados, como en su lista
+const nivelIdx=x=>x.niv||(x.h.startsWith('#a/')&&PATS[x.id]?dificultad(PATS[x.id])+1:0);
+const NIVELES_BUS=[[0,'Todos los niveles','All levels'],[1,'Fácil','Easy'],[2,'Media','Medium'],[3,'Difícil','Hard']];
+const PUNTOS_NIV=n=>'●'.repeat(n)+'○'.repeat(3-n);
 const FILTROS_BUS=[['todos','Todos','All'],['quiero','Quiero dibujar','Want to draw'],['sin','Sin empezar','Not started'],['medias','A medias','In progress'],['hechos','Terminados','Finished']];
+const pasaNiv=x=>!BUS.n||nivelIdx(x)===BUS.n;
 const pasaBus=(x,f,M)=>f==='todos'||(f==='quiero'?QUIERO.tiene(x.h):M.get(x.h)===({sin:0,medias:1,hechos:2})[f]);
 const textoBus=x=>normalLug([x.nombre,x.lugar,x.ciudad,x.col,COL_IDX(x),x.fecha,...(x.lugares||[]).map(l=>l.ciudad+' '+((l.sitio||{}).n||'')+' '+((l.sitio||{}).en||''))].filter(Boolean).join(' '));
 const MARCA_SVG=on=>`<svg class="ic" viewBox="0 0 24 24" width="24" height="24" fill="${on?'currentColor':'none'}" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 3h10v18l-5-4-5 4z"/></svg>`;
 function itemBus(x,M){const on=QUIERO.tiene(x.h),e=M.get(x.h),est=[on&&tr('Quiero dibujarlo','Want to draw'),e===1&&tr('A medias','In progress'),e===2&&tr('Terminado','Finished')].filter(Boolean);
-  return `<li data-h="${esc0(x.h)}"><a href="${x.h}">${imgIdx(x,48)}<span>${esc0(x.nombre)} <span class="mis-col">· ${COL_IDX(x)}</span><small class="idx-l">${esc0(x.lugar||'')}${x.ciudad?' · '+esc0(x.ciudad):''}</small>${est.length?`<small class="idx-l bus-est">${e===2?icono('hecho'):''}${est.join(' · ')}</small>`:''}</span></a><button type="button" class="bus-marca" data-quiero="${esc0(x.h)}" aria-pressed="${on}" aria-label="${tr('Quiero dibujar','Want to draw')}: ${esc0(x.nombre)}" title="${tr('Quiero dibujar','Want to draw')}">${MARCA_SVG(on)}</button></li>`;}
-function pintarBus(){const M=estadosIdx(),P=normalLug(BUS.q.trim()).split(/\s+/).filter(Boolean),porTexto=INDICE.filter(x=>{const t=textoBus(x);return P.every(p=>t.includes(p));});
+  return `<li data-h="${esc0(x.h)}"><a href="${x.h}">${imgIdx(x,48)}<span>${esc0(x.nombre)} <span class="mis-col">· ${COL_IDX(x)}</span><small class="idx-l">${esc0(x.lugar||'')}${x.ciudad?' · '+esc0(x.ciudad):''}</small>${nivelIdx(x)?`<small class="idx-l"><span aria-hidden="true">${PUNTOS_NIV(nivelIdx(x))}</span> ${tr(...NIVELES_BUS[nivelIdx(x)].slice(1))}</small>`:''}${est.length?`<small class="idx-l bus-est">${e===2?icono('hecho'):''}${est.join(' · ')}</small>`:''}</span></a><button type="button" class="bus-marca" data-quiero="${esc0(x.h)}" aria-pressed="${on}" aria-label="${tr('Quiero dibujar','Want to draw')}: ${esc0(x.nombre)}" title="${tr('Quiero dibujar','Want to draw')}">${MARCA_SVG(on)}</button></li>`;}
+function pintarBus(){const M=estadosIdx(),P=normalLug(BUS.q.trim()).split(/\s+/).filter(Boolean),porTexto=INDICE.filter(x=>{const t=textoBus(x);return pasaNiv(x)&&P.every(p=>t.includes(p));});
+  $('bus-niveles').innerHTML=NIVELES_BUS.map(([k,es,en])=>`<button type="button" data-n="${k}" aria-pressed="${BUS.n===k}">${BUS.n===k?icono('hecho'):''}${k?`<span aria-hidden="true">${PUNTOS_NIV(k)}</span> `:''}${tr(es,en)}</button>`).join('');
   $('bus-filtros').innerHTML=FILTROS_BUS.map(([k,es,en])=>`<button type="button" data-f="${k}" aria-pressed="${BUS.f===k}">${BUS.f===k?icono('hecho'):''}${tr(es,en)} <span class="bus-cu">${porTexto.filter(x=>pasaBus(x,k,M)).length}</span></button>`).join('');
   const L=porTexto.filter(x=>pasaBus(x,BUS.f,M));
   $('lista-buscar').innerHTML=L.map(x=>itemBus(x,M)).join('');
   $('bus-n').textContent=L.length===1?tr('1 patrón','1 pattern'):tr(`${L.length} patrones`,`${L.length} patterns`);
   const v=$('bus-vacio');v.hidden=L.length>0;
-  if(!L.length)v.innerHTML=`${icono('lupa','ic vacio-ic')}<p>${BUS.f==='quiero'&&!P.length?tr('Todavía no has apartado ningún patrón. Toca el marcapáginas de un patrón para guardarlo aquí.','You have not set any pattern aside yet. Tap a pattern’s bookmark to keep it here.'):tr('No hay ningún patrón así. Prueba con otra palabra o con «Todos».','No pattern matches. Try another word or “All”.')}</p>${BUS.f!=='todos'||P.length?`<p><button type="button" class="btn-pill" id="bus-limpiar">${tr('Ver todos','Show all')}</button></p>`:''}`;}
+  if(!L.length)v.innerHTML=`${icono('lupa','ic vacio-ic')}<p>${BUS.f==='quiero'&&!P.length?tr('Todavía no has apartado ningún patrón. Toca el marcapáginas de un patrón para guardarlo aquí.','You have not set any pattern aside yet. Tap a pattern’s bookmark to keep it here.'):tr('No hay ningún patrón así. Prueba con otra palabra o con «Todos».','No pattern matches. Try another word or “All”.')}</p>${BUS.f!=='todos'||BUS.n||P.length?`<p><button type="button" class="btn-pill" id="bus-limpiar">${tr('Ver todos','Show all')}</button></p>`:''}`;}
 function buscar(){mostrar('buscar');cab(tr('Buscar un patrón','Find a pattern'),tr(`Los ${INDICE.length} patrones de las cuatro colecciones`,`All ${INDICE.length} patterns in the four collections`),'#inicio','');
-  $('bus-etq').textContent=tr('Nombre, lugar o ciudad','Name, place or city');$('bus-filtros').setAttribute('aria-label',tr('Mostrar','Show'));$('bus-q').value=BUS.q;pintarBus();}
+  $('bus-etq').textContent=tr('Nombre, lugar o ciudad','Name, place or city');$('bus-filtros').setAttribute('aria-label',tr('Mostrar','Show'));$('bus-niveles').setAttribute('aria-label',tr('Nivel','Level'));$('bus-q').value=BUS.q;pintarBus();}
 function quieroMis(){const M=estadosIdx(),L=INDICE.filter(x=>QUIERO.tiene(x.h)),s=$('quiero-mis');s.hidden=!L.length;
   $('quiero-mis-t').textContent=tr('Quiero dibujar','Want to draw');$('lista-quiero').innerHTML=L.map(x=>itemBus(x,M)).join('');}
 $('bus-q').addEventListener('input',e=>{BUS.q=e.target.value;pintarBus();});
+$('bus-niveles').addEventListener('click',e=>{const b=e.target.closest('[data-n]');if(!b)return;BUS.n=+b.dataset.n;pintarBus();const n=$('bus-niveles').querySelector(`[data-n="${BUS.n}"]`);if(n)n.focus();});
+// 5.4 · Al tocar «Buscar un patrón» en la portada, el cursor va ya al campo (en el iPhone, con el teclado abierto: tiene que ser en el mismo toque)
+$('bus-acc').addEventListener('click',e=>{if(e.metaKey||e.ctrlKey||e.shiftKey)return;e.preventDefault();if(location.hash!=='#buscar')history.pushState(null,'','#buscar');buscar();scrollTo(0,0);$('bus-q').focus();});
 $('bus-filtros').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(!b)return;BUS.f=b.dataset.f;pintarBus();const n=$('bus-filtros').querySelector(`[data-f="${BUS.f}"]`);if(n)n.focus();});
-$('v-buscar').addEventListener('click',e=>{if(e.target.closest('#bus-limpiar')){BUS.q='';BUS.f='todos';$('bus-q').value='';pintarBus();$('bus-q').focus();}});
+$('v-buscar').addEventListener('click',e=>{if(e.target.closest('#bus-limpiar')){BUS.q='';BUS.f='todos';BUS.n=0;$('bus-q').value='';pintarBus();$('bus-q').focus();}});
 // El marcapáginas vale igual en el buscador y en «Mis dibujos»: se vuelve a pintar la lista y el foco sigue en el mismo botón
 document.addEventListener('click',e=>{const b=e.target.closest('[data-quiero]');if(!b)return;const h=b.dataset.quiero;QUIERO.cambia(h);
   if(!$('v-buscar').hidden)pintarBus();if(!$('v-mis').hidden)quieroMis();

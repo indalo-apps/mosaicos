@@ -96,3 +96,5 @@ label.fila{min-height:44px}label.fila input[type=checkbox]{width:28px;height:28p
 .prop-l li{display:flex;align-items:center;gap:6px}
 .prop-l i{width:16px;height:16px;border-radius:var(--r-xs,4px);border:1px solid rgba(0,0,0,.25);flex:none}
 .receta{display:block;margin-top:2px}
+/* Kit 1.23 · un botón oculto no se ve aunque su grupo lo ponga en flex */
+.ops>button[hidden]{display:none!important}

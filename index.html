@@ -7,7 +7,7 @@
   Mosaicos con regla y compás (Real Alcázar de Sevilla y la Alhambra)
   © 2026 Carlos Moreno Otto. Todos los derechos reservados.
 -->
-<meta name="app-version" content="5.6.1">
+<meta name="app-version" content="5.7">
 <meta name="theme-color" content="#1f5f5b" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#15191a" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1430,6 +1430,10 @@ details.ley-pleg>summary::after{content:"";width:9px;height:9px;margin-right:6px
 details.ley-pleg[open]>summary::after{transform:rotate(-135deg) translateY(-3px)}
 .cm-lista:not(.todo) .cm-paso:not(.ahora) .cm-tiempo{white-space:nowrap}
 @media (max-width:760px){.lienzo.fijo:has(>.sobre) svg.dib{max-height:calc(44vh - 72px)}}   /* con la fila debajo, el dibujo fijo sigue sin pasar del 44 % de la pantalla */
+/* 5.7 · Zoom dinámico del tamaño de la pieza (En papel) */
+.fila-zoom{display:flex;align-items:center;gap:8px}
+.fila-zoom input[type=range]{flex:1;min-width:0;width:auto;height:44px;margin:0;accent-color:var(--accent)}
+.fila-zoom button{min-width:44px;min-height:44px;font-size:1.25rem;line-height:1;padding:0}
 </style>
 <style>
 /* ===== 3.54 · Utilidades (tamaños de papel, calculadora de módulos, escalador y plantilla a tamaño real) ===== */
@@ -1999,7 +2003,7 @@ function origenMapa(id) {
  </div>
 </div>
 <div class="barra-act" id="barra-act" hidden role="status">Actualizando a la versión nueva…</div>
-<script src="comun/libro.js?r=5.6.1"></script>
+<script src="comun/libro.js?r=5.7"></script>
 <script>
 /* 5.2 · Lacería, pasos, inglés de los alicatados, «Comprueba» y medidas: del archivo común comun/libro.js (el mismo de alicatados.html),
    en vez de una copia dentro de esta página. Sus nombres se sacan aquí como antes. */

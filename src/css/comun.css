@@ -556,8 +556,9 @@ body:has(#materia[open]){overflow:hidden}
 #cab a#btn-glo.btn-pill{border-color:transparent;background:transparent}
 
 /* ===== 5.4 ===== */
-/* 3 · El dibujo centrado: con solo el zoom (sin Deshacer ni los botones de Pintar), la misma franja a los dos lados */
-.lienzo:has(>.zoom-ui):not(:has(>.sobre)){padding-left:32px;padding-right:32px}
+/* 3 · Trazar de los alicatados: el dibujo centrado (la misma franja a los dos lados); el zoom cabe en la franja de abajo, sin pisar el
+   dibujo. En las demás etapas la franja sigue a la izquierda, porque allí el zoom no tiene otro sitio (regla de la 3.92) */
+.cz-libro>#lz:has(>.zoom-ui):not(:has(>.sobre)){padding-left:32px;padding-right:32px;padding-bottom:54px}
 /* 2 · iPad y ordenador: el dibujo cabe en la pantalla al abrir la etapa (antes, en horizontal, se cortaba por abajo) */
 @media (min-width:761px){.cz>.lienzo svg.dib,.cz-libro #tzsvg svg{max-height:max(360px,calc(100dvh - var(--cab,60px) - 260px));width:auto;max-width:100%;margin:0 auto}}
 /* 14 · Las etapas, con letra algo mayor en el móvil */
@@ -565,6 +566,7 @@ body:has(#materia[open]){overflow:hidden}
 @media (max-width:370px){.etapas button{font-size:min(calc(13px * var(--esc,1)),16px)}}
 /* 10 · Una sola ficha en las tres páginas: miniatura, nombre y lugar con icono; al lado, «Quiero dibujar» */
 .ficha:has(>.quiero-pat){grid-template-columns:64px minmax(0,1fr) 44px}
+@media (max-width:560px){main .ficha:has(>.quiero-pat){grid-template-columns:48px minmax(0,1fr) 44px;column-gap:10px}main .ficha:has(>.quiero-pat)>svg,main .ficha:has(>.quiero-pat)>img{width:48px;height:48px}main .ficha .mapa{min-height:36px}}
 #cab-info .ficha:has(>.quiero-pat),.ficha:has(>.quiero-pat){column-gap:12px}
 .ficha>.quiero-pat{width:44px;height:44px;min-height:44px;padding:0;display:grid;place-items:center;align-self:start;border-radius:50%;border:1px solid var(--line);background:var(--btn,var(--card));color:var(--ink)}
 .ficha>.quiero-pat svg.ic-q{width:22px;height:22px;background:none;border:0;border-radius:0;box-shadow:none}

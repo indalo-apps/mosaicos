@@ -271,20 +271,41 @@ const DIBUJO = (function () {
     return doc.blob();
   }
   // La misma plantilla troceada en hojas A4 (1 cm de margen en cada hoja y 1 cm de solape entre hojas)
+  // Kit 1.25 · Primero una página de montaje (el papel con las hojas, A1, A2, B1…, y cómo pegarlas); en cada hoja, su nombre en
+  // grande y, en el centímetro de solape, cruces cada 5 cm que salen en las dos hojas: se pegan haciéndolas coincidir.
   function pdfA4(M, dibujar, titulo) {
-    const H = hojasA4(M), doc = PDFS.pagina(H.sw, H.sh);
+    const H = hojasA4(M), doc = PDFS.pagina(H.sw, H.sh), letra = j => String.fromCharCode(65 + j), nom = (i, j) => letra(j) + (i + 1);
+    const hoja = (i, j) => { const X = i * H.px, Y = j * H.py; return { X, Y, w: Math.min(H.uw, M.w - X), h: Math.min(H.uh, M.h - Y) }; };
+    // Página de montaje: el papel a escala, con el sitio de cada hoja
+    { const W = H.sw - 3, Hh = H.sh - 9, k = Math.min(W / M.w, Hh / M.h), ox = (H.sw - M.w * k) / 2, oy = 4;
+      doc.texto(1.5, 1.6, `Cómo montar las hojas · ${titulo}`, 11, 0.1);
+      doc.texto(1.5, 2.3, `${H.nx * H.ny} hojas A4 (${H.ny} ${H.ny === 1 ? 'fila' : 'filas'}, de la A a la ${letra(H.ny - 1)}, y ${H.nx} ${H.nx === 1 ? 'columna' : 'columnas'}). Imprime al 100 %.`, 8, 0.3);
+      doc.texto(1.5, 2.8, 'Recorta cada hoja por la raya de puntos de la izquierda y de arriba y pégala sobre la anterior haciendo coincidir las cruces del solape.', 8, 0.3);
+      doc.linea(ox, oy, ox + M.w * k, oy, 0, 0.4); doc.linea(ox, oy + M.h * k, ox + M.w * k, oy + M.h * k, 0, 0.4); doc.linea(ox, oy, ox, oy + M.h * k, 0, 0.4); doc.linea(ox + M.w * k, oy, ox + M.w * k, oy + M.h * k, 0, 0.4);
+      for (let j = 0; j < H.ny; j++) for (let i = 0; i < H.nx; i++) { const q = hoja(i, j), x0 = ox + q.X * k, y0 = oy + q.Y * k, x1 = x0 + q.w * k, y1 = y0 + q.h * k;
+        doc.linea(x0, y0, x1, y0, 0.5, 0.2, [1, 1]); doc.linea(x0, y1, x1, y1, 0.5, 0.2, [1, 1]); doc.linea(x0, y0, x0, y1, 0.5, 0.2, [1, 1]); doc.linea(x1, y0, x1, y1, 0.5, 0.2, [1, 1]);
+        doc.texto((x0 + x1) / 2 - 0.4, (y0 + y1) / 2 + 0.3, nom(i, j), 16, 0.2); }
+    }
+    // Cruces del solape (en cm del papel grande): a media altura del centímetro que comparten dos hojas, cada 5 cm
+    const cruces = d => {
+      const c = (x, y) => { d.linea(x - 0.3, y, x + 0.3, y, 0, 0.3); d.linea(x, y - 0.3, x, y + 0.3, 0, 0.3); d.circulo(x, y, 0.15, 0, 0.2); };
+      for (let i = 1; i < H.nx; i++) { const x = i * H.px + (H.uw - H.px) / 2; for (let y = 2.5; y < M.h; y += 5) c(x, y); }
+      for (let j = 1; j < H.ny; j++) { const y = j * H.py + (H.uh - H.py) / 2; for (let x = 2.5; x < M.w; x += 5) c(x, y); }
+    };
     for (let j = 0; j < H.ny; j++) for (let i = 0; i < H.nx; i++) {
-      if (i || j) doc.nuevaPagina();
-      const X = i * H.px, Y = j * H.py, w = Math.min(H.uw, M.w - X), h = Math.min(H.uh, M.h - Y);
+      doc.nuevaPagina();
+      const { X, Y, w, h } = hoja(i, j);
       doc.recortar(1, 1, w, h, 1 - X, 1 - Y);
       dibujar(doc);
+      cruces(doc);
       // bordes del papel grande
       doc.linea(0, 0, M.w, 0, 0.5, 0.2); doc.linea(0, M.h, M.w, M.h, 0.5, 0.2); doc.linea(0, 0, 0, M.h, 0.5, 0.2); doc.linea(M.w, 0, M.w, M.h, 0.5, 0.2);
       if (i === 0 && j === H.ny - 1) raya5(doc, M);
       doc.finRecorte();
       doc.linea(1, 1, 1 + w, 1, 0.75, 0.15, [1, 1]); doc.linea(1, 1 + h, 1 + w, 1 + h, 0.75, 0.15, [1, 1]); doc.linea(1, 1, 1, 1 + h, 0.75, 0.15, [1, 1]); doc.linea(1 + w, 1, 1 + w, 1 + h, 0.75, 0.15, [1, 1]);
-      doc.texto(1, 0.7, `Hoja fila ${j + 1}, columna ${i + 1} (de ${H.ny} × ${H.nx}) · ${titulo}`, 7);
-      doc.texto(1, H.sh - 0.4, i < H.nx - 1 || j < H.ny - 1 ? 'Recorta por la línea de puntos y pega cada hoja sobre el centímetro de solape de la siguiente (a la derecha y abajo).' : 'Última hoja.', 7);
+      doc.texto(H.sw - 2.2, 0.8, nom(i, j), 16, 0.1);
+      doc.texto(1, 0.7, `Hoja ${nom(i, j)} (fila ${letra(j)}, columna ${i + 1}; de ${H.ny} × ${H.nx}) · ${titulo}`, 7);
+      doc.texto(1, H.sh - 0.4, i < H.nx - 1 || j < H.ny - 1 ? 'Recorta por la línea de puntos y pega cada hoja sobre el centímetro de solape de la siguiente (a la derecha y abajo), con las cruces una encima de otra.' : 'Última hoja.', 7);
     }
     return doc.blob();
   }

@@ -137,7 +137,7 @@ for (const f of precache.filter(f => f !== './')) comprobar(fs.existsSync(path.j
       comprobar(/stroke="#ff0000"/.test(t) && (t.match(/M/g) || []).length > 50, `Calcar: el SVG de corte láser (${id}) no sale bien`);
     }
     comprobar(/pieza de [\d,]+ cm de lado/.test(await p.getAttribute('#vista svg', 'aria-label') || ''), 'Calcar: en un alicatado se habla de radio');
-    await p.click('#pq [data-v="numerada"]'); await p.waitForTimeout(300); await p.check('#pnum-gris'); await p.waitForTimeout(400);
+    await p.evaluate(() => { const d = document.getElementById('pq-mas'); if (d) d.open = true; }).catch(() => {}); await p.click('#pq [data-v="numerada"]'); await p.waitForTimeout(300); await p.check('#pnum-gris'); await p.waitForTimeout(400);
     comprobar(await p.evaluate(() => document.querySelectorAll('#vista path[fill^="rgb"]').length > 20), 'Numerada «En grises»: las piezas no salen rellenas de gris');
     const pdf = await p.evaluate(() => new Promise(ok => { const o = URL.createObjectURL; URL.createObjectURL = b => { b.text().then(t => ok(t)); URL.createObjectURL = o; return o.call(URL, b); }; document.getElementById('pdf').click(); }));
     comprobar(/ g [\d. -]+ m [\d. -]+ l .* h f/.test(pdf) || / h f/.test(pdf), 'Numerada «En grises»: el PDF no lleva los rellenos');
@@ -308,10 +308,10 @@ for (const f of precache.filter(f => f !== './')) comprobar(fs.existsSync(path.j
     await p.goto(URL0 + pg + '#e/' + id + '/proyecto'); await p.waitForTimeout(400);
     const et = await p.$$eval('.etapas [data-et]', x => x.map(b => b.textContent.replace(/^[\d✓]/, '').replace(/ \((hecha|done)\)$/, '')).join(','));
     comprobar(et === ets, `${pg} ${id}: etapas «${et}»`);
-    const vis = () => p.evaluate(() => ['pp', 'pt', 'lista', 'pq', 'pp-sig', 'cc-sig'].filter(i => { const e = document.getElementById(i); return e && e.offsetParent !== null; }).join(','));
+    const vis = () => p.evaluate(() => ['pp', 'pt', 'lista', 'pq-m', 'pp-sig', 'cc-sig'].filter(i => { const e = document.getElementById(i); return e && e.offsetParent !== null; }).join(','));
     const v1 = await vis(); comprobar(v1 === (id === 'fez' ? 'pp,lista,pp-sig' : 'pp,pt,lista,pp-sig'), `${pg} ${id}: en «Tu papel» se ve ${v1}`); // 3.17: las medidas también en Tu papel
     await p.goto(URL0 + pg + '#e/' + id + '/papel'); await p.waitForTimeout(400);
-    const v2 = await vis(); comprobar(v2 === 'lista,pq,cc-sig', `${pg} ${id}: en «Calcar» se ve ${v2}`);
+    const v2 = await vis(); comprobar(v2 === 'lista,pq-m,cc-sig', `${pg} ${id}: en «Calcar» se ve ${v2}`);
     comprobar(/margen/.test(await p.textContent('#cc-res')), `${pg} ${id}: falta el resumen del papel en «Calcar»`);
     await p.goto(URL0 + pg + '#e/' + id + '/colorear'); await p.waitForTimeout(400);
     comprobar(await p.isHidden('#a-papel') && await p.isVisible('#tarj-pintar'), `${pg} ${id}: Pintar sigue con «Siguiente: en papel» o sin consejos de acuarela`);
@@ -331,7 +331,7 @@ for (const f of precache.filter(f => f !== './')) comprobar(fs.existsSync(path.j
       const T = [...new Set([...document.querySelectorAll('#dib .cara[data-i]:not(.fuera-tanda)')].map(x => +x.dataset.i))]; return T.filter(a => T.some(b => b !== a && (pv[a] || []).includes(b))).length; }, id);
     comprobar(mal === 0, `${id}: tandas con piezas vecinas`);
     await p.goto(URL0 + pg + '#e/' + id + '/papel'); await p.waitForTimeout(400);
-    await p.click('#pq [data-v="numerada"]'); await p.waitForTimeout(200);
+    await p.evaluate(() => { const d = document.getElementById('pq-mas'); if (d) d.open = true; }).catch(() => {}); await p.click('#pq [data-v="numerada"]'); await p.waitForTimeout(200);
     const nl = await p.$$eval('#pnum-ley li', x => x.length), nv = await p.$$eval('#vista text', x => x.length);
     comprobar(nl >= 2 && nv > 2, `${id}: la plantilla numerada no tiene leyenda o números (${nl} colores, ${nv} números)`);
     const tam = await p.evaluate(() => new Promise(ok => { const o = URL.createObjectURL; URL.createObjectURL = b => { b.text().then(t => ok([b.size, (t.match(/\) Tj/g) || []).length])); URL.createObjectURL = o; return o.call(URL, b); }; document.getElementById('pdf').click(); }));

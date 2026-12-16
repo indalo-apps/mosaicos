@@ -69,7 +69,7 @@ const num = s => +String(s).replace(',', '.');
         comp(lc[es ? 'El mosaico (ancho × alto)' : 'The mosaic (width × height)'] === mosaico, `${T}: el mosaico de Calcar (${lc[es ? 'El mosaico (ancho × alto)' : 'The mosaic (width × height)']}) no es el de la obra (${mosaico})`);
         comp(await p.evaluate(() => document.getElementById('pt-giro').hidden), `${T}: en Calcar se puede girar el mosaico de la obra`);
         for (const q of ['mosaico', 'numerada']) {
-          await p.click(`#pq [data-v="${q}"]`); await p.waitForTimeout(200);
+          await p.evaluate(() => { const d = document.getElementById('pq-mas'); if (d) d.open = true; }).catch(() => {}); await p.click(`#pq [data-v="${q}"]`); await p.waitForTimeout(200);
           const [d] = await Promise.all([p.waitForEvent('download', { timeout: 8000 }).catch(() => null), p.click('#pdf')]);
           comp(d && /\.pdf$/.test(d.suggestedFilename()), `${T}: la plantilla «${q}» de la obra no se descarga`);
         }

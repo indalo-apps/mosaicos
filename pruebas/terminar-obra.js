@@ -40,7 +40,7 @@ const AXE = fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
     ok(await p.isVisible('#mt-comp'), `${n} · Lo que necesitas: botón para compartir la lista`);
     // «Ir ›» de «Practica» lleva a Calcar › Exportar (3.88; antes, Plantillas)
     await p.click('#cm-lista li:nth-child(3) .cm-ir'); await p.waitForTimeout(1200);
-    ok(/\/papel$/.test(p.url()) && await p.getAttribute('[data-pp="exportar"]', 'aria-selected') === 'true', `${n} · «Ir» del paso de práctica: Calcar, en Exportar`);
+    ok(/\/papel$/.test(p.url()) && await p.getAttribute('[data-pp="plantilla"]', 'aria-selected') === 'true', `${n} · «Ir» del paso de práctica: Calcar, en Plantilla`);
     // Calcar: la mesa de luz y la hoja de práctica
     ok(await p.isVisible('#pdf-luz') && await p.isVisible('#pdf-pr'), `${n} · Calcar: «Calcar en la pantalla» y «Hoja de práctica»`);
     await p.evaluate(() => localStorage.removeItem('mosaicos-mesa-v1'));

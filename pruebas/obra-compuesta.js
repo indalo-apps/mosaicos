@@ -129,7 +129,7 @@ const num = s => +String(s).replace(',', '.');
       const Fo = forma === 'estrella8' ? O.estrella8(hw / 2, hh / 2, r) : forma === 'herradura' ? O.herradura(hw / 2, hh / 2, r, mh / 2) : null, Fg = Fo && O.crecer(Fo, 0.65), fueraDe = (x, y) => Fo ? !O.dentro(O.P(x, y), Fg) : Math.hypot(x - hw / 2, y - hh / 2) > r + 0.65;
       comp(/\d+ piezas? enteras? y \d+ cortadas?/.test(piezas), `${T}: no cuenta las piezas enteras y las cortadas`);
       await ir('papel'); await p.evaluate(() => { document.querySelectorAll('details.plegable').forEach(d => d.open = true); document.querySelectorAll('.pp-panel').forEach(d => { d.hidden = false; }); });   // 3.41: y todas las pestañas
-      await p.click('#pq [data-v="mosaico"]'); await p.waitForTimeout(200);
+      await p.evaluate(() => { const d = document.getElementById('pq-mas'); if (d) d.open = true; }).catch(() => {}); await p.click('#pq [data-v="mosaico"]'); await p.waitForTimeout(200);
       for (const [sel, nom, mas] of [['#svg-rot', 'rotulador', 0.65], ['#svg-las', 'láser · piezas', 0.65], ['#svg-cel', 'láser · celosía', 0.65]]) {
         const svg = await bajar(sel); comp(!!svg, `${T}: ${nom}: no se descarga`); if (!svg) continue;
         const P = puntos(svg), fuera = P.filter(([x, y]) => fueraDe(x, y)).length;
@@ -139,7 +139,7 @@ const num = s => +String(s).replace(',', '.');
         else comp(P.some(([x, y]) => O.dentro(O.P(x, y), Fo) && !O.dentro(O.P(x, y), O.crecer(Fo, -0.6))), `${T}: ${nom}: no llega al borde de la forma`);
       }
       await ir('colorear'); await p.waitForTimeout(700); await ir('papel'); await p.evaluate(() => { document.querySelectorAll('details.plegable').forEach(d => d.open = true); document.querySelectorAll('.pp-panel').forEach(d => { d.hidden = false; }); });   // 3.41: y todas las pestañas
-      await p.click('#pq [data-v="numerada"]'); await p.waitForTimeout(400);
+      await p.evaluate(() => { const d = document.getElementById('pq-mas'); if (d) d.open = true; }).catch(() => {}); await p.click('#pq [data-v="numerada"]'); await p.waitForTimeout(400);
       const N = await p.evaluate(() => { const sv = document.querySelector('#vista svg'), vb = sv.viewBox.baseVal; return { vw: vb.width, vh: vb.height, t: [...sv.querySelectorAll('text')].filter(t => /^\d+$/.test(t.textContent)).map(t => [+t.getAttribute('x'), +t.getAttribute('y')]) }; });
       const sc = (N.vw - 8) / hw, fn = N.t.filter(([x, y]) => Fo ? !O.dentro(O.P(x / sc, y / sc), Fo, 0.05) : Math.hypot(x / sc - hw / 2, y / sc - hh / 2) > r + 0.05).length;   // la vista lleva 4 de margen a cada lado
       comp(N.t.length > 3 && !fn, `${T}: la numerada lleva ${fn} números fuera del tondo (de ${N.t.length})`);

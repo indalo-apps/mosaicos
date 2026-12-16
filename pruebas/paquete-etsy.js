@@ -25,9 +25,9 @@ const empieza = (d, s) => Buffer.from(d.subarray(0, s.length)).toString('latin1'
   const bajar = async () => { const [d] = await Promise.all([p.waitForEvent('download', { timeout: 30000 }).catch(() => null), p.click('#etsy-zip')]); return d; };
   for (const [u, id, clave] of [['alicatados.html', 'zaguan', 'alicatados-v1'], ['estrellas.html', 'cordoba', null], ['rosetas.html', 'malaga', null]]) {
     const n = u.split('.')[0];
-    await p.goto(U + u); await p.evaluate(() => localStorage.clear()); await p.goto(U + u + `#e/${id}/papel`); await p.waitForTimeout(1000);
-    await p.click('[data-pp="exportar"]'); await p.waitForTimeout(200);
-    ok(await p.isVisible('#etsy-tarj') && await p.isVisible('#etsy-zip'), `${n}: la tarjeta del paquete para Etsy está en Calcar › Exportar`);
+    await p.goto(U + u); await p.evaluate(() => localStorage.clear()); await p.goto(U + u + `#e/${id}/obra`); await p.waitForTimeout(1000);
+    await p.click('[data-pp="exportar"]'); await p.waitForTimeout(200); await p.evaluate(() => document.querySelectorAll('#pp-exportar details.plegable').forEach(d => { d.open = true; }));
+    ok(await p.isVisible('#etsy-tarj') && await p.isVisible('#etsy-zip'), `${n}: la tarjeta del paquete para Etsy está en Obra › Exportar (5.7)`);
     let d = await bajar();
     ok(!!d && d.suggestedFilename() === `etsy-${id}.zip`, `${n}: descarga etsy-${id}.zip` + (d ? '' : ' (no hubo descarga)'));
     if (!d) continue;
@@ -47,7 +47,7 @@ const empieza = (d, s) => Buffer.from(d.subarray(0, s.length)).toString('latin1'
     await p.click('#etsy-lic [data-v="comercial"]'); await p.fill('#etsy-firma', 'Taller de prueba');
     await p.goto(U + u + `#e/${id}/colorear`); await p.waitForTimeout(900);
     const hay = await p.evaluate(() => { for (let i = 0; i < localStorage.length; i++) { try { const e = JSON.parse(localStorage.getItem(localStorage.key(i))); if (e && e.p) for (const k in e.p) if (e.p[k].colores && Object.values(e.p[k].colores).some(Boolean)) return true; } catch (x) { } } return false; });
-    await p.goto(U + u + `#e/${id}/papel`); await p.waitForTimeout(900); await p.click('[data-pp="exportar"]'); await p.waitForTimeout(200);
+    await p.goto(U + u + `#e/${id}/obra`); await p.waitForTimeout(900); await p.click('[data-pp="exportar"]'); await p.waitForTimeout(200); await p.evaluate(() => document.querySelectorAll('#pp-exportar details.plegable').forEach(d => { d.open = true; }));
     ok(await p.getAttribute('#etsy-lic [data-v="comercial"]', 'aria-pressed') === 'true' && await p.inputValue('#etsy-firma') === 'Taller de prueba', `${n}: se recuerdan la licencia y la firma`);
     d = await bajar(); Z = leerZip(new Uint8Array(fs.readFileSync(await d.path()))); A = Z.archivos; L = Buffer.from(A['LEEME-README.txt']).toString('utf8');
     ok(/Taller de prueba/.test(L) && /vender los objetos que hagas a mano/.test(L) && /sell the items you make/.test(L), `${n}: el LEEME lleva la firma nueva y la licencia comercial`);

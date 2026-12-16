@@ -269,6 +269,21 @@ html.ml-abierta,html.ml-abierta body{overflow:hidden}
 .ml-rejilla{display:grid;gap:6px;margin:12px 0}
 .ml-parte.hecha{border-width:2px;border-style:dashed}
 .ml [hidden]{display:none!important}
+.ml-pasos{position:fixed;z-index:2;left:calc(10px + env(safe-area-inset-left));bottom:calc(10px + env(safe-area-inset-bottom));right:calc(260px + env(safe-area-inset-right));display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.95);border:1px solid #767676;border-radius:var(--r-m,12px);padding:4px}
+.ml-pasos p{margin:0;flex:1;font-size:15px;line-height:1.3;color:#111;max-height:3.9em;overflow:hidden}
+.ml-pasos .ml-b{min-width:56px;min-height:56px;font-size:22px}
+.ml-bloq .ml-pasos{visibility:hidden}
+.ml-tarj{border:2px solid #000;border-radius:3mm;box-sizing:border-box}
+/* 5.7 · Calcar: el botón grande de la mesa de luz, las plantillas principales, «Más plantillas», el orden y los botones de abajo */
+.cc-luz{margin:4px 0 12px}.cc-luz .grande{min-height:56px;font-size:18px;font-weight:700;padding:0 20px;border-width:2px}
+.pq-mas{margin:10px 0 0}.pq-mas>summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:600}
+.ord-l{list-style:none;padding:0;margin:8px 0}.ord-l li{margin:2px 0}
+.cc-nav{margin:16px 0 8px}
+.cc-nav[hidden]{display:none}
+.vz{position:fixed;inset:0;z-index:1000;background:var(--fondo,#fff);display:flex;flex-direction:column}
+.vz-b{display:flex;align-items:center;gap:8px;padding:calc(8px + env(safe-area-inset-top)) 10px 8px;border-bottom:1px solid var(--borde,#ccc)}
+.vz-b button{min-height:44px;min-width:44px}.vz-b span{min-width:40px;text-align:center}
+.vz-z{flex:1;overflow:auto;padding:10px}.vz-z svg{display:block;max-width:none;height:auto}
 .ml-nota{font-size:15px;color:#444}.ml-prim{background:#111;color:#fff;border-color:#111;font-weight:700;margin-top:6px}
 /* 3.42 · Las cuatro páginas, iguales arriba: el enlace al mapa del subtítulo subrayado también en Trazar, el mismo tamaño de
    título en el móvil para Estrellas y Rosetas, y la barra de etapas a la misma altura */

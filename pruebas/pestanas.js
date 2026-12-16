@@ -25,11 +25,12 @@ const AXE = fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
     await p.evaluate(() => localStorage.clear()).catch(() => {});
     // Calcar
     await ir(u + '/papel'); let e = await estado();
-    ok(e.tabs.join() === 'Medidas,Al papel,Exportar' && e.vis.join() === 'medidas', `${n} · Calcar: Medidas, Al papel y Exportar (3.88), empieza en Medidas`);
+    ok(e.tabs.join() === 'Plantilla,Calcar,Comprobar' && e.vis.join() === 'plantilla', `${n} · Calcar: Plantilla, Calcar y Comprobar (5.7), empieza en Plantilla`);
     ok(e.sueltas === 0, `${n} · Calcar: ninguna tarjeta con título fuera de las pestañas`);
-    ok(tiene(e.tarj.medidas, 'Medidas para dibujarla') && e.tarj.exportar[0].startsWith('Plantilla a tamaño real') && tiene(e.tarj.exportar, 'Exportar desde otras etapas') && tiene(e.tarj.acuarela, 'Pasar al papel de acuarela') && tiene(e.tarj.acuarela, 'Compara tu dibujo'), `${n} · Calcar: medidas, pasar al papel y Exportar (la plantilla primero)`);
-    ok(await p.evaluate(() => { const r = document.getElementById('cc-res'), pn = document.getElementById('pp-medidas'); return !!r && pn.contains(r) && pn.firstElementChild.contains(r) && r.getBoundingClientRect().height > 0; }), `${n} · Calcar: el resumen del papel, el primero de Medidas (3.92: las pestañas, pegadas al dibujo)`);
-    ok(e.alto < 2500, `${n} · Calcar mide ${e.alto} px en Medidas`);
+    ok(tiene(e.tarj.plantilla, 'Plantilla a tamaño real') && tiene(e.tarj.calcar, 'Cómo vas a calcar') && tiene(e.tarj.calcar, 'Orden para calcar') && tiene(e.tarj.comprobar, 'Compara tu dibujo') && tiene(e.tarj.comprobar, 'Medidas para dibujarla') && !tiene(e.tarj.plantilla, 'Paquete para vender'), `${n} · Calcar: la plantilla, cómo calcar y comprobar (5.7; el paquete de Etsy, en Obra)`);
+    ok(await p.isVisible('#cc-sig') && await p.isVisible('#pdf-luz'), `${n} · Calcar: «Siguiente: pintar» y «Calcar en la pantalla» a la vista desde la primera pestaña`);
+    ok(await p.evaluate(() => { const r = document.getElementById('cc-res'), pn = document.getElementById('pp-plantilla'); return !!r && pn.contains(r) && pn.firstElementChild.contains(r) && r.getBoundingClientRect().height > 0; }), `${n} · Calcar: el resumen del papel, el primero de Plantilla (3.92: las pestañas, pegadas al dibujo)`);
+    ok(e.alto < 3000, `${n} · Calcar mide ${e.alto} px en Plantilla`);
     // Obra
     await ir(u + '/obra'); e = await estado();
     ok(e.tabs.join() === 'Pasos,Verla,Exponer,Exportar' && e.vis.join() === 'camino', `${n} · Obra: cuatro pestañas (3.93: el diseño y las medidas, solo en Tu papel), empieza en Paso a paso`);
@@ -47,16 +48,19 @@ const AXE = fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
 
   // Cada etapa recuerda su pestaña
   await p.evaluate(() => localStorage.clear()); await ir('alicatados.html#e/zaguan/papel');
-  await p.click('[data-pp="acuarela"]'); await ir('alicatados.html#e/zaguan/obra'); await p.click('[data-pp="ver"]');
+  await p.click('[data-pp="calcar"]'); await ir('alicatados.html#e/zaguan/obra'); await p.click('[data-pp="ver"]');
   await ir('alicatados.html#e/zaguan/papel'); const a = (await estado()).vis.join();
   await ir('alicatados.html#e/zaguan/obra'); const c = (await estado()).vis.join();
-  ok(a === 'acuarela' && c === 'ver', `Cada etapa recuerda su pestaña (Calcar: ${a}; Obra: ${c})`);
+  ok(a === 'calcar' && c === 'ver', `Cada etapa recuerda su pestaña (Calcar: ${a}; Obra: ${c})`);
 
   // 3.88 · «Exportar desde otras etapas»: de Calcar a Pintar y de Pintar a Obra, cada una abierta en su pestaña Exportar
-  await ir('alicatados.html#e/zaguan/papel'); await p.click('[data-pp="exportar"]'); await p.waitForTimeout(150);
-  ok((await p.$$eval('#exp-mapa [data-exp]', x => x.map(b => b.dataset.exp).join())) === 'colorear,obra', 'Calcar › Exportar: accesos a Pintar y a Obra');
-  await p.click('#exp-mapa [data-exp="colorear"]'); await p.waitForTimeout(900);
-  ok(/\/colorear$/.test(p.url()) && await p.getAttribute('[data-pp="exportar"]', 'aria-selected') === 'true' && await p.isVisible('#bajar') && await p.evaluate(() => document.activeElement && document.activeElement.id === 'pp-t-exportar'), 'Desde Calcar: Pintar, en Exportar, con «Guardar imagen» a la vista y el foco en la pestaña');
+  await ir('alicatados.html#e/zaguan/obra'); await p.click('[data-pp="exportar"]'); await p.waitForTimeout(150);
+  ok((await p.$$eval('#exp-mapa [data-exp]', x => x.map(b => b.dataset.exp).join())) === 'papel,colorear', 'Obra › Exportar: accesos a Calcar y a Pintar');
+  ok(await p.isVisible('#etsy-tarj') && await p.isVisible('#cert-tarj'), 'Obra › Exportar: el paquete para Etsy y el certificado (5.7)');
+  await p.click('#exp-mapa [data-exp="papel"]'); await p.waitForTimeout(900);
+  ok(/\/papel$/.test(p.url()) && await p.getAttribute('[data-pp="plantilla"]', 'aria-selected') === 'true' && await p.isVisible('#pdf'), 'Desde Obra: Calcar, en Plantilla');
+  await ir('alicatados.html#e/zaguan/colorear'); await p.click('[data-pp="exportar"]'); await p.waitForTimeout(150);
+  ok(/\/colorear$/.test(p.url()) && await p.getAttribute('[data-pp="exportar"]', 'aria-selected') === 'true' && await p.isVisible('#bajar'), 'Pintar, en Exportar, con «Guardar imagen» a la vista y el foco en la pestaña');
   await p.click('#exp-mapa [data-exp="obra"]'); await p.waitForTimeout(900);
   ok(/\/obra$/.test(p.url()) && await p.getAttribute('[data-pp="exportar"]', 'aria-selected') === 'true' && await p.isVisible('#ob-pdf') && !!(await p.$('#pp-exportar #ct-pdf')), 'Desde Pintar: Obra, en Exportar, con la plantilla y la cartela (plegada)');
   await ir('alicatados.html#e/zaguan/obra'); await p.click('[data-pp="ver"]');
@@ -83,7 +87,7 @@ const AXE = fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
   // axe en claro y en oscuro, en cada pestaña de Calcar y de Obra
   for (const tema of ['light', 'dark']) {
     await p.emulateMedia({ colorScheme: tema });
-    for (const [et, L] of [['papel', ['medidas', 'acuarela', 'exportar']], ['obra', ['camino', 'ver', 'exponer', 'exportar']]]) {
+    for (const [et, L] of [['papel', ['plantilla', 'calcar', 'comprobar']], ['obra', ['camino', 'ver', 'exponer', 'exportar']]]) {
       await ir('estrellas.html#e/fez/' + et, 900);
       for (const k of L) {
         await p.click(`[data-pp="${k}"]`); await p.waitForTimeout(150); await p.evaluate(() => scrollTo(0, 0));
@@ -99,7 +103,7 @@ const AXE = fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
   const en = await q.evaluate(() => [...document.querySelectorAll('.pp-pest [role=tab]')].map(x => x.textContent).join());
   await q.goto(U + 'rosetas.html#e/malaga/papel'); await q.waitForTimeout(1500);
   const en2 = await q.evaluate(() => [...document.querySelectorAll('.pp-pest [role=tab]')].map(x => x.textContent).join());
-  ok(en === 'Steps,See it,Display,Export' && en2 === 'Measurements,To paper,Export', `En inglés: ${en} · ${en2}`);
+  ok(en === 'Steps,See it,Display,Export' && en2 === 'Template,Trace,Check', `En inglés: ${en} · ${en2}`);
 
   ok(!errs.length, 'Sin errores en la página' + (errs.length ? ': ' + errs.slice(0, 3).join(' | ') : ''));
   await b.close(); process.exit(mal ? 1 : 0);

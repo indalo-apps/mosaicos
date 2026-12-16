@@ -1016,7 +1016,7 @@ ${pro ? PASOS : FIN}
       $('ob-msg').textContent = await DIBUJO.entregar((a4 ? DIBUJO.pdfA4 : DIBUJO.pdfPapel)(M, doc => obraDibujar(pat, G, doc), tit), `obra-${pat.id}-${nCm(G.W).replace(',', '.')}x${nCm(G.H).replace(',', '.')}${a4 ? '-hojas-A4' : ''}.pdf`);
     };
     $('ob-pdf').onclick = () => pdf(false); $('ob-a4').onclick = () => pdf(true);
-    $('ob-luz').onclick = () => { const G = obraGeo(pat); if (!G.ok) return; TERMINAR.mesaLuz({ titulo: `${pat.nombre} · ${tx('obra de', 'work of')} ${nCm(G.W)} × ${nCm(G.H)} cm`, w: G.W, h: G.H, dibujar: d => obraDibujar(pat, G, d) }); };
+    $('ob-luz').onclick = () => { const G = obraGeo(pat); if (!G.ok) return; TERMINAR.mesaLuz({ id: `${pat.id}-obra`, titulo: `${pat.nombre} · ${tx('obra de', 'work of')} ${nCm(G.W)} × ${nCm(G.H)} cm`, w: G.W, h: G.H, dibujar: d => obraDibujar(pat, G, d) }); };
     const obImgOp = DIBUJO.imgOpciones('ob-imgop');
     $('ob-img').onclick = async () => {
       const G = obraGeo(pat); if (!G.ok) return;

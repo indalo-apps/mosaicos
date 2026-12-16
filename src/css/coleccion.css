@@ -200,3 +200,4 @@ body{font-variant-numeric:lining-nums tabular-nums}
 .lienzo.ob-grande{position:relative !important;top:auto !important;box-shadow:none}
 .lienzo.ob-grande #ob-vista svg{max-height:calc(100dvh - var(--cab,60px) - 40px) !important;width:100%}
 .lienzo .sobre .redondo[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff} /* 5.2: «En grises» y «Números» encendidos se ven (antes, icono blanco sobre blanco) */
+.ayuda-rd{display:flex;flex-direction:column;gap:2px;margin:0 2px 10px;font-size:calc(14px * var(--esc,1));line-height:1.35;color:var(--ink)}.ayuda-rd .rd-ic{width:1em;height:1em;vertical-align:-.15em}.ayuda-rd[hidden]{display:none} /* 5.3: qué hacen «En grises» y «Números» */

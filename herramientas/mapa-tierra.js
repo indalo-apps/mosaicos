@@ -13,8 +13,8 @@ for (const f of geo.features) for (const poly of f.geometry.type === 'Polygon' ?
 }
 const out = `/* Contorno de la tierra para el mapa de lugares (generado por herramientas/mapa-tierra.js).
    Natural Earth 1:50m (dominio público), vía world-atlas. Proyección: equirectangular con cos 33°. */
-const MAPA_TIERRA = ${JSON.stringify({ ...MAPA, ancho: X(MAPA.lon1), alto: Y(MAPA.lat0), d: d.join('') })};
-if (typeof module !== 'undefined') module.exports = MAPA_TIERRA;
+globalThis.MAPA_TIERRA = ${JSON.stringify({ ...MAPA, ancho: X(MAPA.lon1), alto: Y(MAPA.lat0), d: d.join('') })};
+if (typeof module !== 'undefined') module.exports = globalThis.MAPA_TIERRA;
 `;
 fs.writeFileSync(path.join(__dirname, '../src/js/mapa-tierra.js'), out);
 console.log('mapa-tierra.js:', (out.length / 1024).toFixed(0), 'KB');

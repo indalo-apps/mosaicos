@@ -32,7 +32,7 @@ const AXE = fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
     ok(e.alto < 2500, `${n} · Calcar mide ${e.alto} px en Medidas`);
     // Obra
     await ir(u + '/obra'); e = await estado();
-    ok(e.tabs.join() === 'Paso a paso,Verla,Exponer,Exportar' && e.vis.join() === 'camino', `${n} · Obra: cuatro pestañas (3.93: el diseño y las medidas, solo en Tu papel), empieza en Paso a paso`);
+    ok(e.tabs.join() === 'Pasos,Verla,Exponer,Exportar' && e.vis.join() === 'camino', `${n} · Obra: cuatro pestañas (3.93: el diseño y las medidas, solo en Tu papel), empieza en Paso a paso`);
     ok(tiene(e.tarj.camino, 'Mi obra, paso a paso') && tiene(e.tarj.camino, 'Lo que necesitas'), `${n} · Obra: el camino y la lista de materiales en Paso a paso`);
     ok(e.sueltas === 0, `${n} · Obra: ninguna tarjeta con título fuera de las pestañas`);
     ok(await p.evaluate(() => { const o = document.querySelector('.pp-oculto'); return !!o && o.hidden && !!o.querySelector('#mr-tarj') && !!o.querySelector('#co-tarj'); }), `${n} · Obra: el marco, la hoja y las medidas no se repiten (están en Tu papel)`);
@@ -99,7 +99,7 @@ const AXE = fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
   const en = await q.evaluate(() => [...document.querySelectorAll('.pp-pest [role=tab]')].map(x => x.textContent).join());
   await q.goto(U + 'rosetas.html#e/malaga/papel'); await q.waitForTimeout(1500);
   const en2 = await q.evaluate(() => [...document.querySelectorAll('.pp-pest [role=tab]')].map(x => x.textContent).join());
-  ok(en === 'Step by step,See it,Display,Export' && en2 === 'Measurements,To paper,Export', `En inglés: ${en} · ${en2}`);
+  ok(en === 'Steps,See it,Display,Export' && en2 === 'Measurements,To paper,Export', `En inglés: ${en} · ${en2}`);
 
   ok(!errs.length, 'Sin errores en la página' + (errs.length ? ': ' + errs.slice(0, 3).join(' | ') : ''));
   await b.close(); process.exit(mal ? 1 : 0);

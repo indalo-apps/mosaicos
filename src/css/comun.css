@@ -183,7 +183,7 @@ details.plegable>summary:focus-visible{outline:3px solid var(--accent);outline-o
 .ob-lista{margin:0;padding-left:1.2em}.ob-lista li{margin:6px 0}
 .campo textarea{font:inherit;min-height:88px;border:1px solid var(--line);border-radius:var(--r-m,12px);padding:8px 10px;background:var(--btn);color:var(--ink);width:100%;resize:vertical}
 .ob-dib{width:100%;height:auto;max-height:70vh}
-.ob-ley{margin:6px 0 0;text-align:center;font-size:.85em}
+.ob-ley{margin:8px 0 0;text-align:center;font-size:calc(15px * var(--esc,1));line-height:1.4;color:var(--ink)} /* 5.3: antes, gris y pequeño */
 
 /* 3.24 · La obra compuesta: la pared a escala, la prueba de valores (dos imágenes y la escala de claro a oscuro) */
 .ob-pared{width:100%;height:auto;display:block;border-radius:var(--r-m,12px);border:1px solid var(--line)}

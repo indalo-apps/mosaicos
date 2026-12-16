@@ -104,8 +104,8 @@ function construccion(id){const c=CONS.L.find(x=>x.id===id);if(!c){location.hash
 // ---- Alicatados
 const deCol=col=>Object.values(PATS).filter(p=>(p.coleccion||'alcazar')===col);
 function alicatados(col){try { sessionStorage.removeItem('mosaicos-recorrido'); } catch (e) { } col=col||'alcazar';mostrar('alicatados');tono(col);const n=deCol(col).length;
-  if(col==='alhambra')cab(tr('La Alhambra de Granada','The Alhambra of Granada'),tr(`${n} ${n===1?'alicatado':'alicatados'} por ahora`,`${n} tile ${n===1?'pattern':'patterns'} so far`),'#inicio',tr('Los alicatados de <i>La Alhambra con regla y compás</i>. Se irán añadiendo más.','The tile patterns from <i>La Alhambra con regla y compás</i> (“The Alhambra with ruler and compass”). More will be added.'));
-  else cab(tr('Real Alcázar de Sevilla','Royal Alcázar of Seville'),tr(`${n} alicatados del libro`,`${n} tile patterns from the book`),'#inicio','');
+  if(col==='alhambra')cab(tr('La Alhambra de Granada','The Alhambra of Granada'),tr(`${n} ${n===1?'patrón':'patrones'} por ahora`,`${n} ${n===1?'pattern':'patterns'} so far`),'#inicio',tr('Los alicatados de <i>La Alhambra con regla y compás</i>. Se irán añadiendo más.','The tile patterns from <i>La Alhambra con regla y compás</i> (“The Alhambra with ruler and compass”). More will be added.'));
+  else cab(tr('Real Alcázar de Sevilla','Royal Alcázar of Seville'),tr(`${n} patrones del libro`,`${n} patterns from the book`),'#inicio','');
   pintarGaleria(col);}
 // ---- Alicatado en 4 etapas
 // 3.15: Tu papel, Teselar, Calcar y Pintar de los alicatados son ya los del motor común (alicatados.html), como en Estrellas y Rosetas.
@@ -226,7 +226,19 @@ const cantidadLug = n => n === 1 ? tr('1 patrón', '1 pattern') : tr(n + ' patro
 const formasLug = ciudad => FORMAS_LUG.filter(([k]) => ciudad.patrones.some(({ patron }) =>
   (patron.col === 'Estrellas' ? 'e' : patron.col === 'Rosetas' ? 'r' : 'm') === k));
 const simboloLug = k => `<span class="lug-simbolo lug-${k}" aria-hidden="true"></span>`;
-const M_LUG = MAPA_TIERRA;
+// 5.3 · El contorno de la tierra (64 KB) ya no va dentro de index.html: se baja la primera vez que se abre el mapa (comun/mapa.js)
+let M_LUG = self.MAPA_TIERRA || null, mapaLugProm = null;
+function cargarMapaLug() {
+  if (M_LUG) return Promise.resolve(M_LUG);
+  if (!mapaLugProm) mapaLugProm = new Promise((ok, mal) => {
+    const v = (document.querySelector('meta[name="app-version"]') || {}).content || '', s = document.createElement('script');
+    s.src = 'comun/mapa.js?r=' + encodeURIComponent(v);
+    s.onload = () => { M_LUG = self.MAPA_TIERRA || null; M_LUG ? ok(M_LUG) : mal(new Error('sin mapa')); };
+    s.onerror = () => { mapaLugProm = null; s.remove(); mal(new Error('sin conexión')); };
+    document.head.appendChild(s);
+  });
+  return mapaLugProm;
+}
 const xLug = lon => (lon - M_LUG.lon0) * M_LUG.k;
 const yLug = lat => M_LUG.lat1 - lat;
 const enZonaLug = ({ ll: [lat, lon] }, [, oeste, este, sur, norte]) => lon >= oeste && lon <= este && lat >= sur && lat <= norte;
@@ -284,6 +296,7 @@ function agruparLug(puntos) {
 }
 
 function colocarRotulosLug() {
+  if (!M_LUG) return;
   const mapa = $('lug-mapa').getBoundingClientRect();
   const botones = [...$('lug-puntos').querySelectorAll('button')];
   const ocupados = botones.map(b => b.querySelector('.lug-insignia').getBoundingClientRect());
@@ -306,6 +319,7 @@ function colocarRotulosLug() {
 }
 
 function pintarMapaLug() {
+  if (!M_LUG) return;
   const mapa = $('lug-mapa');
   mapa.dataset.vista = estadoLug.grupo.length ? 'detalle' : estadoLug.zona;
   const ancho = mapa.clientWidth, alto = mapa.clientHeight;
@@ -415,6 +429,7 @@ function elegirCiudadLug(nombre, origen) {
 }
 
 function actualizarLug() {
+  if (!M_LUG) return;   // 5.3: hasta que llega el mapa (comun/mapa.js), los botones de zona no dibujan nada
   history.replaceState(history.state, '', hashLug());
   pintarZonasLug();
   pintarMapaLug();
@@ -428,6 +443,12 @@ function lugares() {
   estadoLug = leerLug();
   if (estadoLug.grupo.length && estadoLug.ciudad && !estadoLug.grupo.includes(estadoLug.ciudad)) estadoLug.ciudad = '';
   $('lug-zona').setAttribute('aria-label', tr('Zona del mapa', 'Map region'));
+  if (!M_LUG) {
+    $('lug-nota').textContent = tr('Cargando el mapa…', 'Loading the map…');
+    cargarMapaLug().then(() => { if (/^#lugares(?:\?|$)/.test(location.hash)) lugares(); })
+      .catch(() => { $('lug-nota').textContent = tr('No se ha podido cargar el mapa: comprueba la conexión y vuelve a abrirlo.', 'The map could not be loaded: check your connection and open it again.'); });
+    return;
+  }
   $('lug-mapa').querySelector('path').setAttribute('d', M_LUG.d);
   $('lug-leyenda').innerHTML = FORMAS_LUG.map(([k, nombre]) => `<li>${simboloLug(k)} ${nombre}</li>`).join('');
   $('lug-titulo-lista').textContent = tr('Ciudades de esta zona', 'Cities in this area');

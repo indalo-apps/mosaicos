@@ -638,7 +638,7 @@ const TERMINAR = (function () {
     // «Propuesta de cuadro», arriba de «Paso a paso», llevan allí.
     obra: { clave: 'pestObra', aria: ['Partes de la obra', 'Parts of the work'], resto: 'camino',
       oculto: '#mr-tarj, #ob-p, #fo-tarj, #ob-corte, #ob-marco, #ro-tarj, #ob-pasos, #ob-lista, #co-tarj',
-      t: [['camino', 'Paso a paso', 'Step by step', '#ob-propuesta, #ob-res, #cm-tarj, #mt-tarj'], ['ver', 'Verla', 'See it', '#pa-tarj, #va-tarj'], ['exponer', 'Exponer', 'Display', '#ob-pres, a[href$="#saber"], #fotos-tarj'], EXP('#ob-pdf, #ct-pdf')] }
+      t: [['camino', 'Pasos', 'Steps', '#ob-propuesta, #ob-res, #cm-tarj, #mt-tarj'], ['ver', 'Verla', 'See it', '#pa-tarj, #va-tarj'], ['exponer', 'Exponer', 'Display', '#ob-pres, a[href$="#saber"], #fotos-tarj'], EXP('#ob-pdf, #ct-pdf')] }
   };
   // 3.88 · Qué se exporta en cada etapa, con un botón que abre su pestaña Exportar (Tu papel no sale: lo suyo está también en Calcar u Obra)
   const MAPA_EXP = [
@@ -1914,7 +1914,7 @@ const TERMINAR = (function () {
     materia(pat, () => ({ cuerpo: svgColor(pat, st.colores, st.lineas, -1, H), vb: vbP(H) }));
     cintaEnlazar(pat, st, () => api.pintar());
     if (nRefl) { $('refl-osc').checked = !!st.reflOscuro; $('refl-osc').onchange = e => { st.reflOscuro = e.target.checked; guardar(); api.pintar(); }; }
-    consejosPintar(st, PVm || VECINAS.deLados(caras), pat); empezarConColor(st); botonGrises(); botonNumeros();
+    consejosPintar(st, PVm || VECINAS.deLados(caras), pat); empezarConColor(st); botonGrises(); botonNumeros(); ayudaRedondos();
   }
   // 3.17 · «En grises» como botón junto al dibujo (además de la casilla), y se recuerda: el claro y el oscuro mandan al pintar
   function botonGrises() {
@@ -1957,13 +1957,32 @@ const TERMINAR = (function () {
     b.onclick = () => fijar(!EST.verNum);
     if (EST.verNum) { b.setAttribute('aria-pressed', 'true'); luego(); }
   }
+  // 5.3 · Qué hacen «En grises» y «Números»: en el iPhone no se ve el nombre de un botón redondo (solo lo lee VoiceOver).
+  // Debajo del dibujo, una línea lo dice: mientras no se han usado nunca, los dos; luego, solo el que esté encendido.
+  function ayudaRedondos() {
+    const lz = $('lz'), bg = $('ver-gris'), bn = $('ver-num'); if (!lz || !bg || !bn || $('ayuda-rd')) return;
+    lz.insertAdjacentHTML('beforeend', '<p class="ayuda-rd" id="ayuda-rd" aria-live="polite"></p>');
+    const p = $('ayuda-rd');
+    // El icono, aparte (aria-hidden), para que el texto se traduzca solo al cambiar de idioma (ingles.js)
+    const G = i => `<span>${i ? '<svg class="rd-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 4a8 8 0 0 1 0 16Z" fill="currentColor"/></svg> ' : ''}${tx('En grises: el claro y el oscuro de cada pieza, sin fiarte del color.', 'Greyscale: how light or dark each piece is, without relying on colour.')}</span>`,
+      N = i => `<span>${i ? '<b aria-hidden="true">12 · </b>' : ''}${tx('Números: la claridad de cada pieza, del 1 (muy clara) al 9 (muy oscura).', 'Numbers: how light each piece is, from 1 (very light) to 9 (very dark).')}</span>`;
+    const poner = () => {
+      const g = bg.getAttribute('aria-pressed') === 'true', n = !!EST.verNum;
+      if ((g || n) && !EST.rdVisto) { EST.rdVisto = true; guardar(); }
+      const L = g || n ? [g && G(false), n && N(false)].filter(Boolean) : EST.rdVisto ? [] : [G(true), N(true)];
+      p.innerHTML = L.join(''); p.hidden = !L.length;
+    };
+    new MutationObserver(poner).observe(bg, { attributes: true, attributeFilter: ['aria-pressed'] });
+    new MutationObserver(poner).observe(bn, { attributes: true, attributeFilter: ['aria-pressed'] });
+    poner();
+  }
   // 3.17 · La primera vez, Pintar no empieza en blanco: con la primera paleta (la del original o la histórica), como consejo de partida
   function empezarConColor(st) {
     if (st.colorInicial || Object.keys(st.colores || {}).length) return;
     const b = document.querySelector('#paletas button[data-p]'); if (!b) return;
     st.colorInicial = true; b.click(); st.colorAuto = JSON.stringify(st.colores); guardar();
     const n = (b.querySelector('.pal-n, b, strong') || b).textContent.trim().split('\n')[0], m = $('col-msg');
-    if (m) m.textContent = `Empieza con los colores de «${n}». Toca otra paleta, o una pieza, para cambiarlos.`;
+    if (m) m.textContent = `Empieza con los colores de «${n}». Toca una pieza para cambiar su color.`;
   }
   // 4.3 · Visor de acabados: el dibujo de Pintar visto en cerámica, acuarela, papel, madera o color plano, con zoom,
   // pantalla completa y PNG. Usa el SVG limpio de exportación, sin selección ni guías.

@@ -1,12 +1,12 @@
 // © 2026 Carlos Moreno Otto. Todos los derechos reservados.
 // Service worker de Mosaicos (Alcázar y Alhambra, Estrellas de Eric Broug y Rosetas de Samira Mian): permite usarla sin conexión.
 // Al subir una versión nueva, cambia el nombre de la caché y se borra la anterior.
-const CACHE = "mosaicos-5.2";
+const CACHE = "mosaicos-5.3";
 const PAGINAS = ["index.html", "estrellas.html", "rosetas.html", "alicatados.html"];
 // 3.16: PRECACHE lleva también las miniaturas de «Por familias» (miniaturas/, herramientas/miniaturas.js), para que salgan sin conexión
 // 3.42: el código común de Estrellas, Rosetas y los alicatados va aparte (comun/), con ?r=versión: se guarda con esa dirección
 // exacta, para que una página nueva nunca use el archivo común de la versión anterior
-const COMUN = ["comun/cabeza.js", "comun/inicio.js", "comun/kit.js", "comun/motor.js", "comun/libro.js", "comun/ajustes.js", "comun/estilos.css"].map(f => f + "?r=" + CACHE.replace("mosaicos-", ""));
+const COMUN = ["comun/cabeza.js", "comun/inicio.js", "comun/kit.js", "comun/motor.js", "comun/libro.js", "comun/ajustes.js", "comun/mapa.js", "comun/estilos.css"].map(f => f + "?r=" + CACHE.replace("mosaicos-", ""));
 // 4.0 · Lo que no cambia de una versión a otra (letras, miniaturas e iconos) va en una caché aparte, «mosaicos-fijos-1», que no se
 // borra al actualizar: así cada versión nueva baja solo las páginas y el código (antes, también unos 560 KB de letras y dibujos).
 const FIJOS_CACHE = "mosaicos-fijos-2";  // 4.4: -2, miniaturas de Estrellas y Rosetas pintadas (antes, a tinta)

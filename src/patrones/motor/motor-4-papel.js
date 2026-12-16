@@ -331,7 +331,7 @@
     $('pdf-a4').onclick = async () => { const M = medidas(pat); $('pdf-msg').textContent = await DIBUJO.entregar(DIBUJO.pdfA4(M, doc => dibujar(doc, M), titulo(M)), `${nombre(M)}-hojas-A4.pdf`); };
     // 3.42 · También en los rosetones sueltos: calcar en la pantalla y la hoja de práctica
     $('pdf').parentElement.insertAdjacentHTML('beforeend', `<button id="pdf-luz">💡 ${tx('Calcar en la pantalla', 'Trace on the screen')}</button><button id="pdf-pr">✏️ ${tx('Hoja de práctica (A4)', 'Practice sheet (A4)')}</button>`);
-    $('pdf-luz').onclick = () => { const M = medidas(pat); if (!M.ok) return; TERMINAR.mesaLuz({ titulo: titulo(M), w: M.w, h: M.h, dibujar: d => dibujar(d, M) }); };
+    $('pdf-luz').onclick = () => { const M = medidas(pat); if (!M.ok) return; TERMINAR.mesaLuz({ id: `${pat.id}-${que}-${M.P.p}`, titulo: titulo(M), w: M.w, h: M.h, dibujar: d => dibujar(d, M) }); };
     $('pdf-pr').onclick = async () => {
       const esCinta = que === 'cinta';
       const hoja = esCinta ? practicaCinta(pat, geometriaCinta(), ancho()) : hojaPractica(pat);
@@ -489,7 +489,7 @@
     $('pdf').onclick = () => hacer(false); $('pdf-a4').onclick = () => hacer(true);
     // 3.42 · La misma plantilla en la pantalla, a tamaño real (mesa de luz), y una hoja A4 para practicar antes de la buena
     $('pdf').parentElement.insertAdjacentHTML('beforeend', `<button id="pdf-luz">💡 ${tx('Calcar en la pantalla', 'Trace on the screen')}</button><button id="pdf-pr">✏️ ${tx('Hoja de práctica (A4)', 'Practice sheet (A4)')}</button>`);
-    $('pdf-luz').onclick = () => { const M = medidas(pat); if (que !== 'mosaico' && que !== 'numerada' && !M.cabe) { $('pdf-msg').textContent = tx('La pieza no cabe en este papel.', 'The piece does not fit on this paper.'); return; } TERMINAR.mesaLuz({ titulo: titulo(M), w: M.w, h: M.h, dibujar: d => dibujar(d, M) }); };
+    $('pdf-luz').onclick = () => { const M = medidas(pat); if (que !== 'mosaico' && que !== 'numerada' && !M.cabe) { $('pdf-msg').textContent = tx('La pieza no cabe en este papel.', 'The piece does not fit on this paper.'); return; } TERMINAR.mesaLuz({ id: `${pat.id}-${que}-${M.P.p}`, titulo: titulo(M), w: M.w, h: M.h, dibujar: d => dibujar(d, M) }); };
     $('pdf-pr').onclick = async () => { $('pdf-msg').textContent = await DIBUJO.entregar(hojaPractica(pat), `practica-${pat.id}.pdf`); };
     // Rotulador para Cricut (3.8): el mosaico de la plantilla, solo líneas, en mm y con el tamaño del papel
     $('svg-rot').onclick = async () => {

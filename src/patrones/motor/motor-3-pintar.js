@@ -293,8 +293,10 @@
   // 5.3 · Qué hacen «En grises» y «Números»: en el iPhone no se ve el nombre de un botón redondo (solo lo lee VoiceOver).
   // Debajo del dibujo, una línea lo dice: mientras no se han usado nunca, los dos; luego, solo el que esté encendido.
   function ayudaRedondos() {
-    const lz = $('lz'), bg = $('ver-gris'), bn = $('ver-num'); if (!lz || !bg || !bn || $('ayuda-rd')) return;
-    lz.insertAdjacentHTML('beforeend', '<p class="ayuda-rd" id="ayuda-rd" aria-live="polite"></p>');
+    // Va arriba del panel, no dentro del dibujo fijo: así el dibujo no crece y no tapa lo de debajo en el móvil
+    const lz = $('lz'), bg = $('ver-gris'), bn = $('ver-num'), panel = lz && lz.parentElement && lz.parentElement.querySelector(':scope > .panel');
+    if (!panel || !bg || !bn || $('ayuda-rd')) return;
+    panel.insertAdjacentHTML('afterbegin', '<p class="ayuda-rd" id="ayuda-rd" aria-live="polite"></p>');
     const p = $('ayuda-rd');
     // El icono, aparte (aria-hidden), para que el texto se traduzca solo al cambiar de idioma (ingles.js)
     const G = i => `<span>${i ? '<svg class="rd-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 4a8 8 0 0 1 0 16Z" fill="currentColor"/></svg> ' : ''}${tx('En grises: el claro y el oscuro de cada pieza, sin fiarte del color.', 'Greyscale: how light or dark each piece is, without relying on colour.')}</span>`,
@@ -304,7 +306,9 @@
       if ((g || n) && !EST.rdVisto) { EST.rdVisto = true; guardar(); }
       const L = g || n ? [g && G(false), n && N(false)].filter(Boolean) : EST.rdVisto ? [] : [G(true), N(true)];
       p.innerHTML = L.join(''); p.hidden = !L.length;
+      if (panel.firstElementChild !== p) panel.prepend(p);   // las pestañas de Pintar se ponen después: arriba de ellas
     };
+    setTimeout(poner, 0);
     new MutationObserver(poner).observe(bg, { attributes: true, attributeFilter: ['aria-pressed'] });
     new MutationObserver(poner).observe(bn, { attributes: true, attributeFilter: ['aria-pressed'] });
     poner();

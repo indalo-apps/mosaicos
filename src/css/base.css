@@ -635,12 +635,20 @@ a.acceso::after{content:"";flex:none;width:9px;height:9px;margin-right:8px;borde
  .portada-s{font-size:.53em;margin-top:.14em}
  .portada .azulejo{width:42%;mask-image:linear-gradient(90deg,transparent,#000 45%)}
 }
+/* 5.8.1 · Del dibujo al azulejo de verdad: primero la red y los círculos a lápiz, luego el lazo; después el alicatado real
+   (el «Lazo de 8» del Patio de las Muñecas en barro vidriado, portada-azulejo.webp, de herramientas/portada-azulejo.py)
+   aparece desde la estrella del centro, y las líneas caen justo en sus juntas. Sin animación se ve solo el azulejo. */
+.portada .compas{color:var(--ink);opacity:0}
+.portada .compas .red,.portada .compas .circ{opacity:.45}
 @media(prefers-reduced-motion:no-preference){
- .portada.anim .compas{animation:aguja 2s ease-out both}
- .portada.anim .esmalte{animation:vidriado 3s 1.85s ease-in-out both}
+ .portada.anim .compas{animation:lapiz 4.6s ease-out both}
+ .portada.anim .compas .red,.portada.anim .compas .circ{animation:aguja 1.4s ease-out both}
+ .portada.anim .compas .lazo{animation:aguja 1.6s .9s ease-in-out both}
+ .portada.anim .esmalte{animation:vidriado 2.4s 2.4s ease-in-out both}
 }
-@keyframes aguja{from{stroke-dasharray:0 900;opacity:.1}to{stroke-dasharray:900 900;opacity:1}}
-@keyframes vidriado{0%{clip-path:circle(0% at center);opacity:0}20%{opacity:1}100%{clip-path:circle(75% at center);opacity:1}}
+@keyframes lapiz{0%,70%{opacity:1}100%{opacity:0}}
+@keyframes aguja{from{stroke-dasharray:0 260;opacity:.2}to{stroke-dasharray:260 0}}
+@keyframes vidriado{0%{clip-path:circle(0% at 50% 50%);opacity:.3}35%{opacity:1}100%{clip-path:circle(80% at 50% 50%);opacity:1}}
 /* En oscuro el azulejo no deslumbra (como el papel de los dibujos desde la 4.1) */
 :root[data-tema="oscuro"] .portada .azulejo{filter:brightness(.78)}
 @media (prefers-color-scheme:dark){:root:not([data-tema="claro"]) .portada .azulejo{filter:brightness(.78)}}

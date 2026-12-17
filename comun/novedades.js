@@ -7,6 +7,7 @@
    Ajustes › Ver novedades): la carga src/js/nov.js. */
 self.NOV_LISTAS=(function(){
   const NOVEDADES_EN=[
+    ["5.8.1",["🏛️ New cover: the pencil drawing of the “Lazo de 8” turns into the real tilework, glazed clay with lime joints and its sheen"]],
     ["5.8",["📐 Trace in three tabs: Template, Trace and Check; “Next: paint” always in view","🔆 How will you trace it? Screen, window, graphite, transfer paper or Cricut, each with its template; new “Against the light” template and a tracing order with tick boxes","🧩 A4 sheets with an assembly page (A1, A2…) and crosses to line them up","👣 Light table step by step, final lines only, only the centre to practise and scale with a card","🛍 The Etsy pack, certificate, stencils and video, in Artwork › Export"]],
     ["5.7",["🔍 Your paper › Piece size: besides 1 × 1 … 4 × 4, a zoom to make the piece bigger or smaller little by little (slider and − and + buttons), seeing in the preview how many fit","🤏 You can also pinch the paper preview with two fingers on the iPhone and iPad (or on the Mac trackpad)"]],
     ["5.6.1",["🎨 New icon: a cream strapwork tile on cobalt blue (if it is already installed, remove it from the Home Screen and add it again to see it)"]],
@@ -183,6 +184,7 @@ self.NOV_LISTAS=(function(){
     ["1.1",["📲 Installs on your phone like an app","📶 Works offline","🔄 Updates itself"]],
   ];
   const NOVEDADES_ES=[
+    ["5.8.1",["🏛️ Portada nueva: el dibujo a lápiz del «Lazo de 8» se convierte en el alicatado de verdad, de barro vidriado con sus juntas de cal y su brillo"]],
     ["5.8",["📐 Calcar en tres pestañas: Plantilla, Calcar y Comprobar; «Siguiente: pintar» siempre a la vista","🔆 ¿Cómo vas a calcar? Pantalla, contraluz, grafito, transferencia o Cricut, cada uno con su plantilla; plantilla nueva «Para contraluz» y orden para calcar con casillas","🧩 Hojas A4 con página de montaje (A1, A2…) y cruces para casarlas","👣 Mesa de luz paso a paso, solo las líneas finales, solo el centro para practicar y escala con una tarjeta","🛍 El paquete de Etsy, el certificado, el estarcido y el vídeo, en Obra › Exportar"]],
     ["5.7",["🔍 Tu papel › Tamaño de la pieza: además de 1 × 1 … 4 × 4, un zoom para acercar y alejar la pieza poco a poco (deslizador y botones − y +), viendo en la vista cuántas caben","🤏 También pellizcando la vista del papel con dos dedos en el iPhone y el iPad (o en el trackpad del Mac)"]],
     ["5.6.1",["🎨 Icono nuevo: un azulejo de lacería en crema sobre azul cobalto (si ya la tenías instalada, quítala de la pantalla de inicio y vuelve a añadirla para verlo)"]],

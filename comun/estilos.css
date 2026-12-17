@@ -177,7 +177,7 @@ label.fila{min-height:44px}label.fila input[type=checkbox]{width:28px;height:28p
 .btn-redondo,.redondo{border:1px solid var(--line);background:var(--btn);color:var(--ink)}
 
 /* --- Etapas: una fila de partes iguales, siempre enteras a la vista; la elegida, rellena y en negrita --- */
-.etapas,.tabs.etapas{display:grid!important;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);grid-template-columns:none!important;gap:6px;max-width:600px;overflow:visible;padding-bottom:0}
+.etapas,.tabs.etapas{display:grid!important;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);grid-template-columns:none!important;gap:6px;max-width:680px;overflow:visible;padding-bottom:0}
 .etapas button{display:flex;flex-direction:row;align-items:center;justify-content:center;gap:6px;min-width:0;min-height:48px;padding:6px 8px;border-radius:var(--r-l,16px);white-space:nowrap;font-weight:600;font-size:min(calc(15px * var(--esc,1)),19px)}
 .etapas button>span:first-child,.etapas .n{display:inline-grid;place-items:center;flex:none;width:22px;height:22px;border-radius:50%;margin:0;background:var(--suave,var(--line));color:var(--ink);font-size:13px;font-weight:700}
 .etapas button.on,.etapas button[aria-selected="true"],:root[data-monu] .etapas button.on{background:var(--accent);border-color:var(--accent);color:var(--accent-t);font-weight:700}
@@ -636,9 +636,10 @@ body.con-barra .ik-banner,body.con-barra .aviso-guardar{bottom:calc(78px + env(s
   #tab-trazado .tzside>.card>.row{margin-bottom:4px!important}
 }
 @media(min-width:761px) and (orientation:portrait){
-  #tab-trazado .tz,.cz.cz-trazado{grid-template-columns:minmax(0,1fr)}
-  #tab-trazado .stage,.cz.cz-trazado>.lienzo{position:relative;top:auto;width:min(100%,560px);justify-self:center}
-  #tab-trazado .tzside,.cz.cz-trazado>.panel{width:min(100%,680px);justify-self:center}
+  /* 6.0: Trazar ya no va en una columna en el iPad vertical: dibujo a la izquierda y panel a la derecha, como las demás etapas */
+  #tab-trazado .tz{grid-template-columns:minmax(0,1fr)}
+  #tab-trazado .stage{position:relative;top:auto;width:min(100%,560px);justify-self:center}
+  #tab-trazado .tzside{width:min(100%,680px);justify-self:center}
   #tab-trazado #dots{gap:10px}
   #tab-trazado .tzside>.card{display:grid;grid-template-columns:minmax(0,1fr) minmax(252px,40%);gap:10px 24px;align-items:start}
   #tab-trazado .tzside>.card>div:first-child{grid-row:1/4;min-width:0}
@@ -841,3 +842,23 @@ details.ley-pleg[open]>summary::after{transform:rotate(-135deg) translateY(-3px)
 .fila-zoom{display:flex;align-items:center;gap:8px}
 .fila-zoom input[type=range]{flex:1;min-width:0;width:auto;height:44px;margin:0;accent-color:var(--accent)}
 .fila-zoom button{min-width:44px;min-height:44px;font-size:1.25rem;line-height:1;padding:0}
+
+/* ===== 6.0 · Orden de las etapas: el mismo esqueleto en todas ===== */
+.que-haces{margin:0 0 10px;font-size:calc(17px * var(--esc,1));line-height:1.4;font-weight:600;color:var(--ink)}
+.pie-etapa{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:10px;margin:18px 0 8px;padding-top:12px;border-top:1px solid var(--line,#d9d2c3)}
+.pie-etapa>button{min-height:44px;justify-self:start;max-width:100%}
+.pie-etapa>#pie-sig{justify-self:end}
+.pie-etapa .pie-hecho{justify-self:center;margin:0;gap:8px;white-space:nowrap}
+@media (max-width:560px){.pie-etapa .pie-nom{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}}
+.nav-vieja{display:none!important}
+.prog.ob-arriba{display:block;margin:6px 0 12px;padding:10px 12px;border:1px solid var(--line,#d9d2c3);border-radius:var(--r-m,12px);background:var(--card,#fff);font-size:.95rem}
+.ob-arriba progress{display:block;width:100%;height:8px;margin:6px 0 0;accent-color:var(--accent)}
+.ob-arriba-t{font-weight:600}
+.ob-arriba-l{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:4px}
+.ob-arriba-l .fila{align-items:flex-start}
+.ob-arriba-l .muted{display:block;font-size:.9em}
+#acabado-ops button .muted{font-weight:400;color:inherit;opacity:.85}
+.acabado-nota{margin:6px 0 0}
+/* 6.0 · «Empezar» y «Terminar» son más largos que «Tu papel» y «Obra»: en pantallas muy estrechas (iPhone SE de 320 px), la letra de la barra de etapas, un poco más pequeña */
+@media (max-width:360px){.etapas{gap:3px!important}.etapas button{font-size:min(calc(12px * var(--esc,1)),14px)!important;letter-spacing:-.05em!important;padding-left:0!important;padding-right:0!important}}
+@media (max-width:340px){.etapas button{font-size:min(calc(11.5px * var(--esc,1)),15px)!important}}

@@ -285,13 +285,15 @@ async function axe(p, donde) {
       await p.goto(URL0 + `#e/${id}/trazar`); await p.waitForTimeout(150);
       if ((await p.locator('#acabado-sel').count() > 0) !== tiene) { fallo(`${id}: ${tiene ? 'falta' : 'sobra'} «¿Cómo la quieres terminar?»`); continue; }
       if (!tiene) continue;
-      await p.click('[data-acabado="lazo"]');
+      // 6.0 · El acabado se elige en «1 · Empezar»
+      await p.goto(URL0 + `#e/${id}/proyecto`); await p.waitForTimeout(150); await p.click('#acabado-ops [data-acabado="lazo"]');
+      await p.goto(URL0 + `#e/${id}/trazar`); await p.waitForTimeout(150);
       const lazo = await p.locator('#dib .cinta-cruces line').count();
       if (!lazo) fallo(`${id}: con lazo, El objetivo no enseña la cinta`); else ok++;
       await p.goto(URL0 + `#e/${id}/colorear`); await p.waitForTimeout(250);
       if (await p.locator('#dib .lazo-pintado .cinta-cruces line').count() !== lazo || !await p.locator('#dib path.cara').count() || await p.locator('#cc-rib').count() !== 1) fallo(`${id}: Pintar con lazo no enseña piezas, cinta y colores de la cinta`); else ok++;
-      await p.goto(URL0 + `#e/${id}/trazar`); await p.waitForTimeout(150);
-      await p.click('[data-acabado="alicatado"]');
+      await p.goto(URL0 + `#e/${id}/proyecto`); await p.waitForTimeout(150);
+      await p.click('#acabado-ops [data-acabado="alicatado"]');
     }
     await ctx.close();
   }

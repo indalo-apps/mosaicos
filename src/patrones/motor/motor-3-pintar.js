@@ -127,7 +127,7 @@
     ley.forEach((e, k) => doc.texto(x0 + Math.floor(k / filas) * ancho, y0 + (k % filas) * fila, leyTxt(e), 7, 0.15));
   }
   // 5 · Pintar (3.10): lo de Colorear del kit y, debajo, cómo pintarlo en acuarela; ya no hay «Siguiente: en papel»
-  // 3.14 · Cuánta mezcla preparar de cada color: su superficie en tu papel (según «Tu papel» y el tamaño de la pieza)
+  // 3.14 · Cuánta mezcla preparar de cada color: su superficie en tu papel (según «Empezar» y el tamaño de la pieza)
   // por lo que suele empapar una aguada en papel de acuarela de 300 g (de 0,01 a 0,02 ml por cm²). Es una orientación.
   const areaPoli = v => Math.abs(v.reduce((a, p, i) => { const q = v[(i + 1) % v.length]; return a + p.x * q.y - q.x * p.y; }, 0) / 2);
   function mezclaDe(pat, st) {

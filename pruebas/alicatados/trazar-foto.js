@@ -70,7 +70,7 @@ function leerPaso() {
     for (const id of await p.evaluate(() => TRAZAR_AQUI)) {
       await p.goto(URL0 + 'index.html#a/' + id + '/trazado'); await p.waitForURL(/alicatados\.html#e\/[\w-]+\/trazar$/, { timeout: 5000 }).catch(() => {});
       ok(p.url().endsWith('alicatados.html#e/' + id + '/trazar'), `${id}: index.html manda Trazar a alicatados.html`);
-      await p.waitForSelector('#steph'); await p.click('#et-teselar'); await p.waitForTimeout(300); await p.click('#ts-ant'); await p.waitForTimeout(400);
+      await p.waitForSelector('#steph'); await p.click('#et-teselar'); await p.waitForTimeout(300); await p.click('#pie-ant'); await p.waitForTimeout(400);
       ok(p.url().endsWith('alicatados.html#e/' + id + '/trazar') && await p.isVisible('#dots'), `${id}: «‹ Trazar» de Teselar vuelve al Trazar de esta página`);
       ok(await p.evaluate(() => [...document.querySelectorAll('#dots button')].every(b => b.getBoundingClientRect().height >= 44)), `${id}: los botones de los pasos miden 44 px`);
     }

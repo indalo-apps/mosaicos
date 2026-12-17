@@ -52,12 +52,7 @@ let mal = 0; const ok = (c, t) => { console.log((c ? '✓ ' : '✗ ') + t); if (
     return { fila: bs.every(r => Math.abs(r.top - bs[0].top) < 4), debajo: bs.every(r => r.top >= d.bottom - 1), ancho: Math.round(d.width) }; });
   ok(pin.fila && pin.debajo && pin.ancho >= 290, `Pintar: botones en una fila bajo el mosaico, sin pisarlo (mosaico de ${pin.ancho} px; el dibujo fijo sigue sin pasar del 44 % de la pantalla)`);
   ok(await p.evaluate(() => { const s = document.querySelector('#mas-pal>summary'); return !s || parseFloat(getComputedStyle(s).borderTopWidth) >= 1; }) && await p.evaluate(() => document.getElementById('h-afinar').tagName === 'H3'), '«Ver más paletas» con borde y «Afinar los colores» como título');
-  // 7 · Obra: solo el paso que toca abierto
-  await p.goto(U + 'alicatados.html#e/toledanos/obra'); await p.waitForTimeout(1000);
-  ok(await p.evaluate(() => [...document.querySelectorAll('.cm-paso')].filter(l => getComputedStyle(l.querySelector('.cm-desc')).display !== 'none').length === 1), 'Obra: un solo paso con su explicación a la vista');
-  await p.click('#cm-todo'); await p.waitForTimeout(200);
-  ok(await p.evaluate(() => [...document.querySelectorAll('.cm-paso .cm-desc')].every(d => getComputedStyle(d).display !== 'none')), '«Ver todos los pasos con detalle» los abre todos');
-  await p.click('#cm-todo');
+  // 7 · (6.0) Los pasos de la obra ya no van en una lista en Obra: salen arriba, en cada etapa los suyos (pruebas/terminar-obra.js)
   // 9 · Cabecera igual en los cuatro apartados de la barra de abajo
   for (const h of ['#mis', '#aprende', '#herramientas']) { await p.goto(U + 'index.html' + h); await p.waitForTimeout(600);
     ok(await p.evaluate(() => document.getElementById('volver').hidden && document.getElementById('casa').hidden), `${h}: sin «‹ Inicio» ni casa`); }

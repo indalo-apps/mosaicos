@@ -43,11 +43,11 @@ function mostrar(v){tono(null);(v==='a'?SOBRE_ALI:$('cab-info')).append($('ficha
 function inicio(){try { sessionStorage.removeItem('mosaicos-recorrido'); } catch (e) { } mostrar('inicio');cab('Mosaicos',tr('con regla y compás','with ruler and compass'),null,'');
   const u=store.get(ULT,null);let html='';
   if(u){const m=u.match(/^a\/([\w-]+)\/(\w+)$/),c=u.match(/^c\/([\w-]+)$/);
-    if(m&&PATS[m[1]]){const p=PATS[m[1]],e={trazado:tr('Trazar','Draw'),teselar:tr('Teselar','Tessellate'),colorear:tr('Pintar','Paint'),imprimir:tr('Calcar','Transfer'),obra:tr('Obra','Artwork')}[m[2]]||'';
+    if(m&&PATS[m[1]]){const p=PATS[m[1]],e={trazado:tr('Trazar','Draw'),teselar:tr('Teselar','Tessellate'),colorear:tr('Pintar','Paint'),imprimir:tr('Calcar','Transfer'),obra:tr('Terminar','Finish')}[m[2]]||'';
       html=`${miniatura(p).replace('width="48" height="48"','width="44" height="44"')}<span><small>${tr('Seguir donde lo dejaste','Continue where you left off')}</small><b>${p.nombre} · ${e}</b></span>`;}
     else if(c){const k=CONS.L.find(x=>x.id===c[1]);if(k)html=`${mini(k)}<span><small>${tr('Seguir donde lo dejaste','Continue where you left off')}</small><b>${lt(k.nombre)}</b></span>`;}}
   // 3.2: si lo último que se abrió es de Estrellas o de Rosetas (con su resumen), se sigue allí
-  const R=resumenCol(),ICO=ICO_COL,ETQ={proyecto:tr('Tu papel','Your paper'),trazar:tr('Trazar','Draw'),teselar:tr('Teselar','Tessellate'),papel:tr('Calcar','Transfer'),colorear:tr('Pintar','Paint'),obra:tr('Obra','Artwork')};
+  const R=resumenCol(),ICO=ICO_COL,ETQ={proyecto:tr('Empezar','Start'),trazar:tr('Trazar','Draw'),teselar:tr('Teselar','Tessellate'),papel:tr('Calcar','Transfer'),colorear:tr('Pintar','Paint'),obra:tr('Terminar','Finish')};
   const otra=R.ultimo&&ICO[R.ultimo.pag]&&R.ultimo.t>(store.get(ULT+'-t',0)||0)?R.ultimo:null;
   if(otra)html=`<img src="${ICO[otra.pag]}" alt="" width="44" height="44" class="seguir-ic"><span><small>${tr('Seguir donde lo dejaste','Continue where you left off')} · ${otra.coleccion}</small><b>${otra.nombre} · ${ETQ[otra.etapa]||''}</b></span>`;
   $('portada').classList.toggle('con-obra',!!html);
@@ -108,7 +108,7 @@ function alicatados(col){try { sessionStorage.removeItem('mosaicos-recorrido'); 
   else cab(tr('Real Alcázar de Sevilla','Royal Alcázar of Seville'),tr(`${n} patrones del libro`,`${n} patterns from the book`),'#inicio','');
   pintarGaleria(col);}
 // ---- Alicatado (rutas viejas de index.html: llevan a alicatados.html)
-// 3.15: Tu papel, Teselar, Calcar y Pintar de los alicatados son ya los del motor común (alicatados.html), como en Estrellas y Rosetas.
+// 3.15: Empezar, Teselar, Calcar y Pintar de los alicatados son ya los del motor común (alicatados.html), como en Estrellas y Rosetas.
 // Aquí queda Trazar (con los pasos del libro, comprobar, entintar y el taller). 3.18: el código de las etapas viejas, borrado.
 const ETAPA_NUEVA={proyecto:'proyecto',teselar:'teselar',imprimir:'papel',colorear:'colorear',obra:'obra'};
 // 5.0: el Trazar de los alicatados de TRAZAR_AQUI también está ya allí
@@ -116,7 +116,8 @@ window.etapaNueva=(id,etapa)=>{const aqui=etapa==='trazado'&&TRAZAR_AQUI.include
 // 3.16: abrir un alicatado sin etapa lleva la primera vez a «1 · Tu papel» (el orden del trabajo en papel); después, a Trazar
 const papelTrazar=id=>{try{return (JSON.parse(localStorage.getItem('mosaicos-papel-trazar')||'{}'))[id]||null;}catch(e){return null;}};
 // 3.51 · Un alicatado se abre siempre por el dibujo (Trazar); «Tu papel» queda para la obra o para Calcar
-function entradaAlic(id){return 'trazado';}
+// 6.0 · La primera vez, por «1 · Empezar» (en alicatados.html), donde se decide todo; si ya tiene algo guardado, por Trazar
+function entradaAlic(id){try{const E=JSON.parse(localStorage.getItem('alicatados-v1')||'null');if(!(E&&E.p&&E.p[id]))return 'proyecto';}catch(e){}return 'trazado';}
 function alicatado(id,etapa){if(!PATS[id]){location.hash='#alicatados';return;}if(window.etapaNueva(id,etapa))return;if(!ETAPAS.includes(etapa))etapa='trazado';
   const antes=MODO.c;MODO.c=null;mostrar('a');tono(PATS[id].coleccion||'alcazar');
   if(PAT.id!==id)cambiarPatron(id);else if(antes||!$('dots').children.length)window.trazadoCambio();

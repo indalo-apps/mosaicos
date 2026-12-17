@@ -170,7 +170,8 @@
       $('paso-n').textContent = objetivo ? `${NT()} pasos` : `${pos} de ${NT()}`;
       $('paso-txt').textContent = objetivo && sl ? 'Así queda la estrella terminada. Ten a mano compás, regla, lápiz y un rotulador, y pulsa «Empezar».' : objetivo ? `Así queda el mosaico: ${nombrePieza(pat)} marcado a rayas es la pieza que vas a dibujar; luego se repite. Ten a mano compás, regla, lápiz, un rotulador y papel vegetal, y pulsa «Empezar».` : p.txt;
       if (selectorAcabado) {
-        selectorAcabado.hidden = !objetivo;
+        selectorAcabado.hidden = true;   // 6.0: se elige en «1 · Empezar»; aquí solo se recuerda
+        { let n = $('acabado-nota'); if (!n) { $('paso-txt').insertAdjacentHTML('afterend', '<p class="muted acabado-nota" id="acabado-nota"></p>'); n = $('acabado-nota'); } n.hidden = !objetivo; n.textContent = (acabado === 'lazo' ? 'Se terminará como lazo (cinta entrelazada).' : 'Se terminará como alicatado (piezas de colores).') + ' Se cambia en «1 · Empezar».'; }
         $('ancho-cinta').hidden = !mc;
         selectorAcabado.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.acabado === acabado));
       }
@@ -187,7 +188,7 @@
         dib.setAttribute('aria-label', `${pat.nombre} terminada como lazo: el objetivo`);
         $('paso-txt').textContent = 'Así queda terminada como lazo: una cinta que pasa por encima y por debajo en cada cruce. Primero trazas las líneas; al final les das ancho y las entrelazas. Ten a mano compás, regla, lápiz y un rotulador, y pulsa «Empezar».';
       }
-      // 3.22 · Si se empieza por la obra, el objetivo es la obra: la hoja, el corte y el marco elegidos en «Tu papel»
+      // 3.22 · Si se empieza por la obra, el objetivo es la obra: la hoja, el corte y el marco elegidos en «Empezar»
       if (objetivo && acabado !== 'lazo' && planObra(pat)) { const G = obraGeo(pat); if (G.ok) { const S = obraSVG(pat, G, true); dib.setAttribute('viewBox', S.vb); dib.innerHTML = S.cuerpo;
         dib.setAttribute('aria-label', `${pat.nombre}: el objetivo, tu obra en una hoja de ${nCm(G.W)} × ${nCm(G.H)} cm`);
         $('paso-txt').textContent = (sl ? `Así quedará tu obra, en una hoja de ${nCm(G.W)} × ${nCm(G.H)} cm.` : `Así quedará tu obra: ${nCm(G.cols)} × ${nCm(G.filas)} repeticiones en una hoja de ${nCm(G.W)} × ${nCm(G.H)} cm.`) + ` Se traza con una ${tamTxt(pat, G.R, 'pieza de radio ')}.` + ' Ten a mano compás, regla, lápiz, un rotulador y papel vegetal, y pulsa «Empezar».'; } }
@@ -198,7 +199,7 @@
       $('ant').disabled = pos === 0;
       $('sig').textContent = objetivo ? 'Empezar ›' : fin ? (sl ? 'Siguiente: calcar ›' : 'Siguiente: teselar ›') : 'Siguiente ›';
       $('fila-lapiz').hidden = !(fin || finLineas) || !!mc; $('fila-hecho').hidden = !fin;
-      // Medidas en cm de este paso, para el papel y el tamaño de pieza elegidos en «Tu papel»
+      // Medidas en cm de este paso, para el papel y el tamaño de pieza elegidos en «Empezar»
       const m = mc ? '' : tarjetaMedidas(pat, pos - 1);
       $('med-paso').hidden = !m; $('med-paso').innerHTML = m;
       if (fin && !st.trazada) { st.trazada = true; }
@@ -262,7 +263,7 @@
   const corte = pat => { const c = PP(pat.id).corte; return c && formaVale(pat, c.forma) ? { forma: c.forma, a: c.a || 2, b: c.b || 2, vuelta: !!c.vuelta } : null; };
   const recorteDe = (pat, c) => c.forma === 'rombo' ? RECORTE.calcular(pat, c.a, c.b, c.vuelta) : RECORTE.forma(pat, c.forma, c.a, c.vuelta);
   const recorte = pat => { const c = corte(pat); return c ? recorteDe(pat, c) : null; };
-  // 3.29 · Si se empieza por la obra: su corte (la forma y el tamaño elegidos en «Tu papel»), en las unidades del patrón y con la y hacia arriba.
+  // 3.29 · Si se empieza por la obra: su corte (la forma y el tamaño elegidos en «Empezar»), en las unidades del patrón y con la y hacia arriba.
   // Teselar y Pintar enseñan el mosaico con esa forma, colocado como en la obra; sin giro, como la obra
   function corteObra(pat) {
     if (!planObra(pat) || suelto(pat)) return null;
@@ -361,7 +362,7 @@
                 <label class="fila"><input type="radio" name="ts-forma" value="medallon"> Medallón: un círculo de rosetas</label>
                 ${RECORTE.hexagonal(pat) ? '<label class="fila"><input type="radio" name="ts-forma" value="hexagono"> Hexágono de rosetas</label>' : ''}`}
               </fieldset>
-              <p class="muted" id="ts-obra-txt" style="margin:0 0 8px" hidden>Así queda el mosaico en tu obra, con su forma y su tamaño de «Tu papel»: las piezas que corta el borde se ven claritas por fuera. El giro no cuenta aquí, como en la obra.</p>
+              <p class="muted" id="ts-obra-txt" style="margin:0 0 8px" hidden>Así queda el mosaico en tu obra, con su forma y su tamaño de «Empezar»: las piezas que corta el borde se ven claritas por fuera. El giro no cuenta aquí, como en la obra.</p>
               <div id="ts-piezas">
                 <div class="ex-rep">
                   <div><span id="ts-cl">Columnas</span><div class="paso"><button data-ts="c" data-d="-1" aria-label="Una columna menos">−</button><output id="ts-c" aria-labelledby="ts-cl" aria-live="polite"></output><button data-ts="c" data-d="1" aria-label="Una columna más">+</button></div></div>

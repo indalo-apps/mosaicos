@@ -1,4 +1,4 @@
-// 3.54 · Tu papel, Trazar y Teselar también en pestañas, como Pintar, Calcar y Obra (no debe volver atrás).
+// 3.54 · Tu papel (6.0: Empezar), Trazar y Teselar también en pestañas, como Pintar, Calcar y Obra (no debe volver atrás).
 // Uso: node pruebas/con-servidor.js pruebas/pestanas-etapas.js
 const { chromium } = require('playwright');
 const U = process.env.BASE || 'http://127.0.0.1:8765/';
@@ -22,13 +22,13 @@ let mal = 0; const ok = (c, t) => { console.log((c ? '✓ ' : '✗ ') + t); if (
     await p.evaluate(() => localStorage.clear()).catch(() => {});
     // Tu papel · una pieza
     await ir(u + '/proyecto'); let e = await est();
-    ok(e.tabs.join() === 'Papel,Medidas,Más' && e.vis.join() === 'papel', `${n} · Tu papel: Papel, Medidas y Más, empieza en Papel`);
+    ok(e.tabs.join() === 'Decidir,Medidas,Más' && e.vis.join() === 'papel', `${n} · Empezar (6.0): Decidir, Medidas y Más, empieza en Decidir`);
     ok(tiene(e.tarj.papel, 'Qué vas a hacer?') && tiene(e.tarj.papel, 'Tu papel') && tiene(e.tarj.medidas, 'Medidas para dibujarla') && tiene(e.tarj.mas, 'Empezar de cero') && tiene(e.tarj.mas, 'Tu dibujo en fotos'), `${n} · Tu papel: cada tarjeta en su pestaña`);
     ok(e.sueltas === 0, `${n} · Tu papel: ninguna tarjeta con título fuera de las pestañas`);
     // Tu papel · una obra
     await p.click('#plan [data-v="obra"]'); await p.waitForTimeout(1000); e = await est();
-    ok(e.tabs.join() === 'Diseño,Medidas,Verla,Más,Exportar' && e.sueltas === 0, `${n} · Tu papel (obra): Diseño, Medidas, Verla, Más y Exportar (${e.tabs.join()})`);
-    ok(tiene(e.tarj.diseno, 'Qué vas a hacer?') && tiene(e.tarj.diseno, 'Tu marco') && tiene(e.tarj.medidas, 'Medidas para dibujarla') && tiene(e.tarj.ver, 'Verla colgada') && tiene(e.tarj.exportar, 'Imprimirla directamente'), `${n} · Tu papel (obra): tarjetas en su sitio (Imprimirla directamente, en Exportar)`);
+    ok(e.tabs.join() === 'Decidir,Medidas,Verla,Más' && e.sueltas === 0, `${n} · Empezar (obra, 6.0): Decidir, Medidas, Verla y Más, sin Exportar (${e.tabs.join()})`);
+    ok(tiene(e.tarj.diseno, 'Qué vas a hacer?') && tiene(e.tarj.diseno, 'Tu marco') && tiene(e.tarj.medidas, 'Medidas para dibujarla') && tiene(e.tarj.ver, 'Verla colgada') && tiene(e.tarj.mas, 'Imprimirla directamente'), `${n} · Empezar (obra): tarjetas en su sitio (Imprimirla directamente, en Más)`);
     await p.click('#plan [data-v="pieza"]'); await p.waitForTimeout(800);
     // Trazar
     await ir(u + '/trazar'); e = await est();
@@ -43,7 +43,7 @@ let mal = 0; const ok = (c, t) => { console.log((c ? '✓ ' : '✗ ') + t); if (
     // Teselar
     if (n !== 'estrellas') {
       await ir(u + '/teselar'); e = await est();
-      ok(e.tabs.join() === 'Teselar,Por qué así,Papel vegetal' && e.vis.join() === 'mosaico' && e.sueltas === 0, `${n} · Teselar: tres pestañas, empieza en Teselar`);
+      ok(e.tabs.join() === 'Mosaico,Por qué así,Papel vegetal' && e.vis.join() === 'mosaico' && e.sueltas === 0, `${n} · Teselar: tres pestañas (6.0: Mosaico, Por qué así, Papel vegetal), empieza en Mosaico`);
       ok(tiene(e.tarj.porque, 'Por qué así?') && tiene(e.tarj.cebolla, 'Teselar con papel vegetal') && tiene(e.tarj.cebolla, 'Tu dibujo en fotos'), `${n} · Teselar: por qué así y papel cebolla en la suya`);
       await p.click('[data-pp="porque"]'); await ir(u + '/proyecto'); await ir(u + '/teselar'); ok((await est()).vis.join() === 'porque', `${n} · Teselar: recuerda la pestaña`);
     }

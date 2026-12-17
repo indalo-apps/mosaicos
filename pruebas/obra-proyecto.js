@@ -86,8 +86,8 @@ const num = s => +String(s).replace(',', '.');
       // Obra: ya compuesta; aquí, la plantilla, el paspartú y la cartela
       await ir('obra'); await p.evaluate(() => document.querySelectorAll('.pp-panel').forEach(d => { d.hidden = false; }));
       comp(await p.isVisible('#ob-res') && !(await p.$('#ob-p')) && !(await p.$('#ob-plan')) && await p.isVisible('.ob-dib'), `${T}: «6 · Obra» vuelve a pedir la hoja`);
-      await p.click('#cm-lista [data-ir="0"]');
-      comp(/\/proyecto$/.test(p.url()) && await p.getAttribute('#pp-t-diseno', 'aria-selected') === 'true', `${T}: el primer paso de Obra no lleva al diseño en Tu papel`);
+      await p.click('#ob-editar');   // 6.0: sin la lista de pasos con «Ir ›»; «Tu obra › Diseño» lleva a Empezar › Decidir
+      comp(/\/proyecto$/.test(p.url()) && await p.getAttribute('#pp-t-diseno', 'aria-selected') === 'true', `${T}: «Diseño» de Enmarcar no lleva a Empezar › Decidir`);
       await ir('obra');
       await p.evaluate(() => { document.querySelectorAll('details.plegable').forEach(d => d.open = true); document.querySelectorAll('.pp-panel').forEach(d => { d.hidden = false; }); });   // 3.41: y todas las pestañas
       const [d2] = await Promise.all([p.waitForEvent('download', { timeout: 8000 }).catch(() => null), p.click('#ob-pdf')]);
@@ -97,7 +97,7 @@ const num = s => +String(s).replace(',', '.');
       await ir('proyecto'); await p.click('#plan [data-v="pieza"]'); await p.waitForTimeout(400);
       comp(await p.isVisible('#pp') && !(await p.$('.ob-dib')), `${T}: no se vuelve a «Una pieza para aprender»`);
       await ir('obra');
-      comp(await p.isVisible('#ob-plan') && (await p.textContent('#ob-propuesta')).includes(es ? 'Propuesta de cuadro' : 'Artwork proposal'), `${T}: la propuesta de cuadro no se distingue de la hoja de práctica`);
+      comp(await p.isVisible('#ob-plan') && /Terminar|Finish/.test(await p.textContent('#et-obra')) && (await p.textContent('#ob-propuesta')).includes(es ? 'Una obra para colgar' : 'An artwork to hang'), `${T}: con una pieza, «Terminar» ofrece pasar a una obra para colgar (6.0)`);
       comp(!(await p.isVisible('#ob-p')) && !(await p.$('#pp-t-diseno')), `${T}: sin el plan de obra, «6 · Obra» repite el diseño (3.93: solo en Tu papel)`);
       await p.click('#ob-plan'); await p.waitForTimeout(600);
       comp(/\/proyecto$/.test(p.url()) && await p.getAttribute('#plan [data-v="obra"]', 'aria-pressed') === 'true' && await p.getAttribute('#pp-t-diseno', 'aria-selected') === 'true', `${T}: «Planificar el cuadro» no abre el diseño en Tu papel`);

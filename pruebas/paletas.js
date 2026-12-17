@@ -53,7 +53,7 @@ ok(Object.keys(JUNTAS_PAL).every(n => PALETAS.some(p => p.n === n && p.c.some(c 
   // 4 · Dominante y acento
   await pal('Nazarí (siglo XIV)');
   ok(await p.evaluate(() => !document.getElementById('dya').hidden), 'con una paleta del kit sale «Color dominante y acento»');
-  await p.evaluate(() => { document.getElementById('dya').open = true; }); await p.selectOption('#dya-d', { label: 'Azul cobalto' }); await p.selectOption('#dya-a', { label: 'Melado' }); await p.click('#dya-ok'); await p.waitForTimeout(250);
+  await p.click('[data-pp="mas"]').catch(() => {}); await p.evaluate(() => { document.getElementById('dya').open = true; }); await p.selectOption('#dya-d', { label: 'Azul cobalto' }); await p.selectOption('#dya-a', { label: 'Melado' }); await p.click('#dya-ok'); await p.waitForTimeout(250);
   const dm = await p.textContent('#dya-msg'), pd = +(dm.match(/Azul cobalto, (\d+) %/) || [])[1], pa = +(dm.match(/Melado, (\d+) %/) || [])[1];
   const partes = await p.evaluate(() => [...document.querySelectorAll('#orden li')].map(l => +(l.textContent.match(/(\d+) % del dibujo/) || [])[1]));
   ok(pd >= Math.max(...partes) && pa <= Math.min(...partes) && pa < pd, `el dominante lleva la mayor parte (${pd} %) y el acento la menor (${pa} %)`);

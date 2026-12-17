@@ -35,8 +35,8 @@ let mal = 0; const ok = (c, t) => { console.log((c ? '✓ ' : '✗ ') + t); if (
   }
   // También en «1 · Tu papel» con el plan «Una obra para colgar», en la pestaña Exportar (3.88; antes, Diseño), para imprimirla directamente
   await p.goto(U + 'estrellas.html#e/fez/proyecto'); await p.waitForTimeout(1200);
-  await p.click('#plan [data-v="obra"]'); await p.waitForTimeout(800); await p.click('[data-pp="exportar"]'); await p.waitForTimeout(200);
-  ok(await p.isVisible('#ob-fin'), 'Tu papel (obra): el botón «Obra terminada (PDF)» se ve en la pestaña Exportar (3.88)');
+  await p.click('#plan [data-v="obra"]'); await p.waitForTimeout(800); await p.click('[data-pp="mas"]'); await p.waitForTimeout(200);
+  ok(await p.isVisible('#ob-fin'), 'Empezar (obra): el botón «Obra terminada (PDF)» se ve en la pestaña Más (6.0: Exportar solo en la última etapa)');
   const [d4] = await Promise.all([p.waitForEvent('download', { timeout: 30000 }).catch(() => null), p.click('#ob-fin')]);
   ok(!!d4 && /^obra-terminada-fez-.*\.pdf$/.test(d4.suggestedFilename()), 'Tu papel (obra): descarga ' + (d4 && d4.suggestedFilename()));
   // 3.87 · El tono de la línea junto al botón: «Gris suave» se marca, se recuerda y aclara la línea del PDF

@@ -413,7 +413,7 @@
     const rango = `<p class="muted" style="margin:6px 0 0">${esc(tx(`Los números son la claridad de cada color, de 0 (negro) a 100 (blanco). Del más claro al más oscuro hay ${Math.round(V.rango)} puntos${V.rango < 40 ? ': es poco contraste, de lejos la obra quedará plana' : ''}.`, `The numbers are the lightness of each colour, from 0 (black) to 100 (white). From the lightest to the darkest there are ${Math.round(V.rango)} points${V.rango < 40 ? ': that is little contrast, from a distance the work will look flat' : ''}.`))}</p>`;
     return cab + esc2 + avisos + rango;
   }
-  // 3.22 · «1 · Tu papel» empieza preguntando qué se va a hacer: una pieza para aprender (el papel y el tamaño de la pieza, como hasta ahora)
+  // 3.22 · «1 · Empezar» empieza preguntando qué se va a hacer: una pieza para aprender (el papel y el tamaño de la pieza, como hasta ahora)
   // o una obra para colgar (la hoja, el corte y el marco: de ahí sale el tamaño de la pieza para todas las etapas)
   function ponerPlan(pat, v) {
     const st = PP(pat.id);
@@ -438,7 +438,7 @@
     if (ob) obra(pat, 'proyecto'); else papel(pat, 'proyecto');
     ($('etapa').querySelector('.panel') || $('etapa')).insertAdjacentHTML('afterbegin', `<section class="tarj" id="plan-tarj"><h2 style="margin-top:0">¿Qué vas a hacer?</h2>
             <div class="ops" role="group" aria-label="Qué vas a hacer" id="plan"><button data-v="pieza" aria-pressed="${!ob}">Una pieza para aprender</button><button data-v="obra" aria-pressed="${ob}">Una obra para colgar</button></div>
-            <p class="muted" style="margin:8px 0 0">${ob ? tx('Decide aquí la hoja, el corte y el marco antes de trazar. Las demás etapas usarán estas medidas. En «Obra» tienes la lista de pasos y la ayuda para enmarcar y exponer.', 'Choose the sheet, cut and frame here before drawing. The other stages will use these measurements. In «Artwork» you’ll find the checklist and help with framing and display.') : tx('Para practicar, elige el papel y el tamaño de la pieza. Si quieres hacer un cuadro, elige «Una obra para colgar» antes de trazar y prepara aquí sus medidas.', 'To practise, choose the paper and the piece size. To make a framed work, choose «An artwork to hang» before drawing and set its measurements here.')}</p>
+            <p class="muted" style="margin:8px 0 0">${ob ? tx('Decide aquí la hoja, el corte y el marco antes de trazar. Las demás etapas usarán estas medidas. Arriba, en cada etapa, verás los pasos de la obra que tocan en ella; la última etapa, «Enmarcar», ayuda a enmarcarla y exponerla.', 'Choose the sheet, cut and frame here before drawing. The other stages will use these measurements. At the top of each stage you’ll see the steps of the work that belong to it; the last stage, «Frame», helps you frame and display it.') : tx('Para practicar, elige el papel y el tamaño de la pieza. Si quieres hacer un cuadro, elige «Una obra para colgar» antes de trazar y prepara aquí sus medidas.', 'To practise, choose the paper and the piece size. To make a framed work, choose «An artwork to hang» before drawing and set its measurements here.')}</p>
             ${ob ? '<p id="ob-res" style="margin:8px 0 0"></p>' : ''}</section>`);
     $('plan').onclick = e => {
       const b = e.target.closest('button');
@@ -452,7 +452,7 @@
     if (ob) resumenObra(obraGeo(pat));
     tarjetaCero(pat, ob);
   }
-  // 3.43 · «Empezar de cero» (al final de «1 · Tu papel»): deja este dibujo como la primera vez (el papel, la obra, el trazado,
+  // 3.43 · «Empezar de cero» (al final de «1 · Empezar»): deja este dibujo como la primera vez (el papel, la obra, el trazado,
   // los colores, los trazos a mano, el paso de Trazar y el «Paso a paso»). Pide un segundo toque y se puede deshacer.
   // No toca los demás dibujos, las fotos guardadas ni la escala de la mesa de luz.
   // 3.54 · Tras volver a pintar la etapa, si lo que debe recibir el foco está en una pestaña que no se ve, se abre esa pestaña
@@ -509,8 +509,8 @@
       const c = $('cero'); if (c) { verPestanaDe(c); c.focus(); }
     };
   }
-  // 3.79 · «Empezar de cero» siempre a la vista: un botón bajo las etapas, en todas las etapas (antes solo estaba en «Tu papel › Más»).
-  // Hace lo mismo que la ficha de «Tu papel» (dos toques y «Deshacer») y vuelve a «Tu papel» como la primera vez; «Deshacer» vuelve a la etapa donde estabas.
+  // 3.79 · «Empezar de cero» siempre a la vista: un botón bajo las etapas, en todas las etapas (antes solo estaba en «Empezar › Más»).
+  // Hace lo mismo que la ficha de «Empezar» (dos toques y «Deshacer») y vuelve a «Empezar» como la primera vez; «Deshacer» vuelve a la etapa donde estabas.
   function filaCero(pat, etapa) {
     const barra = main.querySelector('.etapas'); if (!barra) return;
     const hecho = ultimoCero && ultimoCero.id === pat.id, txt = '↺ ' + tx('Empezar de cero', 'Start from scratch');
@@ -673,14 +673,14 @@
   }
   // 3.42 · «Mi obra, paso a paso»: los doce pasos de una obra terminada, con lo que suele tardar cada uno en esta obra
   const CAMINO = [
-    ['marco', 'Elige el marco y la obra', 'Choose the frame and the work', 'En «1 · Tu papel › Diseño»: el marco, la hoja y el corte.', 'In «1 · Your paper › Design»: the frame, the sheet and the cut.', ['proyecto', 'diseno']],
+    ['marco', 'Elige el marco y la obra', 'Choose the frame and the work', 'En «1 · Empezar › Decidir»: el marco, la hoja y el corte.', 'In «1 · Start › Decide»: the frame, the sheet and the cut.', ['proyecto', 'diseno']],
     ['compra', 'Compra lo que necesitas', 'Buy what you need', 'La lista está debajo; compártela.', 'The list is below; share it.', null],
     ['practica', 'Practica en papel barato', 'Practise on cheap paper', '«Hoja de práctica» en «4 · Calcar › Plantilla»: tres intentos pequeños.', '«Practice sheet» in «4 · Trace › Template»: three small tries.', ['papel', 'plantilla']],
     ['trazar', 'Traza a lápiz en la hoja buena', 'Draw in pencil on the good sheet', 'Con regla y compás («2 · Trazar») o calcando la plantilla («4 · Calcar»).', 'With ruler and compass («2 · Draw») or tracing the template («4 · Trace»).', ['trazar']],
-    ['control', 'Comprueba que el dibujo cierra', 'Check that the drawing closes', '«Medidas de control», en «1 · Tu papel › Medidas», antes de entintar.', '«Control measurements», in «1 · Your paper › Measurements», before inking.', ['proyecto', 'medidas']],
+    ['control', 'Comprueba que el dibujo cierra', 'Check that the drawing closes', '«Medidas de control», en «1 · Empezar › Medidas», antes de entintar.', '«Control measurements», in «1 · Start › Measurements», before inking.', ['proyecto', 'medidas']],
     ['tinta', 'Entinta y deja secar', 'Ink it and let it dry', 'Rotulador pigmentado o plumilla; una hora de secado.', 'Pigment pen or dip pen; one hour to dry.', null],
     ['limpiar', 'Quita el lápiz', 'Remove the pencil', 'Goma moldeable, a toques y sin frotar.', 'Kneaded eraser, dabbing, without rubbing.', null],
-    ['pintar', 'Pinta por tandas, de claro a oscuro', 'Paint in rounds, light to dark', 'Las tandas están en «5 · Pintar › En papel».', 'The rounds are in «5 · Paint › On paper».', ['colorear', 'plan']],
+    ['pintar', 'Pinta por tandas, de claro a oscuro', 'Paint in rounds, light to dark', 'Las tandas están en «5 · Pintar › Acuarela».', 'The rounds are in «5 · Paint › Watercolour».', ['colorear', 'plan']],
     ['aplanar', 'Aplana y deja secar un día', 'Flatten it and let it dry for a day', 'Bajo peso, entre papeles secantes.', 'Under weight, between blotting papers.', null],
     ['firmar', 'Firma y pon tu sello', 'Sign it and add your seal', 'A lápiz, abajo a la derecha dentro de la ventana del paspartú; el sello en seco, si lo usas, en la esquina.', 'In pencil, bottom right inside the mat window; the embossed seal, if you use one, in the corner.', null],
     ['cartela', 'Imprime la cartela', 'Print the label', '«Cartela de la obra», en «Exportar».', '«Label for the work», in «Export».', ['obra', 'exportar']],
@@ -694,6 +694,7 @@
     location.replace('#e/' + pat.id + '/' + et);
   }
   function caminoObra(pat, G) {
+    if (!$('cm-lista')) { if ($('mt-cuerpo')) materialesObra(pat, G); return; }   // 6.0
     const st = PP(pat.id), hecho = st.camino = st.camino || {}, sl = suelto(pat);
     // Cuánto trabajo es: piezas de la obra (las cortadas, media) × huecos de cada pieza
     let piezas = 1; if (!sl) { try { const N = obraPiezas(pat, G); piezas = Math.max(1, N.enteras + N.cortadas / 2); } catch (e) { } }
@@ -803,7 +804,7 @@
             <p class="muted" style="margin:0 0 8px">En los zócalos, el alicatado no se corta al azar: se corta por un eje de simetría, de modo que los bordes opuestos quedan iguales, y se cierra con una cinta o una cenefa.</p>
             <p style="margin:0 0 4px" id="ob-c-l">El corte</p>${btn('ob-corte', [['simetrico', 'Por los centros (bordes iguales)'], ['llenar', 'Llenar el hueco']], 'El corte')}
             <p style="margin:12px 0 4px">En el centro de la hoja</p>${btn('ob-centro', [['pieza', 'Una pieza'], ['entre', 'Entre dos piezas']], 'En el centro de la hoja')}
-            <label class="campo mt"><span>Repeticiones a lo ancho</span><select id="ob-n">${[...Array(po ? 40 : 41).keys()].map(k => po ? k + 1 : k).map(k => `<option value="${k}">${k === 0 ? '0 · la pieza de «Tu papel»' : k}</option>`).join('')}</select></label>
+            <label class="campo mt"><span>Repeticiones a lo ancho</span><select id="ob-n">${[...Array(po ? 40 : 41).keys()].map(k => po ? k + 1 : k).map(k => `<option value="${k}">${k === 0 ? '0 · la pieza de «Empezar»' : k}</option>`).join('')}</select></label>
             <label class="fila mt"><input type="checkbox" id="ob-medio"> Ajustar la pieza a una medida cómoda (medios centímetros)</label>
             <label class="campo mt" id="ob-r-f" hidden><span>${COL.sinRadio ? 'Lado corto de la pieza (cm)' : 'Radio de la pieza (cm)'}</span><input type="number" id="ob-r" inputmode="decimal" min="0.5" max="60" step="0.1"></label>
             <p id="ob-txt" style="margin:8px 0 0"></p>
@@ -839,10 +840,10 @@
           </section>`;
     const RES = `          <section class="tarj"><h2 style="margin-top:0">Tu obra</h2><p id="ob-res" style="margin:0"></p>
             <div class="ops mt"><button id="ob-editar">${tx('Diseño: marco, hoja y corte ›', 'Design: frame, sheet and cut ›')}</button><button id="ob-medidas">${tx('Medidas ›', 'Measurements ›')}</button></div>
-            <p class="muted" style="margin:6px 0 0">${tx('Se cambian en «1 · Tu papel».', 'You change them in «1 · Your paper».')}</p></section>`;
+            <p class="muted" style="margin:6px 0 0">${tx('Se cambian en «1 · Empezar».', 'You change them in «1 · Start».')}</p></section>`;
     const PUENTE = `          <section class="tarj" id="ob-propuesta" aria-label="${tx('Propuesta de cuadro', 'Artwork proposal')}">
             <p style="margin:0 0 8px"><strong>${tx('Propuesta de cuadro', 'Artwork proposal')}</strong><br>${tx('Esta vista tiene su propia hoja. Tu papel de práctica conserva sus medidas.', 'This preview has its own sheet. Your practice paper keeps its measurements.')}</p>
-            <div class="ops"><button class="prim" id="ob-plan">${tx('Planificar el cuadro en «Tu papel»', 'Plan the artwork in «Your paper»')}</button></div></section>`;
+            <div class="ops"><button class="prim" id="ob-plan">${tx('Planificar el cuadro en «Empezar»', 'Plan the artwork in «Start»')}</button></div></section>`;
     const PASOS = `          <section class="tarj"><h2 style="margin-top:0">Cómo se hace esta obra</h2><ul class="ob-lista" id="ob-pasos"></ul>
             <div class="ops mt"><button class="prim" id="ob-sig">Siguiente: trazar ›</button></div></section>
           <section class="tarj" id="fin-tarj"><h2 style="margin-top:0">${tx('Imprimirla directamente', 'Print it directly')}</h2>
@@ -885,13 +886,8 @@
             <p style="margin:8px 0 0"><a href="index.html#saber">Más en «Saber más › Acabar, enmarcar y exponer»</a></p>
           </section>`;
     // 3.42 · Mi obra, paso a paso (con lo que suele tardar) y lo que hay que comprar
-    const CAM = pro ? '' : `          <section class="tarj" id="cm-tarj"><h2 style="margin-top:0">${tx('Mi obra, paso a paso', 'My work, step by step')}</h2>
-            <p class="muted" style="margin:0 0 8px">${tx('Todo lo que hay que hacer, de elegir el marco a colgarla, en orden. Marca cada paso al acabarlo; los tiempos son una orientación para esta obra.', 'Everything to do, from choosing the frame to hanging it, in order. Tick each step when done; the times are a guide for this work.')}</p>
-            <p id="cm-prog" style="margin:0 0 4px"></p><progress id="cm-barra" max="12" value="0" aria-labelledby="cm-prog"></progress>
-            <div class="ops mt"><button type="button" id="cm-todo" aria-pressed="false" aria-controls="cm-lista">${tx('Ver todos los pasos con detalle', 'Show every step in full')}</button></div>
-            <ol class="cm-lista" id="cm-lista"></ol>
-          </section>
-          <section class="tarj" id="mt-tarj"><h2 style="margin-top:0">${tx('Lo que necesitas', 'What you need')}</h2>
+    // 6.0 · Los doce pasos ya no van en una lista aquí: salen arriba, en cada etapa los suyos (motor-6, pasosObraArriba)
+    const CAM = pro ? '' : `          <section class="tarj" id="mt-tarj"><h2 style="margin-top:0">${tx('Lo que necesitas', 'What you need')}</h2>
             <p class="muted" style="margin:0 0 8px">${tx('Sale de tu obra: el tamaño de la hoja, el marco, la pieza y los colores de «5 · Pintar». Compártela para llevarla a la tienda o pedirla.', 'It comes from your work: the sheet size, the frame, the piece and the colours from «5 · Paint». Share it to take to the shop or to order it.')}</p>
             <div id="mt-cuerpo"></div>
             <div class="ops mt"><button id="mt-comp">${tx('Compartir la lista', 'Share the list')}</button></div><p class="muted" id="mt-msg" role="status" style="margin:6px 0 0"></p>
@@ -917,7 +913,7 @@ ${pro ? PASOS : FIN}
       if ($('ob-or')) { $('ob-or').hidden = o.p === 'medida'; $('ob-med').hidden = o.p !== 'medida'; $('ob-marco-txt').textContent = MARCO_TXT[G.marco] + (G.marco !== G.pedido ? ' ' + tx('Con esta forma no se puede llevar una cenefa alrededor: se pone la cinta.', 'With this shape a patterned border cannot go around: the ribbon is used.') : ''); }
       if ($('fo-recta')) { $('fo-recta').hidden = !G.recta; $('fo-hoja').hidden = G.hojas < 2; $('ob-hoja').querySelectorAll('button').forEach(b => b.hidden = +b.dataset.v >= G.hojas); }
       if ($('ro-op')) { $('ro-op').hidden = G.rot === 'no'; $('ro-no').hidden = G.recta; $('ob-rot').hidden = !G.recta; }
-      for (const i of ['pa-tarj', 'co-tarj', 'va-tarj']) if ($(i)) $(i).hidden = !G.ok || (i === 'pa-tarj' && po && !pro);   // 3.34: «Verla colgada» se decide en «1 · Tu papel»
+      for (const i of ['pa-tarj', 'co-tarj', 'va-tarj']) if ($(i)) $(i).hidden = !G.ok || (i === 'pa-tarj' && po && !pro);   // 3.34: «Verla colgada» se decide en «1 · Empezar»
       const BOT = ['ob-pdf', 'ob-a4', 'ob-fin', 'ob-img', 'ct-pdf', 'ct-ficha', 'ob-sig'].map(i => $(i)).filter(Boolean);
       if (!G.ok) { $('ob-vista').innerHTML = ''; $('ob-lista').innerHTML = '<li>Con tanto aire no queda sitio para el mosaico: baja el aire o elige una hoja mayor.</li>'; if ($('ob-pres')) { $('ob-pres').innerHTML = ''; $('ob-pres-txt').textContent = ''; } $('ob-ley').textContent = ''; if ($('ob-pasos')) $('ob-pasos').innerHTML = ''; if ($('ob-res')) $('ob-res').textContent = ''; BOT.forEach(b => b.disabled = true); return; }
       BOT.forEach(b => b.disabled = false);
@@ -976,7 +972,7 @@ ${pro ? PASOS : FIN}
         $('ob-cmp').querySelectorAll('button').forEach(b => b.hidden = b.dataset.v === o.p);
       }
       if ($('va-cuerpo')) $('va-cuerpo').innerHTML = valoresHTML(pat, G);
-      if ($('cm-lista')) caminoObra(pat, G);
+      if ($('cm-lista') || $('mt-cuerpo')) caminoObra(pat, G);
       // Cómo se hace esta obra: lo que sale de ella para cada etapa
       if ($('ob-pasos')) {
         const Mo = medidasObra(pat), L = [];
@@ -1000,7 +996,7 @@ ${pro ? PASOS : FIN}
     if ($('mr-tarj')) marcoIkea(pat, modo, o);
     // 3.86 · La obra terminada en PDF, para pintarla a la acuarela: solo las líneas finales de la obra (vectoriales), cortadas y con su marco,
     // en una página del tamaño de la hoja y sin nada más (ni título, ni regla, ni pie, ni borde de la hoja). El tono de la línea, el de la
-    // lámina para pintar de «4 · Calcar» (gris por defecto, negra o suave). Está en «6 · Obra» y en «1 · Tu papel» (plan de obra).
+    // lámina para pintar de «4 · Calcar» (gris por defecto, negra o suave). Está en «6 · Obra» y en «1 · Empezar» (plan de obra).
     // 3.87 · El tono de la línea, junto al botón (el mismo st.lamLinea que la lámina de Calcar)
     if ($('ob-tono')) {
       const marcaTono = () => $('ob-tono').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === (PP(pat.id).lamLinea || ''))));

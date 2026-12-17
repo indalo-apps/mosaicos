@@ -81,6 +81,75 @@ const ACUARELA = (function () {
   const aguada = h => AG.get(String(h || '').toLowerCase()) || null;
   // El nombre de una aguada: el suyo o, con una carta, el de su pintura («≈» si es la más parecida) y el agua; null si no es una aguada
   function nombreAguada(carta, h) { const a = aguada(h); if (!a) return null; if (a.papel || !CARTAS[carta]) return a.n; const q = pintura(carta, a.base); return `${q[1] ? '' : '≈ '}${nombre(q[0])}, ${a.agua}`; }
+  // ---- Kit 1.25 (Mosaicos 6.1) · Pigmentos: qué hay dentro de cada pintura ----
+  // Sale del nombre de la pintura (en inglés), no de la etiqueta del tubo: es una orientación. Cada regla da el código del
+  // Colour Index (PB29…), si es transparente (T), semitransparente (S) u opaca (O), si mancha el papel (m: 0 se levanta,
+  // 1 algo, 2 mancha), si granula (g: 0 no, 1 algo, 2 mucho) y si la pintura lleva varios pigmentos (v). La primera que encaja manda.
+  const REGLAS_PIG = [
+    [/genuine|\bgen\.|lapis/, { t: 'S', m: 0, g: 2, cod: 'mineral' }],
+    [/twilight|moonglow|shadow violet|lunar (blue|violet)/, { v: 1, g: 2 }],
+    [/\bhue\b|jane's|joseph z|alvaro|payne|neutral tint|davy|sepia|van ?dyc?ke?|indigo|hooker|sap green|olive green|undersea|shadow violet|moonglow|lunar (blue|violet)|naples|jaune|lavender|wisteria|^pink$|opera|mauve|purple lake|bordeaux|rose madder perm|perm(\.|anent) alizarin|prussian green|cascade green|green gold|deep sap|king's royal|^turquoise|turquoise (blue|green)$|spring green|permanent green|yellowish green|phthalo yellow green|imperial purple|quinacridone gold/, { v: 1 }],
+    [/\(phthalo\)/, { cod: 'PB15', t: 'T', m: 2, g: 0 }],
+    [/rose of ultram|ultramarine (red|violet)/, { cod: 'PV15', t: 'T', m: 0, g: 2 }],
+    [/ultram/, { cod: 'PB29', t: 'T', m: 0, g: 2 }],
+    [/cerulean/, { cod: 'PB35', t: 'O', m: 0, g: 2 }],
+    [/cobalt (blue violet|violet)/, { cod: 'PV14', t: 'S', m: 0, g: 2 }],
+    [/cobalt (teal|turquoise|green)/, { cod: 'PG50', t: 'S', m: 0, g: 1 }],
+    [/cobalt blue/, { cod: 'PB28', t: 'T', m: 0, g: 1 }],
+    [/aureolin/, { cod: 'PY40', t: 'T', m: 0, g: 1 }],
+    [/manganese violet/, { cod: 'PV16', t: 'S', m: 0, g: 1 }],
+    [/phthalo|intense (blue|green)/, { cod: /green/, t: 'T', m: 2, g: 0 }],
+    [/prussian/, { cod: 'PB27', t: 'T', m: 2, g: 0 }],
+    [/indanthrone/, { cod: 'PB60', t: 'T', m: 1, g: 0 }],
+    [/quinacridone|permanent rose/, { cod: 'PV19', t: 'T', m: 2, g: 0 }],
+    [/perylene/, { cod: 'PR179', t: 'T', m: 2, g: 0 }],
+    [/transparent pyrrol/, { cod: 'PO71', t: 'T', m: 1, g: 0 }],
+    [/pyrrol/, { cod: 'PR254', t: 'S', m: 1, g: 0 }],
+    [/anthraquin|naphthamide/, { cod: 'PR177', t: 'T', m: 1, g: 0 }],
+    [/dioxazine|carbazole|blue violet/, { cod: 'PV23', t: 'T', m: 2, g: 0 }],
+    [/potter/, { cod: 'PR233', t: 'S', m: 0, g: 2 }],
+    [/bismuth/, { cod: 'PY184', t: 'O', m: 0, g: 0 }],
+    [/nickel titanate/, { cod: 'PY53', t: 'O', m: 0, g: 0 }],
+    [/chrome titanate/, { cod: 'PBr24', t: 'O', m: 0, g: 0 }],
+    [/buff/, { cod: 'PW6', t: 'O', m: 0, g: 0 }],
+    [/white/, { cod: 'PW6', t: 'O', m: 0, g: 0 }],
+    [/transparent (yellow|red|brown) oxide/, { cod: 'PR101', t: 'T', m: 1, g: 0 }],
+    [/sienna|umber/, { cod: 'PBr7', t: 'S', m: 0, g: 1 }],
+    [/ochre|yellow iron oxide|mars yellow|goethite|verona/, { cod: 'PY42', t: 'S', m: 0, g: 1 }],
+    [/iron oxide|english red|light red|indian red|venetian|pompeii|terre ercolano|earth|red oxide/, { cod: 'PR101', t: 'S', m: 0, g: 1 }],
+    [/viridian/, { cod: 'PG18', t: 'T', m: 0, g: 1 }],
+    [/terre verte/, { cod: 'PG23', t: 'T', m: 0, g: 1 }],
+    [/chromium green/, { cod: 'PG17', t: 'O', m: 0, g: 1 }],
+    [/graphite/, { cod: 'PBk10', t: 'O', m: 0, g: 2 }],
+    [/lamp black/, { cod: 'PBk6', t: 'O', m: 1, g: 0 }],
+    [/ivory black/, { cod: 'PBk9', t: 'S', m: 0, g: 1 }],
+    [/oxide black|lunar black/, { cod: 'PBk11', t: 'O', m: 0, g: 2 }],
+    [/hansa|azo yellow|lemon|transparent yellow|permanent yellow|isoindoline|quinophthalone|new gamboge|nickel azo|indian yellow|gamboge/, { t: 'T', m: 1, g: 0 }],
+    [/alizarin/, { cod: 'PR83', t: 'T', m: 2, g: 0 }]
+  ];
+  const PG = new Map();
+  // Lo que se sabe de una pintura [número, nombre, nombre en inglés, color]: { cod, t, m, g, v }; los campos que faltan no se saben
+  function pigmento(c) {
+    if (!c) return {}; const k = String(c[2] || c[1]); if (PG.has(k)) return PG.get(k);
+    const n = k.toLowerCase(); let r = {};
+    for (const [re, p] of REGLAS_PIG) if (re.test(n)) { r = Object.assign({}, p); break; }
+    if (r.cod instanceof RegExp) r.cod = r.cod.test(n) ? 'PG7' : 'PB15';
+    PG.set(k, r); return r;
+  }
+  // En palabras, sin depender del color: «PB29 · transparente · granula · se levanta»
+  function pigmentoTxt(c, en) {
+    const p = pigmento(c), o = [], E = (es, ing) => en ? ing : es;
+    if (p.cod === 'mineral') o.push(E('mineral natural', 'natural mineral')); else if (p.cod) o.push(p.cod);
+    if (p.v) o.push(E('varios pigmentos', 'several pigments'));
+    if (p.t) o.push({ T: E('transparente', 'transparent'), S: E('semitransparente', 'semi-transparent'), O: E('opaca', 'opaque') }[p.t]);
+    if (p.g === 2) o.push(E('granula mucho', 'granulates strongly')); else if (p.g === 1) o.push(E('granula algo', 'granulates a little'));
+    if (p.m === 2) o.push(E('mancha: no se corrige', 'staining: cannot be lifted')); else if (p.m === 0) o.push(E('se levanta', 'lifts'));
+    return o.join(' · ');
+  }
+  // Las pinturas de una carta que granulan (para el aspecto de azulejo), de más a menos
+  const granulan = carta => CARTAS[carta] ? CARTAS[carta].colores.filter(c => (pigmento(c).g || 0) > 0 && !/^Crep/.test(c[1])).sort((a, b) => pigmento(b).g - pigmento(a).g) : [];
+  // Penalización de una pintura con varios pigmentos en las recetas (más de dos o tres pigmentos en el pocillo ensucian la mezcla)
+  const PEN = c => pigmento(c).v ? 2.5 : 0;
   // Receta de un color con las pinturas de una carta (o solo con las de «mias», si hay al menos dos):
   // una pintura con más o menos agua o, si no llega, dos pinturas mezcladas (las partes) y el agua.
   // La mezcla se calcula como la de dos filtros (lo que deja pasar una por lo que deja pasar la otra): es una orientación.
@@ -96,15 +165,16 @@ const ACUARELA = (function () {
     const k = [carta, h.toLowerCase(), M.length >= 2 ? M.map(c => c[3]).join() : ''].join('|'); if (RC.has(k)) return RC.get(k);
     const T = labc(h), dE = A => Math.hypot(A[0] - T[0], A[1] - T[1], A[2] - T[2]);
     const prueba = Lm => { let m = null; for (const [w, t] of DIL) { const d = dE(labLin(aguar(Lm, w))); if (!m || d < m.d) m = { d, agua: t }; } return m; };
-    const S = P.map(c => { const L = lin(c[3]); return Object.assign({ c, L }, prueba(L)); }).sort((x, y) => x.d - y.d);
-    let r = { t: 'una', a: S[0].c, d: S[0].d, agua: S[0].agua };
+    const S = P.map(c => { const L = lin(c[3]), q = prueba(L); return Object.assign({ c, L, s: q.d + PEN(c) }, q); }).sort((x, y) => x.s - y.s);   // kit 1.25: mejor una pintura de un solo pigmento
+    let r = { t: 'una', a: S[0].c, d: S[0].d, agua: S[0].agua, s: S[0].s };
     if (r.d > 5) {
       const C = S.slice(0, 20); let m = null;
       for (let i = 0; i < C.length; i++) for (let j = i + 1; j < C.length; j++) for (const [pa, pb] of [[1, 1], [2, 1], [1, 2], [3, 1], [1, 3]]) {
         const q = pa / (pa + pb), e = prueba(C[i].L.map((v, n) => Math.pow(piso(v), q) * Math.pow(piso(C[j].L[n]), 1 - q)));
-        if (!m || e.d < m.d) m = pa >= pb ? { t: 'mezcla', a: C[i].c, b: C[j].c, pa, pb, d: e.d, agua: e.agua } : { t: 'mezcla', a: C[j].c, b: C[i].c, pa: pb, pb: pa, d: e.d, agua: e.agua };
+        const sc = e.d + PEN(C[i].c) + PEN(C[j].c);
+        if (!m || sc < m.s) m = pa >= pb ? { t: 'mezcla', a: C[i].c, b: C[j].c, pa, pb, d: e.d, agua: e.agua, s: sc } : { t: 'mezcla', a: C[j].c, b: C[i].c, pa: pb, pb: pa, d: e.d, agua: e.agua, s: sc };
       }
-      if (m && m.d < r.d - 2.5) r = m;
+      if (m && m.s < r.s - 2.5) r = m;
     }
     RC.set(k, r); return r;
   }
@@ -116,6 +186,6 @@ const ACUARELA = (function () {
     if (r.t === 'una') return `${lejos}${nombre(r.a)}, ${r.agua}`;
     return `${lejos}${nombre(r.a)} + ${nombre(r.b)} (${r.pa === r.pb ? 'a partes iguales' : `${r.pa} partes y ${r.pb === 1 ? '1 parte' : r.pb + ' partes'}`}), ${r.agua}`;
   }
-  return { pintura, nombre, ordenada, claridad: h => labc(h)[0], n9: h => Math.max(1, Math.min(9, Math.round(1 + (100 - labc(h)[0]) * 8 / 100))), describir, parecido, nombreLibre, PAPEL, aguadas, aguada, nombreAguada, oscura, receta, recetaTxt };
+  return { pintura, nombre, ordenada, claridad: h => labc(h)[0], n9: h => Math.max(1, Math.min(9, Math.round(1 + (100 - labc(h)[0]) * 8 / 100))), describir, parecido, nombreLibre, PAPEL, aguadas, aguada, nombreAguada, oscura, receta, recetaTxt, pigmento, pigmentoTxt, granulan };
 })();
 if (typeof module !== 'undefined') module.exports = { CARTAS, ACUARELA };

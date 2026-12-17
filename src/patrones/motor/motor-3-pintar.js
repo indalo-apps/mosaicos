@@ -32,15 +32,54 @@
     // 3.81 · Una sola lista: las tandas llevan también la parte del dibujo de cada color (la que daba «Orden para pintar», que ya no sale aparte)
     const ord = $('tarj-orden'), pct = h => { const li = ord && ord.querySelector(`li[data-h="${h.toLowerCase()}"]`); return li ? li.dataset.pct : ''; };
     if (ord && T.length) ord.hidden = true;
-    ol.innerHTML = T.map((t, k) => `<li><button data-t="${k}" aria-pressed="${k === tandaVer}"><b>Tanda ${k + 1}</b> · ${t.n}. ${esc(t.nombre)}${t.parte ? ` (parte ${t.parte})` : ''}${t.parte <= 1 && pct(t.h) ? ` · ${pct(t.h)} % del dibujo` : ''} · ${/^cintas?\b/i.test(t.nombre) || (t.piezas.length && t.piezas.every(i => cintaSet.has(i))) ? 'la cinta' : t.piezas.length === 1 ? '1 pieza distinta' : t.piezas.length + ' piezas distintas'}${t.propia ? ' · sus copias se tocan: píntalas alternas' : ''}</button></li>`).join('');
+    { const n = T.filter(t => mancha(t.h)).length, el = $('tandas-mancha'); if (el) el.textContent = !CARTAS[EST.carta] ? tx('Elige una marca de acuarela y aquí se avisará de los colores con pigmentos que manchan el papel.', 'Choose a watercolour brand and the colours with staining pigments will be flagged here.') : n ? tx('⚠ Los colores marcados llevan un pigmento que mancha el papel (como el ftalo): no se pueden levantar con agua. Píntalos con la mezcla ya probada y sin repasar; si dudas, déjalos para el final de su claridad.', '⚠ The marked colours contain a staining pigment (like phthalo): they cannot be lifted with water. Paint them with a tested mix and without going over; if in doubt, leave them for the end of their lightness.') : tx('Ningún color lleva pigmentos que manchen: si te equivocas, se puede levantar con un pincel húmedo y papel absorbente.', 'No colour has staining pigments: if you make a mistake, you can lift it with a damp brush and kitchen paper.'); }
+    ol.innerHTML = T.map((t, k) => `<li><button data-t="${k}" aria-pressed="${k === tandaVer}"><b>Tanda ${k + 1}</b> · ${t.n}. ${esc(t.nombre)}${t.parte ? ` (parte ${t.parte})` : ''}${t.parte <= 1 && pct(t.h) ? ` · ${pct(t.h)} % del dibujo` : ''} · ${/^cintas?\b/i.test(t.nombre) || (t.piezas.length && t.piezas.every(i => cintaSet.has(i))) ? 'la cinta' : t.piezas.length === 1 ? '1 pieza distinta' : t.piezas.length + ' piezas distintas'}${t.propia ? ' · sus copias se tocan: píntalas alternas' : ''}${mancha(t.h) ? ` · ${tx('⚠ mancha: acierta a la primera', '⚠ staining: get it right first time')}` : ''}</button></li>`).join('');
     ol.onclick = e => { const b = e.target.closest('[data-t]'); if (!b) return; const k = +b.dataset.t; tandaVer = tandaVer === k ? -1 : k; pintarTandas(st, pv); const f = ol.querySelector(`[data-t="${k}"]`); if (f) f.focus(); };
     // En el dibujo: las piezas de la tanda elegida, enteras; las demás, apagadas (no depende del color)
     const S = tandaVer >= 0 ? new Set(T[tandaVer].piezas) : null;
     document.querySelectorAll('#dib .cara[data-i]').forEach(x => x.classList.toggle('fuera-tanda', !!S && !S.has(+x.dataset.i)));
     $('tanda-msg').textContent = S ? `En el dibujo, solo la tanda ${tandaVer + 1}; las demás piezas salen apagadas. Vuelve a tocarla para verlo todo.` : '';
+    zelligeVista();
+  }
+  // 6.1 · La receta de un color con la marca elegida (o null) y si alguna de sus pinturas mancha el papel
+  const recetaDe = h => { const K = CARTAS[EST.carta] ? EST.carta : ''; if (!K) return null; const M = new Set((((EST.mias || {})[K]) || []).map(x => String(x).toLowerCase())); return ACUARELA.receta(K, h, M); };
+  const mancha = h => { const r = recetaDe(h); return !!(r && r.a && [r.a, r.b].some(c => c && ACUARELA.pigmento(c).m === 2)); };
+  // 6.1 · Vista «zellige»: cada pieza del dibujo con un tono un poco distinto (más clara o más oscura), como el azulejo vidriado.
+  // Solo en la pantalla; la imagen y las plantillas no cambian. Se varía la claridad, no el color.
+  const variar = (h, d) => '#' + [1, 3, 5].map(i => { let v = parseInt(h.slice(i, i + 2), 16) / 255; v = d > 0 ? v + (1 - v) * d : v * (1 + d); return Math.round(Math.max(0, Math.min(1, v)) * 255).toString(16).padStart(2, '0'); }).join('');
+  function zelligeVista() {
+    document.querySelectorAll('#dib .cara').forEach((x, k) => {
+      if (x.dataset.f0 == null) { if (!EST.zellige) return; x.dataset.f0 = x.getAttribute('fill') || ''; }
+      const f = x.dataset.f0;
+      if (!EST.zellige || !/^#[0-9a-f]{6}$/i.test(f) || f.toLowerCase() === ACUARELA.PAPEL) { x.setAttribute('fill', f); return; }
+      const r = ((Math.sin((k + 1) * 12.9898) * 43758.5453) % 1 + 1) % 1; x.setAttribute('fill', variar(f, (r - 0.5) * 0.18));
+    });
+  }
+  // 6.1 · Pincel para cada color: según el ancho real de sus piezas en tu papel (ancho ≈ 4 × área / perímetro, el del círculo que cabe dentro)
+  const PINCELES = () => [[0.4, tx('0 o 1', '0 or 1')], [0.8, tx('2 o 4', '2 or 4')], [1.5, '6'], [3, tx('8 o 10', '8 or 10')], [1e9, tx('12 o un plano de 2,5 cm', '12 or a 1-inch flat')]];
+  const pincelN = w => PINCELES().find(p => w < p[0])[1];
+  const cm1 = v => tx(String(Math.round(v * 10) / 10).replace('.', ','), String(Math.round(v * 10) / 10));
+  function pintarPincel(pat, st) {
+    const el = $('pincel-l'); if (!el) return;
+    const Ley = leyenda(st.colores); $('tarj-pincel').hidden = !Ley.length; if (!Ley.length) return;
+    const { caras } = CARAS.calcular(pat), R = medidas(pat).R;
+    const per = v => v.reduce((a, p, i) => { const q = v[(i + 1) % v.length]; return a + Math.hypot(q.x - p.x, q.y - p.y); }, 0);
+    let grande = false, fina = false;
+    el.innerHTML = Ley.filter(e => !(ACUARELA.aguada(e.h) || {}).papel).map(e => {
+      const W = [], A = [];
+      caras.forEach((c, i) => { if (String(st.colores[i] || '').toLowerCase() !== e.h.toLowerCase()) return; const a = c.A != null ? Math.abs(c.A) : areaPoli(c.v); W.push(4 * a / per(c.v) * R); A.push(a * R * R); });
+      if (!W.length) return '';
+      const w0 = Math.min(...W), w1 = Math.max(...W), a1 = Math.max(...A), n0 = pincelN(w0), n1 = pincelN(w1), g = w1 >= 2.5 || a1 >= 6, fi = w0 < 0.4;
+      grande = grande || g; fina = fina || fi;
+      const anchos = Math.abs(w1 - w0) < 0.05 ? tx(`piezas de ${cm1(w0)} cm de ancho`, `pieces ${cm1(w0)} cm wide`) : tx(`piezas de ${cm1(w0)} a ${cm1(w1)} cm de ancho`, `pieces ${cm1(w0)} to ${cm1(w1)} cm wide`);
+      const nn = n0 === n1 ? tx(`pincel nº ${n0}`, `brush no. ${n0}`) : tx(`nº ${n0} en las estrechas y nº ${n1} en las anchas`, `no. ${n0} for the narrow ones and no. ${n1} for the wide ones`);
+      return `<li><i style="background:${e.h}" aria-hidden="true"></i><span><b>${e.n}</b> · <span>${esc(e.nombre)}</span>: ${anchos} → ${nn}${g ? tx(' · aguada plana', ' · flat wash') : ''}${fi ? tx(' · con la punta', ' · with the tip') : ''}</span></li>`;
+    }).join('');
+    $('pincel-grande').hidden = !grande; $('pincel-fina').hidden = !fina;
   }
   const TXT_TANDAS = `<section class="tarj" id="tarj-tandas" hidden><h2 style="margin-top:0">Tandas de pintura</h2>
             <p style="margin-top:0">El orden para pintar: una tanda, dejar secar y la siguiente. Van de claro a oscuro y, dentro de cada tanda, ninguna pieza toca a otra, así que el color no se corre. Toca una para verla en el dibujo.</p>
+            <p class="muted" id="tandas-mancha" style="margin:0 0 6px"></p>
             <ol class="tandas" id="tandas"></ol>
             <p class="muted" id="tanda-msg" role="status" aria-live="polite" style="margin:6px 0 0"></p>
           </section>`;
@@ -107,7 +146,7 @@
   }
   // En Calcar: con «Numerada para pintar», qué es y la leyenda de colores (o aviso si aún no está pintado)
   function numeradaUI(pat, M, que) {
-    const nota = $('pnum'), ul = $('pnum-ley'); if (!nota) return; const si = que === 'numerada'; nota.hidden = !si; ul.hidden = !si; if ($('pnum-g')) $('pnum-g').hidden = !si; if (!si) return;
+    const nota = $('pnum'), ul = $('pnum-ley'); if (!nota) return; const si = que === 'numerada'; nota.hidden = !si; ul.hidden = !si; if ($('pnum-g')) $('pnum-g').hidden = !si; if ($('pnum-j')) { $('pnum-j').hidden = !si; $('pnum-junta').querySelectorAll('[data-j]').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.j === (+EST.junta || 0)))); } if (!si) return;
     const L = leyenda(PP(pat.id).colores);
     nota.textContent = L.length ? 'Las líneas finales en gris claro, para calcarlas, y en cada pieza el número de su color. La leyenda va en el margen de abajo del PDF; los números siguen el orden para pintar (de claro a oscuro).' + (CARTAS[EST.carta] ? '' : ' Si eliges una marca de acuarela en Pintar, salen los nombres de sus pinturas.') : 'Aún no has pintado el dibujo: elige los colores en «Pintar» y aquí saldrá cada pieza con el número de su color.';
     ul.innerHTML = L.map(e => `<li><i style="background:${e.h}" aria-hidden="true"></i><span><b>${e.n}</b> · ${esc(e.nombre)}</span></li>`).join('');
@@ -115,6 +154,12 @@
   // 3.14 · «En grises»: cada pieza de la plantilla numerada, rellena con la claridad (L*) de su color, para ver el claro y el oscuro en el papel
   const grisDe = h => Math.max(0, Math.min(1, ACUARELA.claridad(h) / 100));
   function rellenosPDF(doc, N) { if (!EST.numGris) return; N.nums.forEach(q => q.poli && doc.relleno(q.poli, grisDe(q.h).toFixed(3))); }
+  // 6.1 · Junta entre piezas en la numerada: cada pieza pintada, encogida media junta (en mm, EST.junta); entre dos queda el blanco del papel.
+  // Con junta, no se dibujan las líneas finales (quedarían dentro de la tira blanca). Devuelven si han dibujado algo.
+  const juntaCm = () => (+EST.junta || 0) / 10;
+  const juntaPolis = N => { const d = juntaCm() / 2; if (!d) return []; return N.nums.filter(q => q.poli && q.poli.length > 2).map(q => encogerPol(q.poli.map(p => [p.x, p.y]), d)).filter(Boolean); };
+  function juntaPDF(doc, N) { const L = juntaPolis(N); L.forEach(P => P.forEach((a, i) => { const b = P[(i + 1) % P.length]; doc.linea(a[0], a[1], b[0], b[1], EST.numGris ? 0.1 : 0.45, 0.18); })); return L.length > 0; }
+  const juntaVista = (N, s) => { const L = juntaPolis(N); return L.length ? `<path d="${L.map(P => 'M' + P.map(p => f(p[0] * s) + ' ' + f(p[1] * s)).join('L') + 'Z').join('')}" fill="none" stroke="#1f1d1a" stroke-width=".7"/>` : ''; };
   const numG = q => EST.numGris && grisDe(q.h) < 0.5 ? 1 : 0.2;
   const rellenosVista = (N, s) => EST.numGris ? N.nums.filter(q => q.poli).map(q => { const v = Math.round(grisDe(q.h) * 255); return `<path d="M${q.poli.map(p => f(p.x * s) + ' ' + f(p.y * s)).join('L')}Z" fill="rgb(${v},${v},${v})"/>`; }).join('') : '';
   const numVista = (q, s) => `<text x="${f(q.x * s)}" y="${f(q.y * s)}" font-size="${f(Math.max(4, q.pt * s / 28.35 * 0.9))}"${EST.numGris && grisDe(q.h) < 0.5 ? ' fill="#fff"' : ''}>${q.n}</text>`;
@@ -140,6 +185,7 @@
     else papel = Math.max(0, (M.w - 2 * M.m) * (M.h - 2 * M.m));
     return Ley.map(e => { const a = caras.reduce((s2, c, i) => s2 + (String(st.colores[i] || '').toLowerCase() === e.h.toLowerCase() ? A[i] : 0), 0) / (suelto(pat) ? 1 : tot) * (suelto(pat) ? R * R : papel); return Object.assign({ cm2: a }, e); });
   }
+  const INGLES_ON = () => typeof INGLES !== 'undefined' && !!INGLES;
   const ml = v => v < 1 ? 'menos de 1 ml' : `${String(Math.round(v * 10) / 10).replace('.', ',')} ml`;
   function pintarMezcla(pat, st) {
     const el = $('mezcla'); if (!el) return; const L = mezclaDe(pat, st);
@@ -147,8 +193,8 @@
     if (!L) return;
     // 3.36 · Con una carta elegida, con qué pinturas se hace cada color (las tuyas, si has marcado «Mis pinturas»): una sola con más o menos agua, o dos mezcladas
     const K = CARTAS[EST.carta] ? EST.carta : '', M = new Set((((EST.mias || {})[K]) || []).map(h => String(h).toLowerCase()));
-    $('mezcla-como').textContent = K ? `Debajo de cada color, cómo sacarlo con ${M.size >= 2 ? 'tus pinturas de ' : 'las pinturas de '}${CARTAS[K].nombre}: una sola con más o menos agua o, si no llega, dos mezcladas (≈ si se queda algo lejos). Está calculado con los colores de la carta en pantalla: prueba la mezcla en un papel aparte antes de pintar.` : 'Elige una carta de acuarela (más arriba) y aquí saldrá también con qué pinturas hacer cada color.';
-    el.innerHTML = L.map(e => `<li><i style="background:${e.h}" aria-hidden="true"></i><span><b>${e.n}</b> · ${esc(e.nombre)}: ${Math.round(e.cm2)} cm² · prepara ${ml(e.cm2 * 0.02 * 1.3)}${e.cm2 * 0.02 * 1.3 >= 5 ? ` (unas ${Math.ceil(e.cm2 * 0.02 * 1.3 / 5)} cucharaditas)` : ''}${K ? `<span class="receta">${(r => !r ? '' : r.t === 'papel' ? 'No se pinta: es el blanco del papel' : r.t === 'una' && r.d < 1 ? `Sin mezclar: la pintura sola, ${r.agua}` : `Mezcla: ${esc(ACUARELA.recetaTxt(r))}`)(ACUARELA.receta(K, e.h, M))}</span>` : ''}</span></li>`).join('');
+    $('mezcla-como').textContent = K ? `Debajo de cada color, cómo sacarlo con ${M.size >= 2 ? 'tus pinturas de ' : 'las pinturas de '}${CARTAS[K].nombre}: una sola con más o menos agua o, si no llega, dos mezcladas (≈ si se queda algo lejos), mejor con pinturas de un solo pigmento. Debajo, el pigmento de cada pintura. Está calculado con los colores de la carta en pantalla: prueba la mezcla en un papel aparte antes de pintar.` : 'Elige una carta de acuarela (más arriba) y aquí saldrá también con qué pinturas hacer cada color.';
+    el.innerHTML = L.map(e => `<li><i style="background:${e.h}" aria-hidden="true"></i><span><b>${e.n}</b> · ${esc(e.nombre)}: ${Math.round(e.cm2)} cm² · prepara ${ml(e.cm2 * 0.02 * 1.3)}${e.cm2 * 0.02 * 1.3 >= 5 ? ` (unas ${Math.ceil(e.cm2 * 0.02 * 1.3 / 5)} cucharaditas)` : ''}${K ? `<span class="receta">${(r => !r ? '' : r.t === 'papel' ? 'No se pinta: es el blanco del papel' : r.t === 'una' && r.d < 1 ? `Sin mezclar: la pintura sola, ${r.agua}` : `Mezcla: ${esc(ACUARELA.recetaTxt(r))}`)(ACUARELA.receta(K, e.h, M))}${(r => r && r.a ? [r.a, r.b].filter(Boolean).map(c => `<small class="pig">${esc(ACUARELA.nombre(c))}: ${esc(ACUARELA.pigmentoTxt(c, !!INGLES_ON()) || tx('sin datos del pigmento', 'no pigment data'))}</small>`).join('') : '')(ACUARELA.receta(K, e.h, M))}</span>` : ''}</span></li>`).join('');
   }
   function consejosPintar(st, pv, pat) {
     const ap = $('a-papel'); if (ap) ap.hidden = true;
@@ -167,11 +213,48 @@
             <p class="muted" style="margin-top:0">Para tu papel y el tamaño de pieza que elegiste: la superficie de cada color y cuánta mezcla líquida conviene preparar de una vez (lo que empapa una aguada en papel de 300 g, más un 30 % de reserva). Es una orientación: con papel más fino o capas más secas hace falta menos.</p>
             <p class="muted" id="mezcla-como" style="margin-top:0"></p>
             <ul class="orden-pintar" id="mezcla"></ul>
+          </section>
+          <section class="tarj" id="tarj-pincel" hidden><h2 style="margin-top:0">${tx('Pincel para cada color', 'Brush for each colour')}</h2>
+            <p class="muted" style="margin-top:0">${tx('Según el ancho real de las piezas en tu papel. Pincel redondo; los números cambian algo de una marca a otra.', 'Based on the real width of the pieces on your paper. Round brush; sizes vary a little between brands.')}</p>
+            <ul class="orden-pintar" id="pincel-l"></ul>
+            <p id="pincel-grande" hidden><b>${tx('Aguada plana', 'Flat wash')}</b> · ${tx('En las piezas grandes, humedece primero la pieza con agua limpia, inclina el tablero 10 o 15°, carga bien el pincel y avanza de arriba abajo arrastrando la gota que se forma en el borde. No vuelvas a pasar por donde ya empieza a secar: deja marcas.', 'On large pieces, first dampen the piece with clean water, tilt the board 10 or 15°, load the brush well and work from top to bottom pulling along the bead that forms at the edge. Do not go back over areas that are starting to dry: they leave marks.')}</p>
+            <p id="pincel-fina" hidden style="margin-bottom:0"><b>${tx('Con la punta', 'With the tip')}</b> · ${tx('En las piezas muy finas, el pincel casi seco y con buena punta: empieza en el centro de la pieza y lleva el color hacia las puntas, sin tocar los bordes al principio.', 'On very thin pieces, an almost dry brush with a good tip: start in the middle of the piece and take the colour out to the points, without touching the edges at first.')}</p>
+          </section>
+          <section class="tarj" id="tarj-zellige"><h2 style="margin-top:0">${tx('Aspecto de zellige', 'Zellige look')}</h2>
+            <p style="margin-top:0">${tx('Un azulejo vidriado nunca es liso: cada pieza tiene su tono y un brillo. Para que tu acuarela se parezca, en lugar de aguadas planas e iguales:', 'A glazed tile is never flat: each piece has its own tone and a sheen. For your watercolour to look like it, instead of flat, identical washes:')}</p>
+            <ul class="consejos-l">
+              <li>${tx('Varía un poco el agua de pieza a pieza: unas algo más claras y otras algo más oscuras.', 'Vary the water a little from piece to piece: some a bit lighter and some a bit darker.')}</li>
+              <li>${tx('Usa a propósito pigmentos que granulan (el ultramar imita muy bien el esmalte) y deja que se asienten sin tocarlos.', 'Use granulating pigments on purpose (ultramarine imitates glaze very well) and let them settle without touching them.')}</li>
+              <li>${tx('Deja sin pintar un pequeño brillo en un borde de las piezas grandes, siempre en el mismo lado, como si la luz viniera de allí.', 'Leave a small unpainted highlight on one edge of the large pieces, always on the same side, as if the light came from there.')}</li>
+            </ul>
+            <label class="fila"><input type="checkbox" id="zl-ver"> ${tx('Ver el dibujo con el tono variado pieza a pieza', 'See the drawing with the tone varied piece by piece')}</label>
+            <p class="muted" id="zl-gran" style="margin:6px 0 0"></p>
+          </section>
+          <section class="tarj" id="tarj-oro"><h2 style="margin-top:0">${tx('El oro', 'Gold')}</h2>
+            <p style="margin-top:0">${tx('Siempre al final, con todo lo demás bien seco y un papel bajo la mano para no rozar lo pintado. Tres maneras, de menos a más brillo:', 'Always last, with everything else completely dry and a sheet of paper under your hand so you do not smudge the paint. Three ways, from least to most shine:')}</p>
+            <ul class="consejos-l" style="margin-bottom:0">
+              <li><b>${tx('Acuarela metálica', 'Metallic watercolour')}</b> · ${tx('se usa como la acuarela, con poca agua. Brilla poco y solo con la luz de lado: pruébala en la hoja de muestras.', 'used like watercolour, with little water. It shines only a little and only in raking light: try it on the swatch sheet.')}</li>
+              <li><b>${tx('Gouache o tinta dorada', 'Gold gouache or ink')}</b> · ${tx('cubre más y se ve mejor sobre colores oscuros. Con pincel fino, en una o dos capas, dejando secar entre ellas.', 'covers better and shows up better on dark colours. With a fine brush, in one or two coats, letting it dry in between.')}</li>
+              <li><b>${tx('Pan de oro con mixtión', 'Gold leaf with size')}</b> · ${tx('el brillo de verdad. Pinta la cinta con mixtión al agua, espera a que quede transparente y pegajosa (unos 15 o 20 minutos), apoya la hoja de oro, presiona con una brocha suave y quita lo que sobra cuando esté seco del todo. Mejor en cintas de 3 mm o más.', 'the real shine. Paint the strap with water-based size, wait until it turns clear and tacky (about 15 or 20 minutes), lay the gold leaf on it, press with a soft brush and brush away the excess once it is completely dry. Best on straps 3 mm wide or more.')}</li>
+            </ul>
           </section>`);
-    if (pat) { pintarMezcla(pat, st); $('etapa').addEventListener('click', () => setTimeout(() => pintarMezcla(pat, st), 0)); }
+    if (pat) { pintarMezcla(pat, st); pintarPincel(pat, st); $('etapa').addEventListener('click', () => setTimeout(() => { pintarMezcla(pat, st); pintarPincel(pat, st); pintarGran(); }, 0)); }
+    // 6.1 · Zellige: la vista con el tono variado y las pinturas de tu marca que granulan
+    { const zl = $('zl-ver'); zl.checked = !!EST.zellige; zl.onchange = () => { EST.zellige = zl.checked; guardar(); zelligeVista(); anunciar(zl.checked ? tx('Dibujo con el tono variado pieza a pieza.', 'Drawing with the tone varied piece by piece.') : tx('Dibujo con el tono liso.', 'Drawing with flat tone.')); };
+      pintarGran(); }
+    lineasEnPintar();
     $('pn-ant').onclick = () => { location.replace(location.hash.replace(/\/colorear$/, '/papel')); };
     $('tarj-pintar').insertAdjacentHTML('beforebegin', TXT_TANDAS);
     tandaVer = -1; pintarTandas(st, pv);
+  }
+  // 6.1 · Las pinturas de la marca elegida que granulan (se vuelve a mirar al cambiar de marca)
+  function pintarGran() {
+    const G = ACUARELA.granulan(EST.carta), gr = $('zl-gran'); if (!gr) return;
+      gr.textContent = !CARTAS[EST.carta] ? tx('Elige una marca de acuarela y aquí saldrán sus pinturas que granulan.', 'Choose a watercolour brand and its granulating paints will be listed here.') : G.length ? tx(`Granulan en ${CARTAS[EST.carta].nombre}: `, `Granulating in ${CARTAS[EST.carta].nombre}: `) + G.slice(0, 12).map(c => ACUARELA.nombre(c)).join(', ') + (G.length > 12 ? tx(` y ${G.length - 12} más`, ` and ${G.length - 12} more`) : '') + '.' : tx('Ninguna pintura de esta marca granula, según su nombre.', 'No paint of this brand granulates, according to its name.');
+  }
+  // 6.1 · Las líneas elegidas en Calcar, recordadas al pintar
+  function lineasEnPintar() {
+    { const li = LINEAS_ACU.find(x => x[0] === EST.lineasAcu); if (li) $('tarj-pintar').querySelector('ul').insertAdjacentHTML('afterbegin', `<li>${tx('Tus líneas', 'Your lines')}: <b>${esc(tx(li[1], li[2]))}</b> · ${esc(tx(li[5], li[6]))}</li>`); }
   }
   // ---------- 5 · Pintar (antes Colorear; la etapa entera es del kit de dibujo; «Otro color» activado) ----------
   // Colorear un rosetón suelto: sus piezas dentro de la circunferencia (como en Estrellas)

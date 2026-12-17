@@ -41,6 +41,7 @@
    claridad, se avisa. «Hoja de pruebas» (PDF A4): los colores del dibujo y tus pinturas, con casillas para probarlas en papel.
    Devuelve { pintar, deseleccionar }. */
 DIBUJO.colorear = function (o) {
+  const EN_ = () => typeof INGLES !== 'undefined' && !!INGLES;   // kit 1.25
   const $ = id => document.getElementById(id), { esc, anunciar } = DIBUJO;
   // Paletas propias del dibujo (kit 1.2): se quitan las del dibujo anterior y se ponen las de este, al final de PALETAS
   const DEL_DIBUJO = ['propias', 'original'], delDibujo = p => DEL_DIBUJO.includes(p.g);
@@ -172,10 +173,11 @@ DIBUJO.colorear = function (o) {
             <div class="caja-res mt" id="mias-d" hidden><p style="margin:0 0 6px"><b id="mias-s">🎨 Mis pinturas</b> · <span id="mias-r"></span></p>
               <p class="muted" style="margin:0 0 6px">Tu caja de pinturas vale para todos los dibujos: se cambia en Ajustes. Cada paleta dice si sale con tus pinturas, la lista de la compra lleva solo las que te faltan y las mezclas se calculan con las tuyas.</p>
               <div class="ops"><button id="caja-ir">🎨 Cambiar mi caja de pinturas</button><button id="mias-dib">Marcar las de este dibujo</button></div></div>
-            <div class="ops mt"><button id="hoja-pr">🧪 Hoja de pruebas (PDF)</button></div>
-            <p class="muted" style="margin:4px 0 0">Una hoja A4 con los colores de este dibujo y tus pinturas, con casillas para probarlos en tu papel antes de pintar.</p>
+            <div class="ops mt"><button id="hoja-pr">🧪 Hoja de muestras (PDF)</button></div>
+            <p class="muted" style="margin:4px 0 0">Una hoja A4 para pintar en tu mismo papel antes de empezar: cada color con el número de la plantilla numerada, una casilla sola, otra junto a su vecina y un renglón para apuntar la receta que funcionó. Al final, tus pinturas.</p>
             <p class="msg" id="hoja-msg" role="status" aria-live="polite"></p>
             <div id="con-que" hidden><h4 class="mt" style="margin-bottom:4px">Con qué pintar</h4><p class="muted" id="carta-marca" style="margin:0 0 6px"></p><ul class="pinturas" id="lista-pint"></ul>
+              <p class="muted" style="margin:0 0 6px">Debajo de cada pintura, su pigmento (el código de la etiqueta, como PB29), si es transparente u opaca, si granula y si mancha el papel (no se puede corregir). Sale del nombre de la pintura: confírmalo en la etiqueta del tubo. Las mezclas prefieren pinturas de un solo pigmento, que ensucian menos.</p>
               <div class="ops"><button id="compra">🛒 Lista de la compra</button></div></div>
           </section>
           <section class="tarj" id="tarj-orden" hidden><h3 style="margin-top:0">Orden para pintar</h3>
@@ -245,7 +247,7 @@ DIBUJO.colorear = function (o) {
     if (carta()) {
       const K = CARTAS[carta()], L = lista();
       $('carta-marca').textContent = `${K.marca === K.nombre ? K.nombre : K.nombre + ' (' + K.marca + ')'} · ${K.colores.length} colores. ≈ quiere decir que es la pintura más parecida.`;
-      $('lista-pint').innerHTML = L.length ? L.map(e => `<li><i style="background:${e.c[3]}" aria-hidden="true"></i><span>${e.exacta ? '' : '≈ '}<b>${esc(ACUARELA.nombre(e.c))}</b> · ${e.n} ${e.n === 1 ? 'pieza' : 'piezas'}${mias().size ? (e.tengo ? ' · ✓ la tienes' : ' · ☐ te falta') : ''}</span></li>`).join('') : `<li class="muted">${T.pinta} y aquí saldrán las pinturas que usas.</li>`;
+      $('lista-pint').innerHTML = L.length ? L.map(e => `<li><i style="background:${e.c[3]}" aria-hidden="true"></i><span>${e.exacta ? '' : '≈ '}<b>${esc(ACUARELA.nombre(e.c))}</b> · ${e.n} ${e.n === 1 ? 'pieza' : 'piezas'}${mias().size ? (e.tengo ? ' · ✓ la tienes' : ' · ☐ te falta') : ''}${(t => t ? `<small class="pig">${esc(t)}</small>` : '')(ACUARELA.pigmentoTxt(e.c, EN_()))}</span></li>`).join('') : `<li class="muted">${T.pinta} y aquí saldrán las pinturas que usas.</li>`;
       $('compra').disabled = !L.length;
     }
     if (o.alPintar) o.alPintar();
@@ -455,41 +457,57 @@ DIBUJO.colorear = function (o) {
   window.addEventListener('mosaicos-caja', alCambiarCaja);
   // ---- kit 1.18 · Hoja de pruebas (PDF A4): cada color del dibujo y cada pintura tuya, con tres casillas para probarlos en papel ----
   function hojaPruebas() {
-    const E = (es, en) => typeof tr === 'function' ? tr(es, en) : es;
+    const E = (es, en) => EN_() ? en : es;
     const W = 21, H = 29.7, m = 1.5, doc = PDFS.pagina(W, H), k = carta(), K = CARTAS[k], M = mias();
-    let y = m + 0.4;
+    let y = m + 0.4, cols = [];
     const rect = (x, y0, w, h, g = 0.35, ww = 0.3) => { doc.linea(x, y0, x + w, y0, g, ww); doc.linea(x + w, y0, x + w, y0 + h, g, ww); doc.linea(x + w, y0 + h, x, y0 + h, g, ww); doc.linea(x, y0 + h, x, y0, g, ww); };
     const caja4 = (x, y0, w, h) => [{ x, y: y0 }, { x: x + w, y: y0 }, { x: x + w, y: y0 + h }, { x, y: y0 + h }];
     // Parte un texto en renglones de unos «n» caracteres
     const partir = (t, n) => { const o = []; let l = ''; for (const w of String(t).split(' ')) { if (l && (l + ' ' + w).length > n) { o.push(l); l = w; } else l = l ? l + ' ' + w : w; } if (l) o.push(l); return o; };
-    const AG = [E('mucha agua', 'lots of water'), E('media agua', 'some water'), E('poca agua', 'little water')], BX = 9.4, BW = 3.2, BH = 1.7;
-    const cabeza = () => { AG.forEach((t, i) => doc.texto(BX + i * (BW + 0.35), y, t, 7, 0.4, true)); y += 0.3; };
+    const BX = 9.4, BW = 3.2, BH = 1.7;
+    const cabeza = () => { cols.forEach((t, i) => doc.texto(BX + i * (BW + 0.35), y, t, 7, 0.4, true)); y += 0.3; };
     const nueva = alto => { if (y + alto > H - m) { doc.nuevaPagina(); y = m + 0.4; cabeza(); } };
-    doc.texto(m, y, `${E('Hoja de pruebas', 'Test sheet')} · ${o.nombre}`, 13, 0.1, true); y += 0.6;
-    doc.texto(m, y, (K ? `${K.nombre}${K.marca !== K.nombre ? ' (' + K.marca + ')' : ''} · ` : '') + E('Pinta cada casilla, deja secar y compara. El cuadrado pequeño es el color en pantalla (impreso, es aproximado).', 'Paint each box, let it dry and compare. The small square is the on-screen colour (printed, it is approximate).'), 7.5, 0.35, true); y += 0.4;
-    doc.texto(m, y, E('El número es la claridad: 1, muy clara; 9, muy oscura. Si dos colores vecinos tienen el mismo número, se confundirán en el papel.', 'The number is the lightness: 1, very light; 9, very dark. If two neighbouring colours have the same number, they will blur together on paper.'), 7.5, 0.35, true); y += 0.7;
-    const fila = (n, titulo, sub, h) => {
-      nueva(BH + 0.4);
+    doc.texto(m, y, `${E('Hoja de muestras', 'Swatch sheet')} · ${o.nombre}`, 13, 0.1, true); y += 0.6;
+    doc.texto(m, y, (K ? `${K.nombre}${K.marca !== K.nombre ? ' (' + K.marca + ')' : ''} · ` : '') + E('Píntala en el mismo papel de la obra, deja secar y compara: al secar, la acuarela queda más clara.', 'Paint it on the same paper as the work, let it dry and compare: watercolour dries lighter.'), 7.5, 0.35, true); y += 0.4;
+    doc.texto(m, y, E('El número de cada color es el de la plantilla numerada. «Junto a su vecina»: pinta primero la vecina en la mitad izquierda y, ya seca, este color tocándola.', 'Each colour number is the one on the numbered template. «Next to its neighbour»: first paint the neighbour on the left half and, once dry, this colour touching it.'), 7.5, 0.35, true); y += 0.7;
+    // vec: número de la vecina (casilla partida en dos); receta: renglón para apuntar la que funcionó
+    const fila = (n, titulo, sub, h, vec, receta) => {
+      const alto = BH + (receta ? 0.5 : 0);
+      nueva(alto + 0.4);
       doc.rellenoColor(caja4(m, y, 0.9, 0.9), h); rect(m, y, 0.9, 0.9, 0.5, 0.2);
       doc.texto(m + 1.15, y + 0.35, `${n}. ${titulo}`.slice(0, 52), 9, 0.1, true);
       partir(sub, 58).slice(0, 3).forEach((t, i) => doc.texto(m + 1.15, y + 0.8 + i * 0.36, t, 7, 0.35, true));
-      AG.forEach((t, i) => rect(BX + i * (BW + 0.35), y, BW, BH));
-      y += BH + 0.35;
+      cols.forEach((t, i) => {
+        const x = BX + i * (BW + 0.35); rect(x, y, BW, BH);
+        if (vec && i === cols.length - 1) { doc.linea(x + BW / 2, y, x + BW / 2, y + BH, 0.55, 0.15, [1.5, 1.2]); doc.texto(x + 0.12, y + BH - 0.15, String(vec), 7, 0.5, true); doc.texto(x + BW / 2 + 0.12, y + BH - 0.15, String(n), 7, 0.5, true); }
+      });
+      if (receta) { doc.texto(m, y + BH + 0.3, E('Receta que funcionó:', 'Recipe that worked:'), 7.5, 0.3, true); doc.linea(m + 3.1, y + BH + 0.33, W - m, y + BH + 0.33, 0.5, 0.15); }
+      y += alto + 0.35;
     };
-    const P = partes(st.colores).filter(e => !(ACUARELA.aguada(e.h) || {}).papel && ACUARELA.claridad(e.h) < 97);
+    const T = partes(st.colores), num = new Map(T.map((e, i) => [e.h.toLowerCase(), i + 1]));
+    // La vecina más frecuente de cada color (la que más veces toca sus piezas)
+    const vecina = h => { const c = new Map(); h = h.toLowerCase(); caras.forEach((_, i) => { if (String(st.colores[i] || '').toLowerCase() !== h) return; for (const j of PV[i] || []) { const x = String(st.colores[j] || '').toLowerCase(); if (x && x !== h) c.set(x, (c.get(x) || 0) + 1); } }); let b = null; for (const [x, v] of c) if (!b || v > b[1]) b = [x, v]; return b ? num.get(b[0]) : null; };
+    const P = T.filter(e => !(ACUARELA.aguada(e.h) || {}).papel && ACUARELA.claridad(e.h) < 97);
+    cols = [E('sola, mucha agua', 'alone, lots of water'), E('sola, poca agua', 'alone, little water'), E('junto a su vecina', 'next to its neighbour')];
     doc.texto(m, y, E('Los colores de este dibujo, de claro a oscuro', 'The colours of this drawing, light to dark'), 10.5, 0.15, true); y += 0.5; cabeza();
     if (!P.length) { doc.texto(m, y + 0.3, E('Aún no has pintado el dibujo: elige los colores en «Pintar» y vuelve a sacar la hoja.', 'You have not painted the drawing yet: choose the colours in «Paint» and make the sheet again.'), 8, 0.35, true); y += 0.9; }
-    P.forEach((e, i) => { let r = k ? ACUARELA.recetaTxt(ACUARELA.receta(k, e.h, M)) : ''; if (r && typeof INGLES !== 'undefined' && INGLES) r = INGLES.t(r); fila(i + 1, nombreDe(e.h), `${E('Claridad', 'Lightness')} ${ACUARELA.n9(e.h)} · ${e.pct} % ${E('del dibujo', 'of the drawing')}${r ? ' · ' + r : ''}`, e.h); });
+    P.forEach(e => {
+      const rc = k ? ACUARELA.receta(k, e.h, M) : null; let r = rc ? ACUARELA.recetaTxt(rc) : ''; if (r && typeof INGLES !== 'undefined' && INGLES) r = INGLES.t(r);
+      const pg = rc && rc.a ? [rc.a, rc.b].filter(Boolean).map(c => ACUARELA.pigmentoTxt(c, EN_())).filter(Boolean).join(' / ') : '';
+      const v = vecina(e.h);
+      fila(num.get(e.h.toLowerCase()), nombreDe(e.h), `${E('Claridad', 'Lightness')} ${ACUARELA.n9(e.h)} · ${e.pct} % ${E('del dibujo', 'of the drawing')}${v ? ` · ${E('vecina', 'neighbour')}: ${E('n.º', 'no.')} ${v}` : ''}${r ? ' · ' + r : ''}${pg ? ' · ' + pg : ''}`, e.h, v, true);
+    });
     const Mp = misPint();
     if (Mp.length) {
+      cols = [E('mucha agua', 'lots of water'), E('media agua', 'some water'), E('poca agua', 'little water')];
       y += 0.3; nueva(2.6); doc.texto(m, y, E(`Tus pinturas (${Mp.length}), de claro a oscuro`, `Your paints (${Mp.length}), light to dark`), 10.5, 0.15, true); y += 0.5; cabeza();
-      Mp.forEach((c, i) => fila(i + 1, ACUARELA.nombre(c), `${E('Claridad', 'Lightness')} ${ACUARELA.n9(c[3])}`, c[3]));
+      Mp.forEach((c, i) => fila(i + 1, ACUARELA.nombre(c), `${E('Claridad', 'Lightness')} ${ACUARELA.n9(c[3])}${(t => t ? ' · ' + t : '')(ACUARELA.pigmentoTxt(c, EN_()))}`, c[3]));
     }
     return doc.blob();
   }
   $('hoja-pr').onclick = async () => {
     $('hoja-msg').textContent = 'Preparando la hoja…';
-    try { $('hoja-msg').textContent = await DIBUJO.entregar(hojaPruebas(), `hoja-de-pruebas-${String(o.nombre || 'dibujo').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}.pdf`); }
+    try { $('hoja-msg').textContent = await DIBUJO.entregar(hojaPruebas(), `hoja-de-muestras-${String(o.nombre || 'dibujo').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}.pdf`); }
     catch (e) { $('hoja-msg').textContent = 'No se ha podido preparar la hoja.'; }
   };
   // Lista de la compra: se comparte (móvil) o se copia, con casillas para ir marcando

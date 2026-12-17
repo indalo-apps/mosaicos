@@ -86,7 +86,7 @@ ok(ACUARELA.n9('#ffffff') === 1 && ACUARELA.n9('#000000') === 9 && ACUARELA.n9('
 
   // 7 · Hoja de pruebas en PDF
   const pdf = await p.evaluate(async () => { let r = null; DIBUJO.entregar = async (bl, n) => { r = { n, t: await bl.text() }; return 'Descargado: ' + n; }; document.getElementById('hoja-pr').click(); await new Promise(x => setTimeout(x, 500)); return r; });
-  ok(pdf && /^hoja-de-pruebas-.+\.pdf$/.test(pdf.n) && /^%PDF/.test(pdf.t) && /Hoja de pruebas/.test(pdf.t) && /Tus pinturas \\\(4\\\)/.test(pdf.t) && / rg /.test(pdf.t), `hoja de pruebas: un PDF con los colores del dibujo y tus 4 pinturas (${pdf && pdf.n})`);
+  ok(pdf && /^hoja-de-muestras-.+\.pdf$/.test(pdf.n) && /^%PDF/.test(pdf.t) && /Hoja de muestras/.test(pdf.t) && /Receta que funcion/.test(pdf.t) && /Tus pinturas \\\(4\\\)/.test(pdf.t) && / rg /.test(pdf.t), `hoja de pruebas: un PDF con los colores del dibujo y tus 4 pinturas (${pdf && pdf.n})`);
 
   // 8 · Estrellas usa la misma caja
   await ir('estrellas.html#e/bagdad/colorear');
@@ -97,7 +97,7 @@ ok(ACUARELA.n9('#ffffff') === 1 && ACUARELA.n9('#000000') === 9 && ACUARELA.n9('
   await ir('alicatados.html#e/zaguan/colorear', 1000);
   await p.evaluate(() => { for (const x of document.querySelectorAll('.pp-panel')) x.hidden = false; for (const d of document.querySelectorAll('#etapa details')) d.open = true; document.getElementById('btn-ajustes').click(); }); await p.waitForTimeout(500);
   const en = await p.evaluate(() => ({ t: document.body.innerText, f: INGLES ? [...INGLES.faltan] : ['sin INGLES'] }));
-  ok(/My paint box/.test(en.t) && /With my paints/.test(en.t) && /Test sheet \(PDF\)/.test(en.t), 'en inglés: la caja, la paleta y la hoja de pruebas');
+  ok(/My paint box/.test(en.t) && /With my paints/.test(en.t) && /Swatch sheet \(PDF\)/.test(en.t), 'en inglés: la caja, la paleta y la hoja de muestras');
   ok(!en.f.length, 'en inglés no quedan textos sin traducir' + (en.f.length ? ': ' + en.f.slice(0, 8).join(' | ') : ''));
   ok(!errs.length, 'sin errores de JavaScript' + (errs.length ? ': ' + errs.join(' | ') : ''));
   await b.close();

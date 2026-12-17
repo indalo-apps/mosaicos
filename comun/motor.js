@@ -2565,6 +2565,12 @@ const TALLER_TZ = (() => {
     return filas.map((f, i) => [`${i ? 'Centros' : 'Dónde pinchar el compás (centro de cada pieza)'}: a ${cm(f.y)} del borde de arriba`, f.xs.sort((a, b) => a - b).map(x => cm(x).replace(' cm', '')).join(' · ') + ' cm del borde izquierdo']);
   }
   const nDe = t => Math.max(1, Math.min(RAPIDO[RAPIDO.length - 1], Math.round(+t.v || 1)));
+  // 5.7 · Zoom dinámico del tamaño de la pieza en «En papel»: escala logarítmica entre la pieza más pequeña razonable
+  // (una décima de la más grande, y nunca menos de 3 mm) y la más grande que cabe entera en el papel
+  const ZOOM = 1000;
+  const zoomLim = M => { const hi = Math.max(0.6, M.Rmax || 0); return [Math.max(0.3, hi / 10), hi]; };
+  const zoomPos = M => { const [lo, hi] = zoomLim(M), r = Math.min(hi, Math.max(lo, M.R)); return Math.round(Math.log(r / lo) / Math.log(hi / lo) * ZOOM); };
+  const zoomR = (M, pos) => { const [lo, hi] = zoomLim(M); return lo * Math.pow(hi / lo, Math.min(ZOOM, Math.max(0, pos)) / ZOOM); };
   function mosaicoPapel(pat, M, Rm) {
     if (M.obra) {
       // 3.22 · La obra: el patrón sin girar, con el punto elegido en el centro de la hoja, cortado por su rectángulo; y las líneas del marco
@@ -2828,6 +2834,9 @@ const TALLER_TZ = (() => {
           <section class="tarj"><h2 style="margin-top:0">Tamaño de la pieza</h2>
             <p style="margin:0 0 4px">Elegir por</p><div class="ops" role="group" aria-label="Elegir el tamaño de la pieza por" id="pt">${Object.entries(MODOS).filter(([k]) => !(COL.sinRadio && k === 'radio')).map(([k, n]) => `<button data-v="${k}">${n}</button>`).join('')}</div>
             <p style="margin:12px 0 4px" id="pn-l">O que quepa justo un mosaico de</p><div class="ops" role="group" aria-labelledby="pn-l" id="pn">${RAPIDO.map(n => `<button data-n="${n}" aria-label="${n} × ${n} piezas">${n} × ${n}</button>`).join('')}</div>
+            <div id="pz-f" class="zoom-tam"><p style="margin:12px 0 4px" id="pz-l">O acerca y aleja la pieza</p>
+              <div class="fila-zoom"><button id="pz-menos" aria-label="− Pieza más pequeña">−</button><input type="range" id="pz" min="0" max="${ZOOM}" step="1" aria-labelledby="pz-l"><button id="pz-mas" aria-label="+ Pieza más grande">+</button></div>
+              <p class="muted" style="margin:4px 0 0">Arrastra y mira la vista: con piezas más pequeñas caben más. En el iPhone y el iPad también puedes pellizcar la vista con dos dedos.</p></div>
             <label class="campo mt" id="pv-f"><span id="pv-l"></span><input type="number" id="pv" inputmode="decimal"></label>
             <p id="pt-txt" style="margin:8px 0 0"></p>
             <div class="aviso" id="pt-aviso" hidden><p style="margin:0" id="pt-aviso-t"></p><div class="ops mt"><button id="pt-max">Usar la más grande que quepa</button></div></div>
@@ -2863,6 +2872,25 @@ const TALLER_TZ = (() => {
     $('pt').onclick = e => { const b = e.target.closest('button'); if (!b) return; const M = medidas(pat); ponerTam(b.dataset.v, valorEn(b.dataset.v, M)); campoTam(); pintar(); };
     $('pv').oninput = e => { const v = parseFloat(String(e.target.value).replace(',', '.')); if (!isNaN(v) && v > 0) { ponerTam(medidas(pat).t.modo, v); pintar(); } };
     $('pn').onclick = e => { const b = e.target.closest('[data-n]'); if (!b) return; ponerTam('mos', +b.dataset.n); que = st.plantilla = 'mosaico'; guardar(); campoTam(); pintar(); };
+    // 5.7 · Zoom dinámico: un deslizador (y pellizcar la vista) cambia el tamaño de la pieza poco a poco, de la más pequeña
+    // razonable a la más grande que cabe entera; guarda el tamaño por el radio (o por el lado, en los alicatados)
+    let zoomPend = 0, pinza = null;
+    const ponerR = R => {
+      const M = medidas(pat), [lo, hi] = zoomLim(M), r = Math.min(hi, Math.max(lo, R)), lado = COL.sinRadio || M.t.modo === 'lado';
+      const a1 = x => r > hi - 0.1 ? Math.floor(x * 10 + 1e-9) / 10 : Math.round(x * 10) / 10;   // en el máximo, hacia abajo: que siga cabiendo entera
+      ponerTam(lado ? 'lado' : 'radio', a1(lado ? r * LADOS[0] : r));
+      if (!zoomPend) zoomPend = requestAnimationFrame(() => { zoomPend = 0; campoTam(); pintar(); });
+    };
+    $('pz').oninput = e => ponerR(zoomR(medidas(pat), +e.target.value));
+    $('pz-menos').onclick = () => ponerR(medidas(pat).R / 1.12);
+    $('pz-mas').onclick = () => ponerR(medidas(pat).R * 1.12);
+    const vz = $('vista'), dist = t => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY), zoomOk = () => { const M = medidas(pat); return M.ok && !M.obra; };
+    vz.style.touchAction = 'pan-x pan-y';   // dos dedos sobre la vista: el zoom de la pieza, no el de la página
+    vz.addEventListener('touchstart', e => { if (e.touches.length === 2 && zoomOk()) { pinza = { d: dist(e.touches) || 1, R: medidas(pat).R }; e.preventDefault(); } }, { passive: false });
+    vz.addEventListener('touchmove', e => { if (pinza && e.touches.length === 2) { e.preventDefault(); ponerR(pinza.R * dist(e.touches) / pinza.d); } }, { passive: false });
+    vz.addEventListener('touchend', e => { if (e.touches.length < 2) pinza = null; });
+    vz.addEventListener('gesturestart', e => { if (zoomOk()) e.preventDefault(); });
+    vz.addEventListener('wheel', e => { if (!e.ctrlKey || !zoomOk()) return; e.preventDefault(); ponerR(medidas(pat).R * Math.exp(-e.deltaY / 150)); }, { passive: false });   // pellizcar en el trackpad del Mac
     $('pt-max').onclick = () => { ponerTam('hoja', 0); campoTam(); pintar(); $('pt').querySelector('[data-v="hoja"]').focus(); };
     if ($('pt-sm')) $('pt-sm').onclick = () => { ponerTam('radio', pat.radio); campoTam(); pintar(); };
     campoTam();
@@ -2884,6 +2912,13 @@ const TALLER_TZ = (() => {
       const nn = M.t.modo === 'mos' ? nDe(M.t) : 0, Bq = nn && bloqueNxN(pat, nn), tamB = Bq ? [(Bq.caja[1] - Bq.caja[0]) * M.R, (Bq.caja[3] - Bq.caja[2]) * M.R] : null;
       $('pn').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.n === nn));
       $('pt-txt').textContent = ok ? `${nn ? `Mosaico de ${nn} × ${nn} (${Bq.piezas === 1 ? '1 pieza' : Bq.piezas + ' piezas'}): ${cm(tamB[0]).replace(' cm', '')} × ${cm(tamB[1])}. ` : ''}${COL.sinRadio ? 'Pieza de ' : `Radio ${cm(M.R)} · `}${LADOS.map((l, i) => (LADOS.length > 1 ? (i ? 'lado largo ' : 'lado corto ') : 'lado ') + cm(l * M.R)).join(' · ')}. ${M.cols && M.filas ? `En tu papel caben unas ${M.cols} ${M.cols === 1 ? 'columna' : 'columnas'} y ${M.filas} ${M.filas === 1 ? 'fila' : 'filas'} de piezas.${que === 'mosaico' ? ' En la vista, el borde de cada pieza va a rayas gruesas.' : ''}` : 'En tu papel no cabe ni una pieza entera.'}` : '';
+      $('pz-f').hidden = !ok || !!M.obra;
+      if (ok && !M.obra) {
+        const z = $('pz'), pos = zoomPos(M), [lo, hi] = zoomLim(M);
+        if (document.activeElement !== z || Math.abs(+z.value - pos) > 20) z.value = pos;
+        z.setAttribute('aria-valuetext', `${tamTxt(pat, M.R, COL.sinRadio ? '' : 'radio ')}${M.cols && M.filas ? tx(` · caben ${M.cols} × ${M.filas} piezas`, ` · ${M.cols} × ${M.filas} pieces fit`) : ''}`);
+        const tol = (COL.sinRadio || M.t.modo === 'lado' ? 0.1 / LADOS[0] : 0.1) + 1e-6; $('pz-menos').disabled = M.R <= lo + tol; $('pz-mas').disabled = M.R >= hi - tol;
+      }
       $('pt-aviso').hidden = !ok || M.cabe;
       $('pt-aviso-t').textContent = `⚠️ La pieza entera no cabe en este papel: como mucho, ${tamTxt(pat, M.Rmax, 'radio ')}. La plantilla del mosaico sí se puede hacer.`;
       $('lista').innerHTML = ok ? [

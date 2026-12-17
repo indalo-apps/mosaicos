@@ -16,12 +16,12 @@ function leerZip(b) {
   const errs = [], p = await (await b.newContext({ viewport: { width: 390, height: 844 }, locale: 'es-ES', acceptDownloads: true })).newPage();
   p.on('pageerror', e => errs.push(e.message));
   const bajar = async (sel, ms = 30000) => { const [d] = await Promise.all([p.waitForEvent('download', { timeout: ms }).catch(() => null), p.click(sel)]); return d; };
-  const exportar = async (u, id) => { await p.goto(U + u + `#e/${id}/papel`); await p.waitForTimeout(900); await p.click('[data-pp="exportar"]'); await p.waitForTimeout(200); };
+  const exportar = async (u, id) => { await p.goto(U + u + `#e/${id}/obra`); await p.waitForTimeout(900); await p.click('[data-pp="exportar"]'); await p.waitForTimeout(200); await p.evaluate(() => document.querySelectorAll('#pp-exportar details.plegable').forEach(d => { d.open = true; })); };
   for (const [u, id, video] of [['estrellas.html', 'cordoba', true], ['rosetas.html', 'malaga', true], ['alicatados.html', 'zaguan', false]]) {
     const n = u.split('.')[0];
     await p.goto(U + u); await p.evaluate(() => localStorage.clear());
     await exportar(u, id);
-    ok(await p.isVisible('#cert-tarj') && await p.isVisible('#est-tarj'), `${n}: certificado y estarcido en Calcar › Exportar`);
+    ok(await p.isVisible('#cert-tarj') && await p.isVisible('#est-tarj'), `${n}: certificado y estarcido en Obra › Exportar (5.7)`);
     ok((await p.isVisible('#vid-tarj')) === video, `${n}: la tarjeta del vídeo ${video ? 'está' : 'no está (alicatado)'}`);
     // Sin colores: el estarcido avisa y no deja descargar
     ok(await p.isDisabled('#est-zip') && /Pintar/.test(await p.textContent('#est-info')), `${n}: sin colores, el estarcido pide pintar antes`);

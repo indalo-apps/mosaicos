@@ -96,7 +96,7 @@ async function axe(p, donde) {
           await p.goto(URL0 + `#e/${id}/proyecto`); await p.waitForTimeout(150);
           await p.click('#acabado-ops [data-acabado="alicatado"]');
           await p.goto(URL0 + `#e/${id}/trazar`); await p.waitForTimeout(150);
-          for (let k = 0; k < n + 2; k++) await p.click('#ant');
+          for (let k = 0; k < n + 2 && await p.isEnabled('#ant'); k++) await p.click('#ant');   // con alicatado, el trazado vuelve a tener n pasos
           if ((await p.textContent('#paso-n')).trim() !== `${n} pasos`) fallo(`${id}: al volver a alicatado no quita los pasos del lazo`); else ok++;
         }
       }

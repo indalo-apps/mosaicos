@@ -8,7 +8,7 @@
   © 2026 Carlos Moreno Otto. Todos los derechos reservados.
 -->
 <!-- Colección de la app Mosaicos (indalo-apps/mosaicos), antes app aparte (indalo-apps/rosetas; adaptador de los alicatados, 3.3). -->
-<meta name="app-version" content="6.1">
+<meta name="app-version" content="6.2">
 <meta name="theme-color" content="#1f5f5b" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#13171d" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -286,9 +286,9 @@ body{font-variant-numeric:lining-nums tabular-nums}
 .cz-libro .metodo{margin-bottom:10px}
 .cz-libro .metodo button.on{background:var(--accent);color:var(--accent-t);border-color:var(--accent);font-weight:700}
 </style>
-<link rel="stylesheet" href="comun/estilos.css?r=6.1">
+<link rel="stylesheet" href="comun/estilos.css?r=6.2">
 <style>:root{--ik-accent:#1f5f5b}</style>
-<script src="comun/cabeza.js?r=6.1"></script>
+<script src="comun/cabeza.js?r=6.2"></script>
 </head>
 <body>
 <a class="saltar" href="#principal">Saltar al contenido</a>
@@ -377,9 +377,9 @@ body{font-variant-numeric:lining-nums tabular-nums}
  </div>
 </div>
 <script>if(EN)document.write('<script src="en-textos.js?v='+(document.querySelector('meta[name="app-version"]')||{content:""}).content+'"><\/script>')</script>
-<script src="comun/inicio.js?r=6.1"></script>
-<script src="comun/kit.js?r=6.1"></script>
-<script src="comun/libro.js?r=6.1"></script>
+<script src="comun/inicio.js?r=6.2"></script>
+<script src="comun/kit.js?r=6.2"></script>
+<script src="comun/libro.js?r=6.2"></script>
 <script>
 // 5.0 · Los alicatados que ya se trazan en el motor común (alicatados.html#e/<id>/trazar) y no en index.html.
 // Lo leen las dos páginas: index.html manda allí su Trazar y alicatados.html deja de mandarlo a index.html. El Zaguán fue el piloto (4.9); la 4.10 a la 4.12, las tres tandas; la 5.0, toledanos y lazo8: ya están todos.
@@ -511,7 +511,7 @@ if (typeof module !== 'undefined') module.exports = ALICATADOS_COL;
 if (typeof window !== 'undefined') window.COLECCION = {
   nombre: 'Alicatados', pagina: 'alicatados.html', icono: 'icon.svg', global: 'ALICATADOS', clave: 'alicatados-v1', web: 'indalo-apps.github.io/mosaicos/alicatados.html',
   patrones: ALICATADOS_COL.todos(),
-  libros: { 1: { boton: 'Real Alcázar', h2: 'Alicatados del Real Alcázar de Sevilla', corto: 'Teselar, colorear y pasar al papel los alicatados del Real Alcázar.', texto: 'Los alicatados del Real Alcázar con las etapas Empezar, Teselar, Calcar, Pintar y Terminar. Trazar sigue los pasos del libro.' }, 2: { boton: 'Alhambra', h2: 'Alicatados de la Alhambra', corto: 'Teselar, colorear y pasar al papel los alicatados de la Alhambra.', texto: 'Los alicatados de la Alhambra con las etapas Empezar, Teselar, Calcar, Pintar y Terminar. Trazar sigue los pasos del libro.' } },
+  libros: { 1: { boton: 'Real Alcázar', h2: 'Alicatados del Real Alcázar de Sevilla', corto: 'Teselar, colorear y pasar al papel los alicatados del Real Alcázar.', texto: 'Seis etapas, en el orden del trabajo en papel: Empezar, Trazar, Teselar, Calcar, Pintar y Terminar.' }, 2: { boton: 'Alhambra', h2: 'Alicatados de la Alhambra', corto: 'Teselar, colorear y pasar al papel los alicatados de la Alhambra.', texto: 'Seis etapas, en el orden del trabajo en papel: Empezar, Trazar, Teselar, Calcar, Pintar y Terminar.' } },
   texto: 'Las etapas Empezar, Trazar, Teselar, Calcar, Pintar y Terminar de los alicatados del Real Alcázar y la Alhambra. Trazar sigue los pasos del libro.',
   // 5.0 · Trazar en el motor común, con los pasos del libro (LIBRO, comun/libro.js)
   trazarLibro: id => TRAZAR_AQUI.includes(id) && typeof LIBRO !== 'undefined' ? LIBRO.PATS[id] || null : null,
@@ -521,11 +521,11 @@ if (typeof window !== 'undefined') window.COLECCION = {
   piezaTxt: p => `Pieza: ${p.pieza}`, fechaLista: p => p.fecha, fechaFicha: p => p.fecha,
   credito: p => `Mosaicos (${p.libro === 2 ? 'La Alhambra con regla y compás' : 'El Real Alcázar de Sevilla con regla y compás'}, ${p.fecha})`,
   autor: null, radioDef: 5, sinRadio: true, deMosaicos: true, dePieza: 'del libro', otroColor: true, rotulosAntes: true,
-  consejos: () => `<li><b>Los alicatados de Mosaicos,</b> con las etapas Empezar, Teselar, Calcar, Pintar y Terminar: módulo mínimo, simetrías, mosaicos rápidos, la plantilla del mosaico y la obra para colgar.</li>
-        <li><b>Trazar</b> sigue los pasos del libro.</li>`
+  consejos: () => `<li><b>Qué necesitas:</b> compás, regla, lápiz, goma y papel vegetal para teselar.</li>
+        <li><b>Trazar</b> sigue los pasos de los libros de Manuel Martínez Vela, página a página.</li>`
 };
 </script>
-<script src="comun/motor.js?r=6.1"></script>
-<script src="comun/ajustes.js?r=6.1"></script>
+<script src="comun/motor.js?r=6.2"></script>
+<script src="comun/ajustes.js?r=6.2"></script>
 </body>
 </html>

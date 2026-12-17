@@ -40,7 +40,8 @@ function mostrar(v){tono(null);(v==='a'?SOBRE_ALI:$('cab-info')).append($('ficha
   if(!ali&&!con)document.querySelectorAll('.tab').forEach(x=>x.classList.remove('show'));
   document.querySelector('footer #pie').hidden=!ali;}
 // ---- Inicio
-function inicio(){try { sessionStorage.removeItem('mosaicos-recorrido'); } catch (e) { } mostrar('inicio');cab('Mosaicos',tr('con regla y compás','with ruler and compass'),null,'');
+// 6.2 · «Seguir donde lo dejaste», el mismo en la portada y en «Mis dibujos» (de las cuatro colecciones)
+function calcSeguir(){
   const u=store.get(ULT,null);let html='';
   if(u){const m=u.match(/^a\/([\w-]+)\/(\w+)$/),c=u.match(/^c\/([\w-]+)$/);
     if(m&&PATS[m[1]]){const p=PATS[m[1]],e={trazado:tr('Trazar','Draw'),teselar:tr('Teselar','Tessellate'),colorear:tr('Pintar','Paint'),imprimir:tr('Calcar','Transfer'),obra:tr('Terminar','Finish')}[m[2]]||'';
@@ -50,8 +51,11 @@ function inicio(){try { sessionStorage.removeItem('mosaicos-recorrido'); } catch
   const R=resumenCol(),ICO=ICO_COL,ETQ={proyecto:tr('Empezar','Start'),trazar:tr('Trazar','Draw'),teselar:tr('Teselar','Tessellate'),papel:tr('Calcar','Transfer'),colorear:tr('Pintar','Paint'),obra:tr('Terminar','Finish')};
   const otra=R.ultimo&&ICO[R.ultimo.pag]&&R.ultimo.t>(store.get(ULT+'-t',0)||0)?R.ultimo:null;
   if(otra)html=`<img src="${ICO[otra.pag]}" alt="" width="44" height="44" class="seguir-ic"><span><small>${tr('Seguir donde lo dejaste','Continue where you left off')} · ${otra.coleccion}</small><b>${otra.nombre} · ${ETQ[otra.etapa]||''}</b></span>`;
+  return {html,href:otra?otra.pag+otra.h:'#'+u};}
+function inicio(){try { sessionStorage.removeItem('mosaicos-recorrido'); } catch (e) { } mostrar('inicio');cab('Mosaicos',tr('con regla y compás','with ruler and compass'),null,'');
+  const {html,href}=calcSeguir();
   $('portada').classList.toggle('con-obra',!!html);
-  $('seguir').hidden=!html;if(html){$('seguir').innerHTML=html;$('seguir').href=otra?otra.pag+otra.h:'#'+u;}
+  $('seguir').hidden=!html;if(html){$('seguir').innerHTML=html;$('seguir').href=href;}
   $('ic-aprender').innerHTML=`<svg viewBox="0 0 40 40" width="40" height="40" aria-hidden="true"><rect width="40" height="40" rx="8" fill="#1f5f5b"/><circle cx="20" cy="20" r="13" fill="none" stroke="#e2a93b" stroke-width="1.6" stroke-dasharray="2.4 1.6"/><rect x="10.8" y="10.8" width="18.4" height="18.4" fill="none" stroke="#fbf4e2" stroke-width="2.2"/><rect x="10.8" y="10.8" width="18.4" height="18.4" fill="none" stroke="#fbf4e2" stroke-width="2.2" transform="rotate(45 20 20)"/><circle cx="20" cy="20" r="1.8" fill="#e2a93b"/></svg>`;
   if($('ic-mis'))$('ic-mis').innerHTML=`<svg viewBox="0 0 2 2" width="40" height="40"><rect width="1" height="1" fill="#1f5f5b"/><rect x="1" width="1" height="1" fill="#c98b2b"/><rect y="1" width="1" height="1" fill="#2f4fa3"/><rect x="1" y="1" width="1" height="1" fill="#161616"/></svg>`;
   const banda=(p,x0,y0,w,h)=>{const kk='mosaicos-banda-'+VMINI+'-'+[p.id,x0,y0,w,h].join('_');try{const g=localStorage.getItem(kk);if(g)return g;}catch(e){}
@@ -551,7 +555,20 @@ function misDibujos(){const out=[];let E={};try{E=JSON.parse(localStorage.getIte
   for(const p of Object.values(PATS)){const col=pintado(p,E[p.id]),pap=!!(HECHO.d[p.id]||{}).p;if(col||pap)out.push({p,col,pap});}
   // 3.2: también los de Estrellas y Rosetas (su resumen lo guardan ellas)
   const R=resumenCol();for(const [pag,L] of Object.entries(R.dib||{}))if(ICO_COL[pag]&&Array.isArray(L))for(const x of L)out.push({otra:Object.assign({pag},x)});
-  return out;}
+  // 6.2 · Un alicatado que ya sale de alicatados.html (las etapas nuevas) no se repite con su ficha antigua de esta página
+  const nuevos=new Set(out.filter(x=>x.otra&&x.otra.pag==='alicatados.html').map(x=>x.otra.id));
+  return out.filter(x=>x.otra||!nuevos.has(x.p.id));}
+// 6.2 · El diario de obras (lo guarda «Terminar» de cada dibujo): las más nuevas primero, con la última foto del dibujo
+async function diarioMis(){const sec=$('diario-mis');if(!sec)return;let L=[];try{L=JSON.parse(localStorage.getItem('mosaicos-diario-v1')||'[]');}catch(e){}
+  if(!Array.isArray(L)||!L.length){sec.hidden=true;return;}
+  sec.hidden=false;$('diario-mis-t').textContent=tr('Diario de obras','Artwork diary')+' · '+L.length;
+  const dur=ms=>{const m=Math.round((ms||0)/60000),h=Math.floor(m/60);return ms>=60000?(h?h+' h '+(m%60)+' min':m+' min'):'';};
+  const fe=t=>new Date(t).toLocaleDateString(EN?'en-GB':'es-ES',{day:'numeric',month:'short',year:'numeric'});
+  $('lista-diario').innerHTML=L.map((x,i)=>`<li><div class="dia-foto" data-k="${esc0(x.pag+'|'+x.id)}"></div><div class="dia-t"><b><a href="${x.pag==='index.html'?'#a/'+encodeURIComponent(x.id)+'/trazado':esc0(x.pag)+'#e/'+encodeURIComponent(x.id)+'/obra'}">${esc0(x.nombre||'')}</a></b> <span class="muted">· ${esc0(x.col||'')}</span><br><small>${fe(x.t)}${x.papel?' · '+esc0(x.papel):''}${x.paleta?' · '+esc0(x.paleta):''}${dur(x.ms)?' · ⏱ '+dur(x.ms):''}${x.sello?' · '+tr('con sello','stamped'):''}</small>${x.nota?`<br><span>${esc0(x.nota)}</span>`:''}</div><button type="button" class="dia-x" data-borrar="${i}" aria-label="${tr('Borrar del diario','Remove from the diary')}: ${esc0(x.nombre||'')}">✕</button></li>`).join('');
+  $('lista-diario').onclick=e=>{const b=e.target.closest('[data-borrar]');if(!b)return;if(!confirm(tr('¿Borrar esta entrada del diario?','Remove this entry from the diary?')))return;L.splice(+b.dataset.borrar,1);try{localStorage.setItem('mosaicos-diario-v1',JSON.stringify(L));}catch(e2){}diarioMis();};
+  if(typeof FOTOS==='undefined')return;try{const F=await FOTOS.lista(),U={};F.forEach(f=>{const k=f.pag+'|'+f.id;if(!U[k]||f.t>U[k].t)U[k]=f;});
+    $('lista-diario').querySelectorAll('.dia-foto').forEach(d=>{const f=U[d.dataset.k];if(f)d.innerHTML=`<img src="${URL.createObjectURL(f.blob)}" alt="">`;});}catch(e){}}
+
 // 3.14 · Fotos de cada dibujo en «Mis dibujos» (también los que solo tienen fotos)
 async function fotosMis(){if(typeof FOTOS==='undefined')return;const F=await FOTOS.lista(),G={};F.forEach(x=>{(G[x.pag+'|'+x.id]=G[x.pag+'|'+x.id]||[]).push(x);});if(!Object.keys(G).length)return;
   let ul=$('lista-mis').querySelector('ul.lista-c');if(!ul){$('lista-mis').innerHTML='<ul class="lista-c"></ul>';ul=$('lista-mis').firstChild;}
@@ -562,6 +579,8 @@ async function fotosMis(){if(typeof FOTOS==='undefined')return;const F=await FOT
 function etMis(t,c,p,mas){return `<small class="mis-et">${[[t,tr('Trazar','Draw')],[c,tr('Pintar','Paint')],[p,tr('En papel','On paper')]].map(([h,n])=>`<span class="${h?'h':''}"><i aria-hidden="true">${h?'✓':'○'}</i> ${n}<span class="sr-only"> (${h?tr('hecho','done'):tr('pendiente','to do')})</span></span>`).join('')}${mas?`<span class="h mis-mas">${mas}</span>`:''}</small>`;}
 const VACIO_MIS='<svg class="vacio-dib" viewBox="-60 -60 120 120" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-linejoin="round"><circle r="50" stroke-width="1" stroke-dasharray="3 4"/><path d="M-50 0H50M0-50V50M-35.4-35.4L35.4 35.4M-35.4 35.4L35.4-35.4" stroke-width=".8" stroke-dasharray="2 4"/><path d="M0-50L35.4-35.4L50 0L35.4 35.4L0 50L-35.4 35.4L-50 0L-35.4-35.4Z" stroke-width="1"/><path d="M0-50L14.6-35.4H35.4V-14.6L50 0L35.4 14.6V35.4H14.6L0 50L-14.6 35.4H-35.4V14.6L-50 0L-35.4-14.6V-35.4H-14.6Z" stroke-width="2.6"/></svg>';
 function mis(){mostrar('mis');setTimeout(fotosMis,0);quieroMis();cab(tr('Mis dibujos','My drawings'),tr('Guardados en este dispositivo','Saved on this device'),null,'');$('casa').hidden=true;document.querySelector('.cab-top').classList.remove('en-inicio');/* 5.5 · los cuatro apartados de la barra de abajo, con la misma cabecera: sin «‹ Inicio» ni casa (Colecciones está abajo) */const L=misDibujos();
+  {const S=calcSeguir(),sm=$('seguir-mis');if(sm){sm.hidden=!S.html;if(S.html){sm.innerHTML=S.html;sm.href=S.href;}}}
+  diarioMis();
   let E={};try{E=JSON.parse(localStorage.getItem('laceria-estado-v2')||'{}').p||{};}catch(e){}
   $('lista-mis').innerHTML=L.length?'<ul class="lista-c">'+L.map(x=>{
     if(x.otra){const o=x.otra,col=NOM_COL[o.pag];return `<li><a href="${o.pag}#e/${encodeURIComponent(o.id)}/${o.col?'colorear':'trazar'}"><img src="${ICO_COL[o.pag]}" alt="" width="48" height="48" class="mis-ic"><span>${esc0(o.nombre)} <span class="mis-col">· ${col}</span></span>${etMis(o.traz,o.col,o.pap)}</a></li>`;}

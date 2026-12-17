@@ -19,14 +19,28 @@ const TALLER_TZ = (() => {
     capa.querySelector('.tt-dib').setAttribute('aria-label', tr('Dibujo: ', 'Drawing: ') + t + '. ' + tr('Toca para pasar al paso siguiente.', 'Tap to go to the next step.'));
     const a = o.ant(), sg = o.sig();
     capa.querySelector('.tt-ant').disabled = !a || a.disabled;
+    setTimeout(() => leer(false), 250);
     capa.querySelector('.tt-sig').textContent = '›'; capa.querySelector('.tt-sig').setAttribute('aria-label', (sg && sg.textContent.replace('›', '').trim()) || tr('Siguiente', 'Next'));
+  }
+  // 6.2 · Leer el paso en voz alta (con las manos ocupadas): se recuerda en este dispositivo
+  const VOZ = 'mosaicos-voz-v1';
+  const vozOn = () => { try { return localStorage.getItem(VOZ) === '1'; } catch (e) { return false; } };
+  let dicho = '';
+  function leer(forzar) {
+    if (!capa || !('speechSynthesis' in window) || !vozOn() || !o) return;
+    const t = o.titulo(), tit = (t && t.textContent || '').trim();
+    let txt = ''; for (let n = t && t.nextElementSibling; n; n = n.nextElementSibling) if (n.tagName === 'P' && n.textContent.trim()) { txt = n.textContent.trim(); break; }
+    const todo = [capa.querySelector('.tt-tit').textContent || tit, txt].filter(Boolean).join('. ');
+    if (!forzar && todo === dicho) return; dicho = todo;
+    try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(todo); u.lang = tr('es-ES', 'en-GB'); speechSynthesis.speak(u); } catch (e) { }
   }
   function abrir(aMano) {
     if (capa || !o || !document.body.contains(o.dibujo())) return;
     capa = document.createElement('div'); capa.className = 'taller-tz'; capa.setAttribute('role', 'dialog'); capa.setAttribute('aria-modal', 'true'); capa.setAttribute('aria-label', tr('Dibujo a pantalla completa', 'Full-screen drawing'));
     capa.innerHTML = `<div class="tt-cab"><p class="tt-tit" aria-live="polite"></p><button type="button" class="tt-x" aria-label="${tr('Cerrar la pantalla completa', 'Close full screen')}">✕</button></div>
       <button type="button" class="tt-ant tt-flecha" aria-label="${tr('Anterior', 'Previous')}">‹</button><div class="tt-dib" role="button" tabindex="0"></div><button type="button" class="tt-sig tt-flecha">›</button>
-      <p class="tt-ayuda">${tr('Toca el dibujo para pasar al paso siguiente', 'Tap the drawing for the next step')}</p>`;
+      <p class="tt-ayuda">${tr('Toca el dibujo para pasar al paso siguiente', 'Tap the drawing for the next step')}</p>
+      ${'speechSynthesis' in window ? `<button type="button" class="tt-voz" aria-pressed="${vozOn()}">🔊 ${tr('Leer en voz alta', 'Read aloud')}</button>` : ''}`;
     document.body.appendChild(capa); document.documentElement.classList.add('con-taller');
     const ir = d => { const b = d > 0 ? o.sig() : o.ant(); if (b && !b.disabled) b.click(); };
     capa.querySelector('.tt-x').onclick = () => { cerradoAMano = true; cerrar(); };
@@ -38,9 +52,10 @@ const TALLER_TZ = (() => {
     capa.addEventListener('keydown', e => { if (e.key === 'Escape') { cerradoAMano = true; cerrar(); } });
     mirar = new MutationObserver(() => requestAnimationFrame(copiar)); mirar.observe(o.dibujo(), { childList: true, subtree: true, attributes: true });
     [o.titulo(), o.sig(), o.ant()].forEach(e => e && mirar.observe(e, { childList: true, characterData: true, subtree: true, attributes: true }));
+    { const bv = capa.querySelector('.tt-voz'); if (bv) bv.onclick = e => { e.stopPropagation(); const v = !vozOn(); try { localStorage.setItem(VOZ, v ? '1' : '0'); } catch (x) { } bv.setAttribute('aria-pressed', String(v)); if (v) leer(true); else try { speechSynthesis.cancel(); } catch (x) { } }; }
     capa.tabIndex = -1; copiar(); (aMano ? capa.querySelector('.tt-x') : capa).focus({ preventScroll: true });
   }
-  function cerrar() { if (mirar) mirar.disconnect(); mirar = null; if (capa) { capa.remove(); capa = null; document.documentElement.classList.remove('con-taller'); const b = document.getElementById('tz-taller'); if (b && document.body.contains(b)) b.focus({ preventScroll: true }); } }
+  function cerrar() { if (mirar) mirar.disconnect(); mirar = null; dicho = ''; try { if ('speechSynthesis' in window) speechSynthesis.cancel(); } catch (e) { } if (capa) { capa.remove(); capa = null; document.documentElement.classList.remove('con-taller'); const b = document.getElementById('tz-taller'); if (b && document.body.contains(b)) b.focus({ preventScroll: true }); } }
   // o: { dibujo, titulo, cuenta, ant, sig } (funciones que devuelven el elemento de Trazar en ese momento)
   function enlazar(op) {
     cerrar(); o = op; cerradoAMano = false;

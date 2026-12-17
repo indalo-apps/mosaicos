@@ -47,7 +47,7 @@ const AXE = fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
     const rC = await radio();
     ok(rC < rB * 0.7, `${pag}: juntar dos dedos sobre la vista achica la pieza (${rB} → ${rC})`);
     // Los botones rápidos siguen igual, y el zoom los deja sin marcar
-    await p.click('#pn [data-n="2"]'); await p.waitForTimeout(250);
+    await p.evaluate(() => { const d = document.getElementById('pt-otras'); if (d) d.open = true; }); await p.click('#pn [data-n="2"]'); await p.waitForTimeout(250);
     ok(/Mosaico de 2 × 2/.test(await p.textContent('#pt-txt')), `${pag}: el 2 × 2 sigue funcionando`);
     await mover(300);
     ok(!/Mosaico de 2 × 2/.test(await p.textContent('#pt-txt')) && await p.$$eval('#pn [aria-pressed="true"]', x => x.length) === 0, `${pag}: al mover el zoom se deja el 2 × 2`);

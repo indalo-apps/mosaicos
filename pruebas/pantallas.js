@@ -17,12 +17,12 @@ let mal = 0; const ok = (c, t) => { console.log((c ? '✓ ' : '✗ ') + t); if (
   ok(m.top <= 240, `Pintar: el dibujo empieza a ${m.top} px (antes, a 295; 3.80 sube los títulos a 25 px)`);
   ok(m.alto < 2400, `Pintar: la página mide ${m.alto} px en el móvil (antes, casi 4.000; con las tarjetas plegadas, 2.725)`);
   ok(m.pest.join() === 'Colores,Retocar,Acuarela,Más' && m.vis.join() === 'pp-paletas', `Pintar en pestañas, con Paletas a la vista (${m.pest} · ${m.vis})`);
-  // una sola abierta al tocar (en el Plan quedan plegadas «Al pintar con acuarela» y «Tu dibujo en fotos»)
+  // una sola abierta al tocar (en el Plan quedan plegadas «Al pintar con acuarela» y «Aspecto de zellige» (6.2: las fotos pasan a «Más»))
   await p.click('[data-pp="plan"]'); await p.waitForTimeout(150);
   await p.click('#etapa details.plegable summary:has-text("Al pintar con acuarela")'); await p.waitForTimeout(150);
-  await p.click('#etapa details.plegable summary:has-text("Tu dibujo en fotos")'); await p.waitForTimeout(150);
+  await p.click('#etapa details.plegable summary:has-text("Aspecto de zellige")'); await p.waitForTimeout(150);
   const ab = await p.evaluate(() => [...document.querySelectorAll('#etapa details.plegable[open]')].map(d => d.querySelector('summary').textContent.trim()));
-  ok(ab.length === 1 && /Tu dibujo en fotos/.test(ab[0]), `Al abrir una tarjeta se cierra la otra (abiertas: ${ab})`);
+  ok(ab.length === 1 && /Aspecto de zellige/.test(ab[0]), `Al abrir una tarjeta se cierra la otra (abiertas: ${ab})`);
   await p.click('[data-pp="paletas"]'); await p.waitForTimeout(150);
   // la invitación a la obra, al pie
   // 6.0 · Sin la invitación en cada etapa (la obra se elige en Empezar); al pie, el paso anterior, «Hecho» y el siguiente

@@ -314,6 +314,8 @@
     h2.insertAdjacentHTML('afterend', `<div class="ops cc-luz"><button class="grande" id="pdf-luz">💡 ${tx('Calcar en la pantalla', 'Trace on the screen')}</button></div>`);
     pq.insertAdjacentHTML('beforebegin', `<div class="ops" role="group" aria-label="${tx('Plantilla', 'Template')}" id="pq-m">${L.map(([k, t]) => `<button data-v="${k}" aria-pressed="false">${t}</button>`).join('')}</div><details class="pq-mas" id="pq-mas"><summary>${tx('Más plantillas', 'More templates')}</summary></details>`);
     $('pq-mas').appendChild(pq);
+    // 6.2 · «Descargar el PDF» justo debajo de las plantillas principales (antes, tras «Con máquina», y parecía de la Cricut)
+    { const ops = $('pdf').parentElement, pm = $('pq-m'); pm.after(ops); const a4 = $('a4-nota'), ms = $('pdf-msg'); if (a4) ops.after(a4); if (ms) (a4 || ops).after(ms); }
     // La vista del papel en grande (para mirar la plantilla de cerca)
     $('pdf').parentElement.insertAdjacentHTML('beforeend', `<button id="vz-abrir">🔍 ${tx('Ver la plantilla en grande', 'See the template larger')}</button>`);
     $('vz-abrir').onclick = () => verGrande();
@@ -502,14 +504,16 @@
         <div class="panel" style="order:2">
           ${DIBUJO.tarjetaPapel()}
           <section class="tarj"><h2 style="margin-top:0">Tamaño de la pieza</h2>
-            <p style="margin:0 0 4px">Elegir por</p><div class="ops" role="group" aria-label="Elegir el tamaño de la pieza por" id="pt">${Object.entries(MODOS).filter(([k]) => !(COL.sinRadio && k === 'radio')).map(([k, n]) => `<button data-v="${k}">${n}</button>`).join('')}</div>
-            <p style="margin:12px 0 4px" id="pn-l">O que quepa justo un mosaico de</p><div class="ops" role="group" aria-labelledby="pn-l" id="pn">${RAPIDO.map(n => `<button data-n="${n}" aria-label="${n} × ${n} piezas">${n} × ${n}</button>`).join('')}</div>
-            <div id="pz-f" class="zoom-tam"><p style="margin:12px 0 4px" id="pz-l">O acerca y aleja la pieza</p>
+            <div id="pz-f" class="zoom-tam"><p style="margin:0 0 4px" id="pz-l">Acerca y aleja la pieza</p>
               <div class="fila-zoom"><button id="pz-menos" aria-label="− Pieza más pequeña">−</button><input type="range" id="pz" min="0" max="${ZOOM}" step="1" aria-labelledby="pz-l"><button id="pz-mas" aria-label="+ Pieza más grande">+</button></div>
               <p class="muted" style="margin:4px 0 0">Arrastra y mira la vista: con piezas más pequeñas caben más. En el iPhone y el iPad también puedes pellizcar la vista con dos dedos.</p></div>
             <label class="campo mt" id="pv-f"><span id="pv-l"></span><input type="number" id="pv" inputmode="decimal"></label>
             <p id="pt-txt" style="margin:8px 0 0"></p>
             <div class="aviso" id="pt-aviso" hidden><p style="margin:0" id="pt-aviso-t"></p><div class="ops mt"><button id="pt-max">Usar la más grande que quepa</button></div></div>
+            <details class="pt-otras mt" id="pt-otras"><summary>Otras formas de elegirlo</summary>
+              <p style="margin:8px 0 4px">Elegir por</p><div class="ops" role="group" aria-label="Elegir el tamaño de la pieza por" id="pt">${Object.entries(MODOS).filter(([k]) => !(COL.sinRadio && k === 'radio')).map(([k, n]) => `<button data-v="${k}">${n}</button>`).join('')}</div>
+              <p style="margin:12px 0 4px" id="pn-l">Que quepa justo un mosaico de</p><div class="ops" role="group" aria-labelledby="pn-l" id="pn">${RAPIDO.map(n => `<button data-n="${n}" aria-label="${n} × ${n} piezas">${n} × ${n}</button>`).join('')}</div>
+            </details>
             ${pat.radio && COL.autor ? `<p class="muted" style="margin:8px 0 0">${COL.autor} propone un radio de ${String(pat.radio).replace('.', ',')} cm para un mosaico en A3.</p>
             <div class="ops mt"><button id="pt-sm">Usar el radio de ${COL.autor}</button></div>` : ''}
           </section>

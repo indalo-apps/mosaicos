@@ -122,7 +122,7 @@ if (typeof module !== 'undefined') module.exports = ALICATADOS_COL;
 if (typeof window !== 'undefined') window.COLECCION = {
   nombre: 'Alicatados', pagina: 'alicatados.html', icono: 'icon.svg', global: 'ALICATADOS', clave: 'alicatados-v1', web: 'indalo-apps.github.io/mosaicos/alicatados.html',
   patrones: ALICATADOS_COL.todos(),
-  libros: { 1: { boton: 'Real Alcázar', h2: 'Alicatados del Real Alcázar de Sevilla', corto: 'Teselar, colorear y pasar al papel los alicatados del Real Alcázar.', texto: 'Los alicatados del Real Alcázar con las etapas Empezar, Teselar, Calcar, Pintar y Terminar. Trazar sigue los pasos del libro.' }, 2: { boton: 'Alhambra', h2: 'Alicatados de la Alhambra', corto: 'Teselar, colorear y pasar al papel los alicatados de la Alhambra.', texto: 'Los alicatados de la Alhambra con las etapas Empezar, Teselar, Calcar, Pintar y Terminar. Trazar sigue los pasos del libro.' } },
+  libros: { 1: { boton: 'Real Alcázar', h2: 'Alicatados del Real Alcázar de Sevilla', corto: 'Teselar, colorear y pasar al papel los alicatados del Real Alcázar.', texto: 'Seis etapas, en el orden del trabajo en papel: Empezar, Trazar, Teselar, Calcar, Pintar y Terminar.' }, 2: { boton: 'Alhambra', h2: 'Alicatados de la Alhambra', corto: 'Teselar, colorear y pasar al papel los alicatados de la Alhambra.', texto: 'Seis etapas, en el orden del trabajo en papel: Empezar, Trazar, Teselar, Calcar, Pintar y Terminar.' } },
   texto: 'Las etapas Empezar, Trazar, Teselar, Calcar, Pintar y Terminar de los alicatados del Real Alcázar y la Alhambra. Trazar sigue los pasos del libro.',
   // 5.0 · Trazar en el motor común, con los pasos del libro (LIBRO, comun/libro.js)
   trazarLibro: id => TRAZAR_AQUI.includes(id) && typeof LIBRO !== 'undefined' ? LIBRO.PATS[id] || null : null,
@@ -132,6 +132,6 @@ if (typeof window !== 'undefined') window.COLECCION = {
   piezaTxt: p => `Pieza: ${p.pieza}`, fechaLista: p => p.fecha, fechaFicha: p => p.fecha,
   credito: p => `Mosaicos (${p.libro === 2 ? 'La Alhambra con regla y compás' : 'El Real Alcázar de Sevilla con regla y compás'}, ${p.fecha})`,
   autor: null, radioDef: 5, sinRadio: true, deMosaicos: true, dePieza: 'del libro', otroColor: true, rotulosAntes: true,
-  consejos: () => `<li><b>Los alicatados de Mosaicos,</b> con las etapas Empezar, Teselar, Calcar, Pintar y Terminar: módulo mínimo, simetrías, mosaicos rápidos, la plantilla del mosaico y la obra para colgar.</li>
-        <li><b>Trazar</b> sigue los pasos del libro.</li>`
+  consejos: () => `<li><b>Qué necesitas:</b> compás, regla, lápiz, goma y papel vegetal para teselar.</li>
+        <li><b>Trazar</b> sigue los pasos de los libros de Manuel Martínez Vela, página a página.</li>`
 };

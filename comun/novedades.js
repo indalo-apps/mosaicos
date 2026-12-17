@@ -7,6 +7,7 @@
    Ajustes › Ver novedades): la carga src/js/nov.js. */
 self.NOV_LISTAS=(function(){
   const NOVEDADES_EN=[
+    ["5.7.1",["🏛️ New cover: the pencil drawing of the “Lazo de 8” turns into the real tilework, glazed clay with lime joints and its sheen"]],
     ["5.7",["🔍 Your paper › Piece size: besides 1 × 1 … 4 × 4, a zoom to make the piece bigger or smaller little by little (slider and − and + buttons), seeing in the preview how many fit","🤏 You can also pinch the paper preview with two fingers on the iPhone and iPad (or on the Mac trackpad)"]],
     ["5.6.1",["🎨 New icon: a cream strapwork tile on cobalt blue (if it is already installed, remove it from the Home Screen and add it again to see it)"]],
     ["5.6",["💡 Trace on the screen, designed for the iPad: only the drawing area, full screen and in fewer parts (an A4 in 2), turning the drawing when it helps","▦ Map of parts: tick the ones done, go back to the last one and line up the sheet with the hatched strip","🌗 “See your tracing” turns the light off so you can see what you have drawn; tap again to turn it on","📏 Scale by choosing your iPad or iPhone, and tips (Guided Access, brightness, rotation)"]],
@@ -182,6 +183,7 @@ self.NOV_LISTAS=(function(){
     ["1.1",["📲 Installs on your phone like an app","📶 Works offline","🔄 Updates itself"]],
   ];
   const NOVEDADES_ES=[
+    ["5.7.1",["🏛️ Portada nueva: el dibujo a lápiz del «Lazo de 8» se convierte en el alicatado de verdad, de barro vidriado con sus juntas de cal y su brillo"]],
     ["5.7",["🔍 Tu papel › Tamaño de la pieza: además de 1 × 1 … 4 × 4, un zoom para acercar y alejar la pieza poco a poco (deslizador y botones − y +), viendo en la vista cuántas caben","🤏 También pellizcando la vista del papel con dos dedos en el iPhone y el iPad (o en el trackpad del Mac)"]],
     ["5.6.1",["🎨 Icono nuevo: un azulejo de lacería en crema sobre azul cobalto (si ya la tenías instalada, quítala de la pantalla de inicio y vuelve a añadirla para verlo)"]],
     ["5.6",["💡 Calcar en la pantalla, pensado para el iPad: solo la zona del dibujo, a pantalla completa y en menos partes (un A4, en 2), girando el dibujo si conviene","▦ Mapa de partes: marca las hechas con ✓, vuelve a la última y casa la hoja con la franja a rayas","🌗 «Ver tu calco» apaga la luz para ver lo que llevas hecho; otro toque la enciende","📏 Escala eligiendo tu iPad o iPhone, y consejos (Acceso guiado, brillo, rotación)"]],

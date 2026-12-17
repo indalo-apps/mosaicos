@@ -55,7 +55,7 @@ const num = s => +String(s).replace(',', '.');
       // ---- 9 · Banda para rotular
       await clic('#ob-rot [data-v="abajo"]'); await p.fill('#ob-rottxt', 'Real Alcázar'); await p.waitForTimeout(250);
       const ban = await fila('^(Banda para rotular|Lettering band)'), ren = await fila('^(Renglones|Guidelines)');
-      comp(ban && /× 3 cm/.test(ban) && ren && (ren.match(/mm/g) || []).length === 4, `${T}: la banda no da sus medidas (${ban} | ${ren})`);
+      comp(ban && /× 3 cm/.test(ban) && ren && (ren.match(/ cm/g) || []).length === 4, `${T}: la banda no da sus medidas (${ban} | ${ren})`);
       comp(await p.$$eval('#ob-vista svg text', l => l.some(t => t.textContent === 'Real Alcázar')) && /55/.test(await p.textContent('#ro-txt')), `${T}: el rótulo o la pauta no salen`);
       await clic('#ob-pauta [data-v="recta"]'); comp(!/55/.test(await p.textContent('#ro-txt')), `${T}: la pauta recta no se explica`);
       await foto('rotulo'); await clic('#ob-pauta [data-v="inglesa"]'); await clic('#ob-rot [data-v="no"]');

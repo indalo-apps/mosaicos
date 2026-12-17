@@ -228,6 +228,7 @@
             <ul class="consejos-l">
               <li>Papel de acuarela de 300 g; el de grano fino (satinado) deja las líneas más limpias.</li>
               <li>Deja al menos 2 cm de margen: la cinta de carrocero que sujeta la hoja tapa 1,5 o 2 cm de cada borde.</li>
+              <li>En hojas de A3 o mayores, o con aguadas grandes, el papel suelto se ondula: usa un bloc encolado por los cuatro lados o tensa la hoja. Para tensarla, mójala entera con una esponja o bajo el grifo, déjala escurrir un minuto, pégala a un tablero con cinta engomada (la de papel que se moja, no la de carrocero) por los cuatro lados y deja que seque en horizontal: al secar queda tirante y plana. Córtala del tablero cuando la obra esté terminada y seca.</li>
               <li>Para aprender, una pieza grande (${COL.sinRadio ? '6 cm de lado o más; «La más grande» da la mayor que cabe en tu hoja' : '5 cm de radio o más'}): los errores del compás se notan menos.</li>
             </ul>
             <div class="ops mt"><button class="prim" id="pp-sig">Siguiente: trazar ›</button></div>
@@ -263,12 +264,22 @@
             <ul class="ord-l" id="ord-l">${ORDEN.map(([k, t]) => `<li><label class="fila"><input type="checkbox" data-o="${k}"> ${tx(...t)}</label></li>`).join('')}</ul>
             <div class="ops"><button id="ord-borrar">${tx('Empezar de nuevo', 'Start again')}</button></div>
           </section>`;
+  // 6.1 · Qué hacer con las líneas antes de pintar: [clave, nombre, nombre en inglés, cómo, cómo en inglés, cómo queda, cómo queda en inglés]
+  const LINEAS_ACU = [
+    ['borrar', 'Borrarlas casi del todo', 'Rub them out almost completely', 'Calca con mina HB o 2H y, antes de pintar, pasa la goma moldeable a toquecitos hasta que apenas se vean. Lo que quede, la acuarela lo fija.', 'Trace with an HB or 2H lead and, before painting, dab with a kneaded eraser until they are barely visible. Whatever remains is fixed by the watercolour.', 'queda limpio, como un azulejo', 'it looks clean, like a tile'],
+    ['soluble', 'Lápiz de mina dura o soluble', 'Hard or water-soluble pencil', 'Calca con una mina dura (2H o 3H), que deja poco grafito, o con un lápiz de acuarela gris claro, que se disuelve al pintar y se pierde dentro del color.', 'Trace with a hard lead (2H or 3H), which leaves little graphite, or with a light grey watercolour pencil, which dissolves when you paint and melts into the colour.', 'las líneas casi desaparecen bajo el color', 'the lines almost vanish under the colour'],
+    ['tinta', 'Pasarlas a tinta impermeable', 'Ink them in waterproof ink', 'Repasa lo calcado con un rotulador calibrado resistente al agua (0,1 a 0,3 mm), borra el lápiz y espera al menos una hora antes de pintar.', 'Go over the tracing with a waterproof fineliner (0.1 to 0.3 mm), erase the pencil and wait at least an hour before painting.', 'las líneas quedan a la vista, como un dibujo', 'the lines stay visible, like a drawing']];
+  const txtLineas = () => `<section class="tarj" data-m="calcar" id="lin-acu"><h2 style="margin-top:0">${tx('Las líneas bajo la acuarela', 'The lines under the watercolour')}</h2>
+            <p style="margin-top:0">${tx('Decídelo antes de calcar: el grafito se ve bajo los colores claros (sobre todo los amarillos) y, una vez pintado encima, ya no se borra.', 'Decide before tracing: graphite shows through light colours (yellows above all) and, once painted over, it can no longer be rubbed out.')}</p>
+            <div class="ops" role="group" aria-label="${tx('Qué hacer con las líneas', 'What to do with the lines')}" id="lin-acu-m">${LINEAS_ACU.map(([k, a, b]) => `<button data-v="${k}" aria-pressed="false">${tx(a, b)}</button>`).join('')}</div>
+            <p id="lin-acu-t" style="margin:10px 0 0"></p>
+          </section>`;
   const TXT_NAV = () => `<div class="ops mt cc-nav" data-m="calcar"><button id="cc-ant"></button><button class="prim" id="cc-sig">${tx('Siguiente: pintar ›', 'Next: paint ›')}</button></div>`;
   function etapaPapel(pat, modo, H) {
     const e = $('etapa'), panel = e.querySelector('.panel');
     // Las tarjetas del papel: cada una a su etapa
     [['pp', 'proyecto'], ['pt', 'proyecto'], ['mp-a', 'calcar'], ['pq', 'calcar']] /* 3.17: las medidas (y dónde va la pieza en la hoja) también en «Empezar», antes de trazar; el marcapáginas, solo en Calcar */.forEach(([id, m]) => { const x = $(id); if (x) x.closest('section').dataset.m = m; });
-    panel.insertAdjacentHTML('afterbegin', txtCalcar(pat)); panel.insertAdjacentHTML('beforeend', TXT_HOJA + txtMetodo(pat)); panel.insertAdjacentHTML('beforeend', TXT_NAV());
+    panel.insertAdjacentHTML('afterbegin', txtCalcar(pat)); panel.insertAdjacentHTML('beforeend', TXT_HOJA + txtMetodo(pat) + txtLineas()); panel.insertAdjacentHTML('beforeend', TXT_NAV());
     panel.querySelectorAll('[data-m]').forEach(x => { x.hidden = x.dataset.m !== modo; });
     $('pp-sig').onclick = () => location.replace('#e/' + pat.id + '/trazar');
     const ant = suelto(pat) ? 'trazar' : 'teselar';
@@ -286,6 +297,10 @@
     $('cm-m').onclick = e => { const b = e.target.closest('[data-v]'); if (!b) return; EST.metodoCalcar = b.dataset.v; guardar(); verM(); };
     $('cm-ir').onclick = async () => { const a = $('cm-ir').dataset.a; $('cm-msg').textContent = ''; if (H && H[a]) { const r = await H[a](); if (typeof r === 'string') $('cm-msg').textContent = r; } };
     verM();
+    // 6.1 · Las líneas bajo la acuarela: la elección se recuerda (también sale en Pintar)
+    const verL = () => { const l = LINEAS_ACU.find(x => x[0] === EST.lineasAcu); $('lin-acu-m').querySelectorAll('[data-v]').forEach(b => b.setAttribute('aria-pressed', String(!!l && b.dataset.v === l[0]))); $('lin-acu-t').textContent = l ? `${tx(l[3], l[4])} ${tx('Así', 'This way')} ${tx(l[5], l[6])}.` : tx('Elige una de las tres: la app te la recordará al pintar.', 'Choose one of the three: the app will remind you when painting.'); };
+    $('lin-acu-m').onclick = e => { const b = e.target.closest('[data-v]'); if (!b) return; EST.lineasAcu = b.dataset.v; guardar(); verL(); };
+    verL();
     // El orden para calcar, con casillas (por dibujo)
     const st = PP(pat.id), verO = () => { const h = st.ordCalcar || []; $('ord-l').querySelectorAll('[data-o]').forEach(c => { c.checked = h.includes(c.dataset.o); }); $('ord-n').textContent = tx(`${h.length} de ${ORDEN.length} hechos.`, `${h.length} of ${ORDEN.length} done.`); };
     $('ord-l').onchange = e => { const c = e.target.closest('[data-o]'); if (!c) return; const h = new Set(st.ordCalcar || []); if (c.checked) h.add(c.dataset.o); else h.delete(c.dataset.o); st.ordCalcar = ORDEN.map(o => o[0]).filter(k => h.has(k)); guardar(); verO(); };
@@ -407,7 +422,7 @@
         <div class="panel" style="order:2">
           ${DIBUJO.tarjetaPapel('')}
           <section class="tarj"><h2 style="margin-top:0">Medidas para dibujarla</h2><ul class="medidas" id="lista"></ul></section>
-          ${DIBUJO.tarjetaPlantilla(plantillas, '', (pat.cintaTrazado && !pat.rep ? controlAnchoCinta() : '') + '<p class="muted" id="pnum" style="margin:8px 0 0" hidden></p><ul class="orden-pintar" id="pnum-ley" hidden></ul>' + '<label class="fila mt" id="pnum-g" hidden><input type="checkbox" id="pnum-gris"> En grises: cada pieza con la claridad de su color (para ver el claro y el oscuro)</label>')}
+          ${DIBUJO.tarjetaPlantilla(plantillas, '', (pat.cintaTrazado && !pat.rep ? controlAnchoCinta() : '') + '<p class="muted" id="pnum" style="margin:8px 0 0" hidden></p><ul class="orden-pintar" id="pnum-ley" hidden></ul>' + '<label class="fila mt" id="pnum-g" hidden><input type="checkbox" id="pnum-gris"> En grises: cada pieza con la claridad de su color (para ver el claro y el oscuro)</label><div id="pnum-j" class="mt" hidden><p style="margin:0 0 4px" id="pnum-j-h">Junta entre piezas</p><div class="ops" role="group" aria-labelledby="pnum-j-h" id="pnum-junta"><button data-j="0">Sin junta</button><button data-j="0.5">0,5 mm</button><button data-j="1">1 mm</button></div><p class="muted" style="margin:4px 0 0">Cada pieza se dibuja un poco hacia dentro: entre dos piezas queda una tira de papel blanco, como la llaga del alicatado, y una pieza húmeda no se corre a la de al lado.</p></div>')}
         </div>
         <div class="lienzo fijo" style="order:1"><div class="papel-vista" id="vista"></div></div>
       </div>`;
@@ -421,7 +436,7 @@
     const geometriaCinta = () => cinta ||= pat.cintaTrazado(CARAS.calcular(pat).caras);
     $('hecho').checked = !!st.enPapel; $('hecho').onchange = e => { st.enPapel = e.target.checked; guardar(); };
     DIBUJO.enlazarPapel(EST, guardar, () => pintar());
-    $('pnum-gris').checked = !!EST.numGris; $('pnum-gris').onchange = e => { EST.numGris = e.target.checked; guardar(); pintar(); };
+    $('pnum-gris').checked = !!EST.numGris; $('pnum-gris').onchange = e => { EST.numGris = e.target.checked; guardar(); pintar(); }; $('pnum-junta').onclick = e => { const b = e.target.closest('[data-j]'); if (!b) return; EST.junta = +b.dataset.j; guardar(); pintar(); };
     $('pq').onclick = e => { const b = e.target.closest('button'); if (b) { que = st.plantilla = b.dataset.v; guardar(); pintar(); } };
     function pintar() {
       const M = medidas(pat), Q = M.P, ok = M.ok;
@@ -437,10 +452,10 @@
       $('lista').innerHTML = ok ? filas.map(([a, b]) => `<li><span>${a}</span><b>${b}</b></li>`).join('') : '<li>El margen es demasiado grande para este papel.</li>';
       $('pdf').disabled = !ok; DIBUJO.avisoA4(M, ok);
       const esCinta = que === 'cinta';
-      const g = !ok ? '' : esCinta ? dibujarCinta(geometriaCinta(), ancho(), true, true) : capasPapel(pat, que === 'numerada' ? 'dibujo' : que);
+      const g = !ok ? '' : esCinta ? dibujarCinta(geometriaCinta(), ancho(), true, true) : (que === 'numerada' && juntaCm() && numerosPapel(pat, M).nums.length ? '' : capasPapel(pat, que === 'numerada' ? 'dibujo' : que));
       const vista = esCinta ? tx(`Plantilla de cinta entrelazada, ancho ${medidaCinta(ancho(), M.R)}`, `Interlaced band template, ${medidaCinta(ancho(), M.R)} wide`) : `Vista del papel ${Q.p === 'medida' ? 'a medida' : Q.p} y la circunferencia de partida de radio ${cm(M.R)}`;
       $('vista').innerHTML = DIBUJO.vistaPapel(M, vista, s => !ok ? '' :
-        (que === 'numerada' ? (N0 => rellenosVista(N0, s) + `<g font-family="sans-serif" text-anchor="middle" dominant-baseline="central" fill="#1f1d1a">${N0.nums.map(q => numVista(q, s)).join('')}</g>`)(numerosPapel(pat, M)) : '') +
+        (que === 'numerada' ? (N0 => rellenosVista(N0, s) + juntaVista(N0, s) + `<g font-family="sans-serif" text-anchor="middle" dominant-baseline="central" fill="#1f1d1a">${N0.nums.map(q => numVista(q, s)).join('')}</g>`)(numerosPapel(pat, M)) : '') +
         (M.obra ? ((L4) => L4.length ? `<path d="${L4.map(([a, b, c, d]) => `M${(a * s).toFixed(2)} ${(b * s).toFixed(2)}L${(c * s).toFixed(2)} ${(d * s).toFixed(2)}`).join('')}" fill="none" stroke="#1f1d1a" stroke-width="1"/>` : '')(obraMarco(pat, M.obra).lineas) : '') +
         `<g transform="translate(${M.cx * s} ${M.cy * s}) scale(${M.R * s})" style="--d-cons:#a39d91;--d-tinta:#1f1d1a;--d-fondo:#fff" class="dib">${g}</g>` +
         (esCinta ? '' : `<path d="M${M.cx * s - 4} ${M.cy * s}h8M${M.cx * s} ${M.cy * s - 4}v8" stroke="#a8742a" stroke-width="1.2"/>` + DIBUJO.radioEnVista(M.cx * s, M.cy * s, M.R * s, `R ${cm(M.R)}`)));
@@ -449,7 +464,7 @@
       const ps = pat.pasos, X = p => M.cx + p.x * M.R, Y = p => M.cy - p.y * M.R, poner = (e, g, w) => DIBUJO.poner(doc, e, X, Y, M.R, g, w);
       if (que === 'inicio') (ps[0].cons || []).forEach(e => poner(e, 0.45, 0.25));
       else if (que === 'lapiz') ps.forEach(p => (p.cons || []).forEach(e => poner(e, 0.6, 0.2)));
-      else if (que === 'numerada') { const N = numerosPapel(pat, M); rellenosPDF(doc, N); ps.forEach(p => (p.tinta || []).forEach(e => poner(e, EST.numGris ? 0.1 : 0.55, 0.2))); N.nums.forEach(q => doc.texto(q.x - 0.0098 * q.pt * String(q.n).length, q.y + 0.0123 * q.pt, String(q.n), q.pt, numG(q))); leyendaPDF(doc, M, N.ley); return; }
+      else if (que === 'numerada') { const N = numerosPapel(pat, M); rellenosPDF(doc, N); if (!juntaPDF(doc, N)) ps.forEach(p => (p.tinta || []).forEach(e => poner(e, EST.numGris ? 0.1 : 0.55, 0.2))); N.nums.forEach(q => doc.texto(q.x - 0.0098 * q.pt * String(q.n).length, q.y + 0.0123 * q.pt, String(q.n), q.pt, numG(q))); leyendaPDF(doc, M, N.ley); return; }
       else if (que === 'cinta') cintaEnPapel(doc, geometriaCinta(), ancho(), M);
       else if (que === 'contraluz') { ps.forEach(p => (p.tinta || []).forEach(e => poner(e, 0, 0.6))); registro(doc, M); }
       else { (ps[0].cons || []).forEach(e => poner(e, 0.8, 0.15)); ps.forEach(p => (p.tinta || []).forEach(e => poner(e, 0.6, 0.35))); }
@@ -505,7 +520,7 @@
             <p style="margin:10px 0 4px">Ancho de la cinta de papel</p><div class="ops" id="mp-c" role="group" aria-label="Ancho de la cinta de papel"><button data-v="1.2">Fina · 0,12 cm</button><button data-v="1.5">Normal · 0,15 cm</button><button data-v="2">Gruesa · 0,2 cm</button></div>
             <div class="marca-fila"><div id="mp-vista" class="marca-caja"></div><p class="muted" id="mp-info" style="margin:0"></p></div>
             <div class="ops mt"><button id="mp-svg">🔖 Descargar el marcapáginas (SVG)</button></div><p class="muted" id="mp-msg" role="status" style="margin:6px 0 0"></p></section>` : ''}
-          ${DIBUJO.tarjetaPlantilla([['lapiz', 'Líneas de lápiz de la pieza'], ['dibujo', 'Pieza terminada en gris'], ...(MDp.minimo ? [['modulo', 'Módulo para calcar']] : []), ['mosaico', 'Mosaico repetido'], ['numerada', 'Numerada para pintar'], ['contraluz', tx('Para contraluz', 'Against the light')]], '', '<p class="muted" id="pnum" style="margin:8px 0 0" hidden></p><ul class="orden-pintar" id="pnum-ley" hidden></ul>' + '<label class="fila mt" id="pnum-g" hidden><input type="checkbox" id="pnum-gris"> En grises: cada pieza con la claridad de su color (para ver el claro y el oscuro)</label>' + '<div id="pmos"><div class="ops mt" role="group" aria-label="Línea de la plantilla" id="lam-l"><button data-v="">Con guías</button><button data-v="suave">Lámina: gris suave</button><button data-v="negra">Lámina: negra</button></div><label class="fila"><input type="checkbox" id="lam-lista"> Añadir la lista de pinturas (abajo)</label><p class="muted" id="pmos-t" style="margin:8px 0 0">La plantilla llena tu hoja con la pieza repetida, del tamaño elegido; el borde de cada pieza va a rayas finas.</p><label class="fila mt"><input type="checkbox" id="pt-guias"> Marcas para calcar: una cruz en cada esquina de pieza y un círculo en el centro de cada ' + (COL.deMosaicos ? 'pieza mayor' : 'roseta') + '</label>' + controlGiro('pt-giro') + '<details class="plegable maq" id="maq"><summary><h3 style="margin:0">Con máquina: Cricut o corte láser</h3></summary><div class="ops mt"><button id="svg-rot">✒️ SVG para rotulador (Cricut)</button><button id="svg-las">✂️ Corte láser: piezas</button><button id="svg-cel">✂️ Corte láser: celosía</button></div><p class="muted" style="margin:6px 0 0">Solo las líneas del mosaico, a tamaño real, para que una Cricut u otra máquina las dibuje con rotulador en tu papel; luego lo pintas a mano. Cada línea va una sola vez y lleva un marco por el margen. Corte láser (en rojo, línea fina): «piezas» corta cada pieza por sus líneas; «celosía» deja la cinta y el marco y calca los huecos de las piezas (cinta de ' + (pat.cinta && pat.cinta.w ? 'su ancho' : '0,2 cm') + ').' + (cintaDoble(pat) ? ' Salen los dos bordes de cada cinta, como en el alicatado.</p><label class="fila mt"><input type="checkbox" id="rot-eje"> Solo el eje de la cinta (una línea por cinta)</label>' : '</p>') + '</details></div><p class="muted" id="pmod" style="margin:8px 0 0" hidden>' + (MDp.minimo ? `El módulo es ${MDp.minimo.frac === 2 ? 'media pieza' : `1/${MDp.minimo.frac} de la pieza`}, a tamaño real, con el borde de la pieza a puntos y una cruz en su centro. Cálcalo en papel vegetal y, copia a copia, gíralo o dale la vuelta alrededor de la cruz hasta llenar la pieza (en Teselar › «Cómo se forma» ves en qué orden).` : '') + '</p>')}
+          ${DIBUJO.tarjetaPlantilla([['lapiz', 'Líneas de lápiz de la pieza'], ['dibujo', 'Pieza terminada en gris'], ...(MDp.minimo ? [['modulo', 'Módulo para calcar']] : []), ['mosaico', 'Mosaico repetido'], ['numerada', 'Numerada para pintar'], ['contraluz', tx('Para contraluz', 'Against the light')]], '', '<p class="muted" id="pnum" style="margin:8px 0 0" hidden></p><ul class="orden-pintar" id="pnum-ley" hidden></ul>' + '<label class="fila mt" id="pnum-g" hidden><input type="checkbox" id="pnum-gris"> En grises: cada pieza con la claridad de su color (para ver el claro y el oscuro)</label><div id="pnum-j" class="mt" hidden><p style="margin:0 0 4px" id="pnum-j-h">Junta entre piezas</p><div class="ops" role="group" aria-labelledby="pnum-j-h" id="pnum-junta"><button data-j="0">Sin junta</button><button data-j="0.5">0,5 mm</button><button data-j="1">1 mm</button></div><p class="muted" style="margin:4px 0 0">Cada pieza se dibuja un poco hacia dentro: entre dos piezas queda una tira de papel blanco, como la llaga del alicatado, y una pieza húmeda no se corre a la de al lado.</p></div>' + '<div id="pmos"><div class="ops mt" role="group" aria-label="Línea de la plantilla" id="lam-l"><button data-v="">Con guías</button><button data-v="suave">Lámina: gris suave</button><button data-v="negra">Lámina: negra</button></div><label class="fila"><input type="checkbox" id="lam-lista"> Añadir la lista de pinturas (abajo)</label><p class="muted" id="pmos-t" style="margin:8px 0 0">La plantilla llena tu hoja con la pieza repetida, del tamaño elegido; el borde de cada pieza va a rayas finas.</p><label class="fila mt"><input type="checkbox" id="pt-guias"> Marcas para calcar: una cruz en cada esquina de pieza y un círculo en el centro de cada ' + (COL.deMosaicos ? 'pieza mayor' : 'roseta') + '</label>' + controlGiro('pt-giro') + '<details class="plegable maq" id="maq"><summary><h3 style="margin:0">Con máquina: Cricut o corte láser</h3></summary><div class="ops mt"><button id="svg-rot">✒️ SVG para rotulador (Cricut)</button><button id="svg-las">✂️ Corte láser: piezas</button><button id="svg-cel">✂️ Corte láser: celosía</button></div><p class="muted" style="margin:6px 0 0">Solo las líneas del mosaico, a tamaño real, para que una Cricut u otra máquina las dibuje con rotulador en tu papel; luego lo pintas a mano. Cada línea va una sola vez y lleva un marco por el margen. Corte láser (en rojo, línea fina): «piezas» corta cada pieza por sus líneas; «celosía» deja la cinta y el marco y calca los huecos de las piezas (cinta de ' + (pat.cinta && pat.cinta.w ? 'su ancho' : '0,2 cm') + ').' + (cintaDoble(pat) ? ' Salen los dos bordes de cada cinta, como en el alicatado.</p><label class="fila mt"><input type="checkbox" id="rot-eje"> Solo el eje de la cinta (una línea por cinta)</label>' : '</p>') + '</details></div><p class="muted" id="pmod" style="margin:8px 0 0" hidden>' + (MDp.minimo ? `El módulo es ${MDp.minimo.frac === 2 ? 'media pieza' : `1/${MDp.minimo.frac} de la pieza`}, a tamaño real, con el borde de la pieza a puntos y una cruz en su centro. Cálcalo en papel vegetal y, copia a copia, gíralo o dale la vuelta alrededor de la cruz hasta llenar la pieza (en Teselar › «Cómo se forma» ves en qué orden).` : '') + '</p>')}
         </div>
         <div class="lienzo fijo" style="order:1"><div class="papel-vista" id="vista"></div></div>
       </div>`;
@@ -555,7 +570,7 @@
     campoTam();
     $('hecho').checked = !!st.enPapel; $('hecho').onchange = e => { st.enPapel = e.target.checked; guardar(); };
     DIBUJO.enlazarPapel(EST, guardar, () => pintar());
-    $('pnum-gris').checked = !!EST.numGris; $('pnum-gris').onchange = e => { EST.numGris = e.target.checked; guardar(); pintar(); };
+    $('pnum-gris').checked = !!EST.numGris; $('pnum-gris').onchange = e => { EST.numGris = e.target.checked; guardar(); pintar(); }; $('pnum-junta').onclick = e => { const b = e.target.closest('[data-j]'); if (!b) return; EST.junta = +b.dataset.j; guardar(); pintar(); };
     $('pq').onclick = e => { const b = e.target.closest('button'); if (b) { que = st.plantilla = b.dataset.v; guardar(); pintar(); } };
     enlazarGiro('pt-giro', pat, () => pintar());
     $('pt-guias').checked = st.guias !== false; $('pt-guias').onchange = e => { st.guias = e.target.checked; guardar(); pintar(); };
@@ -604,7 +619,7 @@
           const T = mosaicoPapel(pat, M, Rd), mc = ((L4) => L4.length ? `<path d="${L4.map(([a, b, c, d]) => `M${f(a * s)} ${f(b * s)}L${f(c * s)} ${f(d * s)}`).join('')}" fill="none" stroke="#1f1d1a" stroke-width="1"/>` : '')(T.marco || []), lnP = (rs, at) => rs.length ? `<path d="${rs.map(r => `M${f(r[0].x * s)} ${f(r[0].y * s)}L${f(r[1].x * s)} ${f(r[1].y * s)}`).join('')}" fill="none" ${at}/>` : '', ln = (r, a) => `<line x1="${f(r[0].x * s)}" y1="${f(r[0].y * s)}" x2="${f(r[1].x * s)}" y2="${f(r[1].y * s)}" ${a}/>`;
           let gu = ''; if (st.guias !== false) pintarGuias(T, (a, b, c, d) => { gu += `<line x1="${f(a * s)}" y1="${f(b * s)}" x2="${f(c * s)}" y2="${f(d * s)}"/>`; }, (x, y, r) => { gu += `<circle cx="${f(x * s)}" cy="${f(y * s)}" r="${f(r * s)}"/>`; });
           if (que === 'contraluz') return lnP(T.tinta, 'stroke="#000" stroke-width="1.7" stroke-linecap="round"') + mc;
-          if (que === 'numerada') { const N0 = numerosPapel(pat, M); return rellenosVista(N0, s) + lnP(T.tinta, 'stroke="#1f1d1a" stroke-width=".8" stroke-linecap="round"') + `<g font-family="sans-serif" text-anchor="middle" dominant-baseline="central" fill="#1f1d1a">${N0.nums.map(q => numVista(q, s)).join('')}</g>` + mc; }
+          if (que === 'numerada') { const N0 = numerosPapel(pat, M), J = juntaVista(N0, s); return rellenosVista(N0, s) + (J || lnP(T.tinta, 'stroke="#1f1d1a" stroke-width=".8" stroke-linecap="round"')) + `<g font-family="sans-serif" text-anchor="middle" dominant-baseline="central" fill="#1f1d1a">${N0.nums.map(q => numVista(q, s)).join('')}</g>` + mc; }
           // 3.17: el borde de cada pieza, grueso y a trazos (se distingue por grosor, no por color); las cruces, finas y por debajo
           return (gu ? `<g class="guias" fill="none" stroke="#a8742a" stroke-width="1" opacity=".85">${gu}</g>` : '') + lnP(T.tinta, 'stroke="#1f1d1a" stroke-width=".8" stroke-linecap="round"') + T.bordes.map(r => ln(r, 'class="borde-pieza" stroke="#57514a" stroke-width="2.2" stroke-dasharray="6 3.5" stroke-linecap="butt"')).join('') + mc;
         }
@@ -619,7 +634,7 @@
         // Solo las líneas finales, en gris claro, y el número del color en cada pieza; la leyenda en el margen de abajo
         const T = mosaicoPapel(pat, M, M.R), N = numerosPapel(pat, M);
         rellenosPDF(doc, N);
-        T.tinta.forEach(([a, b]) => doc.linea(a.x, a.y, b.x, b.y, EST.numGris ? 0.1 : 0.55, 0.2));
+        if (!juntaPDF(doc, N)) T.tinta.forEach(([a, b]) => doc.linea(a.x, a.y, b.x, b.y, EST.numGris ? 0.1 : 0.55, 0.2));
         N.nums.forEach(q => doc.texto(q.x - 0.0098 * q.pt * String(q.n).length, q.y + 0.0123 * q.pt, String(q.n), q.pt, numG(q)));
         (T.marco || []).forEach(([a, b, c, d]) => doc.linea(a, b, c, d, 0.35, 0.3));
         leyendaPDF(doc, M, N.ley);
@@ -744,7 +759,7 @@
   // La numerada para pintar: líneas en gris claro, el número del color en cada pieza y la leyenda abajo
   const etsyNumerada = (pat, M, titulo) => DIBUJO.pdfPapel(M, doc => {
     const T = mosaicoPapel(pat, M, M.R), N = numerosPapel(pat, M); rellenosPDF(doc, N);
-    T.tinta.forEach(([a, b]) => doc.linea(a.x, a.y, b.x, b.y, EST.numGris ? 0.1 : 0.55, 0.2));
+    if (!juntaPDF(doc, N)) T.tinta.forEach(([a, b]) => doc.linea(a.x, a.y, b.x, b.y, EST.numGris ? 0.1 : 0.55, 0.2));
     N.nums.forEach(q => doc.texto(q.x - 0.0098 * q.pt * String(q.n).length, q.y + 0.0123 * q.pt, String(q.n), q.pt, numG(q)));
     (T.marco || []).forEach(([a, b, c, d]) => doc.linea(a, b, c, d, 0.35, 0.3)); leyendaPDF(doc, M, N.ley);
   }, titulo);

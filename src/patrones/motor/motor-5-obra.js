@@ -42,9 +42,14 @@
   // El marco elegido vale para esta obra si la hoja y el aire siguen siendo los que salieron de él (si luego se cambian a mano, ya no)
   const mkDe = G => { const K = G && G.o && mkDatos(G.o.mk); return K && G.hojas === 1 && Math.abs(K.W - G.W) < 0.06 && Math.abs(K.H - G.H) < 0.06 && Math.abs(K.aire - G.aire) < 0.06 ? K : null; };
   const mkNombre = K => K.t === 'otro' ? tx(`tu marco de ${nCm(K.w)} × ${nCm(K.h)} cm`, `your ${nCm(K.w)} × ${nCm(K.h)} cm frame`) : tx(`marco IKEA de ${K.w} × ${K.h} cm`, `IKEA ${K.w} × ${K.h} cm frame`);
-  const enObra = () => typeof INGLES !== 'undefined' && !!INGLES, tx = (es, en) => enObra() ? en : es;
+  const enObra = () => typeof INGLES !== 'undefined' && !!INGLES, tx = (es, en) => renumEt(enObra() ? en : es);
+  // 5.8.2 · Los rosetones sueltos no tienen Teselar: sus pestañas son 3 · Calcar, 4 · Pintar y 5 · Obra. Los textos de Obra
+  // nombran las etapas con el número de las losetas («5 · Pintar»); renumEt los corrige para el patrón abierto.
+  let obraSl = false;
+  function renumEt(s) { return obraSl && typeof s === 'string' ? s.replace(/(^|«|“|>)([4-6]) · (Calcar|Pintar|Obra|Trace|Transfer|Paint|Artwork)\b/g, (m, a, n, w) => a + (n - 1) + ' · ' + w) : s; }
   const enT = s => enObra() && INGLES.t ? INGLES.t(s) : s;   // 3.24: un nombre suelto (un color, un tamaño de hoja) dentro de una frase ya en inglés
   const nCm = v => { const s = String(+(+v).toFixed(1)); return enObra() ? s : s.replace('.', ','); };   // 3.24: en inglés, con punto
+  const nCm2 = v => { const s = String(+(+v).toFixed(2)); return enObra() ? s : s.replace('.', ','); };   // 5.8.2: medidas pequeñas en cm (antes, en mm)
   const OBRA_DEF = { p: 'A3', o: 'v', w: 40, h: 50, aire: 5, marco: 'cinta', centro: 'pieza', corte: 'simetrico', n: 0, forma: 'rect', comp: 'panel', rot: 'no', rotH: 3, pauta: 'inglesa', hojas: 1, hoja: 0 };
   const obraSt = pat => { const st = PP(pat.id), o = st.obra || (st.obra = {}); for (const k in OBRA_DEF) if (o[k] == null) o[k] = OBRA_DEF[k]; return o; };
   // Las traslaciones más cortas en horizontal (Tx) y en vertical (Ty), en unidades del patrón; 0 si la red no tiene
@@ -294,9 +299,9 @@
     if (!sl) filas.push(['En el centro de la hoja', G.o.centro === 'entre' ? 'el punto entre dos piezas' : 'el centro de una pieza'], ...(G.sinRed ? [] : [['Repeticiones (a lo ancho × a lo alto)', `${nCm(G.cols)} × ${nCm(G.filas)}`]]), ['Tamaño de la pieza', tamTxt(pat, G.R, 'radio ')]);
     if (G.hojas > 1) filas.push([tx('Obra en varias hojas', 'Work on several sheets'), tx(`hoja ${G.hoja + 1} de ${G.hojas}`, `sheet ${G.hoja + 1} of ${G.hojas}`)]);
     if (G.marco !== 'nada' && G.marco !== 'filete') filas.push(['Marco por fuera (ancho × alto)', `${nCm(c - a)} × ${nCm(d - b)} cm`]);
-    if (F.almenas) filas.push([tx('Remate de almenillas', 'Stepped-merlon cresting'), tx(`${F.almenas.k} almenas de ${nCm(6 * F.almenas.s)} cm de ancho y ${nCm(F.almenas.alto)} cm de alto · escalones de ${nCm(F.almenas.s * 10)} mm`, `${F.almenas.k} merlons ${nCm(6 * F.almenas.s)} cm wide and ${nCm(F.almenas.alto)} cm high · steps of ${nCm(F.almenas.s * 10)} mm`)]);
+    if (F.almenas) filas.push([tx('Remate de almenillas', 'Stepped-merlon cresting'), tx(`${F.almenas.k} almenas de ${nCm(6 * F.almenas.s)} cm de ancho y ${nCm(F.almenas.alto)} cm de alto · escalones de ${nCm2(F.almenas.s)} cm`, `${F.almenas.k} merlons ${nCm(6 * F.almenas.s)} cm wide and ${nCm(F.almenas.alto)} cm high · steps of ${nCm2(F.almenas.s)} cm`)]);
     if (F.caja) filas.push([tx('Banda para rotular (ancho × alto)', 'Lettering band (width × height)'), tx(`${nCm(F.caja[2] - F.caja[0])} × ${nCm(G.rotH)} cm · empieza a ${nCm(F.caja[1])} cm del borde de arriba`, `${nCm(F.caja[2] - F.caja[0])} × ${nCm(G.rotH)} cm · starts ${nCm(F.caja[1])} cm from the top edge`)],
-      [tx('Renglones, desde arriba de la banda', 'Guidelines, from the top of the band'), tx(`ascendentes ${nCm((F.pauta.asc - F.caja[1]) * 10)} mm · ojo ${nCm((F.pauta.ojo - F.caja[1]) * 10)} mm · base ${nCm((F.pauta.base - F.caja[1]) * 10)} mm · descendentes ${nCm((F.pauta.des - F.caja[1]) * 10)} mm`, `ascenders ${nCm((F.pauta.asc - F.caja[1]) * 10)} mm · waist ${nCm((F.pauta.ojo - F.caja[1]) * 10)} mm · baseline ${nCm((F.pauta.base - F.caja[1]) * 10)} mm · descenders ${nCm((F.pauta.des - F.caja[1]) * 10)} mm`)]);
+      [tx('Renglones, desde arriba de la banda', 'Guidelines, from the top of the band'), tx(`ascendentes ${nCm2((F.pauta.asc - F.caja[1]))} cm · ojo ${nCm2((F.pauta.ojo - F.caja[1]))} cm · base ${nCm2((F.pauta.base - F.caja[1]))} cm · descendentes ${nCm2((F.pauta.des - F.caja[1]))} cm`, `ascenders ${nCm2((F.pauta.asc - F.caja[1]))} cm · waist ${nCm2((F.pauta.ojo - F.caja[1]))} cm · baseline ${nCm2((F.pauta.base - F.caja[1]))} cm · descenders ${nCm2((F.pauta.des - F.caja[1]))} cm`)]);
     filas.push(['Aire hasta el borde de la hoja', Math.abs(b - (G.H - d)) < 0.05 ? `${nCm(a)} cm a los lados · ${nCm(b)} cm arriba y abajo` : tx(`${nCm(a)} cm a los lados · ${nCm(b)} cm arriba · ${nCm(G.H - d)} cm abajo`, `${nCm(a)} cm at the sides · ${nCm(b)} cm at the top · ${nCm(G.H - d)} cm at the bottom`)]);
     return { filas, P };
   }
@@ -330,8 +335,8 @@
     if (K.puntos) L.push([tx('Entre los centros más alejados (las cruces de la vista)', 'Between the farthest centres (the crosses in the view)'), tx(`A–B ${nCm(K.AB)} cm · A–D ${nCm(K.AD)} cm · A–C y B–D ${nCm(K.AC)} cm`, `A–B ${nCm(K.AB)} cm · A–D ${nCm(K.AD)} cm · A–C and B–D ${nCm(K.AC)} cm`)]);
     return { K, html: `<ul class="medidas">${L.map(([p, q]) => `<li><span>${esc(p)}</span><b class="largo">${esc(q)}</b></li>`).join('')}</ul>
             <ul class="ob-lista mt"><li>${esc(tx('Marca todos los ejes desde el mismo borde, con la regla apoyada una sola vez: si mides de pieza en pieza, el error se va sumando.', 'Mark every axis from the same edge, laying the ruler down once: if you measure from piece to piece, the error adds up.'))}</li>
-            <li>${esc(K.centro ? tx(`Antes de entintar, mide de borde a borde en varias direcciones: ha de salir lo mismo, con ${nCm(tol)} mm de margen como mucho.`, `Before inking, measure from edge to edge in several directions: it must come out the same, within ${nCm(tol)} mm at most.`) : tx(`Antes de entintar, mide las diagonales${K.puntos ? ' y A–C y B–D' : ''}: han de salir iguales, con ${nCm(tol)} mm de margen como mucho.`, `Before inking, measure the diagonals${K.puntos ? ' and A–C and B–D' : ''}: they must come out equal, within ${nCm(tol)} mm at most.`))}</li>
-            <li>${esc(tx(`Si no cierra por menos de ${nCm(tol)} mm, reparte la diferencia entre varias piezas. Si es más, no la arrastres: busca el eje que se ha ido, bórralo y vuelve a marcarlo desde el borde.`, `If it is off by less than ${nCm(tol)} mm, spread the difference over several pieces. If it is more, do not carry it along: find the axis that has drifted, rub it out and mark it again from the edge.`))}</li></ul>` };
+            <li>${esc(K.centro ? tx(`Antes de entintar, mide de borde a borde en varias direcciones: ha de salir lo mismo, con ${nCm2(tol / 10)} cm de margen como mucho.`, `Before inking, measure from edge to edge in several directions: it must come out the same, within ${nCm2(tol / 10)} cm at most.`) : tx(`Antes de entintar, mide las diagonales${K.puntos ? ' y A–C y B–D' : ''}: han de salir iguales, con ${nCm2(tol / 10)} cm de margen como mucho.`, `Before inking, measure the diagonals${K.puntos ? ' and A–C and B–D' : ''}: they must come out equal, within ${nCm2(tol / 10)} cm at most.`))}</li>
+            <li>${esc(tx(`Si no cierra por menos de ${nCm2(tol / 10)} cm, reparte la diferencia entre varias piezas. Si es más, no la arrastres: busca el eje que se ha ido, bórralo y vuelve a marcarlo desde el borde.`, `If it is off by less than ${nCm2(tol / 10)} cm, spread the difference over several pieces. If it is more, do not carry it along: find the axis that has drifted, rub it out and mark it again from the edge.`))}</li></ul>` };
   }
   // 3.24 · Verla colgada: la obra con su paspartú y su marco en una pared a escala (techo a 250 cm), sobre un sofá de 190 cm y junto a una
   // persona de 170 cm. El centro del cuadro, a 150 cm del suelo; sobre el sofá, el borde de abajo a 20 cm del respaldo. L: una o dos obras [G, …]
@@ -552,7 +557,7 @@
     const N = obraPiezas(pat, G), { sx, sy } = red(pat), nn = v => Math.max(1, Math.min(10, Math.ceil(v - 1e-6))), c = nn(2 * G.hw / (sx * G.R)), fl = nn(2 * G.hh / (sy * G.R));
     panel.insertAdjacentHTML('afterbegin', `<section class="tarj" id="ts-obra"><h2 style="margin-top:0">Para tu obra</h2>
             <p style="margin:0">Tu obra lleva ${piezasTxt(N)}.</p>
-            <p class="muted" style="margin:6px 0 0">Tesela desde el centro de la hoja hacia fuera. Las piezas del borde se trazan enteras en el papel cebolla y se cortan al calcar.</p>
+            <p class="muted" style="margin:6px 0 0">Tesela desde el centro de la hoja hacia fuera. Las piezas del borde se trazan enteras en el papel vegetal y se cortan al calcar.</p>
             <div class="ops mt"><button id="ts-obra-b">Ver un mosaico de ${c} × ${fl} piezas</button></div></section>`);
     $('ts-obra-b').onclick = () => { const st = PP(pat.id); st.tsC = c; st.tsF = fl; st.tsObra = false; guardar(); verEstrella(pat, 'teselar'); const x = $('ts-obra-b'); if (x) x.focus(); };
   }
@@ -756,6 +761,7 @@
   }
   function obra(pat, modo) {
     const st = PP(pat.id), o = obraSt(pat), sl = suelto(pat), pro = modo === 'proyecto', po = planObra(pat), cfg = pro || !po;
+    obraSl = sl;
     const btn = (id, L, lab) => `<div class="ops" role="group" aria-label="${lab}" id="${id}">${L.map(([v, t]) => `<button data-v="${v}">${t}</button>`).join('')}</div>`;
     // 3.37 · «Tu marco»: se elige el marco de IKEA (o se escribe otro) y el paspartú, y la app calcula la hoja y propone varias obras
     const mkB = L => L.map(m => [m[0], m[0].replace('x', ' × ')]);
@@ -891,7 +897,7 @@
             <div class="ops mt"><button id="mt-comp">${tx('Compartir la lista', 'Share the list')}</button></div><p class="muted" id="mt-msg" role="status" style="margin:6px 0 0"></p>
           </section>
 `;
-    $('etapa').innerHTML = `
+    $('etapa').innerHTML = renumEt(`
       <div class="cz">
         <div class="panel" style="order:2">
 ${po ? '' : PUENTE}${CAM}${cfg ? MK + CFG : RES}
@@ -900,10 +906,10 @@ ${VER}${pro && !Object.keys(st.colores || {}).length ? '' : VAL}
 ${pro ? PASOS : FIN}
         </div>
         <div class="lienzo fijo" style="order:1"><button type="button" class="redondo ob-ampliar" id="ob-ampliar" aria-pressed="false" aria-label="${tx('Ver la obra más grande', 'Show the artwork larger')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M10 20H4v-6M20 4l-6.5 6.5M4 20l6.5-6.5"/></svg></button><div class="papel-vista" id="ob-vista"></div><p class="muted ob-ley" id="ob-ley"></p></div>
-      </div>`;
+      </div>`);
     { const bA = $('ob-ampliar'); if (bA) bA.onclick = () => { const lz = bA.parentElement, v = !lz.classList.contains('ob-grande'); lz.classList.toggle('ob-grande', v); bA.setAttribute('aria-pressed', String(v)); bA.setAttribute('aria-label', v ? tx('Volver al tamaño normal', 'Back to normal size') : tx('Ver la obra más grande', 'Show the artwork larger')); if (v && lz.scrollIntoView) lz.scrollIntoView({ block: 'start' }); }; }
     const marcar = (id, v) => $(id) && $(id).querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === String(v))));
-    const MARCO_TXT = { nada: 'El patrón llega hasta el corte, sin nada alrededor.', filete: 'Una línea de tinta por el corte: lo mínimo para que el borde no quede deshilachado.', cinta: 'Una cinta de 0,6 cm alrededor, del color de la cinta del lazo (o del papel): como si el lazo cerrara el panel.', doble: 'La cinta y, a 0,4 cm, un filete fino: un marco más rico, como en los zócalos.', ajedrez: 'Dos filas de cuadros de unos 5 mm, el oscuro del color más oscuro de tu dibujo. Las cuatro esquinas quedan iguales.', sierra: 'Una banda de 1 cm con triángulos del color más oscuro de tu dibujo, de punta hacia el mosaico, de unos 1 cm de ancho. Las cuatro esquinas quedan iguales.', lazo: tx('Una banda de 1 cm con dos cintas que se cruzan, una vez por encima y otra por debajo, sobre el color más oscuro de tu dibujo. En cada esquina, un cuadro con un rombo.', 'A 1 cm band with two ribbons that cross, once over and once under, on the darkest colour of your drawing. In each corner, a square with a lozenge.') };
+    const MARCO_TXT = { nada: 'El patrón llega hasta el corte, sin nada alrededor.', filete: 'Una línea de tinta por el corte: lo mínimo para que el borde no quede deshilachado.', cinta: 'Una cinta de 0,6 cm alrededor, del color de la cinta del lazo (o del papel): como si el lazo cerrara el panel.', doble: 'La cinta y, a 0,4 cm, un filete fino: un marco más rico, como en los zócalos.', ajedrez: 'Dos filas de cuadros de unos 0,5 cm, el oscuro del color más oscuro de tu dibujo. Las cuatro esquinas quedan iguales.', sierra: 'Una banda de 1 cm con triángulos del color más oscuro de tu dibujo, de punta hacia el mosaico, de unos 1 cm de ancho. Las cuatro esquinas quedan iguales.', lazo: tx('Una banda de 1 cm con dos cintas que se cruzan, una vez por encima y otra por debajo, sobre el color más oscuro de tu dibujo. En cada esquina, un cuadro con un rombo.', 'A 1 cm band with two ribbons that cross, once over and once under, on the darkest colour of your drawing. In each corner, a square with a lozenge.') };
     function pintar() {
       const G = obraGeo(pat);
       marcar('ob-p', o.p); marcar('ob-o', o.o); marcar('ob-corte', o.corte); marcar('ob-centro', o.centro); marcar('ob-marco', G.marco);
@@ -921,7 +927,7 @@ ${pro ? PASOS : FIN}
       const hoja = `${nCm(G.W)} × ${nCm(G.H)} cm`;
       const vbN = String(S.vb).trim().split(/[\s,]+/).map(Number), asp = vbN[2] > 0 && vbN[3] > 0 ? `${vbN[2].toFixed(3)} / ${vbN[3].toFixed(3)}` : '1'; // 5.2: con la forma de la hoja (antes, cuadrada: la hoja salía pequeña)
       $('ob-vista').innerHTML = `<svg class="dib ob-dib" style="aspect-ratio:${asp}" viewBox="${S.vb}" role="img" aria-label="${esc(`${tituloVista}: ${pat.nombre} · ${hoja}`)}">${S.cuerpo}</svg>`;
-      $('ob-ley').textContent = (po ? '' : `${tituloVista} · ${hoja}. `) + (Object.keys(st.colores || {}).length ? '' : 'Aún no has pintado: la vista saldrá con tus colores de «5 · Pintar». ') + 'A rayas, la ventana del paspartú; en cursiva, dónde firmar.';
+      $('ob-ley').textContent = (po ? '' : `${tituloVista} · ${hoja}. `) + (Object.keys(st.colores || {}).length ? '' : 'Aún no has pintado: la vista saldrá con tus colores de «' + (sl ? 4 : 5) + ' · Pintar». ') + 'A rayas, la ventana del paspartú; en cursiva, dónde firmar.';
       if ($('ob-r-f')) $('ob-r-f').hidden = !(po && G.sinRed);
       if ($('ob-medio')) $('ob-medio').closest('label').hidden = !!G.sinRed || !(+o.n > 0);
       if (!sl && $('ob-txt')) $('ob-txt').textContent = G.sinRed ? 'La red de este patrón no tiene repeticiones en horizontal y en vertical: se llena el hueco.' : G.falta ? 'Con esta pieza no cabe ni media repetición: sube las repeticiones a lo ancho o elige una hoja mayor. Mientras, se llena el hueco.' : G.sim ? `Cada borde pasa por centros de piezas: ${nCm(G.cols)} repeticiones a lo ancho y ${nCm(G.filas)} a lo alto. Lo que sobra va al aire.` : 'El patrón llena todo el hueco y se corta donde caiga: los bordes pueden quedar distintos.';
@@ -959,7 +965,7 @@ ${pro ? PASOS : FIN}
         G.tipo === 'arco' ? tx('El centro de una pieza cae en el centro del arco, donde se pincha el compás; debajo queda la parte recta.', 'A piece centre falls on the centre of the arch, where the compass is placed; the straight part stays below.') : '',
         G.zoc ? tx('Como en los zócalos del Alcázar y la Alhambra: el paño de alicatado, la cinta que lo cierra y, encima, el remate de almenillas escalonadas, una oscura y otra del color del papel.', 'As in the dados of the Alcázar and the Alhambra: the tile panel, the ribbon that closes it and, on top, the cresting of stepped merlons, one dark and one in the colour of the paper.') : '',
         G.hojas > 1 ? (G.sim ? tx(`Con el corte por los centros, las ${G.hojas} hojas salen iguales y el patrón sigue de una a otra sin saltos: se dibuja ${G.hojas} veces con las mismas medidas.`, `With the cut through the centres, the ${G.hojas} sheets come out the same and the pattern runs from one to the next without a break: it is drawn ${G.hojas} times with the same measurements.`) : tx(`El patrón sigue de una hoja a la siguiente. Elige la hoja que estás haciendo: las medidas y las plantillas son las de esa hoja.`, `The pattern runs from one sheet to the next. Choose the sheet you are making: the measurements and templates are those of that sheet.`)) : ''].filter(Boolean).join(' ');
-      if ($('ro-txt') && G.rot !== 'no') { const F = obraMarco(pat, G); $('ro-txt').textContent = o.pauta === 'recta' ? tx(`Tres renglones iguales, sin inclinación. El ojo de la letra mide ${nCm(F.pauta.altoOjo * 10)} mm.`, `Three equal guideline bands, upright. The x-height is ${nCm(F.pauta.altoOjo * 10)} mm.`) : tx(`Renglones de letra inglesa: ascendentes, ojo y descendentes en proporción 3 : 2 : 3, con líneas de inclinación de 55° cada centímetro. El ojo de la letra mide ${nCm(F.pauta.altoOjo * 10)} mm.`, `Copperplate guidelines: ascenders, x-height and descenders in the ratio 3 : 2 : 3, with 55° slant lines every centimetre. The x-height is ${nCm(F.pauta.altoOjo * 10)} mm.`); }
+      if ($('ro-txt') && G.rot !== 'no') { const F = obraMarco(pat, G); $('ro-txt').textContent = o.pauta === 'recta' ? tx(`Tres renglones iguales, sin inclinación. El ojo de la letra mide ${nCm2(F.pauta.altoOjo)} cm.`, `Three equal guideline bands, upright. The x-height is ${nCm2(F.pauta.altoOjo)} cm.`) : tx(`Renglones de letra inglesa: ascendentes, ojo y descendentes en proporción 3 : 2 : 3, con líneas de inclinación de 55° cada centímetro. El ojo de la letra mide ${nCm2(F.pauta.altoOjo)} cm.`, `Copperplate guidelines: ascenders, x-height and descenders in the ratio 3 : 2 : 3, with 55° slant lines every centimetre. The x-height is ${nCm2(F.pauta.altoOjo)} cm.`); }
       const CT = controlHTML(pat, G); if ($('co-cuerpo')) $('co-cuerpo').innerHTML = CT.html;
       if (CT.K.puntos) { const S2 = obraSVG(pat, G, false, { control: CT.K }); $('ob-vista').querySelector('svg').innerHTML = S2.cuerpo; $('ob-ley').textContent += ' ' + tx('Las cruces A, B, C y D son los centros de las medidas de control.', 'The crosses A, B, C and D are the centres used in the control measurements.'); }
       if ($('pa-vista')) {
@@ -979,7 +985,7 @@ ${pro ? PASOS : FIN}
         L.push(['4 · Calcar', sl ? 'Las plantillas llevan la circunferencia en su sitio en tu hoja, a tamaño real.' : 'La plantilla «Mosaico repetido» trae la obra a tamaño real, con el corte y el marco.', DIBUJO.cabeEnA4(M) ? '' : 'Como la hoja no cabe en un A4, sale en hojas A4 para pegar.']);
         L.push(['5 · Pintar', sl ? '«Cuánta mezcla preparar» y la plantilla numerada cuentan tu obra.' : `El mosaico mide ${Math.round(G.area * G.hojas)} cm².`, sl ? '' : '«Cuánta mezcla preparar» y la plantilla numerada cuentan la obra entera.']);
         L.push(['6 · Obra', 'El paspartú, el marco de tienda y la cartela.', '']);
-        $('ob-pasos').innerHTML = L.map(([a, b, c]) => `<li><b>${a}:</b> <span>${esc(b)}</span>${c ? ` <span>${esc(c)}</span>` : ''}</li>`).join('');
+        $('ob-pasos').innerHTML = renumEt(L.map(([a, b, c]) => `<li><b>${a}:</b> <span>${esc(b)}</span>${c ? ` <span>${esc(c)}</span>` : ''}</li>`).join(''));
       }
     }
     const cambiar = (k, v) => { if (k === 'n' && po && !(v >= 1)) { v = 1; if ($('ob-n')) $('ob-n').value = '1'; } if (k === 'hojas' || k === 'hoja') v = +v; if (k === 'hojas') o.hoja = 0; o[k] = v; guardar(); pintar(); };

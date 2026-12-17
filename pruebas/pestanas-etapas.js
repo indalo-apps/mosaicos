@@ -43,8 +43,8 @@ let mal = 0; const ok = (c, t) => { console.log((c ? '✓ ' : '✗ ') + t); if (
     // Teselar
     if (n !== 'estrellas') {
       await ir(u + '/teselar'); e = await est();
-      ok(e.tabs.join() === 'Teselar,Por qué así,Papel cebolla' && e.vis.join() === 'mosaico' && e.sueltas === 0, `${n} · Teselar: tres pestañas, empieza en Teselar`);
-      ok(tiene(e.tarj.porque, 'Por qué así?') && tiene(e.tarj.cebolla, 'Teselar con papel cebolla') && tiene(e.tarj.cebolla, 'Tu dibujo en fotos'), `${n} · Teselar: por qué así y papel cebolla en la suya`);
+      ok(e.tabs.join() === 'Teselar,Por qué así,Papel vegetal' && e.vis.join() === 'mosaico' && e.sueltas === 0, `${n} · Teselar: tres pestañas, empieza en Teselar`);
+      ok(tiene(e.tarj.porque, 'Por qué así?') && tiene(e.tarj.cebolla, 'Teselar con papel vegetal') && tiene(e.tarj.cebolla, 'Tu dibujo en fotos'), `${n} · Teselar: por qué así y papel cebolla en la suya`);
       await p.click('[data-pp="porque"]'); await ir(u + '/proyecto'); await ir(u + '/teselar'); ok((await est()).vis.join() === 'porque', `${n} · Teselar: recuerda la pestaña`);
     }
   }

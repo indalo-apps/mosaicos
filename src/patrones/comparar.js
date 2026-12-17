@@ -16,7 +16,7 @@ const COMPARAR = (function () {
     return (x, y) => { const d = h[6] * x + h[7] * y + 1; return [(h[0] * x + h[1] * y + h[2]) / d, (h[3] * x + h[4] * y + h[5]) / d]; };
   }
   const tarjeta = () => `<section class="tarj" id="cmp-tarj"><h2 style="margin-top:0">🔍 Compara tu dibujo</h2>
-    <p class="muted" style="margin-top:0">Haz una foto de tu papel desde arriba, con buena luz y entero en la foto. Tocas sus cuatro esquinas y la app pone encima las líneas de la plantilla del mosaico: en <b>verde</b> lo que coincide con tu trazo y en <b>rojo a rayas</b> lo que se ha separado más de 1,5 mm. Va mejor con el dibujo ya repasado con rotulador.</p>
+    <p class="muted" style="margin-top:0">Haz una foto de tu papel desde arriba, con buena luz y entero en la foto. Tocas sus cuatro esquinas y la app pone encima las líneas de la plantilla del mosaico: en <b>verde</b> lo que coincide con tu trazo y en <b>rojo a rayas</b> lo que se ha separado más de 0,15 cm. Va mejor con el dibujo ya repasado con rotulador.</p>
     <label class="btn-foto"><input type="file" accept="image/*" capture="environment" id="cmp-in"> <span>📷 Elegir la foto de tu papel</span></label>
     <p id="cmp-paso" role="status" aria-live="polite" style="margin:8px 0 0"></p>
     <div class="cmp-caja" id="cmp-caja" hidden><canvas id="cmp-cv"></canvas></div>
@@ -52,7 +52,7 @@ const COMPARAR = (function () {
       const r = Math.max(2.5, cv.width / 380);
       for (const [[x, y], ok] of marcas) { ctx.beginPath(); if (ok) { ctx.fillStyle = 'rgba(31,140,80,.85)'; ctx.arc(x, y, r, 0, 7); ctx.fill(); } else { ctx.strokeStyle = '#d0271d'; ctx.lineWidth = r * 0.9; ctx.moveTo(x - r * 1.6, y - r * 1.6); ctx.lineTo(x + r * 1.6, y + r * 1.6); ctx.moveTo(x + r * 1.6, y - r * 1.6); ctx.lineTo(x - r * 1.6, y + r * 1.6); ctx.stroke(); } }
       const pc = total ? Math.round(100 * bien / total) : 0;
-      $('cmp-res').textContent = total ? `El ${pc} % de los puntos de las líneas tiene tu trazo a menos de 1,5 mm (puntos verdes); el resto sale con una cruz roja. ${pc >= 85 ? 'Muy bien: tu dibujo coincide con la plantilla.' : pc >= 60 ? 'Bastante bien: mira dónde se juntan las cruces rojas, suele ser donde se acumula el error.' : 'Se separa bastante: comprueba que las esquinas están bien marcadas y que el papel y el tamaño de pieza son los de «Tu papel».'}` : 'No hay líneas dentro del papel para comparar.';
+      $('cmp-res').textContent = total ? `El ${pc} % de los puntos de las líneas tiene tu trazo a menos de 0,15 cm (puntos verdes); el resto sale con una cruz roja. ${pc >= 85 ? 'Muy bien: tu dibujo coincide con la plantilla.' : pc >= 60 ? 'Bastante bien: mira dónde se juntan las cruces rojas, suele ser donde se acumula el error.' : 'Se separa bastante: comprueba que las esquinas están bien marcadas y que el papel y el tamaño de pieza son los de «Tu papel».'}` : 'No hay líneas dentro del papel para comparar.';
     }
     pedir();
   }

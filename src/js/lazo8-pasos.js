@@ -52,7 +52,7 @@ function layers(step){
   return L.join('');
 }
 const STEPS=[
- {h:'La cuadrícula',t:'Dibuja una cuadrícula de 29 × 29 cuadros. Remarca las divisiones alternando 5 y 7 cuadros: 5-7-5-7-5. Así quedan nueve cuadrados de 5 × 5, uno en cada cruce de las bandas estrechas.',c:'Con un cuadro de 6,5 mm, el módulo mide unos 19 cm y cabe en un A4. Usa un lápiz duro (2H) y trazo muy suave.'},
+ {h:'La cuadrícula',t:'Dibuja una cuadrícula de 29 × 29 cuadros. Remarca las divisiones alternando 5 y 7 cuadros: 5-7-5-7-5. Así quedan nueve cuadrados de 5 × 5, uno en cada cruce de las bandas estrechas.',c:'Con un cuadro de 0,65 cm, el módulo mide unos 19 cm y cabe en un A4. Usa un lápiz duro (2H) y trazo muy suave.'},
  {h:'Las estrellas de ocho puntas',t:'En cada cuadrado de 5 dibuja una estrella: el propio cuadrado y, encima, un rombo con el mismo centro, girado 45°, cuyas puntas sobresalen un cuadro por cada lado (3,5 cuadros desde el centro).',c:'Es la versión en cuadrícula de la estrella de dos cuadrados que en la página 133 se traza con compás.'},
  {h:'Prolongar los lados',t:'Prolonga los lados de las estrellas. Los lados del cuadrado coinciden con las líneas 5-7 que ya tienes. Los del rombo se convierten en diagonales que cruzan todo el módulo.',c:'Todas las líneas del dibujo final están en esta red: horizontales, verticales y diagonales a 45°.'},
  {h:'Remarcar: rectas',t:'Empieza a remarcar el lazo. Primero, los tramos horizontales y verticales: rodean las estrellas y forman el cuadrado alrededor de la estrella central.',c:'Remarca con un lápiz más blando (HB o 2B). Las líneas de construcción quedan atenuadas.'},

@@ -775,7 +775,7 @@ Object.assign(P.damas36,{rw:+(w*P.damas36.k).toFixed(4),ow:0.06,cintas:[11,12],G
 (function(){const s3=Math.sqrt(3),h=s3/2,dE=Math.cos(rad(75))/s3,rc=Math.SQRT2*(1-h),A=2*dE,w=A/4;
 const T37=[[1,0.42264973081,0.5,0.711324865405],[0.105662432703,0.183012701892,0.788675134595,0.366025403784],[0.866025403784,0.866025403784,0.944505905234,0.866025403784],[1,0,0.788675134595,0.366025403784],[0.211324865405,0,0.711324865405,0.5],[0.866025403784,0.07735026919,0.866025403784,0.676556712803],[0.866025403784,-0.07735026919,0.183012701892,0.105662432703],[1,0.810531309018,0.944505905234,0.866025403784],[0.866025403784,0.676556712803,1,0.810531309018]];
 const modulo=()=>simetrizar(T37);
-P.damas37=escalar({id:'damas37',coleccion:'alhambra',num:37,pags:'184 a 187',nombre:'Rueda de doce',lugar:'Torre de las Damas · Alicatado B · El Partal',tipo:'cinta',
+P.damas37=escalar({id:'damas37',familia:'f6',coleccion:'alhambra',num:37,pags:'184 a 187',nombre:'Rueda de doce',lugar:'Torre de las Damas · Alicatado B · El Partal',tipo:'cinta',
   W:2,H:2,
   lineas(){return modulo().map(([x1,y1,x2,y2])=>[x1+1,1-y1,x2+1,1-y2]);},
   clase(Q){const n=Q.length,a=Math.abs(areaD(Q))/this.k/this.k;
@@ -1923,7 +1923,7 @@ function layers(step){
   return L.join('');
 }
 const STEPS=[
- {h:'La cuadrícula',t:'Dibuja una cuadrícula de 29 × 29 cuadros. Remarca las divisiones alternando 5 y 7 cuadros: 5-7-5-7-5. Así quedan nueve cuadrados de 5 × 5, uno en cada cruce de las bandas estrechas.',c:'Con un cuadro de 6,5 mm, el módulo mide unos 19 cm y cabe en un A4. Usa un lápiz duro (2H) y trazo muy suave.'},
+ {h:'La cuadrícula',t:'Dibuja una cuadrícula de 29 × 29 cuadros. Remarca las divisiones alternando 5 y 7 cuadros: 5-7-5-7-5. Así quedan nueve cuadrados de 5 × 5, uno en cada cruce de las bandas estrechas.',c:'Con un cuadro de 0,65 cm, el módulo mide unos 19 cm y cabe en un A4. Usa un lápiz duro (2H) y trazo muy suave.'},
  {h:'Las estrellas de ocho puntas',t:'En cada cuadrado de 5 dibuja una estrella: el propio cuadrado y, encima, un rombo con el mismo centro, girado 45°, cuyas puntas sobresalen un cuadro por cada lado (3,5 cuadros desde el centro).',c:'Es la versión en cuadrícula de la estrella de dos cuadrados que en la página 133 se traza con compás.'},
  {h:'Prolongar los lados',t:'Prolonga los lados de las estrellas. Los lados del cuadrado coinciden con las líneas 5-7 que ya tienes. Los del rombo se convierten en diagonales que cruzan todo el módulo.',c:'Todas las líneas del dibujo final están en esta red: horizontales, verticales y diagonales a 45°.'},
  {h:'Remarcar: rectas',t:'Empieza a remarcar el lazo. Primero, los tramos horizontales y verticales: rodean las estrellas y forman el cuadrado alrededor de la estrella central.',c:'Remarca con un lápiz más blando (HB o 2B). Las líneas de construcción quedan atenuadas.'},

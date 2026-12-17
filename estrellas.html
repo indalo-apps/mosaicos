@@ -8,7 +8,7 @@
   © 2026 Carlos Moreno Otto. Todos los derechos reservados.
 -->
 <!-- Colección de la app Mosaicos (indalo-apps/mosaicos), antes app aparte (indalo-apps/estrellas). -->
-<meta name="app-version" content="5.8.1">
+<meta name="app-version" content="5.8.2">
 <meta name="theme-color" content="#1f5f5b" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#13171d" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -253,9 +253,9 @@ body{font-variant-numeric:lining-nums tabular-nums}
 /* Motor común (3.1): lo de Rosetas que no tenía Estrellas (Teselar, medidas sobre el dibujo, borde de la pieza) */
 .fila input[type=checkbox]{width:24px;height:24px}
 </style>
-<link rel="stylesheet" href="comun/estilos.css?r=5.8.1">
+<link rel="stylesheet" href="comun/estilos.css?r=5.8.2">
 <style>:root{--ik-accent:#1f5f5b}</style>
-<script src="comun/cabeza.js?r=5.8.1"></script>
+<script src="comun/cabeza.js?r=5.8.2"></script>
 </head>
 <body>
 <a class="saltar" href="#principal">Saltar al contenido</a>
@@ -330,7 +330,7 @@ body{font-variant-numeric:lining-nums tabular-nums}
 <div class="barra-act" id="barra-act" hidden role="status">Actualizando a la versión nueva…</div>
 <p class="sr-only" id="anuncio" aria-live="polite"></p>
 <script>if(EN)document.write('<script src="en-textos.js?v='+(document.querySelector('meta[name="app-version"]')||{content:""}).content+'"><\/script>')</script>
-<script src="comun/inicio.js?r=5.8.1"></script>
+<script src="comun/inicio.js?r=5.8.2"></script>
 <script>
 /* Tramos que se repasan con rotulador en las estrellas 6 y 7, sacados de las figuras del libro y ajustados a los cruces
    exactos de las líneas de construcción (la prueba de geometría comprueba que cada extremo es un cruce).
@@ -408,12 +408,12 @@ const PATRONES = (function () {
   }
 
 
-  // ---------- 1 · Madrasa al-Mustansiriyya, Bagdad ----------
+  // ---------- 1 · Madrasa al-Mustansiriya, Bagdad ----------
   (function () {
     const p = i => cp(90 - 36 * ((i % 10 + 10) % 10)), l = (i, j) => seg(p(i), p(j));
     const A = X(l(0, 7), l(9, 3)), B = X(l(9, 3), l(8, 2)), C = X(l(8, 2), l(1, 4)), D = X(l(0, 3), l(7, 1));
     const pieza = poli([D, p(0), A, B, C]);
-    L.push({ id: 'bagdad', n: 1, nombre: 'Estrella de diez de Bagdad', lugar: 'Madrasa al-Mustansiriyya', ciudad: 'Bagdad, Irak', fecha: '1227-1234', div: 10, giro: 36, dificultad: 1,
+    L.push({ id: 'bagdad', n: 1, nombre: 'Estrella de diez de Bagdad', lugar: 'Madrasa al-Mustansiriya', ciudad: 'Bagdad, Irak', fecha: '1227-1234', div: 10, giro: 36, dificultad: 1,
       intro: 'Una estrella de diez puntas hecha con dos estrellas de cinco y una de diez. Es la más sencilla del libro: todo sale de unir puntos de la circunferencia.',
       pasos: [
         inicio(10, 90, ' Uno de ellos, vertical.'),
@@ -1022,7 +1022,7 @@ const LOSETAS = (function () {
   (function () {
     const e = Math.sqrt(3) - 1, h = (1 - e) / Math.sqrt(3);   // donde las líneas de los pasos 3 y 4 llegan al borde; reflejo junto a la esquina
     const esquina = [seg(P(-e, 1), P(-1, 1 - h)), seg(P(-1, e), P(-1 + h, 1))];
-    L.push({ id: 'al-fahidi', libro: 2, n: 14, nivel: 3, nombre: 'Estrella de ocho de Al Fahidi', lugar: 'Barrio histórico de Al Fahidi', ciudad: 'Dubái, Emiratos Árabes Unidos', fecha: 'finales del siglo XIX', div: 12, giro: 90, marco: 'cuadrado', paginas: '72-75',
+    L.push({ id: 'al-fahidi', familia: 'f8', libro: 2, n: 14, nivel: 3, nombre: 'Estrella de ocho de Al Fahidi', lugar: 'Barrio histórico de Al Fahidi', ciudad: 'Dubái, Emiratos Árabes Unidos', fecha: 'finales del siglo XIX', div: 12, giro: 90, marco: 'cuadrado', paginas: '72-75',
       intro: 'Una estrella de ocho puntas en una loseta cuadrada dividida en doce partes. En las esquinas, las cintas forman octógonos.',
       pasos: [
         inicioCuadro(12),
@@ -1044,7 +1044,7 @@ const LOSETAS = (function () {
     const b = Math.SQRT2 - 1;                                   // donde las líneas del paso 2 llegan al borde: a 1 − b del centro
     const c = 1 - b, a3 = Math.atan2(c, 1) / G.R;               // ángulo de las líneas del paso 3
     const q = a => pol(0.5, a), v = (x, y) => P(0.5 * x, 0.5 * y);
-    L.push({ id: 'mustansiriya', casiIguales: 0.05, libro: 2, n: 15, nivel: 3, nombre: 'Estrella de ocho de Mustansiriya', lugar: 'Madrasa al-Mustansiriya', ciudad: 'Bagdad, Irak', fecha: '1227', div: 8, giro: 90, marco: 'cuadrado', paginas: '76-80',
+    L.push({ id: 'mustansiriya', casiIguales: 0.05, libro: 2, n: 15, nivel: 3, nombre: 'Estrella de ocho de Mustansiriya', lugar: 'Madrasa al-Mustansiriya', ciudad: 'Bagdad, Irak', fecha: '1227-1234', div: 8, giro: 90, marco: 'cuadrado', paginas: '76-80',
       intro: 'Una estrella de ocho puntas rodeada de ocho más pequeñas que se entrelazan con las de las losetas vecinas. Lleva muchas líneas: ve despacio.',
       pasos: [
         inicioCuadro(8),
@@ -1177,7 +1177,7 @@ const LOSETAS = (function () {
 })();
 if (typeof module !== 'undefined') module.exports = LOSETAS;
 </script>
-<script src="comun/kit.js?r=5.8.1"></script>
+<script src="comun/kit.js?r=5.8.2"></script>
 <script>
 /* ===== Estrellas · el porqué escrito a mano para cada paso (3.18) · © 2026 Carlos Moreno Otto =====
    Un texto propio por paso, en español e inglés, para los patrones de los dos libros de Eric Broug. Explica la geometría
@@ -1565,7 +1565,7 @@ if (typeof window !== 'undefined') window.COLECCION = {
   patrones: ESTRELLAS_COL.todos(),
   libros: {
     1: { boton: 'Estrellas', h2: 'Las siete estrellas', corto: 'Siete estrellas, de Bagdad a Fez, con regla y compás.', texto: 'Siete estrellas islámicas de Bagdad, El Cairo, Konya, Delhi, Damasco y Fez, paso a paso, con regla y compás. Del libro «Draw Islamic Geometric Star Patterns» de Eric Broug.' },
-    2: { boton: 'Patrones en loseta', h2: 'Patrones en loseta', niveles: true, corto: 'Losetas que se repiten, en tres niveles, con regla y compás.', texto: 'Patrones de al-Ándalus, el Magreb, Egipto, Siria, Turquía, Irán, Irak, la India y Pakistán en losetas que se repiten, paso a paso, con regla y compás, en tres niveles. Del libro «Islamic Geometric Patterns» de Eric Broug.' }
+    2: { boton: 'Patrones en loseta', h2: 'Patrones en loseta', niveles: true, corto: 'Losetas que se repiten, en tres niveles, con regla y compás.', texto: 'Patrones de al-Ándalus, el Magreb, Sicilia, Egipto, Siria, Turquía, Irán, Irak, Afganistán, la India, Pakistán y los Emiratos en losetas que se repiten, paso a paso, con regla y compás, en tres niveles. Del libro «Islamic Geometric Patterns» de Eric Broug.' }
   },
   notaLista: (libro, lista) => libro === 2 && lista.length < 23 ? `<p class="muted mt">Del nivel 3 (difícil) están ${lista.filter(p => p.nivel === 3).length} de los once patrones del libro. Los demás llegarán en las próximas versiones.</p>` : '',
   piezaTxt: p => `Loseta ${p.pieza === 'cuadrado' ? 'cuadrada' : 'hexagonal'}`,
@@ -1573,7 +1573,7 @@ if (typeof window !== 'undefined') window.COLECCION = {
   credito: p => `Estrellas (libro de Eric Broug${p.paginas ? ', págs. ' + p.paginas : ''})`,
   autor: null, radioDef: 5, dePieza: 'del libro', otroColor: false, rotulosAntes: true,
   consejos: libro => `<li><b>Qué necesitas:</b> compás, regla, lápiz, goma y un rotulador o lápiz de color para el dibujo final.</li>
-        <li><b>Cada dibujo va en el orden del trabajo en papel:</b> eliges tu hoja, lo trazas paso a paso, lo teselas con papel cebolla (en las losetas), lo calcas al papel de acuarela y lo pintas.</li>
+        <li><b>Cada dibujo va en el orden del trabajo en papel:</b> eliges tu hoja, lo trazas paso a paso, lo teselas con papel vegetal (en las losetas), lo calcas al papel de acuarela, lo pintas y, si quieres, lo montas como obra.</li>
         <li><b>Líneas de lápiz y de rotulador:</b> primero se hacen las líneas de construcción, finas y a lápiz; luego se repasan con rotulador los tramos que forman el dibujo.</li>
         <li><b>Todo se hace uniendo cruces:</b> ninguna línea va «a ojo»; siempre va de un cruce a otro. Los cuadraditos marcan los cruces importantes y el círculo con punto, dónde pinchar el compás.</li>
         <li><b>Si no quieres dividir la circunferencia a mano,</b> imprime la plantilla del paso 1 desde «Calcar».</li>
@@ -1719,7 +1719,7 @@ const HANKIN = (function () {
 })();
 if (typeof module !== 'undefined') module.exports = HANKIN;
 </script>
-<script src="comun/motor.js?r=5.8.1"></script>
-<script src="comun/ajustes.js?r=5.8.1"></script>
+<script src="comun/motor.js?r=5.8.2"></script>
+<script src="comun/ajustes.js?r=5.8.2"></script>
 </body>
 </html>

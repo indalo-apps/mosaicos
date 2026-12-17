@@ -2407,23 +2407,30 @@ const FAMILIAS = (function () {
     let clave;
     if (div) clave = div % 5 === 0 ? 'f10' : div === 4 || div % 8 === 0 ? 'f8' : div % 6 === 0 || div % 3 === 0 ? 'f6' : 'otras';
     else clave = o === 4 || tr === 'cuadrada' && o !== 3 && o !== 6 ? 'f8' : o === 3 || o === 6 || tr === 'hexagonal' ? 'f6' : 'otras';
+    // 5.8.2 · Si la estrella que da nombre al patrón no es la de la división (Al Fahidi: circunferencia en 12, estrella de 8) o la red
+    // no es la típica de su figura (rueda de doce de la Torre de las Damas, en red cuadrada), el patrón dice su familia con «familia»
+    const fija = pat.familia && NOMBRES[pat.familia] ? pat.familia : null;
+    if (fija) clave = fija;
     const nombre = NOMBRES[clave][0], red = RED_TXT[tr];
     const giro = o ? { 2: 'media vuelta', 3: 'un tercio de vuelta', 4: 'un cuarto de vuelta', 6: 'un sexto de vuelta' }[o] : '';
     const tipica = { f8: 'cuadrada', f6: 'hexagonal' }[clave];
     let propio = '';
     const alic = !div && !!pat.rep;
-    if (alic && clave === 'f8' && o && o < 4) {
+    if (alic && !fija && clave === 'f8' && o && o < 4) {
       // 3.27: red cuadrada, pero el dibujo (sus piezas o sus colores) solo coincide con media vuelta: no se habla de cuartos de vuelta
       return (cache[pat.id] = { clave, nombre, corto: nombre.replace('Estrellas de ', 'de '), red, tipoRed: tr, orden: o, alic, titulo: 'Alicatado en ' + red, rayas: 'rayas por los centros de las piezas mayores', porque: `Aquí los centros de las piezas mayores forman una ${red}. Una red así, sola, vuelve a coincidir consigo misma al girarla un cuarto de vuelta (90°), pero en este alicatado las piezas y sus colores no se reparten igual en las cuatro direcciones: el dibujo solo vuelve a coincidir con media vuelta (180°). Por eso se repite en filas y columnas, pero girado 90° ya no es el mismo.` + (pat.porqueRed ? ' ' + pat.porqueRed : '') });
     }
-    if (alic) {
+    if (alic && fija && tipica && tipica !== tr) {
+      propio = ` Aquí las figuras mayores forman una ${red}, no la ${RED_TXT[tipica]} de siempre: la figura se adapta a esa red.`;
+      propio += giro ? ` El mayor giro que deja el dibujo igual es de ${giro}.` : ' Ningún giro deja el dibujo igual (salvo la vuelta entera).';
+    } else if (alic) {
       propio = ` Aquí los centros de las piezas mayores forman una ${red}.`;
       propio += giro ? ` El mayor giro que deja el dibujo igual es de ${giro}.` : ' Ningún giro deja el dibujo igual (salvo la vuelta entera).';
     } else if (pat.rep) {
       propio = ` Aquí las rosetas forman una ${red}` + (tipica && tipica !== tr ? `, no la ${RED_TXT[tipica]} de siempre: la estrella se adapta a esa red.` : '.');
       propio += giro ? ` El mayor giro que deja el dibujo igual es de ${giro}.` : ' Ningún giro deja el dibujo igual (salvo la vuelta entera).';
     } else if (div) propio = ` Este rosetón parte de la circunferencia dividida en ${div} partes.`;
-    return (cache[pat.id] = { clave, nombre, corto: nombre.replace('Estrellas de ', 'de '), red, tipoRed: tr, orden: o, alic, titulo: alic ? 'Alicatado en ' + red : nombre, rayas: alic ? 'rayas por los centros de las piezas mayores' : 'rayas por los centros de las rosetas', porque: (alic ? PORQUE_ALIC : PORQUE)[clave] + propio + (pat.porqueRed ? ' ' + pat.porqueRed : '') });
+    return (cache[pat.id] = { clave, nombre, corto: nombre.replace('Estrellas de ', 'de '), red, tipoRed: tr, orden: o, alic, titulo: alic ? 'Alicatado en ' + red : nombre, rayas: alic ? 'rayas por los centros de las piezas mayores' : 'rayas por los centros de las rosetas', porque: (alic && !(fija && tipica && tipica !== tr) ? PORQUE_ALIC : PORQUE)[clave] + propio + (pat.porqueRed ? ' ' + pat.porqueRed : '') });
   }
   // Gauss-Wantzel: n partes exactas si n = 2^k · (primos de Fermat distintos: 3, 5, 17, 257, 65537)
   function division(n) {
@@ -2465,7 +2472,7 @@ const COMPARAR = (function () {
     return (x, y) => { const d = h[6] * x + h[7] * y + 1; return [(h[0] * x + h[1] * y + h[2]) / d, (h[3] * x + h[4] * y + h[5]) / d]; };
   }
   const tarjeta = () => `<section class="tarj" id="cmp-tarj"><h2 style="margin-top:0">🔍 Compara tu dibujo</h2>
-    <p class="muted" style="margin-top:0">Haz una foto de tu papel desde arriba, con buena luz y entero en la foto. Tocas sus cuatro esquinas y la app pone encima las líneas de la plantilla del mosaico: en <b>verde</b> lo que coincide con tu trazo y en <b>rojo a rayas</b> lo que se ha separado más de 1,5 mm. Va mejor con el dibujo ya repasado con rotulador.</p>
+    <p class="muted" style="margin-top:0">Haz una foto de tu papel desde arriba, con buena luz y entero en la foto. Tocas sus cuatro esquinas y la app pone encima las líneas de la plantilla del mosaico: en <b>verde</b> lo que coincide con tu trazo y en <b>rojo a rayas</b> lo que se ha separado más de 0,15 cm. Va mejor con el dibujo ya repasado con rotulador.</p>
     <label class="btn-foto"><input type="file" accept="image/*" capture="environment" id="cmp-in"> <span>📷 Elegir la foto de tu papel</span></label>
     <p id="cmp-paso" role="status" aria-live="polite" style="margin:8px 0 0"></p>
     <div class="cmp-caja" id="cmp-caja" hidden><canvas id="cmp-cv"></canvas></div>
@@ -2501,7 +2508,7 @@ const COMPARAR = (function () {
       const r = Math.max(2.5, cv.width / 380);
       for (const [[x, y], ok] of marcas) { ctx.beginPath(); if (ok) { ctx.fillStyle = 'rgba(31,140,80,.85)'; ctx.arc(x, y, r, 0, 7); ctx.fill(); } else { ctx.strokeStyle = '#d0271d'; ctx.lineWidth = r * 0.9; ctx.moveTo(x - r * 1.6, y - r * 1.6); ctx.lineTo(x + r * 1.6, y + r * 1.6); ctx.moveTo(x + r * 1.6, y - r * 1.6); ctx.lineTo(x - r * 1.6, y + r * 1.6); ctx.stroke(); } }
       const pc = total ? Math.round(100 * bien / total) : 0;
-      $('cmp-res').textContent = total ? `El ${pc} % de los puntos de las líneas tiene tu trazo a menos de 1,5 mm (puntos verdes); el resto sale con una cruz roja. ${pc >= 85 ? 'Muy bien: tu dibujo coincide con la plantilla.' : pc >= 60 ? 'Bastante bien: mira dónde se juntan las cruces rojas, suele ser donde se acumula el error.' : 'Se separa bastante: comprueba que las esquinas están bien marcadas y que el papel y el tamaño de pieza son los de «Tu papel».'}` : 'No hay líneas dentro del papel para comparar.';
+      $('cmp-res').textContent = total ? `El ${pc} % de los puntos de las líneas tiene tu trazo a menos de 0,15 cm (puntos verdes); el resto sale con una cruz roja. ${pc >= 85 ? 'Muy bien: tu dibujo coincide con la plantilla.' : pc >= 60 ? 'Bastante bien: mira dónde se juntan las cruces rojas, suele ser donde se acumula el error.' : 'Se separa bastante: comprueba que las esquinas están bien marcadas y que el papel y el tamaño de pieza son los de «Tu papel».'}` : 'No hay líneas dentro del papel para comparar.';
     }
     pedir();
   }

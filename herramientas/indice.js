@@ -14,7 +14,7 @@ const ALI = require(S + 'alicatados/js/coleccion.js').todos();
 const CIUDAD = {
   'Sevilla': [37.386, -5.993], 'Granada': [37.177, -3.588], 'Córdoba': [37.879, -4.780], 'Málaga': [36.721, -4.416], 'Rabat': [34.007, -6.821], 'Fez': [34.065, -4.973],
   'Marrakech': [31.632, -7.989], 'Kairuán': [35.681, 10.104], 'Palermo': [38.111, 13.353], 'El Cairo': [30.044, 31.256], 'Damasco': [33.512, 36.306], 'Konya': [37.873, 32.493],
-  'Beyşehir': [37.677, 31.724], 'Niğde': [37.970, 34.680], 'Bagdad': [33.341, 44.385], 'Natanz': [33.512, 51.916], 'Jarraqán': [35.635, 49.180], 'Herat': [34.346, 62.196],
+  'Beyşehir': [37.677, 31.724], 'Niğde': [37.970, 34.680], 'Bagdad': [33.341, 44.385], 'Natanz': [33.512, 51.916], 'Jarraqán': [35.840, 49.009], 'Herat': [34.346, 62.196],
   'Thatta': [24.746, 67.923], 'Delhi': [28.593, 77.251], 'Agra': [27.193, 78.031], 'Dubái': [25.264, 55.300], 'Samarcanda': [39.655, 66.976], 'Uzgen': [40.770, 73.300], 'Lisboa': [38.722, -9.139]
 };
 const ciudadDe = c => { const n = String(c || '').split(/[,·]| y /)[0].trim(); return CIUDAD[n] ? n : null; };
@@ -94,8 +94,8 @@ for (const s of SITIOS) if (!WEB[s[1]]) throw new Error('Sin ficha en la web: ' 
 // Cada sala cuenta como un sitio más (su nombre lleva el del monumento y la ficha del monumento es la misma).
 // [monumento, sala es, sala en, lat, lon, patrones]
 const SALAS = [
-  ['La Alhambra', 'Palacios Nazaríes', 'Nasrid Palaces', 37.1774, -3.5897, 'Google Maps (marcado por Carlos el 8-12-2026; el libro no precisa más la sala)', ['taca', 'reyes28', 'reyes29', 'jambas31', 'alhambra']],
-  ['La Alhambra', 'Torre de Comares', 'Comares Tower', 37.1776, -3.5897, 'Google Maps (ficha de la Torre de Comares, marcada por Carlos el 8-12-2026; la ficha de la Sala de la Barca está mal puesta)', ['barca', 'alhambra-barca']],
+  ['La Alhambra', 'Palacios Nazaríes', 'Nasrid Palaces', 37.1774, -3.5897, 'Google Maps (marcado por Carlos el 8-12-2026; el libro no precisa más la sala)', ['reyes28', 'reyes29', 'jambas31', 'alhambra']],
+  ['La Alhambra', 'Torre de Comares', 'Comares Tower', 37.1776, -3.5897, 'Google Maps (ficha de la Torre de Comares, marcada por Carlos el 8-12-2026; la ficha de la Sala de la Barca está mal puesta)', ['barca', 'alhambra-barca', 'taca']],   // 5.8.2: las tacas son de la Torre de Comares (antes, en «Palacios Nazaríes»)
   ['La Alhambra', 'Portada del Mexuar', 'Mexuar facade', 37.1772, -3.5901, 'Google Maps (marcado por Carlos el 8-12-2026)', ['mexuar']],
   ['La Alhambra', 'Patio de los Arrayanes', 'Court of the Myrtles', 37.1772, -3.5896, 'Google Maps (marcado por Carlos el 8-12-2026)', ['arrayanes']],
   ['La Alhambra', 'Torre de las Damas', 'Tower of the Ladies', 37.1774, -3.5885, 'Google Maps (marcado por Carlos el 8-12-2026)', ['damas36', 'damas37']],

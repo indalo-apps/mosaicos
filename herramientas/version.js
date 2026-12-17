@@ -1,6 +1,6 @@
-// Saca una versión nueva cambiando los tres sitios a la vez (en las tres páginas: Mosaicos, Estrellas y Rosetas) y las reconstruye:
+// Saca una versión nueva cambiando los tres sitios a la vez (en las cuatro páginas: Mosaicos, Estrellas, Rosetas y los alicatados) y las reconstruye:
 //   node herramientas/version.js 2.17 --es "🔆 Novedad en español" "✅ Otra" --en "🔆 What’s new in English" "✅ Another"
-// 1) <meta name="app-version"> en src/plantilla.html   2) CACHE en sw.js
+// 1) <meta name="app-version"> en las cuatro plantillas   2) CACHE en sw.js
 // 3) una entrada al principio de las dos listas de src/js/novedades.js (3.13: una sola para las cuatro páginas), en español y en inglés
 // Antes comprueba que el kit de dibujo (src/dibujo) no se ha tocado sin sellar.
 const fs = require("fs"), path = require("path"), { execFileSync } = require("child_process");

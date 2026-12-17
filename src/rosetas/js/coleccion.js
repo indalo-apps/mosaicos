@@ -14,7 +14,7 @@ window.COLECCION = {
   credito: p => `Rosetas (Samira Mian, ${p.pack})`,
   autor: 'Samira Mian', dePieza: 'del pack', otroColor: true, rotulosAntes: false, miniTinta: false,
   consejos: () => `<li><b>Qué necesitas:</b> compás, regla, lápiz, goma y un rotulador o lápiz de color para el dibujo final.</li>
-        <li><b>Cada patrón tiene cuatro etapas:</b> trazar la pieza paso a paso, teselar (ver cómo se repite), colorear el mosaico en la pantalla y pasarlo al papel con las medidas de tu hoja.</li>
+        <li><b>Cada patrón va en el orden del trabajo en papel:</b> eliges tu hoja, trazas la pieza paso a paso, la teselas con papel vegetal (ves cómo se repite), la calcas al papel de acuarela, la pintas y, si quieres, la montas como obra.</li>
         <li><b>Una pieza que se repite:</b> se dibuja una sola pieza (un hexágono, un cuadrado…) y se calca en papel vegetal para repetirla. Las líneas pasan de una pieza a la siguiente.</li>
         <li><b>Líneas de lápiz y de rotulador:</b> primero se hacen las líneas de construcción, finas y a lápiz; luego se repasan con rotulador los tramos que forman el dibujo.</li>
         <li><b>Todo se hace uniendo cruces:</b> ninguna línea va «a ojo»; siempre va de un cruce a otro. Los cuadraditos marcan los cruces importantes y el círculo con punto, dónde pinchar el compás.</li>

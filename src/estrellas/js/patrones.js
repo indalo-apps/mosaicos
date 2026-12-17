@@ -59,12 +59,12 @@ const PATRONES = (function () {
   }
 
 
-  // ---------- 1 · Madrasa al-Mustansiriyya, Bagdad ----------
+  // ---------- 1 · Madrasa al-Mustansiriya, Bagdad ----------
   (function () {
     const p = i => cp(90 - 36 * ((i % 10 + 10) % 10)), l = (i, j) => seg(p(i), p(j));
     const A = X(l(0, 7), l(9, 3)), B = X(l(9, 3), l(8, 2)), C = X(l(8, 2), l(1, 4)), D = X(l(0, 3), l(7, 1));
     const pieza = poli([D, p(0), A, B, C]);
-    L.push({ id: 'bagdad', n: 1, nombre: 'Estrella de diez de Bagdad', lugar: 'Madrasa al-Mustansiriyya', ciudad: 'Bagdad, Irak', fecha: '1227-1234', div: 10, giro: 36, dificultad: 1,
+    L.push({ id: 'bagdad', n: 1, nombre: 'Estrella de diez de Bagdad', lugar: 'Madrasa al-Mustansiriya', ciudad: 'Bagdad, Irak', fecha: '1227-1234', div: 10, giro: 36, dificultad: 1,
       intro: 'Una estrella de diez puntas hecha con dos estrellas de cinco y una de diez. Es la más sencilla del libro: todo sale de unir puntos de la circunferencia.',
       pasos: [
         inicio(10, 90, ' Uno de ellos, vertical.'),

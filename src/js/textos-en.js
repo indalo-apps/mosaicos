@@ -113,7 +113,7 @@ const ES_EN={
  "Calcar":"Transfer",
  "Pintar":"Paint",
  "Obra":"Artwork",
- "Tu papel":"Your paper",
+ "Tu papel":"Your paper","Empezar":"Start","Terminar":"Finish",
  "📄 Lámina para pintar":"📄 Coloring sheet",
  "🖼️ Imagen":"🖼️ Image",
  "✂️ Corte láser":"✂️ Laser cutting",

@@ -16,7 +16,7 @@ let mal = 0; const ok = (c, t) => { console.log((c ? '✓ ' : '✗ ') + t); if (
     pest: [...document.querySelectorAll('.pp-pest [role=tab]')].map(b => b.textContent), vis: [...document.querySelectorAll('.pp-panel')].filter(d => !d.hidden).map(d => d.id) }));
   ok(m.top <= 240, `Pintar: el dibujo empieza a ${m.top} px (antes, a 295; 3.80 sube los títulos a 25 px)`);
   ok(m.alto < 2400, `Pintar: la página mide ${m.alto} px en el móvil (antes, casi 4.000; con las tarjetas plegadas, 2.725)`);
-  ok(m.pest.join() === 'Colores,Retocar,En papel,Exportar' && m.vis.join() === 'pp-paletas', `Pintar en pestañas, con Paletas a la vista (${m.pest} · ${m.vis})`);
+  ok(m.pest.join() === 'Colores,Retocar,Acuarela,Más' && m.vis.join() === 'pp-paletas', `Pintar en pestañas, con Paletas a la vista (${m.pest} · ${m.vis})`);
   // una sola abierta al tocar (en el Plan quedan plegadas «Al pintar con acuarela» y «Tu dibujo en fotos»)
   await p.click('[data-pp="plan"]'); await p.waitForTimeout(150);
   await p.click('#etapa details.plegable summary:has-text("Al pintar con acuarela")'); await p.waitForTimeout(150);
@@ -25,11 +25,12 @@ let mal = 0; const ok = (c, t) => { console.log((c ? '✓ ' : '✗ ') + t); if (
   ok(ab.length === 1 && /Tu dibujo en fotos/.test(ab[0]), `Al abrir una tarjeta se cierra la otra (abiertas: ${ab})`);
   await p.click('[data-pp="paletas"]'); await p.waitForTimeout(150);
   // la invitación a la obra, al pie
-  ok(await p.evaluate(() => { const a = document.getElementById('prog-obra'), e = document.getElementById('etapa'); return !!a && !!(e.compareDocumentPosition(a) & Node.DOCUMENT_POSITION_FOLLOWING); }), '«Hacer una obra para colgar» va al pie de la etapa');
+  // 6.0 · Sin la invitación en cada etapa (la obra se elige en Empezar); al pie, el paso anterior, «Hecho» y el siguiente
+  ok(await p.evaluate(() => { const a = document.getElementById('prog-obra'), n = document.getElementById('pie-etapa'), e = document.getElementById('etapa'); return !a && !!n && !!(e.compareDocumentPosition(n) & Node.DOCUMENT_POSITION_FOLLOWING) && !!n.querySelector('#pie-ant') && !!n.querySelector('#pie-hecho') && !!n.querySelector('#pie-sig'); }), 'Pie común de la etapa: Anterior, Hecho y Siguiente (sin «Hacer una obra para colgar»)');
   // con obra, la línea de progreso sigue arriba
   await p.evaluate(() => { const E = JSON.parse(localStorage.getItem('alicatados-v1')); E.p.toledanos = Object.assign(E.p.toledanos || {}, { plan: 'obra' }); localStorage.setItem('alicatados-v1', JSON.stringify(E)); });
   await p.reload(); await p.waitForTimeout(700);
-  ok(await p.evaluate(() => { const a = document.getElementById('prog'), e = document.getElementById('etapa'); return /etapa 5 de 6/.test(a.textContent) && !!(e.compareDocumentPosition(a) & Node.DOCUMENT_POSITION_PRECEDING); }), 'Con obra, «etapa 5 de 6» sigue encima del dibujo');
+  ok(await p.evaluate(() => { const a = document.getElementById('prog'), e = document.getElementById('etapa'); return /de 12 pasos/.test(a.textContent) && !!a.querySelector('[data-cm="pintar"]') && !!(e.compareDocumentPosition(a) & Node.DOCUMENT_POSITION_PRECEDING); }), 'Con obra, los pasos de la obra (de 12) y los de Pintar, encima del dibujo (6.0)');
 
   // 2 · Etapas hechas con ✓ (forma, no color) y nombre para el lector de pantalla
   ok(await p.evaluate(() => { const t = document.querySelector('.etapas [data-et="proyecto"]'); return t.classList.contains('hecha') && t.querySelector('.n').textContent === '✓' && /\(hecha\)/.test(t.textContent); }), '«Tu papel» lleva ✓ cuando ya hay plan');

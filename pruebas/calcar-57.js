@@ -24,9 +24,9 @@ const AXE = fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
     ok(!(await p.isVisible('#etsy-tarj')) && !(await p.isVisible('#cert-tarj')) && !(await p.isVisible('#est-tarj')), `${n} · Tu papel: sin Etsy, certificado ni estarcido`);
     // Calcar
     await ir(u + '/papel');
-    ok(await p.isVisible('#pdf-luz') && await p.isVisible('#pq-m') && await p.isVisible('#cc-sig'), `${n} · Calcar › Plantilla: «Calcar en la pantalla», las plantillas principales y «Siguiente: pintar»`);
+    ok(await p.isVisible('#pdf-luz') && await p.isVisible('#pq-m') && await p.isVisible('#pie-sig'), `${n} · Calcar › Plantilla: «Calcar en la pantalla», las plantillas principales y «Siguiente: pintar»`);
     ok(await p.isHidden('#pq'), `${n} · Las demás plantillas, plegadas en «Más plantillas» (la de partida es «Para calcar»)`);
-    for (const k of ['calcar', 'comprobar']) { await p.click(`[data-pp="${k}"]`); await p.waitForTimeout(100); ok(await p.isVisible('#cc-sig'), `${n} · «Siguiente: pintar» también en ${k}`); }
+    for (const k of ['calcar', 'comprobar']) { await p.click(`[data-pp="${k}"]`); await p.waitForTimeout(100); ok(await p.isVisible('#pie-sig'), `${n} · «Siguiente» (pie común, 6.0) también en ${k}`); }
     await p.click('[data-pp="calcar"]');
     // Cómo vas a calcar: el método cambia el texto y el botón
     const met = await p.$$eval('#cm-m [data-v]', x => x.map(b => b.dataset.v).join());

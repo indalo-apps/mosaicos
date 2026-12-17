@@ -22,11 +22,11 @@ let mal = 0; const ok = (c, t) => { console.log((c ? '✓ ' : '✗ ') + t); if (
   // 5.0: el Zaguán ya se traza en el motor común (alicatados.html#e/zaguan/trazar)
   const enTrazar = async () => /alicatados\.html#e\/zaguan\/trazar$/.test(p.url()) && await p.isVisible('#steph');
   await ir('index.html#a/zaguan');
-  ok(await enTrazar(), 'primera vez: entra por Trazar (' + p.url().split('/').pop() + ')');
+  ok(/alicatados\.html#e\/zaguan\/proyecto$/.test(p.url()), 'primera vez: entra por «1 · Empezar» (6.0; ' + p.url().split('/').pop() + ')');
   await ir('alicatados.html#e/zaguan/proyecto');
   const pieza = await p.evaluate(() => document.getElementById('pt-txt').textContent);
   await ir('index.html#a/zaguan');
-  ok(await enTrazar(), 'después de «Tu papel», también por Trazar');
+  ok(await enTrazar(), 'después de «Empezar», por Trazar');
 
   // 2 · Trazar usa el papel y el tamaño de Tu papel (el módulo mide lo mismo que la pieza)
   const m0 = await p.evaluate(() => document.getElementById('med-paso').innerText);
@@ -59,7 +59,7 @@ let mal = 0; const ok = (c, t) => { console.log((c ? '✓ ' : '✗ ') + t); if (
 
   // 6 · 3.51: cambiar de etapa no llena el historial; «Atrás» vuelve a la lista de la colección
   await ir('index.html#alicatados'); await p.click('[data-pat="zaguan"]'); await p.waitForTimeout(2000);
-  for (const t of ['Tu papel', 'Teselar', 'Trazar', 'Pintar', 'Obra']) { await p.click(`[role=tab]:has-text("${t}")`); await p.waitForLoadState('load'); await p.waitForTimeout(900); }
+  for (const t of ['Empezar', 'Teselar', 'Trazar', 'Pintar', 'Terminar']) { await p.click(`[role=tab]:has-text("${t}")`); await p.waitForLoadState('load'); await p.waitForTimeout(900); }
   await p.goBack(); await p.waitForTimeout(1500);
   ok(/index\.html#alicatados$/.test(p.url()), 'tras cinco etapas, «Atrás» vuelve a la colección (' + p.url().split('/').pop() + ')');
   ok(!errs.length, 'sin errores en la consola' + (errs.length ? ': ' + errs[0] : ''));

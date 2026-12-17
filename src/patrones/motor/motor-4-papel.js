@@ -46,7 +46,7 @@
     return { w, h, m, R, Rmax, t, cabe: R <= Rmax + 1e-9, cols: Math.floor(uw / (R * sx) + 1e-9), filas: Math.floor(uh / (R * sy) + 1e-9), ok: Rmax > 0.3 && uw > 1 && uh > 1, cx: w / 2, cy: h / 2, P };
   }
   const nombrePapel = M => DIBUJO.nombrePapel(M.P, M.w, M.h);
-  // 3.16 · Los alicatados se trazan en Mosaicos (index.html): se le pasa la escala elegida aquí en «Tu papel»
+  // 3.16 · Los alicatados se trazan en Mosaicos (index.html): se le pasa la escala elegida aquí en «Empezar»
   // (k: cm por unidad del alicatado de Mosaicos; el adaptador pasa el periodo a lado mayor 2, factor pat.cinta.k)
   function enviarTrazar(pat, M) {
     if (!COL.deMosaicos || !pat.cinta || !M || !M.ok) return;
@@ -221,7 +221,7 @@
     return o;
   }
   // ---------- 1 · Tu papel y 4 · Calcar (3.10) ----------
-  // Las dos salen de la misma pantalla de papel: «Tu papel» enseña la hoja y el tamaño de la pieza (se decide antes de trazar);
+  // Las dos salen de la misma pantalla de papel: «Empezar» enseña la hoja y el tamaño de la pieza (se decide antes de trazar);
   // «Calcar», las medidas, las plantillas y cómo pasar el dibujo al papel de acuarela.
   const TXT_HOJA = `<section class="tarj" data-m="proyecto"><h2 style="margin-top:0">Tu hoja de acuarela</h2>
             <p style="margin-top:0">Empieza por la hoja en la que vas a pintar. Con ella, la app calcula el tamaño de la pieza para que el mosaico quepa, y con esas medidas trazas, teselas y calcas.</p>
@@ -267,7 +267,7 @@
   function etapaPapel(pat, modo, H) {
     const e = $('etapa'), panel = e.querySelector('.panel');
     // Las tarjetas del papel: cada una a su etapa
-    [['pp', 'proyecto'], ['pt', 'proyecto'], ['mp-a', 'calcar'], ['pq', 'calcar']] /* 3.17: las medidas (y dónde va la pieza en la hoja) también en «Tu papel», antes de trazar; el marcapáginas, solo en Calcar */.forEach(([id, m]) => { const x = $(id); if (x) x.closest('section').dataset.m = m; });
+    [['pp', 'proyecto'], ['pt', 'proyecto'], ['mp-a', 'calcar'], ['pq', 'calcar']] /* 3.17: las medidas (y dónde va la pieza en la hoja) también en «Empezar», antes de trazar; el marcapáginas, solo en Calcar */.forEach(([id, m]) => { const x = $(id); if (x) x.closest('section').dataset.m = m; });
     panel.insertAdjacentHTML('afterbegin', txtCalcar(pat)); panel.insertAdjacentHTML('beforeend', TXT_HOJA + txtMetodo(pat)); panel.insertAdjacentHTML('beforeend', TXT_NAV());
     panel.querySelectorAll('[data-m]').forEach(x => { x.hidden = x.dataset.m !== modo; });
     $('pp-sig').onclick = () => location.replace('#e/' + pat.id + '/trazar');
@@ -378,7 +378,7 @@
     return { titulos, dibujar };
   }
 
-  // El resumen de arriba en «Calcar»: el papel y el tamaño elegidos en «Tu papel»
+  // El resumen de arriba en «Calcar»: el papel y el tamaño elegidos en «Empezar»
   function resumenCalcar(pat, M) {
     if (!$('cc-res')) return;
     $('cc-res').innerHTML = M.ok ? `<b>${DIBUJO.nombrePapel(M.P, M.w, M.h).replace(/^./, c => c.toUpperCase())}</b>, margen ${cm(M.m)} · ${COL.sinRadio ? tamTxt(pat, M.R) : (suelto(pat) ? 'circunferencia de ' : 'pieza de ') + cm(M.R) + ' de radio'}` : 'El margen es demasiado grande para este papel.';
@@ -454,7 +454,7 @@
       else if (que === 'contraluz') { ps.forEach(p => (p.tinta || []).forEach(e => poner(e, 0, 0.6))); registro(doc, M); }
       else { (ps[0].cons || []).forEach(e => poner(e, 0.8, 0.15)); ps.forEach(p => (p.tinta || []).forEach(e => poner(e, 0.6, 0.35))); }
       if (que !== 'cinta') { doc.linea(M.cx - 0.3, M.cy, M.cx + 0.3, M.cy, 0, 0.3); doc.linea(M.cx, M.cy - 0.3, M.cx, M.cy + 0.3, 0, 0.3); }
-      // 3.23 · La estrella suelta de una obra: también el marco elegido en «Tu papel»
+      // 3.23 · La estrella suelta de una obra: también el marco elegido en «Empezar»
       if (M.obra) marcoAlPDF(doc, pat, M.obra, 0.35, 0.3);
     };
     const titulo = M => que === 'cinta' ? `${pat.nombre} · Cinta entrelazada · ${medidaCinta(ancho(), M.R)}` : `${pat.nombre}${que === 'contraluz' ? tx(' · para contraluz', ' · against the light') : ''} · radio ${cm(M.R)} · ${COL.credito(pat)}`;
@@ -568,7 +568,7 @@
       // 5.7 · Las opciones de la lámina solo con «Lámina final»; las marcas para calcar, solo con «Para calcar»
       { const lam = principal() === 'lamina'; $('lam-l').hidden = !lam; const bg = $('lam-l').querySelector('[data-v=""]'); if (bg) bg.hidden = true; $('lam-lista').closest('label').hidden = !lam; $('pt-guias').closest('label').hidden = lam; } $('pmod').hidden = que !== 'modulo'; numeradaUI(pat, M, que);
       if ($('pt-giro')) $('pt-giro').hidden = !!M.obra;
-      $('pmos-t').textContent = M.obra ? 'La plantilla lleva tu obra a tamaño real: el patrón cortado como en «1 · Tu papel» y las líneas de su marco; el borde de cada pieza va a rayas finas. Los SVG para Cricut y corte láser llevan también el corte de la obra y su marco.' : M.t.modo === 'mos' ? `La plantilla lleva solo ${(n => n === 1 ? 'la pieza' : `las ${n} piezas`)(bloqueNxN(pat, nDe(M.t)).piezas)} del mosaico de ${nDe(M.t)} × ${nDe(M.t)}, centradas en tu hoja; el borde de cada pieza va a rayas finas.` : 'La plantilla llena tu hoja con la pieza repetida, del tamaño elegido; el borde de cada pieza va a rayas finas.';
+      $('pmos-t').textContent = M.obra ? 'La plantilla lleva tu obra a tamaño real: el patrón cortado como en «1 · Empezar» y las líneas de su marco; el borde de cada pieza va a rayas finas. Los SVG para Cricut y corte láser llevan también el corte de la obra y su marco.' : M.t.modo === 'mos' ? `La plantilla lleva solo ${(n => n === 1 ? 'la pieza' : `las ${n} piezas`)(bloqueNxN(pat, nDe(M.t)).piezas)} del mosaico de ${nDe(M.t)} × ${nDe(M.t)}, centradas en tu hoja; el borde de cada pieza va a rayas finas.` : 'La plantilla llena tu hoja con la pieza repetida, del tamaño elegido; el borde de cada pieza va a rayas finas.';
       const mos = que === 'mosaico' || que === 'numerada' || que === 'contraluz', Rd = M.R, ok = M.ok;
       $('pt').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === M.t.modo));
       const nn = M.t.modo === 'mos' ? nDe(M.t) : 0, Bq = nn && bloqueNxN(pat, nn), tamB = Bq ? [(Bq.caja[1] - Bq.caja[0]) * M.R, (Bq.caja[3] - Bq.caja[2]) * M.R] : null;
@@ -960,7 +960,7 @@
     };
     const puente = () => +(EST.estP || 1.5);
     const infoEst = () => { const L = leyenda(st.colores); $('est-zip').disabled = !L.length;
-      $('est-info').textContent = L.length ? tx(`${L.length} ${L.length === 1 ? 'plantilla' : 'plantillas'}, una por color, del tamaño de tu papel en «Tu papel». Se pintan de claro a oscuro: ${L.map(e => `${e.n} · ${e.nombre}`).join('; ')}.`, `${L.length} ${L.length === 1 ? 'stencil' : 'stencils'}, one per colour, the size of your paper in "Your paper". Paint them light to dark: ${L.map(e => `${e.n} · ${e.nombre}`).join('; ')}.`) : tx('Aún no has pintado el dibujo: elige los colores en «Pintar» y aquí saldrá una plantilla por color.', 'You have not painted the drawing yet: choose the colours in «Paint» and you will get one stencil per colour here.'); };
+      $('est-info').textContent = L.length ? tx(`${L.length} ${L.length === 1 ? 'plantilla' : 'plantillas'}, una por color, del tamaño de tu papel en «Empezar». Se pintan de claro a oscuro: ${L.map(e => `${e.n} · ${e.nombre}`).join('; ')}.`, `${L.length} ${L.length === 1 ? 'stencil' : 'stencils'}, one per colour, the size of your paper in "Your paper". Paint them light to dark: ${L.map(e => `${e.n} · ${e.nombre}`).join('; ')}.`) : tx('Aún no has pintado el dibujo: elige los colores en «Pintar» y aquí saldrá una plantilla por color.', 'You have not painted the drawing yet: choose the colours in «Paint» and you will get one stencil per colour here.'); };
     $('est-p').onclick = e => { const b = e.target.closest('[data-v]'); if (!b) return; EST.estP = b.dataset.v; guardar(); $('est-p').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); };
     $('est-zip').onclick = async () => {
       const b = $('est-zip'), msg = $('est-msg'); b.disabled = true; msg.textContent = tx('Preparando las plantillas…', 'Preparing the stencils…');
@@ -1090,7 +1090,7 @@
   }
   // 3.14 · Corte láser, como en Mosaicos: «piezas» (cada línea del mosaico una vez, más el marco) o «celosía» (el marco y los huecos
   // de las piezas encogidas media cinta: queda la cinta de una pieza). En rojo y línea fina, lo que suelen pedir las cortadoras.
-  // 3.23: con la obra, el corte es el rectángulo del mosaico y el marco el elegido en «Tu papel».
+  // 3.23: con la obra, el corte es el rectángulo del mosaico y el marco el elegido en «Empezar».
   function svgLaser(pat, M, modo) {
     const rojo = t => t.replace(/stroke="#222222" stroke-width="0\.3"/, 'stroke="#ff0000" stroke-width="0.1"');
     if (modo === 'piezas') return rojo(svgRotulador(pat, M, true)).replace('<title>', '<title>Corte láser · piezas · ');

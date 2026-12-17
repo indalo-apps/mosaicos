@@ -73,10 +73,10 @@ let mal = 0; const ok = (c, t) => { console.log((c ? '✓ ' : '✗ ') + t); if (
 
     // 3 · Visor de acabados: dónde está el botón
     await ir('estrellas.html#e/bagdad/colorear', 1500);
-    ok(await p.evaluate(() => { const e = document.getElementById('ver-materia'); return !!e && !e.offsetParent && !!e.closest('#pp-exportar #tarj-img'); }), `${et} Pintar › Colores: el botón del visor no está entre las paletas`);
-    await p.click('#pp-t-exportar'); await p.waitForTimeout(300);
+    ok(await p.evaluate(() => { const e = document.getElementById('ver-materia'); return !!e && !e.offsetParent && !!e.closest('#pp-mas #tarj-img'); }), `${et} Pintar › Colores: el botón del visor no está entre las paletas (6.0: en Más)`);
+    await p.click('#pp-t-mas'); await p.waitForTimeout(300);
     const bt = await p.evaluate(() => { const e = document.getElementById('ver-materia'), g = document.getElementById('bajar'), c = getComputedStyle; return { vis: !!e.offsetParent, igual: c(e).backgroundColor === c(g).backgroundColor, txt: e.textContent, tras: g.nextElementSibling === e, uno: document.querySelectorAll('#ver-materia').length }; });
-    ok(bt.vis && bt.tras && bt.igual && bt.uno === 1, `${et} Pintar › Exportar: «${bt.txt}» va junto a «Guardar imagen», como un botón normal (no relleno)`);
+    ok(bt.vis && bt.tras && bt.igual && bt.uno === 1, `${et} Pintar › Más: «${bt.txt}» va junto a «Guardar imagen», como un botón normal (no relleno)`);
     ok(bt.txt === (en ? 'See finishes' : 'Ver acabados'), `${et} El botón se llama «${bt.txt}»`);
 
     // 4 · Visor abierto
@@ -126,7 +126,7 @@ let mal = 0; const ok = (c, t) => { console.log((c ? '✓ ' : '✗ ') + t); if (
 
     // 7 · También en los alicatados y en Rosetas
     for (const u of ['alicatados.html#e/toledanos/colorear', 'rosetas.html#e/malaga/colorear']) {
-      await ir(u, 1500); await p.click('#pp-t-exportar'); await p.waitForTimeout(300); await abrir();
+      await ir(u, 1500); await p.click('#pp-t-mas'); await p.waitForTimeout(300); await abrir();
       ok(await p.evaluate(() => { const c = document.querySelector('#materia canvas'); return c.width >= 1000 && c.height >= 1000 && !document.querySelector('#materia [role=status]').textContent; }), `${et} ${u}: el visor abre`);
       await p.click('#materia .mt-cerrar'); await p.waitForTimeout(400);
       ok(await p.evaluate(() => !document.getElementById('materia')), `${et} ${u}: «×» lo cierra`);

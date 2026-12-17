@@ -47,7 +47,7 @@ let mal = 0; const ok = (c, t) => { console.log((c ? '✓ ' : '✗ ') + t); if (
   await ctx.clearCookies(); await p.evaluate(() => localStorage.clear());
   await ir('index.html#aprende'); await p.click('#primera-obra'); await p.waitForTimeout(2500);   // 3.94: en «Aprender»
   const pr = await p.evaluate(() => { const x = document.getElementById('prog'); return x && !x.hidden ? x.innerText : ''; });
-  ok(/Tu obra para colgar/.test(pr) && !/Hacer una obra/.test(pr), '«Mi primera obra» abre como obra para colgar: ' + pr);
+  ok(/Tu obra: \d+ de 12 pasos/.test(pr) && !/Hacer una obra/.test(pr) && /Enmarcar/.test(await p.textContent('#et-obra')), '«Mi primera obra» abre como obra para colgar (6.0: pasos de la obra arriba y «Enmarcar»): ' + pr.slice(0, 80));
   ok(!errs.length, 'sin errores en la página' + (errs.length ? ': ' + errs[0] : ''));
   await b.close(); console.log(mal ? `usabilidad-351: ${mal} mal` : 'usabilidad-351: todo bien'); process.exit(mal ? 1 : 0);
 })();

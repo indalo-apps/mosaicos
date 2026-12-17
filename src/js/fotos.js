@@ -23,7 +23,7 @@ const FOTOS = (function () {
   const borrar = k => tx('readwrite', s => s.delete(k));
   const sustituir = fotos => tx('readwrite', s => { s.clear(); fotos.forEach(x => s.put(x)); });
   const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  const ETQ = { proyecto: 'Tu papel', trazar: 'Trazar', trazado: 'Trazar', teselar: 'Teselar', papel: 'Calcar', imprimir: 'Calcar', colorear: 'Pintar', obra: 'Obra' };
+  const ETQ = { proyecto: 'Empezar', trazar: 'Trazar', trazado: 'Trazar', teselar: 'Teselar', papel: 'Calcar', imprimir: 'Calcar', colorear: 'Pintar', obra: 'Terminar' };
   const fecha = t => new Date(t).toLocaleDateString('es-ES', { day: 'numeric', month: 'short' });
   const tarjeta = o => `<section class="tarj fotos-tarj" id="fotos-tarj"><h2 style="margin-top:0">📷 Tu dibujo en fotos</h2>
     <p class="muted" style="margin-top:0">Haz una foto de tu papel al acabar cada etapa y verás cómo avanza. Se guardan solo en este dispositivo; las ves también en «Mis dibujos».</p>

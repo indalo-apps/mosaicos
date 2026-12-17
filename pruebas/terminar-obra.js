@@ -20,27 +20,27 @@ const AXE = fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
   ok(/alicatados\.html\?camino#e\/toledanos\/obra/.test(href || ''), 'Portada: «Mi primera obra» lleva a la obra de los Toledanos');
   await ir(href);
   ok(!/camino/.test(p.url().split('#')[0]), 'La dirección queda limpia (sin ?camino)');
-  ok(await p.getAttribute('[data-pp="camino"]', 'aria-selected') === 'true', 'La obra se abre en la pestaña «Paso a paso»');
+  ok(await p.getAttribute('[data-pp="camino"]', 'aria-selected') === 'true', 'La obra se abre en «Enmarcar», en su primera pestaña (Material)');
 
+  // 6.0 · Los doce pasos de la obra salen arriba, en cada etapa los suyos; «Lo que necesitas» sigue en Enmarcar › Material
   for (const u of ['alicatados.html#e/zaguan', 'estrellas.html#e/fez', 'rosetas.html#e/malaga']) {
     const n = u.split('.')[0];
-    await ir(u + '/obra'); await p.click('[data-pp="camino"]'); await p.waitForTimeout(200);
-    const L = await p.$$eval('#cm-lista li', x => x.length);
-    ok(L === 12, `${n} · Paso a paso: doce pasos (${L})`);
-    const t0 = await p.textContent('#cm-prog');
-    ok(/^0 de 12 pasos hechos/.test(t0) && /≈ \d/.test(t0), `${n} · Paso a paso: progreso y tiempo de la obra («${t0.slice(0, 70)}…»)`);
-    await p.click('#cm-lista input[data-cm="marco"]'); await p.waitForTimeout(150);
-    ok(/^1 de 12/.test(await p.textContent('#cm-prog')) && await p.$eval('#cm-lista li:first-child', x => x.classList.contains('hecho')), `${n} · Al marcar un paso: 1 de 12 y el paso tachado`);
+    await ir(u + '/proyecto'); await p.click('#plan [data-v="obra"]'); await p.waitForTimeout(900);
+    const t0 = await p.textContent('#prog .ob-arriba-t');
+    ok(/^Tu obra: 0 de 12 pasos hechos · ahora: Elige el marco/.test(t0), `${n} · Arriba: los doce pasos de la obra («${t0.slice(0, 70)}…»)`);
+    ok(await p.$$eval('#prog [data-cm]', x => x.map(c => c.dataset.cm).join()) === 'marco,compra', `${n} · En Empezar, sus pasos: elegir el marco y comprar`);
+    await p.click('#prog input[data-cm="marco"]'); await p.waitForTimeout(150);
+    ok(/^Tu obra: 1 de 12/.test(await p.textContent('#prog .ob-arriba-t')) && await p.isChecked('#prog input[data-cm="marco"]'), `${n} · Al marcar un paso: 1 de 12`);
     ok(await p.evaluate(() => document.activeElement && document.activeElement.dataset.cm === 'marco'), `${n} · El foco sigue en la casilla marcada`);
-    ok(await p.$eval('#cm-lista li:nth-child(2)', x => x.classList.contains('ahora') && /ahora/.test(x.textContent)), `${n} · El paso siguiente lleva «· ahora» (texto y raya, no solo color)`);
+    await ir(u + '/papel');
+    ok(await p.$$eval('#prog [data-cm]', x => x.map(c => c.dataset.cm).join()) === 'practica,tinta,limpiar' && /^Tu obra: 1 de 12/.test(await p.textContent('#prog .ob-arriba-t')), `${n} · En Calcar, los suyos (practicar, entintar y quitar el lápiz), y el progreso se recuerda`);
+    await ir(u + '/obra');
+    ok(await p.$$eval('#prog [data-cm]', x => x.map(c => c.dataset.cm).join()) === 'firmar,cartela,enmarcar' && !(await p.$('#cm-lista')), `${n} · En Enmarcar, firmar, cartela y colgar; sin la lista vieja con «Ir ›»`);
     const mt = await p.textContent('#mt-cuerpo');
     ok(/Papel de acuarela de 300 g/.test(mt) && /Para trazar/.test(mt) && /Para entintar/.test(mt) && /Para pintar/.test(mt) && /Para acabar/.test(mt), `${n} · Lo que necesitas: papel y los cinco grupos`);
-    ok(await p.$eval('#mt-tarj', x => !!x.querySelector('details.plegable')), `${n} · Lo que necesitas: plegada (la pestaña no se alarga)`);
-    await p.evaluate(() => document.querySelectorAll('#mt-tarj details').forEach(d => { d.open = true; }));
     ok(await p.isVisible('#mt-comp'), `${n} · Lo que necesitas: botón para compartir la lista`);
-    // «Ir ›» de «Practica» lleva a Calcar › Exportar (3.88; antes, Plantillas)
-    await p.click('#cm-lista li:nth-child(3) .cm-ir'); await p.waitForTimeout(1200);
-    ok(/\/papel$/.test(p.url()) && await p.getAttribute('[data-pp="plantilla"]', 'aria-selected') === 'true', `${n} · «Ir» del paso de práctica: Calcar, en Plantilla`);
+    if (n === 'estrellas') { const v = await axe('#prog'); ok(!v.length, 'axe sin avisos en los pasos de arriba' + (v.length ? ': ' + v.join(', ') : '')); }
+    await ir(u + '/papel');
     // Calcar: la mesa de luz y la hoja de práctica
     ok(await p.isVisible('#pdf-luz') && await p.isVisible('#pdf-pr'), `${n} · Calcar: «Calcar en la pantalla» y «Hoja de práctica»`);
     await p.evaluate(() => localStorage.removeItem('mosaicos-mesa-v1'));

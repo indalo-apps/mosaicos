@@ -20,7 +20,7 @@ comp(ACUARELA.nombreLibre('#2F7D5B', [['Verde', '#2f7d5b']]) === 'Verde', 'mayú
       comp(await p.isVisible('.ob-dib'), `${pg} ${id}: no se ve la obra`);
       const et = await p.evaluate(() => { const t = document.querySelector('.etapas'); return { cabe: t.scrollWidth <= t.clientWidth + 1, ancho: document.documentElement.scrollWidth, ult: t.lastElementChild.textContent }; });
       comp(et.cabe && et.ancho <= 390, `${pg} ${id}: las seis etapas no caben (${JSON.stringify(et)})`);
-      comp(/Obra|Artwork/.test(et.ult), `${pg} ${id}: la última etapa no es Obra`);
+      comp(/Terminar|Finish|Enmarcar|Frame/.test(et.ult), `${pg} ${id}: la última etapa no es Terminar ni Enmarcar`);
       // 3.93 · El diseño y las medidas de la obra se cambian en «1 · Tu papel» (con el plan de obra); Obra ya no los repite
       await p.goto(U + pg + '#e/' + id + '/proyecto'); await p.waitForTimeout(500);
       if (await p.$('#plan [data-v="obra"][aria-pressed="false"]')) { await p.click('#plan [data-v="obra"]'); await p.waitForTimeout(500); }

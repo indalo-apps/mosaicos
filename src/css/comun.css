@@ -749,3 +749,4 @@ fieldset.ts-forma>label.fila:has(>input:focus-visible){outline:3px solid var(--a
 .diario-l .dia-foto{width:56px;height:56px;border-radius:8px;overflow:hidden;background:color-mix(in srgb,var(--ink) 6%,transparent)}.diario-l .dia-foto img{width:100%;height:100%;object-fit:cover}
 .diario-l .dia-x{width:44px;height:44px;min-height:44px;padding:0;border-radius:22px}
 #seguir-mis{margin:0 0 14px}
+@media (max-width:560px){#lz.lz-centro>svg.dib{max-height:calc(44dvh - 66px);width:auto;max-width:100%;margin:0 auto;display:block}} /* 6.2: con el zoom abajo, el dibujo de Teselar no pasa del 44 % de la pantalla */

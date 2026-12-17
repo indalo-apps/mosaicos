@@ -3919,7 +3919,7 @@ const TALLER_TZ = (() => {
     if (etapa === 'obra') diario(pat);
     if (etapa === 'teselar') grupoEnTeselar(pat);
     // 6.2 · Teselar: si en el dibujo solo está el zoom, el dibujo va centrado y el zoom abajo (antes, una franja vacía a la izquierda)
-    if (etapa === 'teselar') { const lz = $('lz'); if (lz && [...lz.children].every(k => k.id === 'dib' || k.classList.contains('zoom-ui'))) lz.classList.add('lz-centro'); }
+    { const lz = $('lz'); if (lz) lz.classList.toggle('lz-centro', etapa === 'teselar' && [...lz.children].every(k => k.id === 'dib' || k.classList.contains('zoom-ui'))); }   // el #lz puede seguir al cambiar de etapa
   }
 
   // ===== 6.2 · Grupo de simetría del dibujo (de los 17 del plano) y qué le pasa al terminarlo como lazo =====

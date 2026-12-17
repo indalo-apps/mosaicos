@@ -22,7 +22,7 @@ let ok = 0, mal = 0; const comp = (c, m) => c ? ok++ : (mal++, console.log('✗ 
     const [mw, mh] = lista['El mosaico (ancho × alto)'].match(/[\d.,]+/g).map(num), [hw, hh] = lista['Hoja (ancho × alto)'].match(/[\d.,]+/g).map(num);
     await ir('papel'); await p.evaluate(() => { document.querySelectorAll('details.plegable').forEach(d => d.open = true); document.querySelectorAll('.pp-panel').forEach(d => { d.hidden = false; }); });   // 3.41: todas las pestañas de Calcar a la vista
     if (tipo !== 'suelto') {
-      await p.click('#pq [data-v="mosaico"]'); await p.waitForTimeout(200);
+      await p.evaluate(() => { const d = document.getElementById('pq-mas'); if (d) d.open = true; }).catch(() => {}); await p.click('#pq [data-v="mosaico"]'); await p.waitForTimeout(200);
       for (const [sel, nom] of [['#svg-rot', 'rotulador'], ['#svg-las', 'láser · piezas'], ['#svg-cel', 'láser · celosía']]) {
         const svg = await bajar(sel);
         comp(!!svg, `${T}: ${nom}: no se descarga`); if (!svg) continue;
@@ -37,7 +37,7 @@ let ok = 0, mal = 0; const comp = (c, m) => c ? ok++ : (mal++, console.log('✗ 
       await ir('colorear'); await p.waitForTimeout(400); await p.evaluate(() => { const d = document.getElementById('mas-pal'); if (d) d.open = true; });   // 3.81: en un alicatado, las de los libros van antes y esta queda en «Ver más paletas»
       await p.getByRole('button', { name: /Cobalto y turquesa/ }).first().click(); await p.waitForTimeout(400);
       await ir('papel'); await p.evaluate(() => { document.querySelectorAll('details.plegable').forEach(d => d.open = true); document.querySelectorAll('.pp-panel').forEach(d => { d.hidden = false; }); });   // 3.41: todas las pestañas de Calcar a la vista
-      await p.click('#pq [data-v="numerada"]'); await p.waitForTimeout(400);
+      await p.evaluate(() => { const d = document.getElementById('pq-mas'); if (d) d.open = true; }).catch(() => {}); await p.click('#pq [data-v="numerada"]'); await p.waitForTimeout(400);
       const N = await p.evaluate(() => { const sv = document.querySelector('#vista svg'), vb = sv.viewBox.baseVal; return { vw: vb.width, t: [...sv.querySelectorAll('text')].filter(t => /^\d+$/.test(t.textContent)).map(t => [+t.getAttribute('x'), +t.getAttribute('y')]) }; });
       const sc = N.vw / hw, nx0 = (hw - mw) / 2, ny0 = (hh - mh) / 2;
       comp(N.t.length > 0, `${T}: la numerada de la obra no lleva números`);
@@ -65,7 +65,7 @@ let ok = 0, mal = 0; const comp = (c, m) => c ? ok++ : (mal++, console.log('✗ 
     comp(await p.evaluate(() => document.querySelectorAll('.ob-dib polygon, .ob-dib path').length) > 20, `${T}: no se dibujan los dientes en la vista`);
     await p.screenshot({ path: process.env.CAPTURAS ? process.env.CAPTURAS + '/sierra.png' : '/tmp/sierra.png' });
     await p.goto(U + 'estrellas.html#e/kairuan/papel'); await p.waitForTimeout(500); await p.evaluate(() => { document.querySelectorAll('details.plegable').forEach(d => d.open = true); document.querySelectorAll('.pp-panel').forEach(d => { d.hidden = false; }); });
-    await p.click('#pq [data-v="mosaico"]'); await p.waitForTimeout(200);
+    await p.evaluate(() => { const d = document.getElementById('pq-mas'); if (d) d.open = true; }).catch(() => {}); await p.click('#pq [data-v="mosaico"]'); await p.waitForTimeout(200);
     const svg = await bajar('#svg-rot'), [w, h] = tam(svg), P = puntos(svg), x0 = (w - mw) / 2, x1 = x0 + mw, y0 = (h - mh) / 2, y1 = y0 + mh;
     comp(P.some(([x]) => Math.abs(x - (x0 - 1)) < 0.05) && P.some(([x]) => Math.abs(x - (x1 + 1)) < 0.05) && P.some(([, y]) => Math.abs(y - (y0 - 1)) < 0.05) && P.some(([, y]) => Math.abs(y - (y1 + 1)) < 0.05), `${T}: la banda no llega a 1 cm por fuera del corte`);
     comp(P.every(([x, y]) => x >= -0.01 && x <= w + 0.01 && y >= -0.01 && y <= h + 0.01) && Math.abs(w - hw) < 0.05, `${T}: algo se sale de la hoja`);

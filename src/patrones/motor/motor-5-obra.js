@@ -670,7 +670,7 @@
   const CAMINO = [
     ['marco', 'Elige el marco y la obra', 'Choose the frame and the work', 'En «1 · Tu papel › Diseño»: el marco, la hoja y el corte.', 'In «1 · Your paper › Design»: the frame, the sheet and the cut.', ['proyecto', 'diseno']],
     ['compra', 'Compra lo que necesitas', 'Buy what you need', 'La lista está debajo; compártela.', 'The list is below; share it.', null],
-    ['practica', 'Practica en papel barato', 'Practise on cheap paper', '«Hoja de práctica» en «4 · Calcar»: tres intentos pequeños.', '«Practice sheet» in «4 · Trace»: three small tries.', ['papel', 'exportar']],
+    ['practica', 'Practica en papel barato', 'Practise on cheap paper', '«Hoja de práctica» en «4 · Calcar › Plantilla»: tres intentos pequeños.', '«Practice sheet» in «4 · Trace › Template»: three small tries.', ['papel', 'plantilla']],
     ['trazar', 'Traza a lápiz en la hoja buena', 'Draw in pencil on the good sheet', 'Con regla y compás («2 · Trazar») o calcando la plantilla («4 · Calcar»).', 'With ruler and compass («2 · Draw») or tracing the template («4 · Trace»).', ['trazar']],
     ['control', 'Comprueba que el dibujo cierra', 'Check that the drawing closes', '«Medidas de control», en «1 · Tu papel › Medidas», antes de entintar.', '«Control measurements», in «1 · Your paper › Measurements», before inking.', ['proyecto', 'medidas']],
     ['tinta', 'Entinta y deja secar', 'Ink it and let it dry', 'Rotulador pigmentado o plumilla; una hora de secado.', 'Pigment pen or dip pen; one hour to dry.', null],
@@ -1037,6 +1037,8 @@ ${pro ? PASOS : FIN}
     const leer = () => ({ titulo: $('ct-titulo').value.trim() || pat.nombre, autor: $('ct-autor').value.trim(), anio: $('ct-anio').value.trim(), med: $('ct-med').value.trim(), tec: $('ct-tec').value.trim(), pint: $('ct-pint').value.trim(), texto: $('ct-texto').value.trim() });
     $('ct-pdf').onclick = async () => { const G = obraGeo(pat); $('ct-msg').textContent = await DIBUJO.entregar(cartelaPDF(pat, G, leer(), false), `cartela-${pat.id}.pdf`); };
     $('ct-ficha').onclick = async () => { const G = obraGeo(pat); $('ct-msg').textContent = await DIBUJO.entregar(cartelaPDF(pat, G, leer(), true), `ficha-${pat.id}.pdf`); };
+    // 5.7 · Lo que se hace con la obra terminada (antes, en Calcar › Exportar): paquete para Etsy, certificado, estarcido y vídeo
+    if (!pro) { ($('etapa').querySelector('.panel') || $('etapa')).insertAdjacentHTML('beforeend', tarjetaEtsy(pat) + tarjetasNuevas(pat)); enlazarEtsy(pat); enlazarNuevas(pat); }
     llenar(); pintar();
   }
   // Texto en líneas de hasta w cm (Helvetica: unas 0,5 veces el cuerpo por letra)

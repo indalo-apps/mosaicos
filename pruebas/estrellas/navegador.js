@@ -143,7 +143,7 @@ async function axe(p, donde) {
       }
       if (et === 'papel' && tema === 'light' && nombre === 'ordenador' && id === 'fez') {
         // En A3 sale la plantilla en hojas A4, con varias páginas; en A4, no
-        await p.goto(URL0 + `#e/${id}/proyecto`); await p.waitForTimeout(100); await p.click('#pp button[data-v="A3"]'); await p.goto(URL0 + `#e/${id}/papel`); await p.waitForTimeout(100); await p.click('#pq button[data-v="lapiz"]');
+        await p.goto(URL0 + `#e/${id}/proyecto`); await p.waitForTimeout(100); await p.click('#pp button[data-v="A3"]'); await p.goto(URL0 + `#e/${id}/papel`); await p.waitForTimeout(100); await p.evaluate(() => { const d = document.getElementById('pq-mas'); if (d) d.open = true; }).catch(() => {}); await p.click('#pq button[data-v="lapiz"]');
         if (await p.isHidden('#pdf-a4')) fallo('fez: en A3 no sale «En hojas A4»'); else ok++;
         const pags = await p.evaluate(() => new Promise(ok => { const o = URL.createObjectURL; URL.createObjectURL = b => { b.text().then(t => ok((t.match(/\/Type \/Page /g) || []).length)); URL.createObjectURL = o; return o.call(URL, b); }; document.getElementById('pdf-a4').click(); }));
         if (pags < 2) fallo(`fez: la plantilla en hojas A4 tiene ${pags} páginas`); else ok++;
@@ -151,7 +151,7 @@ async function axe(p, donde) {
         if (!(await p.isHidden('#pdf-a4'))) fallo('fez: en A4 sale «En hojas A4»'); else ok++;
         const r = await p.textContent('#lista');
         if (!/Radio de la circunferencia de partida/.test(r) || !/Paso \d+: abertura del compás/.test(r)) fallo(`fez: faltan medidas en «En papel» (${r.slice(0, 80)})`); else ok++;
-        await p.click('#pq [data-v="cinta"]');
+        await p.evaluate(() => { const d = document.getElementById('pq-mas'); if (d) d.open = true; }).catch(() => {}); await p.click('#pq [data-v="cinta"]');
         if (await p.locator('#ancho-cinta-r').inputValue() !== '4' || await p.locator('#vista .cinta-cruces line').count() !== 192) fallo('Fez: Calcar no recupera el ancho y la vista de cinta'); else ok++;
         for (const [boton, nombre, esperado] of [['pdf', 'estrella-fez-cinta-A4.pdf', /3,09 mm/], ['pdf-pr', 'practica-fez-cinta.pdf', /Intento 3/]]) {
           const [descarga] = await Promise.all([p.waitForEvent('download'), p.click('#' + boton)]);

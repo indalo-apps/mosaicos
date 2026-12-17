@@ -99,6 +99,8 @@ const TERMINAR = (function () {
   function mesaLuz(o) {
     const ant = document.activeElement, st = leer(), clave = String(o.id || o.titulo).slice(0, 80);
     let grueso = st.grueso !== false, bloq = false, cal = !st.pxcm || !st.vistoConsejos, luz = true, sinBarra = false, rotar = null;
+    // 5.7 · «Solo las líneas finales» (sin guías), paso a paso (de la construcción a las líneas finales) y «solo el centro» (una pantalla)
+    let finales = !!o.finales && !!st.finales, porPasos = false, soloCentro = false, tarjeta = !!st.tarjeta;
     const cap = document.createElement('div');
     cap.className = 'ml'; cap.setAttribute('role', 'dialog'); cap.setAttribute('aria-modal', 'true'); cap.setAttribute('aria-label', t('Mesa de luz', 'Light table'));
     const fsOk = !!(cap.requestFullscreen || cap.webkitRequestFullscreen);
@@ -111,6 +113,8 @@ const TERMINAR = (function () {
         <button type="button" class="ml-b" id="ml-mapa">▦ ${t('Partes', 'Parts')}</button>
         <button type="button" class="ml-b" id="ml-hecha" aria-pressed="false">✓ ${t('Parte hecha', 'Part done')}</button>
         ${fsOk ? `<button type="button" class="ml-b" id="ml-fs" aria-pressed="false">⛶ ${t('Pantalla completa', 'Full screen')}</button>` : ''}
+        ${o.pasos ? `<button type="button" class="ml-b" id="ml-pas" aria-pressed="false">👣 ${t('Paso a paso', 'Step by step')}</button>` : ''}
+        ${o.finales ? `<button type="button" class="ml-b" id="ml-fin" aria-pressed="${finales}">${t('Solo las líneas finales', 'Final lines only')}</button>` : ''}
         <button type="button" class="ml-b" id="ml-gr" aria-pressed="${grueso}">${t('Líneas gruesas', 'Thick lines')}</button>
         <button type="button" class="ml-b" id="ml-rot" aria-pressed="false">↻ ${t('Girar el dibujo', 'Turn the drawing')}</button>
         <button type="button" class="ml-b" id="ml-cal">📏 ${t('Escala y consejos', 'Scale and tips')}</button>
@@ -122,11 +126,13 @@ const TERMINAR = (function () {
         <button type="button" class="ml-b" data-m="aba" aria-label="${t('Parte de abajo', 'Part below')}">▼</button>
         <button type="button" class="ml-b" data-m="der" aria-label="${t('Parte de la derecha', 'Part to the right')}">▶</button>
       </div>
+      ${o.pasos ? `<div class="ml-pasos" id="ml-pasos" hidden><button type="button" class="ml-b" id="ml-pa" aria-label="${t('Paso anterior', 'Previous step')}">‹</button><p id="ml-pt" aria-live="polite"></p><button type="button" class="ml-b" id="ml-ps" aria-label="${t('Paso siguiente', 'Next step')}">›</button></div>` : ''}
       <div class="ml-tapa" id="ml-tapa" hidden><div class="ml-tapa-b"><button type="button" class="ml-b" id="ml-luz2" aria-pressed="false">🌗 ${t('Ver tu calco', 'See your tracing')}</button><button type="button" class="ml-b ml-des" id="ml-des">🔓 ${t('Mantén pulsado para desbloquear', 'Press and hold to unlock')}</button></div></div>
       <div class="ml-cal" id="ml-mapap" hidden><div class="ml-cal-in">
         <h2>${t('Partes del dibujo', 'Parts of the drawing')}</h2>
         <p id="ml-mapa-t"></p>
         <div class="ml-rejilla" id="ml-rej" role="group" aria-label="${t('Partes', 'Parts')}"></div>
+        <div class="ml-cal-b" role="group" aria-label="${t('Qué calcar', 'What to trace')}" id="ml-zon"><button type="button" class="ml-b" data-z="todo" aria-pressed="true">${t('Todo el dibujo', 'The whole drawing')}</button><button type="button" class="ml-b" data-z="centro" aria-pressed="false">${t('Solo el centro (una pantalla), para practicar', 'Only the centre (one screen), to practise')}</button></div>
         <p class="ml-nota" id="ml-esq"></p>
         <div class="ml-cal-b"><button type="button" class="ml-b" id="ml-borrar">${t('Quitar las ✓', 'Clear the ✓')}</button><button type="button" class="ml-b ml-prim" id="ml-mapa-ok">${t('Volver al dibujo', 'Back to the drawing')}</button></div>
       </div></div>
@@ -134,9 +140,10 @@ const TERMINAR = (function () {
         <div class="ml-cal-in">
           <h2>${t('Antes de calcar', 'Before you trace')}</h2>
           <h3>${t('1 · La escala', '1 · The scale')}</h3>
-          <p>${t('Elige tu aparato. Para afinar, pon una regla sobre la pantalla y toca − y + hasta que la barra negra mida justo 5 cm. Se guarda para la próxima vez.', 'Choose your device. To fine-tune, lay a ruler on the screen and tap − and + until the black bar is exactly 5 cm long. It is kept for next time.')}</p>
+          <p>${t('Elige tu aparato. Para afinar, usa una regla o una tarjeta (bancaria, de transporte o el carné: todas miden 8,56 × 5,4 cm) y toca − y + hasta que la medida de la pantalla sea la misma. Se guarda para la próxima vez.', 'Choose your device. To fine-tune, use a ruler or a card (bank card, travel card or ID: all are 8.56 × 5.4 cm) and tap − and + until the shape on the screen matches. It is kept for next time.')}</p>
           <div class="ml-cal-b" id="ml-mod" role="group" aria-label="${t('Tu aparato', 'Your device')}">${MODELOS.map(([id, , es, en]) => `<button type="button" class="ml-b" data-mod="${id}" aria-pressed="false">${t(es, en)}</button>`).join('')}</div>
-          <div class="ml-regla"><div class="ml-barra5" id="ml-b5"></div></div>
+          <div class="ml-cal-b" id="ml-con" role="group" aria-label="${t('Afinar con', 'Fine-tune with')}" style="margin-top:12px"><button type="button" class="ml-b" data-c="regla" aria-pressed="${!tarjeta}">📏 ${t('Con una regla', 'With a ruler')}</button><button type="button" class="ml-b" data-c="tarjeta" aria-pressed="${tarjeta}">💳 ${t('Con una tarjeta', 'With a card')}</button></div>
+          <div class="ml-regla"><div class="ml-barra5" id="ml-b5"></div><div class="ml-tarj" id="ml-tj" hidden></div><p class="ml-nota" id="ml-cn" style="margin:6px 0 0"></p></div>
           <div class="ml-cal-b"><button type="button" class="ml-b" id="ml-m10" aria-label="${t('Mucho más corta', 'Much shorter')}">−−</button><button type="button" class="ml-b" id="ml-m1" aria-label="${t('Más corta', 'Shorter')}">−</button><span id="ml-v" aria-live="polite"></span><button type="button" class="ml-b" id="ml-p1" aria-label="${t('Más larga', 'Longer')}">+</button><button type="button" class="ml-b" id="ml-p10" aria-label="${t('Mucho más larga', 'Much longer')}">++</button></div>
           <h3>${t('2 · Consejos', '2 · Tips')}</h3>
           <ul class="ml-cons">${(esTableta() ? [
@@ -161,9 +168,16 @@ const TERMINAR = (function () {
     // El dibujo se hace una vez: su caja (más medio centímetro) es lo que se enseña, sin el margen del papel
     const d = docSVG(o.w, o.h); d.estilo({ grueso: grueso ? 2.2 : 1, negro: grueso }); o.dibujar(d);
     const cj = d.caja(), PAD = 0.6;
-    const Z = cj ? { x0: Math.max(0, cj.x0 - PAD), y0: Math.max(0, cj.y0 - PAD), x1: Math.min(o.w, cj.x1 + PAD), y1: Math.min(o.h, cj.y1 + PAD) } : { x0: 0, y0: 0, x1: o.w, y1: o.h };
-    const ZW = Z.x1 - Z.x0, ZH = Z.y1 - Z.y0, EJ = d.ejes();
-    let cuerpo = d.cuerpo();
+    const Zt = cj ? { x0: Math.max(0, cj.x0 - PAD), y0: Math.max(0, cj.y0 - PAD), x1: Math.min(o.w, cj.x1 + PAD), y1: Math.min(o.h, cj.y1 + PAD) } : { x0: 0, y0: 0, x1: o.w, y1: o.h };
+    let Z = Zt, ZW = Z.x1 - Z.x0, ZH = Z.y1 - Z.y0;
+    const EJ = d.ejes();
+    let cuerpo = d.cuerpo(), paso = 0;
+    // Lo que se ve: la plantilla, solo las líneas finales o el paso de ahora (la zona y las partes no cambian)
+    const rehacer = () => {
+      const est = { grueso: grueso ? 2.2 : 1, negro: grueso }, d2 = docSVG(o.w, o.h); d2.estilo(est);
+      if (porPasos) o.pasos.dibujar(d2, paso, est); else if (finales) o.finales(d2); else o.dibujar(d2);
+      cuerpo = d2.cuerpo();
+    };
     // Lo que hay que partir, en cm de la vista: el dibujo tal cual o girado 90° (u = Z.y1 - y, v = x - Z.x0)
     const tam = r => r ? [ZH, ZW] : [ZW, ZH];
     const plan = (r, vw, vh) => { const [U, V] = tam(r), RU = r ? rectas(EJ, 'y', Z.y0).map(([v, l]) => [ZH - v, l]) : rectas(EJ, 'x', Z.x0), RV = r ? rectas(EJ, 'x', Z.x0) : rectas(EJ, 'y', Z.y0);
@@ -173,15 +187,21 @@ const TERMINAR = (function () {
     const vista = () => [zona.clientWidth / k, zona.clientHeight / k];
     const inicio = (i, c) => (i ? c[i] - SOLAPE : 0);
     function calcular(mantener) {
-      const [vw, vh] = vista(), A = plan(false, vw, vh), B = plan(true, vw, vh);
-      const r = rotar !== null ? rotar : (partes.rotMano ? !!partes.rot : B.nu * B.nv < A.nu * A.nv);   // girado a mano: se respeta; si no, lo que dé menos partes
+      const [vw, vh] = vista();
+      // Solo el centro: lo que cabe en una pantalla, alrededor del centro del dibujo (una sola parte)
+      if (soloCentro) { const cx = (Zt.x0 + Zt.x1) / 2, cy = (Zt.y0 + Zt.y1) / 2, w = Math.min(Zt.x1 - Zt.x0, vw - 0.2), h = Math.min(Zt.y1 - Zt.y0, vh - 0.2); Z = { x0: cx - w / 2, y0: cy - h / 2, x1: cx + w / 2, y1: cy + h / 2 }; }
+      else Z = Zt;
+      ZW = Z.x1 - Z.x0; ZH = Z.y1 - Z.y0;
+      const A = plan(false, vw, vh), B = plan(true, vw, vh);
+      const r = soloCentro ? false : rotar !== null ? rotar : (partes.rotMano ? !!partes.rot : B.nu * B.nv < A.nu * A.nv);   // girado a mano: se respeta; si no, lo que dé menos partes
       // Mantener el sitio (al girar el aparato o cambiar la ventana): el centro de lo que se veía, en cm del papel
       let centro = null;
       if (mantener && P) { const u = (P.cu[cur[0]] + P.cu[cur[0] + 1]) / 2, v = (P.cv[cur[1]] + P.cv[cur[1] + 1]) / 2; centro = P.r ? { x: Z.x0 + v, y: Z.y1 - u } : { x: Z.x0 + u, y: Z.y0 + v }; }
       P = r ? B : A; P.otro = { gira: plan(r, vh, vw) };
-      const firma = `${P.nu}x${P.nv}r${+P.r}`;
-      if (partes.firma !== firma) { if (partes.firma) partes.hechas = []; partes.firma = firma; partes.rot = P.r; }
+      const firma = `${P.nu}x${P.nv}r${+P.r}${soloCentro ? 'c' : ''}`;
+      if (!soloCentro && partes.firma !== firma) { if (partes.firma) partes.hechas = []; partes.firma = firma; partes.rot = P.r; }
       if (centro) { const u = P.r ? Z.y1 - centro.y : centro.x - Z.x0, v = P.r ? centro.x - Z.x0 : centro.y - Z.y0; cur = [Math.max(0, P.cu.findIndex((c, i) => i < P.nu && u <= P.cu[i + 1])), Math.max(0, P.cv.findIndex((c, i) => i < P.nv && v <= P.cv[i + 1]))]; }
+      else if (soloCentro) cur = [0, 0];
       else if (partes.ult && partes.firma === firma) cur = partes.ult.slice();
       else cur = [Math.floor((P.nu - 1) / 2), Math.floor((P.nv - 1) / 2)];   // la primera vez, la parte del centro: por ahí se empieza
       cur = [Math.min(cur[0], P.nu - 1), Math.min(cur[1], P.nv - 1)];
@@ -214,13 +234,15 @@ const TERMINAR = (function () {
       hoja.style.transform = `translate(${-Math.round(inicio(i, cu) * k)}px, ${-Math.round(inicio(j, cv) * k)}px)`;
       const hecha = partes.hechas.includes(nombre(i, j)), n = P.nu * P.nv;
       $('ml-hecha').setAttribute('aria-pressed', String(hecha));
-      $('ml-hecha').hidden = n <= 1;
+      $('ml-hecha').hidden = n <= 1 || soloCentro;
       const gira = P.otro.gira.nu * P.otro.gira.nv;
       $('ml-pos').textContent = (n > 1 ? t(`Parte ${nombre(i, j)} de ${n} (${P.nv} × ${P.nu})${hecha ? ' · ✓ hecha' : ''} · ${partes.hechas.length} de ${n} hechas`, `Part ${nombre(i, j)} of ${n} (${P.nv} × ${P.nu})${hecha ? ' · ✓ done' : ''} · ${partes.hechas.length} of ${n} done`) : t('El dibujo cabe entero', 'The whole drawing fits')) +
         (gira < n ? t(` · Gira la pantalla: ${gira === 1 ? 'cabe entero' : gira + ' partes'}`, ` · Turn the screen: ${gira === 1 ? 'it all fits' : gira + ' parts'}`) : '');
       $('ml-mover').hidden = n <= 1 || sinBarra;
       cap.querySelectorAll('#ml-mover [data-m]').forEach(b => { const m = b.dataset.m; b.disabled = m === 'izq' ? i === 0 : m === 'der' ? i === P.nu - 1 : m === 'arr' ? j === 0 : j === P.nv - 1; });
-      partes.ult = cur.slice(); guardarPartes();
+      if (!soloCentro) { partes.ult = cur.slice(); guardarPartes(); }
+      if (o.pasos) { $('ml-pasos').hidden = !porPasos || sinBarra; $('ml-pt').textContent = t(`${paso + 1} de ${o.pasos.titulos.length} · `, `${paso + 1} of ${o.pasos.titulos.length} · `) + o.pasos.titulos[paso]; $('ml-pa').disabled = paso === 0; $('ml-ps').disabled = paso === o.pasos.titulos.length - 1; }
+      if (soloCentro) $('ml-pos').textContent = t('Solo el centro, para practicar (en «Partes», «Todo el dibujo» vuelve a todo)', 'Only the centre, to practise (in “Parts”, “The whole drawing” goes back to all of it)');
     }
     const ir = (i, j) => { cur = [Math.max(0, Math.min(P.nu - 1, i)), Math.max(0, Math.min(P.nv - 1, j))]; pintar(); };
     $('ml-mover').onclick = e => { const b = e.target.closest('[data-m]'); if (!b) return; const m = b.dataset.m, [i, j] = cur; ir(i + (m === 'der') - (m === 'izq'), j + (m === 'aba') - (m === 'arr')); };
@@ -267,8 +289,13 @@ const TERMINAR = (function () {
     // Tocar el dibujo enseña u oculta los botones (las partes no cambian: los botones van encima)
     let toque = null;
     zona.addEventListener('pointerdown', e => { toque = [e.clientX, e.clientY]; });
-    zona.addEventListener('pointerup', e => { if (toque && Math.hypot(e.clientX - toque[0], e.clientY - toque[1]) < 10) { sinBarra = !sinBarra; cap.classList.toggle('ml-sinbarra', sinBarra); $('ml-mover').hidden = sinBarra || P.nu * P.nv <= 1; } toque = null; });
-    $('ml-gr').onclick = () => { grueso = !grueso; guardarM({ grueso }); $('ml-gr').setAttribute('aria-pressed', String(grueso)); const d2 = docSVG(o.w, o.h); d2.estilo({ grueso: grueso ? 2.2 : 1, negro: grueso }); o.dibujar(d2); cuerpo = d2.cuerpo(); pintar(); };
+    zona.addEventListener('pointerup', e => { if (toque && Math.hypot(e.clientX - toque[0], e.clientY - toque[1]) < 10) { sinBarra = !sinBarra; cap.classList.toggle('ml-sinbarra', sinBarra); $('ml-mover').hidden = sinBarra || P.nu * P.nv <= 1; if (o.pasos) $('ml-pasos').hidden = !porPasos || sinBarra; } toque = null; });
+    $('ml-gr').onclick = () => { grueso = !grueso; guardarM({ grueso }); $('ml-gr').setAttribute('aria-pressed', String(grueso)); rehacer(); pintar(); };
+    if (o.finales) $('ml-fin').onclick = () => { finales = !finales; guardarM({ finales }); $('ml-fin').setAttribute('aria-pressed', String(finales)); rehacer(); pintar(); };
+    const verPasos = si => { porPasos = si; $('ml-pas').setAttribute('aria-pressed', String(si)); rehacer(); pintar(); };
+    const irPaso = k => { if (!porPasos) return; paso = Math.max(0, Math.min(o.pasos.titulos.length - 1, k)); partes.paso = paso; rehacer(); pintar(); };
+    if (o.pasos) { paso = Math.min(+partes.paso || 0, o.pasos.titulos.length - 1); $('ml-pas').onclick = () => verPasos(!porPasos); $('ml-pa').onclick = () => irPaso(paso - 1); $('ml-ps').onclick = () => irPaso(paso + 1); }
+    $('ml-zon').onclick = e => { const b = e.target.closest('[data-z]'); if (!b) return; soloCentro = b.dataset.z === 'centro'; cap.querySelectorAll('#ml-zon [data-z]').forEach(x => x.setAttribute('aria-pressed', String(x === b))); calcular(false); verMapa(true); };
     $('ml-rot').onclick = () => { rotar = !P.r; partes.rot = rotar; partes.rotMano = true; calcular(true); };
     // Pantalla completa (en el iPad quita las barras de Safari: cabe más dibujo)
     const enFs = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
@@ -276,8 +303,11 @@ const TERMINAR = (function () {
     if (fsOk) $('ml-fs').onclick = () => fs(!enFs());
     const alFs = () => { if (fsOk) $('ml-fs').setAttribute('aria-pressed', String(enFs())); };
     // Escala por modelo o con regla
-    const verCal = () => { $('ml-b5').style.width = Math.round(5 * k) + 'px'; $('ml-v').textContent = `${String(Math.round(k * 10) / 10).replace('.', ',')} px/cm`; cap.querySelectorAll('[data-mod]').forEach(b => b.setAttribute('aria-pressed', String(Math.abs(MODELOS.find(m => m[0] === b.dataset.mod)[1] - k) < 0.05))); };
+    const verCal = () => { $('ml-b5').style.width = Math.round(5 * k) + 'px'; $('ml-tj').style.width = Math.round(8.56 * k) + 'px'; $('ml-tj').style.height = Math.round(5.398 * k) + 'px';
+      $('ml-b5').hidden = tarjeta; $('ml-tj').hidden = !tarjeta; $('ml-cn').textContent = tarjeta ? t('Pon la tarjeta sobre el rectángulo, en la esquina de arriba a la izquierda, y ajusta hasta que mida lo mismo.', 'Put the card on the rectangle, in the top left corner, and adjust until they match.') : t('Pon la regla junto a la barra negra: tiene que medir 5 cm.', 'Put the ruler along the black bar: it must be 5 cm.');
+      cap.querySelectorAll('#ml-con [data-c]').forEach(b => b.setAttribute('aria-pressed', String((b.dataset.c === 'tarjeta') === tarjeta))); $('ml-v').textContent = `${String(Math.round(k * 10) / 10).replace('.', ',')} px/cm`; cap.querySelectorAll('[data-mod]').forEach(b => b.setAttribute('aria-pressed', String(Math.abs(MODELOS.find(m => m[0] === b.dataset.mod)[1] - k) < 0.05))); };
     const abrirCal = si => { cal = si; $('ml-calp').hidden = !si; if (si) { verCal(); $('ml-ok').focus(); } else { guardarM({ pxcm: +k.toFixed(2), vistoConsejos: true }); calcular(true); $('ml-cal').focus(); } };
+    $('ml-con').onclick = e => { const b = e.target.closest('[data-c]'); if (!b) return; tarjeta = b.dataset.c === 'tarjeta'; guardarM({ tarjeta }); verCal(); };
     $('ml-mod').onclick = e => { const b = e.target.closest('[data-mod]'); if (!b) return; k = MODELOS.find(m => m[0] === b.dataset.mod)[1]; verCal(); };
     [['ml-m10', -1], ['ml-m1', -0.1], ['ml-p1', 0.1], ['ml-p10', 1]].forEach(([id, dd]) => { $(id).onclick = () => { k = Math.max(15, Math.min(200, k + dd)); verCal(); }; });
     $('ml-cal').onclick = () => abrirCal(true); $('ml-ok').onclick = () => abrirCal(false);
@@ -291,6 +321,8 @@ const TERMINAR = (function () {
       const fl = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
       if (fl && !bloq) { e.preventDefault(); ir(cur[0] + fl[0], cur[1] + fl[1]); }
       else if (e.key === 'l' || e.key === 'L') { e.preventDefault(); ponerLuz(!luz); }
+      else if (o.pasos && porPasos && (e.key === ']' || e.key === 'PageDown')) { e.preventDefault(); irPaso(paso + 1); }
+      else if (o.pasos && porPasos && (e.key === '[' || e.key === 'PageUp')) { e.preventDefault(); irPaso(paso - 1); }
       else if ((e.key === 'b' || e.key === 'B') && !bloq) { e.preventDefault(); bloquear(true); }
     };
     const vis = () => { if (document.visibilityState === 'visible') encender(true); };
@@ -298,6 +330,7 @@ const TERMINAR = (function () {
     document.addEventListener('keydown', tecla, true); document.addEventListener('visibilitychange', vis); addEventListener('resize', cambio);
     document.addEventListener('fullscreenchange', alFs); document.addEventListener('webkitfullscreenchange', alFs);
     if (esTableta() && fsOk) fs(true);   // en el iPad, a pantalla completa desde el principio (el toque de «Calcar en la pantalla» lo permite)
+    if (finales) rehacer();
     encender(true); calcular(false);
     if (cal) abrirCal(true); else $('ml-x').focus();
     return { cerrar, partes: () => P && { nu: P.nu, nv: P.nv, r: P.r, cu: P.cu, cv: P.cv, cur: cur.slice(), zona: Z } };

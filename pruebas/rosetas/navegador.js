@@ -241,7 +241,7 @@ async function axe(p, donde) {
         if (!/caben unas 3 columnas/.test(await p.textContent('#pt-txt'))) fallo(`${id}: con 3 columnas no caben 3 columnas`); else ok++;
         await p.click(TAM); await p.fill('#pv', '40'); await p.waitForTimeout(50);
         if (await p.isHidden('#pt-aviso')) fallo(`${id}: una pieza enorme no avisa de que no cabe`); else ok++;
-        await p.goto(URL0 + `#e/${id}/papel`); await p.waitForTimeout(100); await p.click('#pq [data-v="lapiz"]'); if (!(await p.isDisabled('#pdf'))) fallo(`${id}: deja hacer la plantilla de una pieza que no cabe`); else ok++;
+        await p.goto(URL0 + `#e/${id}/papel`); await p.waitForTimeout(100); await p.evaluate(() => { const d = document.getElementById('pq-mas'); if (d) d.open = true; }).catch(() => {}); await p.click('#pq [data-v="lapiz"]'); if (!(await p.isDisabled('#pdf'))) fallo(`${id}: deja hacer la plantilla de una pieza que no cabe`); else ok++;
         await axe(p, `${id}/papel con aviso (${nombre})`);
         await p.goto(URL0 + `#e/${id}/proyecto`); await p.waitForTimeout(100); await p.click('#pt-max'); if (!(await p.isHidden('#pt-aviso')) || await p.isDisabled('#pdf')) fallo(`${id}: «la más grande que quepa» no arregla el aviso`); else ok++;
         // Las medidas de Trazar siguen el tamaño elegido
@@ -250,7 +250,7 @@ async function axe(p, donde) {
         if (!/Radio de la circunferencia\s*5,0 cm/.test(await p.textContent('#med-paso'))) fallo(`${id}: Trazar no usa el tamaño elegido en «En papel»`); else ok++; }
         // 1.9 · Kit de dibujo: en A3, la plantilla del mosaico también en hojas A4 (varias páginas); en A4, no
         if (id === IDS[0]) {
-          await p.goto(URL0 + `#e/${id}/proyecto`); await p.waitForTimeout(100); await p.click('#pp button[data-v="A3"]'); await p.goto(URL0 + `#e/${id}/papel`); await p.waitForTimeout(100); await p.click('#pq [data-v="mosaico"]');
+          await p.goto(URL0 + `#e/${id}/proyecto`); await p.waitForTimeout(100); await p.click('#pp button[data-v="A3"]'); await p.goto(URL0 + `#e/${id}/papel`); await p.waitForTimeout(100); await p.evaluate(() => { const d = document.getElementById('pq-mas'); if (d) d.open = true; }).catch(() => {}); await p.click('#pq [data-v="mosaico"]');
           if (await p.isHidden('#pdf-a4')) fallo(`${id}: en A3 no sale «En hojas A4»`); else ok++;
           const pags = await p.evaluate(() => new Promise(ok => { const o = URL.createObjectURL; URL.createObjectURL = b => { b.text().then(t => ok((t.match(/\/Type \/Page /g) || []).length)); URL.createObjectURL = o; return o.call(URL, b); }; document.getElementById('pdf-a4').click(); }));
           if (pags < 2) fallo(`${id}: la plantilla en hojas A4 tiene ${pags} páginas`); else ok++;
@@ -261,11 +261,11 @@ async function axe(p, donde) {
         await p.goto(URL0 + `#e/${id}/papel`); await p.waitForTimeout(100); 
         const hayMod = await p.evaluate(i => !!MODULOS.de(PATS.find(x => x.id === i)).minimo, id);
         if ((await p.$('#pq [data-v="modulo"]') !== null) !== hayMod) fallo(`${id}: «Módulo para calcar» ${hayMod ? 'no sale' : 'sale sin módulo'}`); else ok++;
-        await p.click('#pq [data-v="mosaico"]'); const gu = await p.$$eval('#vista .guias circle', x => x.length);
+        await p.evaluate(() => { const d = document.getElementById('pq-mas'); if (d) d.open = true; }).catch(() => {}); await p.click('#pq [data-v="mosaico"]'); const gu = await p.$$eval('#vista .guias circle', x => x.length);
         await p.uncheck('#pt-guias'); const gu0 = await p.$$eval('#vista .guias circle', x => x.length); await p.check('#pt-guias');
         if (!(gu > 0 && gu0 === 0)) fallo(`${id}: marcas para calcar mal (${gu} rosetas con marcas, ${gu0} sin ellas)`); else ok++;
         for (const q of ['mosaico', 'lapiz', 'dibujo', ...(hayMod ? ['modulo'] : [])]) {
-          await p.click(`#pq [data-v="${q}"]`);
+          await p.evaluate(() => { const d = document.getElementById('pq-mas'); if (d) d.open = true; }).catch(() => {}); await p.click(`#pq [data-v="${q}"]`);
           if (await p.isDisabled('#pdf')) { fallo(`${id}: el botón del PDF (${q}) está desactivado`); continue; }
           const tam = await p.evaluate(() => new Promise(ok => { const o = URL.createObjectURL; URL.createObjectURL = b => { ok(b.size); URL.createObjectURL = o; return o.call(URL, b); }; document.getElementById('pdf').click(); }));
           if (!(tam > 500)) fallo(`${id}: la plantilla en PDF (${q}) sale vacía`); else ok++;

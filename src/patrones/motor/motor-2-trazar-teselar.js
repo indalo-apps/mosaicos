@@ -133,7 +133,7 @@
       if (!boton) return;
       acabado = st.acabado = boton.dataset.acabado;
       // Con lazo, Calcar abre con la plantilla de la cinta; con alicatado, deja la que hubiera salvo la de cinta
-      if (acabado === 'lazo' && !pat.rep) { st.plantilla = 'cinta'; EST.pestPapel = 'exportar'; } else if (st.plantilla === 'cinta') st.plantilla = 'dibujo';
+      if (acabado === 'lazo' && !pat.rep) { st.plantilla = 'cinta'; EST.pestPapel = 'plantilla'; } else if (st.plantilla === 'cinta') st.plantilla = 'dibujo';
       guardar(); pintar(false);
     };
     function pintarCinta(modo) {
@@ -209,7 +209,7 @@
       if (d > 0 && pos === NT()) {
         if (acabado === 'lazo' && !pat.rep) {
           st.plantilla = 'cinta';
-          EST.pestPapel = 'exportar';
+          EST.pestPapel = 'plantilla';
           guardar();
         }
         location.replace('#e/' + pat.id + (suelto(pat) ? '/papel' : '/teselar')); return;

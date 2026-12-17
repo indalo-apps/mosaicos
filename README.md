@@ -6,30 +6,31 @@ App de dibujo geométrico con regla y compás basada en el libro *El Real Alcáz
 
 ## Desde la 3.0: una sola app con todas las colecciones
 
-Mosaicos es ahora la app unificada de patrones geométricos islámicos (plan «Lacería · plan de la app unificada», paso 3). Una sola instalación (`https://indalo-apps.github.io/mosaicos/`), un solo service worker y una sola versión para tres páginas:
+Mosaicos es ahora la app unificada de patrones geométricos islámicos (plan «Lacería · plan de la app unificada», paso 3). Una sola instalación (`https://indalo-apps.github.io/mosaicos/`), un solo service worker y una sola versión para cuatro páginas:
 
 | Página | Colección | Antes | Código |
 | --- | --- | --- | --- |
 | `index.html` | Real Alcázar de Sevilla y la Alhambra | Mosaicos 2.24 | `src/` (`src/js`, `src/css`, `src/cuerpo.html`) |
 | `estrellas.html` | Estrellas de Eric Broug (dos libros) | app Estrellas 2.5 (`indalo-apps/estrellas`) | `src/estrellas/` (datos) y `src/patrones/` (motor común); su README antiguo en `src/estrellas/LEEME.md` |
+| `alicatados.html` | Las etapas de los alicatados del Alcázar y la Alhambra (Tu papel, Trazar, Teselar, Calcar, Pintar y Obra) | — | `src/alicatados/` y el motor común `src/patrones/`; desde la 5.0, también Trazar |
 | `rosetas.html` | Rosetas de Samira Mian (Tutorial Packs) | app Rosetas 1.16 (`indalo-apps/rosetas`) | `src/rosetas/` (datos) y `src/patrones/` (motor común); su README antiguo en `src/rosetas/LEEME.md`; desde la 3.52, 10 patrones (con la estrella de ocho y Bayt Kritliya, pack de diciembre de 2026) |
 
 - La portada de Mosaicos lleva a las cuatro colecciones; desde el inicio de Estrellas y de Rosetas, «‹ Mosaicos» vuelve a la portada.
 - Todo está en `indalo-apps.github.io`, así que los colores y el progreso guardados en las apps viejas siguen (mismas claves).
 - **Kit de dibujo** (`src/dibujo/`, versión 1.1, la de Rosetas 1.14 con `vecinas.js`): una sola copia para Estrellas y Rosetas; la fuente buena es esta. Ver `src/dibujo/LEEME.md`.
 - **Kit de instalar** (`src/js/kit.js`, `src/css/kit.css`): uno solo para las tres páginas.
-- Estrellas y Rosetas siguen en español; el inglés de Mosaicos aún no les llega.
+- Desde la 3.15, Estrellas, Rosetas y los alicatados también están en inglés (`src/patrones/ingles.js` y `ingles-textos.js`).
 - **Motor común (3.1)**: Estrellas y Rosetas usan el mismo código de pantallas, `src/patrones/` (salido de Rosetas 1.16): el motor de pantallas, desde la 3.96 en cinco partes en `src/patrones/motor/` (antes `app.js`: base y pestañas, Trazar y Teselar, Pintar, Tu papel y Calcar, Obra; se juntan en `comun/motor.js`), `caras.js` (mosaico y piezas para colorear, con las figuras enteras), `caras-suelto.js` (piezas de un rosetón suelto), `modulos.js` (módulo mínimo, bloque, «Cómo se forma» y simetrías; las de las losetas de Broug se calculan solas) y `recorte.js` (rosetas en rombo). Cada página define antes su `COLECCION` (`src/estrellas/js/coleccion.js`, `src/rosetas/js/coleccion.js`): nombre, clave de guardado, patrones, libros y textos.
-- **Formato común de patrón**: `borde` (la pieza, `{t:'p', v, z}`), `rep` (red de repetición `v1`, `v2` y, si las hay, `copias` reflejadas), `pieza`, `vista` y `vistaRep`; opcionales `roseta`, `sinRombo` y `carasLoseta`. Los patrones sin `rep` son rosetones sueltos (las siete estrellas de Broug y Chella): tres etapas, sin Teselar. Las losetas de Broug se pasan a este formato al cargar (`ESTRELLAS_COL.convertir`), sin tocar sus datos.
+- **Formato común de patrón**: `borde` (la pieza, `{t:'p', v, z}`), `rep` (red de repetición `v1`, `v2` y, si las hay, `copias` reflejadas), `pieza`, `vista` y `vistaRep`; opcionales `roseta`, `sinRombo` y `carasLoseta`. Los patrones sin `rep` son rosetones sueltos (las siete estrellas de Broug y Chella): cinco etapas (Tu papel, Trazar, Calcar, Pintar y Obra), sin Teselar; los textos de Obra numeran las etapas según el patrón (`renumEt`, 5.8.2). Las losetas de Broug se pasan a este formato al cargar (`ESTRELLAS_COL.convertir`), sin tocar sus datos.
 - Al abrir una loseta de Estrellas guardada con la 3.0 o antes, sus colores pasan a las figuras enteras (cada figura toma el color de la pieza vieja donde cae su centro; lo viejo queda en `coloresV1`) y columnas × filas de Teselar pasan a `tsC`/`tsF`.
-- Pendiente (siguientes pasos del plan): llevar los alicatados del Alcázar y la Alhambra al motor común, un solo «Mis dibujos» y «Seguir donde lo dejaste», e inglés en Estrellas y Rosetas.
+- Hecho: los alicatados del Alcázar y la Alhambra en el motor común (5.0) e inglés en Estrellas y Rosetas (3.15). Pendiente: un solo «Mis dibujos» y «Seguir donde lo dejaste».
 
 
 Desde la versión 2.0 se organiza así (rutas con `#` en el enlace):
 
 - **Inicio** (`#inicio`): seguir donde se dejó, Aprender a trazar, Alicatados del Alcázar y Mis dibujos. El glosario y los ajustes están en la cabecera.
 - **Aprender a trazar** (`#aprender`, cada una en `#c/<id>`): las 23 construcciones básicas de las págs. 164 a 175 (objeto `CONS`), agrupadas, paso a paso. El glosario de la pág. 176 está en `GLOSARIO`, con definiciones propias. Desde la 3.48, 25 de sus 34 términos llevan dibujo (`GLO_IMG` en `src/js/vistas.js`): las piezas y líneas de la rueda, resaltadas sobre un alicatado de la app; el alicatado, el mosaico, la tesela, teselar y la lacería, con alicatados de la app; y los términos de arquitectura y técnica (alfarje, artesonado, armadura, alhanía, qubba, iwán, mocárabe, azulejo de arista, ataujerado, sebka y yesería), con esquemas propios en `src/js/glosario-dibujos.js`. Lo resaltado va en oscuro sobre claro (no depende del color). Prueba: `pruebas/glosario.js`.
-- **Alicatados del Alcázar** (`#alicatados`, cada uno en `#a/<id>/<etapa>`): seis etapas en el orden del trabajo en papel, Tu papel → Trazar → Teselar → Calcar → Pintar → Obra (desde la 3.18, todas menos Trazar en `alicatados.html`).
+- **Alicatados del Alcázar** (`#alicatados`, cada uno en `#a/<id>/<etapa>`): seis etapas en el orden del trabajo en papel, Tu papel → Trazar → Teselar → Calcar → Pintar → Obra (todas en `alicatados.html`: desde la 3.18 todas menos Trazar, y desde la 5.0 también Trazar).
 - **6 · Obra** (3.21, motor común): componer la obra para exponerla (hoja, corte por los centros, marco y aire), su plantilla en PDF, la imagen, las medidas del paspartú y la cartela.
 - **Empezar por la obra** (3.22): en «1 · Tu papel» se elige «Una pieza para aprender» o «Una obra para colgar». Con la obra, la hoja, el corte, el marco y las repeticiones dan el tamaño de la pieza, y esas medidas valen para Trazar, Teselar, Calcar y Pintar.
 - **La obra compuesta** (3.24, `src/patrones/obra-formas.js`): con «Una obra para colgar», la forma del corte (rectángulo, cuadrado, tondo, octógono o arco), el zócalo con remate de almenillas, la cenefa de cinta entrelazada, el díptico y el tríptico y la banda para rotular; y, para decidir antes de empezar, «Verla colgada» (pared a escala y comparación de dos hojas), «Prueba de valores» (la obra en grises y las piezas vecinas de la misma claridad) y «Medidas de control» (ejes de centros y diagonales).
@@ -42,7 +43,7 @@ Con «Carta de acuarela» se pinta con los colores de Van Gogh (Royal Talens), D
 
 Está en español y en inglés (Ajustes › Idioma; «Automático» sigue al idioma del móvil). Los textos en inglés de cada alicatado están en `PAT_EN` y los de la página, en `ES_EN`.
 
-Alicatados (versión 2.1):
+Alicatados de *El Real Alcázar de Sevilla con regla y compás* (colección `alcazar`, `#alicatados`):
 
 | Alicatado | Lugar | Páginas del libro |
 | --- | --- | --- |
@@ -87,7 +88,7 @@ Desde la 2.19, en un paso:
 node herramientas/version.js 3.1 --es "✨ Novedad" "🔧 Otra" --en "✨ What’s new" "🔧 Another"
 ```
 
-Cambia `<meta name="app-version">` en las tres plantillas (src/plantilla.html, src/estrellas/plantilla.html, src/rosetas/plantilla.html), `CACHE` (sw.js) y `NOVEDADES` (src/js/ajustes.js en los dos idiomas; la de español también en Estrellas y Rosetas) y reconstruye las tres páginas. El mensaje del commit empieza por la versión: `v2.20: …`.
+Cambia `<meta name="app-version">` en las cuatro plantillas (src/plantilla.html, src/estrellas/plantilla.html, src/rosetas/plantilla.html, src/alicatados/plantilla.html), `CACHE` (sw.js) y `NOVEDADES` (src/js/novedades.js, una sola lista en los dos idiomas para las cuatro páginas) y reconstruye las páginas. El mensaje del commit empieza por la versión: `v2.20: …`.
 
 Al subir a `main`, GitHub Actions (`.github/workflows/publicar.yml`) pasa todas las pruebas y solo publica si salen bien; si alguna falla, la web sigue con la versión anterior. En Settings › Pages la fuente debe ser «GitHub Actions».
 
@@ -180,8 +181,8 @@ Tipos de letra: Alegreya y Alegreya Sans (Huerta Tipográfica), incluidos en `fo
 - **Pruebas**: `pruebas/con-servidor.js` toma un puerto libre (varios grupos pueden correr a la vez) y pasa la dirección a cada prueba en `BASE` (127.0.0.1) y `BASE_L` (localhost, donde la app registra el service worker). Al final saca un resumen: cuenta los «✗» y el código de salida de cada prueba. Las tarjetas secundarias de las etapas salen plegadas; las pruebas que tocan lo de dentro empiezan con `require('./abrir-plegables')(chromium)`.
 - **Inglés aparte**: `herramientas/construir.js` saca `en-textos.js` (desde `src/patrones/ingles-textos.js`); Estrellas, Rosetas y los alicatados solo lo piden con el idioma en inglés, y `sw.js` lo guarda para usarlo sin conexión.
 - **Un solo `ajustes.js` e `idioma.js`** para Estrellas, Rosetas y los alicatados, en `src/patrones/` (la portada sigue con `src/js/ajustes.js`). Cada colección dice dónde guarda letra y tema con `COLECCION.pref`.
-- **Código común aparte (3.42)**: `herramientas/construir.js` escribe `comun/` (`cabeza.js`, `inicio.js`, `kit.js`, `motor.js`, `ajustes.js`, `estilos.css`) con el código que comparten Estrellas, Rosetas y los alicatados, y en sus plantillas cambia cada `<!--@comun comun/x.js-->` por su `<script src>` (o `<link>`) con `?r=versión`. `sw.js` lo guarda con esa dirección exacta. `index.html` sigue en un solo archivo.
-- **Para terminar la obra (3.42)**: `src/patrones/terminar.js` (`TERMINAR`: plantilla en SVG con la forma de los documentos PDF, mesa de luz y hoja de práctica); el «Paso a paso» y «Lo que necesitas» de Obra, en `src/patrones/app.js` (`caminoObra`, `materialesObra`).
+- **Código común aparte (3.42)**: `herramientas/construir.js` escribe `comun/` (`cabeza.js`, `inicio.js`, `kit.js`, `motor.js`, `libro.js`, `ajustes.js`, `mapa.js`, `novedades.js`, `estilos.css`) con el código que comparten Estrellas, Rosetas y los alicatados, y en sus plantillas cambia cada `<!--@comun comun/x.js-->` por su `<script src>` (o `<link>`) con `?r=versión`. `sw.js` lo guarda con esa dirección exacta. `index.html` sigue en un solo archivo.
+- **Para terminar la obra (3.42)**: `src/patrones/terminar.js` (`TERMINAR`: plantilla en SVG con la forma de los documentos PDF, mesa de luz y hoja de práctica); el «Paso a paso» y «Lo que necesitas» de Obra, en `src/patrones/motor/motor-5-obra.js` (`caminoObra`, `materialesObra`).
 - **Pruebas por tema (3.42)**: `npm run test-obra`, `test-pintar`, `test-pantallas` y `test-auditoria`; en GitHub, siete trabajos en paralelo (`ci-*`).
 - **Copia de seguridad**: `src/js/copia.js` (Ajustes de la portada) guarda en un archivo las claves `laceria-…`, `mosaicos-…`, `alicatados-…`, `estrellas-…` y `rosetas-…` y las fotos de IndexedDB, y las recupera.
 
@@ -192,4 +193,10 @@ Tipos de letra: Alegreya y Alegreya Sans (Huerta Tipográfica), incluidos en `fo
 - **Barra de cuatro apartados (3.94)** en la portada y sus pantallas (`#barra-inf`): Colecciones (`#inicio`), Mis dibujos (`#mis`), Aprender (`#aprende`) y Herramientas (`#herramientas`). Por familias y Saber más, plegados; Estrellas y Rosetas, en lista o cuadrícula (`EST.vistaLista`).
 - **Escala común (3.95)**: radios `--r-xs` a `--r-xl` y letra de 13 px como mínimo; los iconos de trazo (`src/js/iconos.js`) también en enlaces con forma de botón y pestañas.
 - **Técnica (3.96)**: colores guardados también por un punto dentro de cada pieza (`st.ptos`, `porPuntos()`); caché fija `mosaicos-fijos-1` en `sw.js` para letras, miniaturas e iconos; CSS común de las colecciones en `src/css/coleccion.css` (cada colección guarda solo lo suyo); motor en cinco partes.
-- **Pendiente**: llevar Trazar de los alicatados (`index.html`) al motor común (`alicatados.html`).
+- **Hecho en la 5.0**: Trazar de los alicatados ya está en el motor común (`alicatados.html`); en `index.html` el reproductor viejo solo sirve a «Aprender a trazar».
+
+## Desde la 5.8.2
+
+- **Medidas en centímetros** en pantalla (ancho de la cinta, tolerancias, sello, almenas, pauta de la cartela). Los grosores de rotulador siguen en mm, que es como se venden.
+- **Familia fijada a mano** (`familia` en el patrón, `src/patrones/familias.js`) cuando la estrella que da nombre al patrón no es la de su división o su red no es la típica: Al Fahidi (`f8`) y la rueda de doce de la Torre de las Damas (`f6`).
+- **Papel vegetal** en todas las colecciones (antes, «papel cebolla» en unas y «papel vegetal» en otras).

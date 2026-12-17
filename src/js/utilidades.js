@@ -240,8 +240,8 @@ ${S('u-d4', '4', T('Plantilla a tamaño real', 'Actual-size template'), `
 
   function lista() {
     let h = '';
-    const fila = q => { const [id, nm, ne, w, hh] = q, mm = Math.round(w * 10) + ' × ' + Math.round(hh * 10) + ' mm', nombre = en() ? ne : nm;
-      return `<li class="u-it"><span class="u-nom">${esc(nombre)}</span><span class="u-med">${med(w, hh)}</span><span class="u-mm">${mm}</span><button type="button" data-usar="${esc(id)}" data-nom="${esc(nombre)}">${T('Usar', 'Use')}</button>${id[0] === 'u' && /^u\d+$/.test(id) ? `<button type="button" class="u-quitar" data-quitar="${esc(id)}" aria-label="${esc(T('Quitar ', 'Remove ') + nombre)}">${T('Quitar', 'Remove')}</button>` : ''}</li>`; };
+    const fila = q => { const [id, nm, ne, w, hh] = q, nombre = en() ? ne : nm;
+      return `<li class="u-it"><span class="u-nom">${esc(nombre)}</span><span class="u-med">${med(w, hh)}</span><button type="button" data-usar="${esc(id)}" data-nom="${esc(nombre)}">${T('Usar', 'Use')}</button>${id[0] === 'u' && /^u\d+$/.test(id) ? `<button type="button" class="u-quitar" data-quitar="${esc(id)}" aria-label="${esc(T('Quitar ', 'Remove ') + nombre)}">${T('Quitar', 'Remove')}</button>` : ''}</li>`; };
     GRUPOS.forEach(g => { h += `<h3 class="grupo-t">${en() ? g[1][1] : g[1][0]}</h3><ul class="u-lista">${g[2].map(fila).join('')}</ul>`; });
     if (E.mis.length) h += `<h3 class="grupo-t">${T('Mis tamaños', 'My sizes')}</h3><ul class="u-lista">${E.mis.map(q => fila([q.id, q.n, q.n, q.w, q.h])).join('')}</ul>`;
     $('u-lista').innerHTML = h;
@@ -290,7 +290,7 @@ ${S('u-d4', '4', T('Plantilla a tamaño real', 'Actual-size template'), `
       const f = (x, y) => `${nf(x)} cm`, lado = R.lim ? (R.lim === 'ancho' ? T('lo que manda es el ancho', 'the width is what limits it') : T('lo que manda es el alto', 'the height is what limits it')) : '';
       const marcas = (v, max = 12) => v.slice(0, max).map(x => nf(x)).join(' · ') + (v.length > max ? ' …' : '');
       $('u-cres').innerHTML = `<dl class="u-dl">
-        <dt>${T('Módulo', 'Module')}</dt><dd><b>${med(R.mw, R.mh)}</b> (${nf(R.mw * 10, 1)} × ${nf(R.mh * 10, 1)} mm)${lado ? ` · ${lado}` : ''}</dd>
+        <dt>${T('Módulo', 'Module')}</dt><dd><b>${med(R.mw, R.mh)}</b>${lado ? ` · ${lado}` : ''}</dd>
         <dt>${T('Repeticiones', 'Repetitions')}</dt><dd><b>${R.nx} × ${R.ny}</b> = ${R.total} ${T(R.total === 1 ? 'módulo' : 'módulos', R.total === 1 ? 'module' : 'modules')}</dd>
         <dt>${T('Empieza a', 'Start at')}</dt><dd><b>${f(R.x0)}</b> ${T('del borde izquierdo y', 'from the left edge and')} <b>${f(R.y0)}</b> ${T('del borde de arriba', 'from the top edge')}</dd>
         <dt>${T('Sobra', 'Left over')}</dt><dd>${nf(R.sx)} cm ${T('a lo ancho y', 'across and')} ${nf(R.sy)} cm ${T('a lo alto (repartido por igual a cada lado)', 'down (shared equally on each side)')}</dd></dl>

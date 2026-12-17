@@ -315,7 +315,7 @@ for (const f of precache.filter(f => f !== './')) comprobar(fs.existsSync(path.j
     comprobar(/margen/.test(await p.textContent('#cc-res')), `${pg} ${id}: falta el resumen del papel en «Calcar»`);
     await p.goto(URL0 + pg + '#e/' + id + '/colorear'); await p.waitForTimeout(400);
     comprobar(await p.isHidden('#a-papel') && await p.isVisible('#tarj-pintar'), `${pg} ${id}: Pintar sigue con «Siguiente: en papel» o sin consejos de acuarela`);
-    if (id === 'kairuan') { await p.goto(URL0 + pg + '#e/' + id + '/teselar'); await p.waitForTimeout(400); comprobar(/papel cebolla/.test(await p.textContent('#etapa')), 'Teselar sin «con papel cebolla»'); }
+    if (id === 'kairuan') { await p.goto(URL0 + pg + '#e/' + id + '/teselar'); await p.waitForTimeout(400); comprobar(/papel vegetal/.test(await p.textContent('#etapa')), 'Teselar sin «con papel cebolla»'); }
   }
   // 3.11: tandas de pintura en Pintar y plantilla numerada en Calcar (rosetón suelto y mosaico)
   for (const [pg, id] of [['rosetas.html', 'malaga'], ['estrellas.html', 'fez']]) {

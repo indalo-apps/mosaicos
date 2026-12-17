@@ -324,7 +324,7 @@ const LOSETAS = (function () {
   (function () {
     const e = Math.sqrt(3) - 1, h = (1 - e) / Math.sqrt(3);   // donde las líneas de los pasos 3 y 4 llegan al borde; reflejo junto a la esquina
     const esquina = [seg(P(-e, 1), P(-1, 1 - h)), seg(P(-1, e), P(-1 + h, 1))];
-    L.push({ id: 'al-fahidi', libro: 2, n: 14, nivel: 3, nombre: 'Estrella de ocho de Al Fahidi', lugar: 'Barrio histórico de Al Fahidi', ciudad: 'Dubái, Emiratos Árabes Unidos', fecha: 'finales del siglo XIX', div: 12, giro: 90, marco: 'cuadrado', paginas: '72-75',
+    L.push({ id: 'al-fahidi', familia: 'f8', libro: 2, n: 14, nivel: 3, nombre: 'Estrella de ocho de Al Fahidi', lugar: 'Barrio histórico de Al Fahidi', ciudad: 'Dubái, Emiratos Árabes Unidos', fecha: 'finales del siglo XIX', div: 12, giro: 90, marco: 'cuadrado', paginas: '72-75',
       intro: 'Una estrella de ocho puntas en una loseta cuadrada dividida en doce partes. En las esquinas, las cintas forman octógonos.',
       pasos: [
         inicioCuadro(12),
@@ -346,7 +346,7 @@ const LOSETAS = (function () {
     const b = Math.SQRT2 - 1;                                   // donde las líneas del paso 2 llegan al borde: a 1 − b del centro
     const c = 1 - b, a3 = Math.atan2(c, 1) / G.R;               // ángulo de las líneas del paso 3
     const q = a => pol(0.5, a), v = (x, y) => P(0.5 * x, 0.5 * y);
-    L.push({ id: 'mustansiriya', casiIguales: 0.05, libro: 2, n: 15, nivel: 3, nombre: 'Estrella de ocho de Mustansiriya', lugar: 'Madrasa al-Mustansiriya', ciudad: 'Bagdad, Irak', fecha: '1227', div: 8, giro: 90, marco: 'cuadrado', paginas: '76-80',
+    L.push({ id: 'mustansiriya', casiIguales: 0.05, libro: 2, n: 15, nivel: 3, nombre: 'Estrella de ocho de Mustansiriya', lugar: 'Madrasa al-Mustansiriya', ciudad: 'Bagdad, Irak', fecha: '1227-1234', div: 8, giro: 90, marco: 'cuadrado', paginas: '76-80',
       intro: 'Una estrella de ocho puntas rodeada de ocho más pequeñas que se entrelazan con las de las losetas vecinas. Lleva muchas líneas: ve despacio.',
       pasos: [
         inicioCuadro(8),

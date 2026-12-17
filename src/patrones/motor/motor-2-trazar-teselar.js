@@ -403,14 +403,14 @@
             <p style="margin-bottom:0">${FAM.porque}</p>
           </section>
           ${PZ.html}
-          <section class="tarj" id="tarj-cebolla"><h2 style="margin-top:0">Teselar con papel cebolla</h2>
+          <section class="tarj" id="tarj-cebolla"><h2 style="margin-top:0">Teselar con papel vegetal</h2>
             <p style="margin-top:0">En el papel se tesela calcando: no hace falta trazar cada pieza con el compás.</p>
             <ol class="consejos-l">
               <li>Traza una pieza en papel normal y repásala con rotulador fino.</li>
-              <li>Pon encima el papel cebolla, sujétalo con cinta y calca la pieza con sus marcas: una cruz en cada esquina y otra en el centro.</li>
-              <li>Para la pieza de al lado, mueve el papel cebolla hasta que tu pieza quede debajo de ese sitio, con las cruces de las esquinas sobre las ya calcadas, y calca otra vez.${refl ? ' Aquí la de al lado va reflejada: calca una vez la pieza y su reflejo, y repite ese par.' : ''}</li>
+              <li>Pon encima el papel vegetal, sujétalo con cinta y calca la pieza con sus marcas: una cruz en cada esquina y otra en el centro.</li>
+              <li>Para la pieza de al lado, mueve el papel vegetal hasta que tu pieza quede debajo de ese sitio, con las cruces de las esquinas sobre las ya calcadas, y calca otra vez.${refl ? ' Aquí la de al lado va reflejada: calca una vez la pieza y su reflejo, y repite ese par.' : ''}</li>
               <li>Empieza por la pieza del centro y ve hacia fuera: así el error no se acumula en un lado.</li>
-              ${MD.minimo ? '<li>Con el módulo es igual, pero girando el papel cebolla alrededor de la cruz del centro (sujeto con un alfiler) o dándole la vuelta, como en «Cómo se forma».</li>' : ''}
+              ${MD.minimo ? '<li>Con el módulo es igual, pero girando el papel vegetal alrededor de la cruz del centro (sujeto con un alfiler) o dándole la vuelta, como en «Cómo se forma».</li>' : ''}
             </ol>
             <p class="muted" style="margin-bottom:0">Las plantillas del módulo y del mosaico, con las marcas para calcar, están en «Calcar».</p>
           </section>

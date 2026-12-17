@@ -500,7 +500,7 @@ Object.assign(P.damas36,{rw:+(w*P.damas36.k).toFixed(4),ow:0.06,cintas:[11,12],G
 (function(){const s3=Math.sqrt(3),h=s3/2,dE=Math.cos(rad(75))/s3,rc=Math.SQRT2*(1-h),A=2*dE,w=A/4;
 const T37=[[1,0.42264973081,0.5,0.711324865405],[0.105662432703,0.183012701892,0.788675134595,0.366025403784],[0.866025403784,0.866025403784,0.944505905234,0.866025403784],[1,0,0.788675134595,0.366025403784],[0.211324865405,0,0.711324865405,0.5],[0.866025403784,0.07735026919,0.866025403784,0.676556712803],[0.866025403784,-0.07735026919,0.183012701892,0.105662432703],[1,0.810531309018,0.944505905234,0.866025403784],[0.866025403784,0.676556712803,1,0.810531309018]];
 const modulo=()=>simetrizar(T37);
-P.damas37=escalar({id:'damas37',coleccion:'alhambra',num:37,pags:'184 a 187',nombre:'Rueda de doce',lugar:'Torre de las Damas · Alicatado B · El Partal',tipo:'cinta',
+P.damas37=escalar({id:'damas37',familia:'f6',coleccion:'alhambra',num:37,pags:'184 a 187',nombre:'Rueda de doce',lugar:'Torre de las Damas · Alicatado B · El Partal',tipo:'cinta',
   W:2,H:2,
   lineas(){return modulo().map(([x1,y1,x2,y2])=>[x1+1,1-y1,x2+1,1-y2]);},
   clase(Q){const n=Q.length,a=Math.abs(areaD(Q))/this.k/this.k;

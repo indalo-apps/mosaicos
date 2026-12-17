@@ -48,7 +48,7 @@ if (typeof window !== 'undefined') window.COLECCION = {
   patrones: ESTRELLAS_COL.todos(),
   libros: {
     1: { boton: 'Estrellas', h2: 'Las siete estrellas', corto: 'Siete estrellas, de Bagdad a Fez, con regla y compás.', texto: 'Siete estrellas islámicas de Bagdad, El Cairo, Konya, Delhi, Damasco y Fez, paso a paso, con regla y compás. Del libro «Draw Islamic Geometric Star Patterns» de Eric Broug.' },
-    2: { boton: 'Patrones en loseta', h2: 'Patrones en loseta', niveles: true, corto: 'Losetas que se repiten, en tres niveles, con regla y compás.', texto: 'Patrones de al-Ándalus, el Magreb, Egipto, Siria, Turquía, Irán, Irak, la India y Pakistán en losetas que se repiten, paso a paso, con regla y compás, en tres niveles. Del libro «Islamic Geometric Patterns» de Eric Broug.' }
+    2: { boton: 'Patrones en loseta', h2: 'Patrones en loseta', niveles: true, corto: 'Losetas que se repiten, en tres niveles, con regla y compás.', texto: 'Patrones de al-Ándalus, el Magreb, Sicilia, Egipto, Siria, Turquía, Irán, Irak, Afganistán, la India, Pakistán y los Emiratos en losetas que se repiten, paso a paso, con regla y compás, en tres niveles. Del libro «Islamic Geometric Patterns» de Eric Broug.' }
   },
   notaLista: (libro, lista) => libro === 2 && lista.length < 23 ? `<p class="muted mt">Del nivel 3 (difícil) están ${lista.filter(p => p.nivel === 3).length} de los once patrones del libro. Los demás llegarán en las próximas versiones.</p>` : '',
   piezaTxt: p => `Loseta ${p.pieza === 'cuadrado' ? 'cuadrada' : 'hexagonal'}`,
@@ -56,7 +56,7 @@ if (typeof window !== 'undefined') window.COLECCION = {
   credito: p => `Estrellas (libro de Eric Broug${p.paginas ? ', págs. ' + p.paginas : ''})`,
   autor: null, radioDef: 5, dePieza: 'del libro', otroColor: false, rotulosAntes: true,
   consejos: libro => `<li><b>Qué necesitas:</b> compás, regla, lápiz, goma y un rotulador o lápiz de color para el dibujo final.</li>
-        <li><b>Cada dibujo va en el orden del trabajo en papel:</b> eliges tu hoja, lo trazas paso a paso, lo teselas con papel cebolla (en las losetas), lo calcas al papel de acuarela y lo pintas.</li>
+        <li><b>Cada dibujo va en el orden del trabajo en papel:</b> eliges tu hoja, lo trazas paso a paso, lo teselas con papel vegetal (en las losetas), lo calcas al papel de acuarela, lo pintas y, si quieres, lo montas como obra.</li>
         <li><b>Líneas de lápiz y de rotulador:</b> primero se hacen las líneas de construcción, finas y a lápiz; luego se repasan con rotulador los tramos que forman el dibujo.</li>
         <li><b>Todo se hace uniendo cruces:</b> ninguna línea va «a ojo»; siempre va de un cruce a otro. Los cuadraditos marcan los cruces importantes y el círculo con punto, dónde pinchar el compás.</li>
         <li><b>Si no quieres dividir la circunferencia a mano,</b> imprime la plantilla del paso 1 desde «Calcar».</li>

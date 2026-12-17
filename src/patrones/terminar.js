@@ -156,7 +156,7 @@ const TERMINAR = (function () {
             t('En el móvil caben pocos centímetros: para una hoja grande, mejor un iPad, una ventana o las hojas A4.', 'Only a few centimetres fit on a phone: for a large sheet, an iPad, a window or the A4 sheets work better.')
           ]).concat([
             t('Sujeta la hoja con cinta de carrocero, o pon algo de peso en una esquina, para que no se mueva.', 'Hold the sheet with masking tape, or put a weight on a corner, so it does not move.'),
-            t('Mejor papel normal o cebolla: con el de acuarela de 300 g se ve poco; para ese, la ventana.', 'Plain or tracing paper works best: with 300 g watercolour paper you see little; for that, use a window.'),
+            t('Mejor papel normal o vegetal: con el de acuarela de 300 g se ve poco; para ese, la ventana.', 'Plain or tracing paper works best: with 300 g watercolour paper you see little; for that, use a window.'),
             t('<b>🌗 Ver tu calco</b> apaga la luz para ver lo que llevas hecho; otro toque la vuelve a encender.', '<b>🌗 See your tracing</b> turns the light off so you can see what you have drawn; tap again to turn it back on.')
           ]).map(x => `<li>${x}</li>`).join('')}</ul>
           <button type="button" class="ml-b ml-prim" id="ml-ok">${t('Listo', 'Done')}</button>

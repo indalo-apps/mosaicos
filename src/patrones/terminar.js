@@ -19,7 +19,8 @@ const TERMINAR = (function () {
     // 5.6 · Para la mesa de luz: la caja de lo dibujado (sin textos) y las rectas horizontales y verticales (por donde partir)
     const C = [Infinity, Infinity, -Infinity, -Infinity], E = [];
     const ver = (x, y) => { x += ox; y += oy; if (x < C[0]) C[0] = x; if (y < C[1]) C[1] = y; if (x > C[2]) C[2] = x; if (y > C[3]) C[3] = y; };
-    const tr = (g, wmm, rayas) => `stroke="${negro ? '#000' : gris(g)}" stroke-width="${n2(Math.max(0.01, (wmm || 0.25) / 10 * grueso))}"${rayas ? ` stroke-dasharray="${rayas.map(v => n2(v / 10)).join(' ')}"` : ''}`;
+    // 6.4 · Solo las líneas oscuras (las del dibujo) van en negro y con el grosor elegido; las guías, finas y en gris
+    const tr = (g, wmm, rayas) => { const osc = (+g || 0) < 0.5; return `stroke="${negro && osc ? '#000' : gris(g)}" stroke-width="${n2(Math.max(0.01, (wmm || 0.25) / 10 * (osc ? grueso : 1)))}"${rayas ? ` stroke-dasharray="${rayas.map(v => n2(v / 10)).join(' ')}"` : ''}`; };
     return {
       w, h,
       nuevaPagina() { }, recortar(x, y, ww, hh, dx, dy) { ox = dx; oy = dy; }, finRecorte() { ox = 0; oy = 0; },
@@ -76,6 +77,13 @@ const TERMINAR = (function () {
   const SOLAPE = 1;   // cm que se repiten entre una parte y la siguiente: ahí se casa la hoja con lo ya calcado
   const MODELOS = [['ipad', 51.97, 'iPad, iPad Air o iPad Pro', 'iPad, iPad Air or iPad Pro'], ['mini', 64.17, 'iPad mini', 'iPad mini'],
     ['iphone', 60.37, 'iPhone 12 o posterior', 'iPhone 12 or later'], ['iphone2', 64.17, 'iPhone SE, 11 o XR', 'iPhone SE, 11 or XR']];
+  // 6.4 · Grosor de la línea en tres niveles: [multiplicador, texto]; las líneas finales van a 0,45 mm × el multiplicador
+  const LINEA = { fina: [1.1, 'fina · 0,5 mm', 'fine · 0.5 mm'], media: [1.8, 'media · 0,8 mm', 'medium · 0.8 mm'], gruesa: [2.7, 'gruesa · 1,2 mm', 'thick · 1.2 mm'] };
+  // 6.4 · Lo que lleva calcado una plantilla en la mesa de luz (por su id): { hechas, total } o null
+  function progreso(id) {
+    const p = (leer().partes || {})[String(id).slice(0, 80)]; if (!p || !p.firma) return null;
+    const m = /^(\d+)x(\d+)/.exec(p.firma); return { hechas: (p.hechas || []).length, total: m ? +m[1] * +m[2] : 0 };
+  }
   const esTableta = () => matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) >= 700;
   // Dónde partir un largo L en n trozos de como mucho m cm: en trozos iguales, pero llevando cada corte a una recta del dibujo
   // (borde de pieza) si hay una cerca y los trozos siguen cabiendo
@@ -98,9 +106,13 @@ const TERMINAR = (function () {
   }
   function mesaLuz(o) {
     const ant = document.activeElement, st = leer(), clave = String(o.id || o.titulo).slice(0, 80);
-    let grueso = st.grueso !== false, bloq = false, cal = !st.pxcm || !st.vistoConsejos, luz = true, sinBarra = false, rotar = null;
+    let linea = LINEA[st.linea] ? st.linea : st.grueso === false ? 'fina' : 'media', bloq = false, cal = !st.pxcm || !st.vistoConsejos, luz = true, sinBarra = false, rotar = null;
     // 5.7 · «Solo las líneas finales» (sin guías), paso a paso (de la construcción a las líneas finales) y «solo el centro» (una pantalla)
-    let finales = !!o.finales && !!st.finales, porPasos = false, soloCentro = false, tarjeta = !!st.tarjeta;
+    // 6.4 · De partida, solo las líneas finales (las guías, si se piden, finas y grises); «Solo una zona» de n × n piezas (o.zonas)
+    let finales = !!o.finales && st.finales !== false, porPasos = false, soloCentro = false, zonaP = null, tarjeta = !!st.tarjeta, modelo = st.modelo || null;
+    // Sin aparato guardado: el que corresponde a la estimación (dos aparatos tienen la misma medida: se elige por el tipo de pantalla)
+    if (!modelo) { const e = +st.pxcm || estimar(), tab = esTableta(); const m = MODELOS.find(([id, v]) => Math.abs(v - e) < 0.05 && (tab ? /^(ipad|mini)$/ : /^iphone/).test(id)); modelo = m ? m[0] : null; }
+    const estilo = () => ({ grueso: LINEA[linea][0], negro: true }), txtLinea = () => t(`Línea ${LINEA[linea][1]}`, `Line ${LINEA[linea][2]}`);
     const cap = document.createElement('div');
     cap.className = 'ml'; cap.setAttribute('role', 'dialog'); cap.setAttribute('aria-modal', 'true'); cap.setAttribute('aria-label', t('Mesa de luz', 'Light table'));
     const fsOk = !!(cap.requestFullscreen || cap.webkitRequestFullscreen);
@@ -112,12 +124,15 @@ const TERMINAR = (function () {
         <button type="button" class="ml-b" id="ml-luz" aria-pressed="false">🌗 ${t('Ver tu calco', 'See your tracing')}</button>
         <button type="button" class="ml-b" id="ml-mapa">▦ ${t('Partes', 'Parts')}</button>
         <button type="button" class="ml-b" id="ml-hecha" aria-pressed="false">✓ ${t('Parte hecha', 'Part done')}</button>
-        ${fsOk ? `<button type="button" class="ml-b" id="ml-fs" aria-pressed="false">⛶ ${t('Pantalla completa', 'Full screen')}</button>` : ''}
+        <button type="button" class="ml-b" id="ml-op" aria-expanded="false" aria-controls="ml-opc">⚙ ${t('Opciones', 'Options')}</button>
+        <div class="ml-opc" id="ml-opc" hidden>
         ${o.pasos ? `<button type="button" class="ml-b" id="ml-pas" aria-pressed="false">👣 ${t('Paso a paso', 'Step by step')}</button>` : ''}
         ${o.finales ? `<button type="button" class="ml-b" id="ml-fin" aria-pressed="${finales}">${t('Solo las líneas finales', 'Final lines only')}</button>` : ''}
-        <button type="button" class="ml-b" id="ml-gr" aria-pressed="${grueso}">${t('Líneas gruesas', 'Thick lines')}</button>
+        <button type="button" class="ml-b" id="ml-gr"></button>
         <button type="button" class="ml-b" id="ml-rot" aria-pressed="false">↻ ${t('Girar el dibujo', 'Turn the drawing')}</button>
+        ${fsOk ? `<button type="button" class="ml-b" id="ml-fs" aria-pressed="false">⛶ ${t('Pantalla completa', 'Full screen')}</button>` : ''}
         <button type="button" class="ml-b" id="ml-cal">📏 ${t('Escala y consejos', 'Scale and tips')}</button>
+        </div>
         <p class="ml-pos" id="ml-pos" aria-live="polite"></p>
       </div>
       <div class="ml-mover" id="ml-mover">
@@ -132,9 +147,14 @@ const TERMINAR = (function () {
         <h2>${t('Partes del dibujo', 'Parts of the drawing')}</h2>
         <p id="ml-mapa-t"></p>
         <div class="ml-rejilla" id="ml-rej" role="group" aria-label="${t('Partes', 'Parts')}"></div>
-        <div class="ml-cal-b" role="group" aria-label="${t('Qué calcar', 'What to trace')}" id="ml-zon"><button type="button" class="ml-b" data-z="todo" aria-pressed="true">${t('Todo el dibujo', 'The whole drawing')}</button><button type="button" class="ml-b" data-z="centro" aria-pressed="false">${t('Solo el centro (una pantalla), para practicar', 'Only the centre (one screen), to practise')}</button></div>
+        <div class="ml-cal-b" role="group" aria-label="${t('Qué calcar', 'What to trace')}" id="ml-zon"><button type="button" class="ml-b" data-z="todo" aria-pressed="true">${t('Todo el dibujo', 'The whole drawing')}</button><button type="button" class="ml-b" data-z="centro" aria-pressed="false">${t('Solo el centro (una pantalla), para practicar', 'Only the centre (one screen), to practise')}</button>${(o.zonas || []).map((z, i) => `<button type="button" class="ml-b" data-z="${i}" aria-pressed="false">${escX(t('Solo', 'Only'))} ${escX(z.nombre.charAt(0).toLowerCase() + z.nombre.slice(1))}, ${escX(t('para practicar', 'to practise'))}</button>`).join('')}</div>
         <p class="ml-nota" id="ml-esq"></p>
         <div class="ml-cal-b"><button type="button" class="ml-b" id="ml-borrar">${t('Quitar las ✓', 'Clear the ✓')}</button><button type="button" class="ml-b ml-prim" id="ml-mapa-ok">${t('Volver al dibujo', 'Back to the drawing')}</button></div>
+      </div></div>
+      <div class="ml-cal" id="ml-acab" hidden><div class="ml-cal-in">
+        <h2>${t('Calcado entero', 'All traced')}</h2>
+        <p id="ml-acab-t"></p>
+        <div class="ml-cal-b"><button type="button" class="ml-b" id="ml-acab-seg">${t('Seguir aquí', 'Stay here')}</button><button type="button" class="ml-b ml-prim" id="ml-acab-ok">${t('Comprobar ›', 'Check ›')}</button></div>
       </div></div>
       <div class="ml-cal" id="ml-calp" hidden>
         <div class="ml-cal-in">
@@ -166,7 +186,7 @@ const TERMINAR = (function () {
     const $ = id => cap.querySelector('#' + id), zona = $('ml-zona'), hoja = $('ml-hoja');
     let k = pxcm();
     // El dibujo se hace una vez: su caja (más medio centímetro) es lo que se enseña, sin el margen del papel
-    const d = docSVG(o.w, o.h); d.estilo({ grueso: grueso ? 2.2 : 1, negro: grueso }); o.dibujar(d);
+    const d = docSVG(o.w, o.h); d.estilo(estilo()); o.dibujar(d);
     const cj = d.caja(), PAD = 0.6;
     const Zt = cj ? { x0: Math.max(0, cj.x0 - PAD), y0: Math.max(0, cj.y0 - PAD), x1: Math.min(o.w, cj.x1 + PAD), y1: Math.min(o.h, cj.y1 + PAD) } : { x0: 0, y0: 0, x1: o.w, y1: o.h };
     let Z = Zt, ZW = Z.x1 - Z.x0, ZH = Z.y1 - Z.y0;
@@ -174,7 +194,7 @@ const TERMINAR = (function () {
     let cuerpo = d.cuerpo(), paso = 0;
     // Lo que se ve: la plantilla, solo las líneas finales o el paso de ahora (la zona y las partes no cambian)
     const rehacer = () => {
-      const est = { grueso: grueso ? 2.2 : 1, negro: grueso }, d2 = docSVG(o.w, o.h); d2.estilo(est);
+      const est = estilo(), d2 = docSVG(o.w, o.h); d2.estilo(est);
       if (porPasos) o.pasos.dibujar(d2, paso, est); else if (finales) o.finales(d2); else o.dibujar(d2);
       cuerpo = d2.cuerpo();
     };
@@ -189,11 +209,13 @@ const TERMINAR = (function () {
     function calcular(mantener) {
       const [vw, vh] = vista();
       // Solo el centro: lo que cabe en una pantalla, alrededor del centro del dibujo (una sola parte)
-      if (soloCentro) { const cx = (Zt.x0 + Zt.x1) / 2, cy = (Zt.y0 + Zt.y1) / 2, w = Math.min(Zt.x1 - Zt.x0, vw - 0.2), h = Math.min(Zt.y1 - Zt.y0, vh - 0.2); Z = { x0: cx - w / 2, y0: cy - h / 2, x1: cx + w / 2, y1: cy + h / 2 }; }
+      if (zonaP === 'centro') { const cx = (Zt.x0 + Zt.x1) / 2, cy = (Zt.y0 + Zt.y1) / 2, w = Math.min(Zt.x1 - Zt.x0, vw - 0.2), h = Math.min(Zt.y1 - Zt.y0, vh - 0.2); Z = { x0: cx - w / 2, y0: cy - h / 2, x1: cx + w / 2, y1: cy + h / 2 }; }
+      else if (zonaP !== null) { const c = o.zonas[zonaP].caja; Z = { x0: Math.max(0, c.x0 - 0.3), y0: Math.max(0, c.y0 - 0.3), x1: Math.min(o.w, c.x1 + 0.3), y1: Math.min(o.h, c.y1 + 0.3) }; }
       else Z = Zt;
+      soloCentro = zonaP !== null;
       ZW = Z.x1 - Z.x0; ZH = Z.y1 - Z.y0;
       const A = plan(false, vw, vh), B = plan(true, vw, vh);
-      const r = soloCentro ? false : rotar !== null ? rotar : (partes.rotMano ? !!partes.rot : B.nu * B.nv < A.nu * A.nv);   // girado a mano: se respeta; si no, lo que dé menos partes
+      const r = zonaP === 'centro' ? false : rotar !== null ? rotar : (partes.rotMano ? !!partes.rot : B.nu * B.nv < A.nu * A.nv);   // girado a mano: se respeta; si no, lo que dé menos partes
       // Mantener el sitio (al girar el aparato o cambiar la ventana): el centro de lo que se veía, en cm del papel
       let centro = null;
       if (mantener && P) { const u = (P.cu[cur[0]] + P.cu[cur[0] + 1]) / 2, v = (P.cv[cur[1]] + P.cv[cur[1] + 1]) / 2; centro = P.r ? { x: Z.x0 + v, y: Z.y1 - u } : { x: Z.x0 + u, y: Z.y0 + v }; }
@@ -201,7 +223,7 @@ const TERMINAR = (function () {
       const firma = `${P.nu}x${P.nv}r${+P.r}${soloCentro ? 'c' : ''}`;
       if (!soloCentro && partes.firma !== firma) { if (partes.firma) partes.hechas = []; partes.firma = firma; partes.rot = P.r; }
       if (centro) { const u = P.r ? Z.y1 - centro.y : centro.x - Z.x0, v = P.r ? centro.x - Z.x0 : centro.y - Z.y0; cur = [Math.max(0, P.cu.findIndex((c, i) => i < P.nu && u <= P.cu[i + 1])), Math.max(0, P.cv.findIndex((c, i) => i < P.nv && v <= P.cv[i + 1]))]; }
-      else if (soloCentro) cur = [0, 0];
+      else if (soloCentro) cur = [Math.floor((P.nu - 1) / 2), Math.floor((P.nv - 1) / 2)];
       else if (partes.ult && partes.firma === firma) cur = partes.ult.slice();
       else cur = [Math.floor((P.nu - 1) / 2), Math.floor((P.nv - 1) / 2)];   // la primera vez, la parte del centro: por ahí se empieza
       cur = [Math.min(cur[0], P.nu - 1), Math.min(cur[1], P.nv - 1)];
@@ -217,8 +239,7 @@ const TERMINAR = (function () {
       let reg = '';
       for (let x = 5; x < o.w; x += 5) for (let y = 5; y < o.h; y += 5) if (x > Z.x0 && x < Z.x1 && y > Z.y0 && y < Z.y1) reg += `<path d="M${x - 0.3} ${y}h0.6M${x} ${y - 0.3}v0.6" stroke="#b3261e" stroke-width="0.03"/>`;
       // La franja que se repite (casar la hoja aquí), el final de la parte y las marcas de las esquinas del dibujo
-      const banda = (x, y, w, h, vert) => `<rect x="${n2(x)}" y="${n2(y)}" width="${n2(w)}" height="${n2(h)}" fill="url(#ml-rayas)" stroke="#555" stroke-width="0.03" stroke-dasharray="0.25 0.15"/>` +
-        `<text x="${n2(vert ? x + w / 2 : x + 3)}" y="${n2(vert ? y + 3 : y + h / 2)}" font-size="0.32" fill="#333" ${vert ? `transform="rotate(90 ${n2(x + w / 2)} ${n2(y + 3)})" ` : ''}dominant-baseline="central" font-family="system-ui, sans-serif">${escX(t('Casa aquí la hoja con lo ya calcado', 'Line up the sheet with what you have traced here'))}</text>`;
+      const banda = (x, y, w, h) => `<rect x="${n2(x)}" y="${n2(y)}" width="${n2(w)}" height="${n2(h)}" fill="url(#ml-rayas)" stroke="#555" stroke-width="0.03" stroke-dasharray="0.25 0.15"><title>${escX(t('Casa aquí la hoja con lo ya calcado', 'Line up the sheet with what you have traced here'))}</title></rect>`;
       let sobre = '';
       if (i > 0) sobre += banda(cu[i] - SOLAPE, inicio(j, cv), SOLAPE, Math.min(vh, TV), true);
       if (j > 0) sobre += banda(inicio(i, cu), cv[j] - SOLAPE, Math.min(vw, TW), SOLAPE, false);
@@ -237,12 +258,13 @@ const TERMINAR = (function () {
       $('ml-hecha').hidden = n <= 1 || soloCentro;
       const gira = P.otro.gira.nu * P.otro.gira.nv;
       $('ml-pos').textContent = (n > 1 ? t(`Parte ${nombre(i, j)} de ${n} (${P.nv} × ${P.nu})${hecha ? ' · ✓ hecha' : ''} · ${partes.hechas.length} de ${n} hechas`, `Part ${nombre(i, j)} of ${n} (${P.nv} × ${P.nu})${hecha ? ' · ✓ done' : ''} · ${partes.hechas.length} of ${n} done`) : t('El dibujo cabe entero', 'The whole drawing fits')) +
+        (i > 0 || j > 0 ? t(' · Casa la hoja con lo ya calcado en la franja a rayas', ' · Line up the sheet with your tracing on the hatched strip') : '') +
         (gira < n ? t(` · Gira la pantalla: ${gira === 1 ? 'cabe entero' : gira + ' partes'}`, ` · Turn the screen: ${gira === 1 ? 'it all fits' : gira + ' parts'}`) : '');
       $('ml-mover').hidden = n <= 1 || sinBarra;
       cap.querySelectorAll('#ml-mover [data-m]').forEach(b => { const m = b.dataset.m; b.disabled = m === 'izq' ? i === 0 : m === 'der' ? i === P.nu - 1 : m === 'arr' ? j === 0 : j === P.nv - 1; });
       if (!soloCentro) { partes.ult = cur.slice(); guardarPartes(); }
       if (o.pasos) { $('ml-pasos').hidden = !porPasos || sinBarra; $('ml-pt').textContent = t(`${paso + 1} de ${o.pasos.titulos.length} · `, `${paso + 1} of ${o.pasos.titulos.length} · `) + o.pasos.titulos[paso]; $('ml-pa').disabled = paso === 0; $('ml-ps').disabled = paso === o.pasos.titulos.length - 1; }
-      if (soloCentro) $('ml-pos').textContent = t('Solo el centro, para practicar (en «Partes», «Todo el dibujo» vuelve a todo)', 'Only the centre, to practise (in “Parts”, “The whole drawing” goes back to all of it)');
+      if (soloCentro) $('ml-pos').textContent = (zonaP === 'centro' ? t('Solo el centro, para practicar', 'Only the centre, to practise') : `${o.zonas[zonaP].nombre}, ${t('para practicar', 'to practise')}`) + (n > 1 ? t(` · parte ${nombre(i, j)} de ${n}`, ` · part ${nombre(i, j)} of ${n}`) : '') + t(' (en «Partes», «Todo el dibujo» vuelve a todo)', ' (in “Parts”, “The whole drawing” goes back to all of it)');
     }
     const ir = (i, j) => { cur = [Math.max(0, Math.min(P.nu - 1, i)), Math.max(0, Math.min(P.nv - 1, j))]; pintar(); };
     $('ml-mover').onclick = e => { const b = e.target.closest('[data-m]'); if (!b) return; const m = b.dataset.m, [i, j] = cur; ir(i + (m === 'der') - (m === 'izq'), j + (m === 'aba') - (m === 'arr')); };
@@ -253,8 +275,11 @@ const TERMINAR = (function () {
       h.push(nm);
       const todas = []; for (let j = 0; j < P.nv; j++) for (let i = 0; i < P.nu; i++) todas.push([i, j]);
       const k0 = todas.findIndex(([i, j]) => i === cur[0] && j === cur[1]), sig = [...todas.slice(k0 + 1), ...todas.slice(0, k0)].find(([i, j]) => !h.includes(nombre(i, j)));
-      if (sig) ir(...sig); else pintar();
+      if (sig) ir(...sig); else { pintar(); acabado(true); }
     };
+    const acabado = si => { $('ml-acab').hidden = !si; if (si) { const n = P.nu * P.nv; $('ml-acab-t').textContent = t(`Has marcado las ${n} partes. Quita la hoja con cuidado y compruébala antes de pintar.`, `You have marked all ${n} parts. Lift the sheet carefully and check it before painting.`); $('ml-acab-ok').focus(); } else $('ml-hecha').focus(); };
+    $('ml-acab-seg').onclick = () => acabado(false);
+    $('ml-acab-ok').onclick = () => { cerrar(); if (o.alTerminar) o.alTerminar(); };
     // El mapa de partes
     const verMapa = si => {
       $('ml-mapap').hidden = !si;
@@ -290,12 +315,16 @@ const TERMINAR = (function () {
     let toque = null;
     zona.addEventListener('pointerdown', e => { toque = [e.clientX, e.clientY]; });
     zona.addEventListener('pointerup', e => { if (toque && Math.hypot(e.clientX - toque[0], e.clientY - toque[1]) < 10) { sinBarra = !sinBarra; cap.classList.toggle('ml-sinbarra', sinBarra); $('ml-mover').hidden = sinBarra || P.nu * P.nv <= 1; if (o.pasos) $('ml-pasos').hidden = !porPasos || sinBarra; } toque = null; });
-    $('ml-gr').onclick = () => { grueso = !grueso; guardarM({ grueso }); $('ml-gr').setAttribute('aria-pressed', String(grueso)); rehacer(); pintar(); };
+    const verGr = () => { $('ml-gr').textContent = txtLinea(); };
+    $('ml-gr').onclick = () => { const L = Object.keys(LINEA); linea = L[(L.indexOf(linea) + 1) % L.length]; guardarM({ linea }); verGr(); rehacer(); pintar(); };
+    verGr();
+    const opciones = si => { $('ml-opc').hidden = !si; $('ml-op').setAttribute('aria-expanded', String(si)); };
+    $('ml-op').onclick = () => opciones($('ml-opc').hidden);
     if (o.finales) $('ml-fin').onclick = () => { finales = !finales; guardarM({ finales }); $('ml-fin').setAttribute('aria-pressed', String(finales)); rehacer(); pintar(); };
     const verPasos = si => { porPasos = si; $('ml-pas').setAttribute('aria-pressed', String(si)); rehacer(); pintar(); };
     const irPaso = k => { if (!porPasos) return; paso = Math.max(0, Math.min(o.pasos.titulos.length - 1, k)); partes.paso = paso; rehacer(); pintar(); };
     if (o.pasos) { paso = Math.min(+partes.paso || 0, o.pasos.titulos.length - 1); $('ml-pas').onclick = () => verPasos(!porPasos); $('ml-pa').onclick = () => irPaso(paso - 1); $('ml-ps').onclick = () => irPaso(paso + 1); }
-    $('ml-zon').onclick = e => { const b = e.target.closest('[data-z]'); if (!b) return; soloCentro = b.dataset.z === 'centro'; cap.querySelectorAll('#ml-zon [data-z]').forEach(x => x.setAttribute('aria-pressed', String(x === b))); calcular(false); verMapa(true); };
+    $('ml-zon').onclick = e => { const b = e.target.closest('[data-z]'); if (!b) return; zonaP = b.dataset.z === 'todo' ? null : b.dataset.z === 'centro' ? 'centro' : +b.dataset.z; cap.querySelectorAll('#ml-zon [data-z]').forEach(x => x.setAttribute('aria-pressed', String(x === b))); calcular(false); verMapa(true); };
     $('ml-rot').onclick = () => { rotar = !P.r; partes.rot = rotar; partes.rotMano = true; calcular(true); };
     // Pantalla completa (en el iPad quita las barras de Safari: cabe más dibujo)
     const enFs = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
@@ -305,18 +334,18 @@ const TERMINAR = (function () {
     // Escala por modelo o con regla
     const verCal = () => { $('ml-b5').style.width = Math.round(5 * k) + 'px'; $('ml-tj').style.width = Math.round(8.56 * k) + 'px'; $('ml-tj').style.height = Math.round(5.398 * k) + 'px';
       $('ml-b5').hidden = tarjeta; $('ml-tj').hidden = !tarjeta; $('ml-cn').textContent = tarjeta ? t('Pon la tarjeta sobre el rectángulo, en la esquina de arriba a la izquierda, y ajusta hasta que mida lo mismo.', 'Put the card on the rectangle, in the top left corner, and adjust until they match.') : t('Pon la regla junto a la barra negra: tiene que medir 5 cm.', 'Put the ruler along the black bar: it must be 5 cm.');
-      cap.querySelectorAll('#ml-con [data-c]').forEach(b => b.setAttribute('aria-pressed', String((b.dataset.c === 'tarjeta') === tarjeta))); $('ml-v').textContent = `${String(Math.round(k * 10) / 10).replace('.', ',')} px/cm`; cap.querySelectorAll('[data-mod]').forEach(b => b.setAttribute('aria-pressed', String(Math.abs(MODELOS.find(m => m[0] === b.dataset.mod)[1] - k) < 0.05))); };
-    const abrirCal = si => { cal = si; $('ml-calp').hidden = !si; if (si) { verCal(); $('ml-ok').focus(); } else { guardarM({ pxcm: +k.toFixed(2), vistoConsejos: true }); calcular(true); $('ml-cal').focus(); } };
+      cap.querySelectorAll('#ml-con [data-c]').forEach(b => b.setAttribute('aria-pressed', String((b.dataset.c === 'tarjeta') === tarjeta))); $('ml-v').textContent = `${String(Math.round(k * 10) / 10).replace('.', ',')} px/cm`; cap.querySelectorAll('[data-mod]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.mod === modelo && Math.abs(MODELOS.find(m => m[0] === b.dataset.mod)[1] - k) < 0.05))); };
+    const abrirCal = si => { cal = si; $('ml-calp').hidden = !si; if (si) { verCal(); $('ml-ok').focus(); } else { guardarM({ pxcm: +k.toFixed(2), vistoConsejos: true, modelo }); calcular(true); $('ml-cal').focus(); } };
     $('ml-con').onclick = e => { const b = e.target.closest('[data-c]'); if (!b) return; tarjeta = b.dataset.c === 'tarjeta'; guardarM({ tarjeta }); verCal(); };
-    $('ml-mod').onclick = e => { const b = e.target.closest('[data-mod]'); if (!b) return; k = MODELOS.find(m => m[0] === b.dataset.mod)[1]; verCal(); };
+    $('ml-mod').onclick = e => { const b = e.target.closest('[data-mod]'); if (!b) return; modelo = b.dataset.mod; k = MODELOS.find(m => m[0] === b.dataset.mod)[1]; verCal(); };
     [['ml-m10', -1], ['ml-m1', -0.1], ['ml-p1', 0.1], ['ml-p10', 1]].forEach(([id, dd]) => { $(id).onclick = () => { k = Math.max(15, Math.min(200, k + dd)); verCal(); }; });
     $('ml-cal').onclick = () => abrirCal(true); $('ml-ok').onclick = () => abrirCal(false);
     const cambio = () => { if (P) calcular(true); };
-    const cerrar = () => { fs(false); encender(false); document.removeEventListener('keydown', tecla, true); document.removeEventListener('visibilitychange', vis); removeEventListener('resize', cambio); document.removeEventListener('fullscreenchange', alFs); document.removeEventListener('webkitfullscreenchange', alFs); cap.remove(); document.documentElement.classList.remove('ml-abierta'); if (ant && ant.focus) ant.focus(); };
+    const cerrar = () => { fs(false); encender(false); document.removeEventListener('keydown', tecla, true); document.removeEventListener('visibilitychange', vis); removeEventListener('resize', cambio); document.removeEventListener('fullscreenchange', alFs); document.removeEventListener('webkitfullscreenchange', alFs); cap.remove(); document.documentElement.classList.remove('ml-abierta'); if (ant && ant.focus) ant.focus(); if (o.alCerrar) o.alCerrar(); };
     const tecla = e => {
-      if (e.key === 'Escape') { e.preventDefault(); if (cal) abrirCal(false); else if (!$('ml-mapap').hidden) verMapa(false); else if (bloq) bloquear(false); else cerrar(); return; }
+      if (e.key === 'Escape') { e.preventDefault(); if (!$('ml-acab').hidden) acabado(false); else if (cal) abrirCal(false); else if (!$('ml-mapap').hidden) verMapa(false); else if (bloq) bloquear(false); else cerrar(); return; }
       if (e.key === 'Tab') { const F = [...cap.querySelectorAll('button:not([hidden]), [tabindex="0"]')].filter(x => x.offsetParent !== null && !x.closest('[hidden]') && !x.disabled); if (!F.length) return; const i = F.indexOf(document.activeElement); if (e.shiftKey && i <= 0) { e.preventDefault(); F[F.length - 1].focus(); } else if (!e.shiftKey && i === F.length - 1) { e.preventDefault(); F[0].focus(); } return; }
-      if (cal || !$('ml-mapap').hidden || /^(INPUT|TEXTAREA)$/.test((e.target || {}).tagName || '')) return;
+      if (cal || !$('ml-mapap').hidden || !$('ml-acab').hidden || /^(INPUT|TEXTAREA)$/.test((e.target || {}).tagName || '')) return;
       // Teclado (Magic Keyboard): flechas, de parte en parte; L, la luz; B, bloquear
       const fl = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
       if (fl && !bloq) { e.preventDefault(); ir(cur[0] + fl[0], cur[1] + fl[1]); }
@@ -359,5 +388,5 @@ const TERMINAR = (function () {
     return doc.blob();
   }
 
-  return { docSVG, mesaLuz, practica, pxcm, estimar };
+  return { docSVG, mesaLuz, practica, pxcm, estimar, progreso };
 })();

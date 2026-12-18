@@ -9,7 +9,7 @@
     proyecto: ['Decide qué vas a hacer, en qué papel y cómo la vas a terminar. Las demás etapas usan lo que elijas aquí.', 'Decide what you will make, on which paper and how you will finish it. The other stages use what you choose here.'],
     trazar: ['Dibuja el patrón con regla y compás, paso a paso.', 'Draw the pattern with ruler and compass, step by step.'],
     teselar: ['Repite la pieza con papel vegetal hasta formar el mosaico.', 'Repeat the piece with tracing paper until it forms the mosaic.'],
-    papel: ['Pasa el dibujo a la hoja buena: imprime la plantilla y cálcala.', 'Move the drawing to the good sheet: print the template and trace it.'],
+    papel: ['Pasa el dibujo a la hoja buena: elige cómo calcarlo y sigue su orden.', 'Move the drawing to the good sheet: choose how to trace it and follow its order.'],
     colorear: ['Elige los colores y pinta.', 'Choose the colours and paint.'],
     terminar: ['Hazle una foto, guárdala y, si quieres, compártela.', 'Take a photo of it, save it and share it if you like.'],
     enmarcar: ['Compra el material, enmarca la obra, prepara su cartela y cuélgala.', 'Buy the materials, frame the work, make its label and hang it.']

@@ -311,7 +311,7 @@ for (const f of precache.filter(f => f !== './')) comprobar(fs.existsSync(path.j
     const vis = () => p.evaluate(() => ['pp', 'pt', 'lista', 'pq-m', 'pie-sig'].filter(i => { const e = document.getElementById(i); return e && e.offsetParent !== null; }).join(','));
     const v1 = await vis(); comprobar(v1 === (id === 'fez' ? 'pp,lista,pie-sig' : 'pp,pt,lista,pie-sig'), `${pg} ${id}: en «Empezar» se ve ${v1}`); // 3.17: las medidas también en Tu papel
     await p.goto(URL0 + pg + '#e/' + id + '/papel'); await p.waitForTimeout(400);
-    const v2 = await vis(); comprobar(v2 === 'lista,pq-m,pie-sig', `${pg} ${id}: en «Calcar» se ve ${v2}`);
+    const v2 = await vis(); comprobar(/pie-sig/.test(v2) && !/lista/.test(v2), `${pg} ${id}: en «Calcar» se ve ${v2} (6.4: «Medidas para dibujarla» solo en Empezar)`);
     comprobar(/margen/.test(await p.textContent('#cc-res')), `${pg} ${id}: falta el resumen del papel en «Calcar»`);
     await p.goto(URL0 + pg + '#e/' + id + '/colorear'); await p.waitForTimeout(400);
     comprobar(await p.isHidden('#a-papel') && await p.isVisible('#tarj-pintar'), `${pg} ${id}: Pintar sigue con «Siguiente: en papel» o sin consejos de acuarela`);

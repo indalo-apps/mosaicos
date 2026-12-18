@@ -25,7 +25,7 @@ let mal = 0; const ok = (c, m) => { console.log((c ? '✓ ' : '✗ ') + m); if (
   ok(await p.evaluate(() => { const s = JSON.parse(localStorage.getItem('alicatados-v1') || '{}'); return !!(s.p && s.p.toledanos && s.p.toledanos.tiempo && s.p.toledanos.tiempo.ses === 1); }), 'el tiempo se guarda por dibujo (una sesión)');
   // 2 · Calcar: el PDF justo debajo de las plantillas principales
   await p.goto(BASE + 'alicatados.html#e/toledanos/papel'); await p.waitForTimeout(1200);
-  ok(await p.evaluate(() => document.getElementById('pq-m').nextElementSibling.contains(document.getElementById('pdf'))), 'Calcar: «Descargar el PDF» después de «Para calcar · Lámina final · Para contraluz»');
+  ok(await p.evaluate(() => { const m = document.getElementById('pq-m'), d = document.getElementById('pdf'), mas = document.getElementById('pq-mas'); return !!(m.compareDocumentPosition(d) & 4) && !!(d.compareDocumentPosition(mas) & 4) && !mas.contains(d); }), 'Calcar: «Descargar el PDF» después de las plantillas principales y sus opciones, y antes de «Más plantillas» (6.4)');
   // 9 · Acuarela: el pincel dentro de cada color de la mezcla
   await p.goto(BASE + 'alicatados.html#e/toledanos/colorear'); await p.waitForTimeout(1200);
   ok(await p.evaluate(() => document.querySelectorAll('#mezcla li .pincel-en').length >= 3 && document.getElementById('tarj-pincel').hidden), 'Acuarela: mezcla y pincel en una sola lista');

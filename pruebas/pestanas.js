@@ -25,11 +25,11 @@ const AXE = fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
     await p.evaluate(() => localStorage.clear()).catch(() => {});
     // Calcar
     await ir(u + '/papel'); let e = await estado();
-    ok(e.tabs.join() === 'Plantilla,Cómo calcar,Comprobar' && e.vis.join() === 'plantilla', `${n} · Calcar: Plantilla, Cómo calcar y Comprobar (6.0), empieza en Plantilla`);
+    ok(e.tabs.join() === 'Método,Plantilla,Comprobar' && e.vis.join() === 'calcar', `${n} · Calcar: Método, Plantilla y Comprobar (6.4), empieza en Método`);
     ok(e.sueltas === 0, `${n} · Calcar: ninguna tarjeta con título fuera de las pestañas`);
-    ok(tiene(e.tarj.plantilla, 'Plantilla a tamaño real') && tiene(e.tarj.calcar, 'Cómo vas a calcar') && tiene(e.tarj.calcar, 'Orden para calcar') && tiene(e.tarj.comprobar, 'Compara tu dibujo') && tiene(e.tarj.comprobar, 'Medidas para dibujarla') && !tiene(e.tarj.plantilla, 'Paquete para vender'), `${n} · Calcar: la plantilla, cómo calcar y comprobar (5.7; el paquete de Etsy, en Obra)`);
+    ok(tiene(e.tarj.plantilla, 'Plantilla a tamaño real') && tiene(e.tarj.calcar, 'Cómo vas a calcar') && tiene(e.tarj.calcar, 'Orden para calcar') && tiene(e.tarj.comprobar, 'Compara tu dibujo') && tiene(e.tarj.comprobar, 'Medidas de control') && !tiene(e.tarj.comprobar, 'Medidas para dibujarla') && !tiene(e.tarj.plantilla, 'Paquete para vender'), `${n} · Calcar: la plantilla, cómo calcar y comprobar (5.7; el paquete de Etsy, en Obra)`);
     ok(await p.isVisible('#pie-sig') && await p.isVisible('#pdf-luz'), `${n} · Calcar: «Siguiente: Pintar» (pie común, 6.0) y «Calcar en la pantalla» a la vista desde la primera pestaña`);
-    ok(await p.evaluate(() => { const r = document.getElementById('cc-res'), pn = document.getElementById('pp-plantilla'); return !!r && pn.contains(r) && pn.firstElementChild.contains(r) && r.getBoundingClientRect().height > 0; }), `${n} · Calcar: el resumen del papel, el primero de Plantilla (3.92: las pestañas, pegadas al dibujo)`);
+    ok(await p.evaluate(() => { const r = document.getElementById('cc-res'), pn = document.getElementById('pp-calcar'); return !!r && pn.contains(r) && pn.firstElementChild.contains(r) && r.getBoundingClientRect().height > 0; }), `${n} · Calcar: el resumen del papel, el primero de Método (3.92: las pestañas, pegadas al dibujo)`);
     ok(e.alto < 3000, `${n} · Calcar mide ${e.alto} px en Plantilla`);
     // 6.0 · La última etapa, con una pieza, es «Terminar»: Fotos, Verla y Exportar; el marco, la hoja y la cartela de pared no salen
     await ir(u + '/obra'); e = await estado();
@@ -103,7 +103,7 @@ const AXE = fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
   const en = await q.evaluate(() => [...document.querySelectorAll('.pp-pest [role=tab]')].map(x => x.textContent).join());
   await q.goto(U + 'rosetas.html#e/malaga/papel'); await q.waitForTimeout(1500);
   const en2 = await q.evaluate(() => [...document.querySelectorAll('.pp-pest [role=tab]')].map(x => x.textContent).join());
-  ok(en === 'Photos,See it,Export' && en2 === 'Template,How to trace,Check', `En inglés: ${en} · ${en2}`);
+  ok(en === 'Photos,See it,Export' && en2 === 'Method,Template,Check', `En inglés: ${en} · ${en2}`);
 
   ok(!errs.length, 'Sin errores en la página' + (errs.length ? ': ' + errs.slice(0, 3).join(' | ') : ''));
   await b.close(); process.exit(mal ? 1 : 0);

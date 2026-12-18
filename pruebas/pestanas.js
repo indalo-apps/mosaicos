@@ -73,6 +73,7 @@ const AXE = fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
   } else ok(false, 'Tu marco no tiene propuestas');
   await ir('alicatados.html#e/zaguan/obra');
   { const e = await estado(); ok(e.tabs.join() === 'Material,Verla,Exponer,Exportar' && await p.evaluate(() => document.getElementById('et-obra').textContent.includes('Enmarcar')), `Con una obra, la última etapa es «Enmarcar»: Material, Verla, Exponer y Exportar (${e.tabs.join()})`);
+    await p.evaluate(() => { const d = document.querySelector('#prog details'); if (d && !d.open) d.querySelector('summary').click(); }); await p.waitForTimeout(100);   // 6.3: «Tu obra» va plegada en una línea
     ok(tiene(e.tarj.camino, 'Lo que necesitas') && !(await p.$('#cm-lista')) && await p.isVisible('#prog .ob-arriba-l [data-cm="firmar"]'), 'Enmarcar: la lista de material; los doce pasos, arriba y por etapas (aquí, firmar)'); }
   ok(!!(await p.$('#ob-res')) && !!(await p.$('#ob-editar')) && !!(await p.$('#ob-medidas')), 'Con el plan de obra, «Tu obra» en Obra lleva al diseño y a las medidas');
   await p.click('#ob-medidas'); await p.waitForTimeout(900);

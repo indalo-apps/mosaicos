@@ -37,8 +37,9 @@
     // 6.2 · En el móvil se lee el nombre de la etapa («‹ Empezar», «Teselar ›»), para no confundirlo con «‹ Anterior» de los pasos de Trazar
     nav.innerHTML = `${ant ? `<button type="button" id="pie-ant" data-ir="${ant[0]}">‹ <span class="pie-pal">${esc(tx('Anterior', 'Back'))}: </span><span class="pie-nom">${esc(nombreEtapa(ant[0], pat))}</span></button>` : '<span></span>'}
       <label class="fila pie-hecho"><input type="checkbox" id="pie-hecho"${marcado ? ' checked' : ''}> ${esc(tx('Hecho', 'Done'))}<span class="sr-only">: ${esc(nombreEtapa(etapa, pat))}</span></label>
-      ${sig ? `<button type="button" class="prim" id="pie-sig" data-ir="${sig[0]}"><span class="pie-pal">${esc(tx('Siguiente', 'Next'))}: </span><span class="pie-nom">${esc(nombreEtapa(sig[0], pat))}</span> ›</button>` : '<span></span>'}`;
+      ${sig ? `<button type="button" class="prim" id="pie-sig" data-ir="${sig[0]}"><span class="pie-pal">${esc(tx('Siguiente', 'Next'))}: </span><span class="pie-nom">${esc(nombreEtapa(sig[0], pat))}</span> ›</button>` : parecido(pat) ? `<button type="button" class="prim" id="pie-otro"><span class="pie-pal">${esc(tx('Siguiente', 'Next'))}: </span><span class="pie-nom">${esc(tx('Otro patrón', 'Another pattern'))}</span> ›</button>` : '<span></span>'}`;
     $('etapa').after(nav);
+    { const o = $('pie-otro'); if (o) o.onclick = () => irParecido(pat); }   // 6.3 · la última etapa no se queda sin «Siguiente»
     nav.onclick = e => { const b = e.target.closest('[data-ir]'); if (!b) return; history.replaceState(null, '', '#e/' + pat.id + '/' + b.dataset.ir); verEstrella(pat, b.dataset.ir); scrollTo(0, 0); const t = $('et-' + b.dataset.ir); if (t) t.focus({ preventScroll: true }); };
     $('pie-hecho').onchange = e => {
       const v = e.target.checked; s.hechoEt = s.hechoEt || {}; if (v) s.hechoEt[etapa] = 1; else delete s.hechoEt[etapa];
@@ -80,9 +81,12 @@
     const st = PP(pat.id), hecho = st.camino = st.camino || {};
     const pinta = () => {
       const n = CAMINO.filter(c => hecho[c[0]]).length, aqui = CAMINO.filter(c => CAMINO_ET[c[0]] === etapa), sig = CAMINO.find(c => !hecho[c[0]]);
-      pr.innerHTML = `<span class="ob-arriba-t" id="ob-arriba-t">${esc(n === CAMINO.length ? tx('¡Obra terminada! Los doce pasos hechos.', 'Work finished! All twelve steps done.') : tx(`Tu obra: ${n} de ${CAMINO.length} pasos hechos`, `Your work: ${n} of ${CAMINO.length} steps done`) + (sig ? tx(` · ahora: ${sig[1]}`, ` · now: ${sig[2]}`) : ''))}</span>
-        <progress max="${CAMINO.length}" value="${n}" aria-labelledby="ob-arriba-t"></progress>
-        ${aqui.length ? `<ul class="ob-arriba-l" aria-label="${esc(tx('Pasos de la obra en esta etapa', 'Steps of the work in this stage'))}">${aqui.map(c => `<li><label class="fila"><input type="checkbox" data-cm="${c[0]}"${hecho[c[0]] ? ' checked' : ''}> <span><b>${esc(tx(c[1], c[2]))}</b> <span class="muted">${esc(tx(c[3], c[4]))}</span></span></label></li>`).join('')}</ul>` : ''}`;
+      // 6.3 · Plegada en una línea («Tu obra · 1 de 12 ▾»): ocupaba unos 180 px encima del dibujo en cada etapa. Se recuerda abierta o cerrada.
+      const ab = pr.querySelector('details') ? pr.querySelector('details').open : !!EST.obArribaAb;
+      pr.innerHTML = `<details class="ob-arriba-d"${ab ? ' open' : ''}><summary><span class="ob-arriba-t" id="ob-arriba-t">${esc(n === CAMINO.length ? tx('¡Obra terminada! Los doce pasos hechos.', 'Work finished! All twelve steps done.') : tx(`Tu obra: ${n} de ${CAMINO.length} pasos hechos`, `Your work: ${n} of ${CAMINO.length} steps done`) + (sig ? tx(` · ahora: ${sig[1]}`, ` · now: ${sig[2]}`) : ''))}</span>
+        <progress max="${CAMINO.length}" value="${n}" aria-labelledby="ob-arriba-t"></progress></summary>
+        ${aqui.length ? `<ul class="ob-arriba-l" aria-label="${esc(tx('Pasos de la obra en esta etapa', 'Steps of the work in this stage'))}">${aqui.map(c => `<li><label class="fila"><input type="checkbox" data-cm="${c[0]}"${hecho[c[0]] ? ' checked' : ''}> <span><b>${esc(tx(c[1], c[2]))}</b> <span class="muted">${esc(tx(c[3], c[4]))}</span></span></label></li>`).join('')}</ul>` : ''}</details>`;
+      pr.querySelector('details').addEventListener('toggle', e => { if (EST.obArribaAb !== e.target.open) { EST.obArribaAb = e.target.open; guardar(); } });
     };
     pr.classList.add('ob-arriba'); pr.removeAttribute('role'); pinta();
     pr.onchange = e => { const c = e.target.closest('[data-cm]'); if (!c) return; if (c.checked) hecho[c.dataset.cm] = new Date().toISOString().slice(0, 10); else delete hecho[c.dataset.cm]; guardar(); pinta(); const v = pr.querySelector(`[data-cm="${c.dataset.cm}"]`); if (v) v.focus(); anunciar($('ob-arriba-t').textContent); };
@@ -182,15 +186,22 @@
   const tiempoMs = T => T.ms + (T.desde ? Math.max(0, Date.now() - T.desde) : 0);
   const durCrono = ms => { const m = Math.round(ms / 60000), h = Math.floor(m / 60); return h ? tx(`${h} h ${m % 60} min`, `${h} h ${m % 60} min`) : tx(`${m} min`, `${m} min`); };
   let cronoInt = null;
+  addEventListener('hashchange', () => { if (!/^#e\//.test(location.hash)) { const c = document.getElementById('crono'); if (c) c.remove(); } });
   function cronometro(pat, etapa) {
-    if (!['trazar', 'teselar', 'papel', 'colorear', 'obra'].includes(etapa) || $('crono')) return;
-    const q = $('que-haces'); if (!q) return;
-    q.insertAdjacentHTML('afterend', `<div class="crono" id="crono"><button type="button" id="crono-b" aria-pressed="false"></button><span class="muted" id="crono-t" aria-live="off"></span></div>`);
+    // 6.3 · El reloj va en la cabecera, junto a la casa, como un botón pequeño con el tiempo (antes, una fila entera en cada etapa)
+    { const v = $('crono'); if (v) v.remove(); }
+    if (!['trazar', 'teselar', 'papel', 'colorear', 'obra'].includes(etapa)) return;
+    const ancla = $('btn-casa') || $('btn-glo') || $('btn-ajustes'); if (!ancla) return;
+    const ICO = '<svg class="crono-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="13" r="7.5"/><path d="M12 9v4.2l2.6 1.6M9.5 2.8h5"/></svg>';
+    ancla.insertAdjacentHTML('beforebegin', `<div class="crono" id="crono"><button type="button" class="crono-b" id="crono-b" aria-pressed="false" aria-describedby="crono-t">${ICO}<span class="crono-n" id="crono-n"></span></button><span class="sr-only" id="crono-t" aria-live="off"></span></div>`);
     const pinta = () => {
       const T = tiempoDe(pat), b = $('crono-b'); if (!b) { clearInterval(cronoInt); cronoInt = null; return; }
       b.setAttribute('aria-pressed', String(!!T.desde));
-      b.textContent = T.desde ? '⏸ ' + tx('Parar el reloj', 'Stop the clock') : '⏱ ' + tx('Contar el tiempo', 'Time my work');
-      const ms = tiempoMs(T); $('crono-t').textContent = ms >= 60000 ? tx(`${durCrono(ms)} en este dibujo${T.ses ? ` · ${T.ses} ${T.ses === 1 ? 'sesión' : 'sesiones'}` : ''}`, `${durCrono(ms)} on this drawing${T.ses ? ` · ${T.ses} ${T.ses === 1 ? 'session' : 'sessions'}` : ''}`) : (T.desde ? tx('contando…', 'timing…') : '');
+      const ms = tiempoMs(T);
+      b.setAttribute('aria-label', T.desde ? tx('Parar el reloj', 'Stop the clock') : tx('Contar el tiempo', 'Time my work'));
+      b.title = b.getAttribute('aria-label');
+      $('crono-n').textContent = ms >= 60000 ? durCrono(ms) : T.desde ? '0 min' : '';
+      $('crono-t').textContent = ms >= 60000 ? tx(`${durCrono(ms)} en este dibujo${T.ses ? ` · ${T.ses} ${T.ses === 1 ? 'sesión' : 'sesiones'}` : ''}`, `${durCrono(ms)} on this drawing${T.ses ? ` · ${T.ses} ${T.ses === 1 ? 'session' : 'sessions'}` : ''}`) : (T.desde ? tx('contando…', 'timing…') : '');
     };
     $('crono-b').onclick = () => {
       const T = tiempoDe(pat);
@@ -219,12 +230,33 @@
       const f = ficha(), L = leerDiario();
       L.unshift(Object.assign({ t: Date.now(), pag: COL.pagina, id: pat.id, nombre: pat.nombre, col: COL.nombre, obra: !!planObra(pat), nota: $('diario-nota').value.trim(), sello: $('diario-sello').checked }, f));
       try { localStorage.setItem(DIARIO, JSON.stringify(L.slice(0, 300))); $('diario-msg').textContent = tx('Guardado en el diario. Lo ves en «Mis dibujos».', 'Saved to the diary. You can see it in «My drawings».'); $('diario-nota').value = ''; }
-      catch (e) { $('diario-msg').textContent = tx('No se ha podido guardar (¿memoria llena?).', 'Could not save (storage full?).'); }
-      res();
+      catch (e) { $('diario-msg').textContent = tx('No se ha podido guardar (¿memoria llena?).', 'Could not save (storage full?).'); res(); return; }
+      res(); obraTerminada(pat, L[0]);
     };
   }
+  // 6.3 · «Otro patrón parecido»: de la misma colección y libro, con la misma dificultad si se puede; el siguiente en la lista
+  function parecido(pat) {
+    const L = PATS.filter(p => (p.libro || 1) === (pat.libro || 1)), i = L.findIndex(p => p.id === pat.id); if (L.length < 2) return null;
+    const nivel = p => p.nivel || p.dificultad || 0, orden = [...L.slice(i + 1), ...L.slice(0, Math.max(0, i))];
+    return orden.find(p => nivel(p) === nivel(pat)) || orden[0] || null;
+  }
+  function irParecido(pat) { const q = parecido(pat); if (!q) return; location.hash = '#e/' + q.id + '/' + entrada(q); }
+  // 6.3 · Al guardar en el diario, Terminar acaba: «Obra terminada» con la última foto, el sello, el tiempo y otro patrón para seguir
+  async function obraTerminada(pat, d) {
+    const sec = $('diario-tarj'); if (!sec || !d) return;
+    const q = parecido(pat), fe = new Date(d.t).toLocaleDateString(tx('es-ES', 'en-GB'), { day: 'numeric', month: 'long', year: 'numeric' });
+    let foto = null; try { if (typeof FOTOS !== 'undefined') { const F = await FOTOS.lista({ pag: COL.pagina, id: pat.id }); foto = F.length ? F[F.length - 1] : null; } } catch (e) { }
+    let fin = $('fin-obra'); if (!fin) { sec.insertAdjacentHTML('beforebegin', '<section class="tarj fin-obra" id="fin-obra" tabindex="-1"></section>'); fin = $('fin-obra'); }
+    fin.innerHTML = `<h2 style="margin-top:0">${tx('Obra terminada', 'Work finished')}</h2>
+            ${foto ? `<img class="fin-foto" src="${URL.createObjectURL(foto.blob)}" alt="${esc(tx('Tu foto de', 'Your photo of') + ' ' + pat.nombre)}">` : `<p class="muted" style="margin:0 0 8px">${tx('Sin foto todavía: hazle una en «Tu dibujo en fotos».', 'No photo yet: take one in «Your drawing in photos».')}</p>`}
+            <ul class="diario-res">${[[tx('Fecha', 'Date'), fe], [tx('Tiempo', 'Time'), d.ms >= 60000 ? durCrono(d.ms) : tx('sin contar', 'not timed')], [tx('Papel', 'Paper'), d.papel || '—'], [tx('Paleta', 'Palette'), d.paleta || '—'], [tx('Sello del estudio', 'Studio stamp'), d.sello ? tx('Sí', 'Yes') : tx('No', 'No')]].map(([a, b]) => `<li><span>${esc(a)}</span> <b>${esc(b)}</b></li>`).join('')}</ul>
+            ${d.nota ? `<p style="margin:8px 0 0">${esc(d.nota)}</p>` : ''}
+            <div class="ops mt">${q ? `<button type="button" class="prim" id="fin-otro">${tx('Otro patrón parecido', 'Another similar pattern')}: ${esc(q.nombre)} ›</button>` : ''}<a class="btn" href="index.html#mis">${tx('Ver en «Mis dibujos»', 'See in «My drawings»')}</a></div>`;
+    const b = $('fin-otro'); if (b) b.onclick = () => irParecido(pat);
+    fin.focus({ preventScroll: true }); fin.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  }
   function rematarEtapa(pat, etapa, ET) {
-    queHaces(pat, etapa); navViejas(); pieEtapa(pat, etapa, ET); pasosObraArriba(pat, etapa); cronometro(pat, etapa);
+    queHaces(pat, etapa); navViejas(); pieEtapa(pat, etapa, ET); pasosObraArriba(pat, etapa); cronometro(pat, etapa); pulirEtapa(pat, etapa);
     // 6.2 · Terminar (una pieza): «Tu dibujo en fotos» es lo que pide la etapa: abierto y antes de la invitación a la obra
     if (etapa === 'obra' && !planObra(pat)) { const ft = $('fotos-tarj'), d = ft && ft.querySelector('details.plegable'), pu = $('ob-propuesta'); if (d) d.open = true; if (ft && pu && pu.parentElement === ft.parentElement) ft.after(pu); }
   }

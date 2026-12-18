@@ -54,10 +54,19 @@ const COPIA = (function () {
   }
   // ¿Toca avisar? Hay algo tuyo (más de 2 KB guardados) y nunca se ha hecho copia o la última tiene más de 30 días;
   // «Ahora no» lo calla 14 días
+  // 6.3 · Y no el primer día: hace falta alguna etapa hecha (o una entrada del diario) o una semana desde que se empezó a usar
+  const PRIMER = 'mosaicos-primer-uso';
+  function avanzado() {
+    try {
+      const h = JSON.parse(localStorage.getItem('mosaicos-hecho-v1') || '{}') || {}; if (Object.values(h).some(x => x && (x.t || x.p))) return true;
+      const d = localStorage.getItem('mosaicos-diario-v1'); if (d && d.length > 2) return true;
+      return claves().some(k => /"hechoEt":\{"\w/.test(localStorage.getItem(k) || ''));
+    } catch (e) { return false; }
+  }
   function toca() {
     if (peso() < 2048) return false;
-    const DIA = 864e5, ahora = Date.now(), u = Date.parse(ultima()) || 0; let n = 0; try { n = +localStorage.getItem(NOAHORA) || 0; } catch (e) { }
-    return ahora - u > 30 * DIA && ahora > n;
+    const DIA = 864e5, ahora = Date.now(), u = Date.parse(ultima()) || 0; let n = 0, p = 0; try { n = +localStorage.getItem(NOAHORA) || 0; p = +localStorage.getItem(PRIMER) || 0; if (!p) localStorage.setItem(PRIMER, String(p = ahora)); } catch (e) { }
+    return ahora - u > 30 * DIA && ahora > n && (avanzado() || ahora - p > 7 * DIA);
   }
   const noAhora = () => { try { localStorage.setItem(NOAHORA, String(Date.now() + 14 * 864e5)); } catch (e) { } };
   // Que el navegador no borre los datos por falta de espacio o por no abrir la app en un tiempo (Safari), si lo permite

@@ -27,7 +27,7 @@ const AXE = fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
     ok(e.tabs.every(x => x.c && x.ti === (x.s === 'true' ? 0 : -1)) && e.tabs.filter(x => x.s === 'true').length === 1, `${n}: una sola pestaña elegida y en el orden del tabulador`);
     ok(e.vis.join() === 'pp-paletas', `${n}: empieza en Paletas`);
     ok(e.sueltas === 0, `${n}: ninguna tarjeta queda fuera de las pestañas`);
-    ok(/^Paletas/.test(e.tarj['pp-paletas'][0]) && !e.tarj['pp-paletas'].some(x => /^Guardar imagen/.test(x)) && /^Afinar los colores/.test(e.tarj['pp-mas'][0]) && e.tarj['pp-mas'].some(x => /^Guardar imagen/.test(x)) && !e.tarj['pp-paletas'].some(x => /^Afinar/.test(x)) && e.tarj['pp-pincel'].length === 1 && /^Retocar/.test(e.tarj['pp-pincel'][0]), `${n}: Paletas en Colores; afinar los colores y Guardar imagen en Más (6.0); en Retocar, solo el pincel (${e.tarj['pp-paletas']} · ${e.tarj['pp-pincel']})`);
+    ok(/^Paletas/.test(e.tarj['pp-paletas'][0]) && !e.tarj['pp-paletas'].some(x => /^Guardar imagen/.test(x)) && /^Prueba de valores/.test(e.tarj['pp-mas'][0]) && /^Afinar los colores/.test(e.tarj['pp-mas'][1]) && e.tarj['pp-mas'].some(x => /^Guardar imagen/.test(x)) && !e.tarj['pp-paletas'].some(x => /^Afinar/.test(x)) && e.tarj['pp-pincel'].length === 1 && /^Retocar/.test(e.tarj['pp-pincel'][0]), `${n}: Paletas en Colores; la prueba de valores (6.3), afinar los colores y Guardar imagen en Más (6.0); en Retocar, solo el pincel (${e.tarj['pp-paletas']} · ${e.tarj['pp-pincel']})`);
     ok(/^Carta de acuarela/.test(e.tarj['pp-plan'][0]) && /^Cuánta mezcla/.test(e.tarj['pp-plan'][1]), `${n}: carta y mezclas, lo primero de En papel`);
     ok(['Tandas de pintura', 'Al pintar con acuarela'].every(t => e.tarj['pp-plan'].some(x => x.startsWith(t))) && /Tu dibujo en fotos/.test(e.tarj['pp-mas'].slice(-1)[0]) && !e.tarj['pp-plan'].some(x => /Tu dibujo en fotos/.test(x)), `${n}: tandas y consejos en Acuarela; las fotos, al final de «Más» (6.2)`);
     // 3.81 · Una sola lista para pintar: las tandas llevan la parte de cada color y «Orden para pintar» no sale aparte
@@ -62,9 +62,16 @@ const AXE = fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
   await p.reload(); await p.waitForTimeout(900);
   ok((await estado()).vis.join() === 'pp-mas', 'Al volver a Pintar, se abre la última pestaña');
 
-  // Al tocar una pieza del dibujo se pasa a Pincel
-  await p.evaluate(() => document.querySelector('#dib .cara[data-i]').dispatchEvent(new MouseEvent('click', { bubbles: true }))); await p.waitForTimeout(200);
-  ok((await estado()).vis.join() === 'pp-pincel' && await p.isVisible('#muestras'), 'Al tocar una pieza, salen el pincel y sus colores');
+  // 6.3 · Al tocar una pieza sale la bandeja de colores junto al dibujo (sin cambiar de pestaña) y no se pinta hasta elegir el color
+  const f0 = await p.evaluate(() => document.querySelector('#dib .cara[data-i="0"]').getAttribute('fill'));
+  await p.evaluate(() => document.querySelector('#dib .cara[data-i="0"]').dispatchEvent(new MouseEvent('click', { bubbles: true }))); await p.waitForTimeout(200);
+  ok((await estado()).vis.join() === 'pp-mas' && await p.isVisible('#bandeja') && /Elige el color/.test(await p.textContent('#bandeja-t')) && await p.evaluate(() => document.querySelector('#dib .cara[data-i="0"]').getAttribute('fill')) === f0,
+    'Al tocar una pieza: la bandeja de colores, en la misma pestaña, y la pieza sin pintar todavía');
+  ok(await p.evaluate(() => document.querySelectorAll('#dib .m-choque').length) === 0, 'Al tocar, sin marcas de choques por todo el mosaico');
+  const cB = await p.evaluate(() => [...document.querySelectorAll('#bandeja-c [data-c]')].map(b => b.dataset.c).find(c => c.toLowerCase() !== (document.querySelector('#dib .cara[data-i="0"]').getAttribute('fill') || '').toLowerCase()));
+  await p.click(`#bandeja-c [data-c="${cB}"]`); await p.waitForTimeout(200);
+  ok(((await p.evaluate(() => document.querySelector('#dib .cara[data-i="0"]').getAttribute('fill'))) || '').toLowerCase() === cB.toLowerCase() && /toca las piezas/.test(await p.textContent('#bandeja-t')), 'Al elegir el color en la bandeja se pinta la pieza tocada; la bandeja sigue abierta con el pincel');
+  ok(await p.evaluate(() => document.querySelectorAll('#dib .m-choque').length) <= 1, 'Si choca, el borde a rayas sale solo en la pieza tocada');
   // 3.72 · Tocar otra vez la misma pieza le quita el color; un tercer toque la vuelve a pintar
   const toque = () => p.evaluate(() => { document.querySelector('#dib .cara[data-i="0"]').dispatchEvent(new MouseEvent('click', { bubbles: true })); });
   const color0 = () => p.evaluate(() => { const c = document.querySelector('#dib .cara[data-i="0"]'); return c.getAttribute('fill') || c.style.fill || ''; });

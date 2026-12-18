@@ -14,7 +14,7 @@ comp(ACUARELA.nombreLibre('#2F7D5B', [['Verde', '#2f7d5b']]) === 'Verde', 'mayú
   for (const idioma of ['es', 'en']) {
     const p = await b.newPage({ viewport: { width: 390, height: 844 }, locale: idioma === 'en' ? 'en-US' : 'es-ES', acceptDownloads: true });
     const errores = []; p.on('pageerror', e => errores.push(e.message));
-    await p.addInitScript(i => { if (!sessionStorage.getItem('ini')) { localStorage.clear(); localStorage.setItem('laceria-pref-v1', JSON.stringify({ idioma: i })); sessionStorage.setItem('ini', '1'); } }, idioma);
+    await p.addInitScript(i => { if (!sessionStorage.getItem('ini')) { localStorage.clear(); localStorage.setItem('laceria-pref-v1', JSON.stringify({ idioma: i })); sessionStorage.setItem('ini', '1'); localStorage.setItem('mosaicos-obra-todo', '1'); /* 6.3: los cuatro pasos de la obra, juntos */ } }, idioma);
     for (const [pg, id] of [['alicatados.html', 'felipe'], ['estrellas.html', 'kairuan'], ['estrellas.html', 'fez'], ['rosetas.html', 'malaga']]) {
       await p.goto(U + pg + '#e/' + id + '/obra'); await p.waitForSelector('.ob-dib', { timeout: 8000 }).catch(() => {});
       comp(await p.isVisible('.ob-dib'), `${pg} ${id}: no se ve la obra`);

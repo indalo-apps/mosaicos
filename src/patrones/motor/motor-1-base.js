@@ -21,7 +21,7 @@
   const leerResumen = () => { try { const r = JSON.parse(localStorage.getItem(RESUMEN) || '{}'); return r && typeof r === 'object' ? r : {}; } catch (e) { return {}; } };
   function resumir(ultimo) {
     const R = leerResumen(); R.dib = R.dib || {};
-    R.dib[COL.pagina] = PATS.filter(p => EST.p[p.id]).map(p => { const s = EST.p[p.id]; return { id: p.id, nombre: p.nombre, col: !!(s.colores && Object.keys(s.colores).length) && JSON.stringify(s.colores) !== s.colorAuto /* 3.17: los colores de partida no cuentan como dibujo tuyo */, traz: !!s.trazada, pap: !!s.enPapel }; }).filter(x => x.col || x.traz || x.pap);
+    R.dib[COL.pagina] = PATS.filter(p => EST.p[p.id]).map(p => { const s = EST.p[p.id]; return { id: p.id, nombre: p.nombre, col: !!(s.colores && Object.keys(s.colores).length) && JSON.stringify(s.colores) !== s.colorAuto /* 3.17: los colores de partida no cuentan como dibujo tuyo */, traz: !!s.trazada, pap: !!s.enPapel, ...(s.versiones && s.versiones.length ? { ver: s.versiones.length + 1 } : {}) }; }).filter(x => x.col || x.traz || x.pap || x.ver);   // 6.3: y cuántas versiones tiene
     if (ultimo) R.ultimo = Object.assign({ pag: COL.pagina, coleccion: COL.nombre, t: Date.now() }, ultimo);
     try { localStorage.setItem(RESUMEN, JSON.stringify(R)); } catch (e) { }
   }
@@ -386,9 +386,9 @@
       ${u ? `<a class="seguir" href="#e/${u.id}/${EST.ultimo.etapa}">${mini(u)}<span><small>Seguir donde lo dejaste</small><b>${esc(u.nombre)}</b> · ${ETAPA[EST.ultimo.etapa] || 'Trazar'}${EST.ultimo.etapa === 'trazar' && PP(u.id).paso ? `, paso ${PP(u.id).paso} de ${u.pasos.length + (u.cintaTrazado && PP(u.id).acabado === 'lazo' ? 2 : 0)}` : ''}</span></a>` : ''}
       ${LB ? `<div class="libros-sel mt" role="group" aria-label="Libro">${Object.keys(LB).map(Number).map(k => `<button data-libro="${k}" aria-pressed="${k === libro}"><span class="lb-n">${LB[k].boton}</span><span class="lb-c">${PATS.filter(p => (p.libro || 1) === k).length} patrones</span></button>`).join('')}</div>` : ''}
       <div class="ops vista-lista" role="group" aria-label="${tx('Ver la lista como', 'Show the list as')}"><button data-vl="lista" aria-pressed="${EST.vistaLista !== 'cuadricula'}">☰ ${tx('Lista', 'List')}</button><button data-vl="cuadricula" aria-pressed="${EST.vistaLista === 'cuadricula'}">▦ ${tx('Cuadrícula', 'Grid')}</button></div>
-      ${grupos.map(([tit, gr]) => `<h2>${tit}</h2>
+      ${grupos.map(([tit, gr]) => `<h2${COL.deMosaicos && grupos.length === 1 ? ' class="sr-only"' : ''}>${tit}</h2>
       <ul class="galeria${EST.vistaLista === 'cuadricula' ? ' cuadricula' : ''}">${gr.map(p => `<li><a class="tarjeta" href="#e/${p.id}/${entrada(p)}">${mini(p)}<span><b>${esc(p.nombre)}</b><span class="lugar">${esc(p.lugar)}, ${esc(p.ciudad)}</span>
-        <span class="datos">${COL.deMosaicos ? `<span>${esc(forma(p))}</span>` : dif(p)}${p.cintaTrazado ? '<span class="tambien-lazo"><svg class="ic-l" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="9" cy="12" r="5.5"/><path d="M13.2 8.4A5.5 5.5 0 1 1 13.2 15.6"/></svg> También en lazo</span>' : ''}</span>${hechos(p.id)}</span></a></li>`).join('')}</ul>`).join('')}
+        <span class="datos">${p.nivel || p.dificultad ? dif(p) : `<span>${esc(forma(p))}</span>`}${p.cintaTrazado ? '<span class="tambien-lazo"><svg class="ic-l" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="9" cy="12" r="5.5"/><path d="M13.2 8.4A5.5 5.5 0 1 1 13.2 15.6"/></svg> También en lazo</span>' : ''}</span>${hechos(p.id)}</span></a></li>`).join('')}</ul>`).join('')}
       ${COL.notaLista ? COL.notaLista(libro, lista) : ''}
       ${typeof HANKIN !== 'undefined' ? `<section class="consejos hk-sec"><h2>Explorar: el ángulo de las estrellas</h2><p class="sobre-col">Con una red de polígonos y un solo ángulo salen familias enteras de estrellas (método de Hankin). Mueve el ángulo y mira cómo se abren o se afilan. En «Tu estrella» eliges las puntas y te la llevas al papel.</p><div class="ops"><button id="btn-hankin">⭐ Explorar el ángulo</button><button id="btn-tu-estrella">✏️ Crea tu estrella</button></div></section>` : ''}
       <section class="consejos"><h2>Antes de empezar</h2>${L.corto ? `<p class="sobre-col">${esc(L.texto)}</p>` : ''}<ul>${COL.consejos(libro)}</ul></section>`;
@@ -481,7 +481,7 @@
     if (etapa === 'trazar') { if (deLibro(pat)) trazarLibro(pat, deLibro(pat)); else trazar(pat); } else if (etapa === 'teselar') teselar(pat); else if (etapa === 'colorear') colorear(pat); else if (etapa === 'obra') obra(pat, 'obra'); else if (etapa === 'proyecto') proyecto(pat); else papel(pat, 'calcar');
     { const lzf = $('etapa').querySelector('.lienzo.fijo:not(#lz)'); if (lzf) fijar(lzf); }   // 3.27: el dibujo queda arriba en el móvil también en Tu papel, Calcar y Obra
     if (etapa === 'teselar' && planObra(pat)) obraEnTeselar(pat);
-    if (etapa === 'colorear' && planObra(pat)) obraEnPintar(pat);
+    if (etapa === 'colorear') obraEnPintar(pat);   // 6.3: también con una pieza (la prueba de valores, en Pintar › Más)
     // 3.14 · Fotos de tu papel, por etapas (también en «Mis dibujos» de la portada)
     if (typeof FOTOS !== 'undefined') { const fo = { pag: COL.pagina, id: pat.id, nombre: pat.nombre, etapa }, pf = $('etapa').querySelector('.panel') || $('etapa'); pf.insertAdjacentHTML('beforeend', FOTOS.tarjeta(fo)); FOTOS.enlazar(fo, pf); }
     ordenarEtapa(pat, etapa, ET);
@@ -500,7 +500,7 @@
     colorear: { clave: 'pestPintar', aria: ['Partes de Pintar', 'Parts of Paint'], resto: 'plan', arriba: '#col-msg',
       // 3.81 · Tres pestañas, por lo que se hace: elegir los colores, retocar pieza a pieza y llevarlo al papel (las claves no cambian)
       // 6.0 · «En papel» pasa a «Acuarela» y el resto (afinar los colores y guardar la imagen) a «Más»: sin «Exportar» aquí
-      t: [['paletas', 'Colores', 'Colours', '#paletas, #va-tarj'], ['pincel', 'Retocar', 'Touch up', '#muestras'], ['plan', 'Acuarela', 'Watercolour', '#cartas, #tarj-mezcla, #tarj-pincel, #tarj-tandas, #tarj-orden, #tarj-pintar, #tarj-zellige, #tarj-oro'], ['mas', 'Más', 'More', '#tarj-afinar, #tarj-img, #fotos-tarj']] },
+      t: [['paletas', 'Colores', 'Colours', '#paletas'], ['pincel', 'Retocar', 'Touch up', '#muestras'], ['plan', 'Acuarela', 'Watercolour', '#cartas, #tarj-mezcla, #tarj-pincel, #tarj-tandas, #tarj-orden, #tarj-pintar, #tarj-zellige, #tarj-oro'], ['mas', 'Más', 'More', '#va-tarj, #tarj-afinar, #tarj-img, #fotos-tarj']] },   // 6.3: la prueba de valores, aquí (antes en Terminar › Verla)
     // 5.7 · Calcar en tres pestañas, en el orden del trabajo: la plantilla (con la mesa de luz arriba), cómo calcar (método y orden) y
     // comprobar (la foto de tu papel y las medidas). El paquete de Etsy, el certificado, el estarcido y el vídeo pasan a Obra › Exportar.
     papel: { clave: 'pestPapel', aria: ['Partes de Calcar', 'Parts of Trace'], resto: 'plantilla', modo: 'calcar',
@@ -519,12 +519,12 @@
     // «1 · Empezar» (antes, repetidos aquí en «Diseño» y «Medidas»): sus tarjetas se quedan ocultas («oculto») y «Tu obra» o la
     // «Propuesta de cuadro», arriba de «Paso a paso», llevan allí.
     obra: { clave: 'pestObra', aria: ['Partes de la obra', 'Parts of the work'], resto: 'camino',
-      oculto: '#mr-tarj, #ob-p, #fo-tarj, #ob-corte, #ob-marco, #ro-tarj, #ob-pasos, #ob-lista, #co-tarj',
-      t: [['camino', 'Material', 'Materials', '#ob-propuesta, #ob-res, #cm-tarj, #mt-tarj'], ['ver', 'Verla', 'See it', '#pa-tarj, #va-tarj'], ['exponer', 'Exponer', 'Display', '#ob-pres, a[href$="#saber"], #fotos-tarj, #diario-tarj'], EXP('#ob-pdf, #ct-pdf, #etsy-tarj, #cert-tarj, #est-tarj, #vid-tarj')] },
+      oculto: '#mr-tarj, #ob-p, #fo-tarj, #ob-corte, #ob-marco, #ro-tarj, #ob-pasos, #ob-lista, #co-tarj, #va-tarj',
+      t: [['camino', 'Material', 'Materials', '#ob-propuesta, #ob-res, #cm-tarj, #mt-tarj'], ['ver', 'Verla', 'See it', '#pa-tarj'], ['exponer', 'Exponer', 'Display', '#ob-pres, a[href$="#saber"], #fotos-tarj, #diario-tarj'], EXP('#ob-pdf, #ct-pdf, #etsy-tarj, #cert-tarj, #est-tarj, #vid-tarj')] },
     // 6.0 · Terminar (una pieza): sus fotos, verla y exportar; la cartela y el marco son de una obra (Enmarcar)
     obraPieza: { clave: 'pestTerminar', aria: ['Partes de Terminar', 'Parts of Finish'], resto: 'fotos',
-      oculto: '#mr-tarj, #ob-p, #fo-tarj, #ob-corte, #ob-marco, #ro-tarj, #ob-pasos, #ob-lista, #co-tarj, #cm-tarj, #mt-tarj',
-      t: [['fotos', 'Fotos', 'Photos', '#ob-propuesta, #fotos-tarj, #ob-res, #diario-tarj'], ['ver', 'Verla', 'See it', '#pa-tarj, #va-tarj, #ob-pres, a[href$="#saber"]'], EXP('#ob-pdf, #ct-pdf, #etsy-tarj, #cert-tarj, #est-tarj, #vid-tarj')] }
+      oculto: '#mr-tarj, #ob-p, #fo-tarj, #ob-corte, #ob-marco, #ro-tarj, #ob-pasos, #ob-lista, #co-tarj, #cm-tarj, #mt-tarj, #va-tarj',
+      t: [['fotos', 'Fotos', 'Photos', '#ob-propuesta, #fotos-tarj, #ob-res, #diario-tarj'], ['ver', 'Verla', 'See it', '#pa-tarj, #ob-pres, a[href$="#saber"]'], EXP('#ob-pdf, #ct-pdf, #etsy-tarj, #cert-tarj, #est-tarj, #vid-tarj')] }
   };
   // 3.88 · Qué se exporta en cada etapa, con un botón que abre su pestaña Exportar (Tu papel no sale: lo suyo está también en Calcar u Obra)
   const MAPA_EXP = [
@@ -595,7 +595,7 @@
       e.preventDefault(); ir(BT[j % n].dataset.pp, true);
     };
     // Pintar: al tocar una pieza del dibujo se está retocando: se pasa a Pincel, donde están sus colores y los avisos de las vecinas
-    const dib = etapa === 'colorear' && $('dib'); if (dib) dib.addEventListener('click', e => { if (act !== 'pincel' && e.target.closest('.cara[data-i]')) ir('pincel', false, true); });
+    // 6.3 · Ya no: al tocar una pieza sale la bandeja de colores junto al dibujo (kit 1.26) y se sigue en la pestaña en la que estabas
   }
   // 3.17 · Tarjetas que se pliegan (Calcar y Pintar eran de 6 a 8 pantallas): se abren al tocar el título y se recuerda
   const PLEGAR = { teselar: ['Por qué así', 'Why this way', 'Teselar con papel vegetal', 'Tessellating with tracing paper'], proyecto: ['Tu hoja de acuarela', 'Your watercolour sheet', 'Formato y composición', 'Format and composition', 'Banda para rotular', 'Lettering band', 'Medidas de control', 'Control measurements', 'Empezar de cero', 'Start from scratch'], papel: ['Marcapáginas calado', 'Compara tu dibujo'], colorear: ['Al pintar con acuarela', 'When painting with watercolour', 'Aspecto de zellige', 'Zellige look', 'El oro', 'Gold'], obra: ['Paquete para vender (Etsy)', 'Pack to sell (Etsy)', 'Certificado de autenticidad', 'Certificate of authenticity', 'Plantillas de estarcido por colores', 'Stencils by colour', 'Vídeo de cómo se dibuja', 'Video of how it is drawn', 'Formato y composición', 'Format and composition', 'Dónde se corta el patrón', 'Where the pattern is cut', 'El marco', 'The border', 'Banda para rotular', 'Lettering band', 'Acabar y exponer', 'Cartela de la obra', 'Artwork label'], '*': ['Tu dibujo en fotos'] };

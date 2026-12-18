@@ -105,3 +105,14 @@ label.fila{min-height:44px}label.fila input[type=checkbox]{width:28px;height:28p
 .mas-pal>summary::after{content:"";width:8px;height:8px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg) translateY(-2px);transition:transform .15s}
 .mas-pal[open]>summary::after{transform:rotate(-135deg) translateY(-2px)}
 .kit-afinar-t{margin:18px 0 0;padding-top:12px;border-top:1px solid var(--line);font-size:min(calc(17px * var(--esc,1)),21px)}
+/* kit 1.26 · Bandeja de colores junto al dibujo (Pintar): el primer toque la abre y espera el color */
+.bandeja{position:relative;display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:8px 0 0;padding:8px 52px 8px 8px;border-top:1px solid var(--line)}
+.bandeja[hidden]{display:none}
+.bandeja-t{flex:1 1 100%;margin:0;font-size:calc(14px * var(--esc,1));font-weight:600;line-height:1.3}
+.bandeja-c{display:flex;flex-wrap:nowrap;gap:6px;overflow-x:auto;max-width:100%;padding:2px;scrollbar-width:thin}
+.bandeja-c button{flex:none;position:relative;width:44px;height:44px;min-height:44px;padding:0;border-radius:50%;border:1px solid var(--line);background:var(--card);display:grid;place-items:center}
+.bandeja-c button i{position:absolute;inset:5px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.18)}
+.bandeja-c button .cl{position:relative;font-size:12px;line-height:1;padding:2px 4px;border-radius:8px;background:var(--card);color:var(--ink)}
+.bandeja-c button[aria-pressed="true"]{border:3px solid var(--ink);box-shadow:0 0 0 2px var(--card)}
+.bandeja-x{position:absolute;right:6px;top:6px;width:44px;height:44px;min-height:44px;padding:0;border-radius:50%;display:grid;place-items:center}
+.bandeja-x svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}

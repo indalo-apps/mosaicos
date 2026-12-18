@@ -392,17 +392,20 @@
     // El icono, aparte (aria-hidden), para que el texto se traduzca solo al cambiar de idioma (ingles.js)
     const G = i => `<span>${i ? '<svg class="rd-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 4a8 8 0 0 1 0 16Z" fill="currentColor"/></svg> ' : ''}${tx('En grises: el claro y el oscuro de cada pieza, sin fiarte del color.', 'Greyscale: how light or dark each piece is, without relying on colour.')}</span>`,
       N = i => `<span>${i ? '<b aria-hidden="true">12 · </b>' : ''}${tx('Números: la claridad de cada pieza, del 1 (muy clara) al 9 (muy oscura).', 'Numbers: how light each piece is, from 1 (very light) to 9 (very dark).')}</span>`;
+    // 6.3 · Ya no está siempre a la vista: la explicación sale al encender cada botón las dos primeras veces y se va sola a los 8 s
+    const V = EST.rdVeces = EST.rdVeces || {}; let ult = { g: bg.getAttribute('aria-pressed') === 'true', n: !!EST.verNum }, quita = 0;
     const poner = () => {
-      const g = bg.getAttribute('aria-pressed') === 'true', n = !!EST.verNum;
-      if ((g || n) && !EST.rdVisto) { EST.rdVisto = true; guardar(); }
-      const L = g || n ? [g && G(false), n && N(false)].filter(Boolean) : EST.rdVisto ? [] : [G(true), N(true)];
-      p.innerHTML = L.join(''); p.hidden = !L.length;
+      const g = bg.getAttribute('aria-pressed') === 'true', n = !!EST.verNum, L = [];
+      if (g && !ult.g && (V.g || 0) < 2) { V.g = (V.g || 0) + 1; L.push(G(true)); }
+      if (n && !ult.n && (V.n || 0) < 2) { V.n = (V.n || 0) + 1; L.push(N(true)); }
+      ult = { g, n }; if (!L.length) return;
+      guardar(); p.innerHTML = L.join(''); p.hidden = false;
       if (panel.firstElementChild !== p) panel.prepend(p);   // las pestañas de Pintar se ponen después: arriba de ellas
+      clearTimeout(quita); quita = setTimeout(() => { p.hidden = true; }, 8000);
     };
-    setTimeout(poner, 0);
+    p.hidden = true;
     new MutationObserver(poner).observe(bg, { attributes: true, attributeFilter: ['aria-pressed'] });
     new MutationObserver(poner).observe(bn, { attributes: true, attributeFilter: ['aria-pressed'] });
-    poner();
   }
   // 3.17 · La primera vez, Pintar no empieza en blanco: con la primera paleta (la del original o la histórica), como consejo de partida
   function empezarConColor(st) {

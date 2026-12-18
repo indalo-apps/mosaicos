@@ -22,7 +22,7 @@ let mal = 0; const ok = (c, t) => { console.log((c ? '✓ ' : '✗ ') + t); if (
     ok(w <= 320, `${u}: no se sale de la pantalla (${w} px)`);
   }
   // 2 · La misma cabecera: «‹ volver», casa, Glosario (libro de 44 px) y Ajustes, y «‹ Alcázar» sin cortar
-  const cab = () => p.evaluate(() => [...document.querySelectorAll('#cab a, #cab button')].filter(e => e.checkVisibility()).map(e => {
+  const cab = () => p.evaluate(() => [...document.querySelectorAll('#cab a, #cab button')].filter(e => e.checkVisibility() && e.id !== 'crono-b')   /* 6.3: el reloj, solo en las etapas */.map(e => {
     const n = (e.getAttribute('aria-label') || e.innerText || e.title).trim().replace(/^‹\s*/, '').replace(/^Volver a /, ''); return { n, w: Math.round(e.getBoundingClientRect().width), corta: e.scrollWidth > e.clientWidth + 1 }; }));
   const C = {};
   for (const u of ['index.html#c/tri-lado', 'alicatados.html#e/zaguan/colorear', 'estrellas.html#e/fez/colorear', 'rosetas.html#e/malaga/colorear']) { await ir(u); C[u] = await cab(); }

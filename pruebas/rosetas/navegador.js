@@ -175,7 +175,7 @@ async function axe(p, donde) {
         }
         await p.click('#paletas button[data-p="1"]'); await p.click('#borrar');
         const antes = await p.getAttribute('#dib path.cara', 'fill');
-        await p.evaluate(() => document.querySelector('#dib path.cara').dispatchEvent(new MouseEvent('click', { bubbles: true })));
+        await p.evaluate(() => { const c = document.querySelector('#dib path.cara'); c.dispatchEvent(new MouseEvent('click', { bubbles: true })); const f = (c.getAttribute('fill') || '').toLowerCase(), o = [...document.querySelectorAll('#bandeja-c [data-c]')].find(x => x.dataset.c.toLowerCase() !== f); if (o) o.click(); });   // 6.3: el toque abre la bandeja y se elige el color
         const despues = await p.getAttribute('#dib path.cara', 'fill');
         if (antes === despues) fallo(`${id}: al tocar una pieza no se pinta`); else ok++;
         // La misma pieza se pinta en todas sus copias del mosaico

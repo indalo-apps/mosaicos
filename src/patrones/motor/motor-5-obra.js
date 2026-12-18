@@ -564,7 +564,7 @@
   // 3.24 · En Pintar, si se empieza por la obra: la prueba de valores de la obra entera (se rehace al tocar el botón, con los colores de ese momento)
   function obraEnPintar(pat) {
     const G = obraGeo(pat), panel = $('etapa').querySelector('.panel') || $('etapa'); if (!G.ok || !panel) return;
-    const html = `<section class="tarj" id="va-tarj"><h2 style="margin-top:0">${tx('Prueba de valores de tu obra', 'Value check of your work')}</h2>
+    const html = `<section class="tarj" id="va-tarj"><h2 style="margin-top:0">${planObra(pat) ? tx('Prueba de valores de tu obra', 'Value check of your work') : tx('Prueba de valores', 'Value check')}</h2>
             <p class="muted" style="margin:0 0 8px">${tx('Antes de pintar la hoja buena, mira la obra entera en grises: si el dibujo se entiende así, se entenderá de lejos.', 'Before painting the good sheet, look at the whole work in greys: if the design reads like this, it will read from a distance.')}</p>
             <div class="ops"><button id="va-ver">${tx('Ver la prueba de valores', 'See the value check')}</button></div><div id="va-cuerpo" class="mt" role="status"></div></section>`;
     // 3.34 · Justo después de las paletas, donde se eligen los colores (antes iba al final de la página)

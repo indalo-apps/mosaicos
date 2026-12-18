@@ -29,6 +29,7 @@ const AXE = fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
     const t0 = await p.textContent('#prog .ob-arriba-t');
     ok(/^Tu obra: 0 de 12 pasos hechos · ahora: Elige el marco/.test(t0), `${n} · Arriba: los doce pasos de la obra («${t0.slice(0, 70)}…»)`);
     ok(await p.$$eval('#prog [data-cm]', x => x.map(c => c.dataset.cm).join()) === 'marco,compra', `${n} · En Empezar, sus pasos: elegir el marco y comprar`);
+    await p.evaluate(() => { const d = document.querySelector('#prog details'); if (d && !d.open) d.querySelector('summary').click(); });   // 6.3: plegada
     await p.click('#prog input[data-cm="marco"]'); await p.waitForTimeout(150);
     ok(/^Tu obra: 1 de 12/.test(await p.textContent('#prog .ob-arriba-t')) && await p.isChecked('#prog input[data-cm="marco"]'), `${n} · Al marcar un paso: 1 de 12`);
     ok(await p.evaluate(() => document.activeElement && document.activeElement.dataset.cm === 'marco'), `${n} · El foco sigue en la casilla marcada`);
@@ -83,7 +84,11 @@ const AXE = fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
   // Copia de seguridad: aviso en la portada, «Ahora no» y la fecha de la última en Ajustes
   await ir('index.html'); await p.evaluate(() => { localStorage.clear(); localStorage.setItem('alicatados-v1', JSON.stringify({ p: { zaguan: { colores: Object.fromEntries([...Array(200).keys()].map(i => [i, '#2c6a4c'])) } } })); });
   await ir('index.html');
-  ok(await p.isVisible('#aviso-copia'), 'Portada: con dibujos y sin copia, sale el aviso de copia de seguridad');
+  ok(await p.isHidden('#aviso-copia'), '6.3 · El primer día, solo con colores, todavía no sale el aviso de copia');
+  await p.evaluate(() => localStorage.setItem('alicatados-v1', JSON.stringify({ p: { zaguan: { hechoEt: { colorear: 1 }, colores: Object.fromEntries([...Array(200).keys()].map(i => [i, '#2c6a4c'])) } } })));
+  await ir('index.html');
+  ok(await p.isVisible('#aviso-copia'), 'Portada: con una etapa hecha y sin copia, sale el aviso de copia de seguridad');
+  ok(await p.evaluate(() => document.getElementById('aviso-copia').getBoundingClientRect().height) < 110, '6.3 · El aviso de copia ocupa una línea (menos de 110 px)');
   await p.click('#aviso-copia-no'); await p.waitForTimeout(100);
   ok(await p.isHidden('#aviso-copia') && +(await p.evaluate(() => localStorage.getItem('mosaicos-copia-noahora'))) > Date.now(), '«Ahora no» lo calla unos días');
   await ir('index.html'); ok(await p.isHidden('#aviso-copia'), 'Y no vuelve a salir al abrir la portada');

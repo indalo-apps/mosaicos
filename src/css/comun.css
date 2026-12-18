@@ -276,8 +276,21 @@ html.ml-abierta,html.ml-abierta body{overflow:hidden}
 .ml-tarj{border:2px solid #000;border-radius:3mm;box-sizing:border-box}
 /* 5.7 · Calcar: el botón grande de la mesa de luz, las plantillas principales, «Más plantillas», el orden y los botones de abajo */
 .cc-luz{margin:4px 0 12px}.cc-luz .grande{min-height:56px;font-size:18px;font-weight:700;padding:0 20px;border-width:2px}
-.pq-mas{margin:10px 0 0}.pq-mas>summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:600}
+.pq-mas{margin:14px 0 0}.pq-mas>summary{min-height:44px;display:inline-flex;align-items:center;gap:8px;cursor:pointer;font-weight:600;list-style:none;padding:0 16px;border:1.5px solid var(--borde,#bbb);border-radius:999px}.pq-mas>summary::-webkit-details-marker{display:none}.pq-mas>summary::after{content:'▾';font-size:14px}.pq-mas[open]>summary::after{content:'▴'}
 .ord-l{list-style:none;padding:0;margin:8px 0}.ord-l li{margin:2px 0}
+/* 6.4 · Calcar: el mapa de las zonas de tu hoja, la mesa de luz en el orden, el corrector de la impresora y las opciones de la mesa */
+.ord-mapa{position:relative;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:4px;width:min(260px,100%);max-height:360px;margin:6px 0 10px;padding:4px;border:1.5px solid var(--borde,#bbb);border-radius:6px;background:var(--fondo,#fff);box-sizing:border-box}
+.ord-mapa .oz{min-height:44px;margin:0;padding:4px;font-size:15px;line-height:1.15;border:1.5px dashed var(--borde,#bbb);border-radius:4px;background:transparent}
+.ord-mapa .oz[aria-pressed="true"]{border:3px solid currentColor;font-weight:700}
+.ord-mapa .oz-z0{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:44%;min-height:52px;background:var(--fondo,#fff);border-style:solid}
+.ord-mapa .oz-z1{grid-area:1/1}.ord-mapa .oz-z2{grid-area:1/2}.ord-mapa .oz-z3{grid-area:2/1}.ord-mapa .oz-z4{grid-area:2/2}
+.ord-mesa{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:6px 0}
+.imp-f .ops{align-items:center}.imp-f input{min-height:44px}
+#cc-opc[hidden],#gr-f[hidden]{display:none}
+.ml-opc{display:flex;flex-wrap:wrap;gap:6px;width:100%}
+.ml-opc[hidden]{display:none}
+.cmp-zon{border-collapse:collapse;margin:8px 0 0;width:min(320px,100%);font-variant-numeric:tabular-nums}.cmp-zon caption{text-align:left;font-size:15px;margin-bottom:4px}
+.cmp-zon td{border:1px solid var(--borde,#bbb);padding:6px 4px;text-align:center;font-size:15px}.cmp-zon td.peor{border:3px solid currentColor;font-weight:700}
 .cc-nav{margin:16px 0 8px}
 .cc-nav[hidden]{display:none}
 .vz{position:fixed;inset:0;z-index:1000;background:var(--fondo,#fff);display:flex;flex-direction:column}

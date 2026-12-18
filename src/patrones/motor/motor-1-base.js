@@ -503,8 +503,10 @@
       t: [['paletas', 'Colores', 'Colours', '#paletas'], ['pincel', 'Retocar', 'Touch up', '#muestras'], ['plan', 'Acuarela', 'Watercolour', '#cartas, #tarj-mezcla, #tarj-pincel, #tarj-tandas, #tarj-orden, #tarj-pintar, #tarj-zellige, #tarj-oro'], ['mas', 'Más', 'More', '#va-tarj, #tarj-afinar, #tarj-img, #fotos-tarj']] },   // 6.3: la prueba de valores, aquí (antes en Terminar › Verla)
     // 5.7 · Calcar en tres pestañas, en el orden del trabajo: la plantilla (con la mesa de luz arriba), cómo calcar (método y orden) y
     // comprobar (la foto de tu papel y las medidas). El paquete de Etsy, el certificado, el estarcido y el vídeo pasan a Obra › Exportar.
-    papel: { clave: 'pestPapel', aria: ['Partes de Calcar', 'Parts of Trace'], resto: 'plantilla', modo: 'calcar',
-      t: [['plantilla', 'Plantilla', 'Template', '#pq, #marca-tarj'], ['calcar', 'Cómo calcar', 'How to trace', '#cm-metodo, #lin-acu, #ord-tarj'], ['comprobar', 'Comprobar', 'Check', '#cmp-tarj, #lista, #fotos-tarj']] },
+    // 6.4 · Primero el método (con su botón: la mesa de luz o el PDF de su plantilla), luego la plantilla y al final comprobar
+    // (medidas de control con la regla, la foto de tu papel y tus fotos). «Medidas para dibujarla» se queda en Empezar.
+    papel: { clave: 'pestPapel', aria: ['Partes de Calcar', 'Parts of Trace'], resto: 'calcar', modo: 'calcar',
+      t: [['calcar', 'Método', 'Method', '#cm-metodo, #lin-acu, #ord-tarj'], ['plantilla', 'Plantilla', 'Template', '#pq, #marca-tarj'], ['comprobar', 'Comprobar', 'Check', '#ctl-tarj, #cmp-tarj, #fotos-tarj']] },
     // 3.54 · Las tres etapas que faltaban, como Pintar, Calcar y Obra. Tu papel cambia de pestañas según el plan (una pieza o una obra)
     proyecto: { clave: 'pestProyecto', aria: ['Partes de Tu papel', 'Parts of Your paper'], resto: 'papel', modo: 'proyecto',
       t: [['papel', 'Decidir', 'Decide', '#plan-tarj, #acabado-emp, #pp, #pt, #pp-sig'], ['medidas', 'Medidas', 'Measurements', '#lista'], ['mas', 'Más', 'More', '#cero-tarj, #fotos-tarj']] },

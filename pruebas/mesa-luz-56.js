@@ -14,7 +14,7 @@ const AXE = fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
   const p = await ctx.newPage(); p.on('pageerror', e => errs.push(e.message));
   const abrir = async u => {
     await p.goto(U + u); await p.waitForTimeout(1500);
-    await p.click('[data-pp="plantilla"]'); await p.waitForTimeout(200);
+    await p.click('[data-pp="calcar"]'); await p.waitForTimeout(200);   // 6.4: «Calcar en la pantalla», en la pestaña Método
     await p.click('#pdf-luz'); await p.waitForTimeout(500);
   };
   await p.goto(U + 'alicatados.html'); await p.evaluate(() => localStorage.clear());
@@ -36,7 +36,7 @@ const AXE = fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
   // Parte hecha: ✓ y pasa a la siguiente; franja para casar la hoja
   await p.click('#ml-hecha'); await p.waitForTimeout(200);
   ok(/1 de 2 hechas/.test(await p.textContent('#ml-pos')) && /Parte 1\.2/.test(await p.textContent('#ml-pos')), 'Parte hecha: se marca y pasa a la siguiente');
-  ok(await p.$$eval('#ml-hoja rect[fill="url(#ml-rayas)"]', x => x.length) === 1 && /Casa aquí/.test(await p.textContent('#ml-hoja')), 'En la parte siguiente, la franja a rayas para casar la hoja');
+  ok(await p.$$eval('#ml-hoja rect[fill="url(#ml-rayas)"]', x => x.length) === 1 && /franja a rayas/.test(await p.textContent('#ml-pos')), 'En la parte siguiente, la franja a rayas para casar la hoja (6.4: el aviso, en la línea de estado)');
   ok(await p.$$eval('#ml-hoja path[stroke-width="0.12"]', x => x.length) === 1, 'Marcas de las esquinas del dibujo');
   // Mapa de partes
   await p.click('#ml-mapa'); await p.waitForTimeout(150);
@@ -84,7 +84,7 @@ const AXE = fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
   const c2 = await b.newContext({ viewport: { width: 390, height: 844 }, screen: { width: 390, height: 844 }, deviceScaleFactor: 3, locale: 'es-ES', hasTouch: true, isMobile: true });
   const q = await c2.newPage(); q.on('pageerror', e => errs.push(e.message));
   await q.goto(U + 'estrellas.html#e/fez/papel'); await q.waitForTimeout(1500);
-  await q.click('[data-pp="plantilla"]'); await q.waitForTimeout(150); await q.click('#pdf-luz'); await q.waitForTimeout(400);
+  await q.click('[data-pp="calcar"]'); await q.waitForTimeout(150); await q.click('#pdf-luz'); await q.waitForTimeout(400);
   ok(await q.getAttribute('[data-mod="iphone"]', 'aria-pressed') === 'true', 'iPhone de 3x: 60,4 px/cm sin ajustar');
   ok(!/Acceso guiado/.test(await q.textContent('#ml-calp')), 'En el móvil, consejos de móvil');
   ok(!errs.length, 'Sin errores de JavaScript' + (errs.length ? ': ' + errs.slice(0, 3).join(' | ') : ''));

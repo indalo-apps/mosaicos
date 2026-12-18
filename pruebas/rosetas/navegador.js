@@ -261,8 +261,9 @@ async function axe(p, donde) {
         await p.goto(URL0 + `#e/${id}/papel`); await p.waitForTimeout(100); 
         const hayMod = await p.evaluate(i => !!MODULOS.de(PATS.find(x => x.id === i)).minimo, id);
         if ((await p.$('#pq [data-v="modulo"]') !== null) !== hayMod) fallo(`${id}: «Módulo para calcar» ${hayMod ? 'no sale' : 'sale sin módulo'}`); else ok++;
-        await p.evaluate(() => { const d = document.getElementById('pq-mas'); if (d) d.open = true; }).catch(() => {}); await p.click('#pq [data-v="mosaico"]'); const gu = await p.$$eval('#vista .guias circle', x => x.length);
-        await p.uncheck('#pt-guias'); const gu0 = await p.$$eval('#vista .guias circle', x => x.length); await p.check('#pt-guias');
+        await p.click('[data-pp="plantilla"]').catch(() => {}); await p.evaluate(() => { const d = document.getElementById('pq-mas'); if (d) d.open = true; }).catch(() => {}); await p.click('#pq [data-v="mosaico"]');
+        await p.check('#pt-guias'); const gu = await p.$$eval('#vista .guias circle', x => x.length);   // 6.4: de partida sin marcas; se piden con la casilla
+        await p.uncheck('#pt-guias'); const gu0 = await p.$$eval('#vista .guias circle', x => x.length);
         if (!(gu > 0 && gu0 === 0)) fallo(`${id}: marcas para calcar mal (${gu} rosetas con marcas, ${gu0} sin ellas)`); else ok++;
         for (const q of ['mosaico', 'lapiz', 'dibujo', ...(hayMod ? ['modulo'] : [])]) {
           await p.evaluate(() => { const d = document.getElementById('pq-mas'); if (d) d.open = true; }).catch(() => {}); await p.click(`#pq [data-v="${q}"]`);

@@ -43,9 +43,9 @@ const AXE = fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
     if (n === 'estrellas') { const v = await axe('#prog'); ok(!v.length, 'axe sin avisos en los pasos de arriba' + (v.length ? ': ' + v.join(', ') : '')); }
     await ir(u + '/papel');
     // Calcar: la mesa de luz y la hoja de práctica
-    ok(await p.isVisible('#pdf-luz') && await p.isVisible('#pdf-pr'), `${n} · Calcar: «Calcar en la pantalla» y «Hoja de práctica»`);
+    ok(await p.isVisible('#pdf-luz') && await p.$('#pdf-pr') !== null, `${n} · Calcar: «Calcar en la pantalla» (en Método) y «Hoja de práctica» (en Plantilla)`);
     await p.evaluate(() => localStorage.removeItem('mosaicos-mesa-v1'));
-    await p.click('#pdf-luz'); await p.waitForTimeout(400);
+    await p.click('[data-pp="calcar"]'); await p.click('#cm-m [data-v="pantalla"]'); await p.click('#pdf-luz'); await p.waitForTimeout(400);
     ok(await p.isVisible('.ml') && await p.isVisible('#ml-calp'), `${n} · Mesa de luz: la primera vez, ajustar la escala`);
     await p.click('#ml-p10'); await p.click('#ml-ok'); await p.waitForTimeout(200);
     const k = await p.evaluate(() => JSON.parse(localStorage.getItem('mosaicos-mesa-v1') || '{}').pxcm);
@@ -62,7 +62,7 @@ const AXE = fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
     if (n === 'estrellas') { const v = await axe('.ml'); ok(!v.length, 'axe sin avisos en la mesa de luz' + (v.length ? ': ' + v.join(', ') : '')); }
     await p.keyboard.press('Escape'); await p.waitForTimeout(100);
     ok(!(await p.$('.ml')) && await p.evaluate(() => document.activeElement && document.activeElement.id === 'pdf-luz'), `${n} · Mesa de luz: Escape la cierra y el foco vuelve al botón`);
-    const [d] = await Promise.all([p.waitForEvent('download', { timeout: 6000 }).catch(() => null), p.click('#pdf-pr')]);
+    const [d] = await Promise.all([p.waitForEvent('download', { timeout: 6000 }).catch(() => null), p.click('[data-pp="plantilla"]').then(() => p.click('#pdf-pr'))]);
     let pdf = ''; if (d) pdf = fs.readFileSync(await d.path(), 'latin1');
     ok(d && /practica-/.test(d.suggestedFilename()) && /^%PDF/.test(pdf) && /Intento 3/.test(pdf), `${n} · Hoja de práctica: PDF A4 con el modelo y tres intentos`);
   }

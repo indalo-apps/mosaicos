@@ -922,8 +922,15 @@ ${pro ? PASOS : FIN}
       const tituloVista = po ? tx('Vista de la obra', 'Artwork preview') : tx('Propuesta de cuadro', 'Artwork proposal');
       const hoja = `${nCm(G.W)} × ${nCm(G.H)} cm`;
       const vbN = String(S.vb).trim().split(/[\s,]+/).map(Number), asp = vbN[2] > 0 && vbN[3] > 0 ? `${vbN[2].toFixed(3)} / ${vbN[3].toFixed(3)}` : '1'; // 5.2: con la forma de la hoja (antes, cuadrada: la hoja salía pequeña)
+      if (!po && !pro) {
+        // 6.2 · Terminar con una pieza (sin obra): la vista es tu dibujo pintado, no una propuesta de cuadro
+        const Hp = pat.vistaRep || 1.17, cuerpoP = sl ? svgSuelto(pat, st.colores || {}, st.lineas, -1) : svgColor(pat, st.colores || {}, st.lineas, -1, Hp, null, true);
+        $('ob-vista').innerHTML = `<svg class="dib ob-dib ob-pieza" viewBox="${sl ? VB : vb(Hp)}" role="img" aria-label="${esc(tx('Tu dibujo', 'Your drawing') + ': ' + pat.nombre)}">${cuerpoP}</svg>`;
+        $('ob-ley').textContent = Object.keys(st.colores || {}).length ? tx('Tu dibujo, con los colores de Pintar.', 'Your drawing, with the colours from Paint.') : tx('Aún no has pintado: el dibujo saldrá con tus colores de «' + (sl ? 4 : 5) + ' · Pintar».', 'Not painted yet: the drawing will show your colours from «' + (sl ? 4 : 5) + ' · Paint».');
+      } else {
       $('ob-vista').innerHTML = `<svg class="dib ob-dib" style="aspect-ratio:${asp}" viewBox="${S.vb}" role="img" aria-label="${esc(`${tituloVista}: ${pat.nombre} · ${hoja}`)}">${S.cuerpo}</svg>`;
       $('ob-ley').textContent = (po ? '' : `${tituloVista} · ${hoja}. `) + (Object.keys(st.colores || {}).length ? '' : 'Aún no has pintado: la vista saldrá con tus colores de «' + (sl ? 4 : 5) + ' · Pintar». ') + 'A rayas, la ventana del paspartú; en cursiva, dónde firmar.';
+      }
       if ($('ob-r-f')) $('ob-r-f').hidden = !(po && G.sinRed);
       if ($('ob-medio')) $('ob-medio').closest('label').hidden = !!G.sinRed || !(+o.n > 0);
       if (!sl && $('ob-txt')) $('ob-txt').textContent = G.sinRed ? 'La red de este patrón no tiene repeticiones en horizontal y en vertical: se llena el hueco.' : G.falta ? 'Con esta pieza no cabe ni media repetición: sube las repeticiones a lo ancho o elige una hoja mayor. Mientras, se llena el hueco.' : G.sim ? `Cada borde pasa por centros de piezas: ${nCm(G.cols)} repeticiones a lo ancho y ${nCm(G.filas)} a lo alto. Lo que sobra va al aire.` : 'El patrón llena todo el hueco y se corta donde caiga: los bordes pueden quedar distintos.';
@@ -963,7 +970,7 @@ ${pro ? PASOS : FIN}
         G.hojas > 1 ? (G.sim ? tx(`Con el corte por los centros, las ${G.hojas} hojas salen iguales y el patrón sigue de una a otra sin saltos: se dibuja ${G.hojas} veces con las mismas medidas.`, `With the cut through the centres, the ${G.hojas} sheets come out the same and the pattern runs from one to the next without a break: it is drawn ${G.hojas} times with the same measurements.`) : tx(`El patrón sigue de una hoja a la siguiente. Elige la hoja que estás haciendo: las medidas y las plantillas son las de esa hoja.`, `The pattern runs from one sheet to the next. Choose the sheet you are making: the measurements and templates are those of that sheet.`)) : ''].filter(Boolean).join(' ');
       if ($('ro-txt') && G.rot !== 'no') { const F = obraMarco(pat, G); $('ro-txt').textContent = o.pauta === 'recta' ? tx(`Tres renglones iguales, sin inclinación. El ojo de la letra mide ${nCm2(F.pauta.altoOjo)} cm.`, `Three equal guideline bands, upright. The x-height is ${nCm2(F.pauta.altoOjo)} cm.`) : tx(`Renglones de letra inglesa: ascendentes, ojo y descendentes en proporción 3 : 2 : 3, con líneas de inclinación de 55° cada centímetro. El ojo de la letra mide ${nCm2(F.pauta.altoOjo)} cm.`, `Copperplate guidelines: ascenders, x-height and descenders in the ratio 3 : 2 : 3, with 55° slant lines every centimetre. The x-height is ${nCm2(F.pauta.altoOjo)} cm.`); }
       const CT = controlHTML(pat, G); if ($('co-cuerpo')) $('co-cuerpo').innerHTML = CT.html;
-      if (CT.K.puntos) { const S2 = obraSVG(pat, G, false, { control: CT.K }); $('ob-vista').querySelector('svg').innerHTML = S2.cuerpo; $('ob-ley').textContent += ' ' + tx('Las cruces A, B, C y D son los centros de las medidas de control.', 'The crosses A, B, C and D are the centres used in the control measurements.'); }
+      if (CT.K.puntos && (po || pro)) { const S2 = obraSVG(pat, G, false, { control: CT.K }); $('ob-vista').querySelector('svg').innerHTML = S2.cuerpo; $('ob-ley').textContent += ' ' + tx('Las cruces A, B, C y D son los centros de las medidas de control.', 'The crosses A, B, C and D are the centres used in the control measurements.'); }
       if ($('pa-vista')) {
         const G2 = o.cmp && o.cmp !== o.p ? obraGeo(pat, { p: o.cmp }) : null, PR = paredSVG(pat, G2 && G2.ok ? [G, G2] : [G]);
         $('pa-vista').innerHTML = PR.svg + PR.cerca;

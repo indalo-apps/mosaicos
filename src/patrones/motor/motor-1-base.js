@@ -211,6 +211,28 @@
     const esp = vale(MODULOS.espejo(90)) ? 'vertical' : vale(MODULOS.espejo(0)) ? 'horizontal' : null;
     return giro || esp ? { giro, esp } : null;
   }
+  // 6.2 · Cruces rasantes: en cada cruce marcado del paso (los cuadraditos), el mejor ángulo entre las líneas que pasan por él.
+  // Por debajo de 20°, un error pequeño del lápiz mueve mucho el punto (más o menos × 1 / sen θ).
+  function rasantes(pat, i) {
+    const p = pat.pasos[i] || {}; if (!p.cuadros || !p.cuadros.length || (p.tinta && p.tinta.length)) return null;
+    const E = pat.pasos.slice(0, i + 1).flatMap(x => [...(x.cons || []), ...(x.compas || [])]).filter(e => e && 'lpck'.includes(e.t));
+    const dir = (e, q) => {
+      if (e.t === 'l') return GEO.sub(e.b, e.a);
+      if (e.t === 'c' || e.t === 'k') { const r = GEO.sub(q, e.c); return GEO.P(-r.y, r.x); }
+      for (let k = 0; k < e.v.length - (e.z ? 0 : 1); k++) { const a = e.v[k], b = e.v[(k + 1) % e.v.length]; if (sobre({ t: 'l', a, b }, q)) return GEO.sub(b, a); }
+      return null;
+    };
+    let n = 0, peor = 90;
+    for (const c of p.cuadros) {
+      const q = c && c.x != null ? c : c && c.p; if (!q) continue;
+      const A = E.filter(e => sobre(e, q)).map(e => dir(e, q)).filter(Boolean).map(d => Math.atan2(d.y, d.x));
+      if (A.length < 2) continue;
+      let mej = 0; for (const a of A) for (const b of A) { let t = Math.abs(a - b) % Math.PI; t = Math.min(t, Math.PI - t) * 180 / Math.PI; if (t > mej) mej = t; }
+      if (mej > 0.5 && mej < 20) { n++; peor = Math.min(peor, mej); }
+    }
+    return n ? { n, peor } : null;
+  }
+  if (typeof window !== 'undefined') window.rasantesDe = rasantes;
   function comprobarDe(pat, i) {
     const p = pat.pasos[i] || {}, L = [];
     if (p.fin || p.rep) return L;
@@ -218,6 +240,7 @@
     if (p.inicio || i === 0) L.push('Con el compás, comprueba que las partes de la circunferencia son iguales: la misma abertura debe caber justa de una marca a la siguiente, todo alrededor.');
     if (!hayTinta && i > 0 && p.cuadros && p.cuadros.length) L.push(`${p.compas && p.compas.length ? 'El arco o la circunferencia pasa' : 'Cada línea pasa'} justo por el centro de los cruces marcados (los cuadraditos). Si no, repasa el paso anterior antes de seguir.`);
     if (p.compas && p.compas.length && !hayTinta) L.push('No cambies la abertura del compás hasta acabar el paso.');
+    { const R = rasantes(pat, i); if (R) { const g = Math.round(R.peor), x = Math.round(1 / Math.sin(R.peor * Math.PI / 180)); L.push(tx(`Cuidado: ${R.n === 1 ? 'uno de los cruces marcados es rasante' : R.n + ' de los cruces marcados son rasantes'}: las líneas se cortan a solo ${g}°. Ahí un error pequeño del lápiz mueve el punto unas ${x} veces más: afila la mina, traza muy fino y pincha el compás justo en el cruce.`, `Careful: ${R.n === 1 ? 'one of the marked crossings is shallow' : R.n + ' of the marked crossings are shallow'}: the lines meet at only ${g}°. There a small pencil error moves the point about ${x} times as much: sharpen the lead, draw very thin and set the compass exactly on the crossing.`)); } }
     if (!hayTinta && i > 0) {
       const S = simetriaLapiz(pat, i), FR = { 12: 'un doceavo de vuelta', 8: 'un octavo de vuelta', 6: 'un sexto de vuelta', 4: 'un cuarto de vuelta', 3: 'un tercio de vuelta', 2: 'media vuelta' };
       if (S && S.giro) L.push(`Gira el papel ${FR[S.giro]}: todo lo trazado a lápiz hasta aquí debe verse igual.`);
@@ -361,7 +384,7 @@
     main.innerHTML = `
       <section class="banda"><h1>${esc(COL.nombre)}</h1><p>${esc(L.corto || L.texto)}</p></section>
       ${u ? `<a class="seguir" href="#e/${u.id}/${EST.ultimo.etapa}">${mini(u)}<span><small>Seguir donde lo dejaste</small><b>${esc(u.nombre)}</b> · ${ETAPA[EST.ultimo.etapa] || 'Trazar'}${EST.ultimo.etapa === 'trazar' && PP(u.id).paso ? `, paso ${PP(u.id).paso} de ${u.pasos.length + (u.cintaTrazado && PP(u.id).acabado === 'lazo' ? 2 : 0)}` : ''}</span></a>` : ''}
-      ${LB ? `<div class="libros-sel mt" role="group" aria-label="Libro">${Object.keys(LB).map(Number).map(k => `<button data-libro="${k}" aria-pressed="${k === libro}"><span class="lb-n">${LB[k].boton}</span><span class="lb-c">${PATS.filter(p => (p.libro || 1) === k).length} dibujos</span></button>`).join('')}</div>` : ''}
+      ${LB ? `<div class="libros-sel mt" role="group" aria-label="Libro">${Object.keys(LB).map(Number).map(k => `<button data-libro="${k}" aria-pressed="${k === libro}"><span class="lb-n">${LB[k].boton}</span><span class="lb-c">${PATS.filter(p => (p.libro || 1) === k).length} patrones</span></button>`).join('')}</div>` : ''}
       <div class="ops vista-lista" role="group" aria-label="${tx('Ver la lista como', 'Show the list as')}"><button data-vl="lista" aria-pressed="${EST.vistaLista !== 'cuadricula'}">☰ ${tx('Lista', 'List')}</button><button data-vl="cuadricula" aria-pressed="${EST.vistaLista === 'cuadricula'}">▦ ${tx('Cuadrícula', 'Grid')}</button></div>
       ${grupos.map(([tit, gr]) => `<h2>${tit}</h2>
       <ul class="galeria${EST.vistaLista === 'cuadricula' ? ' cuadricula' : ''}">${gr.map(p => `<li><a class="tarjeta" href="#e/${p.id}/${entrada(p)}">${mini(p)}<span><b>${esc(p.nombre)}</b><span class="lugar">${esc(p.lugar)}, ${esc(p.ciudad)}</span>
@@ -477,7 +500,7 @@
     colorear: { clave: 'pestPintar', aria: ['Partes de Pintar', 'Parts of Paint'], resto: 'plan', arriba: '#col-msg',
       // 3.81 · Tres pestañas, por lo que se hace: elegir los colores, retocar pieza a pieza y llevarlo al papel (las claves no cambian)
       // 6.0 · «En papel» pasa a «Acuarela» y el resto (afinar los colores y guardar la imagen) a «Más»: sin «Exportar» aquí
-      t: [['paletas', 'Colores', 'Colours', '#paletas, #va-tarj'], ['pincel', 'Retocar', 'Touch up', '#muestras'], ['plan', 'Acuarela', 'Watercolour', '#cartas, #tarj-mezcla, #tarj-pincel, #tarj-tandas, #tarj-orden, #tarj-pintar, #tarj-zellige, #tarj-oro'], ['mas', 'Más', 'More', '#tarj-afinar, #tarj-img']] },
+      t: [['paletas', 'Colores', 'Colours', '#paletas, #va-tarj'], ['pincel', 'Retocar', 'Touch up', '#muestras'], ['plan', 'Acuarela', 'Watercolour', '#cartas, #tarj-mezcla, #tarj-pincel, #tarj-tandas, #tarj-orden, #tarj-pintar, #tarj-zellige, #tarj-oro'], ['mas', 'Más', 'More', '#tarj-afinar, #tarj-img, #fotos-tarj']] },
     // 5.7 · Calcar en tres pestañas, en el orden del trabajo: la plantilla (con la mesa de luz arriba), cómo calcar (método y orden) y
     // comprobar (la foto de tu papel y las medidas). El paquete de Etsy, el certificado, el estarcido y el vídeo pasan a Obra › Exportar.
     papel: { clave: 'pestPapel', aria: ['Partes de Calcar', 'Parts of Trace'], resto: 'plantilla', modo: 'calcar',
@@ -497,11 +520,11 @@
     // «Propuesta de cuadro», arriba de «Paso a paso», llevan allí.
     obra: { clave: 'pestObra', aria: ['Partes de la obra', 'Parts of the work'], resto: 'camino',
       oculto: '#mr-tarj, #ob-p, #fo-tarj, #ob-corte, #ob-marco, #ro-tarj, #ob-pasos, #ob-lista, #co-tarj',
-      t: [['camino', 'Material', 'Materials', '#ob-propuesta, #ob-res, #cm-tarj, #mt-tarj'], ['ver', 'Verla', 'See it', '#pa-tarj, #va-tarj'], ['exponer', 'Exponer', 'Display', '#ob-pres, a[href$="#saber"], #fotos-tarj'], EXP('#ob-pdf, #ct-pdf, #etsy-tarj, #cert-tarj, #est-tarj, #vid-tarj')] },
+      t: [['camino', 'Material', 'Materials', '#ob-propuesta, #ob-res, #cm-tarj, #mt-tarj'], ['ver', 'Verla', 'See it', '#pa-tarj, #va-tarj'], ['exponer', 'Exponer', 'Display', '#ob-pres, a[href$="#saber"], #fotos-tarj, #diario-tarj'], EXP('#ob-pdf, #ct-pdf, #etsy-tarj, #cert-tarj, #est-tarj, #vid-tarj')] },
     // 6.0 · Terminar (una pieza): sus fotos, verla y exportar; la cartela y el marco son de una obra (Enmarcar)
     obraPieza: { clave: 'pestTerminar', aria: ['Partes de Terminar', 'Parts of Finish'], resto: 'fotos',
       oculto: '#mr-tarj, #ob-p, #fo-tarj, #ob-corte, #ob-marco, #ro-tarj, #ob-pasos, #ob-lista, #co-tarj, #cm-tarj, #mt-tarj',
-      t: [['fotos', 'Fotos', 'Photos', '#ob-propuesta, #fotos-tarj, #ob-res'], ['ver', 'Verla', 'See it', '#pa-tarj, #va-tarj, #ob-pres, a[href$="#saber"]'], EXP('#ob-pdf, #ct-pdf, #etsy-tarj, #cert-tarj, #est-tarj, #vid-tarj')] }
+      t: [['fotos', 'Fotos', 'Photos', '#ob-propuesta, #fotos-tarj, #ob-res, #diario-tarj'], ['ver', 'Verla', 'See it', '#pa-tarj, #va-tarj, #ob-pres, a[href$="#saber"]'], EXP('#ob-pdf, #ct-pdf, #etsy-tarj, #cert-tarj, #est-tarj, #vid-tarj')] }
   };
   // 3.88 · Qué se exporta en cada etapa, con un botón que abre su pestaña Exportar (Tu papel no sale: lo suyo está también en Calcar u Obra)
   const MAPA_EXP = [
@@ -557,6 +580,7 @@
       act = k; if (!D.olvida) { EST[D.clave] = k; guardar(); }
       BT.forEach(b => { const si = b.dataset.pp === k; b.setAttribute('aria-selected', si); b.tabIndex = si ? 0 : -1; if (si && foco) b.focus(); });
       D.t.forEach(([x]) => { $('pp-' + x).hidden = x !== k; });
+      if (msg && msg.dataset.inicial) { msg.textContent = ''; delete msg.dataset.inicial; }   // 6.2: el consejo de la primera paleta no sigue en las demás pestañas
       if (quieto) return;   // al tocar una pieza no se mueve la página: se está mirando el dibujo
       // Si la barra ha subido por encima de lo que se ve, se vuelve a ella (en el móvil queda pegada bajo el dibujo)
       // (y si lo de dentro empieza por encima de la barra, se sube hasta su principio)

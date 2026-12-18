@@ -7,7 +7,7 @@
   Mosaicos con regla y compás (Real Alcázar de Sevilla y la Alhambra)
   © 2026 Carlos Moreno Otto. Todos los derechos reservados.
 -->
-<meta name="app-version" content="6.1">
+<meta name="app-version" content="6.2">
 <meta name="theme-color" content="#1f5f5b" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#15191a" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1465,7 +1465,7 @@ details.ley-pleg[open]>summary::after{transform:rotate(-135deg) translateY(-3px)
 .pie-etapa>button{min-height:44px;justify-self:start;max-width:100%}
 .pie-etapa>#pie-sig{justify-self:end}
 .pie-etapa .pie-hecho{justify-self:center;margin:0;gap:8px;white-space:nowrap}
-@media (max-width:560px){.pie-etapa .pie-nom{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}}
+@media (max-width:560px){.pie-etapa .pie-pal{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}} /* 6.2: en el móvil se ve el nombre de la etapa, no «Anterior»/«Siguiente» */
 .nav-vieja{display:none!important}
 .prog.ob-arriba{display:block;margin:6px 0 12px;padding:10px 12px;border:1px solid var(--line,#d9d2c3);border-radius:var(--r-m,12px);background:var(--card,#fff);font-size:.95rem}
 .ob-arriba progress{display:block;width:100%;height:8px;margin:6px 0 0;accent-color:var(--accent)}
@@ -1478,6 +1478,60 @@ details.ley-pleg[open]>summary::after{transform:rotate(-135deg) translateY(-3px)
 /* 6.0 · «Empezar» y «Terminar» son más largos que «Tu papel» y «Obra»: en pantallas muy estrechas (iPhone SE de 320 px), la letra de la barra de etapas, un poco más pequeña */
 @media (max-width:360px){.etapas{gap:3px!important}.etapas button{font-size:min(calc(12px * var(--esc,1)),14px)!important;letter-spacing:-.05em!important;padding-left:0!important;padding-right:0!important}}
 @media (max-width:340px){.etapas button{font-size:min(calc(11.5px * var(--esc,1)),15px)!important}}
+
+/* ===== 6.2 ===== */
+/* 1 · Las seis etapas caben en el iPhone sin que «Empezar» y «Terminar» toquen el borde del botón: la fila usa casi todo el ancho
+   (4 px de la pantalla a cada lado) y el botón, esquinas algo menores */
+@media (max-width:560px){
+  .etapas:not(.tabs){margin-left:-10px;margin-right:-10px;gap:3px}
+  .etapas button{border-radius:12px;padding-left:0;padding-right:0}
+  :root:not([data-letra="grande"]):not([data-letra="muy-grande"]) .etapas button{letter-spacing:-.03em}
+}
+/* 5 · Sin mensaje, la hoja de muestras no deja un hueco */
+#hoja-msg:empty{min-height:0;margin:0}
+/* 6 · Todas las filas de Herramientas con su flecha (también «Mi caja de pinturas», que es un botón) */
+button.acceso::after{content:"";flex:none;width:9px;height:9px;margin-left:auto;margin-right:8px;border-right:2px solid var(--muted);border-top:2px solid var(--muted);transform:rotate(45deg)}
+/* 8 · Tamaño de la pieza: lo de a diario a la vista; «Elegir por» y «Que quepa justo», plegados */
+.pt-otras>summary{min-height:44px;display:flex;align-items:center;cursor:pointer;color:var(--accent);font-weight:600}
+/* 9 · El pincel, dentro de cada color de «Cuánta mezcla y qué pincel» */
+#mezcla .pincel-en{display:block;font-size:.92em;color:var(--muted);margin-top:2px}
+/* 10 · Teselar: el dibujo centrado (el zoom va abajo) y las opciones de «Ver», «Forma» y «Módulo» como botones en fila */
+#lz.lz-centro{padding-left:8px!important;padding-right:8px!important;padding-bottom:54px!important}
+fieldset.ts-forma{display:flex;flex-wrap:wrap;gap:6px;border:0;padding:0;margin-left:0;margin-right:0}
+fieldset.ts-forma>legend{width:100%;padding:0;margin-bottom:4px;font-weight:600}
+fieldset.ts-forma>label.fila{position:relative;margin:0;min-height:44px;padding:8px 14px;border:1px solid var(--line);border-radius:var(--r-xl,22px);background:var(--btn,var(--card));align-items:center;cursor:pointer}
+fieldset.ts-forma>label.fila>input[type="radio"]{position:absolute;left:8px;top:50%;width:1px;height:1px;margin:0;opacity:0}
+fieldset.ts-forma>label.fila:has(>input:checked){background:var(--accent);border-color:var(--accent);color:var(--accent-t);font-weight:700}
+fieldset.ts-forma>label.fila:has(>input:checked)::before{content:"✓ "}
+fieldset.ts-forma>label.fila:has(>input:focus-visible){outline:3px solid var(--accent);outline-offset:2px}
+/* 11 · El selector de libro (Estrellas · Patrones en loseta; Rosetas) en una sola fila, como un control segmentado */
+.libros-sel{display:grid!important;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px}
+.libros-sel button{flex-direction:column!important;align-items:center!important;justify-content:center;gap:0!important;padding:6px 8px!important;border-radius:var(--r-l,16px)!important;text-align:center;line-height:1.2}
+.libros-sel .lb-c{font-size:.82em}
+/* 12 · iPad: el dibujo de Trazar (con Mosaico/Módulo y el zoom) cabe en la pantalla al abrir la etapa */
+@media (min-width:761px){.cz-libro #tzsvg svg{max-height:max(320px,calc(100dvh - var(--cab,60px) - 330px))}}
+#lz.lz-centro>.zoom-ui{flex-direction:row;align-items:center}
+#pdf-msg:empty,#a4-nota:empty{min-height:0;margin:0}
+.libros-sel .lb-c::before{content:none}
+/* 6.2 · Modo taller: «Leer en voz alta», bajo la ayuda (el elegido, relleno y con ✓) */
+.taller-tz .tt-voz{grid-column:1/-1;justify-self:center;min-height:44px;padding:6px 16px;border-radius:22px;background:#fff;color:#1b1b1b;border:1px solid #cfc9bc}
+.taller-tz .tt-voz[aria-pressed="true"]{background:#1b1b1b;color:#fff;font-weight:700}
+.taller-tz .tt-voz[aria-pressed="true"]::after{content:" ✓"}
+/* 6.2 · Cronómetro del dibujo, bajo la frase de la etapa */
+.crono{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:0 0 10px}
+.crono button{min-height:44px;padding:6px 14px;border-radius:var(--r-xl,22px)}
+.crono button[aria-pressed="true"]{border:2px solid var(--accent);font-weight:700}
+/* 6.2 · Grupo de simetría en Teselar */
+.ts-grupo{margin:0 0 10px;padding:8px 10px;border-left:3px solid var(--accent);background:color-mix(in srgb,var(--accent) 6%,transparent);border-radius:0 8px 8px 0}
+.ts-grupo .gr-n{font-family:ui-monospace,Menlo,monospace}
+/* 6.2 · Diario de obras (Terminar y «Mis dibujos») */
+.diario-res{list-style:none;padding:0;margin:0 0 8px}.diario-res li{display:flex;justify-content:space-between;gap:10px;padding:4px 0;border-bottom:1px solid var(--line)}
+#diario-mis{margin-top:18px}.diario-l{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.diario-l li{display:grid;grid-template-columns:56px minmax(0,1fr) 44px;gap:10px;align-items:start;padding:8px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+.diario-l .dia-foto{width:56px;height:56px;border-radius:8px;overflow:hidden;background:color-mix(in srgb,var(--ink) 6%,transparent)}.diario-l .dia-foto img{width:100%;height:100%;object-fit:cover}
+.diario-l .dia-x{width:44px;height:44px;min-height:44px;padding:0;border-radius:22px}
+#seguir-mis{margin:0 0 14px}
+@media (max-width:560px){#lz.lz-centro>svg.dib{max-height:calc(44dvh - 66px);width:auto;max-width:100%;margin:0 auto;display:block}} /* 6.2: con el zoom abajo, el dibujo de Teselar no pasa del 44 % de la pantalla */
 </style>
 <style>
 /* ===== 3.54 · Utilidades (tamaños de papel, calculadora de módulos, escalador y plantilla a tamaño real) ===== */
@@ -1932,8 +1986,10 @@ function origenMapa(id) {
   <p class="hint" id="lug-nota"></p>
 </section>
 <section id="v-mis" class="vista" aria-labelledby="titulo" hidden>
+  <a class="seguir seguir-mis" id="seguir-mis" hidden></a>
   <div id="lista-mis"></div>
   <section id="quiero-mis" aria-labelledby="quiero-mis-t" hidden><h2 id="quiero-mis-t"></h2><ul class="lista-c lista-bus" id="lista-quiero"></ul></section>
+  <section id="diario-mis" aria-labelledby="diario-mis-t" hidden><h2 id="diario-mis-t"></h2><ul class="diario-l" id="lista-diario"></ul></section>
 </section>
 <section id="v-buscar" class="vista" aria-labelledby="titulo" hidden>
   <label class="bus-campo" for="bus-q"><span id="bus-etq">Nombre, lugar o ciudad</span><input type="search" id="bus-q" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"></label>
@@ -2039,7 +2095,7 @@ function origenMapa(id) {
  </div>
 </div>
 <div class="barra-act" id="barra-act" hidden role="status">Actualizando a la versión nueva…</div>
-<script src="comun/libro.js?r=6.1"></script>
+<script src="comun/libro.js?r=6.2"></script>
 <script>
 /* 5.2 · Lacería, pasos, inglés de los alicatados, «Comprueba» y medidas: del archivo común comun/libro.js (el mismo de alicatados.html),
    en vez de una copia dentro de esta página. Sus nombres se sacan aquí como antes. */
@@ -4314,7 +4370,8 @@ function mostrar(v){tono(null);(v==='a'?SOBRE_ALI:$('cab-info')).append($('ficha
   if(!ali&&!con)document.querySelectorAll('.tab').forEach(x=>x.classList.remove('show'));
   document.querySelector('footer #pie').hidden=!ali;}
 // ---- Inicio
-function inicio(){try { sessionStorage.removeItem('mosaicos-recorrido'); } catch (e) { } mostrar('inicio');cab('Mosaicos',tr('con regla y compás','with ruler and compass'),null,'');
+// 6.2 · «Seguir donde lo dejaste», el mismo en la portada y en «Mis dibujos» (de las cuatro colecciones)
+function calcSeguir(){
   const u=store.get(ULT,null);let html='';
   if(u){const m=u.match(/^a\/([\w-]+)\/(\w+)$/),c=u.match(/^c\/([\w-]+)$/);
     if(m&&PATS[m[1]]){const p=PATS[m[1]],e={trazado:tr('Trazar','Draw'),teselar:tr('Teselar','Tessellate'),colorear:tr('Pintar','Paint'),imprimir:tr('Calcar','Transfer'),obra:tr('Terminar','Finish')}[m[2]]||'';
@@ -4324,8 +4381,11 @@ function inicio(){try { sessionStorage.removeItem('mosaicos-recorrido'); } catch
   const R=resumenCol(),ICO=ICO_COL,ETQ={proyecto:tr('Empezar','Start'),trazar:tr('Trazar','Draw'),teselar:tr('Teselar','Tessellate'),papel:tr('Calcar','Transfer'),colorear:tr('Pintar','Paint'),obra:tr('Terminar','Finish')};
   const otra=R.ultimo&&ICO[R.ultimo.pag]&&R.ultimo.t>(store.get(ULT+'-t',0)||0)?R.ultimo:null;
   if(otra)html=`<img src="${ICO[otra.pag]}" alt="" width="44" height="44" class="seguir-ic"><span><small>${tr('Seguir donde lo dejaste','Continue where you left off')} · ${otra.coleccion}</small><b>${otra.nombre} · ${ETQ[otra.etapa]||''}</b></span>`;
+  return {html,href:otra?otra.pag+otra.h:'#'+u};}
+function inicio(){try { sessionStorage.removeItem('mosaicos-recorrido'); } catch (e) { } mostrar('inicio');cab('Mosaicos',tr('con regla y compás','with ruler and compass'),null,'');
+  const {html,href}=calcSeguir();
   $('portada').classList.toggle('con-obra',!!html);
-  $('seguir').hidden=!html;if(html){$('seguir').innerHTML=html;$('seguir').href=otra?otra.pag+otra.h:'#'+u;}
+  $('seguir').hidden=!html;if(html){$('seguir').innerHTML=html;$('seguir').href=href;}
   $('ic-aprender').innerHTML=`<svg viewBox="0 0 40 40" width="40" height="40" aria-hidden="true"><rect width="40" height="40" rx="8" fill="#1f5f5b"/><circle cx="20" cy="20" r="13" fill="none" stroke="#e2a93b" stroke-width="1.6" stroke-dasharray="2.4 1.6"/><rect x="10.8" y="10.8" width="18.4" height="18.4" fill="none" stroke="#fbf4e2" stroke-width="2.2"/><rect x="10.8" y="10.8" width="18.4" height="18.4" fill="none" stroke="#fbf4e2" stroke-width="2.2" transform="rotate(45 20 20)"/><circle cx="20" cy="20" r="1.8" fill="#e2a93b"/></svg>`;
   if($('ic-mis'))$('ic-mis').innerHTML=`<svg viewBox="0 0 2 2" width="40" height="40"><rect width="1" height="1" fill="#1f5f5b"/><rect x="1" width="1" height="1" fill="#c98b2b"/><rect y="1" width="1" height="1" fill="#2f4fa3"/><rect x="1" y="1" width="1" height="1" fill="#161616"/></svg>`;
   const banda=(p,x0,y0,w,h)=>{const kk='mosaicos-banda-'+VMINI+'-'+[p.id,x0,y0,w,h].join('_');try{const g=localStorage.getItem(kk);if(g)return g;}catch(e){}
@@ -4825,7 +4885,20 @@ function misDibujos(){const out=[];let E={};try{E=JSON.parse(localStorage.getIte
   for(const p of Object.values(PATS)){const col=pintado(p,E[p.id]),pap=!!(HECHO.d[p.id]||{}).p;if(col||pap)out.push({p,col,pap});}
   // 3.2: también los de Estrellas y Rosetas (su resumen lo guardan ellas)
   const R=resumenCol();for(const [pag,L] of Object.entries(R.dib||{}))if(ICO_COL[pag]&&Array.isArray(L))for(const x of L)out.push({otra:Object.assign({pag},x)});
-  return out;}
+  // 6.2 · Un alicatado que ya sale de alicatados.html (las etapas nuevas) no se repite con su ficha antigua de esta página
+  const nuevos=new Set(out.filter(x=>x.otra&&x.otra.pag==='alicatados.html').map(x=>x.otra.id));
+  return out.filter(x=>x.otra||!nuevos.has(x.p.id));}
+// 6.2 · El diario de obras (lo guarda «Terminar» de cada dibujo): las más nuevas primero, con la última foto del dibujo
+async function diarioMis(){const sec=$('diario-mis');if(!sec)return;let L=[];try{L=JSON.parse(localStorage.getItem('mosaicos-diario-v1')||'[]');}catch(e){}
+  if(!Array.isArray(L)||!L.length){sec.hidden=true;return;}
+  sec.hidden=false;$('diario-mis-t').textContent=tr('Diario de obras','Artwork diary')+' · '+L.length;
+  const dur=ms=>{const m=Math.round((ms||0)/60000),h=Math.floor(m/60);return ms>=60000?(h?h+' h '+(m%60)+' min':m+' min'):'';};
+  const fe=t=>new Date(t).toLocaleDateString(EN?'en-GB':'es-ES',{day:'numeric',month:'short',year:'numeric'});
+  $('lista-diario').innerHTML=L.map((x,i)=>`<li><div class="dia-foto" data-k="${esc0(x.pag+'|'+x.id)}"></div><div class="dia-t"><b><a href="${x.pag==='index.html'?'#a/'+encodeURIComponent(x.id)+'/trazado':esc0(x.pag)+'#e/'+encodeURIComponent(x.id)+'/obra'}">${esc0(x.nombre||'')}</a></b> <span class="muted">· ${esc0(x.col||'')}</span><br><small>${fe(x.t)}${x.papel?' · '+esc0(x.papel):''}${x.paleta?' · '+esc0(x.paleta):''}${dur(x.ms)?' · ⏱ '+dur(x.ms):''}${x.sello?' · '+tr('con sello','stamped'):''}</small>${x.nota?`<br><span>${esc0(x.nota)}</span>`:''}</div><button type="button" class="dia-x" data-borrar="${i}" aria-label="${tr('Borrar del diario','Remove from the diary')}: ${esc0(x.nombre||'')}">✕</button></li>`).join('');
+  $('lista-diario').onclick=e=>{const b=e.target.closest('[data-borrar]');if(!b)return;if(!confirm(tr('¿Borrar esta entrada del diario?','Remove this entry from the diary?')))return;L.splice(+b.dataset.borrar,1);try{localStorage.setItem('mosaicos-diario-v1',JSON.stringify(L));}catch(e2){}diarioMis();};
+  if(typeof FOTOS==='undefined')return;try{const F=await FOTOS.lista(),U={};F.forEach(f=>{const k=f.pag+'|'+f.id;if(!U[k]||f.t>U[k].t)U[k]=f;});
+    $('lista-diario').querySelectorAll('.dia-foto').forEach(d=>{const f=U[d.dataset.k];if(f)d.innerHTML=`<img src="${URL.createObjectURL(f.blob)}" alt="">`;});}catch(e){}}
+
 // 3.14 · Fotos de cada dibujo en «Mis dibujos» (también los que solo tienen fotos)
 async function fotosMis(){if(typeof FOTOS==='undefined')return;const F=await FOTOS.lista(),G={};F.forEach(x=>{(G[x.pag+'|'+x.id]=G[x.pag+'|'+x.id]||[]).push(x);});if(!Object.keys(G).length)return;
   let ul=$('lista-mis').querySelector('ul.lista-c');if(!ul){$('lista-mis').innerHTML='<ul class="lista-c"></ul>';ul=$('lista-mis').firstChild;}
@@ -4836,6 +4909,8 @@ async function fotosMis(){if(typeof FOTOS==='undefined')return;const F=await FOT
 function etMis(t,c,p,mas){return `<small class="mis-et">${[[t,tr('Trazar','Draw')],[c,tr('Pintar','Paint')],[p,tr('En papel','On paper')]].map(([h,n])=>`<span class="${h?'h':''}"><i aria-hidden="true">${h?'✓':'○'}</i> ${n}<span class="sr-only"> (${h?tr('hecho','done'):tr('pendiente','to do')})</span></span>`).join('')}${mas?`<span class="h mis-mas">${mas}</span>`:''}</small>`;}
 const VACIO_MIS='<svg class="vacio-dib" viewBox="-60 -60 120 120" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-linejoin="round"><circle r="50" stroke-width="1" stroke-dasharray="3 4"/><path d="M-50 0H50M0-50V50M-35.4-35.4L35.4 35.4M-35.4 35.4L35.4-35.4" stroke-width=".8" stroke-dasharray="2 4"/><path d="M0-50L35.4-35.4L50 0L35.4 35.4L0 50L-35.4 35.4L-50 0L-35.4-35.4Z" stroke-width="1"/><path d="M0-50L14.6-35.4H35.4V-14.6L50 0L35.4 14.6V35.4H14.6L0 50L-14.6 35.4H-35.4V14.6L-50 0L-35.4-14.6V-35.4H-14.6Z" stroke-width="2.6"/></svg>';
 function mis(){mostrar('mis');setTimeout(fotosMis,0);quieroMis();cab(tr('Mis dibujos','My drawings'),tr('Guardados en este dispositivo','Saved on this device'),null,'');$('casa').hidden=true;document.querySelector('.cab-top').classList.remove('en-inicio');/* 5.5 · los cuatro apartados de la barra de abajo, con la misma cabecera: sin «‹ Inicio» ni casa (Colecciones está abajo) */const L=misDibujos();
+  {const S=calcSeguir(),sm=$('seguir-mis');if(sm){sm.hidden=!S.html;if(S.html){sm.innerHTML=S.html;sm.href=S.href;}}}
+  diarioMis();
   let E={};try{E=JSON.parse(localStorage.getItem('laceria-estado-v2')||'{}').p||{};}catch(e){}
   $('lista-mis').innerHTML=L.length?'<ul class="lista-c">'+L.map(x=>{
     if(x.otra){const o=x.otra,col=NOM_COL[o.pag];return `<li><a href="${o.pag}#e/${encodeURIComponent(o.id)}/${o.col?'colorear':'trazar'}"><img src="${ICO_COL[o.pag]}" alt="" width="48" height="48" class="mis-ic"><span>${esc0(o.nombre)} <span class="mis-col">· ${col}</span></span>${etMis(o.traz,o.col,o.pap)}</a></li>`;}

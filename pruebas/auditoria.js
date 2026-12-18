@@ -47,8 +47,9 @@ let mal = 0; const ok = (c, t) => { console.log((c ? '✓ ' : '✗ ') + t); if (
   ok(ts.svg && ts.svg.width / ts.svg.height > 0.7, `el mosaico de Teselar no es una tira estrecha (${ts.svg && (ts.svg.width / ts.svg.height).toFixed(2)})`);
 
   // 12, 13 y 14 · Pintar empieza con color; botón «En grises»; la cinta no se cuenta por piezas
-  await ir('alicatados.html#e/zaguan/colorear'); await p.click('[data-pp="plan"]').catch(() => {});   // 3.81: las tandas están en la pestaña «En papel»
-  const pi = await p.evaluate(() => ({ msg: document.getElementById('col-msg').textContent, orden: [...document.querySelectorAll('#tandas li')].map(l => l.textContent).join('\n'), gris: !!document.getElementById('ver-gris') }));
+  await ir('alicatados.html#e/zaguan/colorear'); const msg0 = await p.textContent('#col-msg');   // 6.2: el consejo de la primera paleta se lee en Colores (al cambiar de pestaña se quita)
+  await p.click('[data-pp="plan"]').catch(() => {});   // 3.81: las tandas están en la pestaña «En papel»
+  const pi = await p.evaluate(m => ({ msg: m, orden: [...document.querySelectorAll('#tandas li')].map(l => l.textContent).join('\n'), gris: !!document.getElementById('ver-gris') }), msg0);
   ok(/Empieza con los colores de «Como en el Alcázar»/.test(pi.msg), 'Pintar empieza con los colores del original');
   ok(pi.orden.length > 0 && !/cinta[^\n]*piezas distintas/i.test(pi.orden), 'en las tandas (3.81: la única lista para pintar), la cinta no se cuenta por piezas');
   await p.click('#ver-gris'); await p.waitForTimeout(200);

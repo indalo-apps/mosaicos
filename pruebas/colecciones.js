@@ -260,7 +260,7 @@ for (const f of precache.filter(f => f !== './')) comprobar(fs.existsSync(path.j
   await p.goto(URL0 + '#a/toledanos/trazado'); await p.waitForTimeout(500);
   await p.goto(URL0 + 'estrellas.html#e/ben-yusuf/proyecto'); await p.waitForTimeout(600);
   const def = await p.textContent('#pt-txt'); comprobar(/caben unas 2 columnas/.test(def) && /Radio \d+,[05] cm/.test(def), `Estrellas: el tamaño por defecto no llena la hoja con 2 columnas y radio redondo (${def.slice(0, 90)})`);
-  await p.click('#pn [data-n="2"]'); await p.waitForTimeout(300);
+  await p.evaluate(() => { const d = document.getElementById('pt-otras'); if (d) d.open = true; }); await p.click('#pn [data-n="2"]'); await p.waitForTimeout(300);
   const cen = await p.$$eval('#lista li', x => x.map(l => l.textContent).filter(t => /del borde de arriba/.test(t) && /del borde izquierdo/.test(t)));
   comprobar(cen.length === 2 && cen.every(t => (t.match(/·/g) || []).length === 1), `Estrellas: faltan los centros de las 4 piezas del mosaico de 2 × 2 (${cen})`);
   await p.goto(URL0 + 'estrellas.html#e/ben-yusuf/colorear'); await p.waitForTimeout(500); await p.check('#grises');

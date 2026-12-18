@@ -683,7 +683,7 @@ details.ley-pleg[open]>summary::after{transform:rotate(-135deg) translateY(-3px)
 .pie-etapa>button{min-height:44px;justify-self:start;max-width:100%}
 .pie-etapa>#pie-sig{justify-self:end}
 .pie-etapa .pie-hecho{justify-self:center;margin:0;gap:8px;white-space:nowrap}
-@media (max-width:560px){.pie-etapa .pie-nom{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}}
+@media (max-width:560px){.pie-etapa .pie-pal{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}} /* 6.2: en el móvil se ve el nombre de la etapa, no «Anterior»/«Siguiente» */
 .nav-vieja{display:none!important}
 .prog.ob-arriba{display:block;margin:6px 0 12px;padding:10px 12px;border:1px solid var(--line,#d9d2c3);border-radius:var(--r-m,12px);background:var(--card,#fff);font-size:.95rem}
 .ob-arriba progress{display:block;width:100%;height:8px;margin:6px 0 0;accent-color:var(--accent)}
@@ -696,3 +696,57 @@ details.ley-pleg[open]>summary::after{transform:rotate(-135deg) translateY(-3px)
 /* 6.0 · «Empezar» y «Terminar» son más largos que «Tu papel» y «Obra»: en pantallas muy estrechas (iPhone SE de 320 px), la letra de la barra de etapas, un poco más pequeña */
 @media (max-width:360px){.etapas{gap:3px!important}.etapas button{font-size:min(calc(12px * var(--esc,1)),14px)!important;letter-spacing:-.05em!important;padding-left:0!important;padding-right:0!important}}
 @media (max-width:340px){.etapas button{font-size:min(calc(11.5px * var(--esc,1)),15px)!important}}
+
+/* ===== 6.2 ===== */
+/* 1 · Las seis etapas caben en el iPhone sin que «Empezar» y «Terminar» toquen el borde del botón: la fila usa casi todo el ancho
+   (4 px de la pantalla a cada lado) y el botón, esquinas algo menores */
+@media (max-width:560px){
+  .etapas:not(.tabs){margin-left:-10px;margin-right:-10px;gap:3px}
+  .etapas button{border-radius:12px;padding-left:0;padding-right:0}
+  :root:not([data-letra="grande"]):not([data-letra="muy-grande"]) .etapas button{letter-spacing:-.03em}
+}
+/* 5 · Sin mensaje, la hoja de muestras no deja un hueco */
+#hoja-msg:empty{min-height:0;margin:0}
+/* 6 · Todas las filas de Herramientas con su flecha (también «Mi caja de pinturas», que es un botón) */
+button.acceso::after{content:"";flex:none;width:9px;height:9px;margin-left:auto;margin-right:8px;border-right:2px solid var(--muted);border-top:2px solid var(--muted);transform:rotate(45deg)}
+/* 8 · Tamaño de la pieza: lo de a diario a la vista; «Elegir por» y «Que quepa justo», plegados */
+.pt-otras>summary{min-height:44px;display:flex;align-items:center;cursor:pointer;color:var(--accent);font-weight:600}
+/* 9 · El pincel, dentro de cada color de «Cuánta mezcla y qué pincel» */
+#mezcla .pincel-en{display:block;font-size:.92em;color:var(--muted);margin-top:2px}
+/* 10 · Teselar: el dibujo centrado (el zoom va abajo) y las opciones de «Ver», «Forma» y «Módulo» como botones en fila */
+#lz.lz-centro{padding-left:8px!important;padding-right:8px!important;padding-bottom:54px!important}
+fieldset.ts-forma{display:flex;flex-wrap:wrap;gap:6px;border:0;padding:0;margin-left:0;margin-right:0}
+fieldset.ts-forma>legend{width:100%;padding:0;margin-bottom:4px;font-weight:600}
+fieldset.ts-forma>label.fila{position:relative;margin:0;min-height:44px;padding:8px 14px;border:1px solid var(--line);border-radius:var(--r-xl,22px);background:var(--btn,var(--card));align-items:center;cursor:pointer}
+fieldset.ts-forma>label.fila>input[type="radio"]{position:absolute;left:8px;top:50%;width:1px;height:1px;margin:0;opacity:0}
+fieldset.ts-forma>label.fila:has(>input:checked){background:var(--accent);border-color:var(--accent);color:var(--accent-t);font-weight:700}
+fieldset.ts-forma>label.fila:has(>input:checked)::before{content:"✓ "}
+fieldset.ts-forma>label.fila:has(>input:focus-visible){outline:3px solid var(--accent);outline-offset:2px}
+/* 11 · El selector de libro (Estrellas · Patrones en loseta; Rosetas) en una sola fila, como un control segmentado */
+.libros-sel{display:grid!important;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px}
+.libros-sel button{flex-direction:column!important;align-items:center!important;justify-content:center;gap:0!important;padding:6px 8px!important;border-radius:var(--r-l,16px)!important;text-align:center;line-height:1.2}
+.libros-sel .lb-c{font-size:.82em}
+/* 12 · iPad: el dibujo de Trazar (con Mosaico/Módulo y el zoom) cabe en la pantalla al abrir la etapa */
+@media (min-width:761px){.cz-libro #tzsvg svg{max-height:max(320px,calc(100dvh - var(--cab,60px) - 330px))}}
+#lz.lz-centro>.zoom-ui{flex-direction:row;align-items:center}
+#pdf-msg:empty,#a4-nota:empty{min-height:0;margin:0}
+.libros-sel .lb-c::before{content:none}
+/* 6.2 · Modo taller: «Leer en voz alta», bajo la ayuda (el elegido, relleno y con ✓) */
+.taller-tz .tt-voz{grid-column:1/-1;justify-self:center;min-height:44px;padding:6px 16px;border-radius:22px;background:#fff;color:#1b1b1b;border:1px solid #cfc9bc}
+.taller-tz .tt-voz[aria-pressed="true"]{background:#1b1b1b;color:#fff;font-weight:700}
+.taller-tz .tt-voz[aria-pressed="true"]::after{content:" ✓"}
+/* 6.2 · Cronómetro del dibujo, bajo la frase de la etapa */
+.crono{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:0 0 10px}
+.crono button{min-height:44px;padding:6px 14px;border-radius:var(--r-xl,22px)}
+.crono button[aria-pressed="true"]{border:2px solid var(--accent);font-weight:700}
+/* 6.2 · Grupo de simetría en Teselar */
+.ts-grupo{margin:0 0 10px;padding:8px 10px;border-left:3px solid var(--accent);background:color-mix(in srgb,var(--accent) 6%,transparent);border-radius:0 8px 8px 0}
+.ts-grupo .gr-n{font-family:ui-monospace,Menlo,monospace}
+/* 6.2 · Diario de obras (Terminar y «Mis dibujos») */
+.diario-res{list-style:none;padding:0;margin:0 0 8px}.diario-res li{display:flex;justify-content:space-between;gap:10px;padding:4px 0;border-bottom:1px solid var(--line)}
+#diario-mis{margin-top:18px}.diario-l{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.diario-l li{display:grid;grid-template-columns:56px minmax(0,1fr) 44px;gap:10px;align-items:start;padding:8px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+.diario-l .dia-foto{width:56px;height:56px;border-radius:8px;overflow:hidden;background:color-mix(in srgb,var(--ink) 6%,transparent)}.diario-l .dia-foto img{width:100%;height:100%;object-fit:cover}
+.diario-l .dia-x{width:44px;height:44px;min-height:44px;padding:0;border-radius:22px}
+#seguir-mis{margin:0 0 14px}
+@media (max-width:560px){#lz.lz-centro>svg.dib{max-height:calc(44dvh - 66px);width:auto;max-width:100%;margin:0 auto;display:block}} /* 6.2: con el zoom abajo, el dibujo de Teselar no pasa del 44 % de la pantalla */

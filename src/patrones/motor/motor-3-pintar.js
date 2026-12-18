@@ -64,7 +64,7 @@
     const Ley = leyenda(st.colores); $('tarj-pincel').hidden = !Ley.length; if (!Ley.length) return;
     const { caras } = CARAS.calcular(pat), R = medidas(pat).R;
     const per = v => v.reduce((a, p, i) => { const q = v[(i + 1) % v.length]; return a + Math.hypot(q.x - p.x, q.y - p.y); }, 0);
-    let grande = false, fina = false;
+    let grande = false, fina = false; const PIN = {};
     el.innerHTML = Ley.filter(e => !(ACUARELA.aguada(e.h) || {}).papel).map(e => {
       const W = [], A = [];
       caras.forEach((c, i) => { if (String(st.colores[i] || '').toLowerCase() !== e.h.toLowerCase()) return; const a = c.A != null ? Math.abs(c.A) : areaPoli(c.v); W.push(4 * a / per(c.v) * R); A.push(a * R * R); });
@@ -73,9 +73,17 @@
       grande = grande || g; fina = fina || fi;
       const anchos = Math.abs(w1 - w0) < 0.05 ? tx(`piezas de ${cm1(w0)} cm de ancho`, `pieces ${cm1(w0)} cm wide`) : tx(`piezas de ${cm1(w0)} a ${cm1(w1)} cm de ancho`, `pieces ${cm1(w0)} to ${cm1(w1)} cm wide`);
       const nn = n0 === n1 ? tx(`pincel nº ${n0}`, `brush no. ${n0}`) : tx(`nº ${n0} en las estrechas y nº ${n1} en las anchas`, `no. ${n0} for the narrow ones and no. ${n1} for the wide ones`);
-      return `<li><i style="background:${e.h}" aria-hidden="true"></i><span><b>${e.n}</b> · <span>${esc(e.nombre)}</span>: ${anchos} → ${nn}${g ? tx(' · aguada plana', ' · flat wash') : ''}${fi ? tx(' · con la punta', ' · with the tip') : ''}</span></li>`;
+      PIN[e.h.toLowerCase()] = `${anchos} → ${nn}${g ? tx(' · aguada plana', ' · flat wash') : ''}${fi ? tx(' · con la punta', ' · with the tip') : ''}`;
+      return `<li><i style="background:${e.h}" aria-hidden="true"></i><span><b>${e.n}</b> · <span>${esc(e.nombre)}</span>: ${PIN[e.h.toLowerCase()]}</span></li>`;
     }).join('');
     $('pincel-grande').hidden = !grande; $('pincel-fina').hidden = !fina;
+    // 6.2 · Una sola lista por color: el pincel va dentro de «Cuánta mezcla» (antes, otra tarjeta con los mismos colores)
+    const mz = $('mezcla'), tm = $('tarj-mezcla');
+    if (mz && tm) {
+      mz.querySelectorAll('li[data-h]').forEach(li => { const q = li.querySelector('.pincel-en'); if (q) q.remove(); const t = PIN[li.dataset.h.toLowerCase()], sp = li.querySelector(':scope > span'); if (t && sp) sp.insertAdjacentHTML('beforeend', `<span class="pincel-en">🖌 ${tx('Pincel', 'Brush')}: ${t}</span>`); });
+      ['pincel-grande', 'pincel-fina'].forEach(i => { const x = $(i); if (x && x.parentElement !== tm) tm.appendChild(x); });
+      $('tarj-pincel').hidden = true;
+    }
   }
   const TXT_TANDAS = `<section class="tarj" id="tarj-tandas" hidden><h2 style="margin-top:0">Tandas de pintura</h2>
             <p style="margin-top:0">El orden para pintar: una tanda, dejar secar y la siguiente. Van de claro a oscuro y, dentro de cada tanda, ninguna pieza toca a otra, así que el color no se corre. Toca una para verla en el dibujo.</p>
@@ -194,7 +202,7 @@
     // 3.36 · Con una carta elegida, con qué pinturas se hace cada color (las tuyas, si has marcado «Mis pinturas»): una sola con más o menos agua, o dos mezcladas
     const K = CARTAS[EST.carta] ? EST.carta : '', M = new Set((((EST.mias || {})[K]) || []).map(h => String(h).toLowerCase()));
     $('mezcla-como').textContent = K ? `Debajo de cada color, cómo sacarlo con ${M.size >= 2 ? 'tus pinturas de ' : 'las pinturas de '}${CARTAS[K].nombre}: una sola con más o menos agua o, si no llega, dos mezcladas (≈ si se queda algo lejos), mejor con pinturas de un solo pigmento. Debajo, el pigmento de cada pintura. Está calculado con los colores de la carta en pantalla: prueba la mezcla en un papel aparte antes de pintar.` : 'Elige una carta de acuarela (más arriba) y aquí saldrá también con qué pinturas hacer cada color.';
-    el.innerHTML = L.map(e => `<li><i style="background:${e.h}" aria-hidden="true"></i><span><b>${e.n}</b> · ${esc(e.nombre)}: ${Math.round(e.cm2)} cm² · prepara ${ml(e.cm2 * 0.02 * 1.3)}${e.cm2 * 0.02 * 1.3 >= 5 ? ` (unas ${Math.ceil(e.cm2 * 0.02 * 1.3 / 5)} cucharaditas)` : ''}${K ? `<span class="receta">${(r => !r ? '' : r.t === 'papel' ? 'No se pinta: es el blanco del papel' : r.t === 'una' && r.d < 1 ? `Sin mezclar: la pintura sola, ${r.agua}` : `Mezcla: ${esc(ACUARELA.recetaTxt(r))}`)(ACUARELA.receta(K, e.h, M))}${(r => r && r.a ? [r.a, r.b].filter(Boolean).map(c => `<small class="pig">${esc(ACUARELA.nombre(c))}: ${esc(ACUARELA.pigmentoTxt(c, !!INGLES_ON()) || tx('sin datos del pigmento', 'no pigment data'))}</small>`).join('') : '')(ACUARELA.receta(K, e.h, M))}</span>` : ''}</span></li>`).join('');
+    el.innerHTML = L.map(e => `<li data-h="${e.h}"><i style="background:${e.h}" aria-hidden="true"></i><span><b>${e.n}</b> · ${esc(e.nombre)}: ${Math.round(e.cm2)} cm² · prepara ${ml(e.cm2 * 0.02 * 1.3)}${e.cm2 * 0.02 * 1.3 >= 5 ? ` (unas ${Math.ceil(e.cm2 * 0.02 * 1.3 / 5)} cucharaditas)` : ''}${K ? `<span class="receta">${(r => !r ? '' : r.t === 'papel' ? 'No se pinta: es el blanco del papel' : r.t === 'una' && r.d < 1 ? `Sin mezclar: la pintura sola, ${r.agua}` : `Mezcla: ${esc(ACUARELA.recetaTxt(r))}`)(ACUARELA.receta(K, e.h, M))}${(r => r && r.a ? [r.a, r.b].filter(Boolean).map(c => `<small class="pig">${esc(ACUARELA.nombre(c))}: ${esc(ACUARELA.pigmentoTxt(c, !!INGLES_ON()) || tx('sin datos del pigmento', 'no pigment data'))}</small>`).join('') : '')(ACUARELA.receta(K, e.h, M))}</span>` : ''}</span></li>`).join('');
   }
   function consejosPintar(st, pv, pat) {
     const ap = $('a-papel'); if (ap) ap.hidden = true;
@@ -209,8 +217,8 @@
             </ul>
             <div class="ops mt"><button id="pn-ant">‹ Calcar</button></div>
           </section>
-          <section class="tarj" id="tarj-mezcla" hidden><h2 style="margin-top:0">Cuánta mezcla preparar</h2>
-            <p class="muted" style="margin-top:0">Para tu papel y el tamaño de pieza que elegiste: la superficie de cada color y cuánta mezcla líquida conviene preparar de una vez (lo que empapa una aguada en papel de 300 g, más un 30 % de reserva). Es una orientación: con papel más fino o capas más secas hace falta menos.</p>
+          <section class="tarj" id="tarj-mezcla" hidden><h2 style="margin-top:0">Cuánta mezcla y qué pincel</h2>
+            <p class="muted" style="margin-top:0">Para tu papel y el tamaño de pieza que elegiste: la superficie de cada color, cuánta mezcla líquida conviene preparar de una vez (lo que empapa una aguada en papel de 300 g, más un 30 % de reserva) y el pincel redondo según el ancho real de las piezas. Es una orientación: con papel más fino o capas más secas hace falta menos, y los números de pincel cambian algo de una marca a otra.</p>
             <p class="muted" id="mezcla-como" style="margin-top:0"></p>
             <ul class="orden-pintar" id="mezcla"></ul>
           </section>
@@ -402,7 +410,7 @@
     const b = document.querySelector('#paletas button[data-p]'); if (!b) return;
     st.colorInicial = true; b.click(); st.colorAuto = JSON.stringify(st.colores); guardar();
     const n = (b.querySelector('.pal-n, b, strong') || b).textContent.trim().split('\n')[0], m = $('col-msg');
-    if (m) m.textContent = `Empieza con los colores de «${n}». Toca una pieza para cambiar su color.`;
+    if (m) { m.textContent = `Empieza con los colores de «${n}». Toca una pieza para cambiar su color.`; m.dataset.inicial = '1'; }
   }
   // 4.3 · Visor de acabados: el dibujo de Pintar visto en cerámica, acuarela, papel, madera o color plano, con zoom,
   // pantalla completa y PNG. Usa el SVG limpio de exportación, sin selección ni guías.

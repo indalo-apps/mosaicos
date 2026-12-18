@@ -34,9 +34,10 @@
     const marcado = etapa === 'papel' ? !!s.enPapel || hechoEt(pat, 'papel') : etapa === 'trazar' ? !!s.trazada || hechoEt(pat, 'trazar') : hechoEt(pat, etapa);
     const nav = document.createElement('nav');
     nav.className = 'pie-etapa'; nav.id = 'pie-etapa'; nav.setAttribute('aria-label', tx('Etapas: anterior y siguiente', 'Stages: previous and next'));
-    nav.innerHTML = `${ant ? `<button type="button" id="pie-ant" data-ir="${ant[0]}">‹ ${esc(tx('Anterior', 'Back'))}<span class="pie-nom">: ${esc(nombreEtapa(ant[0], pat))}</span></button>` : '<span></span>'}
+    // 6.2 · En el móvil se lee el nombre de la etapa («‹ Empezar», «Teselar ›»), para no confundirlo con «‹ Anterior» de los pasos de Trazar
+    nav.innerHTML = `${ant ? `<button type="button" id="pie-ant" data-ir="${ant[0]}">‹ <span class="pie-pal">${esc(tx('Anterior', 'Back'))}: </span><span class="pie-nom">${esc(nombreEtapa(ant[0], pat))}</span></button>` : '<span></span>'}
       <label class="fila pie-hecho"><input type="checkbox" id="pie-hecho"${marcado ? ' checked' : ''}> ${esc(tx('Hecho', 'Done'))}<span class="sr-only">: ${esc(nombreEtapa(etapa, pat))}</span></label>
-      ${sig ? `<button type="button" class="prim" id="pie-sig" data-ir="${sig[0]}">${esc(tx('Siguiente', 'Next'))}<span class="pie-nom">: ${esc(nombreEtapa(sig[0], pat))}</span> ›</button>` : '<span></span>'}`;
+      ${sig ? `<button type="button" class="prim" id="pie-sig" data-ir="${sig[0]}"><span class="pie-pal">${esc(tx('Siguiente', 'Next'))}: </span><span class="pie-nom">${esc(nombreEtapa(sig[0], pat))}</span> ›</button>` : '<span></span>'}`;
     $('etapa').after(nav);
     nav.onclick = e => { const b = e.target.closest('[data-ir]'); if (!b) return; history.replaceState(null, '', '#e/' + pat.id + '/' + b.dataset.ir); verEstrella(pat, b.dataset.ir); scrollTo(0, 0); const t = $('et-' + b.dataset.ir); if (t) t.focus({ preventScroll: true }); };
     $('pie-hecho').onchange = e => {
@@ -97,7 +98,133 @@
     if (etapa === 'colorear') pintarEnMas();
     if (etapa === 'proyecto') acabadoEnEmpezar(pat);
     if (etapa === 'obra' && !planObra(pat)) terminarPieza(pat);
+    if (etapa === 'obra') diario(pat);
+    if (etapa === 'teselar') grupoEnTeselar(pat);
+    // 6.2 · Teselar: si en el dibujo solo está el zoom, el dibujo va centrado y el zoom abajo (antes, una franja vacía a la izquierda)
+    { const lz = $('lz'); if (lz) lz.classList.toggle('lz-centro', etapa === 'teselar' && [...lz.children].every(k => k.id === 'dib' || k.classList.contains('zoom-ui'))); }   // el #lz puede seguir al cambiar de etapa
+  }
+
+  // ===== 6.2 · Grupo de simetría del dibujo (de los 17 del plano) y qué le pasa al terminarlo como lazo =====
+  // Se sacan todas las isometrías del dibujo de líneas (traslaciones × copias de la pieza × simetrías de la pieza, las mismas que
+  // usa «Ver las simetrías») y se clasifica por el giro mayor, los espejos, los deslizamientos y si los centros caen en espejos.
+  const GRUPO_TXT = {
+    p1: ['solo traslaciones', 'translations only'], p2: ['medias vueltas, sin espejos', 'half turns, no mirrors'],
+    pm: ['espejos paralelos', 'parallel mirrors'], pg: ['deslizamientos paralelos, sin espejos', 'parallel glides, no mirrors'],
+    cm: ['espejos y deslizamientos paralelos', 'parallel mirrors and glides'], pmm: ['espejos en dos direcciones; las medias vueltas, sobre ellos', 'mirrors in two directions; half turns on them'],
+    pmg: ['espejos en una dirección y medias vueltas fuera de ellos', 'mirrors in one direction and half turns off them'], pgg: ['deslizamientos en dos direcciones, sin espejos', 'glides in two directions, no mirrors'],
+    cmm: ['espejos en dos direcciones y medias vueltas fuera de ellos', 'mirrors in two directions and half turns off them'],
+    p4: ['cuartos de vuelta, sin espejos', 'quarter turns, no mirrors'], p4m: ['cuartos de vuelta sobre los espejos', 'quarter turns on the mirrors'], p4g: ['cuartos de vuelta fuera de los espejos', 'quarter turns off the mirrors'],
+    p3: ['tercios de vuelta, sin espejos', 'third turns, no mirrors'], p3m1: ['tercios de vuelta, todos sobre espejos', 'third turns, all on mirrors'], p31m: ['tercios de vuelta, algunos fuera de los espejos', 'third turns, some off the mirrors'],
+    p6: ['sextos de vuelta, sin espejos', 'sixth turns, no mirrors'], p6m: ['sextos de vuelta con espejos', 'sixth turns with mirrors']
+  };
+  // Como lazo, un espejo cambiaría el «encima» por el «debajo» en los cruces: se pierden los espejos y quedan los giros
+  const LAZO_DE = { p1: 'p1', p2: 'p2', pm: 'p1 o pg', pg: 'pg', cm: 'p1 o pg', pmm: 'p2 o pgg', pmg: 'p2 o pgg', pgg: 'pgg', cmm: 'p2 o pgg', p4: 'p4', p4m: 'p4 o p4g', p4g: 'p4 o p4g', p3: 'p3', p3m1: 'p3', p31m: 'p3', p6: 'p6', p6m: 'p6' };
+  function grupoPlano(pat) {
+    if (!pat || !pat.rep || typeof CARAS === 'undefined') return null;
+    try {
+      // Las simetrías se buscan en el dibujo de líneas ya repetido (no solo en las de la pieza: una pieza rectangular de un
+      // patrón hexagonal no muestra sus giros de un sexto). Las líneas, en cubos de una rejilla para buscar deprisa.
+      const v1 = pat.rep.v1, v2 = pat.rep.v2, L = Math.max(GEO.len(v1), GEO.len(v2)), base = CARAS.motivo(pat);
+      const D = CARAS.desplazamientos(pat, 3 * L + 2), h = L / 6, cub = new Map(), K = (i, j) => i + ',' + j;
+      for (const d of D) for (const [a0, b0] of base) {
+        const a = GEO.add(a0, d), b = GEO.add(b0, d), s = [a, b];
+        for (let i = Math.floor((Math.min(a.x, b.x) - 1e-6) / h); i <= Math.floor((Math.max(a.x, b.x) + 1e-6) / h); i++) for (let j = Math.floor((Math.min(a.y, b.y) - 1e-6) / h); j <= Math.floor((Math.max(a.y, b.y) + 1e-6) / h); j++) { const k = K(i, j); if (!cub.has(k)) cub.set(k, []); cub.get(k).push(s); }
+      }
+      const enLinea = q => { const L2 = cub.get(K(Math.floor(q.x / h), Math.floor(q.y / h))) || []; return L2.some(([a, b]) => { const d = GEO.sub(b, a), l2 = GEO.dot(d, d) || 1, u = Math.max(0, Math.min(1, GEO.dot(GEO.sub(q, a), d) / l2)); return GEO.dist(q, GEO.add(a, GEO.mul(d, u))) < 1e-5; }); };
+      const mues = base.flatMap(([a, b]) => [0.13, 0.5, 0.87].map(k => GEO.add(a, GEO.mul(GEO.sub(b, a), k))));
+      const vale = f => mues.every(q => enLinea(f(q)));
+      const rot = (c, g) => { const cs = Math.cos(g), sn = Math.sin(g); return q => { const x = q.x - c.x, y = q.y - c.y; return GEO.P(c.x + cs * x - sn * y, c.y + sn * x + cs * y); }; };
+      const ref = (c, a, t) => { const c2 = Math.cos(2 * a), s2 = Math.sin(2 * a), u = GEO.P(Math.cos(a), Math.sin(a)); return q => { const x = q.x - c.x, y = q.y - c.y; return GEO.P(c.x + c2 * x + s2 * y + u.x * t, c.y + s2 * x - c2 * y + u.y * t); }; };
+      // Puntos candidatos: extremos y mitades de las líneas de la pieza (los centros de giro caen ahí) y el centro
+      const cand = new Map(), pon = q => { const k = q.x.toFixed(4) + ',' + q.y.toFixed(4); if (!cand.has(k)) cand.set(k, q); };
+      const cerca = D.filter(d => GEO.len(d) <= 1.2 * L + 1e-9), dentro = q => Math.abs(q.x) <= L * 0.75 + 1e-9 && Math.abs(q.y) <= L * 0.75 + 1e-9;
+      pon(GEO.P(0, 0)); for (const d of cerca) base.forEach(([a0, b0]) => { const a = GEO.add(a0, d), b = GEO.add(b0, d); [a, b, GEO.mul(GEO.add(a, b), 0.5)].forEach(q => dentro(q) && pon(q)); });
+      const C = [...cand.values()];
+      const centros = [];
+      for (const c of C) { const n = [6, 4, 3, 2].find(n => vale(rot(c, 2 * Math.PI / n))); if (n) centros.push({ p: c, n }); }
+      const esp = [], desl = [];
+      const pasos = [v1, v2, GEO.add(v1, v2), GEO.sub(v1, v2)].map(w => GEO.mul(w, 0.5));
+      for (let k = 0; k < 12; k++) {
+        const a = k * Math.PI / 12, u = GEO.P(Math.cos(a), Math.sin(a));
+        const tes = pasos.filter(w => Math.abs(GEO.crs(u, w)) < 1e-6).map(w => GEO.dot(w, u));
+        for (const c of C) {
+          if (esp.some(e => Math.abs(e.a - a) < 1e-9 && Math.abs(GEO.crs(e.u, GEO.sub(c, e.p))) < 1e-6)) continue;
+          if (vale(ref(c, a, 0))) { esp.push({ a, u, p: c }); continue; }
+          if (!desl.length && tes.some(t => vale(ref(c, a, t)))) desl.push({ a, u, p: c });
+        }
+      }
+      const N = centros.reduce((x, c) => Math.max(x, c.n), 1), dirs = new Set(esp.map(e => Math.round(e.a * 12 / Math.PI) % 12)).size;
+      const sobreEsp = p => esp.some(e => Math.abs(GEO.crs(e.u, GEO.sub(p, e.p))) < 1e-6);
+      const todos = n => centros.filter(c => c.n === n).every(c => sobreEsp(c.p));
+      const hayD = desl.length > 0;
+      let g;
+      if (N === 6) g = esp.length ? 'p6m' : 'p6';
+      else if (N === 4) g = !esp.length ? 'p4' : todos(4) ? 'p4m' : 'p4g';
+      else if (N === 3) g = !esp.length ? 'p3' : todos(3) ? 'p3m1' : 'p31m';
+      else if (N === 2) g = !esp.length ? (hayD ? 'pgg' : 'p2') : dirs === 1 ? 'pmg' : todos(2) ? 'pmm' : 'cmm';
+      else g = !esp.length ? (hayD ? 'pg' : 'p1') : (hayD ? 'cm' : 'pm');
+      return { g, lazo: LAZO_DE[g], txt: GRUPO_TXT[g] };
+    } catch (e) { return null; }
+  }
+  if (typeof window !== 'undefined') window.grupoPlano = grupoPlano;
+  function grupoEnTeselar(pat) {
+    const G = grupoPlano(pat); if (!G || $('ts-grupo')) return;
+    const h = [...$('etapa').querySelectorAll('section.tarj h2')].find(x => /^(Teselar|Tessellate|Tile)/.test(x.textContent.trim())), p0 = h && h.nextElementSibling; if (!p0) return;
+    const lazo = pat.cintaTrazado || pat.cinta || (pat.cintas && pat.cintas.length);
+    p0.insertAdjacentHTML('afterend', `<p class="ts-grupo" id="ts-grupo"><b>${tx('Grupo de simetría', 'Symmetry group')}: <span class="gr-n">${G.g}</span></b> · ${esc(tx(...G.txt))}.${lazo && G.lazo !== G.g ? ` ${tx(`Terminado como lazo: <b>${G.lazo}</b>, porque un espejo cambiaría el «encima» por el «debajo» en los cruces.`, `Finished as interlace: <b>${G.lazo.replace(' o ', ' or ')}</b>, because a mirror would swap «over» and «under» at the crossings.`)}` : ''} <span class="muted">${tx('Es uno de los 17 grupos del plano; el Teselador los tiene todos.', 'It is one of the 17 plane groups; the Tessellator has them all.')}</span></p>`);
+  }
+  // ===== 6.3 · Cronómetro del dibujo y diario de obras terminadas =====
+  // El tiempo se guarda por dibujo (EST.p[id].tiempo = { ms, desde, ses }): «desde» es la hora en que se puso en marcha, así que
+  // sigue contando aunque se cambie de etapa o se cierre la app. El diario (mosaicos-diario-v1) es uno para toda la app: entra en
+  // la copia de seguridad y sale en «Mis dibujos» de la portada, con la última foto del dibujo.
+  const DIARIO = 'mosaicos-diario-v1';
+  const tiempoDe = pat => { const s = EST.p[pat.id] = EST.p[pat.id] || {}; return s.tiempo = s.tiempo || { ms: 0, desde: 0, ses: 0 }; };
+  const tiempoMs = T => T.ms + (T.desde ? Math.max(0, Date.now() - T.desde) : 0);
+  const durCrono = ms => { const m = Math.round(ms / 60000), h = Math.floor(m / 60); return h ? tx(`${h} h ${m % 60} min`, `${h} h ${m % 60} min`) : tx(`${m} min`, `${m} min`); };
+  let cronoInt = null;
+  function cronometro(pat, etapa) {
+    if (!['trazar', 'teselar', 'papel', 'colorear', 'obra'].includes(etapa) || $('crono')) return;
+    const q = $('que-haces'); if (!q) return;
+    q.insertAdjacentHTML('afterend', `<div class="crono" id="crono"><button type="button" id="crono-b" aria-pressed="false"></button><span class="muted" id="crono-t" aria-live="off"></span></div>`);
+    const pinta = () => {
+      const T = tiempoDe(pat), b = $('crono-b'); if (!b) { clearInterval(cronoInt); cronoInt = null; return; }
+      b.setAttribute('aria-pressed', String(!!T.desde));
+      b.textContent = T.desde ? '⏸ ' + tx('Parar el reloj', 'Stop the clock') : '⏱ ' + tx('Contar el tiempo', 'Time my work');
+      const ms = tiempoMs(T); $('crono-t').textContent = ms >= 60000 ? tx(`${durCrono(ms)} en este dibujo${T.ses ? ` · ${T.ses} ${T.ses === 1 ? 'sesión' : 'sesiones'}` : ''}`, `${durCrono(ms)} on this drawing${T.ses ? ` · ${T.ses} ${T.ses === 1 ? 'session' : 'sessions'}` : ''}`) : (T.desde ? tx('contando…', 'timing…') : '');
+    };
+    $('crono-b').onclick = () => {
+      const T = tiempoDe(pat);
+      if (T.desde) { T.ms = tiempoMs(T); T.desde = 0; T.ses = (T.ses || 0) + 1; anunciar(tx(`Reloj parado: ${durCrono(T.ms)} en total.`, `Clock stopped: ${durCrono(T.ms)} in total.`)); }
+      else { T.desde = Date.now(); anunciar(tx('El reloj cuenta. Púlsalo otra vez al dejarlo.', 'The clock is running. Tap again when you stop.')); }
+      guardar(); pinta();
+    };
+    clearInterval(cronoInt); cronoInt = setInterval(pinta, 20000); pinta();
+  }
+  const leerDiario = () => { try { const L = JSON.parse(localStorage.getItem(DIARIO) || '[]'); return Array.isArray(L) ? L : []; } catch (e) { return []; } };
+  function diario(pat) {
+    const pf = $('etapa').querySelector('.panel') || $('etapa'); if ($('diario-tarj')) return;
+    const st = PP(pat.id), M = medidas(pat), papel = M && M.ok !== false && M.P ? DIBUJO.nombrePapel(M.P, M.w, M.h) : '', mios = leerDiario().filter(x => x.pag === COL.pagina && x.id === pat.id);
+    pf.insertAdjacentHTML('beforeend', `<section class="tarj" id="diario-tarj"><h2 style="margin-top:0">📔 ${tx('Diario de obras', 'Artwork diary')}</h2>
+            <p class="muted" style="margin-top:0">${tx('Al terminar, guarda aquí la ficha de la obra: la fecha, el papel, la paleta y el tiempo. Sale en «Mis dibujos», con la última foto que le hayas hecho.', 'When you finish, save the artwork record here: date, paper, palette and time. It appears in «My drawings», with the latest photo you took of it.')}</p>
+            <ul class="diario-res" id="diario-res"></ul>
+            <label class="campo"><span>${tx('Nota (opcional)', 'Note (optional)')}</span><input type="text" id="diario-nota" maxlength="200" autocomplete="off"></label>
+            <label class="fila mt"><input type="checkbox" id="diario-sello"> ${tx('Lleva el sello del estudio', 'It bears the studio stamp')}</label>
+            <div class="ops mt"><button type="button" class="prim" id="diario-g">📔 ${tx('Guardar en el diario', 'Save to the diary')}</button></div>
+            <p class="msg" id="diario-msg" role="status" aria-live="polite">${mios.length ? tx(`Ya hay ${mios.length} ${mios.length === 1 ? 'entrada' : 'entradas'} de este dibujo en el diario.`, `This drawing already has ${mios.length} ${mios.length === 1 ? 'entry' : 'entries'} in the diary.`) : ''}</p></section>`);
+    const ficha = () => { const T = tiempoDe(pat), ms = tiempoMs(T); return { papel, paleta: st.palN || '', ms }; };
+    const res = () => { const f = ficha(); $('diario-res').innerHTML = [[tx('Papel', 'Paper'), f.papel || '—'], [tx('Paleta', 'Palette'), f.paleta || tx('sin pintar', 'not painted')], [tx('Tiempo', 'Time'), f.ms >= 60000 ? durCrono(f.ms) : tx('sin contar (usa «Contar el tiempo»)', 'not timed (use «Time my work»)')]].map(([a, b]) => `<li><span>${esc(a)}</span> <b>${esc(b)}</b></li>`).join(''); };
+    res();
+    $('diario-g').onclick = () => {
+      const T = tiempoDe(pat); if (T.desde) { T.ms = tiempoMs(T); T.desde = 0; T.ses = (T.ses || 0) + 1; guardar(); }
+      const f = ficha(), L = leerDiario();
+      L.unshift(Object.assign({ t: Date.now(), pag: COL.pagina, id: pat.id, nombre: pat.nombre, col: COL.nombre, obra: !!planObra(pat), nota: $('diario-nota').value.trim(), sello: $('diario-sello').checked }, f));
+      try { localStorage.setItem(DIARIO, JSON.stringify(L.slice(0, 300))); $('diario-msg').textContent = tx('Guardado en el diario. Lo ves en «Mis dibujos».', 'Saved to the diary. You can see it in «My drawings».'); $('diario-nota').value = ''; }
+      catch (e) { $('diario-msg').textContent = tx('No se ha podido guardar (¿memoria llena?).', 'Could not save (storage full?).'); }
+      res();
+    };
   }
   function rematarEtapa(pat, etapa, ET) {
-    queHaces(pat, etapa); navViejas(); pieEtapa(pat, etapa, ET); pasosObraArriba(pat, etapa);
+    queHaces(pat, etapa); navViejas(); pieEtapa(pat, etapa, ET); pasosObraArriba(pat, etapa); cronometro(pat, etapa);
+    // 6.2 · Terminar (una pieza): «Tu dibujo en fotos» es lo que pide la etapa: abierto y antes de la invitación a la obra
+    if (etapa === 'obra' && !planObra(pat)) { const ft = $('fotos-tarj'), d = ft && ft.querySelector('details.plegable'), pu = $('ob-propuesta'); if (d) d.open = true; if (ft && pu && pu.parentElement === ft.parentElement) ft.after(pu); }
   }

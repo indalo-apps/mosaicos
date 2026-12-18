@@ -11,7 +11,7 @@ const num = s => +String(s).replace(',', '.');
     // 3.34 · En «1 · Tu papel» lo avanzado va plegado: las pruebas lo abren para poder tocarlo
     await p.addInitScript(() => { const abrir = () => { if (/\/proyecto$/.test(location.hash)) document.querySelectorAll('#etapa details.plegable:not([open])').forEach(d => { d.open = true; }); }; document.addEventListener('DOMContentLoaded', () => new MutationObserver(abrir).observe(document.body, { childList: true, subtree: true })); });
     const errores = []; p.on('pageerror', e => errores.push(e.message));
-    await p.addInitScript(i => { if (!sessionStorage.getItem('ini')) { localStorage.clear(); localStorage.setItem('laceria-pref-v1', JSON.stringify({ idioma: i })); sessionStorage.setItem('ini', '1'); } }, idioma);
+    await p.addInitScript(i => { if (!sessionStorage.getItem('ini')) { localStorage.clear(); localStorage.setItem('laceria-pref-v1', JSON.stringify({ idioma: i })); sessionStorage.setItem('ini', '1'); localStorage.setItem('mosaicos-obra-todo', '1'); /* 6.3: los cuatro pasos de la obra, juntos */ } }, idioma);
     const es = idioma === 'es';
     for (const [pg, id] of [['alicatados.html', 'felipe'], ['estrellas.html', 'kairuan'], ['rosetas.html', 'malaga']]) {
       const T = `${pg} ${id} (${idioma})`;

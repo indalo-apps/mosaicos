@@ -116,7 +116,7 @@ async function axe(p, donde) {
       if (et === 'colorear' && tema === 'light') {
         await p.click('#borrar'); await p.waitForTimeout(50); /* 3.17: Pintar empieza con colores; se borran para ver que el toque pinta */
         const antes = await p.getAttribute('#dib path.cara', 'fill');
-        await p.evaluate(() => document.querySelector('#dib path.cara').dispatchEvent(new MouseEvent('click', { bubbles: true })));
+        await p.evaluate(() => { const c = document.querySelector('#dib path.cara'); c.dispatchEvent(new MouseEvent('click', { bubbles: true })); const f = (c.getAttribute('fill') || '').toLowerCase(), o = [...document.querySelectorAll('#bandeja-c [data-c]')].find(x => x.dataset.c.toLowerCase() !== f); if (o) o.click(); });   // 6.3: el toque abre la bandeja y se elige el color
         const despues = await p.getAttribute('#dib path.cara', 'fill');
         if (antes === despues) fallo(`${id}: al tocar una pieza no se pinta`); else ok++;
         await p.click('#desh'); if (await p.getAttribute('#dib path.cara', 'fill') !== antes) fallo(`${id}: Deshacer no devuelve el color`); else ok++;

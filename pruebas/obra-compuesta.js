@@ -12,7 +12,7 @@ const num = s => +String(s).replace(',', '.');
     // 3.34 · En «1 · Tu papel» lo avanzado va plegado: las pruebas lo abren para poder tocarlo
     await p.addInitScript(() => { const abrir = () => { if (/\/proyecto$/.test(location.hash)) document.querySelectorAll('#etapa details.plegable:not([open])').forEach(d => { d.open = true; }); }; document.addEventListener('DOMContentLoaded', () => new MutationObserver(abrir).observe(document.body, { childList: true, subtree: true })); });
     const errores = []; p.on('pageerror', e => errores.push(e.message));
-    await p.addInitScript(i => { if (!sessionStorage.getItem('ini')) { localStorage.clear(); localStorage.setItem('laceria-pref-v1', JSON.stringify({ idioma: i })); sessionStorage.setItem('ini', '1'); } }, idioma);
+    await p.addInitScript(i => { if (!sessionStorage.getItem('ini')) { localStorage.clear(); localStorage.setItem('laceria-pref-v1', JSON.stringify({ idioma: i })); sessionStorage.setItem('ini', '1'); localStorage.setItem('mosaicos-obra-todo', '1'); /* 6.3: los cuatro pasos de la obra, juntos */ } }, idioma);
     const es = idioma === 'es';
     for (const [pg, id] of [['alicatados.html', 'felipe'], ['estrellas.html', 'kairuan'], ['rosetas.html', 'malaga']]) {
       const T = `${pg} ${id} (${idioma})`, foto = async n => { if (FOTOS && es) await p.screenshot({ path: `${FOTOS}/${pg.replace('.html', '')}-${n}.png`, fullPage: true }); };
@@ -97,9 +97,9 @@ const num = s => +String(s).replace(',', '.');
       }
       // ---- 2 · Prueba de valores: sin colores, el aviso (en Obra); con colores, las dos vistas, la escala y el veredicto
       await p.goto(U + pg + '#e/' + id + '/obra'); await p.waitForTimeout(600); await p.click('[data-pp="ver"]').catch(() => {});   // 3.41: en la pestaña «Verla»
-      comp(await p.isVisible('#va-tarj') && !(await p.$('.ob-valores img')), `${T}: sin colores debe salir el aviso de la prueba de valores`);
-      await p.goto(U + pg + '#e/' + id + '/colorear'); await p.waitForTimeout(900);
-      comp(await p.isVisible('#va-ver'), `${T}: Pintar no ofrece la prueba de valores`);
+      comp(!(await p.isVisible('#va-tarj')), `${T}: 6.3 · la prueba de valores ya no está en Terminar › Verla`);
+      await p.goto(U + pg + '#e/' + id + '/colorear'); await p.waitForTimeout(900); await p.click('[data-pp="mas"]').catch(() => {});
+      comp(await p.isVisible('#va-ver'), `${T}: Pintar › Más no ofrece la prueba de valores`);
       await clic('#va-ver');
       const V = await p.evaluate(() => { const im = [...document.querySelectorAll('.ob-valores img')], tx = im.map(i => decodeURIComponent(i.src)), hex = s => s.match(/#[0-9a-f]{6}\b/gi) || [], gr = c => c.slice(1, 3) === c.slice(3, 5) && c.slice(3, 5) === c.slice(5, 7);
         return { vistas: im.length, carga: im.every(i => i.complete && i.naturalWidth > 0), esc: [...document.querySelectorAll('.ob-escala li b')].map(x => +x.textContent), fin: !!document.querySelector('#ob-val-pares, #ob-val-bien'), gris: tx.length === 2 && hex(tx[1]).length > 5 && hex(tx[1]).every(gr) && !hex(tx[0]).every(gr), nodos: document.querySelectorAll('*').length }; });
@@ -114,7 +114,7 @@ const num = s => +String(s).replace(',', '.');
   {
     const fs = require('fs'), p = await b.newPage({ viewport: { width: 390, height: 844 }, locale: 'es-ES', acceptDownloads: true });
     const errores = []; p.on('pageerror', e => errores.push(e.message));
-    await p.addInitScript(() => { if (!sessionStorage.getItem('ini')) { localStorage.clear(); localStorage.setItem('laceria-pref-v1', JSON.stringify({ idioma: 'es' })); sessionStorage.setItem('ini', '1'); } });
+    await p.addInitScript(() => { if (!sessionStorage.getItem('ini')) { localStorage.clear(); localStorage.setItem('laceria-pref-v1', JSON.stringify({ idioma: 'es' })); sessionStorage.setItem('ini', '1'); localStorage.setItem('mosaicos-obra-todo', '1'); /* 6.3: los cuatro pasos de la obra, juntos */ } });
     await p.addInitScript(() => { const abrir = () => { if (/\/proyecto$/.test(location.hash)) document.querySelectorAll('#etapa details.plegable:not([open])').forEach(d => { d.open = true; }); }; document.addEventListener('DOMContentLoaded', () => new MutationObserver(abrir).observe(document.body, { childList: true, subtree: true })); });
     const bajar = async sel => { const [d] = await Promise.all([p.waitForEvent('download', { timeout: 10000 }).catch(() => null), p.click(sel)]); return d ? fs.readFileSync(await d.path(), 'utf8') : null; };
     const puntos = svg => [...svg.matchAll(/ d="([^"]+)"/g)].flatMap(m => [...m[1].matchAll(/(-?[\d.]+),(-?[\d.]+)/g)].map(q => [+q[1] / 10, +q[2] / 10]));
@@ -156,7 +156,7 @@ const num = s => +String(s).replace(',', '.');
     const p = await b.newPage({ viewport: { width: 320, height: 640 }, locale: 'es-ES' });
     // 3.34 · En «1 · Tu papel» lo avanzado va plegado: las pruebas lo abren para poder tocarlo
     await p.addInitScript(() => { const abrir = () => { if (/\/proyecto$/.test(location.hash)) document.querySelectorAll('#etapa details.plegable:not([open])').forEach(d => { d.open = true; }); }; document.addEventListener('DOMContentLoaded', () => new MutationObserver(abrir).observe(document.body, { childList: true, subtree: true })); });
-    await p.addInitScript(() => { if (!sessionStorage.getItem('ini')) { localStorage.clear(); localStorage.setItem('laceria-pref-v1', JSON.stringify({ idioma: 'es' })); sessionStorage.setItem('ini', '1'); } });
+    await p.addInitScript(() => { if (!sessionStorage.getItem('ini')) { localStorage.clear(); localStorage.setItem('laceria-pref-v1', JSON.stringify({ idioma: 'es' })); sessionStorage.setItem('ini', '1'); localStorage.setItem('mosaicos-obra-todo', '1'); /* 6.3: los cuatro pasos de la obra, juntos */ } });
     const axe = async donde => { await p.addScriptTag({ content: AXE }); for (const tema of ['claro', 'oscuro']) { await p.evaluate(t => { document.documentElement.dataset.tema = t; }, tema); await p.waitForTimeout(150);
       const r = await p.evaluate(() => axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'] }).then(r => r.violations.map(v => v.id + ': ' + v.nodes.slice(0, 2).map(n => n.target.join(' ')).join(', ')))); comp(!r.length, `axe en ${donde} (${tema}): ${r.join(' | ')}`); } };
     const medir = async donde => { const m = await p.evaluate(() => ({ w: document.documentElement.scrollWidth, cortos: [...document.querySelectorAll('#fo-tarj button, #ro-tarj button, #pa-tarj button, #va-tarj button')].filter(b => b.checkVisibility() && (b.getBoundingClientRect().height < 43.5 || b.getBoundingClientRect().width < 43.5)).map(b => b.textContent) }));
@@ -169,7 +169,7 @@ const num = s => +String(s).replace(',', '.');
     comp(await p.isVisible('.ob-valores') && await p.isVisible('.ob-escala'), 'Tu papel con colores: no sale la prueba de valores');
     { const n = await p.evaluate(() => document.querySelectorAll('*').length); comp(n < 30000, `Tu papel con la obra compuesta: la página tiene ${n} nodos (las vistas pequeñas han de ir como imágenes)`); }
     await medir('Tu papel con la obra compuesta'); await axe('Tu papel con la obra compuesta');
-    await p.goto(U2 + 'colorear'); await p.waitForTimeout(900); await p.click('#va-ver'); await p.waitForTimeout(300); await medir('Pintar con la prueba de valores'); await axe('Pintar con la prueba de valores');
+    await p.goto(U2 + 'colorear'); await p.waitForTimeout(900); await p.click('[data-pp="mas"]').catch(() => {}); await p.click('#va-ver'); await p.waitForTimeout(300); await medir('Pintar con la prueba de valores'); await axe('Pintar con la prueba de valores');
     await p.goto(U2 + 'obra'); await p.waitForTimeout(700); await medir('Obra'); await axe('6 · Obra');
     await p.close();
   }

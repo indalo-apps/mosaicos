@@ -13,7 +13,7 @@ let mal = 0; const ok = (c, t) => { console.log((c ? '✓ ' : '✗ ') + t); if (
   // 1 · Una dirección de etapa que no existe (o la página sola) no abre la lista antigua de «Alicatados»
   await ir('alicatados.html#e/zaguan/calcar'); ok(/#e\/zaguan\/papel$/.test(p.url()), '«calcar» lleva a la etapa Calcar');
   await ir('alicatados.html#e/zaguan/pintar'); ok(/#e\/zaguan\/colorear$/.test(p.url()), '«pintar» lleva a la etapa Pintar');
-  await ir('alicatados.html'); ok(await p.evaluate(() => !/\d+ pasos|Fácil|En papel de Estrellas/.test(document.body.innerText)), 'la lista de alicatados.html no da pasos ni dificultad que no son los del libro');
+  await ir('alicatados.html'); ok(await p.evaluate(() => !/\d+ pasos|En papel de Estrellas/.test(document.body.innerText)), 'la lista de alicatados.html no da pasos que no son los del libro (6.3: la dificultad sí, calculada con los pasos del libro)');
   await ir('alicatados.html#e/no-existe/teselar'); await p.waitForURL(/index\.html#inicio$/, { timeout: 6000 }).catch(() => {}); ok(/index\.html#inicio$/.test(p.url()), 'un dibujo que no existe lleva a la portada');
   ok(await p.evaluate(() => !document.body.innerText.includes('1 pasos')), 'nunca «1 pasos»');
 

@@ -54,7 +54,7 @@ const AXE = fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
     // Se guarda
     const rG = await radio(); await p.reload(); await p.waitForTimeout(1500);
     ok(Math.abs(await radio() - rG) < 0.11, `${pag}: el tamaño del zoom se guarda (${rG} cm)`);
-    const v = await p.evaluate(async a => { if (!window.axe) eval(a); const r = await axe.run(document.querySelector('#pz-f').closest('.tarj'), { runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'] }); return r.violations.map(v => v.id); }, AXE);
+    const v = await p.evaluate(async a => { if (!window.axe) eval(a); const pv = document.getElementById('pv'); if (pv) pv.scrollIntoView({ block: 'end' });   /* 6.3: con «− +» al lado, que no los tape el dibujo fijo */ const r = await axe.run(document.querySelector('#pz-f').closest('.tarj'), { runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'] }); return r.violations.map(v => v.id + ': ' + v.nodes.map(n => n.target.join(' ') + ' ' + ((n.any[0] || {}).message || '')).join(' | ')); }, AXE);
     ok(!v.length, `${pag}: axe sin avisos en «Tamaño de la pieza»` + (v.length ? ': ' + v.join(', ') : ''));
   }
   ok(!errs.length, 'Sin errores en la página' + (errs.length ? ': ' + errs.slice(0, 3).join(' | ') : ''));

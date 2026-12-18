@@ -69,7 +69,7 @@ for (const f of precache.filter(f => f !== './')) comprobar(fs.existsSync(path.j
   // 3.2 · Un solo «Seguir donde lo dejaste» y «Mis dibujos»: lo último de Estrellas o Rosetas sale en la portada de Mosaicos
   await p.evaluate(() => localStorage.clear());
   await p.goto(URL0 + 'rosetas.html#e/malaga/colorear'); await p.waitForSelector('#dib path.cara', { timeout: 8000 }).catch(() => {}); await p.waitForTimeout(400);   // 3.42: el código común va aparte (en la prueba, sin caché)
-  await p.evaluate(() => document.querySelector('#dib path.cara').dispatchEvent(new MouseEvent('click', { bubbles: true }))); await p.waitForTimeout(100);
+  await p.evaluate(() => { const c = document.querySelector('#dib path.cara'); c.dispatchEvent(new MouseEvent('click', { bubbles: true })); const f = (c.getAttribute('fill') || '').toLowerCase(), o = [...document.querySelectorAll('#bandeja-c [data-c]')].find(x => x.dataset.c.toLowerCase() !== f); if (o) o.click(); }); await p.waitForTimeout(100);   /* 6.3: el toque abre la bandeja y se elige el color */
   await p.goto(URL0 + '#inicio'); await p.waitForTimeout(400);
   const sg = await p.evaluate(() => { const a = document.getElementById('seguir'); return { v: !a.hidden, h: a.getAttribute('href'), t: a.textContent }; });
   comprobar(sg.v && sg.h === 'rosetas.html#e/malaga/colorear' && /Seis de la Alcazaba de Málaga/.test(sg.t) && /Rosetas/.test(sg.t), `Portada: «Seguir donde lo dejaste» no lleva a Rosetas (${JSON.stringify(sg)})`);
@@ -108,7 +108,7 @@ for (const f of precache.filter(f => f !== './')) comprobar(fs.existsSync(path.j
     // Los alicatados del motor común también en «Mis dibujos» y en «Seguir donde lo dejaste»
     await p.evaluate(() => localStorage.clear());
     await p.goto(URL0 + 'alicatados.html#e/zaguan/colorear'); await p.waitForSelector('#dib path.cara', { timeout: 8000 }).catch(() => {}); await p.waitForTimeout(500);
-    await p.evaluate(() => document.querySelector('#dib path.cara').dispatchEvent(new MouseEvent('click', { bubbles: true }))); await p.waitForTimeout(100);
+    await p.evaluate(() => { const c = document.querySelector('#dib path.cara'); c.dispatchEvent(new MouseEvent('click', { bubbles: true })); const f = (c.getAttribute('fill') || '').toLowerCase(), o = [...document.querySelectorAll('#bandeja-c [data-c]')].find(x => x.dataset.c.toLowerCase() !== f); if (o) o.click(); }); await p.waitForTimeout(100);   /* 6.3: el toque abre la bandeja y se elige el color */
     await p.goto(URL0 + '#inicio'); await p.waitForTimeout(400);
     const sa = await p.evaluate(() => { const a = document.getElementById('seguir'); return { v: !a.hidden, h: a.getAttribute('href'), i: (a.querySelector('img') || {}).src || '' }; });
     comprobar(sa.v && sa.h === 'alicatados.html#e/zaguan/colorear' && /icon\.svg$/.test(sa.i), `Portada: «Seguir» no lleva a los alicatados nuevos (${JSON.stringify(sa)})`);
@@ -147,7 +147,7 @@ for (const f of precache.filter(f => f !== './')) comprobar(fs.existsSync(path.j
   {
     await p.goto(URL0 + 'rosetas.html#e/malaga/teselar'); await p.waitForTimeout(900);
     comprobar(/Estrellas de 6 y 12/.test(await p.textContent('#tarj-porque')), 'Teselar: falta «¿Por qué así?» con la familia');
-    await p.check('#ts-red'); await p.waitForTimeout(300);
+    await p.evaluate(() => { const d = document.getElementById('ts-mas'); if (d) d.open = true; });   /* 6.3: las casillas, en «Más opciones» */ await p.check('#ts-red'); await p.waitForTimeout(300);
     comprobar(await p.evaluate(() => document.querySelectorAll('#dib .ts-redl').length > 20 && document.querySelectorAll('#dib .ts-nudo').length > 3), 'Teselar: «Ver la red» no dibuja la red');
     await p.click('#ts-juego'); await p.waitForTimeout(300);
     // tocar justo en un centro de giro: el de la roseta del centro

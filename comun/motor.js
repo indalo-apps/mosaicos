@@ -1,4 +1,4 @@
-/* Mosaicos · comun/motor.js · © 2026 Carlos Moreno Otto. Se construye desde src/ (patrones/terminar.js, patrones/taller-trazar.js, patrones/motor/motor-1-base.js, patrones/motor/motor-2-trazar-teselar.js, patrones/motor/motor-2b-libro.js, patrones/motor/motor-3-pintar.js, patrones/motor/motor-4-papel.js, patrones/motor/motor-6-orden.js, patrones/motor/motor-5-obra.js): no se edita a mano. */
+/* Mosaicos · comun/motor.js · © 2026 Carlos Moreno Otto. Se construye desde src/ (patrones/terminar.js, patrones/taller-trazar.js, patrones/motor/motor-1-base.js, patrones/motor/motor-2-trazar-teselar.js, patrones/motor/motor-2b-libro.js, patrones/motor/motor-3-pintar.js, patrones/motor/motor-4-papel.js, patrones/motor/motor-6-orden.js, patrones/motor/motor-7-pulir.js, patrones/motor/motor-5-obra.js): no se edita a mano. */
 /* ===== Mosaicos · para terminar la obra (3.42) · © 2026 Carlos Moreno Otto =====
    - TERMINAR.docSVG(w, h): un «documento» con la misma forma que los de PDFS (linea, circulo, relleno, texto…) que, en vez de
      un PDF, guarda un dibujo SVG en centímetros. Así la plantilla que se imprime y la que se ve en la pantalla son la misma.
@@ -453,7 +453,7 @@ const TALLER_TZ = (() => {
   const leerResumen = () => { try { const r = JSON.parse(localStorage.getItem(RESUMEN) || '{}'); return r && typeof r === 'object' ? r : {}; } catch (e) { return {}; } };
   function resumir(ultimo) {
     const R = leerResumen(); R.dib = R.dib || {};
-    R.dib[COL.pagina] = PATS.filter(p => EST.p[p.id]).map(p => { const s = EST.p[p.id]; return { id: p.id, nombre: p.nombre, col: !!(s.colores && Object.keys(s.colores).length) && JSON.stringify(s.colores) !== s.colorAuto /* 3.17: los colores de partida no cuentan como dibujo tuyo */, traz: !!s.trazada, pap: !!s.enPapel }; }).filter(x => x.col || x.traz || x.pap);
+    R.dib[COL.pagina] = PATS.filter(p => EST.p[p.id]).map(p => { const s = EST.p[p.id]; return { id: p.id, nombre: p.nombre, col: !!(s.colores && Object.keys(s.colores).length) && JSON.stringify(s.colores) !== s.colorAuto /* 3.17: los colores de partida no cuentan como dibujo tuyo */, traz: !!s.trazada, pap: !!s.enPapel, ...(s.versiones && s.versiones.length ? { ver: s.versiones.length + 1 } : {}) }; }).filter(x => x.col || x.traz || x.pap || x.ver);   // 6.3: y cuántas versiones tiene
     if (ultimo) R.ultimo = Object.assign({ pag: COL.pagina, coleccion: COL.nombre, t: Date.now() }, ultimo);
     try { localStorage.setItem(RESUMEN, JSON.stringify(R)); } catch (e) { }
   }
@@ -818,9 +818,9 @@ const TALLER_TZ = (() => {
       ${u ? `<a class="seguir" href="#e/${u.id}/${EST.ultimo.etapa}">${mini(u)}<span><small>Seguir donde lo dejaste</small><b>${esc(u.nombre)}</b> · ${ETAPA[EST.ultimo.etapa] || 'Trazar'}${EST.ultimo.etapa === 'trazar' && PP(u.id).paso ? `, paso ${PP(u.id).paso} de ${u.pasos.length + (u.cintaTrazado && PP(u.id).acabado === 'lazo' ? 2 : 0)}` : ''}</span></a>` : ''}
       ${LB ? `<div class="libros-sel mt" role="group" aria-label="Libro">${Object.keys(LB).map(Number).map(k => `<button data-libro="${k}" aria-pressed="${k === libro}"><span class="lb-n">${LB[k].boton}</span><span class="lb-c">${PATS.filter(p => (p.libro || 1) === k).length} patrones</span></button>`).join('')}</div>` : ''}
       <div class="ops vista-lista" role="group" aria-label="${tx('Ver la lista como', 'Show the list as')}"><button data-vl="lista" aria-pressed="${EST.vistaLista !== 'cuadricula'}">☰ ${tx('Lista', 'List')}</button><button data-vl="cuadricula" aria-pressed="${EST.vistaLista === 'cuadricula'}">▦ ${tx('Cuadrícula', 'Grid')}</button></div>
-      ${grupos.map(([tit, gr]) => `<h2>${tit}</h2>
+      ${grupos.map(([tit, gr]) => `<h2${COL.deMosaicos && grupos.length === 1 ? ' class="sr-only"' : ''}>${tit}</h2>
       <ul class="galeria${EST.vistaLista === 'cuadricula' ? ' cuadricula' : ''}">${gr.map(p => `<li><a class="tarjeta" href="#e/${p.id}/${entrada(p)}">${mini(p)}<span><b>${esc(p.nombre)}</b><span class="lugar">${esc(p.lugar)}, ${esc(p.ciudad)}</span>
-        <span class="datos">${COL.deMosaicos ? `<span>${esc(forma(p))}</span>` : dif(p)}${p.cintaTrazado ? '<span class="tambien-lazo"><svg class="ic-l" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="9" cy="12" r="5.5"/><path d="M13.2 8.4A5.5 5.5 0 1 1 13.2 15.6"/></svg> También en lazo</span>' : ''}</span>${hechos(p.id)}</span></a></li>`).join('')}</ul>`).join('')}
+        <span class="datos">${p.nivel || p.dificultad ? dif(p) : `<span>${esc(forma(p))}</span>`}${p.cintaTrazado ? '<span class="tambien-lazo"><svg class="ic-l" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="9" cy="12" r="5.5"/><path d="M13.2 8.4A5.5 5.5 0 1 1 13.2 15.6"/></svg> También en lazo</span>' : ''}</span>${hechos(p.id)}</span></a></li>`).join('')}</ul>`).join('')}
       ${COL.notaLista ? COL.notaLista(libro, lista) : ''}
       ${typeof HANKIN !== 'undefined' ? `<section class="consejos hk-sec"><h2>Explorar: el ángulo de las estrellas</h2><p class="sobre-col">Con una red de polígonos y un solo ángulo salen familias enteras de estrellas (método de Hankin). Mueve el ángulo y mira cómo se abren o se afilan. En «Tu estrella» eliges las puntas y te la llevas al papel.</p><div class="ops"><button id="btn-hankin">⭐ Explorar el ángulo</button><button id="btn-tu-estrella">✏️ Crea tu estrella</button></div></section>` : ''}
       <section class="consejos"><h2>Antes de empezar</h2>${L.corto ? `<p class="sobre-col">${esc(L.texto)}</p>` : ''}<ul>${COL.consejos(libro)}</ul></section>`;
@@ -913,7 +913,7 @@ const TALLER_TZ = (() => {
     if (etapa === 'trazar') { if (deLibro(pat)) trazarLibro(pat, deLibro(pat)); else trazar(pat); } else if (etapa === 'teselar') teselar(pat); else if (etapa === 'colorear') colorear(pat); else if (etapa === 'obra') obra(pat, 'obra'); else if (etapa === 'proyecto') proyecto(pat); else papel(pat, 'calcar');
     { const lzf = $('etapa').querySelector('.lienzo.fijo:not(#lz)'); if (lzf) fijar(lzf); }   // 3.27: el dibujo queda arriba en el móvil también en Tu papel, Calcar y Obra
     if (etapa === 'teselar' && planObra(pat)) obraEnTeselar(pat);
-    if (etapa === 'colorear' && planObra(pat)) obraEnPintar(pat);
+    if (etapa === 'colorear') obraEnPintar(pat);   // 6.3: también con una pieza (la prueba de valores, en Pintar › Más)
     // 3.14 · Fotos de tu papel, por etapas (también en «Mis dibujos» de la portada)
     if (typeof FOTOS !== 'undefined') { const fo = { pag: COL.pagina, id: pat.id, nombre: pat.nombre, etapa }, pf = $('etapa').querySelector('.panel') || $('etapa'); pf.insertAdjacentHTML('beforeend', FOTOS.tarjeta(fo)); FOTOS.enlazar(fo, pf); }
     ordenarEtapa(pat, etapa, ET);
@@ -932,7 +932,7 @@ const TALLER_TZ = (() => {
     colorear: { clave: 'pestPintar', aria: ['Partes de Pintar', 'Parts of Paint'], resto: 'plan', arriba: '#col-msg',
       // 3.81 · Tres pestañas, por lo que se hace: elegir los colores, retocar pieza a pieza y llevarlo al papel (las claves no cambian)
       // 6.0 · «En papel» pasa a «Acuarela» y el resto (afinar los colores y guardar la imagen) a «Más»: sin «Exportar» aquí
-      t: [['paletas', 'Colores', 'Colours', '#paletas, #va-tarj'], ['pincel', 'Retocar', 'Touch up', '#muestras'], ['plan', 'Acuarela', 'Watercolour', '#cartas, #tarj-mezcla, #tarj-pincel, #tarj-tandas, #tarj-orden, #tarj-pintar, #tarj-zellige, #tarj-oro'], ['mas', 'Más', 'More', '#tarj-afinar, #tarj-img, #fotos-tarj']] },
+      t: [['paletas', 'Colores', 'Colours', '#paletas'], ['pincel', 'Retocar', 'Touch up', '#muestras'], ['plan', 'Acuarela', 'Watercolour', '#cartas, #tarj-mezcla, #tarj-pincel, #tarj-tandas, #tarj-orden, #tarj-pintar, #tarj-zellige, #tarj-oro'], ['mas', 'Más', 'More', '#va-tarj, #tarj-afinar, #tarj-img, #fotos-tarj']] },   // 6.3: la prueba de valores, aquí (antes en Terminar › Verla)
     // 5.7 · Calcar en tres pestañas, en el orden del trabajo: la plantilla (con la mesa de luz arriba), cómo calcar (método y orden) y
     // comprobar (la foto de tu papel y las medidas). El paquete de Etsy, el certificado, el estarcido y el vídeo pasan a Obra › Exportar.
     papel: { clave: 'pestPapel', aria: ['Partes de Calcar', 'Parts of Trace'], resto: 'plantilla', modo: 'calcar',
@@ -951,12 +951,12 @@ const TALLER_TZ = (() => {
     // «1 · Empezar» (antes, repetidos aquí en «Diseño» y «Medidas»): sus tarjetas se quedan ocultas («oculto») y «Tu obra» o la
     // «Propuesta de cuadro», arriba de «Paso a paso», llevan allí.
     obra: { clave: 'pestObra', aria: ['Partes de la obra', 'Parts of the work'], resto: 'camino',
-      oculto: '#mr-tarj, #ob-p, #fo-tarj, #ob-corte, #ob-marco, #ro-tarj, #ob-pasos, #ob-lista, #co-tarj',
-      t: [['camino', 'Material', 'Materials', '#ob-propuesta, #ob-res, #cm-tarj, #mt-tarj'], ['ver', 'Verla', 'See it', '#pa-tarj, #va-tarj'], ['exponer', 'Exponer', 'Display', '#ob-pres, a[href$="#saber"], #fotos-tarj, #diario-tarj'], EXP('#ob-pdf, #ct-pdf, #etsy-tarj, #cert-tarj, #est-tarj, #vid-tarj')] },
+      oculto: '#mr-tarj, #ob-p, #fo-tarj, #ob-corte, #ob-marco, #ro-tarj, #ob-pasos, #ob-lista, #co-tarj, #va-tarj',
+      t: [['camino', 'Material', 'Materials', '#ob-propuesta, #ob-res, #cm-tarj, #mt-tarj'], ['ver', 'Verla', 'See it', '#pa-tarj'], ['exponer', 'Exponer', 'Display', '#ob-pres, a[href$="#saber"], #fotos-tarj, #diario-tarj'], EXP('#ob-pdf, #ct-pdf, #etsy-tarj, #cert-tarj, #est-tarj, #vid-tarj')] },
     // 6.0 · Terminar (una pieza): sus fotos, verla y exportar; la cartela y el marco son de una obra (Enmarcar)
     obraPieza: { clave: 'pestTerminar', aria: ['Partes de Terminar', 'Parts of Finish'], resto: 'fotos',
-      oculto: '#mr-tarj, #ob-p, #fo-tarj, #ob-corte, #ob-marco, #ro-tarj, #ob-pasos, #ob-lista, #co-tarj, #cm-tarj, #mt-tarj',
-      t: [['fotos', 'Fotos', 'Photos', '#ob-propuesta, #fotos-tarj, #ob-res, #diario-tarj'], ['ver', 'Verla', 'See it', '#pa-tarj, #va-tarj, #ob-pres, a[href$="#saber"]'], EXP('#ob-pdf, #ct-pdf, #etsy-tarj, #cert-tarj, #est-tarj, #vid-tarj')] }
+      oculto: '#mr-tarj, #ob-p, #fo-tarj, #ob-corte, #ob-marco, #ro-tarj, #ob-pasos, #ob-lista, #co-tarj, #cm-tarj, #mt-tarj, #va-tarj',
+      t: [['fotos', 'Fotos', 'Photos', '#ob-propuesta, #fotos-tarj, #ob-res, #diario-tarj'], ['ver', 'Verla', 'See it', '#pa-tarj, #ob-pres, a[href$="#saber"]'], EXP('#ob-pdf, #ct-pdf, #etsy-tarj, #cert-tarj, #est-tarj, #vid-tarj')] }
   };
   // 3.88 · Qué se exporta en cada etapa, con un botón que abre su pestaña Exportar (Tu papel no sale: lo suyo está también en Calcar u Obra)
   const MAPA_EXP = [
@@ -1027,7 +1027,7 @@ const TALLER_TZ = (() => {
       e.preventDefault(); ir(BT[j % n].dataset.pp, true);
     };
     // Pintar: al tocar una pieza del dibujo se está retocando: se pasa a Pincel, donde están sus colores y los avisos de las vecinas
-    const dib = etapa === 'colorear' && $('dib'); if (dib) dib.addEventListener('click', e => { if (act !== 'pincel' && e.target.closest('.cara[data-i]')) ir('pincel', false, true); });
+    // 6.3 · Ya no: al tocar una pieza sale la bandeja de colores junto al dibujo (kit 1.26) y se sigue en la pestaña en la que estabas
   }
   // 3.17 · Tarjetas que se pliegan (Calcar y Pintar eran de 6 a 8 pantallas): se abren al tocar el título y se recuerda
   const PLEGAR = { teselar: ['Por qué así', 'Why this way', 'Teselar con papel vegetal', 'Tessellating with tracing paper'], proyecto: ['Tu hoja de acuarela', 'Your watercolour sheet', 'Formato y composición', 'Format and composition', 'Banda para rotular', 'Lettering band', 'Medidas de control', 'Control measurements', 'Empezar de cero', 'Start from scratch'], papel: ['Marcapáginas calado', 'Compara tu dibujo'], colorear: ['Al pintar con acuarela', 'When painting with watercolour', 'Aspecto de zellige', 'Zellige look', 'El oro', 'Gold'], obra: ['Paquete para vender (Etsy)', 'Pack to sell (Etsy)', 'Certificado de autenticidad', 'Certificate of authenticity', 'Plantillas de estarcido por colores', 'Stencils by colour', 'Vídeo de cómo se dibuja', 'Video of how it is drawn', 'Formato y composición', 'Format and composition', 'Dónde se corta el patrón', 'Where the pattern is cut', 'El marco', 'The border', 'Banda para rotular', 'Lettering band', 'Acabar y exponer', 'Cartela de la obra', 'Artwork label'], '*': ['Tu dibujo en fotos'] };
@@ -2397,17 +2397,20 @@ const TALLER_TZ = (() => {
     // El icono, aparte (aria-hidden), para que el texto se traduzca solo al cambiar de idioma (ingles.js)
     const G = i => `<span>${i ? '<svg class="rd-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 4a8 8 0 0 1 0 16Z" fill="currentColor"/></svg> ' : ''}${tx('En grises: el claro y el oscuro de cada pieza, sin fiarte del color.', 'Greyscale: how light or dark each piece is, without relying on colour.')}</span>`,
       N = i => `<span>${i ? '<b aria-hidden="true">12 · </b>' : ''}${tx('Números: la claridad de cada pieza, del 1 (muy clara) al 9 (muy oscura).', 'Numbers: how light each piece is, from 1 (very light) to 9 (very dark).')}</span>`;
+    // 6.3 · Ya no está siempre a la vista: la explicación sale al encender cada botón las dos primeras veces y se va sola a los 8 s
+    const V = EST.rdVeces = EST.rdVeces || {}; let ult = { g: bg.getAttribute('aria-pressed') === 'true', n: !!EST.verNum }, quita = 0;
     const poner = () => {
-      const g = bg.getAttribute('aria-pressed') === 'true', n = !!EST.verNum;
-      if ((g || n) && !EST.rdVisto) { EST.rdVisto = true; guardar(); }
-      const L = g || n ? [g && G(false), n && N(false)].filter(Boolean) : EST.rdVisto ? [] : [G(true), N(true)];
-      p.innerHTML = L.join(''); p.hidden = !L.length;
+      const g = bg.getAttribute('aria-pressed') === 'true', n = !!EST.verNum, L = [];
+      if (g && !ult.g && (V.g || 0) < 2) { V.g = (V.g || 0) + 1; L.push(G(true)); }
+      if (n && !ult.n && (V.n || 0) < 2) { V.n = (V.n || 0) + 1; L.push(N(true)); }
+      ult = { g, n }; if (!L.length) return;
+      guardar(); p.innerHTML = L.join(''); p.hidden = false;
       if (panel.firstElementChild !== p) panel.prepend(p);   // las pestañas de Pintar se ponen después: arriba de ellas
+      clearTimeout(quita); quita = setTimeout(() => { p.hidden = true; }, 8000);
     };
-    setTimeout(poner, 0);
+    p.hidden = true;
     new MutationObserver(poner).observe(bg, { attributes: true, attributeFilter: ['aria-pressed'] });
     new MutationObserver(poner).observe(bn, { attributes: true, attributeFilter: ['aria-pressed'] });
-    poner();
   }
   // 3.17 · La primera vez, Pintar no empieza en blanco: con la primera paleta (la del original o la histórica), como consejo de partida
   function empezarConColor(st) {
@@ -3855,8 +3858,9 @@ const TALLER_TZ = (() => {
     // 6.2 · En el móvil se lee el nombre de la etapa («‹ Empezar», «Teselar ›»), para no confundirlo con «‹ Anterior» de los pasos de Trazar
     nav.innerHTML = `${ant ? `<button type="button" id="pie-ant" data-ir="${ant[0]}">‹ <span class="pie-pal">${esc(tx('Anterior', 'Back'))}: </span><span class="pie-nom">${esc(nombreEtapa(ant[0], pat))}</span></button>` : '<span></span>'}
       <label class="fila pie-hecho"><input type="checkbox" id="pie-hecho"${marcado ? ' checked' : ''}> ${esc(tx('Hecho', 'Done'))}<span class="sr-only">: ${esc(nombreEtapa(etapa, pat))}</span></label>
-      ${sig ? `<button type="button" class="prim" id="pie-sig" data-ir="${sig[0]}"><span class="pie-pal">${esc(tx('Siguiente', 'Next'))}: </span><span class="pie-nom">${esc(nombreEtapa(sig[0], pat))}</span> ›</button>` : '<span></span>'}`;
+      ${sig ? `<button type="button" class="prim" id="pie-sig" data-ir="${sig[0]}"><span class="pie-pal">${esc(tx('Siguiente', 'Next'))}: </span><span class="pie-nom">${esc(nombreEtapa(sig[0], pat))}</span> ›</button>` : parecido(pat) ? `<button type="button" class="prim" id="pie-otro"><span class="pie-pal">${esc(tx('Siguiente', 'Next'))}: </span><span class="pie-nom">${esc(tx('Otro patrón', 'Another pattern'))}</span> ›</button>` : '<span></span>'}`;
     $('etapa').after(nav);
+    { const o = $('pie-otro'); if (o) o.onclick = () => irParecido(pat); }   // 6.3 · la última etapa no se queda sin «Siguiente»
     nav.onclick = e => { const b = e.target.closest('[data-ir]'); if (!b) return; history.replaceState(null, '', '#e/' + pat.id + '/' + b.dataset.ir); verEstrella(pat, b.dataset.ir); scrollTo(0, 0); const t = $('et-' + b.dataset.ir); if (t) t.focus({ preventScroll: true }); };
     $('pie-hecho').onchange = e => {
       const v = e.target.checked; s.hechoEt = s.hechoEt || {}; if (v) s.hechoEt[etapa] = 1; else delete s.hechoEt[etapa];
@@ -3898,9 +3902,12 @@ const TALLER_TZ = (() => {
     const st = PP(pat.id), hecho = st.camino = st.camino || {};
     const pinta = () => {
       const n = CAMINO.filter(c => hecho[c[0]]).length, aqui = CAMINO.filter(c => CAMINO_ET[c[0]] === etapa), sig = CAMINO.find(c => !hecho[c[0]]);
-      pr.innerHTML = `<span class="ob-arriba-t" id="ob-arriba-t">${esc(n === CAMINO.length ? tx('¡Obra terminada! Los doce pasos hechos.', 'Work finished! All twelve steps done.') : tx(`Tu obra: ${n} de ${CAMINO.length} pasos hechos`, `Your work: ${n} of ${CAMINO.length} steps done`) + (sig ? tx(` · ahora: ${sig[1]}`, ` · now: ${sig[2]}`) : ''))}</span>
-        <progress max="${CAMINO.length}" value="${n}" aria-labelledby="ob-arriba-t"></progress>
-        ${aqui.length ? `<ul class="ob-arriba-l" aria-label="${esc(tx('Pasos de la obra en esta etapa', 'Steps of the work in this stage'))}">${aqui.map(c => `<li><label class="fila"><input type="checkbox" data-cm="${c[0]}"${hecho[c[0]] ? ' checked' : ''}> <span><b>${esc(tx(c[1], c[2]))}</b> <span class="muted">${esc(tx(c[3], c[4]))}</span></span></label></li>`).join('')}</ul>` : ''}`;
+      // 6.3 · Plegada en una línea («Tu obra · 1 de 12 ▾»): ocupaba unos 180 px encima del dibujo en cada etapa. Se recuerda abierta o cerrada.
+      const ab = pr.querySelector('details') ? pr.querySelector('details').open : !!EST.obArribaAb;
+      pr.innerHTML = `<details class="ob-arriba-d"${ab ? ' open' : ''}><summary><span class="ob-arriba-t" id="ob-arriba-t">${esc(n === CAMINO.length ? tx('¡Obra terminada! Los doce pasos hechos.', 'Work finished! All twelve steps done.') : tx(`Tu obra: ${n} de ${CAMINO.length} pasos hechos`, `Your work: ${n} of ${CAMINO.length} steps done`) + (sig ? tx(` · ahora: ${sig[1]}`, ` · now: ${sig[2]}`) : ''))}</span>
+        <progress max="${CAMINO.length}" value="${n}" aria-labelledby="ob-arriba-t"></progress></summary>
+        ${aqui.length ? `<ul class="ob-arriba-l" aria-label="${esc(tx('Pasos de la obra en esta etapa', 'Steps of the work in this stage'))}">${aqui.map(c => `<li><label class="fila"><input type="checkbox" data-cm="${c[0]}"${hecho[c[0]] ? ' checked' : ''}> <span><b>${esc(tx(c[1], c[2]))}</b> <span class="muted">${esc(tx(c[3], c[4]))}</span></span></label></li>`).join('')}</ul>` : ''}</details>`;
+      pr.querySelector('details').addEventListener('toggle', e => { if (EST.obArribaAb !== e.target.open) { EST.obArribaAb = e.target.open; guardar(); } });
     };
     pr.classList.add('ob-arriba'); pr.removeAttribute('role'); pinta();
     pr.onchange = e => { const c = e.target.closest('[data-cm]'); if (!c) return; if (c.checked) hecho[c.dataset.cm] = new Date().toISOString().slice(0, 10); else delete hecho[c.dataset.cm]; guardar(); pinta(); const v = pr.querySelector(`[data-cm="${c.dataset.cm}"]`); if (v) v.focus(); anunciar($('ob-arriba-t').textContent); };
@@ -4000,15 +4007,22 @@ const TALLER_TZ = (() => {
   const tiempoMs = T => T.ms + (T.desde ? Math.max(0, Date.now() - T.desde) : 0);
   const durCrono = ms => { const m = Math.round(ms / 60000), h = Math.floor(m / 60); return h ? tx(`${h} h ${m % 60} min`, `${h} h ${m % 60} min`) : tx(`${m} min`, `${m} min`); };
   let cronoInt = null;
+  addEventListener('hashchange', () => { if (!/^#e\//.test(location.hash)) { const c = document.getElementById('crono'); if (c) c.remove(); } });
   function cronometro(pat, etapa) {
-    if (!['trazar', 'teselar', 'papel', 'colorear', 'obra'].includes(etapa) || $('crono')) return;
-    const q = $('que-haces'); if (!q) return;
-    q.insertAdjacentHTML('afterend', `<div class="crono" id="crono"><button type="button" id="crono-b" aria-pressed="false"></button><span class="muted" id="crono-t" aria-live="off"></span></div>`);
+    // 6.3 · El reloj va en la cabecera, junto a la casa, como un botón pequeño con el tiempo (antes, una fila entera en cada etapa)
+    { const v = $('crono'); if (v) v.remove(); }
+    if (!['trazar', 'teselar', 'papel', 'colorear', 'obra'].includes(etapa)) return;
+    const ancla = $('btn-casa') || $('btn-glo') || $('btn-ajustes'); if (!ancla) return;
+    const ICO = '<svg class="crono-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="13" r="7.5"/><path d="M12 9v4.2l2.6 1.6M9.5 2.8h5"/></svg>';
+    ancla.insertAdjacentHTML('beforebegin', `<div class="crono" id="crono"><button type="button" class="crono-b" id="crono-b" aria-pressed="false" aria-describedby="crono-t">${ICO}<span class="crono-n" id="crono-n"></span></button><span class="sr-only" id="crono-t" aria-live="off"></span></div>`);
     const pinta = () => {
       const T = tiempoDe(pat), b = $('crono-b'); if (!b) { clearInterval(cronoInt); cronoInt = null; return; }
       b.setAttribute('aria-pressed', String(!!T.desde));
-      b.textContent = T.desde ? '⏸ ' + tx('Parar el reloj', 'Stop the clock') : '⏱ ' + tx('Contar el tiempo', 'Time my work');
-      const ms = tiempoMs(T); $('crono-t').textContent = ms >= 60000 ? tx(`${durCrono(ms)} en este dibujo${T.ses ? ` · ${T.ses} ${T.ses === 1 ? 'sesión' : 'sesiones'}` : ''}`, `${durCrono(ms)} on this drawing${T.ses ? ` · ${T.ses} ${T.ses === 1 ? 'session' : 'sessions'}` : ''}`) : (T.desde ? tx('contando…', 'timing…') : '');
+      const ms = tiempoMs(T);
+      b.setAttribute('aria-label', T.desde ? tx('Parar el reloj', 'Stop the clock') : tx('Contar el tiempo', 'Time my work'));
+      b.title = b.getAttribute('aria-label');
+      $('crono-n').textContent = ms >= 60000 ? durCrono(ms) : T.desde ? '0 min' : '';
+      $('crono-t').textContent = ms >= 60000 ? tx(`${durCrono(ms)} en este dibujo${T.ses ? ` · ${T.ses} ${T.ses === 1 ? 'sesión' : 'sesiones'}` : ''}`, `${durCrono(ms)} on this drawing${T.ses ? ` · ${T.ses} ${T.ses === 1 ? 'session' : 'sessions'}` : ''}`) : (T.desde ? tx('contando…', 'timing…') : '');
     };
     $('crono-b').onclick = () => {
       const T = tiempoDe(pat);
@@ -4037,14 +4051,189 @@ const TALLER_TZ = (() => {
       const f = ficha(), L = leerDiario();
       L.unshift(Object.assign({ t: Date.now(), pag: COL.pagina, id: pat.id, nombre: pat.nombre, col: COL.nombre, obra: !!planObra(pat), nota: $('diario-nota').value.trim(), sello: $('diario-sello').checked }, f));
       try { localStorage.setItem(DIARIO, JSON.stringify(L.slice(0, 300))); $('diario-msg').textContent = tx('Guardado en el diario. Lo ves en «Mis dibujos».', 'Saved to the diary. You can see it in «My drawings».'); $('diario-nota').value = ''; }
-      catch (e) { $('diario-msg').textContent = tx('No se ha podido guardar (¿memoria llena?).', 'Could not save (storage full?).'); }
-      res();
+      catch (e) { $('diario-msg').textContent = tx('No se ha podido guardar (¿memoria llena?).', 'Could not save (storage full?).'); res(); return; }
+      res(); obraTerminada(pat, L[0]);
     };
   }
+  // 6.3 · «Otro patrón parecido»: de la misma colección y libro, con la misma dificultad si se puede; el siguiente en la lista
+  function parecido(pat) {
+    const L = PATS.filter(p => (p.libro || 1) === (pat.libro || 1)), i = L.findIndex(p => p.id === pat.id); if (L.length < 2) return null;
+    const nivel = p => p.nivel || p.dificultad || 0, orden = [...L.slice(i + 1), ...L.slice(0, Math.max(0, i))];
+    return orden.find(p => nivel(p) === nivel(pat)) || orden[0] || null;
+  }
+  function irParecido(pat) { const q = parecido(pat); if (!q) return; location.hash = '#e/' + q.id + '/' + entrada(q); }
+  // 6.3 · Al guardar en el diario, Terminar acaba: «Obra terminada» con la última foto, el sello, el tiempo y otro patrón para seguir
+  async function obraTerminada(pat, d) {
+    const sec = $('diario-tarj'); if (!sec || !d) return;
+    const q = parecido(pat), fe = new Date(d.t).toLocaleDateString(tx('es-ES', 'en-GB'), { day: 'numeric', month: 'long', year: 'numeric' });
+    let foto = null; try { if (typeof FOTOS !== 'undefined') { const F = await FOTOS.lista({ pag: COL.pagina, id: pat.id }); foto = F.length ? F[F.length - 1] : null; } } catch (e) { }
+    let fin = $('fin-obra'); if (!fin) { sec.insertAdjacentHTML('beforebegin', '<section class="tarj fin-obra" id="fin-obra" tabindex="-1"></section>'); fin = $('fin-obra'); }
+    fin.innerHTML = `<h2 style="margin-top:0">${tx('Obra terminada', 'Work finished')}</h2>
+            ${foto ? `<img class="fin-foto" src="${URL.createObjectURL(foto.blob)}" alt="${esc(tx('Tu foto de', 'Your photo of') + ' ' + pat.nombre)}">` : `<p class="muted" style="margin:0 0 8px">${tx('Sin foto todavía: hazle una en «Tu dibujo en fotos».', 'No photo yet: take one in «Your drawing in photos».')}</p>`}
+            <ul class="diario-res">${[[tx('Fecha', 'Date'), fe], [tx('Tiempo', 'Time'), d.ms >= 60000 ? durCrono(d.ms) : tx('sin contar', 'not timed')], [tx('Papel', 'Paper'), d.papel || '—'], [tx('Paleta', 'Palette'), d.paleta || '—'], [tx('Sello del estudio', 'Studio stamp'), d.sello ? tx('Sí', 'Yes') : tx('No', 'No')]].map(([a, b]) => `<li><span>${esc(a)}</span> <b>${esc(b)}</b></li>`).join('')}</ul>
+            ${d.nota ? `<p style="margin:8px 0 0">${esc(d.nota)}</p>` : ''}
+            <div class="ops mt">${q ? `<button type="button" class="prim" id="fin-otro">${tx('Otro patrón parecido', 'Another similar pattern')}: ${esc(q.nombre)} ›</button>` : ''}<a class="btn" href="index.html#mis">${tx('Ver en «Mis dibujos»', 'See in «My drawings»')}</a></div>`;
+    const b = $('fin-otro'); if (b) b.onclick = () => irParecido(pat);
+    fin.focus({ preventScroll: true }); fin.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  }
   function rematarEtapa(pat, etapa, ET) {
-    queHaces(pat, etapa); navViejas(); pieEtapa(pat, etapa, ET); pasosObraArriba(pat, etapa); cronometro(pat, etapa);
+    queHaces(pat, etapa); navViejas(); pieEtapa(pat, etapa, ET); pasosObraArriba(pat, etapa); cronometro(pat, etapa); pulirEtapa(pat, etapa);
     // 6.2 · Terminar (una pieza): «Tu dibujo en fotos» es lo que pide la etapa: abierto y antes de la invitación a la obra
     if (etapa === 'obra' && !planObra(pat)) { const ft = $('fotos-tarj'), d = ft && ft.querySelector('details.plegable'), pu = $('ob-propuesta'); if (d) d.open = true; if (ft && pu && pu.parentElement === ft.parentElement) ft.after(pu); }
+  }
+  // ===== 6.3 · Pantallas más cortas e iguales (análisis de la 6.2, puntos 9 y 13 a 17) y versiones de un dibujo (punto 21) =====
+  // Se aplica al final de cada etapa (verEstrella → rematarEtapa → pulirEtapa), sobre lo que ya han puesto las demás partes.
+  function pulirEtapa(pat, etapa) {
+    if (etapa === 'colorear') plegarExplicaciones();
+    if (etapa === 'trazar') introDebajo();
+    if (etapa === 'teselar') teselarCorto();
+    if (etapa === 'proyecto') { if (planObra(pat)) obraPorPasos(pat); versiones(pat); }
+    pasosCm(); pegada();
+  }
+  // 4 · Las pestañas pegadas bajo el dibujo llevan una franja del color del fondo detrás de las esquinas del dibujo
+  // (así no asoma el texto de debajo); solo cuando están pegadas, para no tapar lo de encima al principio
+  function pegada() {
+    const f = () => { const b = document.querySelector('.pp-pest'); if (!b) return; const cs = getComputedStyle(b); b.classList.toggle('pegada', cs.position === 'sticky' && Math.abs(b.getBoundingClientRect().top - parseFloat(cs.top)) < 1.5); };
+    if (!window.mosaicosPegada) { window.mosaicosPegada = f; addEventListener('scroll', f, { passive: true }); addEventListener('resize', f); }
+    f();
+  }
+
+  // 9 · Pintar › Acuarela: los párrafos largos que explican cómo se calcula, plegados (la lista de cada color queda a la vista)
+  function plegarExplicaciones() {
+    const pn = $('pp-plan'); if (!pn || pn.querySelector('details.expl')) return;
+    pn.querySelectorAll('section.tarj').forEach(sec => {
+      const calc = /^(tarj-mezcla|tarj-pincel|tarj-tandas)$/.test(sec.id);
+      let grupo = null;
+      [...sec.children].forEach(x => {
+        const largo = x.tagName === 'P' && !x.id && !x.hidden && x.textContent.trim().length > 140;
+        if (!largo) { grupo = null; return; }
+        if (!grupo) {
+          grupo = document.createElement('details'); grupo.className = 'expl';
+          grupo.innerHTML = `<summary>${calc ? tx('Cómo se calcula', 'How it is worked out') : tx('Para qué sirve', 'What it is for')}</summary>`;
+          x.before(grupo);
+        }
+        grupo.appendChild(x);
+      });
+    });
+  }
+
+  // 13 · Trazar: la descripción del patrón, debajo (antes, encima del dibujo: «Empezar ›» quedaba fuera de la primera pantalla)
+  function introDebajo() {
+    const it = document.querySelector('main > p.intro'), pn = $('pp-paso'); if (!it || !pn) return;
+    const sec = document.createElement('section'); sec.className = 'tarj intro-tarj'; sec.id = 'intro-tarj';
+    sec.innerHTML = `<h3 style="margin-top:0">${tx('Sobre este patrón', 'About this pattern')}</h3>`;
+    it.style.margin = '0'; sec.appendChild(it); pn.appendChild(sec);
+  }
+
+  // 14 · Teselar: el grupo de simetría, en «Por qué así»; «Rápido» en la misma línea; las casillas y el juego, en «Más opciones»
+  function teselarCorto() {
+    const g = $('ts-grupo'), pq = $('pp-porque');
+    if (g && pq && !$('tarj-grupo')) { const s = document.createElement('section'); s.className = 'tarj'; s.id = 'tarj-grupo'; s.innerHTML = `<h2 style="margin-top:0">${tx('Su grupo de simetría', 'Its symmetry group')}</h2>`; g.style.margin = '0'; s.appendChild(g); pq.prepend(s); }
+    const rl = $('ts-rap-l'), rp = $('ts-rap');
+    if (rl && rp && !rl.closest('.ts-rap-fila')) { const f = document.createElement('div'); f.className = 'ts-rap-fila'; rl.before(f); f.append(rl, rp); rl.textContent = rl.textContent.replace(/:?\s*$/, ':'); }
+    const mk = $('ts-marcar'); if (!mk || $('ts-mas')) return;
+    const d = document.createElement('details'); d.className = 'ts-mas mt'; d.id = 'ts-mas'; d.open = !!EST.tsMas;
+    d.innerHTML = `<summary>${tx('Más opciones: marcar las piezas, simetrías, red y juego', 'More options: mark the pieces, symmetries, grid and game')}</summary>`;
+    const L = [mk.closest('label'), $('ts-sim') && $('ts-sim').closest('label'), $('ts-red') && $('ts-red').closest('label'), $('ts-ley'), $('ts-sim-txt'), $('ts-juego') && $('ts-juego').parentElement, $('ts-juego-p')].filter(Boolean);
+    L[0].before(d); L.forEach(x => d.appendChild(x));
+    // Si alguna casilla está encendida, se abre (así se ve por qué el dibujo lleva marcas)
+    if ([$('ts-sim'), $('ts-red')].some(x => x && x.checked)) d.open = true;
+    d.addEventListener('toggle', () => { EST.tsMas = d.open; guardar(); });
+  }
+
+  // 15 · Empezar con una obra: cuatro pasos cortos con «Siguiente» (marco, hoja, corte y cenefa, resumen), en vez de una página de 5 pantallas
+  const PASOS_OBRA = [['marco', 'Marco', 'Frame', '#plan-tarj, #acabado-emp, #mr-tarj'], ['hoja', 'Hoja', 'Sheet', '#ob-p, #fo-tarj'], ['corte', 'Corte y cenefa', 'Cut and border', '#ob-corte, #ob-marco, #ro-tarj'], ['resumen', 'Resumen', 'Summary', '#ob-pasos']];
+  function obraPorPasos(pat) {
+    const pn = $('pp-diseno'); if (!pn || $('po-nav')) return;
+    let todo = false; try { todo = localStorage.getItem('mosaicos-obra-todo') === '1'; } catch (e) { }
+    const sw = `<p class="po-todo"><button type="button" class="btn-enlace" id="po-todo">${todo ? tx('Ir paso a paso', 'Go step by step') : tx('Ver los cuatro pasos juntos', 'See the four steps together')}</button></p>`;
+    const alternar = () => { try { localStorage.setItem('mosaicos-obra-todo', todo ? '0' : '1'); } catch (e) { } verEstrella(pat, 'proyecto'); const b = $('po-todo'); if (b) b.focus(); };
+    if (todo) { pn.insertAdjacentHTML('afterbegin', sw.replace('id="po-todo"', 'id="po-todo" data-x="1"')); $('po-todo').onclick = alternar; return; }
+    const S = [...pn.querySelectorAll(':scope > section.tarj')]; if (S.length < 3) return;
+    let k = 0; const de = S.map(x => { const j = PASOS_OBRA.findIndex(([, , , sel]) => x.matches(sel) || x.querySelector(sel)); if (j >= 0) k = j; return k; });
+    const st = PP(pat.id); let act = Math.max(0, Math.min(3, st.pasoObra || 0));
+    pn.insertAdjacentHTML('afterbegin', `<ol class="po-nav" id="po-nav" aria-label="${esc(tx('Pasos para decidir la obra', 'Steps to decide the work'))}">${PASOS_OBRA.map(([c, es, en], i) => `<li><button type="button" data-po="${i}"><span class="po-n" aria-hidden="true">${i + 1}</span> ${esc(tx(es, en))}</button></li>`).join('')}</ol>`);
+    pn.insertAdjacentHTML('beforeend', sw + `<div class="po-pie" id="po-pie"><button type="button" id="po-ant">‹ <span></span></button><span class="muted" id="po-cuenta" aria-live="polite"></span><button type="button" class="prim" id="po-sig"><span></span> ›</button></div>`);
+    const nom = i => tx(PASOS_OBRA[i][1], PASOS_OBRA[i][2]);
+    const ir = (i, foco) => {
+      act = i; st.pasoObra = i; guardar();
+      S.forEach((x, n) => x.classList.toggle('po-fuera', de[n] !== i));
+      pn.querySelectorAll('[data-po]').forEach(b => { const si = +b.dataset.po === i; b.setAttribute('aria-current', si ? 'step' : 'false'); b.classList.toggle('hecho', +b.dataset.po < i); });
+      const a = $('po-ant'), s = $('po-sig');
+      a.hidden = i === 0; a.querySelector('span').textContent = i ? nom(i - 1) : '';
+      s.hidden = i === 3; s.querySelector('span').textContent = i < 3 ? tx('Siguiente: ', 'Next: ') + nom(i + 1) : '';
+      $('po-cuenta').textContent = tx(`Paso ${i + 1} de 4`, `Step ${i + 1} of 4`);
+      if (foco) { const t = $('po-nav'); t.scrollIntoView({ block: 'nearest' }); const b = t.querySelector(`[data-po="${i}"]`); if (b) b.focus({ preventScroll: true }); }
+    };
+    $('po-nav').onclick = e => { const b = e.target.closest('[data-po]'); if (b) ir(+b.dataset.po, true); };
+    $('po-ant').onclick = () => ir(Math.max(0, act - 1), true);
+    $('po-sig').onclick = () => ir(Math.min(3, act + 1), true);
+    $('po-todo').onclick = alternar;
+    window.pasoObra = i => ir(i, false);   // para las pruebas y el modo taller
+    ir(act, false);
+  }
+
+  // 16 · Medidas: «− valor +» con «cm» en lugar de una caja de texto a todo lo ancho
+  function pasosCm() {
+    const et = $('etapa'); if (!et) return;
+    et.querySelectorAll('label.campo > input[type=number], label.campo > span + input[type=number]').forEach(inp => {
+      // Solo las medidas en cm sueltas (margen, lado o radio de la pieza, alto de la banda…); las de dos en una fila (ancho y alto) se quedan como están
+      if (inp.closest('.cm-paso') || inp.closest('.ob-dos, .campos, .kit-dos')) return;
+      const lab = inp.closest('label'), txt = (lab.textContent || '').trim(), cm = /\(cm\)|\bcm\b/i.test(txt) || /^(pm|pv)$/.test(inp.id);
+      if (!cm) return;
+      const w = document.createElement('span'); w.className = 'cm-paso'; inp.before(w);
+      const sp = lab.querySelector(':scope > span:not(.cm-paso)'); if (sp && !sp.id) sp.id = 'cm-l-' + (inp.id || Math.random().toString(36).slice(2));
+      const boton = (d, s) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'cm-b'; b.textContent = s; b.setAttribute('aria-label', d < 0 ? tx('Menos', 'Less') : tx('Más', 'More')); if (sp) b.setAttribute('aria-describedby', sp.id); b.onclick = () => mover(d); return b; };
+      const mover = d => {
+        const st0 = parseFloat(inp.step) || 1, paso = cm && st0 < 0.5 ? 0.5 : st0;
+        let v = parseFloat(String(inp.value).replace(',', '.')); if (isNaN(v)) v = parseFloat(inp.min) || 0;
+        v = Math.round((v + d * paso) / paso) * paso;
+        if (inp.min !== '' && !isNaN(+inp.min)) v = Math.max(+inp.min, v); if (inp.max !== '' && !isNaN(+inp.max)) v = Math.min(+inp.max, v);
+        inp.value = +v.toFixed(2); inp.dispatchEvent(new Event('input', { bubbles: true })); inp.dispatchEvent(new Event('change', { bubbles: true }));
+      };
+      w.append(boton(-1, '−'), inp, boton(1, '+'));
+      if (cm) w.insertAdjacentHTML('beforeend', '<span class="cm-u" aria-hidden="true">cm</span>');
+    });
+  }
+
+  // 21 · Versiones de un dibujo: duplicarlo para probar otros colores o tamaños sin perder el primero (series, trípticos)
+  // Se guardan dentro del propio dibujo (EST.p[id].versiones = [{ n, t, d }]); al abrir una, la actual pasa a la lista.
+  function versiones(pat) {
+    const pm = $('pp-mas'); if (!pm || $('ver-tarj')) return;
+    const st = PP(pat.id), V = st.versiones = st.versiones || [];
+    const copia = () => { const o = JSON.parse(JSON.stringify(EST.p[pat.id])); delete o.versiones; return o; };
+    const nombre = () => st.verNombre || tx('Versión 1', 'Version 1');
+    pm.insertAdjacentHTML('afterbegin', `<section class="tarj" id="ver-tarj"><h2 style="margin-top:0">${tx('Versiones de este dibujo', 'Versions of this drawing')}</h2>
+            <p class="muted" style="margin:0 0 8px">${tx('Duplica el dibujo para probar otros colores, otro papel u otro tamaño sin perder este. Cada versión guarda sus colores, su papel y su obra.', 'Duplicate the drawing to try other colours, paper or size without losing this one. Each version keeps its colours, paper and work.')}</p>
+            <p style="margin:0 0 8px">${tx('Ahora', 'Now')}: <b id="ver-act"></b></p>
+            <ul class="ver-lista" id="ver-lista"></ul>
+            <div class="ops"><button type="button" id="ver-dup">${tx('Duplicar este dibujo', 'Duplicate this drawing')}</button></div>
+            <p class="msg" id="ver-msg" role="status" aria-live="polite"></p></section>`);
+    const fe = t => new Date(t).toLocaleDateString(tx('es-ES', 'en-GB'), { day: 'numeric', month: 'short' });
+    const pinta = () => {
+      $('ver-act').textContent = nombre();
+      $('ver-lista').innerHTML = V.map((v, i) => `<li><span><b>${esc(v.n)}</b> <span class="muted">· ${fe(v.t)}${v.d && v.d.palN ? ' · ' + esc(v.d.palN) : ''}</span></span><span class="ops"><button type="button" data-va="${i}">${tx('Abrir', 'Open')}<span class="sr-only"> ${esc(v.n)}</span></button><button type="button" data-vb="${i}">${tx('Borrar', 'Delete')}<span class="sr-only"> ${esc(v.n)}</span></button></span></li>`).join('');
+      $('ver-lista').hidden = !V.length;
+    };
+    pinta();
+    $('ver-dup').onclick = () => {
+      if (V.length >= 12) { $('ver-msg').textContent = tx('Como mucho 13 versiones por dibujo: borra alguna.', 'At most 13 versions per drawing: delete one.'); return; }
+      V.push({ n: nombre(), t: Date.now(), d: copia() });
+      const usados = new Set([...V.map(v => v.n)]); let k = V.length + 1; while (usados.has(tx(`Versión ${k}`, `Version ${k}`))) k++;
+      st.verNombre = tx(`Versión ${k}`, `Version ${k}`); guardar(); pinta();
+      $('ver-msg').textContent = tx(`Hecho: ahora trabajas en la «${st.verNombre}», una copia. La anterior está en la lista.`, `Done: you are now working on «${st.verNombre}», a copy. The previous one is in the list.`);
+      anunciar($('ver-msg').textContent);
+    };
+    $('ver-lista').onclick = e => {
+      const a = e.target.closest('[data-va]'), b = e.target.closest('[data-vb]');
+      if (b) { const v = V[+b.dataset.vb]; if (!confirm(tx(`¿Borrar la «${v.n}»? No se puede deshacer.`, `Delete «${v.n}»? This cannot be undone.`))) return; V.splice(+b.dataset.vb, 1); guardar(); pinta(); $('ver-msg').textContent = tx(`Borrada la «${v.n}».`, `«${v.n}» deleted.`); return; }
+      if (!a) return;
+      const i = +a.dataset.va, v = V[i], actual = { n: nombre(), t: Date.now(), d: copia() };
+      V.splice(i, 1, actual);
+      EST.p[pat.id] = Object.assign(JSON.parse(JSON.stringify(v.d)), { versiones: V, verNombre: v.n });
+      EST.pestProyecto = EST.pestProyectoObra = 'mas'; guardar(); verEstrella(pat, 'proyecto');
+      const m = $('ver-msg'); if (m) { m.textContent = tx(`Abierta la «${v.n}».`, `«${v.n}» opened.`); anunciar(m.textContent); }
+    };
   }
 /* ===== Motor común · parte 5 de 5: 6 · Obra, cartela, acabado y exportar (4.0) =====
    El motor es una sola función (de la parte 1 a la 5): este archivo no se puede leer suelto. herramientas/construir.js
@@ -4612,7 +4801,7 @@ const TALLER_TZ = (() => {
   // 3.24 · En Pintar, si se empieza por la obra: la prueba de valores de la obra entera (se rehace al tocar el botón, con los colores de ese momento)
   function obraEnPintar(pat) {
     const G = obraGeo(pat), panel = $('etapa').querySelector('.panel') || $('etapa'); if (!G.ok || !panel) return;
-    const html = `<section class="tarj" id="va-tarj"><h2 style="margin-top:0">${tx('Prueba de valores de tu obra', 'Value check of your work')}</h2>
+    const html = `<section class="tarj" id="va-tarj"><h2 style="margin-top:0">${planObra(pat) ? tx('Prueba de valores de tu obra', 'Value check of your work') : tx('Prueba de valores', 'Value check')}</h2>
             <p class="muted" style="margin:0 0 8px">${tx('Antes de pintar la hoja buena, mira la obra entera en grises: si el dibujo se entiende así, se entenderá de lejos.', 'Before painting the good sheet, look at the whole work in greys: if the design reads like this, it will read from a distance.')}</p>
             <div class="ops"><button id="va-ver">${tx('Ver la prueba de valores', 'See the value check')}</button></div><div id="va-cuerpo" class="mt" role="status"></div></section>`;
     // 3.34 · Justo después de las paletas, donde se eligen los colores (antes iba al final de la página)

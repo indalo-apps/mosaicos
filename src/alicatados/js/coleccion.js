@@ -104,7 +104,7 @@ const ALICATADOS_COL = (function () {
       id: m.id, n: m.pags || m.num, nombre: m.nombre, lugar: m.lugar, ...(m.familia ? { familia: m.familia } : {}), ciudad: m.coleccion === 'alhambra' ? 'Granada' : 'Sevilla', fecha: m.coleccion === 'alhambra' ? `n.º ${m.num}` + (m.pags ? ` · págs. ${m.pags}` : '') : 'págs. ' + m.pags, libro: m.coleccion === 'alhambra' ? 2 : 1,
       pasos: [{ txt: 'El alicatado terminado', cons: [], tinta, fin: true }],
       borde: { t: 'p', v: [G.P(-w / 2, -h / 2), G.P(w / 2, -h / 2), G.P(w / 2, h / 2), G.P(-w / 2, h / 2)], z: true },
-      rep: { v1: G.P(w, 0), v2: G.P(0, h) }, pieza: W === H ? 'cuadrado' : 'rectángulo', dificultad: 1,
+      rep: { v1: G.P(w, 0), v2: G.P(0, h) }, pieza: W === H ? 'cuadrado' : 'rectángulo', dificultad: (n => n <= 7 ? 1 : n <= 11 ? 2 : 3)((m.pasos ? m.pasos.length : 6) + m.nombres.length / 2),   // 6.3: como en la portada (pasos y piezas)
       vista: +(Math.max(w, h) / 2 * 1.12).toFixed(3), vistaRep: +(Math.max(w, h) * 0.95).toFixed(3),
       nombres, claseDe, propias, sinRombo: true, mosaicos: m, cinta: { w: m.rw * k, o: (m.ow || 0) * k, k }, cruces, defPal: (d => ({ cols: d.cols.slice(), ribbon: d.ribbon, outline: d.outline || '' }))(Object.values(m.paletas)[0]), ...(m.cintas ? { cintas: m.cintas.map(i => m.nombres[i]), cintaIdx: m.cintas.slice() } : {}), centroLibro: [cx, cy], piezasLibro: piezas, tipoLibro: m.tipo || 'cinta'
     };
@@ -122,7 +122,7 @@ if (typeof module !== 'undefined') module.exports = ALICATADOS_COL;
 if (typeof window !== 'undefined') window.COLECCION = {
   nombre: 'Alicatados', pagina: 'alicatados.html', icono: 'icon.svg', global: 'ALICATADOS', clave: 'alicatados-v1', web: 'indalo-apps.github.io/mosaicos/alicatados.html',
   patrones: ALICATADOS_COL.todos(),
-  libros: { 1: { boton: 'Real Alcázar', h2: 'Alicatados del Real Alcázar de Sevilla', corto: 'Teselar, colorear y pasar al papel los alicatados del Real Alcázar.', texto: 'Seis etapas, en el orden del trabajo en papel: Empezar, Trazar, Teselar, Calcar, Pintar y Terminar.' }, 2: { boton: 'Alhambra', h2: 'Alicatados de la Alhambra', corto: 'Teselar, colorear y pasar al papel los alicatados de la Alhambra.', texto: 'Seis etapas, en el orden del trabajo en papel: Empezar, Trazar, Teselar, Calcar, Pintar y Terminar.' } },
+  libros: { 1: { boton: 'Real Alcázar', h2: 'Alicatados del Real Alcázar de Sevilla', corto: 'Trazar, teselar, calcar y pintar los alicatados del Real Alcázar de Sevilla.', texto: 'Seis etapas, en el orden del trabajo en papel: Empezar, Trazar, Teselar, Calcar, Pintar y Terminar.' }, 2: { boton: 'Alhambra', h2: 'Alicatados de la Alhambra', corto: 'Trazar, teselar, calcar y pintar los alicatados de la Alhambra.', texto: 'Seis etapas, en el orden del trabajo en papel: Empezar, Trazar, Teselar, Calcar, Pintar y Terminar.' } },
   texto: 'Las etapas Empezar, Trazar, Teselar, Calcar, Pintar y Terminar de los alicatados del Real Alcázar y la Alhambra. Trazar sigue los pasos del libro.',
   // 5.0 · Trazar en el motor común, con los pasos del libro (LIBRO, comun/libro.js)
   trazarLibro: id => TRAZAR_AQUI.includes(id) && typeof LIBRO !== 'undefined' ? LIBRO.PATS[id] || null : null,

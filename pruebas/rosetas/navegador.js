@@ -97,7 +97,7 @@ async function axe(p, donde) {
         const f2 = await p.textContent('#ts-n'), fp = await p.textContent('#ts-paso'), fa = await p.$$eval('#dib .ts-pieza', x => x.length), ft = await p.$$eval('#dib .t1', x => x.length), fm = await p.isHidden('#ts-mos');
         if (!(f1 === `1 de ${NF}` && f2 === `${NF} de ${NF}` && /Ya está/.test(fp) && fa === 1 && ft > 0 && fm)) fallo(`${id}: «Cómo se forma» mal («${f1}», «${f2}», «${fp}», ${fa} marcada, ${ft} tramos nuevos)`); else ok++;
         if (id === IDS[0]) await axe(p, `${id}/teselar cómo se forma (${nombre})`);
-        await p.check('[name="ts-ver"][value="mosaico"]'); await p.check('#ts-sim'); await p.waitForTimeout(30);
+        await p.check('[name="ts-ver"][value="mosaico"]'); await p.evaluate(() => { const d = document.getElementById('ts-mas'); if (d) d.open = true; });   /* 6.3: las casillas, en «Más opciones» */ await p.check('#ts-sim'); await p.waitForTimeout(30);
         const se = await p.$$eval('#dib .ts-sim', x => x.length), sc = await p.$$eval('#dib .ts-cgiro', x => x.length), stx = await p.textContent('#ts-sim-txt');
         if (!((se > 0 || id === 'alhambra' || (ALIC && /Sin espejos/.test(stx))) && (id === 'samarcanda' ? sc === 0 : sc > 0) && /Espejos en|Sin espejos/.test(stx))) fallo(`${id}: Ver las simetrías mal (${se} espejos, ${sc} centros, «${stx}»)`); else ok++;
         await p.uncheck('#ts-sim');
@@ -109,7 +109,7 @@ async function axe(p, donde) {
         if (!(oc && r0 > 3 && r1 > r0 && /^4 rosetas/.test(c0) && /^6 rosetas/.test(c1))) fallo(`${id}: Teselar en rombo no recorta bien (${r0} → ${r1} figuras, «${c0}», «${c1}»)`); else ok++;
         // 1.15 · Módulo también en rombo: se marcan las piezas o módulos, recortados por las figuras
         if (await p.isHidden('#ts-mod')) fallo(`${id}: en rombo no se puede elegir el módulo`); else ok++;
-        await p.check('#ts-marcar'); const mr0 = await p.$$eval('#dib g[clip-path] .ts-pieza, #dib g[clip-path] .borde, #dib g[clip-path] .ts-espejo', x => x.length);
+        await p.evaluate(() => { const d = document.getElementById('ts-mas'); if (d) d.open = true; });   /* 6.3: las casillas, en «Más opciones» */ await p.check('#ts-marcar'); const mr0 = await p.$$eval('#dib g[clip-path] .ts-pieza, #dib g[clip-path] .borde, #dib g[clip-path] .ts-espejo', x => x.length);
         if (!(mr0 > 0)) fallo(`${id}: en rombo no se marcan las piezas`); else ok++;
         await p.click('[data-rb="a"][data-d="-1"]'); await axe(p, `${id}/teselar en rombo (${nombre})`);
         await p.goto(URL0 + `#e/${id}/colorear`); await p.waitForTimeout(150);
@@ -175,7 +175,7 @@ async function axe(p, donde) {
         }
         await p.click('#paletas button[data-p="1"]'); await p.click('#borrar');
         const antes = await p.getAttribute('#dib path.cara', 'fill');
-        await p.evaluate(() => document.querySelector('#dib path.cara').dispatchEvent(new MouseEvent('click', { bubbles: true })));
+        await p.evaluate(() => { const c = document.querySelector('#dib path.cara'); c.dispatchEvent(new MouseEvent('click', { bubbles: true })); const f = (c.getAttribute('fill') || '').toLowerCase(), o = [...document.querySelectorAll('#bandeja-c [data-c]')].find(x => x.dataset.c.toLowerCase() !== f); if (o) o.click(); });   // 6.3: el toque abre la bandeja y se elige el color
         const despues = await p.getAttribute('#dib path.cara', 'fill');
         if (antes === despues) fallo(`${id}: al tocar una pieza no se pinta`); else ok++;
         // La misma pieza se pinta en todas sus copias del mosaico

@@ -84,7 +84,7 @@ const RE=new RegExp('^(\\s*)('+Object.keys(M).join('|')+')\\uFE0F?\\s*','u');
 window.icono=(n,cl='ic')=>`<svg class="${cl}" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${P[n]}</svg>`;
 const SEL='button,h2,h3,summary,a.btn,a.btn-enlace,label.btn,legend,li,.pal-est,[role=tab],p,label>span,.pincel-en,b'; // 6.3: también párrafos, el texto de las etiquetas-botón («📷 Añadir una foto»), el pincel de cada color y las negritas // 3.95: también los enlaces con forma de botón y las pestañas
 function poner(el){const t=[...el.childNodes].find(n=>n.nodeType===3&&n.nodeValue.trim());if(!t)return;
-  const m=t.nodeValue.match(RE);if(!m||t.previousSibling&&t.previousSibling.nodeType===1&&t.previousSibling.matches('svg.ic'))return;
+  const m=t.nodeValue.match(RE);if(m&&/[✓✗✔✕✅]/.test(m[2])&&el.matches('p,b,label>span,.pincel-en'))return;/* 6.3: en un texto, ✓ y ✗ son parte de lo que se dice (acierto o fallo) */if(!m||t.previousSibling&&t.previousSibling.nodeType===1&&t.previousSibling.matches('svg.ic'))return;
   t.nodeValue=t.nodeValue.slice(m[0].length);const tmp=document.createElement('span');tmp.innerHTML=icono(M[m[2]],t.nodeValue.trim()?'ic':'ic solo');el.insertBefore(tmp.firstChild,t);}
 function todo(){document.querySelectorAll(SEL).forEach(poner);}
 let pend=false;

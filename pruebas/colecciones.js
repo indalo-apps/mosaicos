@@ -147,7 +147,7 @@ for (const f of precache.filter(f => f !== './')) comprobar(fs.existsSync(path.j
   {
     await p.goto(URL0 + 'rosetas.html#e/malaga/teselar'); await p.waitForTimeout(900);
     comprobar(/Estrellas de 6 y 12/.test(await p.textContent('#tarj-porque')), 'Teselar: falta «¿Por qué así?» con la familia');
-    await p.check('#ts-red'); await p.waitForTimeout(300);
+    await p.evaluate(() => { const d = document.getElementById('ts-mas'); if (d) d.open = true; });   /* 6.3: las casillas, en «Más opciones» */ await p.check('#ts-red'); await p.waitForTimeout(300);
     comprobar(await p.evaluate(() => document.querySelectorAll('#dib .ts-redl').length > 20 && document.querySelectorAll('#dib .ts-nudo').length > 3), 'Teselar: «Ver la red» no dibuja la red');
     await p.click('#ts-juego'); await p.waitForTimeout(300);
     // tocar justo en un centro de giro: el de la roseta del centro

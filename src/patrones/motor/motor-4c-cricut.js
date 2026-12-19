@@ -18,7 +18,10 @@
     ['r10', 1.0, ['Rotulador metalizado 1,0 mm (oro, plata, cobre)', 'Metallic marker 1.0 mm (gold, silver, copper)'], 'rotulador'],
     ['foil', 0.5, ['Foil (herramienta de foil de la Joy)', 'Foil (Cricut Joy foil transfer tool)'], 'foil']];
   // Formatos: [clave, ancho, alto, margen, base que hace falta, nombre, papel oscuro]
+  // 6.5.2 · «Tu papel de Empezar»: la misma hoja, el mismo tamaño de pieza y el mismo dibujo que la plantilla de Calcar.
+  // Antes, la pestaña partía de una postal con 2 × 2 piezas y la vista no se parecía a la plantilla de la izquierda.
   const CRI_FMT = [
+    ['papel', 0, 0, 0, '', ['Tu papel de Empezar', 'Your paper from Start'], false],
     ['postal', 10.5, 14.8, 0.8, 'std', ['Postal 10,5 × 14,8 cm', 'Postcard 10.5 × 14.8 cm'], true],
     ['tarjeta', 10.8, 13.9, 0.8, 'tarjetas', ['Tarjeta con inserto 10,8 × 13,9 cm', 'Insert card 10.8 × 13.9 cm'], false],
     ['marca', 6, 20, 0.5, 'larga', ['Marcapáginas 6 × 20 cm', 'Bookmark 6 × 20 cm'], false],
@@ -34,8 +37,9 @@
   const n1 = v => String(+(+v).toFixed(1)).replace('.', tx(',', '.'));
   const cmTxt = (w, h) => `${n1(w)} × ${n1(h)} cm`;
   // El formato elegido, con su tamaño (los «a medida», con lo que haya escrito)
-  function criFormato(o) {
-    const F = CRI_FMT.find(f => f[0] === o.f) || CRI_FMT[0];
+  function criFormato(o, pat) {
+    if (o.f === 'papel' && pat) { const M = medidas(pat); return { k: 'papel', w: M.w, h: M.h, m: M.m, base: '', nombre: tx(`Tu papel de Empezar ${cmTxt(M.w, M.h)}`, `Your paper from Start ${cmTxt(M.w, M.h)}`), oscuro: false, M }; }
+    const F = CRI_FMT.find(f => f[0] === o.f) || CRI_FMT[1];
     const w = F[0] === 'medida' ? Math.min(60, Math.max(2, +o.mw || 8)) : F[1], h = F[0] === 'medida' ? Math.min(120, Math.max(2, +o.mh || 8)) : F[2];
     return { k: F[0], w, h, m: F[3], base: F[4], nombre: tx(...F[5]), oscuro: F[6] };
   }
@@ -49,7 +53,9 @@
   }
   // Las medidas de la plantilla para el formato: como las de «Tu papel», con la hoja del formato y el tamaño elegido
   function criMedidas(pat, o) {
-    const Fm = criFormato(o), w = Fm.w, h = Fm.h, m = Fm.m, uw = Math.max(0, w - 2 * m), uh = Math.max(0, h - 2 * m), P = { p: 'medida', o: 'v', w, h, m };
+    const Fm = criFormato(o, pat);
+    if (Fm.M) return { M: Fm.M, Fm };   // 6.5.2: exactamente las medidas de la plantilla (también la obra)
+    const w = Fm.w, h = Fm.h, m = Fm.m, uw = Math.max(0, w - 2 * m), uh = Math.max(0, h - 2 * m), P = { p: 'medida', o: 'v', w, h, m };
     if (suelto(pat)) { const R = Math.max(0, Math.min(uw, uh) / 2 / 1.1); return { M: { w, h, m, R, Rmax: R, t: { modo: 'radio', v: R }, cabe: true, ok: R > 0.3, cx: w / 2, cy: h / 2, P }, Fm }; }
     const [modo, v] = String(o.tam || 'mos|2').split('|'), { sx, sy } = red(pat), Rmax = Math.min(uw, uh) / 2 / pat.vista;
     return { M: medidasCon(pat, { modo, v: +v || 1 }, w, h, m, uw, uh, Rmax, P, sx, sy), Fm };
@@ -151,7 +157,7 @@
     const { M, Fm } = criMedidas(pat, o), herr = CRI_HERR.find(x => x[0] === o.h) || CRI_HERR[0], puntaCm = herr[1] / 10;
     if (!M.ok) return { M, Fm, herr, ok: false };
     const { L, C } = criLineas(pat, M, o), crudo = L.length + C.length;
-    if (o.marco && !suelto(pat) && M.t.modo !== 'mos') { const x0 = M.m, x1 = M.w - M.m, y0 = M.m, y1 = M.h - M.m; L.push([x0, y0, x1, y0], [x1, y0, x1, y1], [x1, y1, x0, y1], [x0, y1, x0, y0]); }
+    if (o.f !== 'papel' && o.marco && !suelto(pat) && M.t.modo !== 'mos') { const x0 = M.m, x1 = M.w - M.m, y0 = M.m, y1 = M.h - M.m; L.push([x0, y0, x1, y0], [x1, y0, x1, y1], [x1, y1, x0, y1], [x0, y1, x0, y0]); }
     const trazos = criEncadenar(L), { orden, viaje } = criOrdenar(trazos, C), segs = trazos.flatMap(p => p.slice(1).map((q, i) => [p[i], q]));
     let tinta = 0; segs.forEach(([a, b]) => { tinta += Math.hypot(b[0] - a[0], b[1] - a[1]); }); C.forEach(c => { tinta += 2 * Math.PI * c[2]; });
     const rectas = new Set(segs.map(([a, b]) => { let dx = b[0] - a[0], dy = b[1] - a[1]; const l = Math.hypot(dx, dy); dx /= l; dy /= l; if (dx < 0) { dx = -dx; dy = -dy; } return Math.round(Math.atan2(dy, dx) * 2000) + '|' + Math.round((-a[0] * dy + a[1] * dx) * 400); })).size;
@@ -234,6 +240,9 @@
     if (!$('cri-tarj')) return;
     const o = criLeer(), st = PP(pat.id);
     if (st.criTam) o.tam = st.criTam;
+    // 6.5.2 · De partida, la hoja de Empezar (si la máquina la dibuja); lo que elijas aquí se guarda para este patrón
+    if (st.criF && CRI_FMT.some(f => f[0] === st.criF)) o.f = st.criF;
+    else { const Fp = criFormato({ f: 'papel' }, pat); o.f = criBase(o, Fp).cabe ? 'papel' : (o.f === 'papel' ? 'postal' : o.f); }
     const marcar = (id, v) => $(id) && $(id).querySelectorAll('[data-v]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === v)));
     let K = null, anim = 0;
     const pasosHechos = () => (st.criPasos = st.criPasos || {});
@@ -245,7 +254,9 @@
       $('cri-herrs').querySelectorAll('[data-h]').forEach(x => { x.checked = !!(o.herr || {})[x.dataset.h]; });
       $('cri-mia-r').textContent = `${Q.n} · ${CRI_HERR.filter(h => (o.herr || {})[h[0]]).map(h => tx(...h[2]).split(' (')[0]).join(', ') || tx('sin herramientas marcadas', 'no tools ticked')}`;
       $('cri-med').hidden = o.f !== 'medida'; $('cri-mw').value = o.mw; $('cri-mh').value = o.mh;
-      if ($('cri-marco')) { $('cri-marco').checked = !!o.marco; $('cri-marco').closest('label').hidden = !String(o.tam).startsWith('columnas'); }
+      const dePapel = o.f === 'papel';
+      for (const id of ['cri-tam-l', 'cri-tam']) if ($(id)) $(id).hidden = dePapel;   // 6.5.2: con tu papel, el tamaño es el de Empezar
+      if ($('cri-marco')) { $('cri-marco').checked = !!o.marco; $('cri-marco').closest('label').hidden = dePapel || !String(o.tam).startsWith('columnas'); }
       if ($('cri-lazo')) $('cri-lazo').checked = !!o.lazo;
       $('cri-hoja').checked = !!o.hoja;
       K = criCalcular(pat, o);
@@ -274,7 +285,7 @@
     $('cri-maq').onclick = e => { const b = e.target.closest('[data-v]'); if (b) { o.maq = b.dataset.v; cambio(); } };
     $('cri-bases').onchange = e => { const x = e.target.closest('[data-b]'); if (x) { o.bases = Object.assign({}, o.bases, { [x.dataset.b]: x.checked ? 1 : 0 }); cambio(); } };
     $('cri-herrs').onchange = e => { const x = e.target.closest('[data-h]'); if (x) { o.herr = Object.assign({}, o.herr, { [x.dataset.h]: x.checked ? 1 : 0 }); cambio(); } };
-    $('cri-f').onclick = e => { const b = e.target.closest('[data-v]'); if (b) { o.f = b.dataset.v; if (CRI_FMT.find(f => f[0] === o.f)[6] && o.h === 'r04' && (o.herr || {}).foil) o.h = 'foil'; cambio(); } };
+    $('cri-f').onclick = e => { const b = e.target.closest('[data-v]'); if (b) { o.f = st.criF = b.dataset.v; guardar(); if (CRI_FMT.find(f => f[0] === o.f)[6] && o.h === 'r04' && (o.herr || {}).foil) o.h = 'foil'; cambio(); } };
     $('cri-h').onclick = e => { const b = e.target.closest('[data-v]'); if (b) { o.h = b.dataset.v; cambio(); } };
     $('cri-c').onclick = e => { const b = e.target.closest('[data-v]'); if (b) { o.corte = b.dataset.v; cambio(); } };
     if ($('cri-tam')) $('cri-tam').onclick = e => { const b = e.target.closest('[data-v]'); if (b) { o.tam = st.criTam = b.dataset.v; guardar(); cambio(); } };
@@ -285,7 +296,7 @@
     $('cri-pasos').onchange = e => { const x = e.target.closest('[data-p]'); if (x) { pasosHechos()[x.dataset.p] = x.checked ? 1 : 0; guardar(); } };
     $('cri-svg').onclick = async () => {
       if (!K || !K.ok) return;
-      const nombre = `cricut-${o.maq}-${K.herr[3] === 'foil' ? 'foil' : 'rotulador'}-${pat.id}-${K.Fm.k === 'medida' ? `${n1(K.Fm.w).replace(',', '.')}x${n1(K.Fm.h).replace(',', '.')}` : K.Fm.k}.svg`;
+      const nombre = `cricut-${o.maq}-${K.herr[3] === 'foil' ? 'foil' : 'rotulador'}-${pat.id}-${K.Fm.k === 'medida' || K.Fm.k === 'papel' ? `${n1(K.Fm.w).replace(',', '.')}x${n1(K.Fm.h).replace(',', '.')}` : K.Fm.k}.svg`;
       $('cri-msg').textContent = await DIBUJO.entregar(new Blob([criSVG(pat, o, K)], { type: 'image/svg+xml' }), nombre);
     };
     $('cri-prueba').onclick = async () => { $('cri-msg').textContent = await DIBUJO.entregar(new Blob([CRI_PRUEBA], { type: 'image/svg+xml' }), 'cricut-prueba-de-escala-5cm.svg'); };

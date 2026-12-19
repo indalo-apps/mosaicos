@@ -103,6 +103,15 @@ function leer(s) {
     const dentro = Cz[0] >= Cl[0] - 0.01 && Cz[1] <= Cl[1] + 0.01 && Cz[2] >= Cl[2] - 0.01 && Cz[3] <= Cl[3] + 0.01, casi = Math.abs((Cz[1] - Cz[0]) - (Cl[1] - Cl[0])) < 0.3 && Math.abs((Cz[3] - Cz[2]) - (Cl[3] - Cl[2])) < 0.3;
     ok(dentro && casi, `Damas 37 (${tam}): la cinta entrelazada ocupa lo mismo que las líneas (${Cz.map(v => v.toFixed(2))} · ${Cl.map(v => v.toFixed(2))})`);
   }
+  // 6.5.2 · Si tu papel de Empezar cabe en la máquina, la pestaña parte de él: la misma hoja y el mismo dibujo que la plantilla
+  await ir('alicatados.html#e/damas37/proyecto');
+  await p.getByRole('button', { name: 'A medida', exact: true }).first().click(); await p.waitForTimeout(200);
+  for (const n of ['Ancho (cm)', 'Alto (cm)']) { const i = p.getByLabel(n).filter({ visible: true }).first(); await i.fill('10'); await i.press('Tab'); }
+  await ir('alicatados.html#e/damas37/cricut');
+  ok(await p.$eval('#cri-f [aria-pressed=true]', e => e.dataset.v) === 'papel' && /10 × 10 cm/.test(await p.textContent('#cri-medida')) && await p.isHidden('#cri-tam'),
+    'Damas 37 en 10 × 10 cm: la pestaña Cricut parte de «Tu papel de Empezar» (10 × 10 cm, sin «Cuánto mosaico»)');
+  await p.click('#cri-f [data-v="postal"]'); await p.waitForTimeout(200); await ir('alicatados.html#e/damas37/cricut');
+  ok(await p.$eval('#cri-f [aria-pressed=true]', e => e.dataset.v) === 'postal', 'Lo que eliges en la pestaña se guarda para ese patrón');
   // Estrella suelta (Fez): ahora también
   await ir('estrellas.html#e/fez/cricut');
   ok(await p.isVisible('#cri-tarj') && !(await p.$('#cri-tam')), 'Fez (suelta): pestaña Cricut, sin «Cuánto mosaico»');

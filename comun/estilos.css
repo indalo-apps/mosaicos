@@ -1014,3 +1014,18 @@ details.ts-mas[open]>summary{margin-bottom:4px}
 .po-todo{margin:4px 0 8px;text-align:center}.po-todo button{min-height:44px}
 @media (max-width:380px){.cab{gap:4px}.crono-b{padding:0}.crono-b .crono-n{display:none}}
 .cm-paso{max-width:100%}
+/* ===== 6.5 · Cricut: acceso en la ficha de cada patrón y la pestaña «Cricut» de Calcar ===== */
+.ficha .ficha-fila:has(.cri-pill){display:flex;flex-wrap:wrap;align-items:center;column-gap:12px}
+.ficha .cri-pill{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:var(--r-xl,22px);background:var(--card);color:var(--ink);font-weight:600;text-decoration:none}
+.ficha .cri-pill:focus-visible{outline:3px solid var(--foco,var(--ink));outline-offset:2px}
+.cri-vista{display:flex;justify-content:center;background:var(--suave);border-radius:var(--r-m,12px);padding:10px}
+.cri-vista svg{width:100%;max-width:420px;max-height:62vh;height:auto}
+.cri-medida{margin:10px 0 0;font-size:calc(17px * var(--esc,1))}
+.cri-medida b{font-size:calc(20px * var(--esc,1))}
+#cri-aviso{margin:10px 0 0;padding:10px 12px;border:2px solid var(--ink);border-left-width:6px;border-radius:var(--r-m,12px);background:var(--card)}
+.cri-pasos{margin:6px 0 0;padding-left:1.2em}
+.cri-pasos li{margin:4px 0}
+.cri-pasos label.fila{align-items:flex-start}
+.cri-lista{list-style:none;margin:0;padding:0;columns:2 220px}
+.cri-lista li{break-inside:avoid;margin:0}
+.cri-lista a{display:inline-flex;align-items:center;min-height:44px;font-weight:600}

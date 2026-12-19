@@ -7,7 +7,7 @@
   Mosaicos con regla y compás (Real Alcázar de Sevilla y la Alhambra)
   © 2026 Carlos Moreno Otto. Todos los derechos reservados.
 -->
-<meta name="app-version" content="6.4">
+<meta name="app-version" content="6.5">
 <meta name="theme-color" content="#1f5f5b" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#15191a" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1618,6 +1618,21 @@ details.ts-mas[open]>summary{margin-bottom:4px}
 .po-todo{margin:4px 0 8px;text-align:center}.po-todo button{min-height:44px}
 @media (max-width:380px){.cab{gap:4px}.crono-b{padding:0}.crono-b .crono-n{display:none}}
 .cm-paso{max-width:100%}
+/* ===== 6.5 · Cricut: acceso en la ficha de cada patrón y la pestaña «Cricut» de Calcar ===== */
+.ficha .ficha-fila:has(.cri-pill){display:flex;flex-wrap:wrap;align-items:center;column-gap:12px}
+.ficha .cri-pill{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:var(--r-xl,22px);background:var(--card);color:var(--ink);font-weight:600;text-decoration:none}
+.ficha .cri-pill:focus-visible{outline:3px solid var(--foco,var(--ink));outline-offset:2px}
+.cri-vista{display:flex;justify-content:center;background:var(--suave);border-radius:var(--r-m,12px);padding:10px}
+.cri-vista svg{width:100%;max-width:420px;max-height:62vh;height:auto}
+.cri-medida{margin:10px 0 0;font-size:calc(17px * var(--esc,1))}
+.cri-medida b{font-size:calc(20px * var(--esc,1))}
+#cri-aviso{margin:10px 0 0;padding:10px 12px;border:2px solid var(--ink);border-left-width:6px;border-radius:var(--r-m,12px);background:var(--card)}
+.cri-pasos{margin:6px 0 0;padding-left:1.2em}
+.cri-pasos li{margin:4px 0}
+.cri-pasos label.fila{align-items:flex-start}
+.cri-lista{list-style:none;margin:0;padding:0;columns:2 220px}
+.cri-lista li{break-inside:avoid;margin:0}
+.cri-lista a{display:inline-flex;align-items:center;min-height:44px;font-weight:600}
 </style>
 <style>
 /* ===== 3.54 · Utilidades (tamaños de papel, calculadora de módulos, escalador y plantilla a tamaño real) ===== */
@@ -2014,6 +2029,7 @@ function origenMapa(id) {
 </section>
 <section id="v-herramientas" class="vista" aria-labelledby="titulo" hidden>
   <div class="accesos">
+    <a class="acceso" href="#cricut"><span class="acc-ic" id="ic-cricut" aria-hidden="true"></span><span><b>Cricut</b><small id="n-cricut"></small></span></a>
     <a class="acceso" href="#utilidades"><span class="acc-ic" id="ic-utilidades" aria-hidden="true"></span><span><b>Utilidades</b><small id="n-utilidades"></small></span></a>
     <button type="button" class="acceso" id="acc-caja"><span class="acc-ic acc-ic-l" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="7" width="18" height="11" rx="2"/><circle cx="7.5" cy="12.5" r="1.6"/><circle cx="12" cy="12.5" r="1.6"/><circle cx="16.5" cy="12.5" r="1.6"/></svg></span><span><b>Mi caja de pinturas</b><small>La marca de acuarela y las pinturas que tienes</small></span></button>
     <a class="acceso" href="#familias"><span class="acc-ic" id="ic-familias" aria-hidden="true"></span><span><b>Por familias</b><small id="n-familias"></small></span></a>
@@ -2086,6 +2102,7 @@ function origenMapa(id) {
   <div class="vacio" id="bus-vacio" hidden></div>
 </section>
 <section id="v-utilidades" class="vista" aria-labelledby="titulo" hidden></section>
+<section id="v-cricut" class="vista" aria-labelledby="titulo" hidden></section>
 <div class="barra-tabs" id="barra-etapas"><div class="tabs etapas" role="tablist" aria-label="Etapas">
   <button role="tab" id="t-proyecto" data-tab="proyecto"><span>1</span>Empezar</button>
   <button role="tab" id="t-trazado" aria-controls="tab-trazado" data-tab="trazado"><span>2</span>Trazar</button>
@@ -2181,7 +2198,7 @@ function origenMapa(id) {
  </div>
 </div>
 <div class="barra-act" id="barra-act" hidden role="status">Actualizando a la versión nueva…</div>
-<script src="comun/libro.js?r=6.4"></script>
+<script src="comun/libro.js?r=6.5"></script>
 <script>
 /* 5.2 · Lacería, pasos, inglés de los alicatados, «Comprueba» y medidas: del archivo común comun/libro.js (el mismo de alicatados.html),
    en vez de una copia dentro de esta página. Sus nombres se sacan aquí como antes. */
@@ -4454,9 +4471,9 @@ function ficha(p){const pal=Object.values(p.paletas)[0],w=2*p.W,h=w/3.2;
 const tono=col=>{if(col)document.documentElement.dataset.monu=col;else delete document.documentElement.dataset.monu;};
 // 3.35 · En un alicatado, la ficha del libro y la presentación van debajo del trazado (como en las demás etapas: título, etapas y dibujo)
 const SOBRE_ALI=document.createElement('div');SOBRE_ALI.id='sobre-ali';SOBRE_ALI.className='sobre-ali';$('tab-trazado').appendChild(SOBRE_ALI);
-function mostrar(v){tono(null);(v==='a'?SOBRE_ALI:$('cab-info')).append($('ficha'),$('intro'),$('intro-mas'));['inicio','aprende','herramientas','aprender','alicatados','mis','recorrido','familias','lugares','saber','utilidades','matematicas','buscar'].forEach(n=>$('v-'+n).hidden=n!==v);
+function mostrar(v){tono(null);(v==='a'?SOBRE_ALI:$('cab-info')).append($('ficha'),$('intro'),$('intro-mas'));['inicio','aprende','herramientas','aprender','alicatados','mis','recorrido','familias','lugares','saber','utilidades','cricut','matematicas','buscar'].forEach(n=>$('v-'+n).hidden=n!==v);
   // 3.94 · La barra de abajo con los cuatro apartados (Colecciones, Mis dibujos, Aprender, Herramientas), fuera de los dibujos
-  {const AP={buscar:'inicio',inicio:'inicio',alicatados:'inicio',mis:'mis',aprende:'aprende',aprender:'aprende',recorrido:'aprende',matematicas:'aprende',saber:'aprende',herramientas:'herramientas',utilidades:'herramientas',familias:'herramientas',lugares:'herramientas'},ap=AP[v],bi=$('barra-inf');
+  {const AP={buscar:'inicio',inicio:'inicio',alicatados:'inicio',mis:'mis',aprende:'aprende',aprender:'aprende',recorrido:'aprende',matematicas:'aprende',saber:'aprende',herramientas:'herramientas',utilidades:'herramientas',cricut:'herramientas',familias:'herramientas',lugares:'herramientas'},ap=AP[v],bi=$('barra-inf');
    bi.hidden=!ap;document.body.classList.toggle('con-barra',!!ap);bi.querySelectorAll('[data-ap]').forEach(a=>{if(a.dataset.ap===ap)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});}
   const ali=v==='a',con=v==='c';$('barra-etapas').hidden=!ali;
   if(!ali&&!con)document.querySelectorAll('.tab').forEach(x=>x.classList.remove('show'));
@@ -4506,6 +4523,8 @@ function inicio(){try { sessionStorage.removeItem('mosaicos-recorrido'); } catch
   $('ic-familias').innerHTML=`<svg viewBox="0 0 40 40" width="40" height="40" aria-hidden="true"><rect width="40" height="40" rx="8" fill="#2f4fa3"/><path d="M20 6l3.5 8.5L32 11l-3.5 8.5L37 23l-8.5 3.5L32 35l-8.5-3.5L20 40l-3.5-8.5L8 35l3.5-8.5L3 23l8.5-3.5L8 11l8.5 3.5Z" transform="translate(20 20) scale(.62) translate(-20 -23)" fill="#fbf4e2"/></svg>`;
   $('ic-lugares').innerHTML=`<svg viewBox="0 0 40 40" width="40" height="40" aria-hidden="true"><rect width="40" height="40" rx="8" fill="#1f5f5b"/><path d="M20 8c-5 0-9 4-9 9 0 7 9 15 9 15s9-8 9-15c0-5-4-9-9-9z" fill="#fbf4e2"/><circle cx="20" cy="17" r="3.5" fill="#1f5f5b"/></svg>`;
   $('ic-utilidades').innerHTML=`<svg viewBox="0 0 40 40" width="40" height="40" aria-hidden="true"><rect width="40" height="40" rx="8" fill="#7a5a2b"/><g transform="rotate(-35 20 20)"><rect x="5" y="14.5" width="30" height="11" rx="1.5" fill="#fbf4e2"/><path d="M10 14.5v4.5M15 14.5v6.5M20 14.5v4.5M25 14.5v6.5M30 14.5v4.5" stroke="#7a5a2b" stroke-width="1.6" stroke-linecap="round"/></g></svg>`;
+  $('ic-cricut').innerHTML=`<svg viewBox="0 0 40 40" width="40" height="40" aria-hidden="true"><rect width="40" height="40" rx="8" fill="#1f3a5f"/><rect x="7" y="13" width="26" height="14" rx="3" fill="none" stroke="#fbf4e2" stroke-width="2.2"/><path d="M20 13v9l-3 4M12 27v5M28 27v5" stroke="#e2a93b" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+  $('n-cricut').textContent=tr('Postales, tarjetas y marcapáginas con rotulador o foil','Postcards, cards and bookmarks with pen or foil');
   $('n-utilidades').textContent=tr('Tamaños de papel, módulos, escala y plantilla a tamaño real','Paper sizes, modules, scale and actual-size template');
   if($('n-recorrido2'))$('n-recorrido2').textContent=$('n-recorrido').textContent;
   const n=misDibujos().length;if($('n-mis'))$('n-mis').textContent=n?tr(`${n} ${n===1?'guardado':'guardados'}`,`${n} saved`):tr('Aún no hay ninguno','None yet');}
@@ -4514,6 +4533,10 @@ function aprende(){inicio();mostrar('aprende');cab(tr('Aprender','Learn'),tr('Tr
 function herramientas(){inicio();mostrar('herramientas');cab(tr('Herramientas','Tools'),tr('Papel, pinturas, familias y mapa','Paper, paints, families and map'),null,'');$('casa').hidden=true;document.querySelector('.cab-top').classList.remove('en-inicio');}
 $('acc-glosario').onclick=()=>abrirGlo();
 $('acc-caja').onclick=()=>{window.abrirDlg('dlg-ajustes');setTimeout(()=>{const t=$('aj-caja-t');if(t){t.scrollIntoView({block:'start'});t.tabIndex=-1;t.focus({preventScroll:true});}},80);};
+// ---- 6.5 · Cricut: elegir un patrón y abrir su pestaña «Cricut» (en Calcar)
+function cricut(){mostrar('cricut');cab('Cricut',tr('Dibuja un mosaico con tu Cricut','Draw a pattern with your Cricut'),'#herramientas',tr('Elige un patrón: se abre su pestaña «Cricut», con la hoja (postal, tarjeta o marcapáginas), la herramienta (rotulador o foil), la vista sobre la base y el SVG para Design Space. También está en cada patrón, junto a su nombre.','Pick a pattern: its “Cricut” tab opens, with the sheet (postcard, card or bookmark), the tool (pen or foil), the mat preview and the SVG for Design Space. It is also on every pattern, next to its name.'));
+  const e=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])),url=x=>/^#a\//.test(x.h)?'alicatados.html#e/'+x.id+'/cricut':x.h+'/cricut',G=[...new Set(INDICE.map(x=>x.col))];
+  $('v-cricut').innerHTML=G.map(c=>`<section class="tarj"><h2 style="margin-top:0">${e(c)}</h2><ul class="cri-lista">${INDICE.filter(x=>x.col===c).map(x=>`<li><a href="${url(x)}">${e(x.nombre)}</a> <span class="muted">${e(x.ciudad||'')}</span></li>`).join('')}</ul></section>`).join('');}
 // ---- Utilidades: tamaños de papel, calculadora de módulos, escalador y plantilla a tamaño real
 function utilidades(){mostrar('utilidades');cab(tr('Utilidades','Utilities'),tr('Papel, módulos, escala y plantilla','Paper, modules, scale and template'),'#herramientas',tr('Herramientas para preparar el papel antes de dibujar a mano: todas las medidas, en centímetros.','Tools to get your paper ready before drawing by hand: every measurement in centimetres.'));UTILIDADES.montar($('v-utilidades'));}
 // ---- Aprender a trazar
@@ -5106,7 +5129,7 @@ function ruta(){if (/^#lugares(?:\?|$)/.test(location.hash)) return lugares();
   if(!h||h==='inicio')return inicio();
   if(h==='glosario'){inicio();setTimeout(abrirGlo,60);return;} // 3.5: enlace al glosario desde Estrellas y Rosetas
   if(h==='aprende')return aprende();if(h==='herramientas')return herramientas();
-  if(h==='aprender')return aprender();if(h==='alicatados')return alicatados('alcazar');if(h==='alhambra')return alicatados('alhambra');if(h==='mis')return mis();if(h==='utilidades')return utilidades();if(h==='recorrido')return recorrido();if(h==='familias')return familias();if(h==='buscar')return buscar();if(h==='saber')return saber();if(h==='matematicas')return matematicas();
+  if(h==='aprender')return aprender();if(h==='alicatados')return alicatados('alcazar');if(h==='alhambra')return alicatados('alhambra');if(h==='mis')return mis();if(h==='utilidades')return utilidades();if(h==='cricut')return cricut();if(h==='recorrido')return recorrido();if(h==='familias')return familias();if(h==='buscar')return buscar();if(h==='saber')return saber();if(h==='matematicas')return matematicas();
   let m=h.match(/^c\/([\w-]+)$/);if(m)return construccion(m[1]);
   m=h.match(/^a\/([\w-]+)(?:\/(\w+))?$/);if(m)return alicatado(m[1],m[2]||entradaAlic(m[1]));
   inicio();}

@@ -312,8 +312,13 @@ const CINTAS = (function () {
     const enBorde = p => lados ? lados.some(l => enLado(p, l)) : Math.abs(len(p) - 1) < 2e-6;
     const tramoDeBorde = (p, q) => lados ? lados.some(l => enLado(p, l) && enLado(q, l)) : enBorde(p) && enBorde(q) && dist(p, q) < .05;
     // Vértices casi iguales (cruces calculados por dos caminos) cuentan como uno solo
-    const unicos = [];
-    const uno = p => unicos.find(q => dist(p, q) < 1e-5) || (unicos.push(p), p);
+    // 6.6.1 · Con una rejilla (antes, buscando en la lista entera): el lazo de una hoja llena tiene miles de vértices
+    const rejilla = new Map(), TOL = 1e-5, celda = v => Math.floor(v / (4 * TOL));
+    const uno = p => {
+      const i = celda(p.x), j = celda(p.y);
+      for (let a = i - 1; a <= i + 1; a++) for (let b = j - 1; b <= j + 1; b++) { const L = rejilla.get(a + ',' + b); if (L) for (const q of L) if (dist(p, q) < TOL) return q; }
+      const k = i + ',' + j; if (!rejilla.has(k)) rejilla.set(k, []); rejilla.get(k).push(p); return p;
+    };
     const vecinos = new Map();
     for (const { v: v0 } of caras) v0.map(uno).forEach((p, i, v) => {
       const q = v[(i + 1) % v.length];

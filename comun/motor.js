@@ -1363,8 +1363,8 @@ const TALLER_TZ = (() => {
   // 6.6 · Un solo dibujo: con una pieza, Teselar, Pintar y Terminar enseñan lo mismo que la vista de «Empezar»: la zona de dibujo
   // del papel (dentro del margen), o solo las n × n piezas si se eligió «Que quepa justo un mosaico de n × n», con el mismo giro.
   // polys: los polígonos que se ven, ya girados (en las unidades del patrón, con la y hacia arriba); dentro(p): un punto del patrón sin girar.
-  function cortePapel(pat) {
-    if (lazoSuelto(pat)) return null;   // la loseta con lazo de Estrellas se pinta con su vista de siempre
+  function cortePapel(pat, aunConLazo) {
+    if (!aunConLazo && lazoSuelto(pat)) return null;   // 6.6.1: la vista de Empezar sí la pide con lazo   // la loseta con lazo de Estrellas se pinta con su vista de siempre
     const M = medidasPieza(pat); if (!M.ok || !(M.R > 0)) return null;
     const g = giroDe(pat), R = M.R;
     let polys, contorno = true, nombre;
@@ -3276,7 +3276,9 @@ const TALLER_TZ = (() => {
     plantillasPrincipales([['dibujo', tx('Para calcar', 'For tracing')], ['contraluz', tx('Para contraluz', 'Against the light')]]);
     const H = {};
     etapaPapel(pat, modo, H);
-    let que = plantillas.some(([v]) => v === st.plantilla) ? st.plantilla : pat.cintaTrazado && !pat.rep && st.acabado === 'lazo' ? 'cinta' : 'dibujo', cinta;   // 5.7: de partida, «Para calcar» (antes, la circunferencia dividida)
+    const queDe = () => plantillas.some(([v]) => v === st.plantilla) ? st.plantilla : pat.cintaTrazado && !pat.rep && st.acabado === 'lazo' ? 'cinta' : 'dibujo';
+    let que = queDe(), cinta;   // 5.7: de partida, «Para calcar» (antes, la circunferencia dividida)
+    repintarEmpezar = modo === 'proyecto' ? () => { que = queDe(); pintar(); } : null;   // 6.6.1: al elegir alicatado o lazo en Empezar
     $('pq-m').onclick = e => { const b = e.target.closest('[data-v]'); if (b) { que = st.plantilla = b.dataset.v; guardar(); pintar(); } };
     const anchoCinta = pat.cintaTrazado && !pat.rep && enlazarAnchoCinta(st, pintar);
     const ancho = () => anchoCinta.valueAsNumber / 100;
@@ -3351,6 +3353,40 @@ const TALLER_TZ = (() => {
     if (H.refrescar) H.refrescar(); if (H.control) H.control();
     if (modo !== 'proyecto' && typeof COMPARAR !== 'undefined') { const pn = $('etapa').querySelector('.panel') || $('etapa'); pn.insertAdjacentHTML('beforeend', COMPARAR.tarjeta());
       COMPARAR.enlazar({ get w() { return medidas(pat).w; }, get h() { return medidas(pat).h; }, segs: () => { const M = medidas(pat), X = q => GEO.P(M.cx + q.x * M.R, M.cy - q.y * M.R); return pat.pasos.flatMap(p => (p.tinta || []).flatMap(e => CARAS.segsDe(e))).map(([a, b]) => [X(a), X(b)]); } }); }
+  }
+  // 6.6.1 · El lazo en la vista de «Empezar». Al elegir «Lazo» en «¿Cómo la quieres terminar?», la hoja enseña la cinta
+  // entrelazada sobre tu papel, con el mismo margen, tamaño y giro (antes, siempre las líneas del alicatado, y sin repintar).
+  // Alicatados de cinta doble: lo que dibuja la Cricut (los dos bordes de la cinta, entrelazados). Mosaicos con cintaTrazado
+  // (Rosetas y losetas): la cinta de Trazar, calculada sobre las piezas de la zona de dibujo. En cm del papel o null.
+  let repintarEmpezar = null;
+  const lazoCache = new Map();
+  function lazoEnPapel(pat, M, s) {
+    if (PP(pat.id).acabado !== 'lazo' || !M.ok || suelto(pat)) return null;
+    const tinta = 'stroke="#1f1d1a" stroke-linecap="round" stroke-linejoin="round"';
+    if (cintaDoble(pat)) {
+      const L = lineasCinta(pat, M, true); if (!L.length) return null;
+      return `<path class="lazo-papel" d="${L.map(([a, b, c, d]) => `M${(a * s).toFixed(2)} ${(b * s).toFixed(2)}L${(c * s).toFixed(2)} ${(d * s).toFixed(2)}`).join('')}" fill="none" ${tinta} stroke-width=".9"/>`;
+    }
+    if (!pat.rep || !pat.cintaTrazado || M.obra) return null;
+    const CO = cortePapel(pat, true); if (!CO) return null;
+    const [x0, x1, y0, y1] = cajaPts(CO.polys.flat()), g = CO.g;
+    const clave = [pat.id, g, x0, x1, y0, y1].map(v => typeof v === 'number' ? v.toFixed(5) : v).join('|');
+    let geo = lazoCache.get(clave);
+    if (!geo) {
+      const { caras } = CARAS.calcular(pat), D = CARAS.desplazamientos(pat, Math.hypot(x1 - x0, y1 - y0) / 2 + Math.hypot(x0 + x1, y0 + y1) / 2 + 2), piezas = [];
+      for (const d of D) for (const c of caras) {
+        const v = c.v.map(q => girar(GEO.add(q, d), g)), k = cajaPts(v); if (k[1] < x0 || k[0] > x1 || k[3] < y0 || k[2] > y1) continue;
+        const Q = recortarPol(v.map(q => [q.x, q.y]), x0, y0, x1, y1); if (Q.length >= 3 && Math.abs(areaPol(Q)) > 1e-9) piezas.push({ v: Q.map(([x, y]) => GEO.P(x, y)) });
+      }
+      geo = CINTAS.cintasDe(piezas, GEO.poli([GEO.P(x0, y0), GEO.P(x1, y0), GEO.P(x1, y1), GEO.P(x0, y1)], true));
+      if (lazoCache.size > 12) lazoCache.clear(); lazoCache.set(clave, geo);
+    }
+    const ancho = Math.max(.045, (PP(pat.id).anchoCinta ?? ANCHO_CINTA.inicial) / 100) * escalaCinta(pat);
+    // La zona de dibujo, centrada en el papel (con «n × n», solo esas piezas)
+    const mx = (x0 + x1) / 2, my = (y0 + y1) / 2, fN = v => (+v).toFixed(4);
+    let cuerpo = dibujarCinta(geo, ancho, true, true);
+    if (CO.contorno === false) { const id = 'lazo-papel-' + ++nCinta; cuerpo = `<defs><clipPath id="${id}">${CO.polys.map(P => `<polygon points="${P.map(q => fN(q.x) + ',' + fN(-q.y)).join(' ')}"/>`).join('')}</clipPath></defs><g clip-path="url(#${id})">${cuerpo}</g>`; }
+    return `<g class="dib lazo-papel" transform="translate(${fN(M.w / 2 * s)} ${fN(M.h / 2 * s)}) scale(${fN(M.R * s)}) translate(${fN(-mx)} ${fN(my)})" style="--d-cons:#a39d91;--d-tinta:#1f1d1a;--d-fondo:#fff;--d-act:#1f1d1a">${cuerpo}</g>`;
   }
   function papel(pat, modo) {
     if (suelto(pat)) return papelSuelto(pat, modo);
@@ -3478,6 +3514,8 @@ const TALLER_TZ = (() => {
       $('pdf').disabled = !puede; DIBUJO.avisoA4(M, puede);
       // Vista del papel a escala
       const g = ok && !mos ? capasPapel(pat, que) : '';
+      const lazoV = modo === 'proyecto' && ok ? lazoEnPapel(pat, M, 300 / Math.max(M.w, M.h)) : null;   // 6.6.1: «Lazo», elegido en Empezar
+      if (lazoV) { $('vista').innerHTML = DIBUJO.vistaPapel(M, `Vista del papel ${Q.p === 'medida' ? 'a medida' : Q.p}, terminado como lazo: la cinta entrelazada, que pasa por encima y por debajo en cada cruce; ${tamTxt(pat, Rd, 'radio de cada pieza ')}`, () => lazoV); return; }
       $('vista').innerHTML = DIBUJO.vistaPapel(M, `Vista del papel ${Q.p === 'medida' ? 'a medida' : Q.p}, ${mos ? `con ${nn ? `un mosaico de ${nn} × ${nn} (${Bq.piezas === 1 ? '1 pieza' : Bq.piezas + ' piezas'})` : M.obra ? 'tu obra' : 'el mosaico repetido'}${giroDe(pat) && !M.obra ? `, girado ${textoGiro(giroDe(pat))}` : ''}; ${tamTxt(pat, Rd, 'radio de cada pieza ')}` : COL.sinRadio ? `con la ${tamTxt(pat, M.R)}` : `con la circunferencia de radio ${cm(M.R)}`}`, s => {
         const cx = M.cx * s, cy = M.cy * s, R = M.R * s;
         if (ok && mos) {
@@ -3493,6 +3531,7 @@ const TALLER_TZ = (() => {
         <path d="M${cx - 6} ${cy}h12M${cx} ${cy - 6}v12" stroke="#a8742a" stroke-width="1.5"/>` + DIBUJO.radioEnVista(cx, cy, R, `R ${cm(M.R)}`);
       });
     }
+    repintarEmpezar = modo === 'proyecto' ? pintar : null;   // 6.6.1: al elegir alicatado o lazo en Empezar, la vista se vuelve a pintar
     // La plantilla, en cm del papel: el mosaico repetido o la pieza en el centro
     function dibujar(doc, M) {
       if (que === 'numerada') {
@@ -4483,6 +4522,7 @@ const TALLER_TZ = (() => {
       if (st.acabado === 'lazo' && !pat.rep) { st.plantilla = 'cinta'; EST.pestPapel = 'plantilla'; } else if (st.plantilla === 'cinta') st.plantilla = 'dibujo';
       guardar(); $('acabado-ops').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
       anunciar(st.acabado === 'lazo' ? tx('Se terminará como lazo.', 'It will be finished as interlace.') : tx('Se terminará como alicatado.', 'It will be finished as tilework.'));
+      if (repintarEmpezar) repintarEmpezar();   // 6.6.1: la vista del papel enseña lo elegido (antes, hasta recargar o nunca)
     };
   }
   // Con una obra: arriba, los doce pasos (cuántos van) y, debajo, los de esta etapa para marcarlos aquí mismo
@@ -5591,6 +5631,7 @@ const TALLER_TZ = (() => {
   // 6.6 · Terminar con una pieza: la hoja es tu papel de «Empezar» (antes, la de la obra de partida: A3), sin cortar ni marco
   const geoEmpezar = pat => { const M = medidasPieza(pat); return { p: 'medida', o: 'v', w: M.w, h: M.h, aire: M.m, n: 0, corte: 'llenar', marco: 'nada', forma: 'rect', comp: 'panel', hojas: 1, hoja: 0, rot: 'no', medio: false, emp: 1 }; };
   function obra(pat, modo) {
+    repintarEmpezar = null;   // 6.6.1: la vista de la obra no cambia con alicatado o lazo
     const st = PP(pat.id), o = obraSt(pat), sl = suelto(pat), pro = modo === 'proyecto', po = planObra(pat), cfg = pro || !po;
     const obraGeo = (p, extra) => !po && !pro ? OBRA_GEO(p, Object.assign(geoEmpezar(p), extra || {})) : OBRA_GEO(p, extra);
     obraSl = sl;

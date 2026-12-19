@@ -14,7 +14,7 @@ let mal = 0; const ok = (c, t) => { console.log((c ? '✓ ' : '✗ ') + t); if (
   await ir('alicatados.html#e/toledanos/colorear');
   const m = await p.evaluate(() => ({ alto: document.documentElement.scrollHeight, top: Math.round(document.getElementById('etapa').getBoundingClientRect().top + scrollY),
     pest: [...document.querySelectorAll('.pp-pest [role=tab]')].map(b => b.textContent), vis: [...document.querySelectorAll('.pp-panel')].filter(d => !d.hidden).map(d => d.id) }));
-  ok(m.top <= 240, `Pintar: el dibujo empieza a ${m.top} px (antes, a 295; 3.80 sube los títulos a 25 px)`);
+  ok(m.top <= 252, `Pintar: el dibujo empieza a ${m.top} px (antes, a 295; 3.80 sube los títulos a 25 px; 6.5: el botón «Cricut» de la ficha, límite 252)`);
   ok(m.alto < 2400, `Pintar: la página mide ${m.alto} px en el móvil (antes, casi 4.000; con las tarjetas plegadas, 2.725)`);
   ok(m.pest.join() === 'Colores,Retocar,Acuarela,Más' && m.vis.join() === 'pp-paletas', `Pintar en pestañas, con Paletas a la vista (${m.pest} · ${m.vis})`);
   // una sola abierta al tocar (en el Plan quedan plegadas «Al pintar con acuarela» y «Aspecto de zellige» (6.2: las fotos pasan a «Más»))

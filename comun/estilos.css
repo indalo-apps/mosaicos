@@ -1031,7 +1031,5 @@ details.ts-mas[open]>summary{margin-bottom:4px}
 .cri-lista a{display:inline-flex;align-items:center;min-height:44px;font-weight:600}
 /* Calcar con cuatro pestañas (Método · Plantilla · Cricut · Comprobar): cada una del ancho de su palabra, para que «Comprobar» quepa en el iPhone */
 :root:lang(es) .pp-pest[aria-label="Partes de Calcar"]{grid-template-columns:repeat(4,auto)}
-.ficha .cri-pill{flex:none;min-height:36px;padding:0 12px}
-.ficha .cri-pill::after{content:"";position:absolute;inset:-4px 0}
-.ficha .cri-pill{position:relative}
+.ficha .cri-pill{flex:none;min-height:44px;padding:0 12px}
 .ficha .cri-pill svg{width:18px!important;height:18px!important;flex:none;margin:0}

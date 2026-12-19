@@ -279,8 +279,8 @@
   // 6.6 · Un solo dibujo: con una pieza, Teselar, Pintar y Terminar enseñan lo mismo que la vista de «Empezar»: la zona de dibujo
   // del papel (dentro del margen), o solo las n × n piezas si se eligió «Que quepa justo un mosaico de n × n», con el mismo giro.
   // polys: los polígonos que se ven, ya girados (en las unidades del patrón, con la y hacia arriba); dentro(p): un punto del patrón sin girar.
-  function cortePapel(pat) {
-    if (lazoSuelto(pat)) return null;   // la loseta con lazo de Estrellas se pinta con su vista de siempre
+  function cortePapel(pat, aunConLazo) {
+    if (!aunConLazo && lazoSuelto(pat)) return null;   // 6.6.1: la vista de Empezar sí la pide con lazo   // la loseta con lazo de Estrellas se pinta con su vista de siempre
     const M = medidasPieza(pat); if (!M.ok || !(M.R > 0)) return null;
     const g = giroDe(pat), R = M.R;
     let polys, contorno = true, nombre;

@@ -6,6 +6,7 @@
    Ajustes › Ver novedades): la carga src/js/nov.js. */
 self.NOV_LISTAS=(function(){
   const NOVEDADES_EN=[
+    ["6.6.1",["🪢 Start: choosing «Interlace» in «How do you want to finish it?» now shows the woven strap on the sheet at once (also in the repeating Rosetas patterns); «Tilework» brings the lines back"]],
     ["6.6",["🎯 One drawing: what you choose in «Start» (paper, tile size, n × n, rotation and tilework or interlace) applies to every stage. Tessellate, Paint and Finish show your paper.","✂️ Cricut: it always starts from your «Start» paper, which now has «For the Cricut» (postcard, card and bookmark); the large drawing on the left is the machine’s, and interlace is chosen in «Start».","🔧 The mosaic rotation moves to «Start», and the tile size updates when you change the paper."]],
     ["6.5.2",["🔧 Cricut: the tab starts from «Your paper from Start» (the same sheet, tile size and drawing as the template on the left) when your machine can draw it; your choice is saved for each pattern"]],
     ["6.5.1",["🔧 Cricut: with «Interlace», the preview and SVG for «One piece» and «2 × 2» show the same drawing as the template, cut to its pieces (in Damas 37 shapes stuck out and it looked like another pattern)"]],
@@ -193,6 +194,7 @@ self.NOV_LISTAS=(function(){
     ["1.1",["📲 Installs on your phone like an app","📶 Works offline","🔄 Updates itself"]],
   ];
   const NOVEDADES_ES=[
+    ["6.6.1",["🪢 Empezar: al elegir «Lazo» en «¿Cómo la quieres terminar?», la hoja enseña en seguida la cinta entrelazada (también en los mosaicos de Rosetas que se repiten); con «Alicatado», vuelven las líneas"]],
     ["6.6",["🎯 Un solo dibujo: lo que decides en «Empezar» (papel, tamaño de la pieza, n × n, giro y alicatado o lazo) vale en todas las etapas. Teselar, Pintar y Terminar enseñan tu papel.","✂️ Cricut: parte siempre de tu papel de «Empezar», que ahora tiene «Para la Cricut» (postal, tarjeta y marcapáginas); el dibujo grande de la izquierda es el de la máquina y el lazo se elige en «Empezar».","🔧 El giro del mosaico pasa a «Empezar», y el tamaño de la pieza se pone al día al cambiar el papel."]],
     ["6.5.2",["🔧 Cricut: la pestaña parte de «Tu papel de Empezar» (la misma hoja, el mismo tamaño de pieza y el mismo dibujo que la plantilla de la izquierda) si tu máquina la dibuja; lo que elijas se guarda para cada patrón"]],
     ["6.5.1",["🔧 Cricut: con «Lazo», la vista y el SVG de «Una pieza» y «2 × 2» muestran el mismo dibujo que la plantilla, recortado a sus piezas (en Damas 37 salían figuras por fuera y parecía otro)"]],

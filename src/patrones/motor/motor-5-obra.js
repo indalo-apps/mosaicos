@@ -765,6 +765,7 @@
   // 6.6 · Terminar con una pieza: la hoja es tu papel de «Empezar» (antes, la de la obra de partida: A3), sin cortar ni marco
   const geoEmpezar = pat => { const M = medidasPieza(pat); return { p: 'medida', o: 'v', w: M.w, h: M.h, aire: M.m, n: 0, corte: 'llenar', marco: 'nada', forma: 'rect', comp: 'panel', hojas: 1, hoja: 0, rot: 'no', medio: false, emp: 1 }; };
   function obra(pat, modo) {
+    repintarEmpezar = null;   // 6.6.1: la vista de la obra no cambia con alicatado o lazo
     const st = PP(pat.id), o = obraSt(pat), sl = suelto(pat), pro = modo === 'proyecto', po = planObra(pat), cfg = pro || !po;
     const obraGeo = (p, extra) => !po && !pro ? OBRA_GEO(p, Object.assign(geoEmpezar(p), extra || {})) : OBRA_GEO(p, extra);
     obraSl = sl;

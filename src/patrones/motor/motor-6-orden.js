@@ -74,6 +74,7 @@
       if (st.acabado === 'lazo' && !pat.rep) { st.plantilla = 'cinta'; EST.pestPapel = 'plantilla'; } else if (st.plantilla === 'cinta') st.plantilla = 'dibujo';
       guardar(); $('acabado-ops').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
       anunciar(st.acabado === 'lazo' ? tx('Se terminará como lazo.', 'It will be finished as interlace.') : tx('Se terminará como alicatado.', 'It will be finished as tilework.'));
+      if (repintarEmpezar) repintarEmpezar();   // 6.6.1: la vista del papel enseña lo elegido (antes, hasta recargar o nunca)
     };
   }
   // Con una obra: arriba, los doce pasos (cuántos van) y, debajo, los de esta etapa para marcarlos aquí mismo

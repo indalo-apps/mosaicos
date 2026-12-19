@@ -48,7 +48,7 @@ let mal = 0; const ok = (c, m) => { console.log((c ? '✓ ' : '✗ ') + m); if (
   await ir('alicatados.html#e/zaguan/teselar');
   ok(await p.evaluate(() => document.getElementById('pp-porque').contains(document.getElementById('ts-grupo'))), '14 · El grupo de simetría va en «Por qué así»');
   ok(await p.evaluate(() => { const d = document.getElementById('ts-mas'); return !!d && d.contains(document.getElementById('ts-sim')) && !d.open; }), '14 · Las casillas y el juego, en «Más opciones» (plegado)');
-  ok(await p.evaluate(() => { const a = document.getElementById('ts-rap-l').getBoundingClientRect(), b = document.querySelector('#ts-rap button').getBoundingClientRect(); return Math.abs(a.top + a.height / 2 - (b.top + b.height / 2)) < 12; }), '14 · «Rápido» y sus botones en la misma línea');
+  ok(await p.isHidden('#ts-rap'), '14 · 6.6: sin «Rápido» (el mosaico es el de «Empezar»)');
 
   // 10 · Lista de alicatados: la dificultad y sin título repetido
   await ir('alicatados.html');

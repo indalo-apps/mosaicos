@@ -89,6 +89,20 @@ function leer(s) {
   ok(await p.isVisible('#cri-lazo') && await p.isChecked('#cri-lazo'), 'Felipe II: «Lazo» con los dos bordes de la cinta, entrelazados');
   await p.click('#cri-h [data-v="r04"]'); await p.waitForTimeout(300);
   ok(/CORTA la hoja/.test(await p.textContent('#cri-pasos')), 'Rotulador: avisa de que, sin cambiar la operación, la máquina corta');
+  // 6.5.1 · Con «Lazo», la cinta ocupa lo mismo que el dibujo de líneas (Damas 37: antes salían piezas por fuera del cuadro
+  // y la vista parecía otro dibujo). Una pieza y 2 × 2: la caja de las cintas, dentro de la de las líneas y casi igual.
+  for (const tam of ['mos|1', 'mos|2']) {
+    await ir('alicatados.html#e/damas37/cricut');
+    await p.click(`#cri-tam [data-v="${tam}"]`); await p.waitForTimeout(400);
+    const caja = L => L.reduce((c, [a, b, x, y]) => [Math.min(c[0], a, x), Math.max(c[1], a, x), Math.min(c[2], b, y), Math.max(c[3], b, y)], [1e9, -1e9, 1e9, -1e9]);
+    if (!(await p.isChecked('#cri-lazo'))) { await p.click('#cri-lazo'); await p.waitForTimeout(300); }
+    const Cz = caja(await p.evaluate(() => window.MOSAICOS_CRI.L));
+    await p.click('#cri-lazo'); await p.waitForTimeout(300);
+    const Cl = caja(await p.evaluate(() => window.MOSAICOS_CRI.L));
+    await p.click('#cri-lazo'); await p.waitForTimeout(200);
+    const dentro = Cz[0] >= Cl[0] - 0.01 && Cz[1] <= Cl[1] + 0.01 && Cz[2] >= Cl[2] - 0.01 && Cz[3] <= Cl[3] + 0.01, casi = Math.abs((Cz[1] - Cz[0]) - (Cl[1] - Cl[0])) < 0.3 && Math.abs((Cz[3] - Cz[2]) - (Cl[3] - Cl[2])) < 0.3;
+    ok(dentro && casi, `Damas 37 (${tam}): la cinta entrelazada ocupa lo mismo que las líneas (${Cz.map(v => v.toFixed(2))} · ${Cl.map(v => v.toFixed(2))})`);
+  }
   // Estrella suelta (Fez): ahora también
   await ir('estrellas.html#e/fez/cricut');
   ok(await p.isVisible('#cri-tarj') && !(await p.$('#cri-tam')), 'Fez (suelta): pestaña Cricut, sin «Cuánto mosaico»');

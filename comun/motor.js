@@ -3896,27 +3896,71 @@ const TALLER_TZ = (() => {
   // 3.86 · Los dos bordes de cada cinta (cada pieza encogida media cinta), en cm del papel y sin el marco: para el rotulador y la obra terminada
   // 3.91 · entrelazar: además, en cada cruce, los dos bordes de la cinta que va por encima (como en la vista). Sin ellos, el cruce
   // quedaba abierto y en el PDF de la obra terminada no se veía qué cinta pasa por encima (Damas 37).
+  // 6.5.1 · El bloque de n × n piezas de la plantilla, en cm del papel: un polígono por pieza (las mismas que dibuja mosaicoPapel).
+  // Las cintas se recortan a estas piezas: antes se cogían enteras las figuras con el centro dentro y las que cruzan el borde
+  // de la pieza (estrellas de las esquinas, alfardones) salían por fuera o faltaban, y la vista de Cricut parecía otro dibujo (Damas 37).
+  function bloqueCm(pat, n, aCm) {
+    const { lista } = piezasMosaico(pat, n, filasRap(pat, n)), B = CARAS.bordes(pat);
+    return lista.map(t => { let v = B[t.k].v.map(q => aCm(GEO.add(q, t.d))); if (areaPol(v) < 0) v = v.slice().reverse(); return v; });
+  }
+  // Recorta un polígono a otro convexo (Sutherland–Hodgman); los dos en [x, y] y el convexo en sentido antihorario
+  function recortarConvexo(P, K) {
+    let out = P;
+    for (let i = 0; i < K.length && out.length; i++) {
+      const a = K[i], b = K[(i + 1) % K.length], lado = p => (b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0]);
+      const corte = (p, q) => { const s = lado(p), t = lado(q), u = s / (s - t); return [p[0] + (q[0] - p[0]) * u, p[1] + (q[1] - p[1]) * u]; };
+      const inp = out; out = [];
+      for (let j = 0; j < inp.length; j++) { const cur = inp[j], prev = inp[(j + inp.length - 1) % inp.length], dc = lado(cur) >= -1e-9, dp = lado(prev) >= -1e-9;
+        if (dc) { if (!dp) out.push(corte(prev, cur)); out.push(cur); } else if (dp) out.push(corte(prev, cur)); }
+    }
+    return out;
+  }
+  // ¿Está el tramo a-b sobre un lado del polígono? (el corte con el borde de la pieza no se dibuja)
+  const sobreLado = (a, b, K) => K.some((p, i) => { const q = K[(i + 1) % K.length], vx = q[0] - p[0], vy = q[1] - p[1], l = Math.hypot(vx, vy) || 1, d = r => Math.abs((r[0] - p[0]) * vy - (r[1] - p[1]) * vx) / l; return d(a) < 1e-6 && d(b) < 1e-6; });
+  // Un tramo recortado a varias piezas convexas (las partes de dentro de cada una)
+  function tramoEnPiezas(a, b, Ks) {
+    const out = [];
+    for (const K of Ks) {
+      let t0 = 0, t1 = 1; const dx = b[0] - a[0], dy = b[1] - a[1];
+      for (let i = 0; i < K.length && t0 <= t1; i++) { const p = K[i], q = K[(i + 1) % K.length], nx = -(q[1] - p[1]), ny = q[0] - p[0], num = nx * (a[0] - p[0]) + ny * (a[1] - p[1]), den = nx * dx + ny * dy;
+        if (Math.abs(den) < 1e-12) { if (num < 0) t1 = -1; continue; } const t = -num / den; if (den > 0) t0 = Math.max(t0, t); else t1 = Math.min(t1, t); }
+      if (t1 - t0 > 1e-9) out.push([a[0] + dx * t0, a[1] + dy * t0, a[0] + dx * t1, a[1] + dy * t1]);
+    }
+    return out;
+  }
+  const esConvexo = K => { let sg = 0; for (let i = 0; i < K.length; i++) { const a = K[i], b = K[(i + 1) % K.length], c = K[(i + 2) % K.length], z = (b[0] - a[0]) * (c[1] - b[1]) - (b[1] - a[1]) * (c[0] - b[0]); if (Math.abs(z) < 1e-12) continue; if (sg && Math.sign(z) !== sg) return false; sg = Math.sign(z); } return true; };
   function lineasCinta(pat, M, entrelazar) {
     const [x0, x1, y0, y1] = zonaCorte(M), e = 1e-6, d = [], Rm = M.R, Fm = zonaCorte(M).forma, encogidas = [];
     const g = giroDe(pat), cx = M.w / 2, cy = M.h / 2;
-    let aCm = q => { q = girar(q, g); return [cx + q.x * Rm, cy - q.y * Rm]; }, ok = null, alc = Math.hypot(M.w, M.h) / 2 / Rm + 2;
+    let aCm = q => { q = girar(q, g); return [cx + q.x * Rm, cy - q.y * Rm]; }, ok = null, alc = Math.hypot(M.w, M.h) / 2 / Rm + 2, Ks = null;
     if (M.obra) { aCm = aCmObra(M, Rm); alc = alcanceObra(M, Rm); }
     else if (M.t.modo === 'mos') { // solo las n × n piezas, centradas en el papel, como la plantilla
-      const n = nDe(M.t), Bq = bloqueNxN(pat, n), [a0, a1, b0, b1] = Bq.caja, mx = (a0 + a1) / 2, my = (b0 + b1) / 2, { lista } = piezasMosaico(pat, n, filasRap(pat, n)), B = CARAS.bordes(pat);
+      const n = nDe(M.t), Bq = bloqueNxN(pat, n), [a0, a1, b0, b1] = Bq.caja, mx = (a0 + a1) / 2, my = (b0 + b1) / 2;
       aCm = q => { q = girar(q, g); return [cx + (q.x - mx) * Rm, cy - (q.y - my) * Rm]; };
-      const polis = lista.map(t => B[t.k].v.map(q => GEO.add(q, t.d)));
-      const dentro = (v, q) => { let s2 = false; for (let i = 0, j = v.length - 1; i < v.length; j = i++) if ((v[i].y > q.y) !== (v[j].y > q.y) && q.x < (v[j].x - v[i].x) * (q.y - v[i].y) / (v[j].y - v[i].y) + v[i].x) s2 = !s2; return s2; };
-      ok = c => polis.some(v => dentro(v, c));
+      Ks = bloqueCm(pat, n, aCm); if (!Ks.every(esConvexo)) Ks = null;   // 6.5.1: cada cinta, recortada a las piezas de la plantilla
+      alc = Math.hypot(a1 - a0, b1 - b0) / 2 + Math.hypot(mx, my) + 2;
+      const dentro = (v, c) => { let s2 = false; for (let i = 0, j = v.length - 1; i < v.length; j = i++) if ((v[i][1] > c[1]) !== (v[j][1] > c[1]) && c[0] < (v[j][0] - v[i][0]) * (c[1] - v[i][1]) / (v[j][1] - v[i][1]) + v[i][0]) s2 = !s2; return s2; };
+      const B = bloqueCm(pat, n, aCm);
+      if (!Ks) ok = c => { const q = aCm(c); return B.some(v => dentro(v, q)); };
     }
     const media = (pat.cinta.w + 2 * (pat.cinta.o || 0)) / 2 * Rm;
+    const pon = (a, b) => { if (Math.hypot(a[0] - b[0], a[1] - b[1]) > 1e-4) d.push([a[0], a[1], b[0], b[1]]); };
     for (const P of piezasEn(pat, aCm, alc, ok)) {
       const I = encogerPol(P, media); if (!I) continue; encogidas.push(I);
+      if (Ks) {   // 6.5.1: dentro de cada pieza del bloque; los cortes con su borde no se dibujan
+        for (const K of Ks) { const Q = recortarPol(recortarConvexo(I, K), x0, y0, x1, y1); if (Q.length < 3 || Math.abs(areaPol(Q)) < 1e-8) continue;
+          for (let i = 0; i < Q.length; i++) { const a = Q[i], b = Q[(i + 1) % Q.length], enBorde = sobreLado(a, b, K) || (Math.abs(a[0] - b[0]) < e && (Math.abs(a[0] - x0) < e || Math.abs(a[0] - x1) < e)) || (Math.abs(a[1] - b[1]) < e && (Math.abs(a[1] - y0) < e || Math.abs(a[1] - y1) < e)); if (!enBorde) pon(a, b); } }
+        continue;
+      }
       const Q0 = recortarPol(I, x0, y0, x1, y1); if (Q0.length < 3) continue;
       for (const Q of Fm ? OBRAF.cortarTodos(Q0.map(([x, y]) => ({ x, y })), Fm).map(v => v.map(p => [p.x, p.y])) : [Q0]) {   // 3.26: con entrantes, varios trozos
       for (let i = 0; i < Q.length; i++) { const a = Q[i], b = Q[(i + 1) % Q.length];
         const enBorde = (Fm && OBRAF.enLado({ x: a[0], y: a[1] }, { x: b[0], y: b[1] }, Fm)) || (Math.abs(a[0] - b[0]) < e && (Math.abs(a[0] - x0) < e || Math.abs(a[0] - x1) < e)) || (Math.abs(a[1] - b[1]) < e && (Math.abs(a[1] - y0) < e || Math.abs(a[1] - y1) < e));
-        if (!enBorde && Math.hypot(a[0] - b[0], a[1] - b[1]) > 1e-4) d.push([a[0], a[1], b[0], b[1]]); } } }
-    if (entrelazar && pat.cruces && pat.cruces.length) d.push(...puentesCintaPapel(pat, aCm, alc, encogidas, 2 * media, zonaCorte(M)));
+        if (!enBorde) pon(a, b); } } }
+    if (entrelazar && pat.cruces && pat.cruces.length) {
+      const P2 = puentesCintaPapel(pat, aCm, alc, encogidas, 2 * media, zonaCorte(M));
+      if (Ks) for (const [a, b, c, f] of P2) d.push(...tramoEnPiezas([a, b], [c, f], Ks)); else d.push(...P2);
+    }
     return d;
   }
   // Los bordes de la cinta de encima en cada cruce, en cm del papel: cada borde va de la esquina de una pieza encogida a la de la
@@ -3947,17 +3991,19 @@ const TALLER_TZ = (() => {
     const rojo = t => t.replace(/stroke="#222222" stroke-width="0\.3"/, 'stroke="#ff0000" stroke-width="0.1"');
     if (modo === 'piezas') return rojo(svgRotulador(pat, M, true)).replace('<title>', '<title>Corte láser · piezas · ');
     const mm = v => (v * 10).toFixed(2), [x0, x1, y0, y1] = zonaCorte(M), Rm = M.R, g = giroDe(pat), cx = M.w / 2, cy = M.h / 2;
-    let aCm = q => { q = girar(q, g); return [cx + q.x * Rm, cy - q.y * Rm]; }, ok = null, alc = Math.hypot(M.w, M.h) / 2 / Rm + 2;
+    let aCm = q => { q = girar(q, g); return [cx + q.x * Rm, cy - q.y * Rm]; }, ok = null, alc = Math.hypot(M.w, M.h) / 2 / Rm + 2, Ks = null;
     if (M.obra) { aCm = aCmObra(M, Rm); alc = alcanceObra(M, Rm); }
     else if (M.t.modo === 'mos') {
       const n = nDe(M.t), Bq = bloqueNxN(pat, n), [a0, a1, b0, b1] = Bq.caja, mx = (a0 + a1) / 2, my = (b0 + b1) / 2, { lista } = piezasMosaico(pat, n, filasRap(pat, n)), B = CARAS.bordes(pat);
       aCm = q => { q = girar(q, g); return [cx + (q.x - mx) * Rm, cy - (q.y - my) * Rm]; };
+      Ks = bloqueCm(pat, n, aCm); if (!Ks.every(esConvexo)) Ks = null; else alc = Math.hypot(a1 - a0, b1 - b0) / 2 + Math.hypot(mx, my) + 2;   // 6.5.1
       const polis = lista.map(t => B[t.k].v.map(q => GEO.add(q, t.d)));
-      ok = c => polis.some(v => dentroPoli(c, v));
+      if (!Ks) ok = c => polis.some(v => dentroPoli(c, v));
     }
     const media = pat.cinta && pat.cinta.w ? (pat.cinta.w + 2 * (pat.cinta.o || 0)) / 2 * Rm : 0.1, d = [...marcoSVG(M, pat, mm)], Fl = zonaCorte(M).forma && OBRAF.crecer(zonaCorte(M).forma, -media);
     for (const P of piezasEn(pat, aCm, alc, ok)) {
       const I = encogerPol(P, media); if (!I) continue;
+      if (Ks) { for (const K of Ks) { const Q = recortarPol(recortarConvexo(I, K), x0 + media, y0 + media, x1 - media, y1 - media); if (Q.length >= 3 && Math.abs(areaPol(Q)) >= 0.01) d.push('M' + Q.map(p => mm(p[0]) + ',' + mm(p[1])).join('L') + 'Z'); } continue; }
       const Q0 = recortarPol(I, x0 + media, y0 + media, x1 - media, y1 - media); if (Q0.length < 3) continue;
       for (const Q of Fl ? OBRAF.cortarTodos(Q0.map(([x, y]) => ({ x, y })), Fl).map(v => v.map(p => [p.x, p.y])) : [Q0]) {   // 3.26: con entrantes, varios huecos
         if (Q.length < 3 || Math.abs(areaPol(Q)) < 0.01) continue;

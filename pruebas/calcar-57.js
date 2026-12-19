@@ -32,7 +32,7 @@ const AXE = fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
     await p.click('[data-pp="calcar"]');
     // Cómo vas a calcar: el método cambia el texto y el botón
     const met = await p.$$eval('#cm-m [data-v]', x => x.map(b => b.dataset.v).join());
-    ok(met === (n === 'estrellas' ? 'pantalla,ventana,grafito,transferencia,oscuro' : 'pantalla,ventana,grafito,transferencia,oscuro,cricut'), `${n} · Métodos: ${met}`);
+    ok(met === 'pantalla,ventana,grafito,transferencia,oscuro,cricut', `${n} · Métodos: ${met}`);
     await p.click('#cm-m [data-v="ventana"]');
     ok(/contraluz/i.test(await p.textContent('#cm-ir')) && await p.getAttribute('#cm-m [data-v="ventana"]', 'aria-pressed') === 'true', `${n} · A contraluz: su botón descarga la plantilla para contraluz`);
     const d = await bajar('#cm-ir');

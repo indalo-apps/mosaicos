@@ -25,7 +25,7 @@ const AXE = fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
     await p.evaluate(() => localStorage.clear()).catch(() => {});
     // Calcar
     await ir(u + '/papel'); let e = await estado();
-    ok(e.tabs.join() === 'Método,Plantilla,Comprobar' && e.vis.join() === 'calcar', `${n} · Calcar: Método, Plantilla y Comprobar (6.4), empieza en Método`);
+    ok(e.tabs.join() === 'Método,Plantilla,Cricut,Comprobar' && e.vis.join() === 'calcar', `${n} · Calcar: Método, Plantilla, Cricut (6.5) y Comprobar, empieza en Método`);
     ok(e.sueltas === 0, `${n} · Calcar: ninguna tarjeta con título fuera de las pestañas`);
     ok(tiene(e.tarj.plantilla, 'Plantilla a tamaño real') && tiene(e.tarj.calcar, 'Cómo vas a calcar') && tiene(e.tarj.calcar, 'Orden para calcar') && tiene(e.tarj.comprobar, 'Compara tu dibujo') && tiene(e.tarj.comprobar, 'Medidas de control') && !tiene(e.tarj.comprobar, 'Medidas para dibujarla') && !tiene(e.tarj.plantilla, 'Paquete para vender'), `${n} · Calcar: la plantilla, cómo calcar y comprobar (5.7; el paquete de Etsy, en Obra)`);
     ok(await p.isVisible('#pie-sig') && await p.isVisible('#pdf-luz'), `${n} · Calcar: «Siguiente: Pintar» (pie común, 6.0) y «Calcar en la pantalla» a la vista desde la primera pestaña`);
@@ -103,7 +103,7 @@ const AXE = fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
   const en = await q.evaluate(() => [...document.querySelectorAll('.pp-pest [role=tab]')].map(x => x.textContent).join());
   await q.goto(U + 'rosetas.html#e/malaga/papel'); await q.waitForTimeout(1500);
   const en2 = await q.evaluate(() => [...document.querySelectorAll('.pp-pest [role=tab]')].map(x => x.textContent).join());
-  ok(en === 'Photos,See it,Export' && en2 === 'Method,Template,Check', `En inglés: ${en} · ${en2}`);
+  ok(en === 'Photos,See it,Export' && en2 === 'Method,Template,Cricut,Check', `En inglés: ${en} · ${en2}`);
 
   ok(!errs.length, 'Sin errores en la página' + (errs.length ? ': ' + errs.slice(0, 3).join(' | ') : ''));
   await b.close(); process.exit(mal ? 1 : 0);

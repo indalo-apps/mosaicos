@@ -684,6 +684,7 @@
             <label class="campo mt" id="pv-f"><span id="pv-l"></span><input type="number" id="pv" inputmode="decimal"></label>
             <p id="pt-txt" style="margin:8px 0 0"></p>
             <div class="aviso" id="pt-aviso" hidden><p style="margin:0" id="pt-aviso-t"></p><div class="ops mt"><button id="pt-max">Usar la más grande que quepa</button></div></div>
+            <label class="fila mt" id="pt-bordes-f"><input type="checkbox" id="pt-bordes"> ${tx('Mostrar el borde de las piezas (a trazos)', 'Show the edge of the pieces (dashed)')}</label>
             <details class="pt-otras mt" id="pt-otras"><summary>Otras formas de elegirlo</summary>
               <p style="margin:8px 0 4px">Elegir por</p><div class="ops" role="group" aria-label="Elegir el tamaño de la pieza por" id="pt">${Object.entries(MODOS).filter(([k]) => !(COL.sinRadio && k === 'radio')).map(([k, n]) => `<button data-v="${k}">${n}</button>`).join('')}</div>
               <p style="margin:12px 0 4px" id="pn-l">Que quepa justo un mosaico de</p><div class="ops" role="group" aria-labelledby="pn-l" id="pn">${RAPIDO.map(n => `<button data-n="${n}" aria-label="${n} × ${n} piezas">${n} × ${n}</button>`).join('')}</div>
@@ -753,6 +754,9 @@
     $('pnum-gris').checked = !!EST.numGris; $('pnum-gris').onchange = e => { EST.numGris = e.target.checked; guardar(); pintar(); }; $('pnum-junta').onclick = e => { const b = e.target.closest('[data-j]'); if (!b) return; EST.junta = +b.dataset.j; guardar(); pintar(); };
     $('pq').onclick = e => { const b = e.target.closest('button'); if (b) { que = st.plantilla = b.dataset.v; guardar(); pintar(); } };
     enlazarGiro('pt-giro', pat, () => pintar());
+    // 6.6.2 · El borde de las piezas (a trazos) se puede quitar de la vista y de la plantilla; de partida sale, como antes
+    const conBordes = () => !st.sinBordes;
+    $('pt-bordes').checked = conBordes(); $('pt-bordes').onchange = e => { if (e.target.checked) delete st.sinBordes; else st.sinBordes = true; guardar(); pintar(); };
     $('pt-guias').checked = st.guias === true;   // 6.4: de partida, sin marcas (para el compás, no para calcar)
     $('pt-guias').onchange = e => { st.guias = e.target.checked; guardar(); pintar(); };
     function pintar() {
@@ -766,12 +770,12 @@
       // 5.7 · Las opciones de la lámina solo con «Lámina final»; las marcas para calcar, solo con «Para calcar»
       { $('gr-f').hidden = !['calcar', 'contraluz'].includes(principal()); const lam = principal() === 'lamina'; $('lam-l').hidden = !lam; const bg = $('lam-l').querySelector('[data-v=""]'); if (bg) bg.hidden = true; $('lam-lista').closest('label').hidden = !lam; $('pt-guias').closest('label').hidden = lam; } $('pmod').hidden = que !== 'modulo'; numeradaUI(pat, M, que);
       if ($('pt-giro')) $('pt-giro').hidden = !!M.obra;
-      $('pmos-t').textContent = M.obra ? 'La plantilla lleva tu obra a tamaño real: el patrón cortado como en «1 · Empezar» y las líneas de su marco; el borde de cada pieza va a rayas finas. Los SVG para Cricut y corte láser llevan también el corte de la obra y su marco.' : M.t.modo === 'mos' ? `La plantilla lleva solo ${(n => n === 1 ? 'la pieza' : `las ${n} piezas`)(bloqueNxN(pat, nDe(M.t)).piezas)} del mosaico de ${nDe(M.t)} × ${nDe(M.t)}, centradas en tu hoja; el borde de cada pieza va a rayas finas.` : 'La plantilla llena tu hoja con la pieza repetida, del tamaño elegido; el borde de cada pieza va a rayas finas.';
+      $('pmos-t').textContent = M.obra ? `La plantilla lleva tu obra a tamaño real: el patrón cortado como en «1 · Empezar» y las líneas de su marco${conBordes() ? '; el borde de cada pieza va a rayas finas' : ''}. Los SVG para Cricut y corte láser llevan también el corte de la obra y su marco.` : M.t.modo === 'mos' ? `La plantilla lleva solo ${(n => n === 1 ? 'la pieza' : `las ${n} piezas`)(bloqueNxN(pat, nDe(M.t)).piezas)} del mosaico de ${nDe(M.t)} × ${nDe(M.t)}, centradas en tu hoja${conBordes() ? '; el borde de cada pieza va a rayas finas' : ''}.` : `La plantilla llena tu hoja con la pieza repetida, del tamaño elegido${conBordes() ? '; el borde de cada pieza va a rayas finas' : ''}.`;
       const mos = que === 'mosaico' || que === 'numerada' || que === 'contraluz', Rd = M.R, ok = M.ok;
       $('pt').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === M.t.modo));
       const nn = M.t.modo === 'mos' ? nDe(M.t) : 0, Bq = nn && bloqueNxN(pat, nn), tamB = Bq ? [(Bq.caja[1] - Bq.caja[0]) * M.R, (Bq.caja[3] - Bq.caja[2]) * M.R] : null;
       $('pn').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.n === nn));
-      $('pt-txt').textContent = ok ? `${nn ? `Mosaico de ${nn} × ${nn} (${Bq.piezas === 1 ? '1 pieza' : Bq.piezas + ' piezas'}): ${cm(tamB[0]).replace(' cm', '')} × ${cm(tamB[1])}. ` : ''}${COL.sinRadio ? 'Pieza de ' : `Radio ${cm(M.R)} · `}${LADOS.map((l, i) => (LADOS.length > 1 ? (i ? 'lado largo ' : 'lado corto ') : 'lado ') + cm(l * M.R)).join(' · ')}. ${M.cols && M.filas ? `En tu papel caben unas ${M.cols} ${M.cols === 1 ? 'columna' : 'columnas'} y ${M.filas} ${M.filas === 1 ? 'fila' : 'filas'} de piezas.${que === 'mosaico' ? ' En la vista, el borde de cada pieza va a rayas gruesas.' : ''}` : 'En tu papel no cabe ni una pieza entera.'}` : '';
+      $('pt-txt').textContent = ok ? `${nn ? `Mosaico de ${nn} × ${nn} (${Bq.piezas === 1 ? '1 pieza' : Bq.piezas + ' piezas'}): ${cm(tamB[0]).replace(' cm', '')} × ${cm(tamB[1])}. ` : ''}${COL.sinRadio ? 'Pieza de ' : `Radio ${cm(M.R)} · `}${LADOS.map((l, i) => (LADOS.length > 1 ? (i ? 'lado largo ' : 'lado corto ') : 'lado ') + cm(l * M.R)).join(' · ')}. ${M.cols && M.filas ? `En tu papel caben unas ${M.cols} ${M.cols === 1 ? 'columna' : 'columnas'} y ${M.filas} ${M.filas === 1 ? 'fila' : 'filas'} de piezas.${que === 'mosaico' && conBordes() ? ' En la vista, el borde de cada pieza va a rayas gruesas.' : ''}` : 'En tu papel no cabe ni una pieza entera.'}` : '';
       $('pz-f').hidden = !ok || !!M.obra;
       if (ok && !M.obra) {
         const z = $('pz'), pos = zoomPos(M), [lo, hi] = zoomLim(M);
@@ -806,7 +810,7 @@
           if (que === 'contraluz') return lnP(T.tinta, 'stroke="#000" stroke-width="1.7" stroke-linecap="round"') + mc;
           if (que === 'numerada') { const N0 = numerosPapel(pat, M), J = juntaVista(N0, s); return rellenosVista(N0, s) + (J || lnP(T.tinta, 'stroke="#1f1d1a" stroke-width=".8" stroke-linecap="round"')) + `<g font-family="sans-serif" text-anchor="middle" dominant-baseline="central" fill="#1f1d1a">${N0.nums.map(q => numVista(q, s)).join('')}</g>` + mc; }
           // 3.17: el borde de cada pieza, grueso y a trazos (se distingue por grosor, no por color); las cruces, finas y por debajo
-          return (gu ? `<g class="guias" fill="none" stroke="#a8742a" stroke-width="1" opacity=".85">${gu}</g>` : '') + lnP(T.tinta, 'stroke="#1f1d1a" stroke-width=".8" stroke-linecap="round"') + T.bordes.map(r => ln(r, 'class="borde-pieza" stroke="#57514a" stroke-width="2.2" stroke-dasharray="6 3.5" stroke-linecap="butt"')).join('') + mc;
+          return (gu ? `<g class="guias" fill="none" stroke="#a8742a" stroke-width="1" opacity=".85">${gu}</g>` : '') + lnP(T.tinta, 'stroke="#1f1d1a" stroke-width=".8" stroke-linecap="round"') + (conBordes() ? T.bordes : []).map(r => ln(r, 'class="borde-pieza" stroke="#57514a" stroke-width="2.2" stroke-dasharray="6 3.5" stroke-linecap="butt"')).join('') + mc;
         }
         if (!ok) return '';
         return `<g transform="translate(${cx} ${cy}) scale(${R})" style="--d-cons:#a39d91;--d-tinta:#1f1d1a" class="dib">${g}</g>
@@ -836,7 +840,7 @@
       }
       if (que === 'mosaico') {
         const T = mosaicoPapel(pat, M, M.R);
-        T.bordes.forEach(([a, b]) => doc.linea(a.x, a.y, b.x, b.y, 0.75, 0.15, [1.5, 1.5]));
+        if (conBordes()) T.bordes.forEach(([a, b]) => doc.linea(a.x, a.y, b.x, b.y, 0.75, 0.15, [1.5, 1.5]));   // 6.6.2: si no se quitó en Empezar
         // 3.14 · Lámina para pintar: línea negra o gris suave (casi desaparece bajo la acuarela) y, si hay colores, la lista de pinturas
         // 6.4 · «Para calcar»: las líneas en negro, con el grosor elegido; las marcas (si se piden), en gris claro y finas, y las cruces de registro
         const gl = st.lamLinea === 'negra' ? 0 : st.lamLinea === 'suave' ? 0.7 : 0, wl = st.lamLinea === 'suave' ? 0.2 : st.lamLinea ? 0.35 : grosorCalcar();

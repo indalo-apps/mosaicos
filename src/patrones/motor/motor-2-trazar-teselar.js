@@ -266,17 +266,39 @@
   // 3.29 · Si se empieza por la obra: su corte (la forma y el tamaño elegidos en «Empezar»), en las unidades del patrón y con la y hacia arriba.
   // Teselar y Pintar enseñan el mosaico con esa forma, colocado como en la obra; sin giro, como la obra
   function corteObra(pat) {
-    if (!planObra(pat) || suelto(pat)) return null;
+    if (suelto(pat)) return null;
+    // 6.6: con una pieza, el papel de «Empezar»; salvo si en Teselar se eligió a propósito una forma de rosetas (rombo, cenefa,
+    // medallón o hexágono), que Pintar y la imagen siguen enseñando así, como antes
+    if (!planObra(pat)) return PP(pat.id).tsObra === false && corte(pat) ? null : cortePapel(pat);
     const G = obraGeo(pat); if (!G.ok) return null;
     const aP = p => GEO.P(G.c0.x + (p.x - G.cx) / G.R, G.c0.y - (p.y - G.cy) / G.R);
     const F = G.forma || [GEO.P(G.cx - G.hw, G.cy - G.hh), GEO.P(G.cx + G.hw, G.cy - G.hh), GEO.P(G.cx + G.hw, G.cy + G.hh), GEO.P(G.cx - G.hw, G.cy + G.hh)];
     const v = F.map(aP), caja = cajaPts(v);
-    return { v, caja, h: Math.max(...caja.map(Math.abs)) + 1, tipo: G.tipo, nombre: OBRA_FORMA[G.tipo] || 'Rectángulo', G };
+    return { v, polys: [v], g: 0, contorno: true, dentro: p => dentroPoli(p, v), caja, h: Math.max(...caja.map(Math.abs)) + 1, tipo: G.tipo, nombre: OBRA_FORMA[G.tipo] || 'Rectángulo', G };
+  }
+  // 6.6 · Un solo dibujo: con una pieza, Teselar, Pintar y Terminar enseñan lo mismo que la vista de «Empezar»: la zona de dibujo
+  // del papel (dentro del margen), o solo las n × n piezas si se eligió «Que quepa justo un mosaico de n × n», con el mismo giro.
+  // polys: los polígonos que se ven, ya girados (en las unidades del patrón, con la y hacia arriba); dentro(p): un punto del patrón sin girar.
+  function cortePapel(pat) {
+    if (lazoSuelto(pat)) return null;   // la loseta con lazo de Estrellas se pinta con su vista de siempre
+    const M = medidasPieza(pat); if (!M.ok || !(M.R > 0)) return null;
+    const g = giroDe(pat), R = M.R;
+    let polys, contorno = true, nombre;
+    if (M.t.modo === 'mos') {
+      const n = nDe(M.t), { lista } = piezasMosaico(pat, n, filasRap(pat, n)), B = CARAS.bordes(pat);
+      polys = lista.map(t => B[t.k].v.map(q => girar(GEO.add(q, t.d), g))); contorno = false; nombre = `${n} × ${n}`;
+    } else {
+      const hw = (M.w / 2 - M.m) / R, hh = (M.h / 2 - M.m) / R; if (!(hw > 0 && hh > 0)) return null;
+      polys = [[GEO.P(-hw, -hh), GEO.P(hw, -hh), GEO.P(hw, hh), GEO.P(-hw, hh)]]; nombre = `${String(+M.w.toFixed(1)).replace('.', ',')} × ${String(+M.h.toFixed(1)).replace('.', ',')} cm`;
+    }
+    const pts = polys.flat(), caja = cajaPts(pts);
+    return { pieza: true, polys, v: polys[0], g, contorno, M, caja, h: Math.max(...pts.map(p => Math.hypot(p.x, p.y))) + 1, tipo: 'papel', nombre,
+      dentro: p => { const q = girar(p, g); return polys.some(P => dentroPoli(q, P)); } };
   }
   let nClipObra = 0;
   const contornoObra = CO => { const pts = CO.v.map(p => f(p.x) + ',' + f(-p.y)).join(' ');
-    return `<g class="obra-corte" aria-hidden="true" pointer-events="none"><polygon points="${pts}" fill="none" stroke="var(--d-fondo,#fffdf8)" stroke-width="6" vector-effect="non-scaling-stroke" stroke-linejoin="round"/><polygon points="${pts}" fill="none" stroke="var(--ink,#222)" stroke-width="3" vector-effect="non-scaling-stroke" stroke-linejoin="round"/></g>`; };
-  const clipObra = (CO, x) => { const id = 'obra-clip-' + (++nClipObra); return `<defs><clipPath id="${id}"><polygon points="${CO.v.map(p => f(p.x) + ',' + f(-p.y)).join(' ')}"/></clipPath></defs><g clip-path="url(#${id})">${x}</g>${contornoObra(CO)}`; };
+    return `<g class="obra-corte" aria-hidden="true" pointer-events="none"><polygon points="${pts}" fill="none" stroke="var(--d-fondo,#fffdf8)" stroke-width="6" vector-effect="non-scaling-stroke" stroke-linejoin="round"/><polygon points="${pts}" fill="none" stroke="var(--ink,#222)" stroke-width="${CO.pieza ? 1.5 : 3}" vector-effect="non-scaling-stroke" stroke-linejoin="round"/></g>`; };
+  const clipObra = (CO, x) => { const id = 'obra-clip-' + (++nClipObra); return `<defs><clipPath id="${id}">${(CO.polys || [CO.v]).map(P => `<polygon points="${P.map(p => f(p.x) + ',' + f(-p.y)).join(' ')}"/>`).join('')}</clipPath></defs><g clip-path="url(#${id})">${x}</g>${CO.contorno === false ? '' : contornoObra(CO)}`; };
   const vbCaja = (k, m) => { m = m == null ? 0.06 * Math.max(k[1] - k[0], k[3] - k[2]) : m; return `${f(k[0] - m)} ${f(-k[3] - m)} ${f(k[1] - k[0] + 2 * m)} ${f(k[3] - k[2] + 2 * m)}`; };
   // 3.99 · Las piezas y sus nombres (alicatados): se toca una pieza del mosaico, o su nombre, y se marcan todas las de ese tipo.
   // Los nombres son los de cada alicatado (pat.nombres); las definiciones, las del glosario. La marca es por claridad
@@ -325,8 +347,9 @@
     const red = piezasMosaico(pat, 1, 1);
     let cols = st.tsC || (red.sy > red.sx * 1.3 ? Math.min(8, Math.round(3 * red.sy / red.sx)) : 3) /* 3.17: piezas altas → más columnas, que el mosaico salga cuadrado y no una tira estrecha */, filas = st.tsF || Math.max(3, Math.min(10, Math.round(3 * red.sx / red.sy))), marcar = st.tsM !== false, simet = !!st.tsSim;
     const c0 = corte(pat) || { forma: 'piezas', a: 2, b: 2, vuelta: false };
-    const CO = corteObra(pat);
-    let forma = CO && st.tsObra !== false ? 'obra' : c0.forma, ra = c0.a, rb = c0.b, vuelta = c0.vuelta;
+    const CO = planObra(pat) ? corteObra(pat) : cortePapel(pat);
+    // 6.6 · Con una pieza, el mosaico es el de tu papel de «Empezar» (las columnas, las filas y el giro se deciden allí)
+    let forma = CO && (st.tsObra !== false || (CO.pieza && c0.forma === 'piezas')) ? 'obra' : c0.forma, ra = c0.a, rb = c0.b, vuelta = c0.vuelta;
     const guardarCorte = () => { if (CO) st.tsObra = forma === 'obra'; if (forma !== 'obra') st.corte = { forma, a: ra, b: rb, vuelta }; guardar(); };
     // Módulo (1.11): la pieza del pack, el bloque (se repite sin girar ni reflejar) o el módulo mínimo
     const MD = MODULOS.de(pat), DB = MD.bloque ? null : formaDoble(pat), opciones = ['pieza', ...(MD.bloque ? ['bloque'] : []), ...(DB ? ['doble'] : []), ...(MD.minimo ? ['minimo'] : [])];
@@ -354,15 +377,15 @@
               <p id="ts-paso" aria-live="polite" style="margin:8px 0 0"></p>
             </div>
             <div id="ts-mos">
-              <fieldset class="ts-forma"${pat.sinRombo && !CO ? ' hidden' : ''}><legend>Forma del mosaico</legend>
-                ${CO ? `<label class="fila"><input type="radio" name="ts-forma" value="obra"> Con la forma de tu obra (${CO.nombre})</label>` : ''}
-                <label class="fila"><input type="radio" name="ts-forma" value="piezas"> Piezas en filas y columnas</label>
+              <fieldset class="ts-forma"${pat.sinRombo ? ' hidden' : ''}><legend>Forma del mosaico</legend>
+                ${CO ? `<label class="fila"><input type="radio" name="ts-forma" value="obra"> ${CO.pieza ? tx(`Tu papel de «Empezar» (${CO.nombre})`, `Your paper from «Start» (${CO.nombre.replace(',', '.')})`) : `Con la forma de tu obra (${CO.nombre})`}</label>` : ''}
+                ${CO ? '' : '<label class="fila"><input type="radio" name="ts-forma" value="piezas"> Piezas en filas y columnas</label>'}
                 ${pat.sinRombo ? '' : `<label class="fila"><input type="radio" name="ts-forma" value="rombo"> Rosetas en rombo (recortado por las figuras)</label>
                 <label class="fila"><input type="radio" name="ts-forma" value="cenefa"> Cenefa: una fila de rosetas, para un borde</label>
                 <label class="fila"><input type="radio" name="ts-forma" value="medallon"> Medallón: un círculo de rosetas</label>
                 ${RECORTE.hexagonal(pat) ? '<label class="fila"><input type="radio" name="ts-forma" value="hexagono"> Hexágono de rosetas</label>' : ''}`}
               </fieldset>
-              <p class="muted" id="ts-obra-txt" style="margin:0 0 8px" hidden>Así queda el mosaico en tu obra, con su forma y su tamaño de «Empezar»: las piezas que corta el borde se ven claritas por fuera. El giro no cuenta aquí, como en la obra.</p>
+              <p class="muted" id="ts-obra-txt" style="margin:0 0 8px" hidden>${CO && CO.pieza ? tx(`Es el mismo mosaico de tu papel de «Empezar», con su tamaño de pieza y su giro${CO.contorno === false ? '' : ': las piezas que corta el margen se ven claritas por fuera'}. ${pat.sinRombo ? '' : 'Si eliges una forma de rosetas, Pintar y la imagen salen también así (la plantilla de Calcar sigue siendo tu papel). '}`, `It is the same mosaic as your paper from «Start», with its tile size and rotation${CO.contorno === false ? '' : ': the tiles cut by the margin show faintly outside'}. ${pat.sinRombo ? '' : 'If you choose a rosette shape, Paint and the image show it that way too (the Trace template is still your paper). '}`) : 'Así queda el mosaico en tu obra, con su forma y su tamaño de «Empezar»: las piezas que corta el borde se ven claritas por fuera. El giro no cuenta aquí, como en la obra. '}<a href="#e/${pat.id}/proyecto">${tx('Cambiarlo en «Empezar»', 'Change it in «Start»')}</a></p>
               <div id="ts-piezas">
                 <div class="ex-rep">
                   <div><span id="ts-cl">Columnas</span><div class="paso"><button data-ts="c" data-d="-1" aria-label="Una columna menos">−</button><output id="ts-c" aria-labelledby="ts-cl" aria-live="polite"></output><button data-ts="c" data-d="1" aria-label="Una columna más">+</button></div></div>
@@ -394,8 +417,6 @@
                 <p class="muted" id="ts-juego-msg" role="status" aria-live="polite" style="margin:0"></p>
                 <div class="ops mt"><button id="ts-juego-ver">Ver lo que me falta</button><button id="ts-juego-otra">Empezar otra vez</button></div></div>
             </div>
-            ${controlGiro('ts-giro')}
-            <p class="muted" style="margin:4px 0 0">El giro vale también para Calcar, Pintar y la imagen.</p>
             <p class="muted" id="ts-cuenta" aria-live="polite" style="margin:8px 0 0"></p>
             <div class="ops mt"><button id="ts-ant">‹ Trazar</button><button class="prim" id="ts-sig">Siguiente: calcar ›</button></div>
           </section>
@@ -518,20 +539,31 @@
     }
     // 3.29 · El mosaico con la forma de la obra: las piezas que toca el corte, enteras y claritas, y por dentro del corte con su tinta y sus marcas
     function pintarObra() {
-      const k = CO.caja, B = CARAS.bordes(pat), C = CARAS.copias(pat), base = CARAS.tintaDe(pat), Rr = CO.h + 2 * Math.max(GEO.len(pat.rep.v1), GEO.len(pat.rep.v2));
+      const k = CO.caja, g = CO.g || 0, B = CARAS.bordes(pat), C = CARAS.copias(pat), base = CARAS.tintaDe(pat), Rr = CO.h + 2 * Math.max(GEO.len(pat.rep.v1), GEO.len(pat.rep.v2));
       const cen = b => GEO.P(b.v.reduce((s, p) => s + p.x, 0) / b.v.length, b.v.reduce((s, p) => s + p.y, 0) / b.v.length), q0 = cen(B[0]), lista = [];
-      let o = ''; const rr = [];
+      let o = '', enteras = 0, cortadas = 0; const rr = [], dentroG = q => CO.polys.some(P => dentroPoli(q, P));
       for (const d of CARAS.desplazamientos(pat, Rr)) C.forEach((m, kk) => {
-        const v = B[kk].v.map(q => GEO.add(q, d)), [x0, x1, y0, y1] = cajaPts(v);
+        const v = B[kk].v.map(q => girar(GEO.add(q, d), g)), [x0, x1, y0, y1] = cajaPts(v);
         if (x1 < k[0] || x0 > k[1] || y1 < k[2] || y0 > k[3]) return;
-        const c = GEO.add(cen(B[kk]), d); lista.push({ d, k: kk, x: c.x - q0.x, y: c.y - q0.y });
+        // 6.6 · Con tu papel: cuántas piezas quedan enteras y cuántas corta el margen
+        let ve = true;   // con tu papel, solo se marcan (y se cuentan) las piezas que se ven
+        if (CO.pieza) { const cv = cen({ v }), enC = v.map(q => dentroG(GEO.P(q.x + (cv.x - q.x) * 1e-4, q.y + (cv.y - q.y) * 1e-4))); if (enC.every(Boolean)) enteras++; else if (enC.some(Boolean) || dentroG(cv)) cortadas++; else ve = false; }
+        const c = GEO.add(cen(B[kk]), d); if (ve) lista.push({ d, k: kk, x: c.x - q0.x, y: c.y - q0.y });
         const mueve = q => GEO.add(CARAS.aplica(m, q), d); for (const [a, b] of base) segR(rr, mueve(a), mueve(b));
       });
       o += pathR(rr, 't0');
-      const mk = marcar ? marcas(lista, true) : { svg: '', nU: 0, nR: 0 }, s = 0.025 * Math.max(k[1] - k[0], k[3] - k[2]), sim = simet ? simetrias(k, s) : null;
+      const kU = g ? cajaPts(CO.polys.flat().map(q => girar(q, -g))) : k;   // la caja en el patrón sin girar (simetrías, red y juego)
+      const mk = marcar ? marcas(lista, true) : { svg: '', nU: 0, nR: 0 }, s = 0.025 * Math.max(k[1] - k[0], k[3] - k[2]), sim = simet ? simetrias(kU, s) : null;
       const kk = [k[0] - 0.4 * red.sx, k[1] + 0.4 * red.sx, k[2] - 0.4 * red.sy, k[3] + 0.4 * red.sy];
       dib.setAttribute('viewBox', vbCaja(kk, 0));
-      cajaV = k; dib.innerHTML = defsRayado(red.sx) + `<g opacity=".2" aria-hidden="true">${o}</g>` + clipObra(CO, o + mk.svg + (sim ? sim.svg : '') + redSvg(k) + juegoSvg(k));
+      cajaV = kU; dib.innerHTML = defsRayado(red.sx) + `<g opacity=".2" aria-hidden="true">${gGiro(g, o)}</g>` + clipObra(CO, gGiro(g, o + mk.svg + (sim ? sim.svg : '') + redSvg(kU) + juegoSvg(kU)));
+      if (CO.pieza) {
+        const tx2 = tx(`${enteras === 1 ? '1 pieza entera' : enteras + ' piezas enteras'}${cortadas ? ` y ${cortadas === 1 ? '1 cortada' : cortadas + ' cortadas'} por el margen` : ''}`, `${enteras === 1 ? '1 whole tile' : enteras + ' whole tiles'}${cortadas ? ` and ${cortadas === 1 ? '1 cut' : cortadas + ' cut'} by the margin` : ''}`);
+        dib.setAttribute('aria-label', tx(`${pat.nombre}: el mosaico de tu papel de «Empezar» (${CO.nombre}), con ${tx2}${g ? `; girado ${textoGiro(g)}` : ''}.`, `${pat.nombre}: the mosaic of your paper from «Start», with ${tx2}${g ? `; rotated ${Math.abs(g)}°` : ''}.`) + (sim ? ' ' + textoSim(sim.S) : ''));
+        const modP = !marcar || modulo === 'pieza' ? '' : modulo === 'minimo' ? `${mk.nU} módulos (${mk.nR} reflejados)` : modulo === 'doble' ? `${mk.nU} ${DB.plural} enteros` : `${mk.nU} bloques`;
+        $('ts-cuenta').textContent = modP ? tx(`${modP} en ${lista.length} piezas (tu papel lleva ${tx2}).`, `${modP} in ${lista.length} tiles (your paper has ${tx2}).`) : tx(`Tu papel lleva ${tx2}.`, `Your paper has ${tx2}.`);
+        leyenda(sim && sim.S); return;
+      }
       const N = obraPiezas(pat, CO.G), modTxt = !marcar || modulo === 'pieza' ? '' : modulo === 'minimo' ? `${mk.nU} módulos (${mk.nR} reflejados)` : modulo === 'doble' ? `${mk.nU} ${DB.plural} enteros` : `${mk.nU} bloques`;
       dib.setAttribute('aria-label', `${pat.nombre}: el mosaico con la forma de tu obra (${CO.nombre}). Tu obra lleva ${piezasTxt(N)}.${sim ? ' ' + textoSim(sim.S) : ''}`);
       $('ts-cuenta').textContent = `Tu obra lleva ${piezasTxt(N)}.${modTxt ? ` Se ven trozos de ${modTxt.replace(/^\d+ /, '')}.` : ''}`;
@@ -651,7 +683,6 @@
     $('ts-piezas').querySelector('.ex-rep').onclick = e => { const b = e.target.closest('[data-ts]'); if (!b) return; const v = Math.max(1, Math.min(10, (b.dataset.ts === 'c' ? cols : filas) + +b.dataset.d)); if (b.dataset.ts === 'c') cols = st.tsC = v; else filas = st.tsF = v; guardar(); pintar(); };
     $('ts-rap').onclick = e => { const b = e.target.closest('[data-n]'); if (!b) return; const n = +b.dataset.n; cols = st.tsC = n; filas = st.tsF = filasRap(pat, n); guardar(); pintar(); };
     $('ts-rombo').querySelector('.ex-rep').onclick = e => { const b = e.target.closest('[data-rb]'); if (!b) return; const v = Math.max(1, Math.min(6, (b.dataset.rb === 'a' ? ra : rb) + +b.dataset.d)); if (b.dataset.rb === 'a') ra = v; else rb = v; guardarCorte(); pintar(); };
-    enlazarGiro('ts-giro', pat, () => pintar());
     $('ts-ant').onclick = () => { parar(); location.replace('#e/' + pat.id + '/trazar'); };
     $('ts-sig').onclick = () => { parar(); location.replace('#e/' + pat.id + '/papel'); };
     pintar();
@@ -707,7 +738,7 @@
   function svgColor(pat, cols, lin, sel, h, aqui, red) {
     const CO = !red && corteObra(pat);   // 3.29 · con la forma de la obra
     h = CO ? CO.h : h || pat.vistaRep;
-    const { caras } = CARAS.calcular(pat), L = LINEAS[lin] || LINEAS.tinta, Rc = !red && !CO && recorte(pat), g = red || CO ? 0 : giroDe(pat), hv = g ? h * Math.SQRT2 : h;
+    const { caras } = CARAS.calcular(pat), L = LINEAS[lin] || LINEAS.tinta, Rc = !red && !CO && recorte(pat), g = red ? 0 : CO ? CO.g : giroDe(pat), hv = g ? h * Math.SQRT2 : h;
     const fin = x => CO ? clipObra(CO, x) : x;
     // Recortado en rombo (Teselar): solo las figuras de dentro, y sus contornos como líneas
     if (Rc) {

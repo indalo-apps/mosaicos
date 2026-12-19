@@ -575,6 +575,7 @@
       DE[k].forEach(x => d.appendChild(x)); ult.after(d); ult = d;
     }
     if (oculto.length) { const d = document.createElement('div'); d.className = 'pp-oculto'; d.hidden = true; oculto.forEach(x => d.appendChild(x)); ult.after(d); }
+    setTimeout(() => document.dispatchEvent(new CustomEvent('mosaicos-pestana', { detail: { etapa, k: act } })), 0);
     // Lo que se queda pegado arriba no tapa el elemento con el foco (WCAG 2.4.11): la barra se suma al margen de desplazamiento
     { const alto = () => document.documentElement.style.setProperty('--pp-alto', (barra.isConnected && getComputedStyle(barra).position === 'sticky' ? barra.offsetHeight + 8 : 0) + 'px');
       try { new ResizeObserver(alto).observe(barra); } catch (e) { } alto(); }
@@ -583,6 +584,7 @@
       act = k; if (!D.olvida) { EST[D.clave] = k; guardar(); }
       BT.forEach(b => { const si = b.dataset.pp === k; b.setAttribute('aria-selected', si); b.tabIndex = si ? 0 : -1; if (si && foco) b.focus(); });
       D.t.forEach(([x]) => { $('pp-' + x).hidden = x !== k; });
+      document.dispatchEvent(new CustomEvent('mosaicos-pestana', { detail: { etapa, k } }));   // 6.6: la Cricut cambia el dibujo de la izquierda
       if (msg && msg.dataset.inicial) { msg.textContent = ''; delete msg.dataset.inicial; }   // 6.2: el consejo de la primera paleta no sigue en las demás pestañas
       if (quieto) return;   // al tocar una pieza no se mueve la página: se está mirando el dibujo
       // Si la barra ha subido por encima de lo que se ve, se vuelve a ella (en el móvil queda pegada bajo el dibujo)

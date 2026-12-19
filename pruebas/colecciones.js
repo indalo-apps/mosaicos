@@ -287,7 +287,7 @@ for (const f of precache.filter(f => f !== './')) comprobar(fs.existsSync(path.j
     comprobar(ck >= n - 4 && pq >= n - 1, `${id}: «Comprueba» en ${ck} y porqué en ${pq} de ${n} pasos`);
     if (giro) comprobar(gira, `${id}: «Comprueba» no dice que gire el papel ${giro}`);
     await p.goto(URL0 + pag + `#e/${id}/teselar`); await p.waitForTimeout(400);
-    await p.click('#ts-rap [data-n="4"]'); await p.check('[name="ts-mod"][value="doble"]'); await p.waitForTimeout(80);
+    await p.check('[name="ts-mod"][value="doble"]'); await p.waitForTimeout(80);
     const cu = await p.textContent('#ts-cuenta'), np = await p.$$eval('#dib .ts-pieza', x => x.length);
     comprobar(new RegExp('^[1-9]\\d* ' + forma + ' enteros').test(cu) && np === 1, `${id}: forma de dos piezas: «${cu}», ${np} resaltadas`);
     await p.check('[name="ts-mod"][value="pieza"]');

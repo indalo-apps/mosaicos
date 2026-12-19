@@ -45,12 +45,10 @@ async function axe(p, donde) {
       if (et === 'teselar' && tema === 'light') {
         // Teselar: la pieza marcada, más piezas al subir columnas, y el texto de la cuenta
         const n0 = await p.$$eval('#dib .borde, #dib .ts-pieza, #dib .ts-espejo', x => x.length), np = await p.$$eval('#dib .ts-pieza', x => x.length);
-        await p.click('[data-ts="c"][data-d="1"]'); await p.click('[data-ts="r"][data-d="1"]');
-        const n1 = await p.$$eval('#dib .borde, #dib .ts-pieza, #dib .ts-espejo', x => x.length), cu = await p.textContent('#ts-cuenta');
-        if (!(np === 1 && n0 >= 4 && n1 > n0 && new RegExp('^' + n1 + ' piezas').test(cu))) fallo(`${id}: Teselar no repite bien la pieza (${np} marcada, ${n0} → ${n1} piezas, «${cu}»)`); else ok++;
+        const cu = await p.textContent('#ts-cuenta');   // 6.6: el mosaico es el de tu papel de «Empezar» (sin columnas ni filas propias)
+        if (!(np === 1 && n0 >= 4 && /^Tu papel lleva \d+ piezas? enteras?/.test(cu))) fallo(`${id}: Teselar no repite bien la pieza (${np} marcada, ${n0} piezas, «${cu}»)`); else ok++;
         const refl = await p.evaluate(i => !!PATS.find(x => x.id === i).rep.copias, id), ne = await p.$$eval('#dib .ts-espejo', x => x.length);
         if (refl !== (ne >= 1)) fallo(`${id}: Teselar ${refl ? 'no marca el reflejo' : 'marca un reflejo que no hay'}`); else ok++;
-        await p.click('[data-ts="c"][data-d="-1"]'); await p.click('[data-ts="r"][data-d="-1"]');
         // 1.11 · Módulo: el mínimo (una copia marcada, reflejos rayados, cuenta de módulos) y el bloque; vuelta a la pieza
         const mods = await p.$$eval('[name="ts-mod"]', x => x.map(r => r.value));
         if (!(mods[0] === 'pieza' && mods.length >= 2)) fallo(`${id}: Teselar no deja elegir otro módulo (${mods})`); else ok++;
@@ -69,26 +67,26 @@ async function axe(p, donde) {
         }
         await p.check('[name="ts-mod"][value="pieza"]');
         // 1.12 · Girar el mosaico: Teselar, Colorear y la plantilla del mosaico, con el mismo giro; «Recto» lo quita
-        await p.click('#ts-giro .g90'); await p.waitForTimeout(30);
-        const gt = await p.$eval('#dib', d => d.innerHTML.includes('rotate(90)')), gv = await p.textContent('#ts-giro-v'), ga = await p.getAttribute('#dib', 'aria-label');
+        // 6.6: el giro se elige en «Empezar»
+        await p.goto(URL0 + `#e/${id}/proyecto`); await p.waitForTimeout(150); await p.click('#pt-giro .g90'); await p.waitForTimeout(30);
+        const gv = await p.textContent('#pt-giro-v');
+        await p.goto(URL0 + `#e/${id}/teselar`); await p.waitForTimeout(150);
+        const gt = await p.$eval('#dib', d => d.innerHTML.includes('rotate(90)')), ga = await p.getAttribute('#dib', 'aria-label');
         await p.goto(URL0 + `#e/${id}/colorear`); await p.waitForTimeout(150);
         const gc = await p.$eval('#dib', d => d.innerHTML.includes('rotate(90)'));
         await p.goto(URL0 + `#e/${id}/papel`); await p.waitForTimeout(150);
         const gp = await p.textContent('#pt-giro-v'), gl = await p.evaluate(() => (document.querySelector('#vista [aria-label]') || {}).getAttribute?.('aria-label') || '');
-        await p.click('#pt-giro [data-g="0"]'); await p.goto(URL0 + `#e/${id}/teselar`); await p.waitForTimeout(100);
+        await p.goto(URL0 + `#e/${id}/proyecto`); await p.waitForTimeout(150); await p.click('#pt-giro [data-g="0"]'); await p.goto(URL0 + `#e/${id}/teselar`); await p.waitForTimeout(100);
         const g0 = await p.$eval('#dib', d => !d.innerHTML.includes('<g transform="rotate('));
         if (!(gt && gv === '90°' && /girado 90° a la derecha/.test(ga) && gc && gp === '90°' && g0)) fallo(`${id}: Girar el mosaico no se aplica igual (${gt} ${gv} ${gc} ${gp} ${g0} «${ga}»)`); else ok++;
         // 1.13 · Mosaicos rápidos: 2 × 2 en Teselar; en «En papel», que quepa justo un 2 × 2 (solo sus piezas, centradas)
-        await p.click('#ts-rap [data-n="2"]'); await p.waitForTimeout(30);
-        const rc = await p.textContent('#ts-c'), rr = await p.textContent('#ts-r'), rp = await p.getAttribute('#ts-rap [data-n="2"]', 'aria-pressed');
         await p.goto(URL0 + `#e/${id}/proyecto`); await p.waitForTimeout(150);
         await p.evaluate(() => { const d = document.getElementById('pt-otras'); if (d) d.open = true; }); await p.click('#pn [data-n="2"]'); await p.waitForTimeout(50);
         const pt = await p.textContent('#pt-txt'), pl = await p.textContent('#lista'), pp = await p.getAttribute('#pn [data-n="2"]', 'aria-pressed'), oc2 = await p.isHidden('#pv-f');
         const dentro = await p.evaluate(() => { const v = document.querySelector('#vista svg'); if (!v) return false; const ls = [...v.querySelectorAll('line.borde-pieza')]; return ls.length > 0; /* 3.17: el borde de las piezas, a rayas gruesas */ });
-        if (!(rc === '2' && +rr >= 2 && rp === 'true' && /^Mosaico de 2 × 2 \(\d+ piezas\): [\d,]+ × [\d,]+ cm/.test(pt) && /Mosaico de 2 × 2/.test(pl) && pp === 'true' && oc2 && dentro)) fallo(`${id}: mosaico rápido 2 × 2 mal (${rc}×${rr} ${rp} ${pp} ${oc2} «${pt.slice(0, 60)}»)`); else ok++;
+        if (!(/^Mosaico de 2 × 2 \(\d+ piezas\): [\d,]+ × [\d,]+ cm/.test(pt) && /Mosaico de 2 × 2/.test(pl) && pp === 'true' && oc2 && dentro)) fallo(`${id}: mosaico rápido 2 × 2 mal (${pp} ${oc2} «${pt.slice(0, 60)}»)`); else ok++;
         if (id === IDS[0]) await axe(p, `${id}/papel 2 × 2 (${nombre})`);
         await p.evaluate(() => { const d = document.getElementById('pt-otras'); if (d) d.open = true; }); await p.click(TAM); await p.goto(URL0 + `#e/${id}/teselar`); await p.waitForTimeout(100);
-        await p.click('#ts-rap [data-n="3"]');
         // 1.15 · Cómo se forma: copia a copia hasta la última; Simetrías: espejos y centros de giro
         await p.check('[name="ts-ver"][value="formar"]'); await p.waitForTimeout(30);
         const NF = await p.evaluate(i => MODULOS.formacion(PATS.find(x => x.id === i)).ops.length, id);
@@ -115,7 +113,7 @@ async function axe(p, donde) {
         await p.goto(URL0 + `#e/${id}/colorear`); await p.waitForTimeout(150);
         const nc = await p.$$eval('#dib .cara', x => x.length);
         if (nc !== r0) fallo(`${id}: Colorear no sale recortado como en Teselar (${nc} figuras, ${r0} en Teselar)`); else ok++;
-        await p.goto(URL0 + `#e/${id}/teselar`); await p.waitForTimeout(100); await p.check('[name="ts-forma"][value="piezas"]'); }
+        await p.goto(URL0 + `#e/${id}/teselar`); await p.waitForTimeout(100); await p.check('[name="ts-forma"][value="obra"]'); }
       }
       // 1.9 · Kit de dibujo: zoom en Trazar, Teselar y Colorear y «Mantener la pantalla encendida» en Trazar
       if (tema === 'light' && id === IDS[0] && et !== 'papel' && et !== 'proyecto') {

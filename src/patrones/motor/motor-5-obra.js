@@ -88,9 +88,11 @@
   }
   // 3.24 · extra: otros ajustes solo para este cálculo (comparar dos hojas). La forma del corte (G.tipo; G.forma es su polígono si no es
   // un rectángulo), el zócalo (almenillas sobre el marco), la banda para rotular (encima o debajo) y la hoja que se hace de un díptico o tríptico.
+  const OBRA_GEO = (pat, extra) => obraGeo(pat, extra);
   function obraGeo(pat, extra) {
     const o = extra ? Object.assign({}, obraSt(pat), extra) : obraSt(pat), T = OBRA_TAM.find(t => t[0] === o.p) || OBRA_TAM[1];
-    let [W, H] = o.p === 'medida' ? [Math.max(10, Math.min(200, +o.w || 40)), Math.max(10, Math.min(200, +o.h || 50))] : [T[1], T[2]];
+    const lo = o.emp ? 2 : 10;   // 6.6: con tu papel de «Empezar» (Terminar con una pieza), también los papeles pequeños de la Cricut
+    let [W, H] = o.p === 'medida' ? [Math.max(lo, Math.min(200, +o.w || 40)), Math.max(lo, Math.min(200, +o.h || 50))] : [T[1], T[2]];
     if (o.p !== 'medida' && o.o === 'h') [W, H] = [H, W];
     const sl = suelto(pat), tipo = !sl && OBRA_FORMA[o.forma] ? o.forma : 'rect', recta = tipo === 'rect' || tipo === 'cuadrado';
     const aire = Math.max(0, Math.min(+o.aire || 0, Math.min(W, H) / 2 - 2)), pedido = OBRA_MARCO[o.marco] ? o.marco : 'cinta';
@@ -760,8 +762,11 @@
     const hoja = `${nCm(G.W)} × ${nCm(G.H)} cm`, mosaico = `${nCm(2 * G.hw)} × ${nCm(2 * G.hh)} cm`;
     res.textContent = G.ok ? tx(`Hoja de ${hoja} · mosaico de ${mosaico} · ${OBRA_MARCO[G.marco][0].toLowerCase()}`, `Sheet: ${hoja} · mosaic: ${mosaico} · ${enT(OBRA_MARCO[G.marco][0]).toLowerCase()}`) : '';
   }
+  // 6.6 · Terminar con una pieza: la hoja es tu papel de «Empezar» (antes, la de la obra de partida: A3), sin cortar ni marco
+  const geoEmpezar = pat => { const M = medidasPieza(pat); return { p: 'medida', o: 'v', w: M.w, h: M.h, aire: M.m, n: 0, corte: 'llenar', marco: 'nada', forma: 'rect', comp: 'panel', hojas: 1, hoja: 0, rot: 'no', medio: false, emp: 1 }; };
   function obra(pat, modo) {
     const st = PP(pat.id), o = obraSt(pat), sl = suelto(pat), pro = modo === 'proyecto', po = planObra(pat), cfg = pro || !po;
+    const obraGeo = (p, extra) => !po && !pro ? OBRA_GEO(p, Object.assign(geoEmpezar(p), extra || {})) : OBRA_GEO(p, extra);
     obraSl = sl;
     const btn = (id, L, lab) => `<div class="ops" role="group" aria-label="${lab}" id="${id}">${L.map(([v, t]) => `<button data-v="${v}">${t}</button>`).join('')}</div>`;
     // 3.37 · «Tu marco»: se elige el marco de IKEA (o se escribe otro) y el paspartú, y la app calcula la hoja y propone varias obras
@@ -924,8 +929,9 @@ ${pro ? PASOS : FIN}
       const vbN = String(S.vb).trim().split(/[\s,]+/).map(Number), asp = vbN[2] > 0 && vbN[3] > 0 ? `${vbN[2].toFixed(3)} / ${vbN[3].toFixed(3)}` : '1'; // 5.2: con la forma de la hoja (antes, cuadrada: la hoja salía pequeña)
       if (!po && !pro) {
         // 6.2 · Terminar con una pieza (sin obra): la vista es tu dibujo pintado, no una propuesta de cuadro
-        const Hp = pat.vistaRep || 1.17, cuerpoP = sl ? svgSuelto(pat, st.colores || {}, st.lineas, -1) : svgColor(pat, st.colores || {}, st.lineas, -1, Hp, null, true);
-        $('ob-vista').innerHTML = `<svg class="dib ob-dib ob-pieza" viewBox="${sl ? VB : vb(Hp)}" role="img" aria-label="${esc(tx('Tu dibujo', 'Your drawing') + ': ' + pat.nombre)}">${cuerpoP}</svg>`;
+        // 6.6: tu papel de «Empezar», como en Pintar (antes, un trozo del mosaico sin papel)
+        const Hp = pat.vistaRep || 1.17, COp = !sl && corteObra(pat), cuerpoP = sl ? svgSuelto(pat, st.colores || {}, st.lineas, -1) : svgColor(pat, st.colores || {}, st.lineas, -1, Hp, null, !COp);
+        $('ob-vista').innerHTML = `<svg class="dib ob-dib ob-pieza" viewBox="${sl ? VB : COp ? vbCaja([COp.caja[0] - 0.05, COp.caja[1] + 0.05, COp.caja[2] - 0.05, COp.caja[3] + 0.05]) : vb(Hp)}" role="img" aria-label="${esc(tx('Tu dibujo', 'Your drawing') + ': ' + pat.nombre)}">${cuerpoP}</svg>`;
         $('ob-ley').textContent = Object.keys(st.colores || {}).length ? tx('Tu dibujo, con los colores de Pintar.', 'Your drawing, with the colours from Paint.') : tx('Aún no has pintado: el dibujo saldrá con tus colores de «' + (sl ? 4 : 5) + ' · Pintar».', 'Not painted yet: the drawing will show your colours from «' + (sl ? 4 : 5) + ' · Paint».');
       } else {
       $('ob-vista').innerHTML = `<svg class="dib ob-dib" style="aspect-ratio:${asp}" viewBox="${S.vb}" role="img" aria-label="${esc(`${tituloVista}: ${pat.nombre} · ${hoja}`)}">${S.cuerpo}</svg>`;
@@ -1013,7 +1019,7 @@ ${pro ? PASOS : FIN}
       const G = obraGeo(pat); if (!G.ok) return;
       const st = PP(pat.id), gl = st.lamLinea === 'negra' ? 0 : st.lamLinea === 'suave' ? 0.7 : 0.35, wl = st.lamLinea === 'suave' ? 0.2 : 0.35;
       const doc = PDFS.pagina(G.W, G.H);
-      if (cintaDoble(pat)) { lineasCinta(pat, medidasObra(pat), true).forEach(([a, b, c, d]) => doc.linea(a, b, c, d, gl, wl)); marcoAlPDF(doc, pat, G, gl, wl); }   // alicatado de cinta: los dos bordes de la cinta
+      if (cintaDoble(pat)) { lineasCinta(pat, po ? medidasObra(pat) : medidasPieza(pat), true).forEach(([a, b, c, d]) => doc.linea(a, b, c, d, gl, wl)); marcoAlPDF(doc, pat, G, gl, wl); }   // alicatado de cinta: los dos bordes de la cinta
       else obraDibujar(pat, G, doc, gl, wl);
       $('ob-msg').textContent = await DIBUJO.entregar(doc.blob(), `obra-terminada-${pat.id}-${nCm(G.W).replace(',', '.')}x${nCm(G.H).replace(',', '.')}.pdf`);
     };

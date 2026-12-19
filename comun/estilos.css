@@ -1033,3 +1033,6 @@ details.ts-mas[open]>summary{margin-bottom:4px}
 :root:lang(es) .pp-pest[aria-label="Partes de Calcar"]{grid-template-columns:repeat(4,auto)}
 .ficha .cri-pill{flex:none;min-height:44px;padding:0 12px}
 .ficha .cri-pill svg{width:18px!important;height:18px!important;flex:none;margin:0}
+/* 6.6 · En la pestaña Cricut, el dibujo de la máquina ocupa el sitio de la vista del papel */
+.papel-vista[hidden],.cri-vista[hidden]{display:none}
+.lienzo .cri-izq svg{max-width:none;max-height:72vh}

@@ -24,10 +24,8 @@ let ok = 0, mal = 0; const comp = (c, m) => c ? ok++ : (mal++, console.log('✗ 
       comp(forma === 'triangulo' ? nv === 3 : nv >= 8, `${T}: Teselar no recorta con la forma (${nv} vértices)`);
       comp(await p.evaluate(() => !!document.querySelector('#dib .obra-corte')), `${T}: Teselar no dibuja el borde de la obra`);
       comp(/\d/.test(await p.textContent('#ts-cuenta')), `${T}: Teselar no cuenta las piezas de la obra`);
-      // Volver a filas y columnas, y otra vez a la obra
-      await p.check('[name="ts-forma"][value="piezas"]'); await p.waitForTimeout(300);
-      comp(await p.evaluate(() => !document.querySelector('#dib .obra-corte')), `${T}: con filas y columnas sigue el corte de la obra`);
-      await p.check('[name="ts-forma"][value="obra"]'); await p.waitForTimeout(300);
+      // 6.6: Teselar ya no tiene «Piezas en filas y columnas» (el mosaico es el de «Empezar»)
+      comp(!(await p.$('[name="ts-forma"][value="piezas"]')), `${T}: Teselar no debe tener filas y columnas propias`);
       // Pintar: con la forma de la obra, y se puede pintar
       await ir('colorear');
       comp(await p.evaluate(() => !!document.querySelector('#dib .obra-corte') && !!document.querySelector('#dib clipPath polygon')), `${T}: Pintar no tiene la forma de la obra`);

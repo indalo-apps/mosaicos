@@ -89,7 +89,7 @@ const COPIA = (function () {
   };
   $('aviso-copia-no').onclick = () => { COPIA.noAhora(); av.hidden = true; $('titulo').focus(); };
   // Desde Ajustes de Estrellas, Rosetas y los alicatados («./?copia»): se abre Ajustes en la copia de seguridad
-  if (/[?&]copia\b/.test(location.search)) { try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) { } setTimeout(() => { const b = $('btn-ajustes'); if (b) b.click(); const g = $('aj-copia'); if (g) { g.scrollIntoView({ block: 'center' }); g.focus(); } }, 300); }
+  if (/[?&]copia\b/.test(location.search)) { try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) { } setTimeout(() => { const b = $('btn-ajustes'); if (b) b.click(); const g = $('aj-copia'); if (g) { const dt = g.closest('details'); if (dt) dt.open = true; g.scrollIntoView({ block: 'center' }); g.focus(); } }, 300); }
 })();
 (function () {
   const $ = id => document.getElementById(id), msg = $('aj-copia-msg'); if (!msg) return;

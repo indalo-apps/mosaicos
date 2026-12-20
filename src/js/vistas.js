@@ -596,11 +596,47 @@ const NOM_ET={proyecto:tr('Empezar','Start'),trazar:tr('Trazar','Draw'),teselar:
 function progMis(o){const n=o.n||6,h=o.et.length,hechas=o.et.map(k=>NOM_ET[k]||k).join(', ');
   return `<small class="mis-et mis-prog"><span class="mis-pts" aria-hidden="true">${'●'.repeat(Math.min(h,n))}${'○'.repeat(Math.max(0,n-h))}</span><span class="h">${h} ${tr('de','of')} ${n}</span>${h<n&&o.sig?`<span>${tr('Sigue','Next')}: ${NOM_ET[o.sig]||o.sig}</span>`:`<span class="h">✓ ${tr('Terminado','Finished')}</span>`}<span class="sr-only">. ${tr('Hechas','Done')}: ${hechas||tr('ninguna','none')}</span></small>`;}
 let MINIS_MIS={};
+
+// ===== 7.0 · Series y trípticos (punto 20): dos o tres de tus dibujos juntos, en sus marcos, para colgarlos o venderlos como serie =====
+// Usa las miniaturas con tus colores que guarda cada dibujo (mosaicos-minis-v1). Dice si las paletas coinciden y guarda la serie en PNG.
+const SERIE={sel:[],marco:'fino',fondo:'clara'};
+function serieDibujos(){const R=resumenCol().dib||{},L=[];for(const [pag,A] of Object.entries(R))if(Array.isArray(A))for(const x of A){const k=pag+'|'+x.id;if(MINIS_MIS[k])L.push({k,nombre:x.nombre,svg:MINIS_MIS[k]});}return L;}
+function serieMis(){const s=$('serie-mis');if(!s)return;const L=serieDibujos();s.hidden=L.length<2;if(s.hidden)return;
+  $('serie-mis-t').textContent=tr('Series y trípticos','Series and triptychs');$('serie-mis-d').textContent=tr('Junta dos o tres de tus dibujos, en sus marcos, para ver cómo quedan colgados juntos.','Put two or three of your drawings together, framed, to see them hanging side by side.');
+  $('serie-abrir').textContent=tr('Hacer una serie','Make a series');$('serie-abrir').onclick=abrirSerie;}
+const colsDe=svg=>[...new Set((svg.match(/fill="(#[0-9a-fA-F]{3,8})"/g)||[]).map(x=>x.slice(6,-1).toLowerCase()).filter(c=>c!=='#f6f1e7'))].sort();
+function serieSVG(L,ancho){const n=L.length,m=0.08,g=0.06,bw=1,W=n*bw+(n-1)*g+2*m,H=bw+2*m,fondo=SERIE.fondo==='oscura'?'#3a3733':'#ece7dc';
+  const marco=(x)=>SERIE.marco==='fino'?`<rect x="${x-0.02}" y="${m-0.02}" width="${bw+0.04}" height="${bw+0.04}" fill="#1c1b1a"/>`:SERIE.marco==='paspartu'?`<rect x="${x-0.06}" y="${m-0.06}" width="${bw+0.12}" height="${bw+0.12}" fill="#2a2724"/><rect x="${x-0.045}" y="${m-0.045}" width="${bw+0.09}" height="${bw+0.09}" fill="#fbf8f1"/>`:'';
+  const ins=0.12*(SERIE.marco==='paspartu');
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}"${ancho?` width="${ancho}" height="${Math.round(ancho*H/W)}"`:''}><rect width="${W}" height="${H}" fill="${fondo}"/>${L.map((d,i)=>{const x=m+i*(bw+g);return marco(x)+d.svg.replace('<svg ',`<svg x="${x+ins/2}" y="${m+ins/2}" width="${bw-ins}" height="${bw-ins}" preserveAspectRatio="xMidYMid slice" `);}).join('')}</svg>`;}
+function pintarSerie(){const T=serieDibujos(),L=SERIE.sel.map(k=>T.find(x=>x.k===k)).filter(Boolean);
+  $('serie-lista').querySelectorAll('input').forEach(c=>{c.checked=SERIE.sel.includes(c.value);c.disabled=!c.checked&&SERIE.sel.length>=3;});
+  ['serie-marco','serie-fondo'].forEach(id=>$(id).querySelectorAll('[data-v]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===SERIE[id==='serie-marco'?'marco':'fondo']))));
+  $('serie-vista').innerHTML=L.length?serieSVG(L):`<p class="muted">${tr('Elige dos o tres dibujos.','Choose two or three drawings.')}</p>`;
+  $('serie-vista').setAttribute('aria-label',L.length?tr('Tu serie: ','Your series: ')+L.map(x=>x.nombre).join(', '):tr('Sin dibujos elegidos','No drawings chosen'));
+  const P=L.map(x=>colsDe(x.svg).join(','));$('serie-pal').textContent=L.length<2?'':new Set(P).size===1?tr('✓ Las paletas son iguales: la serie se ve de un mismo juego.','✓ The palettes match: the series looks like one set.'):tr('Las paletas no son iguales. Para una serie, en Pintar elige la misma paleta en todos (o colores que se repitan).','The palettes differ. For a series, choose the same palette in Paint for all of them.');
+  $('serie-png').disabled=L.length<2;}
+function abrirSerie(){const d=$('dlg-serie'),T=serieDibujos();if(!SERIE.sel.length)SERIE.sel=T.slice(0,Math.min(3,T.length)).map(x=>x.k);
+  $('serie-t').textContent=tr('Hacer una serie','Make a series');$('serie-l').textContent=tr('Tus dibujos (dos o tres)','Your drawings (two or three)');
+  $('serie-lista').innerHTML=T.map(x=>`<label class="serie-op"><input type="checkbox" value="${esc0(x.k)}"><span class="serie-mini" aria-hidden="true">${x.svg}</span><span>${esc0(x.nombre)}</span></label>`).join('');
+  $('serie-m-l').textContent=tr('Marco','Frame');$('serie-marco').innerHTML=[['fino',tr('Marco fino','Thin frame')],['paspartu',tr('Con paspartú','With mat')],['sin',tr('Sin marco','No frame')]].map(([k,t])=>`<button type="button" data-v="${k}">${t}</button>`).join('');
+  $('serie-f-l').textContent=tr('Pared','Wall');$('serie-fondo').innerHTML=[['clara',tr('Clara','Light')],['oscura',tr('Oscura','Dark')]].map(([k,t])=>`<button type="button" data-v="${k}">${t}</button>`).join('');
+  $('serie-png').textContent=tr('Guardar imagen de la serie (PNG)','Save the series image (PNG)');
+  $('serie-lista').onchange=e=>{const c=e.target;if(!c.value)return;SERIE.sel=c.checked?[...SERIE.sel,c.value].slice(0,3):SERIE.sel.filter(k=>k!==c.value);pintarSerie();};
+  $('serie-marco').onclick=e=>{const b=e.target.closest('[data-v]');if(b){SERIE.marco=b.dataset.v;pintarSerie();}};
+  $('serie-fondo').onclick=e=>{const b=e.target.closest('[data-v]');if(b){SERIE.fondo=b.dataset.v;pintarSerie();}};
+  $('serie-png').onclick=()=>{const T2=serieDibujos(),L=SERIE.sel.map(k=>T2.find(x=>x.k===k)).filter(Boolean);if(L.length<2)return;
+    const svg=serieSVG(L,3000),img=new Image(),url=URL.createObjectURL(new Blob([svg],{type:'image/svg+xml'}));
+    img.onload=()=>{const c=document.createElement('canvas');c.width=img.width;c.height=img.height;c.getContext('2d').drawImage(img,0,0);URL.revokeObjectURL(url);
+      c.toBlob(b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='serie-'+L.map(x=>x.k.split('|')[1]).join('-')+'.png';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},1500);},'image/png');};
+    img.src=url;};
+  const cerrar=()=>{d.hidden=true;$('serie-abrir').focus();};$('serie-x').onclick=cerrar;d.onclick=e=>{if(e.target===d)cerrar();};d.onkeydown=e=>{if(e.key==='Escape')cerrar();};
+  d.hidden=false;pintarSerie();$('serie-x').focus();}
 function etMis(t,c,p,mas){return `<small class="mis-et">${[[t,tr('Trazar','Draw')],[c,tr('Pintar','Paint')],[p,tr('En papel','On paper')]].map(([h,n])=>`<span class="${h?'h':''}"><i aria-hidden="true">${h?'✓':'○'}</i> ${n}<span class="sr-only"> (${h?tr('hecho','done'):tr('pendiente','to do')})</span></span>`).join('')}${mas?`<span class="h mis-mas">${mas}</span>`:''}</small>`;}
 const VACIO_MIS='<svg class="vacio-dib" viewBox="-60 -60 120 120" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-linejoin="round"><circle r="50" stroke-width="1" stroke-dasharray="3 4"/><path d="M-50 0H50M0-50V50M-35.4-35.4L35.4 35.4M-35.4 35.4L35.4-35.4" stroke-width=".8" stroke-dasharray="2 4"/><path d="M0-50L35.4-35.4L50 0L35.4 35.4L0 50L-35.4 35.4L-50 0L-35.4-35.4Z" stroke-width="1"/><path d="M0-50L14.6-35.4H35.4V-14.6L50 0L35.4 14.6V35.4H14.6L0 50L-14.6 35.4H-35.4V14.6L-50 0L-35.4-14.6V-35.4H-14.6Z" stroke-width="2.6"/></svg>';
 function mis(){try{MINIS_MIS=JSON.parse(localStorage.getItem('mosaicos-minis-v1')||'{}')||{};}catch(e){MINIS_MIS={};}mostrar('mis');setTimeout(fotosMis,0);quieroMis();cab(tr('Mis dibujos','My drawings'),tr('Guardados en este dispositivo','Saved on this device'),null,'');$('casa').hidden=true;document.querySelector('.cab-top').classList.remove('en-inicio');/* 5.5 · los cuatro apartados de la barra de abajo, con la misma cabecera: sin «‹ Inicio» ni casa (Colecciones está abajo) */const L=misDibujos();
   {const S=calcSeguir(),sm=$('seguir-mis');if(sm){sm.hidden=!S.html;if(S.html){sm.innerHTML=S.html;sm.href=S.href;}}}
-  diarioMis();
+  diarioMis();serieMis();
   let E={};try{E=JSON.parse(localStorage.getItem('laceria-estado-v2')||'{}').p||{};}catch(e){}
   $('lista-mis').innerHTML=L.length?'<ul class="lista-c">'+L.map(x=>{
     if(x.otra){const o=x.otra,col=NOM_COL[o.pag],mi=MINIS_MIS[o.pag+'|'+o.id];return `<li><a href="${o.pag}#e/${encodeURIComponent(o.id)}/${o.sig||(o.col?'colorear':'trazar')}">${mi?`<span class="mis-ic mis-tuya">${mi}</span>`:`<img src="${ICO_COL[o.pag]}" alt="" width="48" height="48" class="mis-ic">`}<span>${esc0(o.nombre)} <span class="mis-col">· ${col}</span></span>${Array.isArray(o.et)?progMis(o):etMis(o.traz,o.col,o.pap)}${o.ver>1?`<small class="mis-et"><span class="h mis-mas">${tr(`${o.ver} versiones`,`${o.ver} versions`)}</span></small>`:''}</a></li>`;}

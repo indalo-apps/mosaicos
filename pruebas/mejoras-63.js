@@ -54,7 +54,7 @@ let mal = 0; const ok = (c, m) => { console.log((c ? '✓ ' : '✗ ') + m); if (
   await ir('alicatados.html');
   ok(await p.evaluate(() => /Fácil|Media|Difícil/.test(document.querySelector('.galeria').innerText) && !/Pieza:/.test(document.querySelector('.galeria').innerText)), '10 · Las tarjetas de los alicatados dicen la dificultad');
   ok(await p.evaluate(() => [...document.querySelectorAll('main h2')].filter(h => !h.classList.contains('sr-only') && /^Alicatados del/.test(h.textContent)).length === 0), '10 · Sin «Alicatados» dos veces seguidas');
-  ok(/pintar/.test(await p.textContent('.banda p')), '10 · El subtítulo dice «pintar», como la etapa');
+  { const bp = await p.$('.banda p'); ok(!bp || /pintar/.test(await bp.textContent()), '10 · El subtítulo dice «pintar», como la etapa (6.7: la lista de alicatados es la de la portada)'); }
 
   // 16 · Medidas con − +
   await ir('alicatados.html#e/zaguan/proyecto');

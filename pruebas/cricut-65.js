@@ -26,16 +26,16 @@ function leer(s) {
   const axe = async sel => p.evaluate(async ([a, s]) => { if (!window.axe) eval(a); const r = await axe.run(document.querySelector(s), { runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'] }); return r.violations.map(v => v.id + ': ' + v.nodes.length); }, [AXE, sel]);
   await ir('alicatados.html'); await p.evaluate(() => localStorage.clear());
 
-  // El acceso, a la vista en la ficha del patrón (en cualquier etapa)
+  // 7.0 · La Cricut es una etapa (antes, un acceso en la ficha y una pestaña de Calcar)
   await ir('alicatados.html#e/toledanos/trazar');
-  ok(await p.isVisible('.ficha .cri-pill'), 'Ficha del patrón: el acceso «Cricut» se ve (también en Trazar)');
-  await p.click('.ficha .cri-pill'); await p.waitForTimeout(1300);
-  ok(/#e\/toledanos\/papel$/.test(p.url()) && await p.getAttribute('[data-pp="cricut"]', 'aria-selected') === 'true' && await p.isVisible('#cri-tarj'), '«Cricut» abre Calcar en su pestaña');
-  ok((await p.$$eval('.pp-pest [role=tab]', x => x.map(e => e.textContent))).join() === 'Método,Plantilla,Cricut,Comprobar', 'Calcar: Método, Plantilla, Cricut y Comprobar');
-  ok(!!(await p.$('#pp-cricut #marca-tarj')), 'El marcapáginas calado, también en la pestaña Cricut');
+  ok(await p.isVisible('#et-cricut') && !(await p.$('.ficha .cri-pill')), '7.0: la Cricut es una etapa, sin acceso aparte en la ficha');
+  await p.click('#et-cricut'); await p.waitForTimeout(1300);
+  ok(/#e\/toledanos\/cricut$/.test(p.url()) && await p.getAttribute('[data-pp="cricut"]', 'aria-selected') === 'true' && await p.isVisible('#cri-tarj'), 'La etapa «Cricut» abre con la máquina');
+  ok((await p.$$eval('.pp-pest [role=tab]', x => x.map(e => e.textContent))).join() === 'Tu Cricut,Marcapáginas,Fotos', 'Cricut: Tu Cricut, Marcapáginas y Fotos');
+  ok(!!(await p.$('#pp-marca #marca-tarj')), 'El marcapáginas calado, en su pestaña');
   // 6.6 · La pestaña parte siempre de tu papel de «Empezar»: un A4 no cabe en la Joy y lo avisa, con los papeles de la Cricut a mano
   ok(!(await p.$('#cri-f')) && !(await p.$('#cri-tam')) && !(await p.$('#cri-lazo')), '6.6: sin formatos, «Cuánto mosaico» ni lazo propios en la pestaña');
-  ok(/no cabe/.test(await p.textContent('#cri-aviso')) && await p.isVisible('#cri-pp'), 'Con un A4 de «Empezar»: avisa de que no cabe y ofrece los papeles de la Cricut');
+  ok(/no cabe/.test(await p.textContent('#cri-nocabe')) && await p.isVisible('#cri-pp'), 'Con un A4 de «Empezar»: avisa de que no cabe y ofrece los papeles de la Cricut');
   ok(await p.isVisible('#cri-vista') && await p.isHidden('#vista'), 'El dibujo grande es el de la máquina (la plantilla de Calcar, oculta)');
   await p.click('#cri-pp [data-cri="postal"]'); await p.waitForTimeout(1300);
   ok(/10,5 × 14,8 cm/.test(await p.textContent('#cri-medida')) && /10,5 × 14,8/.test(await p.textContent('#cri-papel')), 'Al elegir la postal, tu papel de «Empezar» pasa a 10,5 × 14,8 cm');

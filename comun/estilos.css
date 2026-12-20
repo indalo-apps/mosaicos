@@ -118,7 +118,7 @@ label.fila{min-height:44px}label.fila input[type=checkbox]{width:28px;height:28p
 .bandeja-x{position:absolute;right:6px;top:6px;width:44px;height:44px;min-height:44px;padding:0;border-radius:50%;display:grid;place-items:center}
 .bandeja-x svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
 /* 6.7 · Dibujo pegado arriba, encogido al deslizar (vuelve al subir o con su botón) */
-.enc-b{display:none;position:absolute;right:6px;top:6px;width:44px;height:44px;min-height:44px;padding:0;place-items:center;border-radius:50%;border:1px solid var(--line,#ccc);background:var(--card,#fff);color:var(--ink,#222);z-index:3}
+.enc-b{display:none;position:absolute;left:calc(50% - 22px);bottom:6px;width:44px;height:44px;min-height:44px;padding:0;place-items:center;border-radius:50%;border:1px solid var(--line,#ccc);background:var(--card,#fff);color:var(--ink,#222);z-index:3}
 .enc-b svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 @media (max-width:760px) and (orientation:portrait){
   .lienzo.fijo{transition:padding .2s}
@@ -127,6 +127,7 @@ label.fila{min-height:44px}label.fila input[type=checkbox]{width:28px;height:28p
   .lienzo.fijo.encogido svg,.lienzo.fijo.encogido svg.dib{max-height:22vh!important;width:auto;max-width:100%;margin:0 auto}
   .lienzo.fijo.encogido>:not(svg):not(.zoom-ui):not(:has(svg)){display:none}
   .lienzo.fijo.encogido>.enc-b{display:grid}
+  .lienzo.fijo.encogido :is(.sobre,.zoom-ui){display:none}   /* encogido, solo el dibujo y «Agrandar»: los botones vuelven al agrandarlo */
 }
 @media (prefers-reduced-motion:reduce){.lienzo.fijo,.lienzo.fijo svg{transition:none}}
 /* ===== Kit común: ayuda para instalar y aviso amarillo ===== */
@@ -1060,14 +1061,15 @@ details.ts-mas[open]>summary{margin-bottom:4px}
 .mis-prog .mis-pts{letter-spacing:1px;font-size:calc(12px * var(--esc,1));color:var(--ink)}
 /* 6.7 · La ficha del patrón, más baja: miniatura, nombre y el lugar en una línea; «Cricut» y «Quiero dibujar» a la derecha.
    En el iPhone, el lugar va en una línea corta (con zona de toque de 44 px que no se ve) y «Cricut» solo con su icono */
-main .ficha:has(>.quiero-pat){grid-template-columns:64px minmax(0,1fr) auto 44px;align-items:center}
+main .ficha:has(>.quiero-pat){grid-template-columns:64px minmax(0,1fr) 44px;align-items:center}   /* 7.0: sin «Cricut» (es una etapa) */
 main .ficha>.cri-pill{align-self:start}
 @media (max-width:560px){
-  main .ficha:has(>.quiero-pat){grid-template-columns:36px minmax(0,1fr) 44px 44px;column-gap:8px;margin:0 0 6px}
+  main .ficha:has(>.quiero-pat){grid-template-columns:36px minmax(0,1fr) 44px;column-gap:8px;margin:0 0 6px}
   main .ficha:has(>.quiero-pat)>svg,main .ficha:has(>.quiero-pat)>img{width:36px;height:36px;align-self:start;margin-top:3px}
   main .ficha h1{font-size:20px;line-height:1.15}
   main .ficha .ficha-fila{display:block;min-width:0}
-  main .ficha .mapa{position:relative;min-height:0;padding:0;display:block;font-size:min(calc(13px * var(--esc,1)),16px)}
+  main .ficha .mapa{position:relative;min-height:24px;padding:0;display:flex;align-items:center;font-size:min(calc(13px * var(--esc,1)),16px)}
+  main .ficha .mapa>span:last-child{min-width:0;flex:1}
   main .ficha .mapa>span:last-child{display:block;position:relative;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   main .ficha .mapa .pin{display:none}
   main .ficha .mapa::after{content:"";position:absolute;inset:-12px 0 -12px}
@@ -1078,7 +1080,7 @@ main .ficha>.cri-pill{align-self:start}
    «‹ Anterior · 10 de 20 · Siguiente ›» en una barra fija abajo (por encima de la barra de inicio) */
 .nav .nav-n{display:none}
 @media (max-width:760px) and (orientation:portrait){
-  .tz-en-paso main .ficha,.tz-en-paso main .que-haces,.tz-en-paso main .intro-pl,.tz-en-paso main>.intro{display:none}
+  .tz-en-paso main .que-haces,.tz-en-paso main .intro-pl,.tz-en-paso main>.intro{display:none}
   .tz-en-paso main .pp-pest,.tz-en-paso main .pp-pest.pegada{position:static}
   .tz-en-paso .cz-trazado .panel>section>p.muted,.tz-en-paso .cz-trazado .div-exacta{display:none}
   .tz-en-paso .cz-trazado .nav{position:fixed;left:0;right:0;bottom:0;z-index:30;margin:0;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;padding:8px 12px calc(8px + env(safe-area-inset-bottom));background:var(--card);border-top:1px solid var(--line);box-shadow:0 -6px 16px -12px rgba(0,0,0,.4)}
@@ -1100,7 +1102,7 @@ main .ficha>.cri-pill{align-self:start}
   main .cz>.lienzo{position:sticky;top:calc(var(--cab,60px) + 4px);z-index:2}
   main .cz>.lienzo svg.dib,main .cz>.lienzo #vista svg,main .cz>.lienzo #ob-vista svg,main .cz>.lienzo svg{max-height:calc(100dvh - var(--cab,60px) - 100px);width:auto;max-width:100%;margin:0 auto}
   main .etapas{margin:2px 0 4px}
-  main .ficha:has(>.quiero-pat){grid-template-columns:32px minmax(0,1fr) 44px 44px;column-gap:8px;margin:0}
+  main .ficha:has(>.quiero-pat){grid-template-columns:32px minmax(0,1fr) 44px;column-gap:8px;margin:0}
   main .ficha>.cri-pill{width:44px;height:44px;min-height:44px;padding:0;justify-content:center;border-radius:50%}
   main .ficha>.cri-pill .cri-t{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 }
@@ -1141,3 +1143,48 @@ main .ficha>.cri-pill{align-self:start}
 @media (prefers-reduced-motion:no-preference){.desc-marca{transition:outline-color .4s}}
 /* 6.7 · Con el botón de Descargas, en pantallas muy estrechas la flecha de volver va sin su texto (el lector de pantalla lo sigue leyendo) */
 @media (max-width:374px){.cab #volver #volver-t{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}.cab #volver{min-width:44px}}
+
+/* 7.0 · Trazar en dos partes: «Dibujar la pieza» y «Repetir la pieza» (antes, la etapa Teselar) */
+.sub-trazar{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:0 0 10px}
+.sub-trazar>button{min-height:44px;justify-content:center}
+/* 7.0 · Papel y línea de Empezar en las vistas: la hoja de su color y las líneas del dibujo del suyo (la hoja y el margen no cambian de línea) */
+.muestra-col{display:inline-block;width:14px;height:14px;border-radius:50%;margin-right:6px;vertical-align:-2px;box-shadow:0 0 0 1px var(--line)}
+:is(#vista,#cri-vista,#ob-vista):not(.papel-blanco) svg>rect:first-of-type{fill:var(--papel-col)}
+:is(#vista,#cri-vista,#ob-vista):not(.linea-tinta) svg :is(line,path,polyline,polygon,circle,ellipse)[stroke]:not([stroke="none"]):not([stroke-dasharray]){stroke:var(--linea-col)}
+:is(#vista,#cri-vista,#ob-vista):not(.linea-tinta) svg :is(.t0,.c0,.borde){stroke:var(--linea-col)}
+#lz:not(.linea-tinta){--d-tinta:var(--linea-col)}
+#lz:not(.papel-blanco) path.cara:is([fill="#fffdf8"],[fill="#FFFDF8"],[fill="#ffffff"],[fill="#fff"]){fill:var(--papel-col)}
+/* 7.0 · Series y trípticos */
+.serie-mis{margin:18px 0 0;padding:14px 16px;border:1px solid var(--line);border-radius:var(--r-l,16px);background:var(--card)}.serie-mis h2{margin:0 0 4px}
+.serie-elige{border:0;padding:0;margin:0}.serie-elige legend{padding:0;margin-bottom:6px;font-weight:700}
+.serie-lista{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}
+.serie-op{display:grid;grid-template-columns:auto 44px 1fr;align-items:center;gap:8px;min-height:52px;padding:4px 8px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+.serie-op:has(input:checked){box-shadow:inset 0 0 0 2px var(--accent)}
+.serie-mini{display:block;width:44px;height:44px;border-radius:6px;overflow:hidden}.serie-mini svg{width:100%;height:100%;display:block}
+.serie-vista{margin:14px 0 6px}.serie-vista svg{display:block;width:100%;height:auto;border-radius:8px}
+.hoja-ancha{max-width:min(720px,100%)}
+/* 7.0 · Cuaderno del dibujo: una página para imprimir (A4) o guardar en PDF */
+.cuaderno{position:fixed;inset:0;z-index:60;overflow:auto;background:var(--paper);padding:0 0 40px}
+.cq-barra{position:sticky;top:0;z-index:2;display:flex;gap:8px;justify-content:flex-end;padding:8px 12px calc(8px);background:var(--card);border-bottom:1px solid var(--line)}
+.cq-barra button{min-height:44px}
+.cq-hoja{max-width:760px;margin:0 auto;padding:16px;background:#fff;color:#1f1d1a}
+.cq-hoja h1{margin:8px 0 2px}.cq-sub{margin:0 0 12px;color:#595752}.cq-hoja h2{font-size:20px;margin:18px 0 8px;border-bottom:1px solid #d6d5ce;padding-bottom:4px}
+.cq-pal{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:6px}.cq-pal li{display:flex;align-items:center;gap:8px}.cq-pal i{width:28px;height:28px;border-radius:6px;border:1px solid #aaa;flex:none}.cq-pal b{margin-left:auto;font-weight:600;color:#595752}
+.cq-pasos{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.cq-paso{display:grid;grid-template-columns:120px minmax(0,1fr);gap:10px;align-items:start;padding:8px;border:1px solid #d6d5ce;border-radius:8px;break-inside:avoid}
+.cq-dib svg{width:120px;height:120px;display:block}.cq-paso p{margin:4px 0 0;font-size:14px;line-height:1.35}
+.cq-pie{margin-top:18px;color:#595752;font-size:13px}
+@media (max-width:640px){.cq-pasos{grid-template-columns:1fr}}
+@media print{
+  @page{size:A4;margin:12mm}
+  body.cq-imprimir>*:not(#cuaderno){display:none!important}
+  .cuaderno{position:static;overflow:visible;background:#fff;padding:0}.cq-barra{display:none}.cq-hoja{max-width:none;padding:0}
+  .cq-pasos{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+.cq-dib:empty{display:none}.cq-paso:has(.cq-dib:empty){grid-template-columns:1fr}
+/* 7.0 · Trazar › «Todos los pasos» */
+.todos-pasos{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
+.todos-pasos button{width:100%;min-height:44px;display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink)}
+.todos-pasos button svg{width:100%;height:auto;aspect-ratio:1;display:block}
+.todos-pasos button[aria-current="step"]{box-shadow:inset 0 0 0 3px var(--accent);font-weight:800}
+.todos-pasos .tp-obj{display:grid;place-items:center;width:100%;aspect-ratio:1;font-size:32px}

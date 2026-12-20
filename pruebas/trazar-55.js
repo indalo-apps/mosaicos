@@ -22,13 +22,13 @@ let mal = 0; const ok = (c, t) => { console.log((c ? '✓ ' : '✗ ') + t); if (
   // 3 · El marco de un paso con la forma de su dibujo (el objetivo sigue cuadrado)
   await p.goto(U + 'alicatados.html#e/toledanos/trazar'); await p.waitForTimeout(900);
   await p.click('#dots [data-step="0"]'); await p.waitForTimeout(900);   // lo de arriba deja guardado el paso 2: se vuelve al objetivo
-  const alto = () => p.evaluate(() => Math.round(document.getElementById('lz').getBoundingClientRect().height));
+  const alto = async () => { await p.evaluate(() => scrollTo(0, 0)); await p.waitForTimeout(400); return p.evaluate(() => Math.round(document.getElementById('lz').getBoundingClientRect().height)); };   // 6.7: arriba del todo (al deslizar, el dibujo se encoge)
   const obj = await alto();
   await p.click('#dots [data-step="1"]'); await p.waitForTimeout(1300);
   const paso = await alto();
   ok(paso < obj - 60, `El marco del paso, a la medida del dibujo apaisado (${paso} px de alto; el del objetivo, ${obj})`);
   // 4 · «Mosaico / Módulo» de 44 px
-  await p.click('#dots [data-step="0"]'); await p.waitForTimeout(900);
+  await p.click('#dots [data-step="0"]'); await p.waitForTimeout(900); await p.evaluate(() => scrollTo(0, 0)); await p.waitForTimeout(400);
   // (se ven de 38 px, más pequeños que «Empezar» por la regla de la 4.2; la zona de toque, con ::after, pasa de 44)
   ok(await p.evaluate(() => [...document.querySelectorAll('.vista-obj button')].every(x => { const r = x.getBoundingClientRect(), a = getComputedStyle(x, '::after'); return r.height >= 38 && r.height - parseFloat(a.top) - parseFloat(a.bottom) >= 44; })), '«Mosaico / Módulo» de 38 px a la vista y 44 px o más para tocar');
   // 5 · Trazar más corto: «Tu papel» sin elegir en una línea y «Cómo leer el dibujo» plegado

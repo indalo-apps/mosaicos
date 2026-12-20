@@ -98,7 +98,7 @@
             <button id="como-div" class="mt" style="width:100%" hidden>📐 Cómo dividir la circunferencia${{ 8: ' en ocho partes', 10: ' en diez partes', 12: ' en doce partes' }[pat.div] || ''}</button>
             ${pat.div ? `<details class="mt div-exacta"><summary>${FAMILIAS.division(pat.div).exacta ? '✅' : '≈'} ¿Se divide en ${pat.div} partes de forma exacta?</summary><p style="margin:6px 0 0">${FAMILIAS.division(pat.div).texto}</p><p class="muted" style="margin:6px 0 0">Con compás y regla salen exactas 3, 4, 5, 6, 8, 10, 12, 15, 16, 17, 20… partes; nunca 7, 9, 11, 13 o 14.</p></details>` : ''}
             ${TACTIL ? '<p class="muted" style="margin:8px 0 0">También puedes deslizar el dibujo a un lado o al otro.</p>' : ''}
-            <div class="ops mt"><button type="button" class="tz-taller-b" id="tz-taller"><svg class="ic-taller" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>Dibujo a pantalla completa</button></div>
+            <div class="ops mt"><button type="button" id="tz-todos" aria-haspopup="dialog">${tx('Todos los pasos', 'All the steps')}</button><button type="button" class="tz-taller-b" id="tz-taller"><svg class="ic-taller" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>Dibujo a pantalla completa</button></div>
             ${TACTIL ? '<p class="muted" style="margin:4px 0 0">Con el móvil en horizontal se abre solo; toca el dibujo para pasar de paso.</p>' : ''}
             ${repasoDe(pat)}
           </section>
@@ -198,7 +198,7 @@
       $('porque').hidden = !pq; $('porque').open = false; $('porque-txt').textContent = pq;
       $('comprueba').hidden = !ck.length; $('comprueba').innerHTML = ck.length ? '<p class="ok-t"><b>✓ Comprueba antes de seguir</b></p><ul>' + ck.map(t => `<li>${t}</li>`).join('') + '</ul>' : '';
       $('ant').disabled = pos === 0;
-      $('sig').textContent = objetivo ? 'Empezar ›' : fin ? (sl ? 'Siguiente: calcar ›' : 'Siguiente: teselar ›') : 'Siguiente ›';
+      $('sig').textContent = objetivo ? 'Empezar ›' : fin ? (sl ? 'Siguiente: calcar ›' : 'Siguiente: repetir la pieza ›') : 'Siguiente ›';
       $('fila-lapiz').hidden = !(fin || finLineas) || !!mc; $('fila-hecho').hidden = !fin;
       // Medidas en cm de este paso, para el papel y el tamaño de pieza elegidos en «Empezar»
       const m = mc ? '' : tarjetaMedidas(pat, pos - 1);
@@ -218,6 +218,17 @@
       }
       const n = Math.max(0, Math.min(NT(), pos + d)); if (n === pos) return; pos = n; pintar(d > 0);
       verTexto(foco);
+    };
+    // 7.0 · «Todos los pasos»: las miniaturas de los pasos en una hoja; al tocar una, se va a ese paso (antes, «Anterior» 17 veces)
+    $('tz-todos').onclick = () => {
+      { const v = $('dlg-pasos'); if (v) v.remove(); }
+      const L = pat.pasos.map((q, i) => { let c = ''; try { c = q.rep ? mosaico(pat, pat.vistaRep, { bordes: true }) : capas(pat, i, { lapiz: true }); } catch (e) { } return `<li><button type="button" data-ir="${i + 1}"${i + 1 === pos ? ' aria-current="step"' : ''}><svg class="dib" viewBox="${vb(q.rep ? pat.vistaRep : suelto(pat) ? 1.17 : pat.vista)}" aria-hidden="true">${c}</svg><span>${i + 1}</span><span class="sr-only">: ${esc(q.txt || '')}</span></button></li>`; }).join('');
+      document.body.insertAdjacentHTML('beforeend', `<div class="dlg" id="dlg-pasos" role="dialog" aria-modal="true" aria-labelledby="dp-t"><div class="hoja hoja-ancha"><button class="x" id="dp-x" aria-label="${tx('Cerrar', 'Close')}">✕</button><h2 id="dp-t">${tx('Todos los pasos', 'All the steps')}</h2>
+        <ul class="todos-pasos"><li><button type="button" data-ir="0"${pos === 0 ? ' aria-current="step"' : ''}><span class="tp-obj" aria-hidden="true">★</span><span>${tx('Objetivo', 'Goal')}</span></button></li>${L}</ul></div></div>`);
+      const d = $('dlg-pasos'), cerrar = () => { d.remove(); $('tz-todos').focus(); };
+      $('dp-x').onclick = cerrar; d.addEventListener('click', e => { const b = e.target.closest('[data-ir]'); if (b) { d.remove(); dv = -1; pos = +b.dataset.ir; pintar(false); verTexto(true); return; } if (e.target === d) cerrar(); });
+      d.addEventListener('keydown', e => { if (e.key === 'Escape') cerrar(); });
+      (d.querySelector('[aria-current="step"]') || d.querySelector('[data-ir]')).focus();
     };
     // Que el paso nuevo quede a la vista (bajo el dibujo fijo). 5.5 · Con «Anterior/Siguiente» encima del título, lo que se deja a la
     // vista son los botones: antes se bajaba hasta el título y los botones quedaban tapados por el dibujo fijo y la barra de pestañas.

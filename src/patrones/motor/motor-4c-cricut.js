@@ -244,7 +244,7 @@
   function criLienzo() {
     const v = $('vista'); if (!v) return;
     let c = $('cri-vista'); if (!c) { v.insertAdjacentHTML('afterend', '<div class="cri-vista cri-izq" id="cri-vista" hidden></div>'); c = $('cri-vista'); }
-    const p = $('pp-cricut'), on = !!$('cri-tarj') && (p ? !p.hidden : false);
+    const p = $('pp-cricut'), on = !!$('cri-tarj') && (p ? !p.hidden : false) && !!$('et-cricut') && $('et-cricut').getAttribute('aria-selected') === 'true';   // 7.0: en su etapa
     c.hidden = !on; v.hidden = on;
   }
   document.addEventListener('mosaicos-pestana', criLienzo);
@@ -265,6 +265,8 @@
       $('cri-mia-r').textContent = `${Q.n} · ${CRI_HERR.filter(h => (o.herr || {})[h[0]]).map(h => tx(...h[2]).split(' (')[0]).join(', ') || tx('sin herramientas marcadas', 'no tools ticked')}`;
       $('cri-hoja').checked = !!o.hoja; $('cri-osc').checked = !!o.oscuro;
       { const M0 = medidas(pat), conLazo = !suelto(pat) && cintaDoble(pat); $('cri-papel').textContent = `${nombrePapel(M0)} · ${tamTxt(pat, M0.R, tx('radio de la pieza ', 'tile radius '))}`.replace(/^papel de /, ''); $('cri-lazo-f').hidden = !conLazo; if (conLazo) $('cri-lazo-t').textContent = st.acabado === 'lazo' ? tx('Lazo: los dos bordes de la cinta, entrelazados', 'Interlace: both edges of the strap, woven') : tx('Alicatado: el eje de la cinta', 'Tilework: the axis of the strap'); }
+      { const pa = papelDe(pat), li = lineaDe(pat); o.oscuro = pa === 'negro' ? 1 : 0; if ((li === 'dorado' || li === 'blanco') && o.h === 'r04') o.h = (o.herr || {}).foil && li === 'dorado' ? 'foil' : 'r10'; marcar('cri-h', o.h);   // 7.0: papel y línea, de Empezar
+        const f = $('cri-osc') && $('cri-osc').closest('label'); if (f) f.hidden = true; }
       K = criCalcular(pat, o);
       const avisos = [];
       if (!K.ok) { $('cri-vista').innerHTML = ''; criLienzo(); $('cri-medida').textContent = tx('El margen es demasiado grande para esta hoja.', 'The margin is too large for this sheet.'); $('cri-datos').innerHTML = ''; $('cri-svg').disabled = true; $('cri-aviso').hidden = true; return; }

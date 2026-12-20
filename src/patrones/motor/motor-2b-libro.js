@@ -169,7 +169,7 @@
       if (hayB) $('metodo').querySelectorAll('[data-met]').forEach(b => { const on = (b.dataset.met === 'B') === metB; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
       { const ds = $('dots'), on = ds.querySelector('.on'); if (on && ds.scrollWidth > ds.clientWidth) ds.scrollLeft = on.offsetLeft - ds.offsetLeft - (ds.clientWidth - on.offsetWidth) / 2; }
       $('ant').disabled = obj;
-      $('sig').textContent = obj ? tr('Empezar ›', 'Start ›') : fin ? tr('Siguiente: teselar ›', 'Next: tessellate ›') : tr('Siguiente ›', 'Next ›');
+      $('sig').textContent = obj ? tr('Empezar ›', 'Start ›') : fin ? tr('Siguiente: repetir la pieza ›', 'Next: repeat the tile ›') : tr('Siguiente ›', 'Next ›');
       $('fila-hecho').hidden = !fin;
       comprobar(); medidasPaso();
       // 6.7 · Ya no se marca solo al llegar al último paso

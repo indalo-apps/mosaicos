@@ -33,6 +33,7 @@ ok(ACUARELA.n9('#ffffff') === 1 && ACUARELA.n9('#000000') === 9 && ACUARELA.n9('
   let A = await p.evaluate(() => ({ t: document.getElementById('aj-caja-t').textContent, sel: (document.querySelector('#caja-cartas [aria-pressed=true]') || {}).textContent, n: document.querySelectorAll('#caja-l input').length, m: document.querySelectorAll('#caja-l input:checked').length, cl: [...document.querySelectorAll('#caja-l .cl')].map(x => +x.textContent), lab: document.querySelector('#caja-l input').getAttribute('aria-label') }));
   ok(A.t === 'Mi caja de pinturas' && /Cotman/.test(A.sel) && A.n === 40 && A.m === 2, `Ajustes de Estrellas: «Mi caja de pinturas» con Cotman, 40 pinturas y 2 marcadas`);
   ok(A.cl.every((v, i) => !i || v >= A.cl[i - 1]) && A.cl[0] >= 1 && A.cl.at(-1) <= 9 && /, claridad \d$/.test(A.lab), 'de claro a oscuro, cada una con su claridad (1 a 9), también para el lector de pantalla');
+  await p.evaluate(() => document.querySelectorAll('details.aj-pleg').forEach(d => d.open = true));   // 6.7: Ajustes plegado
   await p.fill('#caja-q', 'siena'); await p.waitForTimeout(100);
   ok(await p.evaluate(() => [...document.querySelectorAll('#caja-l label')].filter(l => !l.hidden).length === 2), 'buscar «siena» deja las dos sienas');
   await p.fill('#caja-q', '');

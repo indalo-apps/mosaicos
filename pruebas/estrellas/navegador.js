@@ -106,7 +106,7 @@ async function axe(p, donde) {
       }
       // 2.5 · Kit de dibujo: zoom en Trazar, Teselar y Colorear (botones +, − y «Tamaño normal»)
       if (tema === 'light' && (id === IDS[0] || id === LOS_IDS[0]) && et !== 'papel' && et !== 'proyecto') {
-        await p.click('#lz [data-z="mas"]'); await p.waitForTimeout(50);
+        await p.evaluate(() => { scrollTo(0, 0); document.querySelectorAll('.lienzo.encogido').forEach(l => l.classList.remove('encogido')); }); await p.waitForTimeout(300); await p.click('#lz [data-z="mas"]'); await p.waitForTimeout(50);   // 6.7: con el dibujo sin encoger await p.waitForTimeout(50);
         const z1 = await p.evaluate(() => ({ a: document.getElementById('lz').classList.contains('ampliado'), t: getComputedStyle(document.getElementById('dib')).transform, n: !document.querySelector('#lz [data-z="normal"]').hidden }));
         await p.click('#lz [data-z="normal"]'); await p.waitForTimeout(50);
         const z2 = await p.evaluate(() => ({ a: document.getElementById('lz').classList.contains('ampliado'), t: getComputedStyle(document.getElementById('dib')).transform }));

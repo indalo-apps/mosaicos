@@ -72,7 +72,7 @@ function leer(s) {
   await p.check('#cri-herrs [data-h="foil"]'); await p.waitForTimeout(200);
   ok(!/no la tienes marcada/.test(await p.textContent('#cri-aviso') || ''), 'Al marcarla, el aviso se va');
   ok(await p.evaluate(() => JSON.parse(localStorage.getItem('mosaicos-cricut-v1')).herr.foil === 1), '«Tu Cricut» se guarda para todas las colecciones');
-  await p.uncheck('#cri-osc');
+  await ir('alicatados.html#e/toledanos/proyecto'); await p.click('#pap-col [data-v="blanco"]'); await p.waitForTimeout(300); await ir('alicatados.html#e/toledanos/cricut');   // 7.0: el papel, en Empezar
 
   // Los papeles de la Cricut se eligen en «Empezar»: el marcapáginas de 6 × 20 pide la base larga
   const papelEmp = async (pid, w, h) => { await ir(pid + '/proyecto');
@@ -116,15 +116,16 @@ function leer(s) {
   // 6.5.2 / 6.6 · La misma hoja y el mismo dibujo que la plantilla; al volver a Plantilla, la vista de la izquierda es la del papel
   await papelEmp('alicatados.html#e/damas37', 10, 10);
   ok(/10 × 10 cm/.test(await p.textContent('#cri-medida')), 'Damas 37 en 10 × 10 cm: la pestaña Cricut usa tu papel de «Empezar»');
-  await p.click('[data-pp="plantilla"]'); await p.waitForTimeout(300);
-  ok(await p.isVisible('#vista') && await p.isHidden('#cri-vista'), 'En Plantilla, la vista de la izquierda vuelve a ser la del papel');
+  await ir('alicatados.html#e/damas37/papel'); await p.click('[data-pp="plantilla"]'); await p.waitForTimeout(300);   // 7.0: la plantilla está en Calcar; la Cricut, en su etapa
+  ok(await p.isVisible('#vista') && await p.isHidden('#cri-vista'), 'En Calcar › Plantilla, la vista de la izquierda es la del papel');
   // Estrella suelta (Fez): ahora también, con un papel de la Cricut elegido en «Empezar»
   await ir('estrellas.html#e/fez/proyecto'); await p.click('#pp-cri [data-cri="postal"]'); await p.waitForTimeout(300);
   await ir('estrellas.html#e/fez/cricut');
   ok(await p.isVisible('#cri-tarj') && !(await p.$('#cri-tam')), 'Fez (suelta): pestaña Cricut, sin «Cuánto mosaico»');
   f = await bajar('#cri-svg'); S = leer(f.txt);
   ok(S.segs.length > 30 && S.w <= 114, `Fez: SVG con ${S.segs.length} tramos, ${S.w} mm de ancho`);
-  ok((await p.$$eval('#cm-m [data-v]', x => x.map(e => e.dataset.v))).includes('cricut'), 'Fez: el método «Con Cricut» sale también');
+  await ir('estrellas.html#e/fez/papel'); ok((await p.$$eval('#cm-m [data-v]', x => x.map(e => e.dataset.v))).includes('cricut'), 'Fez: el método «Con Cricut» sale también (en Calcar)');
+  await ir('estrellas.html#e/fez/cricut');
   // Accesibilidad de la pestaña
   ok((await axe('#cri-tarj')).length === 0, 'axe sin avisos en la pestaña Cricut');
   // Portada (Mosaicos): Herramientas › Cricut lleva a la pestaña de un patrón

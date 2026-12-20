@@ -118,7 +118,7 @@ async function axe(p, donde) {
       // 1.9 · Kit de dibujo: zoom en Trazar, Teselar y Colorear y «Mantener la pantalla encendida» en Trazar
       if (tema === 'light' && id === IDS[0] && et !== 'papel' && et !== 'proyecto') {
         await p.goto(URL0 + `#e/${id}/${et}`); await p.waitForTimeout(100);
-        await p.click('#lz [data-z="mas"]'); await p.waitForTimeout(50);
+        await p.evaluate(() => { scrollTo(0, 0); document.querySelectorAll('.lienzo.encogido').forEach(l => l.classList.remove('encogido')); }); await p.waitForTimeout(300); await p.click('#lz [data-z="mas"]'); await p.waitForTimeout(50);   // 6.7: con el dibujo sin encoger await p.waitForTimeout(50);
         const z1 = await p.evaluate(() => ({ a: document.getElementById('lz').classList.contains('ampliado'), t: getComputedStyle(document.getElementById('dib')).transform }));
         await p.click('#lz [data-z="normal"]'); await p.waitForTimeout(50);
         const z2 = await p.evaluate(() => document.getElementById('lz').classList.contains('ampliado'));

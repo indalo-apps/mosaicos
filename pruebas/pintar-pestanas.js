@@ -95,7 +95,7 @@ const AXE = fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
   const pg = await p.evaluate(() => { const t = document.querySelector('.pp-pest').getBoundingClientRect(), l = document.getElementById('lz').getBoundingClientRect(); return { t: Math.round(t.top), lb: Math.round(l.bottom) }; });
   ok(pg.t >= 0 && Math.abs(pg.t - pg.lb) <= 12, `La barra queda pegada bajo el dibujo al bajar (barra a ${pg.t} px, dibujo hasta ${pg.lb})`);
   // y al cambiar de pestaña desde abajo, lo de dentro empieza bajo la barra
-  await p.click('[data-pp="pincel"]'); await p.waitForTimeout(250);
+  await p.click('[data-pp="pincel"]'); await p.waitForTimeout(800);   // 7.0: que acaben el desplazamiento suave y el dibujo encogido
   ok(await p.evaluate(() => { const t = document.querySelector('.pp-pest').getBoundingClientRect().bottom, d = document.getElementById('pp-pincel').getBoundingClientRect().top; return d >= t - 1 && d - t < 40; }), 'Al cambiar de pestaña desde abajo, se ve su principio');
 
   // La pestaña elegida no depende solo del color: negrita y raya gruesa debajo

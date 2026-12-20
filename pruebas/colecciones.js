@@ -270,6 +270,7 @@ for (const f of precache.filter(f => f !== './')) comprobar(fs.existsSync(path.j
   comprobar(await p.isHidden('#porque'), 'Rosetas: el objetivo enseña «¿Por qué?»');
   await p.click('#sig'); await p.waitForTimeout(100);
   comprobar(await p.isVisible('#porque') && (await p.textContent('#porque-txt')).length > 40, 'Rosetas: Málaga no explica el porqué del paso 1');
+  await p.waitForTimeout(900); await p.evaluate(() => scrollTo({ top: 0, behavior: 'instant' })); await p.waitForTimeout(250);   // 7.0: en el móvil, el paso se desplaza bajo el dibujo; se mira la pantalla entera desde arriba
   await axe0(p, 'Rosetas, Trazar con porqué y repaso');
   const rep = await p.$$eval('.repaso a', x => x.map(a => a.getAttribute('href')));
   comprobar(rep.join() === 'index.html#c/tri-hex,index.html#c/estrellas,index.html#glosario', `Rosetas: enlaces de repaso ${rep}`);

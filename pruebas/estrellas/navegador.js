@@ -59,7 +59,7 @@ async function axe(p, donde) {
         if (nd) {
           const dv = await p.evaluate(i => PATS.find(x => x.id === i).div, id), bt = await p.textContent('#como-div');
           if (!bt.includes({ 8: 'ocho', 10: 'diez', 12: 'doce' }[dv] + ' partes')) fallo(`${id}: el botón de dividir no dice en cuántas partes (${bt.trim()})`); else ok++;   // 2.4: las de ocho partes decían «diez»
-          await p.click('#como-div');
+          await p.click('#como-div'); await p.waitForTimeout(900); await p.evaluate(() => scrollTo({ top: 0, behavior: 'instant' })); await p.waitForTimeout(250);   // 7.0: que acabe el desplazamiento suave al paso y se mire desde arriba
           await axe(p, `${id}/dividir (${nombre})`);
           for (let k = 0; k < nd; k++) await p.click('#sig');
           if (!/^Paso 1$/.test((await p.textContent('#paso-t')).trim())) fallo(`${id}: al acabar «Cómo dividir» no vuelve al paso 1`); else ok++;
@@ -68,7 +68,7 @@ async function axe(p, donde) {
         const n = await p.evaluate(i => PATS.find(x => x.id === i).pasos.length, id);
         for (let k = 0; k < n; k++) await p.click('#sig');
         const t = await p.textContent('#paso-t'), s = await p.textContent('#sig');
-        if (!/Terminado/.test(t) || !(LOS_IDS.includes(id) ? /teselar/ : /calcar/).test(s)) fallo(`${id}: al final de Trazar no sale «Terminado» y el siguiente destino (${s})`); else ok++;
+        if (!/Terminado/.test(t) || !(LOS_IDS.includes(id) ? /repetir la pieza/ : /calcar/).test(s)) fallo(`${id}: al final de Trazar no sale «Terminado» y el siguiente destino (${s})`); else ok++;
         // 3.69 · «¿Cómo la quieres terminar?» en El objetivo: con lazo, dos pasos más (dar ancho y entrelazar)
         if (await p.evaluate(i => !!PATS.find(q => q.id === i).cintaTrazado, id) && tema === 'light') {
           for (let k = 0; k < n; k++) await p.click('#ant');
@@ -83,7 +83,7 @@ async function axe(p, donde) {
           await p.locator('#ancho-cinta-r').press('End');
           await p.click('#sig');
           const t2 = await p.textContent('#paso-t'), s2 = await p.textContent('#sig');
-          if (!/Terminado/.test(t2) || !(LOS_IDS.includes(id) ? /teselar/ : /calcar/).test(s2) || await p.locator('#dib .cinta-cruces line').count() !== lazo) fallo(`${id}: el paso de entrelazar no termina el dibujo (${t2})`); else ok++;
+          if (!/Terminado/.test(t2) || !(LOS_IDS.includes(id) ? /repetir la pieza/ : /calcar/).test(s2) || await p.locator('#dib .cinta-cruces line').count() !== lazo) fallo(`${id}: el paso de entrelazar no termina el dibujo (${t2})`); else ok++;
           if (await p.locator('#dib .cinta-ejes g').first().getAttribute('stroke-width') !== (0.04 * await p.evaluate(i => { const q = PATS.find(x => x.id === i); return q.rep ? q.vistaRep / 1.17 : 1; }, id)).toFixed(4)) fallo(`${id}: el ancho no pasa de los ejes al entrelazado`); else ok++;
           if (id === 'fez') await axe(p, `Fez/entrelazado (${nombre})`);
           // 3.71 · Pintar con lazo: piezas de colores y, encima, la cinta entrelazada con su color y su contorno
@@ -106,7 +106,7 @@ async function axe(p, donde) {
       }
       // 2.5 · Kit de dibujo: zoom en Trazar, Teselar y Colorear (botones +, − y «Tamaño normal»)
       if (tema === 'light' && (id === IDS[0] || id === LOS_IDS[0]) && et !== 'papel' && et !== 'proyecto') {
-        await p.evaluate(() => { scrollTo(0, 0); document.querySelectorAll('.lienzo.encogido').forEach(l => l.classList.remove('encogido')); }); await p.waitForTimeout(300); await p.click('#lz [data-z="mas"]'); await p.waitForTimeout(50);   // 6.7: con el dibujo sin encoger await p.waitForTimeout(50);
+        await p.evaluate(() => scrollTo({ top: 0, behavior: 'instant' })); await p.waitForTimeout(300); await p.evaluate(() => { const e = document.querySelector('.lienzo.encogido .enc-b'); if (e) e.click(); }); await p.waitForTimeout(300); await p.evaluate(() => document.querySelector('#lz [data-z="mas"]').click());   /* 7.0: el dibujo sin encoger, con su botón; el toque, sin desplazar la página */ await p.waitForTimeout(50);   // 6.7: con el dibujo sin encoger await p.waitForTimeout(50);
         const z1 = await p.evaluate(() => ({ a: document.getElementById('lz').classList.contains('ampliado'), t: getComputedStyle(document.getElementById('dib')).transform, n: !document.querySelector('#lz [data-z="normal"]').hidden }));
         await p.click('#lz [data-z="normal"]'); await p.waitForTimeout(50);
         const z2 = await p.evaluate(() => ({ a: document.getElementById('lz').classList.contains('ampliado'), t: getComputedStyle(document.getElementById('dib')).transform }));
@@ -119,7 +119,7 @@ async function axe(p, donde) {
         await p.evaluate(() => { const c = document.querySelector('#dib path.cara'); c.dispatchEvent(new MouseEvent('click', { bubbles: true })); const f = (c.getAttribute('fill') || '').toLowerCase(), o = [...document.querySelectorAll('#bandeja-c [data-c]')].find(x => x.dataset.c.toLowerCase() !== f); if (o) o.click(); });   // 6.3: el toque abre la bandeja y se elige el color
         const despues = await p.getAttribute('#dib path.cara', 'fill');
         if (antes === despues) fallo(`${id}: al tocar una pieza no se pinta`); else ok++;
-        await p.click('#desh'); if (await p.getAttribute('#dib path.cara', 'fill') !== antes) fallo(`${id}: Deshacer no devuelve el color`); else ok++;
+        await p.evaluate(() => { const e = document.querySelector('.lienzo.encogido .enc-b'); if (e) e.click(); }); await p.waitForTimeout(300); /* 7.0: el dibujo encogido esconde sus botones; «Agrandar el dibujo» los devuelve */ await p.click('#desh'); if (await p.getAttribute('#dib path.cara', 'fill') !== antes) fallo(`${id}: Deshacer no devuelve el color`); else ok++;
         // 1.3: tocar una paleta pinta toda la estrella; con una carta, todo pasa a sus pinturas
         await p.evaluate(() => { const d = document.getElementById('mas-pal'); if (d) d.open = true; }); await p.click('#paletas button[data-p="1"]');
         const r = await p.evaluate(() => { const f = [...document.querySelectorAll('#dib path.cara')].map(x => x.getAttribute('fill')); return { sin: f.filter(x => x === '#fffdf8').length, n: new Set(f).size }; });

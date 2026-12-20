@@ -39,7 +39,7 @@ function leerPaso() {
   for (const [lengua, locale] of [['es', 'es-ES'], ['en', 'en-US']]) {
     const ctx = await b.newContext({ viewport: { width: 1200, height: 900 }, locale, reducedMotion: 'reduce' });
     const p = await ctx.newPage(); p.on('pageerror', e => errs.push(lengua + ': ' + e.message));
-    await p.goto(URL0 + 'alicatados.html'); await p.waitForTimeout(600);
+    await p.goto(URL0 + 'alicatados.html#e/lazo8/trazar'); await p.waitForTimeout(600);   // 7.0: alicatados.html a secas lleva a la galería de index.html
     const L = await p.evaluate(() => ['lazo8'].concat(ALICATADOS_COL.PRUEBA));
     for (const id of L) {
       for (const met of ['A', 'B']) {
@@ -66,12 +66,12 @@ function leerPaso() {
   // 5.0 · Los de TRAZAR_AQUI: index.html manda su Trazar al motor común, y allí la pestaña Trazar y «‹ Trazar» de Teselar no salen de la página
   { const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, locale: 'es-ES', reducedMotion: 'reduce' }), p = await ctx.newPage();
     p.on('pageerror', e => errs.push('aquí: ' + e.message));
-    await p.goto(URL0 + 'alicatados.html'); await p.waitForTimeout(400);
+    await p.goto(URL0 + 'alicatados.html#e/lazo8/trazar'); await p.waitForTimeout(400);
     for (const id of await p.evaluate(() => TRAZAR_AQUI)) {
       await p.goto(URL0 + 'index.html#a/' + id + '/trazado'); await p.waitForURL(/alicatados\.html#e\/[\w-]+\/trazar$/, { timeout: 5000 }).catch(() => {});
       ok(p.url().endsWith('alicatados.html#e/' + id + '/trazar'), `${id}: index.html manda Trazar a alicatados.html`);
-      await p.waitForSelector('#steph'); await p.click('#et-teselar'); await p.waitForTimeout(300); await p.click('#pie-ant'); await p.waitForTimeout(400);
-      ok(p.url().endsWith('alicatados.html#e/' + id + '/trazar') && await p.isVisible('#dots'), `${id}: «‹ Trazar» de Teselar vuelve al Trazar de esta página`);
+      await p.waitForSelector('#steph'); await p.click('[data-sub="teselar"]'); await p.waitForTimeout(300); await p.click('[data-sub="trazar"]'); await p.waitForTimeout(400);   // 7.0: Repetir la pieza va dentro de Trazar
+      ok(p.url().endsWith('alicatados.html#e/' + id + '/trazar') && await p.isVisible('#dots'), `${id}: «Dibujar la pieza» de Repetir vuelve al Trazar de esta página`);
       ok(await p.evaluate(() => [...document.querySelectorAll('#dots button')].every(b => b.getBoundingClientRect().height >= 44)), `${id}: los botones de los pasos miden 44 px`);
     }
     await ctx.close(); }

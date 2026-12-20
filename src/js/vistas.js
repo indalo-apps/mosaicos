@@ -120,7 +120,7 @@ function alicatados(col){try { sessionStorage.removeItem('mosaicos-recorrido'); 
 // ---- Alicatado (rutas viejas de index.html: llevan a alicatados.html)
 // 3.15: Empezar, Teselar, Calcar y Pintar de los alicatados son ya los del motor común (alicatados.html), como en Estrellas y Rosetas.
 // Aquí queda Trazar (con los pasos del libro, comprobar, entintar y el taller). 3.18: el código de las etapas viejas, borrado.
-const ETAPA_NUEVA={proyecto:'proyecto',teselar:'teselar',imprimir:'papel',colorear:'colorear',obra:'obra'};
+const ETAPA_NUEVA={proyecto:'proyecto',teselar:'teselar',imprimir:'papel',cricut:'cricut',colorear:'colorear',obra:'obra'};
 // 5.0: el Trazar de los alicatados de TRAZAR_AQUI también está ya allí
 window.etapaNueva=(id,etapa)=>{const aqui=etapa==='trazado'&&TRAZAR_AQUI.includes(id);if(!ETAPA_NUEVA[etapa]&&!aqui)return false;const h='alicatados.html#e/'+id+'/'+(aqui?'trazar':ETAPA_NUEVA[etapa]),mapa=origenMapa(id);location.replace(mapa?enlaceDesdeMapa(h,mapa):h);return true;};
 // 3.16: abrir un alicatado sin etapa lleva la primera vez a «1 · Tu papel» (el orden del trabajo en papel); después, a Trazar

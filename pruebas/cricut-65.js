@@ -26,16 +26,16 @@ function leer(s) {
   const axe = async sel => p.evaluate(async ([a, s]) => { if (!window.axe) eval(a); const r = await axe.run(document.querySelector(s), { runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'] }); return r.violations.map(v => v.id + ': ' + v.nodes.length); }, [AXE, sel]);
   await ir('alicatados.html'); await p.evaluate(() => localStorage.clear());
 
-  // El acceso, a la vista en la ficha del patrón (en cualquier etapa)
+  // 7.0 · La Cricut es una etapa (antes, un acceso en la ficha y una pestaña de Calcar)
   await ir('alicatados.html#e/toledanos/trazar');
-  ok(await p.isVisible('.ficha .cri-pill'), 'Ficha del patrón: el acceso «Cricut» se ve (también en Trazar)');
-  await p.click('.ficha .cri-pill'); await p.waitForTimeout(1300);
-  ok(/#e\/toledanos\/papel$/.test(p.url()) && await p.getAttribute('[data-pp="cricut"]', 'aria-selected') === 'true' && await p.isVisible('#cri-tarj'), '«Cricut» abre Calcar en su pestaña');
-  ok((await p.$$eval('.pp-pest [role=tab]', x => x.map(e => e.textContent))).join() === 'Método,Plantilla,Cricut,Comprobar', 'Calcar: Método, Plantilla, Cricut y Comprobar');
-  ok(!!(await p.$('#pp-cricut #marca-tarj')), 'El marcapáginas calado, también en la pestaña Cricut');
+  ok(await p.isVisible('#et-cricut') && !(await p.$('.ficha .cri-pill')), '7.0: la Cricut es una etapa, sin acceso aparte en la ficha');
+  await p.click('#et-cricut'); await p.waitForTimeout(1300);
+  ok(/#e\/toledanos\/cricut$/.test(p.url()) && await p.getAttribute('[data-pp="cricut"]', 'aria-selected') === 'true' && await p.isVisible('#cri-tarj'), 'La etapa «Cricut» abre con la máquina');
+  ok((await p.$$eval('.pp-pest [role=tab]', x => x.map(e => e.textContent))).join() === 'Tu Cricut,Marcapáginas,Fotos', 'Cricut: Tu Cricut, Marcapáginas y Fotos');
+  ok(!!(await p.$('#pp-marca #marca-tarj')), 'El marcapáginas calado, en su pestaña');
   // 6.6 · La pestaña parte siempre de tu papel de «Empezar»: un A4 no cabe en la Joy y lo avisa, con los papeles de la Cricut a mano
   ok(!(await p.$('#cri-f')) && !(await p.$('#cri-tam')) && !(await p.$('#cri-lazo')), '6.6: sin formatos, «Cuánto mosaico» ni lazo propios en la pestaña');
-  ok(/no cabe/.test(await p.textContent('#cri-aviso')) && await p.isVisible('#cri-pp'), 'Con un A4 de «Empezar»: avisa de que no cabe y ofrece los papeles de la Cricut');
+  ok(/no cabe/.test(await p.textContent('#cri-nocabe')) && await p.isVisible('#cri-pp'), 'Con un A4 de «Empezar»: avisa de que no cabe y ofrece los papeles de la Cricut');
   ok(await p.isVisible('#cri-vista') && await p.isHidden('#vista'), 'El dibujo grande es el de la máquina (la plantilla de Calcar, oculta)');
   await p.click('#cri-pp [data-cri="postal"]'); await p.waitForTimeout(1300);
   ok(/10,5 × 14,8 cm/.test(await p.textContent('#cri-medida')) && /10,5 × 14,8/.test(await p.textContent('#cri-papel')), 'Al elegir la postal, tu papel de «Empezar» pasa a 10,5 × 14,8 cm');
@@ -59,7 +59,8 @@ function leer(s) {
   await ir('alicatados.html#e/toledanos/cricut');
 
   // Papel negro con rotulador fino: aviso; con foil, sin aviso y capa «1-foil»
-  await p.check('#cri-osc'); await p.waitForTimeout(300);
+  await ir('alicatados.html#e/toledanos/proyecto'); await p.click('#pap-col [data-v="negro"]'); await p.waitForTimeout(300);   // 7.0: el papel negro se elige en Empezar
+  await ir('alicatados.html#e/toledanos/cricut');
   await p.click('#cri-h [data-v="r04"]'); await p.waitForTimeout(300);
   ok(/papel negro/.test(await p.textContent('#cri-aviso')), 'Papel negro con rotulador fino: avisa de que no se ve');
   await p.click('#cri-h [data-v="foil"]'); await p.waitForTimeout(300);
@@ -71,7 +72,7 @@ function leer(s) {
   await p.check('#cri-herrs [data-h="foil"]'); await p.waitForTimeout(200);
   ok(!/no la tienes marcada/.test(await p.textContent('#cri-aviso') || ''), 'Al marcarla, el aviso se va');
   ok(await p.evaluate(() => JSON.parse(localStorage.getItem('mosaicos-cricut-v1')).herr.foil === 1), '«Tu Cricut» se guarda para todas las colecciones');
-  await p.uncheck('#cri-osc');
+  await ir('alicatados.html#e/toledanos/proyecto'); await p.click('#pap-col [data-v="blanco"]'); await p.waitForTimeout(300); await ir('alicatados.html#e/toledanos/cricut');   // 7.0: el papel, en Empezar
 
   // Los papeles de la Cricut se eligen en «Empezar»: el marcapáginas de 6 × 20 pide la base larga
   const papelEmp = async (pid, w, h) => { await ir(pid + '/proyecto');
@@ -115,15 +116,16 @@ function leer(s) {
   // 6.5.2 / 6.6 · La misma hoja y el mismo dibujo que la plantilla; al volver a Plantilla, la vista de la izquierda es la del papel
   await papelEmp('alicatados.html#e/damas37', 10, 10);
   ok(/10 × 10 cm/.test(await p.textContent('#cri-medida')), 'Damas 37 en 10 × 10 cm: la pestaña Cricut usa tu papel de «Empezar»');
-  await p.click('[data-pp="plantilla"]'); await p.waitForTimeout(300);
-  ok(await p.isVisible('#vista') && await p.isHidden('#cri-vista'), 'En Plantilla, la vista de la izquierda vuelve a ser la del papel');
+  await ir('alicatados.html#e/damas37/papel'); await p.click('[data-pp="plantilla"]'); await p.waitForTimeout(300);   // 7.0: la plantilla está en Calcar; la Cricut, en su etapa
+  ok(await p.isVisible('#vista') && await p.isHidden('#cri-vista'), 'En Calcar › Plantilla, la vista de la izquierda es la del papel');
   // Estrella suelta (Fez): ahora también, con un papel de la Cricut elegido en «Empezar»
   await ir('estrellas.html#e/fez/proyecto'); await p.click('#pp-cri [data-cri="postal"]'); await p.waitForTimeout(300);
   await ir('estrellas.html#e/fez/cricut');
   ok(await p.isVisible('#cri-tarj') && !(await p.$('#cri-tam')), 'Fez (suelta): pestaña Cricut, sin «Cuánto mosaico»');
   f = await bajar('#cri-svg'); S = leer(f.txt);
   ok(S.segs.length > 30 && S.w <= 114, `Fez: SVG con ${S.segs.length} tramos, ${S.w} mm de ancho`);
-  ok((await p.$$eval('#cm-m [data-v]', x => x.map(e => e.dataset.v))).includes('cricut'), 'Fez: el método «Con Cricut» sale también');
+  await ir('estrellas.html#e/fez/papel'); ok((await p.$$eval('#cm-m [data-v]', x => x.map(e => e.dataset.v))).includes('cricut'), 'Fez: el método «Con Cricut» sale también (en Calcar)');
+  await ir('estrellas.html#e/fez/cricut');
   // Accesibilidad de la pestaña
   ok((await axe('#cri-tarj')).length === 0, 'axe sin avisos en la pestaña Cricut');
   // Portada (Mosaicos): Herramientas › Cricut lleva a la pestaña de un patrón

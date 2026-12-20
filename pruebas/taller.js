@@ -34,8 +34,10 @@ let mal=0,bien=0;const ok=(c,msg)=>{if(c)bien++;else{mal++;console.log('  ✗',m
     const N=await pg.evaluate(()=>LIBRO.PATS.toledanos.pasos.length);
     for(let i=0;i<N;i++){await pg.locator('#sig').click();await pg.waitForTimeout(120);}
     ok(await pg.locator('#fila-hecho').isVisible(),`${loc}: en el último paso sale «Lo he dibujado en papel»`);
-    ok((await H()).t,`${loc}: llegar al último paso marca el trazado completo`);
-    await pg.locator('#hecho-papel').check();
+    ok(!(await H()).t,`${loc}: llegar al último paso no marca Trazar sola (7.0)`);
+    await pg.locator('#hecho-papel').check();await pg.waitForTimeout(150);
+    ok((await H()).t,`${loc}: la casilla del último paso marca el trazado completo (7.0)`);
+    await ir('#a/toledanos/imprimir');await pg.locator('#pie-hecho').check();await pg.waitForTimeout(150);   // 7.0: Calcar se marca en su etapa
     await ir('#inicio');await ir('#a/toledanos/trazado');
     ok(await pg.locator('[data-et="trazar"].hecha').count()===1&&await pg.locator('[data-et="papel"].hecha').count()===1,`${loc}: las etapas marcan Trazar y Calcar (en papel) como hechas`);
     await ir('#alicatados');
@@ -44,10 +46,10 @@ let mal=0,bien=0;const ok=(c,msg)=>{if(c)bien++;else{mal++;console.log('  ✗',m
     ok(await pg.locator('[data-pat="toledanos"] .pat-hecho svg').count()===2,`${loc}: cada marca lleva su icono`);
     ok(await pg.locator('.pat-hecho').count()===1,`${loc}: solo se marca el alicatado trabajado`);
     if(CAP)await pg.screenshot({path:`${CAP}/taller_${loc}_galeria.png`});
-    await ir('#mis');ok(await pg.evaluate(en=>[...document.querySelectorAll('#lista-mis .mis-et .h')].some(x=>x.textContent.includes(en?'On paper':'En papel')),EN),/* 4.1: la etapa «En papel», con ✓ */`${loc}: Mis dibujos recoge lo dibujado en papel`);
+    await ir('#mis');ok(await pg.evaluate(en=>document.querySelector('#lista-mis').textContent.includes(en?'Transfer':'Calcar'),EN),/* 4.1: la etapa «En papel», con ✓ */`${loc}: Mis dibujos recoge lo dibujado en papel`);
     await ir('#inicio');ok((await pg.locator('#n-alcazar').innerText()).includes(EN?'1 on paper':'1 en papel'),`${loc}: Inicio cuenta los dibujados en papel`);
-    await ir('#a/toledanos/trazado');await pg.evaluate(n=>document.querySelector(`[data-step="${n}"]`).click(),N);await pg.waitForTimeout(150);await pg.locator('#hecho-papel').uncheck();
-    ok(!(await H()).p,`${loc}: la casilla se puede quitar`);
+    await ir('#a/toledanos/trazado');await pg.evaluate(n=>document.querySelector(`[data-step="${n}"]`).click(),N);await pg.waitForTimeout(150);await pg.locator('#hecho-papel').uncheck();await pg.waitForTimeout(150);
+    ok(!(await H()).t,`${loc}: la casilla se puede quitar`);
     // ---- Pantalla encendida (en index.html, en las construcciones de «Aprender a trazar»)
     await ir('#c/tri-lado');
     const puede=await pg.evaluate(()=>'wakeLock' in navigator);
@@ -83,7 +85,8 @@ let mal=0,bien=0;const ok=(c,msg)=>{if(c)bien++;else{mal++;console.log('  ✗',m
       ok(await pg.locator('#tinta-panel').isHidden()&&await pg.locator('#tinta-on').getAttribute('aria-pressed')==='false',`${loc}: ${id} · al cambiar de paso se vuelve al trazado`);}
     if(CAP){await ir('#a/barca/trazado');await pg.locator('#tinta-on').click();await pg.waitForTimeout(400);await pg.screenshot({path:`${CAP}/taller_${loc}_tinta.png`,fullPage:true});}
     // ---- Recorrido
-    await pg.evaluate(()=>localStorage.removeItem('mosaicos-hecho-v1'));await ir('#inicio');await pg.reload();await pg.waitForTimeout(300);
+    await pg.evaluate(()=>{localStorage.removeItem('mosaicos-hecho-v1');localStorage.removeItem('mosaicos-colecciones-v1');localStorage.removeItem('laceria-ultimo-v1');});await ir('#inicio');   /* 7.0: con un dibujo empezado, la portada cambia «Empieza aquí» por «Seguir» */
+await pg.reload();await pg.waitForTimeout(300);
     ok(await pg.locator('#v-inicio a[href="#recorrido"]').isVisible(),`${loc}: Inicio lleva al recorrido`);
     await ir('#recorrido');
     const reco=await pg.evaluate(()=>({n:document.querySelectorAll('#lista-recorrido>li').length,sig:[...document.querySelectorAll('#lista-recorrido>li')].findIndex(l=>l.classList.contains('sig')),

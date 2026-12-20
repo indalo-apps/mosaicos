@@ -623,7 +623,7 @@ DIBUJO.colorear = function (o) {
   $('mias-dib').onclick = () => { const M = mias(); lista().forEach(e => M.add(e.c[3].toLowerCase())); ponMias([...M]); anunciar('Marcadas las pinturas de este dibujo.'); };
   $('caja-ir').onclick = () => {
     if (typeof abrirDlg !== 'function' || !$('aj-caja')) return;
-    abrirDlg('dlg-ajustes'); const g = $('aj-caja'); g.closest('.grupo').scrollIntoView({ block: 'start' });
+    abrirDlg('dlg-ajustes'); const g = $('aj-caja'), dt = g.closest('details'); if (dt) dt.open = true; g.closest('.grupo').scrollIntoView({ block: 'start' });   // 6.7: Ajustes plegado
     const b = g.querySelector('#caja-cartas button[aria-pressed="true"]') || g.querySelector('button'); if (b) b.focus();
   };
   $('mias-solo').onchange = e => { prefs.soloMias = e.target.checked; guardar(); listaPaletas(); muestras(); };

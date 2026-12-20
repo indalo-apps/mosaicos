@@ -34,7 +34,7 @@ let mal = 0; const ok = (c, t) => { console.log((c ? '✓ ' : '✗ ') + t); if (
 
   // 2 · Etapas hechas con ✓ (forma, no color) y nombre para el lector de pantalla
   ok(await p.evaluate(() => { const t = document.querySelector('.etapas [data-et="proyecto"]'); return t.classList.contains('hecha') && t.querySelector('.n').textContent === '✓' && /\(hecha\)/.test(t.textContent); }), '«Tu papel» lleva ✓ cuando ya hay plan');
-  ok(await p.evaluate(() => { const t = document.querySelector('.etapas [data-et="papel"]'); return !t.classList.contains('hecha') && t.querySelector('.n').textContent === '4'; }), '«Calcar», sin hacer, sigue con su número');
+  ok(await p.evaluate(() => { const t = document.querySelector('.etapas [data-et="papel"]'); return !t.classList.contains('hecha') && t.querySelector('.n').textContent === '3'; }), '«Calcar», sin hacer, sigue con su número (7.0: la 3)');
   await p.evaluate(() => localStorage.setItem('mosaicos-hecho-v1', JSON.stringify({ toledanos: { t: 1 } })));
   await ir('alicatados.html#e/toledanos/trazar');   // 5.0: Trazar de los alicatados, en el motor común
   ok(await p.evaluate(() => { const t = document.querySelector('.etapas [data-et="trazar"]'); return t.classList.contains('hecha') && t.querySelector('.n').textContent === '✓'; }), 'Trazar (Mosaicos) lleva ✓ con el trazado completo');

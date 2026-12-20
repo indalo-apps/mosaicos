@@ -75,7 +75,7 @@ let ok = 0, mal = 0; const comp = (c, m) => c ? ok++ : (mal++, console.log('✗ 
   }
   // Patrones sin repeticiones en horizontal y vertical (como periodos() de la app): hoy no hay ninguno en las tres colecciones
   for (const pg of ['alicatados.html', 'estrellas.html', 'rosetas.html']) {
-    await p.goto(U + pg); await p.waitForTimeout(600);
+    await p.goto(U + pg + (pg === 'alicatados.html' ? '#e/zaguan/trazar' : '')); await p.waitForTimeout(600);   // 6.7: la lista de alicatados.html está en la portada
     const r = await p.evaluate(() => { const sin = [], lista = Array.isArray(PATS) ? PATS : Object.values(PATS); let n = 0;
       for (const pat of lista) { if (!pat.rep) continue; n++; let Tx = 0, Ty = 0;
         for (const d of CARAS.desplazamientos(pat, 8 * Math.max(GEO.len(pat.rep.v1), GEO.len(pat.rep.v2 || pat.rep.v1)) + 4)) {

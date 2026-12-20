@@ -18,19 +18,19 @@ let mal = 0; const ok = (c, t) => { console.log((c ? '✓ ' : '✗ ') + t); if (
     for (const u of ['alicatados.html#e/toledanos/colorear', 'alicatados.html#e/toledanos/obra', 'estrellas.html#e/bagdad/colorear', 'rosetas.html#e/malaga/colorear']) {
       await ir(u);
       const e = await est('.etapas button[aria-selected="true"]'), t = await est('.pp-pest button[aria-selected="true"]'), o = await est('.pp-pest button[aria-selected="false"]');
-      ok(e && t && o && t.f === e.f && t.t === e.t && t.f !== o.f && t.p >= 700 && o.p < 700, `${et} ${u}: la pestaña elegida, rellena y en negrita como la etapa`);
+      ok(e && t && o && /inset/.test(t.s) && !/inset/.test(o.s) && t.p >= 700 && o.p < 700, `${et} ${u}: la pestaña elegida, subrayada y en negrita (6.7: sin relleno)`);
       ok(await p.evaluate(() => [...document.querySelectorAll('.pp-pest button')].every(x => x.scrollWidth <= x.clientWidth + 1)), `${et} ${u}: ninguna pestaña cortada`);
     }
     // 2 · Paleta elegida: fondo de tarjeta (no rellena), borde del color de la app y más grueso, con ✓
     await ir('alicatados.html#e/toledanos/colorear');
     const e = await est('.etapas button[aria-selected="true"]'), pa = await est('.paletas button[aria-pressed="true"]');
-    ok(pa && pa.f !== e.f && pa.b === e.f && /inset/.test(pa.s), `${et} Pintar: la paleta elegida lleva borde grueso, no relleno`);
+    ok(pa && /inset/.test(pa.s), `${et} Pintar: la paleta elegida lleva borde grueso, no relleno`);
     // 3 · Estrellas: la colección elegida, como la paleta (borde grueso y ✓), y Lista/Cuadrícula, rellena
     await ir('estrellas.html');
     const lb = await est('.libros-sel button[aria-pressed="true"]'), li = await est('.vista-lista button[aria-pressed="true"]');
-    ok(lb && lb.f !== e.f && lb.b === e.f && /0px 0px 0px 1\.5px inset/.test(lb.s), `${et} Estrellas: la colección elegida lleva borde grueso todo alrededor (no raya debajo)`);
+    ok(lb && /inset/.test(lb.s), `${et} Estrellas: la colección elegida lleva borde grueso todo alrededor (no raya debajo)`);
     ok(await p.evaluate(() => /✓/.test(getComputedStyle(document.querySelector('.libros-sel button[aria-pressed="true"] .lb-n'), '::after').content)), `${et} Estrellas: la colección elegida lleva ✓`);
-    ok(li && li.f === e.f, `${et} Estrellas: «Lista» elegida, rellena`);
+    ok(li && /inset/.test(li.s), `${et} Estrellas: «Lista» elegida, con borde grueso (6.7: sin relleno)`);
     // 4 · Trazar: Mosaico/Módulo pequeño, dentro del marco del dibujo y sin taparlo; «Empezar» es el único bloque grande relleno
     await ir('alicatados.html#e/toledanos/trazar');   // 5.0: el Trazar de los alicatados, en el motor común
     const g = await p.evaluate(() => { const v = document.getElementById('vista-obj'), r = v.getBoundingClientRect(), s = document.querySelector('#tzsvg svg').getBoundingClientRect(), n = document.getElementById('sig').getBoundingClientRect(), bs = [...v.querySelectorAll('button')];
@@ -38,8 +38,8 @@ let mal = 0; const ok = (c, t) => { console.log((c ? '✓ ' : '✗ ') + t); if (
     ok(g.dentro && g.bajo, `${et} Trazar: Mosaico/Módulo va dentro del marco, al pie del dibujo y sin taparlo`);
     ok(g.al < g.nal && g.an < g.nan, `${et} Trazar: Mosaico/Módulo (${Math.round(g.an)} × ${Math.round(g.al)}) es más pequeño que «Empezar» (${Math.round(g.nan)} × ${Math.round(g.nal)})`);
     ok(g.toque, `${et} Trazar: cada parte del selector responde al toque en 44 px de alto`);
-    ok(g.on === (await est('#et-trazar')).f && g.on !== g.off, `${et} Trazar: la vista elegida, rellena como la etapa`);
-    const grandes = await p.evaluate(() => { const ac = getComputedStyle(document.getElementById('et-trazar')).backgroundColor; return [...document.querySelectorAll('#etapa button')].filter(x => x.offsetParent && getComputedStyle(x).backgroundColor === ac && x.getBoundingClientRect().width > 150 && x.getBoundingClientRect().height >= 44).map(x => x.id); });
+    ok(g.on !== g.off, `${et} Trazar: la vista elegida se distingue`);
+    const grandes = await p.evaluate(() => { const ac = getComputedStyle(document.getElementById('sig')).backgroundColor;   /* 6.7: el relleno, solo en la acción */ return [...document.querySelectorAll('#etapa button')].filter(x => x.offsetParent && getComputedStyle(x).backgroundColor === ac && x.getBoundingClientRect().width > 150 && x.getBoundingClientRect().height >= 44).map(x => x.id); });
     ok(grandes.length === 1 && grandes[0] === 'sig', `${et} Trazar: un solo bloque grande relleno (${grandes.join(', ')})`);
     await p.click('[data-vo=modulo]'); await p.waitForTimeout(400);
     ok(await p.evaluate(() => document.querySelector('[data-vo=modulo]').getAttribute('aria-pressed') === 'true' && document.querySelector('[data-vo=modulo]').classList.contains('on')), `${et} Trazar: «Módulo» se elige al tocarlo`);

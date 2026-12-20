@@ -292,6 +292,7 @@
     const lazo = lazoSuelto(pat) ? (() => { const { rib, out } = cintaColores(pat, cols, L), ancho = Math.max(.045, (PP(pat.id).anchoCinta ?? ANCHO_CINTA.inicial) / 100); return `<g class="lazo-pintado" pointer-events="none" style="--d-tinta:${out};--d-fondo:${rib}">${dibujarCinta(geoCinta(pat), ancho, true, true)}</g>`; })() : '';
     return `<rect x="-1.17" y="-1.17" width="2.34" height="2.34" fill="none"/>` + caras.map((c, i) => pieza(i, c)).join('') + (lazo || `<g style="--d-tinta:${L[1]}">${tintaFinal(pat)}</g>`) + (pat.marco === 'hexagono' ? '' : bordeSVG(pat, `fill="none" stroke="${L[1]}" stroke-width="1.5" vector-effect="non-scaling-stroke"`));
   }
+  const pintarEntero = new Set();   // 6.7: dibujos en los que se ha pedido «Ver el papel entero» en Pintar
   function colorear(pat) {
     if (suelto(pat)) return colorearSuelto(pat);
     const st = PP(pat.id), { caras, ngrupos } = CARAS.calcular(pat), H = pat.vistaRep;
@@ -300,7 +301,22 @@
     if (ngrupos === 1 && !st.regla) st.regla = 'vecinas';
     // Teclado: las flechas llevan a la pieza de al lado en esa dirección (una copia concreta, la «aquí»)
     const centro = c => GEO.P(c.v.reduce((s, p) => s + p.x, 0) / c.v.length, c.v.reduce((s, p) => s + p.y, 0) / c.v.length);
-    const CO = corteObra(pat), CEN = caras.map(centro), Rc = !CO && recorte(pat), DV = CARAS.desplazamientos(pat, (CO ? CO.h : H) * 1.5 + 1.5 + alcRep(pat));
+    let CO = corteObra(pat); const CEN = caras.map(centro), Rc = !CO && recorte(pat);
+    // 6.7 · Con un papel grande y piezas pequeñas (A3 con piezas de 1 cm: unas 60.000 formas), Pintar iba muy lento. Si pasan de
+    // unas 6.000 formas, se pinta el centro de tu papel (las piezas son todas iguales: el color vale para todas) y se avisa,
+    // con «Ver el papel entero» para quien lo quiera igualmente.
+    let parte = null; coPintar = null;
+    if (CO && CO.tipo === 'papel' && CO.M && CO.M.t && CO.M.t.modo !== 'mos' && !pintarEntero.has(pat.id)) {
+      const D0 = CARAS.desplazamientos(pat, CO.h * 1.5 + 1.5 + alcRep(pat)), nCop = D0.filter(d => CO.dentro(d)).length, formas = nCop * caras.length, LIM = 6000;
+      if (formas > LIM) {
+        const k = Math.sqrt(LIM / formas), cx = (CO.caja[0] + CO.caja[1]) / 2, cy = (CO.caja[2] + CO.caja[3]) / 2;
+        const pol = CO.polys.map(P => P.map(q => GEO.P(cx + (q.x - cx) * k, cy + (q.y - cy) * k))), pts = pol.flat(), g = CO.g;
+        parte = { total: nCop, aqui: Math.round(nCop * k * k) };
+        CO = Object.assign({}, CO, { polys: pol, v: pol[0], caja: cajaPts(pts), h: Math.max(...pts.map(p => Math.hypot(p.x, p.y))) + 1, dentro: p => { const q = girar(p, g); return pol.some(P => dentroPoli(q, P)); } });
+        coPintar = { id: pat.id, CO };
+      }
+    }
+    const DV = CARAS.desplazamientos(pat, (CO ? CO.h : H) * 1.5 + 1.5 + alcRep(pat));
     // Con el recorte en rombo, solo se va a las figuras de dentro
     const gC = CO ? CO.g : giroDe(pat), cajaR = Rc && (gC ? cajaPts(Rc.lista.flatMap(t => t.v.map(q => girar(q, gC)))) : Rc.caja);
     const kR = (i, d) => i + '|' + f(d.x) + ',' + f(d.y), SR = Rc && new Set(Rc.lista.map(t => kR(t.i, t.d))), dentroR = (i, d) => CO ? CO.dentro(GEO.add(CEN[i], d)) : !Rc || SR.has(kR(i, d));
@@ -335,7 +351,8 @@
       nav, otroColor: !!COL.otroColor, vecinas: PVm, alPintar: () => pintarTandas(st, PVm || VECINAS.deLados(caras)), propias: pat.propias, tituloPropias: 'Colores del alicatado', tituloOriginal: 'Como el original', tituloVariantes: 'Variantes de este alicatado', reserva: cintaDoble(pat),
       mini: cols => `<svg viewBox="${vbP(H * 0.7)}" aria-hidden="true" focusable="false">${svgColor(pat, cols, st.lineas, -1, H * 0.7)}</svg>`
     });
-    materia(pat, () => ({ cuerpo: svgColor(pat, st.colores, st.lineas, -1, H), vb: vbP(H) }));
+    if (parte) { const pn = $('etapa').querySelector('.panel'); if (pn) { pn.insertAdjacentHTML('afterbegin', `<p class="aviso pt-parte" id="pt-parte">${tx(`Tu papel tiene unas ${parte.total} piezas: aquí se ve el centro (unas ${parte.aqui}), para que vaya rápido. Los colores valen para todas.`, `Your paper has about ${parte.total} tiles: the centre is shown here (about ${parte.aqui}) so it stays fast. The colours apply to all.`)} <button type="button" class="linkbtn" id="pt-entero">${tx('Ver el papel entero', 'Show the whole sheet')}</button></p>`); $('pt-entero').onclick = () => { pintarEntero.add(pat.id); verEstrella(pat, 'colorear'); }; } }
+    materia(pat, () => { const g0 = coPintar; coPintar = null; try { return { cuerpo: svgColor(pat, st.colores, st.lineas, -1, H), vb: g0 ? vbCaja([corteObra(pat).caja[0] - 0.05, corteObra(pat).caja[1] + 0.05, corteObra(pat).caja[2] - 0.05, corteObra(pat).caja[3] + 0.05]) : vbP(H) }; } finally { coPintar = g0; } });   // 6.7: la imagen, del papel entero
     cintaEnlazar(pat, st, () => api.pintar());
     if (nRefl) { $('refl-osc').checked = !!st.reflOscuro; $('refl-osc').onchange = e => { st.reflOscuro = e.target.checked; guardar(); api.pintar(); }; }
     consejosPintar(st, PVm || VECINAS.deLados(caras), pat); empezarConColor(st); botonGrises(); botonNumeros(); ayudaRedondos();

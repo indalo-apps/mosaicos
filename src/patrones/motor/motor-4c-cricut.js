@@ -216,6 +216,7 @@
       <label class="fila mt"><input type="checkbox" id="cri-marco"> ${tx('Con marco por el margen (al llenar la hoja)', 'With a frame along the margin (when filling the sheet)')}</label>`;
     const lazo0 = !suelto(pat) && cintaDoble(pat) ? `<label class="fila mt"><input type="checkbox" id="cri-lazo"> ${tx('Lazo: los dos bordes de la cinta, entrelazados', 'Interlace: both edges of the band, woven')}</label>` : '';
     return `<section class="tarj" data-m="calcar" id="cri-tarj"><h2 style="margin-top:0">${tx('Con tu Cricut', 'With your Cricut')}</h2>
+        <div class="aviso cri-nocabe" id="cri-nocabe" role="status" hidden></div>
         <p class="muted" style="margin:0">${tx('La máquina dibuja el mosaico con rotulador o con foil en una postal, una tarjeta o un marcapáginas, del tamaño justo para tu base; luego lo pintas a mano. El archivo lleva las rectas enteras, los trazos en orden y una capa por operación.', 'The machine draws the pattern with a pen or foil on a postcard, a card or a bookmark, sized for your mat; then you paint it by hand. The file has whole straight lines, strokes in order and one layer per operation.')}</p>
         <details class="plegable mt" id="cri-mia"><summary><h3 style="margin:0">${tx('Tu Cricut', 'Your Cricut')}: <span id="cri-mia-r"></span></h3></summary>
           <p style="margin:10px 0 4px" id="cri-maq-l">${tx('Máquina', 'Machine')}</p><div class="ops" role="group" aria-labelledby="cri-maq-l" id="cri-maq">${Object.entries(CRI_MAQ).map(([k, q]) => `<button data-v="${k}">${q.n}</button>`).join('')}</div>
@@ -234,7 +235,7 @@
         <p class="aviso" id="cri-aviso" role="status" hidden></p>
         <div class="ops mt"><button class="prim" id="cri-svg">${tx('Descargar el SVG para Design Space', 'Download the SVG for Design Space')}</button><button id="cri-orden">${tx('Ver el orden de los trazos', 'Show the stroke order')}</button><button id="cri-prueba">${tx('Prueba de escala (5 cm)', 'Scale test (5 cm)')}</button></div>
         <p class="muted" id="cri-msg" role="status" style="margin:6px 0 0"></p>
-        <h3>${tx('En Design Space', 'In Design Space')}</h3><ol class="cri-pasos" id="cri-pasos"></ol>
+        <h3 id="cri-pasos-h">${tx('En Design Space', 'In Design Space')}</h3><ol class="cri-pasos" id="cri-pasos"></ol>
       </section>`;
   }
   const CRI_PRUEBA = `<svg xmlns="http://www.w3.org/2000/svg" width="50mm" height="50mm" viewBox="0 0 50 50"><title>Mosaicos · prueba de escala para Cricut · el cuadrado mide 5 × 5 cm</title><g id="0-contorno-5cm"><path d="M0,0H50V50H0Z" fill="none" stroke="#000000" stroke-width="0.2"/></g><g id="1-dibujo"><path d="M5,5L45,5M5,9L9,9M9,9L13,9M13,9L17,9M17,9L21,9M21,9L25,9M25,9L29,9M29,9L33,9M33,9L37,9M37,9L41,9M41,9L45,9M6,15L6,23M6.5,15L6.5,23M14,15L14,23M14.75,15L14.75,23M22,15L22,23M23,15L23,23M30,15L30,23M31.5,15L31.5,23M38,15L38,23M40,15L40,23M34,37L25,46L16,37L25,28ZM31.36,43.36L18.64,43.36L18.64,30.64L31.36,30.64Z" fill="none" stroke="#1f3a5f" stroke-width="0.4" stroke-linecap="round"/></g></svg>`;
@@ -243,7 +244,7 @@
   function criLienzo() {
     const v = $('vista'); if (!v) return;
     let c = $('cri-vista'); if (!c) { v.insertAdjacentHTML('afterend', '<div class="cri-vista cri-izq" id="cri-vista" hidden></div>'); c = $('cri-vista'); }
-    const p = $('pp-cricut'), on = !!$('cri-tarj') && (p ? !p.hidden : false);
+    const p = $('pp-cricut'), on = !!$('cri-tarj') && (p ? !p.hidden : false) && !!$('et-cricut') && $('et-cricut').getAttribute('aria-selected') === 'true';   // 7.0: en su etapa
     c.hidden = !on; v.hidden = on;
   }
   document.addEventListener('mosaicos-pestana', criLienzo);
@@ -264,6 +265,8 @@
       $('cri-mia-r').textContent = `${Q.n} · ${CRI_HERR.filter(h => (o.herr || {})[h[0]]).map(h => tx(...h[2]).split(' (')[0]).join(', ') || tx('sin herramientas marcadas', 'no tools ticked')}`;
       $('cri-hoja').checked = !!o.hoja; $('cri-osc').checked = !!o.oscuro;
       { const M0 = medidas(pat), conLazo = !suelto(pat) && cintaDoble(pat); $('cri-papel').textContent = `${nombrePapel(M0)} · ${tamTxt(pat, M0.R, tx('radio de la pieza ', 'tile radius '))}`.replace(/^papel de /, ''); $('cri-lazo-f').hidden = !conLazo; if (conLazo) $('cri-lazo-t').textContent = st.acabado === 'lazo' ? tx('Lazo: los dos bordes de la cinta, entrelazados', 'Interlace: both edges of the strap, woven') : tx('Alicatado: el eje de la cinta', 'Tilework: the axis of the strap'); }
+      { o.oscuro = papelDe(pat) === 'negro' ? 1 : 0;   // 7.0: el papel, de Empezar (la herramienta se cambia allí al elegir línea dorada o blanca)
+        const f = $('cri-osc') && $('cri-osc').closest('label'); if (f) f.hidden = true; }
       K = criCalcular(pat, o);
       const avisos = [];
       if (!K.ok) { $('cri-vista').innerHTML = ''; criLienzo(); $('cri-medida').textContent = tx('El margen es demasiado grande para esta hoja.', 'The margin is too large for this sheet.'); $('cri-datos').innerHTML = ''; $('cri-svg').disabled = true; $('cri-aviso').hidden = true; return; }
@@ -276,14 +279,20 @@
         [tx('Trazos (veces que baja la punta)', 'Strokes (times the tip goes down)'), `${K.trazos}${K.crudo > K.trazos ? tx(` (sin juntar serían ${K.crudo})`, ` (${K.crudo} without joining)`) : ''}`],
         [tx('Línea dibujada', 'Line drawn'), `${n1(K.tinta / 100)} m`], [tx('Base', 'Mat'), K.base.cabe ? K.base.b ? tx(...K.base.b[3]) : tx('Sin base (material Smart)', 'No mat (Smart material)') : '—']]
         .map(([a, b]) => `<li><span>${a}</span><b>${b}</b></li>`).join('');
-      if (!K.base.cabe) avisos.push(tx(`Tu papel de «Empezar» (${cmTxt(K.Fm.w, K.Fm.h)}) no cabe: tu máquina dibuja como mucho ${n1(K.base.ancho)} cm de ancho. Elige en «Empezar» un papel para la Cricut, o uno de estos:`, `Your paper from «Start» (${cmTxt(K.Fm.w, K.Fm.h)}) does not fit: your machine draws at most ${n1(K.base.ancho)} cm wide. Choose a Cricut paper in «Start», or one of these:`));
-      else if (K.base.b && !K.base.tienes) avisos.push(tx(`Para esto hace falta la ${tx(...K.base.b[3]).replace(/^Base/, 'base')}, que no tienes marcada en «Tu Cricut».`, `This needs the ${tx(...K.base.b[3])}, which is not ticked in “Your Cricut”.`));
+      // 6.7 · Si tu papel no cabe, el aviso va arriba, con los papeles de la Cricut; sin «Debe medir», datos ni pasos (que daban por bueno
+      // un A4 en la Joy) y la descarga queda como «Descargar de todos modos»
+      const noCabe = !K.base.cabe;
+      $('cri-nocabe').hidden = !noCabe;
+      $('cri-nocabe').innerHTML = noCabe ? `<span>${esc(tx(`Tu papel de «Empezar» (${cmTxt(K.Fm.w, K.Fm.h)}) no cabe en tu Cricut: dibuja como mucho ${n1(K.base.ancho)} cm de ancho. Elige un papel para la Cricut:`, `Your paper from «Start» (${cmTxt(K.Fm.w, K.Fm.h)}) does not fit your Cricut: it draws at most ${n1(K.base.ancho)} cm wide. Choose a Cricut paper:`))}</span><span class="ops mt" id="cri-pp" role="group" aria-label="${tx('Papeles para la Cricut', 'Papers for the Cricut')}">${PAPELES_CRI.map(([k, , , , n]) => `<button type="button" data-cri="${k}">${tx(...n)}</button>`).join('')}</span>` : '';
+      ['cri-medida', 'cri-datos', 'cri-pasos', 'cri-pasos-h'].forEach(id => { const e = $(id); if (e) e.hidden = noCabe; });
+      $('cri-svg').classList.toggle('prim', !noCabe); $('cri-svg').textContent = noCabe ? tx('Descargar de todos modos', 'Download anyway') : tx('Descargar el SVG para Design Space', 'Download the SVG for Design Space');
+      if (!noCabe && K.base.b && !K.base.tienes) avisos.push(tx(`Para esto hace falta la ${tx(...K.base.b[3]).replace(/^Base/, 'base')}, que no tienes marcada en «Tu Cricut».`, `This needs the ${tx(...K.base.b[3])}, which is not ticked in “Your Cricut”.`));
       if (!(o.herr || {})[K.herr[0]]) avisos.push(tx('Esa herramienta no la tienes marcada en «Tu Cricut».', 'That tool is not ticked in “Your Cricut”.'));
       if (K.herr[3] === 'foil' && K.caja && (K.caja[2] - K.caja[0] > 9.1 || K.caja[3] - K.caja[1] > 14.2)) avisos.push(tx('El dibujo pasa de 9 × 14 cm: no cabe bajo una hoja de foil de 10,1 × 15,2 cm con su cinta. En «Empezar», elige un margen mayor o una hoja más pequeña.', 'The design is over 9 × 14 cm: it does not fit under a 10.1 × 15.2 cm foil sheet with its tape. In «Start», choose a wider margin or a smaller sheet.'));
       if (K.Fm.oscuro && K.herr[0] === 'r04') avisos.push(tx('En papel negro, un rotulador fino negro, marrón o gris no se ve: usa foil o un rotulador metalizado.', 'On black paper a fine black, brown or grey pen does not show: use foil or a metallic marker.'));
       if (K.juntas.length) avisos.push(tx(`En ${K.juntas.length} ${K.juntas.length === 1 ? 'sitio' : 'sitios'} (con un círculo a trazos en la vista) dos líneas quedan a menos de una punta y media (${n1(K.herr[1] * 1.5)} mm): se juntarán. En «Empezar», haz las piezas más grandes.`, `In ${K.juntas.length} ${K.juntas.length === 1 ? 'place' : 'places'} (dashed circle in the view) two lines are closer than one and a half tips (${n1(K.herr[1] * 1.5)} mm): they will merge. Use fewer, larger tiles.`));
-      $('cri-aviso').hidden = !avisos.length; $('cri-aviso').innerHTML = avisos.map(a => `<span>${esc(a)}</span>`).join('<br>') + (!K.base.cabe ? `<span class="ops mt" id="cri-pp" role="group" aria-label="${tx('Papeles para la Cricut', 'Papers for the Cricut')}">${PAPELES_CRI.map(([k, , , , n]) => `<button type="button" data-cri="${k}">${tx(...n)}</button>`).join('')}</span>` : '');
-      if ($('cri-pp')) $('cri-pp').onclick = e => { const b = e.target.closest('[data-cri]'); if (b) { ponerPapelCricut(b.dataset.cri); verEstrella(pat, 'papel'); const t = $('cri-svg'); if (t) t.focus(); } };
+      $('cri-aviso').hidden = !avisos.length; $('cri-aviso').innerHTML = avisos.map(a => `<span>${esc(a)}</span>`).join('<br>') + '';
+      if ($('cri-pp')) $('cri-pp').onclick = e => { const b = e.target.closest('[data-cri]'); if (b) { ponerPapelCricut(b.dataset.cri); history.replaceState(null, '', '#e/' + pat.id + '/cricut'); verEstrella(pat, 'cricut'); const t = $('cri-svg'); if (t) t.focus(); } };
       const H = pasosHechos();
       $('cri-pasos').innerHTML = criPasos(K, o).map(([k, t]) => `<li><label class="fila"><input type="checkbox" data-p="${k}"${H[k] ? ' checked' : ''}> ${esc(t)}</label></li>`).join('');
     }
@@ -311,4 +320,4 @@
     pintar();
   }
   // ---- Fuera de Calcar: un acceso visible en la ficha de cada patrón (#e/<id>/cricut abre Calcar en su pestaña) ----
-  const enlaceCricut = pat => `<a class="btn-pill cri-pill" href="#e/${pat.id}/cricut"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="7" width="18" height="10" rx="2"/><path d="M12 7v6l-2 3M7 17v3M17 17v3"/></svg>${tx('Cricut', 'Cricut')}</a>`;
+  const enlaceCricut = pat => `<a class="btn-pill cri-pill" href="#e/${pat.id}/cricut"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="7" width="18" height="10" rx="2"/><path d="M12 7v6l-2 3M7 17v3M17 17v3"/></svg><span class="cri-t">${tx('Cricut', 'Cricut')}</span></a>`;

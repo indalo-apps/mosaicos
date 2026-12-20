@@ -100,6 +100,7 @@
 <section id="v-mis" class="vista" aria-labelledby="titulo" hidden>
   <a class="seguir seguir-mis" id="seguir-mis" hidden></a>
   <div id="lista-mis"></div>
+  <section id="serie-mis" class="serie-mis" aria-labelledby="serie-mis-t" hidden><h2 id="serie-mis-t"></h2><p class="muted" id="serie-mis-d"></p><button type="button" class="btn-pill" id="serie-abrir"></button></section>
   <section id="quiero-mis" aria-labelledby="quiero-mis-t" hidden><h2 id="quiero-mis-t"></h2><ul class="lista-c lista-bus" id="lista-quiero"></ul></section>
   <section id="diario-mis" aria-labelledby="diario-mis-t" hidden><h2 id="diario-mis-t"></h2><ul class="diario-l" id="lista-diario"></ul></section>
 </section>
@@ -148,6 +149,12 @@
 
 <footer><span id="pie">La geometría sale de la cuadrícula del libro: estrellas de ocho puntas cada 12 cuadros, con cuadrado de 5 y rombo de radio 3,5, prolongadas y remarcadas como en el paso 3 de la página 136. Las líneas rojas discontinuas son las diagonales de construcción y las azules oscuras, las divisiones 5-7.</span><br><button class="pie-ajustes" id="btn-version">Ajustes · Versión 2.6.1 · Novedades</button><br>© 2026 Carlos Moreno Otto.</footer>
 
+<div class="dlg" id="dlg-serie" hidden role="dialog" aria-modal="true" aria-labelledby="serie-t"><div class="hoja hoja-ancha"><button class="x" id="serie-x" aria-label="Cerrar">✕</button><h2 id="serie-t"></h2>
+  <fieldset class="serie-elige"><legend id="serie-l"></legend><div id="serie-lista" class="serie-lista"></div></fieldset>
+  <p style="margin:12px 0 4px" id="serie-m-l"></p><div class="ops" role="group" aria-labelledby="serie-m-l" id="serie-marco"></div>
+  <p style="margin:12px 0 4px" id="serie-f-l"></p><div class="ops" role="group" aria-labelledby="serie-f-l" id="serie-fondo"></div>
+  <div class="serie-vista" id="serie-vista" role="img"></div><p class="muted" id="serie-pal" role="status"></p>
+  <div class="ops mt"><button type="button" class="prim" id="serie-png"></button></div></div></div>
 <div class="dlg" id="dlg-ajustes" hidden role="dialog" aria-modal="true" aria-labelledby="aj-tit">
  <div class="hoja">
   <button class="x" id="aj-x" aria-label="Cerrar">✕</button>

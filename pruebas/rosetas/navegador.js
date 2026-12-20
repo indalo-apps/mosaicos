@@ -35,11 +35,11 @@ async function axe(p, donde) {
         const n = await p.evaluate(i => PATS.find(x => x.id === i).pasos.length, id);
         for (let k = 0; k < n; k++) await p.click('#sig');
         const t = await p.textContent('#paso-t'), s = await p.textContent('#sig');
-        if (!/Terminado/.test(t) || !/teselar/.test(s)) fallo(`${id}: al final de Trazar no sale «Terminado» y «Siguiente: teselar»`); else ok++;
+        if (!/Terminado/.test(t) || !/repetir la pieza/.test(s)) fallo(`${id}: al final de Trazar no sale «Terminado» y «Siguiente: repetir la pieza» (7.0)`); else ok++;
         // El paso de repetir enseña la pieza repetida con su borde (los packs de Samira Mian tienen ese paso)
         if (!EST) { await p.click('#ant'); const vb = await p.getAttribute('#dib', 'viewBox'), nb = await p.$$eval('#dib .borde', x => x.length);
         if (!(nb >= 4) || !/^-2/.test(vb)) fallo(`${id}: el paso de repetir no enseña el mosaico (${nb} bordes, viewBox ${vb})`); else ok++;
-        await p.evaluate(() => scrollTo(0, 0));   // 3.35: con la cabecera más baja, las etapas quedaban a medias bajo la cabecera fija y axe las daba por tapadas
+        await p.waitForTimeout(900); await p.evaluate(() => scrollTo({ top: 0, behavior: 'instant' })); await p.waitForTimeout(250);   // 7.0: antes, que acabe el desplazamiento suave al título del paso; 3.35: con la cabecera más baja, las etapas quedaban a medias bajo la cabecera fija y axe las daba por tapadas
         await axe(p, `${id}/repetir (${nombre})`); }
       }
       if (et === 'teselar' && tema === 'light') {
@@ -118,7 +118,7 @@ async function axe(p, donde) {
       // 1.9 · Kit de dibujo: zoom en Trazar, Teselar y Colorear y «Mantener la pantalla encendida» en Trazar
       if (tema === 'light' && id === IDS[0] && et !== 'papel' && et !== 'proyecto') {
         await p.goto(URL0 + `#e/${id}/${et}`); await p.waitForTimeout(100);
-        await p.click('#lz [data-z="mas"]'); await p.waitForTimeout(50);
+        await p.evaluate(() => scrollTo({ top: 0, behavior: 'instant' })); await p.waitForTimeout(300); await p.evaluate(() => { const e = document.querySelector('.lienzo.encogido .enc-b'); if (e) e.click(); }); await p.waitForTimeout(300); await p.evaluate(() => document.querySelector('#lz [data-z="mas"]').click());   /* 7.0: el dibujo sin encoger, con su botón; el toque, sin desplazar la página */ await p.waitForTimeout(50);   // 6.7: con el dibujo sin encoger await p.waitForTimeout(50);
         const z1 = await p.evaluate(() => ({ a: document.getElementById('lz').classList.contains('ampliado'), t: getComputedStyle(document.getElementById('dib')).transform }));
         await p.click('#lz [data-z="normal"]'); await p.waitForTimeout(50);
         const z2 = await p.evaluate(() => document.getElementById('lz').classList.contains('ampliado'));
@@ -179,7 +179,7 @@ async function axe(p, donde) {
         // La misma pieza se pinta en todas sus copias del mosaico
         const copias = await p.evaluate(() => { const i = document.querySelector('#dib path.cara').dataset.i, l = [...document.querySelectorAll(`#dib path.cara[data-i="${i}"]`)]; return [l.length, new Set(l.map(x => x.getAttribute('fill'))).size]; });
         if (!(copias[0] > 1 && copias[1] === 1)) fallo(`${id}: la pieza no se pinta en todas sus copias (${copias})`); else ok++;
-        await p.click('#desh'); if (await p.getAttribute('#dib path.cara', 'fill') !== antes) fallo(`${id}: Deshacer no devuelve el color`); else ok++;
+        await p.evaluate(() => { const e = document.querySelector('.lienzo.encogido .enc-b'); if (e) e.click(); }); await p.waitForTimeout(300); /* 7.0: el dibujo encogido esconde sus botones; «Agrandar el dibujo» los devuelve */ await p.click('#desh'); if (await p.getAttribute('#dib path.cara', 'fill') !== antes) fallo(`${id}: Deshacer no devuelve el color`); else ok++;
         // Piezas vecinas (kit 1.1): cada paleta dice si cumple; con la paleta, ningún choque que se pueda evitar;
         // «No dejar» no pinta una pieza del color de una vecina; «Arreglar choques» los quita
         if (tema === 'light' && (id === IDS[0] || id === 'samarcanda' || id === 'el-cairo' || id === 'shah-jahan')) {

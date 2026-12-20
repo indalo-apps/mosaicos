@@ -59,7 +59,7 @@ let mal = 0; const ok = (c, t) => { console.log((c ? '✓ ' : '✗ ') + t); if (
 
   // 6 · 3.51: cambiar de etapa no llena el historial; «Atrás» vuelve a la lista de la colección
   await ir('index.html#alicatados'); await p.click('[data-pat="zaguan"]'); await p.waitForTimeout(2000);
-  for (const t of ['Empezar', 'Teselar', 'Trazar', 'Pintar', 'Terminar']) { await p.click(`[role=tab]:has-text("${t}")`); await p.waitForLoadState('load'); await p.waitForTimeout(900); }
+  for (const t of ['Empezar', 'Calcar', 'Trazar', 'Pintar', 'Terminar'])   // 7.0: Teselar va dentro de Trazar { await p.click(`[role=tab]:has-text("${t}")`); await p.waitForLoadState('load'); await p.waitForTimeout(900); }
   await p.goBack(); await p.waitForTimeout(1500);
   ok(/index\.html#alicatados$/.test(p.url()), 'tras cinco etapas, «Atrás» vuelve a la colección (' + p.url().split('/').pop() + ')');
   ok(!errs.length, 'sin errores en la consola' + (errs.length ? ': ' + errs[0] : ''));

@@ -62,6 +62,7 @@ const srv = http.createServer((q, r) => {
   for (const [loc, esq] of [['es-ES', 'light'], ['en-US', 'dark']]) {
     const p = await disp(loc, esq); if (loc.startsWith('en')) { await p.evaluate(() => localStorage.setItem('laceria-pref-v1', JSON.stringify({ idioma: 'en' }))); await p.reload(); await p.waitForTimeout(500); }
     await p.click('#btn-ajustes'); await p.waitForTimeout(300);
+    if (await p.locator('details.aj-pleg:has(#aj-nube):not([open]) > summary').count()) { await p.click('details.aj-pleg:has(#aj-nube) > summary'); await p.waitForTimeout(200); }   // 7.0: Ajustes plegado
     comp(await p.isVisible('#aj-nube #nube-con') && await p.isVisible('#aj-nube #nube-clave'), `${loc}: faltan los mandos de sincronizar en Ajustes`);
     const t = await p.textContent('#aj-nube'); comp(loc.startsWith('en') ? /Sync between devices/.test(t) && !/Sincronizar/.test(t) : /Sincronizar entre dispositivos/.test(t), `${loc}: el texto de Ajustes no está en su idioma`);
     await p.fill('#nube-clave', 'corta'); await p.click('#nube-con'); comp(/8/.test(await p.textContent('#nube-msg')), `${loc}: una clave corta no avisa`);

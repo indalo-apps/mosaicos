@@ -116,3 +116,16 @@ label.fila{min-height:44px}label.fila input[type=checkbox]{width:28px;height:28p
 .bandeja-c button[aria-pressed="true"]{border:3px solid var(--ink);box-shadow:0 0 0 2px var(--card)}
 .bandeja-x{position:absolute;right:6px;top:6px;width:44px;height:44px;min-height:44px;padding:0;border-radius:50%;display:grid;place-items:center}
 .bandeja-x svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+/* 6.7 · Dibujo pegado arriba, encogido al deslizar (vuelve al subir o con su botón) */
+.enc-b{display:none;position:absolute;left:calc(50% - 22px);bottom:6px;width:44px;height:44px;min-height:44px;padding:0;place-items:center;border-radius:50%;border:1px solid var(--line,#ccc);background:var(--card,#fff);color:var(--ink,#222);z-index:3}
+.enc-b svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+@media (max-width:760px) and (orientation:portrait){
+  .lienzo.fijo{transition:padding .2s}
+  .lienzo.fijo svg{transition:max-height .2s}
+  .lienzo.fijo.encogido{padding:4px}
+  .lienzo.fijo.encogido svg,.lienzo.fijo.encogido svg.dib{max-height:22vh!important;width:auto;max-width:100%;margin:0 auto}
+  .lienzo.fijo.encogido>:not(svg):not(.zoom-ui):not(:has(svg)){display:none}
+  .lienzo.fijo.encogido>.enc-b{display:grid}
+  .lienzo.fijo.encogido :is(.sobre,.zoom-ui){display:none}   /* encogido, solo el dibujo y «Agrandar»: los botones vuelven al agrandarlo */
+}
+@media (prefers-reduced-motion:reduce){.lienzo.fijo,.lienzo.fijo svg{transition:none}}

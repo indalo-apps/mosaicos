@@ -479,7 +479,31 @@ const DIBUJO = (function () {
   function fijar(lz) {
     const poner = () => document.documentElement.style.setProperty('--fijo', (lz.classList.contains('fijo') && getComputedStyle(lz).position === 'sticky' ? lz.offsetHeight : 0) + 'px');
     try { new ResizeObserver(poner).observe(lz); } catch (e) { } poner();
+    encoger(lz);
   }
+  // 6.7 · Al deslizar hacia abajo, el dibujo pegado arriba se encoge (unos 190 px en el iPhone) para dejar sitio a los mandos;
+  // vuelve a su tamaño al subir o con su botón (tocar el dibujo sigue pintando). Solo cuando de verdad está pegado (móvil en vertical).
+  const ENC = new Set(); let encY = 0, encSube = 0, encQuieto = 0;
+  function encoger(lz) {
+    if (lz.dataset.enc) return; lz.dataset.enc = '1'; ENC.add(lz);
+    // un botón pequeño lo devuelve a su tamaño (tocar el dibujo sigue pintando o pasando de paso, como siempre)
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'enc-b'; b.setAttribute('aria-label', 'Agrandar el dibujo'); b.title = 'Agrandar el dibujo';
+    b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 9l6 6 6-6"/></svg>'; b.onclick = () => ponerEnc(lz, false); lz.appendChild(b);
+  }
+  function ponerEnc(lz, v) { if (lz.classList.contains('encogido') === v) return; lz.classList.toggle('encogido', v);
+    // encogido, el dibujo no se toca con el teclado (queda bajo lo pegado arriba); al agrandarlo, vuelve
+    lz.querySelectorAll(v ? '[tabindex="0"]' : '[data-tab-enc]').forEach(e => { if (v) { e.dataset.tabEnc = '1'; e.tabIndex = -1; } else { delete e.dataset.tabEnc; e.tabIndex = 0; } }); encQuieto = Date.now() + 450; requestAnimationFrame(() => { encY = scrollY; }); }
+  document.addEventListener('dibujo-quieto', () => { encQuieto = Date.now() + 600; });   // 1.27: un desplazamiento hecho por la app (cambiar de pestaña) no encoge ni agranda el dibujo
+  addEventListener('scroll', () => {
+    const y = scrollY, dy = y - encY; encY = y; if (Date.now() < encQuieto) return;
+    for (const lz of ENC) {
+      if (!lz.isConnected) { ENC.delete(lz); continue; }
+      if (getComputedStyle(lz).position !== 'sticky' || lz.closest('.taller')) { lz.classList.remove('encogido'); continue; }
+      if (y < 80) { encSube = 0; ponerEnc(lz, false); }
+      else if (dy > 6) { encSube = 0; ponerEnc(lz, true); }
+      else if (dy < 0) { encSube -= dy; if (encSube > 60) { encSube = 0; ponerEnc(lz, false); } }
+    }
+  }, { passive: true });
 
   // ---------- Pantalla encendida mientras se traza (Wake Lock), si el navegador lo permite ----------
   // DIBUJO.encendida.iniciar({ quiere: () => si ahora debe estar encendida }) una vez; luego .aplicar() al cambiar de pantalla
@@ -525,7 +549,10 @@ const DIBUJO = (function () {
       s = Math.min(MAX, Math.max(1, s)); tx = Math.min(0, Math.max(w - w * s, tx)); ty = Math.min(0, Math.max(h - h * s, ty));
       if (s < 1.01) { s = 1; tx = 0; ty = 0; }
       // el svg se mueve dentro del lienzo: el origen es la esquina del lienzo, no la del svg
-      const ox = d.offsetLeft, oy = d.offsetTop;
+      // 6.7 · un <svg> no tiene offsetLeft ni offsetTop (salían undefined y el origen quedaba en el centro del dibujo):
+      // se mide la posición del svg sin transformar respecto a la esquina del lienzo
+      const t0 = d.style.transform; d.style.transform = ''; const rd = d.getBoundingClientRect(); d.style.transform = t0;
+      const ox = rd.left - r.left, oy = rd.top - r.top;
       d.style.transformOrigin = `${-ox}px ${-oy}px`; d.style.transform = s === 1 ? '' : `translate(${tx}px,${ty}px) scale(${s})`;
       caja.dataset.zoom = s > 1 ? s.toFixed(2) : ''; caja.classList.toggle('ampliado', s > 1);
       ui.normal.hidden = s === 1; ui.menos.hidden = s === 1;
@@ -1517,7 +1544,7 @@ DIBUJO.colorear = function (o) {
   $('mias-dib').onclick = () => { const M = mias(); lista().forEach(e => M.add(e.c[3].toLowerCase())); ponMias([...M]); anunciar('Marcadas las pinturas de este dibujo.'); };
   $('caja-ir').onclick = () => {
     if (typeof abrirDlg !== 'function' || !$('aj-caja')) return;
-    abrirDlg('dlg-ajustes'); const g = $('aj-caja'); g.closest('.grupo').scrollIntoView({ block: 'start' });
+    abrirDlg('dlg-ajustes'); const g = $('aj-caja'), dt = g.closest('details'); if (dt) dt.open = true; g.closest('.grupo').scrollIntoView({ block: 'start' });   // 6.7: Ajustes plegado
     const b = g.querySelector('#caja-cartas button[aria-pressed="true"]') || g.querySelector('button'); if (b) b.focus();
   };
   $('mias-solo').onchange = e => { prefs.soloMias = e.target.checked; guardar(); listaPaletas(); muestras(); };

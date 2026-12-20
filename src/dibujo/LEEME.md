@@ -23,6 +23,7 @@ En `src/estrellas/plantilla.html` y `src/rosetas/plantilla.html` (con `../dibujo
 
 ## Versiones
 
+- 1.27 (Mosaicos 6.7): el zoom amplía desde el sitio bueno (un `<svg>` no tiene `offsetLeft`: el origen salía en el centro y el dibujo se iba a una esquina); al deslizar hacia abajo, el dibujo pegado arriba se encoge (`.encogido`) y vuelve al subir o al tocarlo.
 - 1.26 (Mosaicos 6.3): bandeja de colores junto al dibujo (`#bandeja`): el primer toque abre la bandeja y espera el color (no pinta con uno que no has elegido); con ella abierta, cada toque pinta. Al tocar con el dedo, el choque se marca solo en la copia tocada; los demás, con «Ver choques».
 - 1.24 (Mosaicos 5.5): «Ver más paletas» con borde y flecha, como un botón; «Afinar» pasa a «Afinar los colores», título de sección (`h3.kit-afinar-t`).
 - 1.18 (Mosaicos 3.90): «Mi caja de pinturas» (`caja.js`): la marca y «Mis pinturas» se guardan una sola vez para toda la app y se cambian en Ajustes (también en la portada); `EST.carta` y `EST.mias` leen y escriben la caja, y lo que hubiera en cada colección se junta la primera vez. En Colorear: paleta «Con mis pinturas» (la primera, `mias: true`, con «Otras de mis pinturas» y `st.miasSem`), «Solo mis pinturas» en el pincel (`prefs.pincelMias`), el número de claridad (1 a 9, `ACUARELA.n9`) en cada color del pincel, aviso si dos vecinas quedan con la misma claridad y «Hoja de pruebas» en PDF (`PDFS` con `rellenoColor`). En «En papel», el resumen de la caja en lugar de la lista.

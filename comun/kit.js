@@ -490,7 +490,9 @@ const DIBUJO = (function () {
     const b = document.createElement('button'); b.type = 'button'; b.className = 'enc-b'; b.setAttribute('aria-label', 'Agrandar el dibujo'); b.title = 'Agrandar el dibujo';
     b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 9l6 6 6-6"/></svg>'; b.onclick = () => ponerEnc(lz, false); lz.appendChild(b);
   }
-  function ponerEnc(lz, v) { if (lz.classList.contains('encogido') === v) return; lz.classList.toggle('encogido', v); encQuieto = Date.now() + 450; requestAnimationFrame(() => { encY = scrollY; }); }
+  function ponerEnc(lz, v) { if (lz.classList.contains('encogido') === v) return; lz.classList.toggle('encogido', v);
+    // encogido, el dibujo no se toca con el teclado (queda bajo lo pegado arriba); al agrandarlo, vuelve
+    lz.querySelectorAll(v ? '[tabindex="0"]' : '[data-tab-enc]').forEach(e => { if (v) { e.dataset.tabEnc = '1'; e.tabIndex = -1; } else { delete e.dataset.tabEnc; e.tabIndex = 0; } }); encQuieto = Date.now() + 450; requestAnimationFrame(() => { encY = scrollY; }); }
   addEventListener('scroll', () => {
     const y = scrollY, dy = y - encY; encY = y; if (Date.now() < encQuieto) return;
     for (const lz of ENC) {
@@ -1541,7 +1543,7 @@ DIBUJO.colorear = function (o) {
   $('mias-dib').onclick = () => { const M = mias(); lista().forEach(e => M.add(e.c[3].toLowerCase())); ponMias([...M]); anunciar('Marcadas las pinturas de este dibujo.'); };
   $('caja-ir').onclick = () => {
     if (typeof abrirDlg !== 'function' || !$('aj-caja')) return;
-    abrirDlg('dlg-ajustes'); const g = $('aj-caja'); g.closest('.grupo').scrollIntoView({ block: 'start' });
+    abrirDlg('dlg-ajustes'); const g = $('aj-caja'), dt = g.closest('details'); if (dt) dt.open = true; g.closest('.grupo').scrollIntoView({ block: 'start' });   // 6.7: Ajustes plegado
     const b = g.querySelector('#caja-cartas button[aria-pressed="true"]') || g.querySelector('button'); if (b) b.focus();
   };
   $('mias-solo').onchange = e => { prefs.soloMias = e.target.checked; guardar(); listaPaletas(); muestras(); };

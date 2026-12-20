@@ -151,6 +151,7 @@ for (const f of precache.filter(f => f !== './')) comprobar(fs.existsSync(path.j
     comprobar(await p.evaluate(() => document.querySelectorAll('#dib .ts-redl').length > 20 && document.querySelectorAll('#dib .ts-nudo').length > 3), 'Teselar: «Ver la red» no dibuja la red');
     await p.click('#ts-juego'); await p.waitForTimeout(300);
     // tocar justo en un centro de giro: el de la roseta del centro
+    await p.evaluate(() => { const d = document.getElementById("dib"); if (d) d.scrollIntoView(); }); await p.waitForTimeout(700);   // 6.7: al deslizar el dibujo se encoge; se toca cuando ya se ha quedado quieto
     const hit = await p.evaluate(() => { const S = MODULOS.simetrias(PATS.find(x => x.id === 'malaga'), [-1, 1, -1, 1]), c = S.centros.sort((a, b) => b.n - a.n)[0], d = document.getElementById('dib');
       d.scrollIntoView(); const g = d.querySelector(':scope > g[transform^="rotate"]') || d, M = g.getScreenCTM(), pt = d.createSVGPoint(); pt.x = c.p.x; pt.y = -c.p.y; const r = pt.matrixTransform(M); return [r.x, r.y]; });
     await p.mouse.click(hit[0], hit[1]); await p.waitForTimeout(400);

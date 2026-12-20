@@ -1108,6 +1108,7 @@ const TALLER_TZ = (() => {
       if (quieto) return;   // al tocar una pieza no se mueve la página: se está mirando el dibujo
       // Si la barra ha subido por encima de lo que se ve, se vuelve a ella (en el móvil queda pegada bajo el dibujo)
       // (y si lo de dentro empieza por encima de la barra, se sube hasta su principio)
+      document.dispatchEvent(new Event('dibujo-quieto'));   // 7.0: al subir hasta la pestaña, el dibujo encogido no se agranda y la tapa
       const r = barra.getBoundingClientRect(), t = $('pp-' + k).getBoundingClientRect().top;
       if (r.top < 0 || r.top > innerHeight) barra.scrollIntoView({ block: 'nearest' });
       else if (t < r.bottom) scrollBy(0, t - r.bottom - 10);

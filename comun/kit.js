@@ -493,6 +493,7 @@ const DIBUJO = (function () {
   function ponerEnc(lz, v) { if (lz.classList.contains('encogido') === v) return; lz.classList.toggle('encogido', v);
     // encogido, el dibujo no se toca con el teclado (queda bajo lo pegado arriba); al agrandarlo, vuelve
     lz.querySelectorAll(v ? '[tabindex="0"]' : '[data-tab-enc]').forEach(e => { if (v) { e.dataset.tabEnc = '1'; e.tabIndex = -1; } else { delete e.dataset.tabEnc; e.tabIndex = 0; } }); encQuieto = Date.now() + 450; requestAnimationFrame(() => { encY = scrollY; }); }
+  document.addEventListener('dibujo-quieto', () => { encQuieto = Date.now() + 600; });   // 1.27: un desplazamiento hecho por la app (cambiar de pestaña) no encoge ni agranda el dibujo
   addEventListener('scroll', () => {
     const y = scrollY, dy = y - encY; encY = y; if (Date.now() < encQuieto) return;
     for (const lz of ENC) {

@@ -117,6 +117,18 @@ label.fila{min-height:44px}label.fila input[type=checkbox]{width:28px;height:28p
 .bandeja-c button[aria-pressed="true"]{border:3px solid var(--ink);box-shadow:0 0 0 2px var(--card)}
 .bandeja-x{position:absolute;right:6px;top:6px;width:44px;height:44px;min-height:44px;padding:0;border-radius:50%;display:grid;place-items:center}
 .bandeja-x svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+/* 6.7 · Dibujo pegado arriba, encogido al deslizar (vuelve al subir o con su botón) */
+.enc-b{display:none;position:absolute;right:6px;top:6px;width:44px;height:44px;min-height:44px;padding:0;place-items:center;border-radius:50%;border:1px solid var(--line,#ccc);background:var(--card,#fff);color:var(--ink,#222);z-index:3}
+.enc-b svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+@media (max-width:760px) and (orientation:portrait){
+  .lienzo.fijo{transition:padding .2s}
+  .lienzo.fijo svg{transition:max-height .2s}
+  .lienzo.fijo.encogido{padding:4px}
+  .lienzo.fijo.encogido svg,.lienzo.fijo.encogido svg.dib{max-height:22vh!important;width:auto;max-width:100%;margin:0 auto}
+  .lienzo.fijo.encogido>:not(svg):not(.zoom-ui):not(:has(svg)){display:none}
+  .lienzo.fijo.encogido>.enc-b{display:grid}
+}
+@media (prefers-reduced-motion:reduce){.lienzo.fijo,.lienzo.fijo svg{transition:none}}
 /* ===== Kit común: ayuda para instalar y aviso amarillo ===== */
 .ik-bg{position:fixed;inset:0;z-index:9999;background:rgba(10,15,25,.55);display:flex;align-items:flex-end;justify-content:center;padding:0}
 @media (min-width:640px){.ik-bg{align-items:center;padding:20px}}
@@ -176,6 +188,13 @@ label.fila{min-height:44px}label.fila input[type=checkbox]{width:28px;height:28p
 .caja-l i{width:22px;height:22px;border-radius:var(--r-xs,4px);border:1px solid rgba(0,0,0,.25);flex:none}
 .caja-l span{flex:1;min-width:0}
 .caja-l .cl,.muestras .cl{flex:none;min-width:1.6em;text-align:center;font-variant-numeric:tabular-nums;font-weight:700;border:1.5px solid currentColor;border-radius:var(--r-s,8px);padding:0 3px;font-size:.85em;line-height:1.35}
+/* 6.7 · Ajustes: apartados plegados (summary con el título y una flecha, 44 px) */
+.aj-pleg>summary{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;cursor:pointer;list-style:none}
+.aj-pleg>summary::-webkit-details-marker{display:none}
+.aj-pleg>summary::after{content:"";width:9px;height:9px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);margin:0 6px 4px 0;flex:none}
+.aj-pleg[open]>summary::after{transform:rotate(-135deg);margin-bottom:-4px}
+.aj-pleg>summary:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.aj-pleg #aj-nube>h3:first-child,.aj-pleg #aj-nube>div>h3:first-child{display:none}
 /* 3.95 · Escala común: cinco radios de esquina (antes, 19 medidas sueltas). La letra no baja de 13 px. */
 :root{--r-xs:4px;--r-s:8px;--r-m:12px;--r-l:16px;--r-xl:22px}
 /* ===== Aspecto común de las cuatro páginas (v3.8, © 2026 Carlos Moreno Otto) =====
@@ -1036,3 +1055,89 @@ details.ts-mas[open]>summary{margin-bottom:4px}
 /* 6.6 · En la pestaña Cricut, el dibujo de la máquina ocupa el sitio de la vista del papel */
 .papel-vista[hidden],.cri-vista[hidden]{display:none}
 .lienzo .cri-izq svg{max-width:none;max-height:72vh}
+/* 6.7 · «Mis dibujos»: la miniatura con tus colores y por qué etapa va (●●○○○○ 2 de 6 · Sigue: …) */
+.lista-c .mis-tuya{display:block;overflow:hidden}.lista-c .mis-tuya svg{display:block;width:100%;height:100%}
+.mis-prog .mis-pts{letter-spacing:1px;font-size:calc(12px * var(--esc,1));color:var(--ink)}
+/* 6.7 · La ficha del patrón, más baja: miniatura, nombre y el lugar en una línea; «Cricut» y «Quiero dibujar» a la derecha.
+   En el iPhone, el lugar va en una línea corta (con zona de toque de 44 px que no se ve) y «Cricut» solo con su icono */
+main .ficha:has(>.quiero-pat){grid-template-columns:64px minmax(0,1fr) auto 44px;align-items:center}
+main .ficha>.cri-pill{align-self:start}
+@media (max-width:560px){
+  main .ficha:has(>.quiero-pat){grid-template-columns:36px minmax(0,1fr) 44px 44px;column-gap:8px;margin:0 0 6px}
+  main .ficha:has(>.quiero-pat)>svg,main .ficha:has(>.quiero-pat)>img{width:36px;height:36px;align-self:start;margin-top:3px}
+  main .ficha h1{font-size:20px;line-height:1.15}
+  main .ficha .ficha-fila{display:block;min-width:0}
+  main .ficha .mapa{position:relative;min-height:0;padding:0;display:block;font-size:min(calc(13px * var(--esc,1)),16px)}
+  main .ficha .mapa>span:last-child{display:block;position:relative;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  main .ficha .mapa .pin{display:none}
+  main .ficha .mapa::after{content:"";position:absolute;inset:-12px 0 -12px}
+  main .ficha>.cri-pill{width:44px;height:44px;min-height:44px;padding:0;justify-content:center;border-radius:50%}
+  main .ficha>.cri-pill .cri-t{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+}
+/* 6.7 · Trazar en el iPhone, con un paso abierto: fuera la ficha y la frase de la etapa; las pestañas no se pegan;
+   «‹ Anterior · 10 de 20 · Siguiente ›» en una barra fija abajo (por encima de la barra de inicio) */
+.nav .nav-n{display:none}
+@media (max-width:760px) and (orientation:portrait){
+  .tz-en-paso main .ficha,.tz-en-paso main .que-haces,.tz-en-paso main .intro-pl,.tz-en-paso main>.intro{display:none}
+  .tz-en-paso main .pp-pest,.tz-en-paso main .pp-pest.pegada{position:static}
+  .tz-en-paso .cz-trazado .panel>section>p.muted,.tz-en-paso .cz-trazado .div-exacta{display:none}
+  .tz-en-paso .cz-trazado .nav{position:fixed;left:0;right:0;bottom:0;z-index:30;margin:0;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;padding:8px 12px calc(8px + env(safe-area-inset-bottom));background:var(--card);border-top:1px solid var(--line);box-shadow:0 -6px 16px -12px rgba(0,0,0,.4)}
+  .tz-en-paso .cz-trazado .nav>button{min-height:48px;width:100%}
+  .tz-en-paso .cz-trazado .nav .nav-n{display:block;font-weight:700;font-variant-numeric:tabular-nums;color:var(--ink);white-space:nowrap}
+  .tz-en-paso main{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+  .tz-en-paso .pie-etapa{margin-bottom:8px}
+}
+/* 6.7 · iPad en vertical: el dibujo a todo el ancho y los mandos debajo (antes, dos columnas de unos 390 px y el dibujo de 300) */
+@media (min-width:761px) and (max-width:1100px) and (orientation:portrait){
+  main .cz{grid-template-columns:minmax(0,1fr)}
+  main .cz>.lienzo{position:sticky;top:var(--cab,60px);z-index:5;box-shadow:0 8px 18px -12px rgba(0,0,0,.45)}
+  main .cz>.lienzo svg.dib,main .cz>.lienzo #vista svg,main .cz>.lienzo #ob-vista svg{max-height:min(52vh,760px);width:auto;max-width:100%;margin:0 auto}
+  main .cz>.lienzo.encogido svg,main .cz>.lienzo.encogido svg.dib{max-height:24vh!important}
+}
+/* 6.7 · iPhone en horizontal: dos columnas, el dibujo a la izquierda pegado arriba y a toda la altura que queda */
+@media (orientation:landscape) and (max-height:500px){
+  main .cz{grid-template-columns:minmax(0,46%) minmax(0,1fr);gap:12px}
+  main .cz>.lienzo{position:sticky;top:calc(var(--cab,60px) + 4px);z-index:2}
+  main .cz>.lienzo svg.dib,main .cz>.lienzo #vista svg,main .cz>.lienzo #ob-vista svg,main .cz>.lienzo svg{max-height:calc(100dvh - var(--cab,60px) - 100px);width:auto;max-width:100%;margin:0 auto}
+  main .etapas{margin:2px 0 4px}
+  main .ficha:has(>.quiero-pat){grid-template-columns:32px minmax(0,1fr) 44px 44px;column-gap:8px;margin:0}
+  main .ficha>.cri-pill{width:44px;height:44px;min-height:44px;padding:0;justify-content:center;border-radius:50%}
+  main .ficha>.cri-pill .cri-t{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+}
+@media (min-width:761px) and (max-width:1100px) and (orientation:portrait){
+  main .lienzo.fijo #vista.papel-vista svg{height:min(50vh,720px);width:auto;max-height:none}
+  main .lienzo.fijo.encogido #vista.papel-vista svg{height:22vh}
+}
+/* ===== 6.7 · Lo elegido se distingue por la forma, no por el relleno (punto 11) =====
+   Relleno solo en la acción (botón .prim). Etapa activa: recuadro grueso; etapa hecha: ✓ (ya lo lleva). Pestaña activa: subrayado grueso.
+   Opción elegida: borde grueso y ✓. Así en la misma pantalla no hay seis botones verdes iguales y se distingue sin ver el color. */
+:root:root .etapas button[aria-selected="true"],:root:root .etapas button.on{background:var(--card);color:var(--ink);border-color:var(--accent);box-shadow:inset 0 0 0 2px var(--accent);font-weight:800}
+:root:root .etapas button[aria-selected="true"]>.n,:root:root .etapas button.on>span:first-child{background:var(--ink);color:var(--card)}
+:root:root .pp-pest button[aria-selected="true"]{background:var(--card);color:var(--ink);font-weight:800;box-shadow:inset 0 -4px 0 var(--accent),0 0 0 1px var(--line)}
+:root:root button[aria-pressed="true"]:not(.prim):not(.quiero-pat):not(.redondo),:root:root button.on:not(.prim){background:var(--card);color:var(--ink);border-color:var(--accent);box-shadow:inset 0 0 0 2px var(--accent);font-weight:700}
+:root:root .ops>button[aria-pressed="true"]:not(:has(svg,img,i,canvas))::before,:root:root .ops>button.on:not(:has(svg,img,i,canvas))::before{content:"✓ ";font-weight:800}
+:root:root .vista-obj button.on,:root:root .vista-obj button[aria-pressed="true"]{box-shadow:inset 0 0 0 2px var(--accent)}
+:root:root .vista-obj button.on::before,:root:root .vista-obj button[aria-pressed="true"]::before{content:none}
+:root:root .zoom-ui button[aria-pressed="true"]{box-shadow:inset 0 0 0 2px var(--accent)}
+:root:root #gal-ops button[aria-pressed="true"],:root:root #lug-zona button[aria-pressed="true"],:root:root .u-wrap button[aria-pressed="true"],:root:root .bus-fil button[aria-pressed="true"]{background:var(--card);color:var(--ink);border-color:var(--accent);box-shadow:inset 0 0 0 2px var(--accent);font-weight:700}
+/* 6.7 · Portada con un dibujo empezado: sin «Empieza aquí» y el aviso de instalar al final, para que las colecciones suban */
+#v-inicio:not([hidden]):has(#portada.con-obra){display:flex;flex-direction:column}
+#v-inicio:has(#portada.con-obra) .accesos-inicio{display:none}
+#v-inicio:has(#portada.con-obra) #ik-sitio{order:9;margin-top:14px}
+#v-inicio:has(#portada.con-obra) #hint-inicio{order:10}
+/* 6.7 · Listas de Estrellas y Rosetas: el mismo título que las de la portada */
+:root:root main .banda h1{font-size:calc(25px * var(--esc,1));line-height:1.15}
+.barra-inf[hidden]{display:none}
+/* 6.7 · Buscar: los filtros en una fila que se desliza (el primer resultado sube); «Los más parecidos» */
+@media (max-width:760px){#v-buscar .bus-filtros{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-left:-16px;margin-right:-16px;padding:2px 16px 4px;scroll-padding:0 16px}#v-buscar .bus-filtros::-webkit-scrollbar{display:none}#v-buscar .bus-filtros>button{flex:none}}
+#lista-buscar .bus-par-t{list-style:none;border:0;background:none;padding:0;margin:8px 0 0}#lista-buscar .bus-par-t h2{font-size:calc(18px * var(--esc,1));margin:0}
+/* 6.7 · Descargas: botón en la cabecera y la lista por para qué sirve */
+.cab>.desc-b{flex:none}
+.desc-b svg{fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.desc-l{list-style:none;padding:0;margin:0 0 6px;display:grid;gap:6px}
+.desc-l button{width:100%;min-height:48px;display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left;padding:8px 14px;border:1px solid var(--line);border-radius:var(--r-m,12px);background:var(--card);color:var(--ink);font:inherit}
+#dlg-desc h3{margin:14px 0 6px}
+.desc-marca{outline:4px solid var(--accent);outline-offset:4px;border-radius:var(--r-m,12px)}
+@media (prefers-reduced-motion:no-preference){.desc-marca{transition:outline-color .4s}}
+/* 6.7 · Con el botón de Descargas, en pantallas muy estrechas la flecha de volver va sin su texto (el lector de pantalla lo sigue leyendo) */
+@media (max-width:374px){.cab #volver #volver-t{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}.cab #volver{min-width:44px}}

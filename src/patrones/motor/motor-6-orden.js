@@ -29,6 +29,8 @@
     const h = $('hecho'), f = h && h.closest('label'); if (f) { f.hidden = true; f.classList.add('nav-vieja'); }
     const ap = $('a-papel'), op = ap && ap.parentElement; if (op && ![...op.children].some(x => !x.hidden)) op.hidden = true;
   }
+  // 6.7 · «Lo he dibujado» del último paso de Trazar y el «Hecho» del pie son la misma casilla
+  function marcarTrazada(v) { const ph = $('pie-hecho'); if (ph && ph.checked !== v) { ph.checked = v; ph.dispatchEvent(new Event('change', { bubbles: true })); } }
   function pieEtapa(pat, etapa, ET) {
     const i = ET.findIndex(([k]) => k === etapa), ant = ET[i - 1], sig = ET[i + 1], s = EST.p[pat.id] = EST.p[pat.id] || {};
     const marcado = etapa === 'papel' ? !!s.enPapel || hechoEt(pat, 'papel') : etapa === 'trazar' ? !!s.trazada || hechoEt(pat, 'trazar') : hechoEt(pat, etapa);
@@ -44,7 +46,8 @@
     $('pie-hecho').onchange = e => {
       const v = e.target.checked; s.hechoEt = s.hechoEt || {}; if (v) s.hechoEt[etapa] = 1; else delete s.hechoEt[etapa];
       if (etapa === 'papel') { s.enPapel = v; const h = $('hecho'); if (h) h.checked = v; }
-      if (etapa === 'trazar' && !v) delete s.trazada;
+      if (etapa === 'trazar') { if (v) s.trazada = true; else delete s.trazada; const hp = $('hecho-papel'); if (hp) hp.checked = v; }
+      if (COL.deMosaicos && (etapa === 'trazar' || etapa === 'papel')) { try { const HK = 'mosaicos-hecho-v1', H = JSON.parse(localStorage.getItem(HK) || '{}') || {}, k = etapa === 'trazar' ? 't' : 'p'; H[pat.id] = H[pat.id] || {}; if (v) H[pat.id][k] = true; else delete H[pat.id][k]; localStorage.setItem(HK, JSON.stringify(H)); } catch (e) { } }
       guardar();
       const b = $('et-' + etapa); if (b) { const n = b.querySelector('.n'); if (n) n.textContent = v ? '✓' : String(i + 1); b.classList.toggle('hecha', v); }
       anunciar(v ? tx(`«${nombreEtapa(etapa, pat)}» hecha.`, `«${nombreEtapa(etapa, pat)}» done.`) : tx(`«${nombreEtapa(etapa, pat)}» sin hacer.`, `«${nombreEtapa(etapa, pat)}» not done.`));
@@ -257,8 +260,43 @@
     const b = $('fin-otro'); if (b) b.onclick = () => irParecido(pat);
     fin.focus({ preventScroll: true }); fin.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
   }
+  // ===== 6.7 · Descargas: todos los archivos del dibujo en un solo sitio =====
+  // Un botón en la cabecera abre la lista, agrupada por para qué sirve. Cada archivo se sigue haciendo en su etapa (con sus opciones);
+  // al tocarlo, la app va a esa etapa y pestaña y deja el botón a la vista, marcado.
+  const DESCARGAS = () => [
+    [tx('Para calcar', 'To trace'), [['papel', 'pestPapel', 'plantilla', '#pdf', tx('Plantilla a tamaño real (PDF)', 'Full-size template (PDF)')], ['papel', 'pestPapel', 'plantilla', '#pdf-pr', tx('Hoja de práctica (A4)', 'Practice sheet (A4)')], ['papel', 'pestPapel', 'plantilla', '#svg-las', tx('Corte láser del papel entero (SVG)', 'Laser cut of the whole sheet (SVG)')]]],
+    [tx('Para la Cricut', 'For the Cricut'), [['papel', 'pestPapel', 'cricut', '#cri-svg', tx('SVG para Design Space', 'SVG for Design Space')], ['papel', 'pestPapel', 'cricut', '#cri-prueba', tx('Prueba de escala (5 cm)', 'Scale test (5 cm)')], ['papel', 'pestPapel', 'cricut', '#marca-tarj', tx('Marcapáginas calado', 'Cut-out bookmark')]]],
+    [tx('Para pintar', 'To paint'), [['colorear', 'pestPintar', 'mas', '#tarj-img', tx('Imagen con tus colores (PNG o JPG)', 'Image in your colours (PNG or JPG)')]]],
+    [tx('Para enmarcar', 'To frame'), [['obra', 'pestObra', 'exportar', '#ob-pdf', tx('Plantilla de la obra (PDF)', 'Artwork template (PDF)')], ['obra', 'pestObra', 'exportar', '#ob-fin', tx('Obra terminada, solo las líneas (PDF)', 'Finished work, lines only (PDF)')], ['obra', 'pestObra', 'exportar', 'h2:Cartela', tx('Cartela y ficha de la obra (PDF)', 'Label and sheet (PDF)')]]],
+    [tx('Para vender', 'To sell'), [['obra', 'pestObra', 'exportar', '#etsy-tarj', tx('Paquete para Etsy (ZIP)', 'Etsy pack (ZIP)')], ['obra', 'pestObra', 'exportar', '#cert-tarj', tx('Certificado de autenticidad (PDF)', 'Certificate of authenticity (PDF)')], ['obra', 'pestObra', 'exportar', '#est-tarj', tx('Plantillas de estarcido (ZIP)', 'Stencils (ZIP)')]]]];
+  function buscarDesc(sel) {
+    if (sel.startsWith('h2:')) { const t = sel.slice(3); return [...document.querySelectorAll('#etapa h2, #etapa summary')].find(h => h.textContent.includes(t)); }
+    return $(sel.slice(1));
+  }
+  function descargas(pat) {
+    { const v = $('desc-b'); if (v) v.remove(); }
+    const ancla = $('crono') || $('btn-casa') || $('btn-glo') || $('btn-ajustes'); if (!ancla) return;
+    ancla.insertAdjacentHTML('beforebegin', `<button type="button" class="redondo desc-b" id="desc-b" aria-haspopup="dialog" aria-label="${tx('Descargas', 'Downloads')}" title="${tx('Descargas', 'Downloads')}"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19.5h14"/></svg></button>`);
+    $('desc-b').onclick = () => {
+      let d = $('dlg-desc'); if (d) d.remove();
+      document.body.insertAdjacentHTML('beforeend', `<div class="dlg" id="dlg-desc" role="dialog" aria-modal="true" aria-labelledby="desc-t"><div class="hoja"><button class="x" id="desc-x" aria-label="${tx('Cerrar', 'Close')}">✕</button>
+        <h2 id="desc-t">${tx('Descargas', 'Downloads')}</h2><p class="muted" style="margin-top:0">${tx('Todos los archivos de este dibujo. Al tocar uno, vas a su sitio, con sus opciones.', 'All the files of this drawing. Tap one to go to its place, with its options.')}</p>
+        ${DESCARGAS().map(([g, L]) => `<h3>${esc(g)}</h3><ul class="desc-l">${L.map((x, i) => `<li><button type="button" data-desc="${esc(JSON.stringify(x.slice(0, 4)))}"><span>${esc(x[4])}</span><span aria-hidden="true">›</span></button></li>`).join('')}</ul>`).join('')}</div></div>`);
+      d = $('dlg-desc'); const cerrar = () => { d.remove(); const b = $('desc-b'); if (b) b.focus(); };
+      $('desc-x').onclick = cerrar; d.addEventListener('click', e => { if (e.target === d) cerrar(); });
+      d.addEventListener('keydown', e => { if (e.key === 'Escape') cerrar(); });
+      d.querySelectorAll('[data-desc]').forEach(b => b.onclick = () => {
+        const [et, clave, pest, sel] = JSON.parse(b.dataset.desc); d.remove();
+        EST[clave] = pest; if (et === 'obra') EST.pestTerminar = pest; guardar();   // Terminar (una pieza) guarda su pestaña aparte history.replaceState(null, '', '#e/' + pat.id + '/' + et); verEstrella(pat, et);
+        requestAnimationFrame(() => { const t = buscarDesc(sel); if (!t) return; const det = t.closest('details'); if (det) det.open = true;
+          t.scrollIntoView({ block: 'center', behavior: REDUCIR.matches ? 'auto' : 'smooth' }); t.classList.add('desc-marca'); setTimeout(() => t.classList.remove('desc-marca'), 2600);
+          const f = t.matches('button, a') ? t : t.querySelector('button, summary'); if (f) f.focus({ preventScroll: true }); });
+      });
+      d.querySelector('[data-desc]').focus();
+    };
+  }
   function rematarEtapa(pat, etapa, ET) {
-    queHaces(pat, etapa); navViejas(); pieEtapa(pat, etapa, ET); pasosObraArriba(pat, etapa); cronometro(pat, etapa); pulirEtapa(pat, etapa);
+    queHaces(pat, etapa); navViejas(); pieEtapa(pat, etapa, ET); pasosObraArriba(pat, etapa); cronometro(pat, etapa); descargas(pat); pulirEtapa(pat, etapa);
     // 6.2 · Terminar (una pieza): «Tu dibujo en fotos» es lo que pide la etapa: abierto y antes de la invitación a la obra
     if (etapa === 'obra' && !planObra(pat)) { const ft = $('fotos-tarj'), d = ft && ft.querySelector('details.plegable'), pu = $('ob-propuesta'); if (d) d.open = true; if (ft && pu && pu.parentElement === ft.parentElement) ft.after(pu); }
   }

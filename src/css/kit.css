@@ -57,3 +57,10 @@
 .caja-l i{width:22px;height:22px;border-radius:var(--r-xs,4px);border:1px solid rgba(0,0,0,.25);flex:none}
 .caja-l span{flex:1;min-width:0}
 .caja-l .cl,.muestras .cl{flex:none;min-width:1.6em;text-align:center;font-variant-numeric:tabular-nums;font-weight:700;border:1.5px solid currentColor;border-radius:var(--r-s,8px);padding:0 3px;font-size:.85em;line-height:1.35}
+/* 6.7 · Ajustes: apartados plegados (summary con el título y una flecha, 44 px) */
+.aj-pleg>summary{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;cursor:pointer;list-style:none}
+.aj-pleg>summary::-webkit-details-marker{display:none}
+.aj-pleg>summary::after{content:"";width:9px;height:9px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);margin:0 6px 4px 0;flex:none}
+.aj-pleg[open]>summary::after{transform:rotate(-135deg);margin-bottom:-4px}
+.aj-pleg>summary:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.aj-pleg #aj-nube>h3:first-child,.aj-pleg #aj-nube>div>h3:first-child{display:none}

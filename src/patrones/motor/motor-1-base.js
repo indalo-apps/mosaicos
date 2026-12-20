@@ -21,7 +21,10 @@
   const leerResumen = () => { try { const r = JSON.parse(localStorage.getItem(RESUMEN) || '{}'); return r && typeof r === 'object' ? r : {}; } catch (e) { return {}; } };
   function resumir(ultimo) {
     const R = leerResumen(); R.dib = R.dib || {};
-    R.dib[COL.pagina] = PATS.filter(p => EST.p[p.id]).map(p => { const s = EST.p[p.id]; return { id: p.id, nombre: p.nombre, col: !!(s.colores && Object.keys(s.colores).length) && JSON.stringify(s.colores) !== s.colorAuto /* 3.17: los colores de partida no cuentan como dibujo tuyo */, traz: !!s.trazada, pap: !!s.enPapel, ...(s.versiones && s.versiones.length ? { ver: s.versiones.length + 1 } : {}) }; }).filter(x => x.col || x.traz || x.pap || x.ver);   // 6.3: y cuántas versiones tiene
+    // 6.7 · Cada dibujo lleva las etapas hechas (et) y cuántas tiene (n): «Mis dibujos» cuenta lo mismo que las etapas.
+    // Antes solo miraba trazada, pintado y en papel, y el «Hecho» del pie de Trazar no lo apuntaba (salía «Todavía no has trazado…»).
+    R.dib[COL.pagina] = PATS.filter(p => EST.p[p.id]).map(p => { const s = EST.p[p.id], HE = etapasHechas(p), L = listaEtapas(p).map(([k]) => k), et = L.filter(k => HE[k]); return { id: p.id, nombre: p.nombre, col: HE.colorear, traz: HE.trazar, pap: HE.papel, et, n: L.length, sig: (L.slice(Math.max(...L.map((k, i) => HE[k] ? i : -1)) + 1).find(k => !HE[k])) || L.find(k => !HE[k]) || 'obra',   /* la que sigue a la última hecha */ ...(s.versiones && s.versiones.length ? { ver: s.versiones.length + 1 } : {}) }; }).filter(x => x.et.some(k => k !== 'proyecto') || (EST.p[x.id].hechoEt || {}).proyecto || x.ver);   // 6.3: y cuántas versiones tiene
+    clearTimeout(resumir.t); resumir.t = setTimeout(guardarMini, 1500);
     if (ultimo) R.ultimo = Object.assign({ pag: COL.pagina, coleccion: COL.nombre, t: Date.now() }, ultimo);
     try { localStorage.setItem(RESUMEN, JSON.stringify(R)); } catch (e) { }
   }
@@ -324,6 +327,30 @@
     }
     return llenaCache[pat.id] = r;
   }
+  // 6.7 · Miniatura con tus colores para «Mis dibujos» de la portada: solo las piezas, rellenas con tus colores y con un borde fino
+  // (sin estilos de esta página, para que se vea igual en index.html). Se guarda aparte (mosaicos-minis-v1), la del último dibujo tocado.
+  const MINIS = 'mosaicos-minis-v1';
+  function guardarMini() {
+    const id = ACTIVO, pat = id && porId(id), st = pat && EST.p[id]; if (!st) return;
+    let M = {}; try { M = JSON.parse(localStorage.getItem(MINIS) || '{}') || {}; } catch (e) { }
+    const k = COL.pagina + '|' + id, col = st.colores || {};
+    if (!Object.keys(col).length || JSON.stringify(col) === st.colorAuto) { if (M[k]) { delete M[k]; try { localStorage.setItem(MINIS, JSON.stringify(M)); } catch (e) { } } return; }
+    try {
+      const { caras } = CARAS.calcular(pat), pap = '#f6f1e7', rell = i => col[i] || pap;
+      const camino = (c, i, d) => `<path fill="${rell(i)}" d="M${c.v.map(p => f(p.x + d.x) + ' ' + f(-(p.y + d.y))).join('L')}Z"/>`;
+      let o = '', v;
+      if (suelto(pat)) { o = caras.map((c, i) => camino(c, i, { x: 0, y: 0 })).join(''); v = VB; }
+      else {
+        const mr = pat.miniR || 1.6, mc = pat.miniC || [0, 0], h = mr + Math.hypot(mc[0], mc[1]), D = CARAS.desplazamientos(pat, h * 1.5 + 1.5 + alcRep(pat));
+        for (const d of D) caras.forEach((c, i) => { if (cajaVe([c.caja[0] + d.x, c.caja[1] + d.x, c.caja[2] + d.y, c.caja[3] + d.y], h)) o += camino(c, i, d); });
+        v = `${f(mc[0] - mr)} ${f(mc[1] - mr)} ${f(2 * mr)} ${f(2 * mr)}`;
+      }
+      const svg = `<svg viewBox="${v}" aria-hidden="true" focusable="false"><g stroke="#2b2722" stroke-width="1" vector-effect="non-scaling-stroke" stroke-linejoin="round">${o.replace(/<path /g, '<path vector-effect="non-scaling-stroke" ')}</g></svg>`;
+      if (svg.length > 60000) return;   // las muy grandes, con el icono de la colección
+      M[k] = svg; const K = Object.keys(M); if (K.length > 24) delete M[K[0]];
+      localStorage.setItem(MINIS, JSON.stringify(M));
+    } catch (e) { }
+  }
   // 3.51: en Estrellas y Rosetas (COL.miniTinta) la miniatura es «tinta sobre papel»: solo las líneas, finas y oscuras, sin relleno
   function mini(pat) {
     if (COL.miniTinta) return miniLineas(pat).replace('class="dib"', 'class="dib mini-tinta"').replace(/stroke-width:1\.[46]/g, 'stroke-width:1.35');
@@ -371,14 +398,23 @@
     return o.length ? `<span class="hechos">${o.map(x => `<span>${x}</span>`).join('')}</span>` : '';
   }
   const pintado = id => { const p = EST.p[id]; return !!(p && p.colores && Object.keys(p.colores).length); };
+  // 6.7 · Las listas de Estrellas y Rosetas con la misma barra de abajo que la portada (Colecciones · Mis dibujos · Aprender ·
+  // Herramientas); la de los alicatados ya es la de la portada (index.html#alicatados o #alhambra), y alicatados.html lleva allí
+  const BARRA_COL = "<nav class=\"barra-inf\" id=\"barra-inf-col\" aria-label=\"Apartados de Mosaicos\"><a href=\"index.html#inicio\" data-ap=\"inicio\" aria-current=\"page\"><svg viewBox=\"0 0 24 24\" width=\"26\" height=\"26\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" focusable=\"false\"><rect x=\"3.5\" y=\"3.5\" width=\"7\" height=\"7\" rx=\"1\"/><rect x=\"13.5\" y=\"3.5\" width=\"7\" height=\"7\" rx=\"1\"/><rect x=\"3.5\" y=\"13.5\" width=\"7\" height=\"7\" rx=\"1\"/><rect x=\"13.5\" y=\"13.5\" width=\"7\" height=\"7\" rx=\"1\"/></svg><span>Colecciones</span></a><a href=\"index.html#mis\" data-ap=\"mis\"><svg viewBox=\"0 0 24 24\" width=\"26\" height=\"26\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" focusable=\"false\"><rect x=\"3.5\" y=\"4.5\" width=\"17\" height=\"15\" rx=\"1.5\"/><path d=\"M3.5 16l5-5 4 4 3-3 5 5\"/><circle cx=\"15.5\" cy=\"9\" r=\"1.6\"/></svg><span>Mis dibujos</span></a><a href=\"index.html#aprende\" data-ap=\"aprende\"><svg viewBox=\"0 0 24 24\" width=\"26\" height=\"26\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" focusable=\"false\"><circle cx=\"12\" cy=\"12\" r=\"8\"/><path d=\"M12 4v8l5.5 3\"/><path d=\"M12 12 6.5 15\"/></svg><span>Aprender</span></a><a href=\"index.html#herramientas\" data-ap=\"herramientas\"><svg viewBox=\"0 0 24 24\" width=\"26\" height=\"26\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" focusable=\"false\"><path d=\"M4 20 15 9\"/><path d=\"M14 4.5a4 4 0 0 0 5.5 5.5L17 12.5 11.5 7z\"/><path d=\"M6.5 4v5M4 6.5h5\"/></svg><span>Herramientas</span></a></nav>";
+  function barraCol(si) {
+    let b = $('barra-inf-col'); if (si && !b) { document.body.insertAdjacentHTML('beforeend', BARRA_COL); b = $('barra-inf-col'); }
+    if (b) b.hidden = !si; document.body.classList.toggle('con-barra', !!si);
+  }
   function verInicio() {
+    if (COL.deMosaicos) { location.replace(EST.libro == 2 ? 'index.html#alhambra' : 'index.html#alicatados'); return; }
+    barraCol(true);
     cabecera(null); document.title = COL.nombre + ' · Mosaicos'; pantalla = null;
     const u = EST.ultimo && porId(EST.ultimo.id);
     const ETAPA = { proyecto: 'Tu papel', trazar: 'Trazar', teselar: 'Teselar', papel: 'Calcar', colorear: 'Pintar', obra: 'Obra' };
     // Con libros (Estrellas): selector de libro y, en el segundo, los dibujos por niveles
     const LB = COL.libros, libro = LB ? (LB[EST.libro] ? +EST.libro : +Object.keys(LB)[0]) : 0;
     const lista = LB ? PATS.filter(p => (p.libro || 1) === libro) : PATS, L = LB ? LB[libro] : COL;
-    const grupos = LB && L.niveles ? [1, 2, 3].map(nv => [`Nivel ${nv} · ${DIF[nv]}`, lista.filter(p => p.nivel === nv)]).filter(g => g[1].length) : [[L.h2, lista]];
+    const grupos = LB && L.niveles ? [1, 2, 3].map(nv => [`Nivel ${nv} · ${DIF[nv]}`, lista.filter(p => p.nivel === nv)]).filter(g => g[1].length) : [[L.h2, EST.ordenLista === 'facil' ? [...lista].sort((a, b) => (a.nivel || a.dificultad || 2) - (b.nivel || b.dificultad || 2)) : lista]];   // 6.7: «De fácil a difícil», como en la portada
     const portada = (!LB && COL.portada && porId(COL.portada)) || lista[0];
     const dif = p => p.nivel ? `<span><span aria-hidden="true">${PUN[p.nivel]}</span> Nivel ${p.nivel} · ${DIF[p.nivel]}</span>` : `<span><span aria-hidden="true">${PUN[p.dificultad]}</span> ${DIF[p.dificultad]}</span>`;
     const forma = p => suelto(p) ? (p.libro === 2 ? 'Rosetón suelto' : `Círculo en ${p.div} partes`) : COL.piezaTxt(p);
@@ -386,7 +422,7 @@
       <section class="banda"><h1>${esc(COL.nombre)}</h1><p>${esc(L.corto || L.texto)}</p></section>
       ${u ? `<a class="seguir" href="#e/${u.id}/${EST.ultimo.etapa}">${mini(u)}<span><small>Seguir donde lo dejaste</small><b>${esc(u.nombre)}</b> · ${ETAPA[EST.ultimo.etapa] || 'Trazar'}${EST.ultimo.etapa === 'trazar' && PP(u.id).paso ? `, paso ${PP(u.id).paso} de ${u.pasos.length + (u.cintaTrazado && PP(u.id).acabado === 'lazo' ? 2 : 0)}` : ''}</span></a>` : ''}
       ${LB ? `<div class="libros-sel mt" role="group" aria-label="Libro">${Object.keys(LB).map(Number).map(k => `<button data-libro="${k}" aria-pressed="${k === libro}"><span class="lb-n">${LB[k].boton}</span><span class="lb-c">${PATS.filter(p => (p.libro || 1) === k).length} patrones</span></button>`).join('')}</div>` : ''}
-      <div class="ops vista-lista" role="group" aria-label="${tx('Ver la lista como', 'Show the list as')}"><button data-vl="lista" aria-pressed="${EST.vistaLista !== 'cuadricula'}">☰ ${tx('Lista', 'List')}</button><button data-vl="cuadricula" aria-pressed="${EST.vistaLista === 'cuadricula'}">▦ ${tx('Cuadrícula', 'Grid')}</button></div>
+      <div class="ops vista-lista" role="group" aria-label="${tx('Ver la lista como', 'Show the list as')}"><button data-vl="lista" aria-pressed="${EST.vistaLista !== 'cuadricula'}">☰ ${tx('Lista', 'List')}</button><button data-vl="cuadricula" aria-pressed="${EST.vistaLista === 'cuadricula'}">▦ ${tx('Cuadrícula', 'Grid')}</button></div>${grupos.length === 1 ? `<div class="ops vista-lista" role="group" aria-label="${tx('Orden', 'Order')}"><button data-ord="libro" aria-pressed="${EST.ordenLista !== 'facil'}">${tx('Orden del libro', 'Book order')}</button><button data-ord="facil" aria-pressed="${EST.ordenLista === 'facil'}">${tx('De fácil a difícil', 'Easy to hard')}</button></div>` : ''}
       ${grupos.map(([tit, gr]) => `<h2${COL.deMosaicos && grupos.length === 1 ? ' class="sr-only"' : ''}>${tit}</h2>
       <ul class="galeria${EST.vistaLista === 'cuadricula' ? ' cuadricula' : ''}">${gr.map(p => `<li><a class="tarjeta" href="#e/${p.id}/${entrada(p)}">${mini(p)}<span><b>${esc(p.nombre)}</b><span class="lugar">${esc(p.lugar)}, ${esc(p.ciudad)}</span>
         <span class="datos">${p.nivel || p.dificultad ? dif(p) : `<span>${esc(forma(p))}</span>`}${p.cintaTrazado ? '<span class="tambien-lazo"><svg class="ic-l" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="9" cy="12" r="5.5"/><path d="M13.2 8.4A5.5 5.5 0 1 1 13.2 15.6"/></svg> También en lazo</span>' : ''}</span>${hechos(p.id)}</span></a></li>`).join('')}</ul>`).join('')}
@@ -394,6 +430,7 @@
       ${typeof HANKIN !== 'undefined' ? `<section class="consejos hk-sec"><h2>Explorar: el ángulo de las estrellas</h2><p class="sobre-col">Con una red de polígonos y un solo ángulo salen familias enteras de estrellas (método de Hankin). Mueve el ángulo y mira cómo se abren o se afilan. En «Tu estrella» eliges las puntas y te la llevas al papel.</p><div class="ops"><button id="btn-hankin">⭐ Explorar el ángulo</button><button id="btn-tu-estrella">✏️ Crea tu estrella</button></div></section>` : ''}
       <section class="consejos"><h2>Antes de empezar</h2>${L.corto ? `<p class="sobre-col">${esc(L.texto)}</p>` : ''}<ul>${COL.consejos(libro)}</ul></section>`;
     // 3.94 · Lista o cuadrícula (como en Zapatos): en cuadrícula, solo el dibujo y el nombre, dos o tres por fila
+    main.querySelectorAll('[data-ord]').forEach(b => b.onclick = () => { EST.ordenLista = b.dataset.ord; guardar(); verInicio(); const n = main.querySelector(`[data-ord="${b.dataset.ord}"]`); if (n) n.focus(); });
     main.querySelectorAll('[data-vl]').forEach(b => b.onclick = () => {
       EST.vistaLista = b.dataset.vl; guardar();
       main.querySelectorAll('[data-vl]').forEach(x => x.setAttribute('aria-pressed', x === b));
@@ -445,12 +482,20 @@
   }
   // 3.35 · Etapas ya hechas (llevan ✓ en lugar del número): papel elegido, trazado completo, dibujado en papel y pintado con colores tuyos.
   // En los alicatados, el trazado y «ya lo he dibujado» se apuntan en Mosaicos (mosaicos-hecho-v1).
+  // 6.0: Empezar … Terminar (pieza) o Enmarcar (obra). Una sola lista para la página, el pie y «Mis dibujos»
+  function listaEtapas(pat) { return ['proyecto', 'trazar', ...(suelto(pat) ? [] : ['teselar']), 'papel', 'colorear', 'obra'].map(k => [k, nombreEtapa(k, pat)]); }
   function etapasHechas(pat) {
     const s = EST.p[pat.id] || {}, he = s.hechoEt || {}; let t = !!s.trazada || !!he.trazar, pp = !!s.enPapel || !!he.papel;
     if (COL.deMosaicos) { try { const h = (JSON.parse(localStorage.getItem('mosaicos-hecho-v1') || '{}') || {})[pat.id] || {}; t = t || !!h.t; pp = pp || !!h.p; } catch (e) { } }
     return { proyecto: !!(s.tam || s.radioMos || s.plan) || !!he.proyecto, trazar: t, teselar: !!he.teselar, papel: pp, colorear: (!!(s.colores && Object.keys(s.colores).length) && JSON.stringify(s.colores) !== s.colorAuto) || !!he.colorear, obra: !!he.obra };
   }
+  // 6.7 · Trazar en el iPhone: con un paso abierto, sin la ficha ni la frase de la etapa, el texto justo debajo del dibujo
+  // y una barra fija abajo «‹ Anterior · 10 de 20 · Siguiente ›», siempre en el mismo sitio
+  const MOVIL_V = matchMedia('(max-width:760px) and (orientation:portrait)');
+  const barraFija = () => document.documentElement.classList.contains('tz-en-paso') && MOVIL_V.matches;
+  function enPaso(v, cuenta) { document.documentElement.classList.toggle('tz-en-paso', !!v); const n = $('nav-n'); if (n) n.textContent = v ? cuenta : ''; }
   function verEstrella(pat, etapa) {
+    enPaso(false); barraCol(false); if (etapa !== 'colorear') coPintar = null;
     if (caminoObra1) { caminoObra1 = false; if (!planObra(pat)) ponerPlan(pat, 'obra'); }
     // 3.16: la flecha lleva a la colección del dibujo (en los alicatados, a la de Mosaicos: Alcázar o Alhambra), como en Trazar
     let desdeRecorrido = false; try { desdeRecorrido = COL.deMosaicos && sessionStorage.getItem('mosaicos-recorrido') === pat.id; } catch (e) { }
@@ -461,17 +506,17 @@
     // Orden del trabajo en papel (3.10): elegir la hoja, trazar, teselar con papel vegetal, calcar al papel de acuarela y pintar
     // 5.4 · Si se llega a otra etapa desde Obra (sus botones «Ir ›» o «Planificar el cuadro»), arriba sale «‹ Volver a Obra»
     if (etapa === 'obra' || porEtapas || (pantalla && pantalla !== etapa && pantalla !== 'obra')) volverObra = null; else if (pantalla === 'obra') volverObra = pat.id;
-    const ET = ['proyecto', 'trazar', ...(suelto(pat) ? [] : ['teselar']), 'papel', 'colorear', 'obra'].map(k => [k, nombreEtapa(k, pat)]);   // 6.0: Empezar … Terminar (pieza) o Enmarcar (obra)
+    const ET = listaEtapas(pat);
     if (etapa === 'proyecto') { const q = EST.p[pat.id] = EST.p[pat.id] || {}; q.empezado = 1; }
     const HE = etapasHechas(pat);
     main.innerHTML = `
-      <div class="ficha">${mini(pat)}<div><h1>${esc(pat.nombre)}</h1><div class="ficha-fila">${enlaceCricut(pat)}<a class="mapa" href="https://www.google.com/maps/search/?api=1&amp;query=${encodeURIComponent(pat.lugar + ', ' + pat.ciudad)}" target="_blank" rel="noopener"><span class="pin" aria-hidden="true"><svg class="ic-l" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg></span><span><u>${esc(pat.lugar)}, ${esc(pat.ciudad)}</u> · ${esc(COL.fechaFicha(pat))}<span class="sr-only"> (${tx('ver en Google Maps', 'see on Google Maps')})</span></span></a></div></div>${botonQuiero(pat)}</div>
+      <div class="ficha">${mini(pat)}<div><h1>${esc(pat.nombre)}</h1><div class="ficha-fila"><a class="mapa" href="https://www.google.com/maps/search/?api=1&amp;query=${encodeURIComponent(pat.lugar + ', ' + pat.ciudad)}" target="_blank" rel="noopener"><span class="pin" aria-hidden="true"><svg class="ic-l" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg></span><span><u>${esc(pat.lugar)}, ${esc(pat.ciudad)}</u> · ${esc(COL.fechaFicha(pat))}<span class="sr-only"> (${tx('ver en Google Maps', 'see on Google Maps')})</span></span></a></div></div>${enlaceCricut(pat)}${botonQuiero(pat)}</div>
       <div class="etapas" role="tablist" aria-label="Etapas">${ET.map(([k, t], i) => `<button role="tab" id="et-${k}" aria-controls="etapa" aria-selected="${k === etapa}" tabindex="${k === etapa ? 0 : -1}" data-et="${k}"${HE[k] ? ' class="hecha"' : ''}><span class="n" aria-hidden="true">${HE[k] ? '✓' : i + 1}</span>${t}${HE[k] ? `<span class="sr-only"> (${tx('hecha', 'done')})</span>` : ''}</button>`).join('')}</div>
       ${etapa === 'trazar' ? introTrazar(pat) : ''}
       ${planObra(pat) ? '<p class="muted prog" id="prog" role="status"></p>' : ''}
       <div id="etapa" role="tabpanel" aria-labelledby="et-${etapa}"></div>
       ${planObra(pat) ? '' : '<p class="muted prog prog-pie" id="prog"></p>'}`;
-    if (volverObra === pat.id && etapa !== 'obra') { main.querySelector('.etapas').insertAdjacentHTML('afterend', `<p class="volver-obra"><button type="button" class="btn-pill" id="volver-obra">‹ ${tx('Volver a Obra', 'Back to Artwork')}</button></p>`); $('volver-obra').onclick = () => { history.replaceState(null, '', '#e/' + pat.id + '/obra'); verEstrella(pat, 'obra'); main.querySelector('[aria-selected="true"]').focus(); }; }
+    if (volverObra === pat.id && etapa !== 'obra') { main.querySelector('.etapas').insertAdjacentHTML('afterend', `<p class="volver-obra"><button type="button" class="btn-pill" id="volver-obra">‹ ${esc(tx('Volver a', 'Back to') + ' ' + nombreEtapa('obra', pat))}</button></p>`); $('volver-obra').onclick = () => { history.replaceState(null, '', '#e/' + pat.id + '/obra'); verEstrella(pat, 'obra'); main.querySelector('[aria-selected="true"]').focus(); }; }
     { const iq = $('intro-pl'); if (iq) iq.addEventListener('toggle', () => { EST.introPlegada = !iq.open; guardar(); }); }
     { const bq = $('quiero-pat'); if (bq) bq.onclick = () => { const on = QUIERO_P.cambia(hQuiero(pat)); bq.setAttribute('aria-pressed', on); bq.innerHTML = quieroHTML(on); anunciar(on ? tx('Apartado en «Quiero dibujar».', 'Set aside in “Want to draw”.') : tx('Quitado de «Quiero dibujar».', 'Removed from “Want to draw”.')); }; }
     progresoObra(pat, etapa, ET); // 3.92: «Empezar de cero» ya no va bajo las etapas (está en «Empezar › Más»)

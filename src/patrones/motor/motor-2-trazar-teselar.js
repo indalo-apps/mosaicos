@@ -92,7 +92,7 @@
                 `<button type="button" data-acabado="${v}"><svg class="dib" viewBox="-1.08 -1.08 2.16 2.16" aria-hidden="true">${v === 'lazo' ? dibujarCinta(geometriaCinta(), .07, true) : bordeSVG(pat, 'fill="none" stroke="var(--d-cons)" stroke-width="1" vector-effect="non-scaling-stroke"') + tintaFinal(pat)}</svg><span><b>${t}</b><small>${d}</small></span></button>`).join('')}</div>
             </fieldset>${controlAnchoCinta()}` : ''}
             <p class="texto-paso" id="paso-txt" aria-live="polite"></p>
-            <div class="nav"><button id="ant">‹ Anterior</button><button class="prim" id="sig">Siguiente ›</button></div>
+            <div class="nav"><button id="ant">‹ Anterior</button><span class="nav-n" id="nav-n" aria-hidden="true"></span><button class="prim" id="sig">Siguiente ›</button></div>
             <div class="comprueba mt" id="comprueba" hidden></div>
             <details class="porque mt" id="porque" hidden><summary>¿Por qué se hace así?</summary><p id="porque-txt" style="margin:6px 0 0"></p></details>
             <button id="como-div" class="mt" style="width:100%" hidden>📐 Cómo dividir la circunferencia${{ 8: ' en ocho partes', 10: ' en diez partes', 12: ' en doce partes' }[pat.div] || ''}</button>
@@ -114,7 +114,7 @@
             </ul></details>
             <label class="fila mt"><input type="checkbox" id="ver-med"> Medidas en cm sobre el dibujo (para tu papel)</label>
             <label class="fila mt" id="fila-lapiz" hidden><input type="checkbox" id="ver-lapiz"> Ver las líneas de lápiz</label>
-            <label class="fila" id="fila-hecho" hidden><input type="checkbox" id="hecho-papel"> Lo he dibujado en papel</label>
+            <label class="fila" id="fila-hecho" hidden><input type="checkbox" id="hecho-papel"> ${tr('Lo he dibujado (Trazar hecha)', 'I have drawn it (Draw done)')}</label>
             ${DIBUJO.encendida.html}
           </section>
           <section class="tarj" id="med-paso" hidden></section>
@@ -125,7 +125,7 @@
     let verMed = st.medDib !== false; $('ver-med').checked = verMed; $('ver-med').onchange = e => { verMed = st.medDib = e.target.checked; guardar(); pintar(false); };
     DIBUJO.encendida.casilla($('encendida'), { valor: () => EST.encendida !== false, poner: v => { EST.encendida = v; guardar(); } });
     $('ver-lapiz').onchange = e => { lapiz = st.lapiz = e.target.checked; guardar(); pintar(false); };
-    $('hecho-papel').checked = !!st.enPapel; $('hecho-papel').onchange = e => { st.enPapel = e.target.checked; guardar(); };
+    $('hecho-papel').checked = !!st.trazada || !!(st.hechoEt && st.hechoEt.trazar); $('hecho-papel').onchange = e => marcarTrazada(e.target.checked);   // 6.7: es el «Hecho» de Trazar (antes marcaba Calcar)
     const selectorAcabado = $('acabado-sel');
     const anchoCinta = conLazo && enlazarAnchoCinta(st, () => pintarCinta(modoCinta(pos) || 'lazo'));
     if (selectorAcabado) selectorAcabado.onclick = e => {
@@ -168,6 +168,7 @@
       dib.setAttribute('aria-label', objetivo ? (sl ? `${pat.nombre} terminada: el objetivo` : `${pat.nombre}: el objetivo, la pieza repetida formando el mosaico`) : `Paso ${pos} de ${NT()}: ${p.txt}`);
       $('paso-t').textContent = objetivo ? '★ El objetivo' : fin ? '✓ Terminado' : `Paso ${pos}`;
       $('paso-n').textContent = objetivo ? `${NT()} pasos` : `${pos} de ${NT()}`;
+      enPaso(!objetivo || dv >= 0, dv >= 0 ? `${dv + 1} de ${DV.length}` : `${pos} de ${NT()}`);   // 6.7: barra fija abajo en el iPhone
       $('paso-txt').textContent = objetivo && sl ? 'Así queda la estrella terminada. Ten a mano compás, regla, lápiz y un rotulador, y pulsa «Empezar».' : objetivo ? `Así queda el mosaico: ${nombrePieza(pat)} marcado a rayas es la pieza que vas a dibujar; luego se repite. Ten a mano compás, regla, lápiz, un rotulador y papel vegetal, y pulsa «Empezar».` : p.txt;
       if (selectorAcabado) {
         selectorAcabado.hidden = true;   // 6.0: se elige en «1 · Empezar»; aquí solo se recuerda
@@ -202,7 +203,7 @@
       // Medidas en cm de este paso, para el papel y el tamaño de pieza elegidos en «Empezar»
       const m = mc ? '' : tarjetaMedidas(pat, pos - 1);
       $('med-paso').hidden = !m; $('med-paso').innerHTML = m;
-      if (fin && !st.trazada) { st.trazada = true; }
+      // 6.7 · Ya no se marca solo al llegar al último paso: lo marca «Lo he dibujado» (o el «Hecho» del pie)
       st.paso = pos; guardar();
     }
     const ir = (d, foco) => {
@@ -224,7 +225,8 @@
       if (!$('sig') || !$('paso-t') && !$('steph')) return;   // ya no se está en Trazar
       const t = $('paso-t'), nav = $('sig').parentNode, n = nav.getBoundingClientRect(), bajo = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
       const x = $('paso-txt') && $('paso-txt').getBoundingClientRect();
-      if (n.top < bajo - 1 || n.bottom > innerHeight || (x && Math.min(x.bottom, x.top + 60) > innerHeight)) nav.scrollIntoView({ block: 'start', behavior: REDUCIR.matches ? 'auto' : 'smooth' });
+      if (barraFija()) { const r = t.getBoundingClientRect(); if (r.top < bajo - 1 || r.top > bajo + 40) t.scrollIntoView({ block: 'start', behavior: REDUCIR.matches ? 'auto' : 'smooth' }); }   // 6.7: el título del paso, justo bajo el dibujo
+      else if (n.top < bajo - 1 || n.bottom > innerHeight || (x && Math.min(x.bottom, x.top + 60) > innerHeight)) nav.scrollIntoView({ block: 'start', behavior: REDUCIR.matches ? 'auto' : 'smooth' });
       if (foco) t.focus({ preventScroll: true });
     }));
     $('ant').onclick = () => ir(-1); $('sig').onclick = () => ir(1);
@@ -735,8 +737,9 @@
     poner();
   }
   // red (3.21, «6 · Obra»): el mosaico entero, sin el recorte ni el giro de Teselar
+  let coPintar = null;   // 6.7: en Pintar, con un papel enorme, solo el centro (lo pone colorear; las imágenes que se guardan, enteras)
   function svgColor(pat, cols, lin, sel, h, aqui, red) {
-    const CO = !red && corteObra(pat);   // 3.29 · con la forma de la obra
+    const CO = !red && (coPintar && coPintar.id === pat.id ? coPintar.CO : corteObra(pat));   // 3.29 · con la forma de la obra
     h = CO ? CO.h : h || pat.vistaRep;
     const { caras } = CARAS.calcular(pat), L = LINEAS[lin] || LINEAS.tinta, Rc = !red && !CO && recorte(pat), g = red ? 0 : CO ? CO.g : giroDe(pat), hv = g ? h * Math.SQRT2 : h;
     const fin = x => CO ? clipObra(CO, x) : x;

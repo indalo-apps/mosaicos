@@ -75,7 +75,7 @@ for (const f of precache.filter(f => f !== './')) comprobar(fs.existsSync(path.j
   comprobar(sg.v && sg.h === 'rosetas.html#e/malaga/colorear' && /Seis de la Alcazaba de Málaga/.test(sg.t) && /Rosetas/.test(sg.t), `Portada: «Seguir donde lo dejaste» no lleva a Rosetas (${JSON.stringify(sg)})`);
   await p.goto(URL0 + '#mis'); await p.waitForTimeout(300);
   const ms = await p.evaluate(() => [...document.querySelectorAll('#lista-mis a')].map(a => a.getAttribute('href')));
-  comprobar(ms.includes('rosetas.html#e/malaga/colorear'), `Mis dibujos no enseña lo coloreado en Rosetas (${ms})`);
+  comprobar(/rosetas\.html#e\/malaga\//.test(ms), `Mis dibujos no enseña lo coloreado en Rosetas (${ms})`);
   await axe0(p, 'Mis dibujos con Rosetas');
   // Al abrir después un alicatado, la portada vuelve a seguir con él
   await p.goto(URL0 + '#a/lazo8/trazado'); await p.waitForTimeout(1500); await p.goto(URL0 + '#inicio'); await p.waitForTimeout(300);
@@ -114,7 +114,7 @@ for (const f of precache.filter(f => f !== './')) comprobar(fs.existsSync(path.j
     comprobar(sa.v && sa.h === 'alicatados.html#e/zaguan/colorear' && /icon\.svg$/.test(sa.i), `Portada: «Seguir» no lleva a los alicatados nuevos (${JSON.stringify(sa)})`);
     await p.goto(URL0 + '#mis'); await p.waitForTimeout(300);
     const ma = await p.evaluate(() => [...document.querySelectorAll('#lista-mis a')].map(a => a.getAttribute('href') + ' ' + a.textContent));
-    comprobar(ma.some(x => x.startsWith('alicatados.html#e/zaguan/colorear') && /Alicatados/.test(x)), `Mis dibujos no enseña lo coloreado en los alicatados nuevos (${ma})`);
+    comprobar(ma.some(x => x.startsWith('alicatados.html#e/zaguan/') && /Alicatados/.test(x)), `Mis dibujos no enseña lo coloreado en los alicatados nuevos (${ma})`);
     await p.evaluate(() => localStorage.clear());
   }
   // 3.14 · Colores de Mosaicos en los alicatados nuevos, color de la cinta, cintas de varios colores, grises en la numerada, láser y lámina

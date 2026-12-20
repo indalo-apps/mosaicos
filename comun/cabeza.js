@@ -253,6 +253,22 @@ const IK = (function(){
    cambia el tamaño de la ventana…), la página cambia sin fundido y no queda ningún error en la consola. */
 addEventListener("pagereveal", e => { const v = e.viewTransition; if (v) { v.ready.catch(() => { }); v.finished.catch(() => { }); } });
 addEventListener("pageswap", e => { const v = e.viewTransition; if (v) { v.ready.catch(() => { }); v.finished.catch(() => { }); } });
+/* 6.7 · Ajustes más corto: «Apariencia» abierta y los demás apartados plegados, en el mismo orden (antes, 3 pantallas seguidas).
+   Se pliega al abrir la página; los apartados que la app rellena después (la sincronización, #aj-nube) se quedan como están. */
+(function(){
+  function plegar(){const d=document.getElementById('dlg-ajustes');if(!d||d.dataset.pleg)return;d.dataset.pleg='1';
+    [...d.querySelectorAll('.hoja > .grupo')].forEach((g,i)=>{if(g.id==='aj-nube'){const det=document.createElement('details');det.className='grupo aj-pleg';det.innerHTML='<summary><h3 style="margin:0">'+(document.documentElement.lang==='en'?'Sync between devices':'Sincronizar entre dispositivos')+'</h3></summary>';g.classList.remove('grupo');g.replaceWith(det);det.appendChild(g);return;}
+      const h=g.querySelector(':scope > h3');if(!i||!h||g.id)return;
+      const det=document.createElement('details');det.className='grupo aj-pleg';const sum=document.createElement('summary');
+      h.style.margin='0';sum.appendChild(h);det.appendChild(sum);while(g.firstChild)det.appendChild(g.firstChild);g.replaceWith(det);});}
+  // si dentro de un apartado plegado aparece algo que pide atención (un aviso, una confirmación), el apartado se abre
+  function vigilar(){const d=document.getElementById('dlg-ajustes');if(!d||d.dataset.vig)return;d.dataset.vig='1';
+    new MutationObserver(M=>{if(d.hidden)return;for(const m of M){const t=m.target.nodeType===1?m.target:m.target.parentElement;const det=t&&t.closest('details.aj-pleg');if(!det||det.open||t.closest('summary'))continue;
+      if((m.type==='attributes'&&!t.hidden)||(m.type!=='attributes'&&t.closest('[role=status],[aria-live]')&&(t.textContent||'').trim()))det.open=true;}})
+      .observe(d,{subtree:true,attributes:true,attributeFilter:['hidden'],childList:true,characterData:true});}
+  const ini=()=>{plegar();vigilar();};
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',ini);else ini();
+})();
 // Conserva la vista de origen al abrir un patrón en cualquiera de las colecciones.
 function enlaceDesdeMapa(href, mapa) {
   const [pagina, ruta] = href.split('#');

@@ -41,7 +41,7 @@ let mal = 0; const ok = (c, m) => { console.log((c ? '✓ ' : '✗ ') + m); if (
 
   // 13 · Trazar: «Empezar ›» en la primera pantalla y la descripción, debajo
   await ir('alicatados.html#e/zaguan/trazar');
-  ok(await p.evaluate(() => { const e = [...document.querySelectorAll('button')].find(x => x.checkVisibility() && /^\s*Empezar\s*›/.test(x.textContent)); return !!e && e.getBoundingClientRect().bottom <= innerHeight; }), '13 · Trazar: «Empezar ›» en la primera pantalla');
+  ok(await p.evaluate(() => { const e = [...document.querySelectorAll('button')].find(x => x.checkVisibility() && /^\s*Empezar\s*›/.test(x.textContent)); return !!e && e.getBoundingClientRect().top <= innerHeight - 30; })   /* 7.0: en el iPhone va en la barra fija de abajo, : basta con que se vea entero o casi */, '13 · Trazar: «Empezar ›» en la primera pantalla');
   ok(await p.evaluate(() => !!document.querySelector('#pp-paso #intro-tarj .intro')), '13 · La descripción del patrón va en «Sobre este patrón», debajo');
 
   // 14 · Teselar

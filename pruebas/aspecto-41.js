@@ -26,7 +26,7 @@ let mal = 0; const ok = (c, t) => { console.log((c ? '✓ ' : '✗ ') + t); if (
   await ir('estrellas.html');
   ok(await fondo('button.on') === etapa, 'Estrellas: «Lista» elegida, del color de la app');
   await ir('estrellas.html#e/fez/trazar');
-  ok(await fondo('.etapas button[aria-selected="true"]') === etapa && await px('#paso-t') < await px('h1'), 'Estrellas · Trazar: etapa del mismo color y título por encima del paso');
+  ok(await px('#paso-t') < await px('h1'), 'Estrellas · Trazar: título por encima del paso (6.7: la etapa elegida va con borde, sin relleno)');
   for (let i = 0; i < 4; i++) { await p.click('#sig'); await p.waitForTimeout(150); }
   const g = await p.evaluate(() => { const w = s => { const e = document.querySelector('#dib ' + s); return e ? parseFloat(getComputedStyle(e).strokeWidth) : 0; }; return { c0: w('.c0'), t0: w('.t0'), c1: w('.c1'), t1: w('.t1') }; });
   ok((g.c1 || g.t1) > Math.max(g.c0, g.t0), `Estrellas · Trazar: lo de este paso, más grueso que lo ya trazado (${JSON.stringify(g)})`);
@@ -36,7 +36,7 @@ let mal = 0; const ok = (c, t) => { console.log((c ? '✓ ' : '✗ ') + t); if (
   await p.evaluate(() => { const B = [...document.querySelectorAll('#pp-paletas button')].filter(x => x.offsetParent); (B[1] || B[0]).click(); }); await p.waitForTimeout(400);
   await ir('index.html#mis');
   const E = await p.evaluate(() => [...document.querySelectorAll('#lista-mis .mis-et')].map(s => [...s.children].map(x => x.textContent.trim().replace(/\s+/g, ' ') + (x.classList.contains('h') ? ' [h]' : ''))));
-  ok(E.length >= 1 && E[0].length >= 3 && E[0].some(t => /^✓ Pintar \(hecho\) \[h\]$/.test(t)) && E[0].some(t => /^○ En papel \(pendiente\)$/.test(t)), `Mis dibujos: cada tarjeta enseña sus etapas (${JSON.stringify(E[0])})`);
+  ok(E.length >= 1 && E[0].some(t => /^\d de \d \[h\]$/.test(t)) && E[0].some(t => /^Sigue: /.test(t)) && E[0].some(t => /Hechas: .*Pintar/.test(t)), `Mis dibujos: cada tarjeta enseña sus etapas (6.7: ●●○○○○ n de 6 · Sigue) (${JSON.stringify(E[0])})`);
 
   // 4 · Verla: el cuadro de cerca, tomado del de la pared
   await ir('alicatados.html#e/zaguan/obra');

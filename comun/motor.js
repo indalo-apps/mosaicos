@@ -4494,7 +4494,7 @@ const TALLER_TZ = (() => {
       $('cri-mia-r').textContent = `${Q.n} · ${CRI_HERR.filter(h => (o.herr || {})[h[0]]).map(h => tx(...h[2]).split(' (')[0]).join(', ') || tx('sin herramientas marcadas', 'no tools ticked')}`;
       $('cri-hoja').checked = !!o.hoja; $('cri-osc').checked = !!o.oscuro;
       { const M0 = medidas(pat), conLazo = !suelto(pat) && cintaDoble(pat); $('cri-papel').textContent = `${nombrePapel(M0)} · ${tamTxt(pat, M0.R, tx('radio de la pieza ', 'tile radius '))}`.replace(/^papel de /, ''); $('cri-lazo-f').hidden = !conLazo; if (conLazo) $('cri-lazo-t').textContent = st.acabado === 'lazo' ? tx('Lazo: los dos bordes de la cinta, entrelazados', 'Interlace: both edges of the strap, woven') : tx('Alicatado: el eje de la cinta', 'Tilework: the axis of the strap'); }
-      { const pa = papelDe(pat), li = lineaDe(pat); o.oscuro = pa === 'negro' ? 1 : 0; if ((li === 'dorado' || li === 'blanco') && o.h === 'r04') o.h = (o.herr || {}).foil && li === 'dorado' ? 'foil' : 'r10'; marcar('cri-h', o.h);   // 7.0: papel y línea, de Empezar
+      { o.oscuro = papelDe(pat) === 'negro' ? 1 : 0;   // 7.0: el papel, de Empezar (la herramienta se cambia allí al elegir línea dorada o blanca)
         const f = $('cri-osc') && $('cri-osc').closest('label'); if (f) f.hidden = true; }
       K = criCalcular(pat, o);
       const avisos = [];
@@ -4630,6 +4630,7 @@ const TALLER_TZ = (() => {
     const msg = () => { const pa = papelDe(pat), li = lineaDe(pat); $('tinta-msg').textContent = pa === 'negro' ? (li === 'tinta' || li === 'lapiz' ? tx('En papel negro, la tinta y el lápiz casi no se ven: mejor dorado o blanco.', 'On black paper, ink and pencil hardly show: gold or white is better.') : tx('Calcar usará el método «Papel oscuro» y la Cricut, el rotulador metalizado.', 'Transfer will use the «Dark paper» method and the Cricut, the metallic marker.')) : li === 'blanco' ? tx('La línea blanca solo se ve en papel oscuro.', 'A white line only shows on dark paper.') : ''; };
     const poner = (k, v) => { const st = EST.p[pat.id] = EST.p[pat.id] || {}; st[k] = v; guardar(); $(k === 'papelColor' ? 'pap-col' : 'lin-col').querySelectorAll('[data-v]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === v)));
       if (k === 'papelColor') $('lin-col').querySelectorAll('[data-v]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === lineaDe(pat))));
+      { const li = lineaDe(pat); if (li === 'dorado' || li === 'blanco') try { const kc = 'mosaicos-cricut-v1', o = JSON.parse(localStorage.getItem(kc) || '{}') || {}; if (!o.h || o.h === 'r04') { o.h = 'r10'; localStorage.setItem(kc, JSON.stringify(o)); } } catch (e) { } }   // la Cricut, con el rotulador metalizado
       aplicarPapelTinta(pat); msg(); anunciar(tx('Papel ', 'Paper ') + tx(...PAPELES_COL[papelDe(pat)].slice(0, 2)).toLowerCase() + tx(', línea ', ', line ') + tx(...LINEAS_COL[lineaDe(pat)].slice(0, 2)).toLowerCase() + '.'); };
     $('pap-col').onclick = e => { const b = e.target.closest('[data-v]'); if (b) poner('papelColor', b.dataset.v); };
     $('lin-col').onclick = e => { const b = e.target.closest('[data-v]'); if (b) poner('lineaColor', b.dataset.v); };

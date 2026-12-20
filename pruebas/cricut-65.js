@@ -59,7 +59,8 @@ function leer(s) {
   await ir('alicatados.html#e/toledanos/cricut');
 
   // Papel negro con rotulador fino: aviso; con foil, sin aviso y capa «1-foil»
-  await p.check('#cri-osc'); await p.waitForTimeout(300);
+  await ir('alicatados.html#e/toledanos/proyecto'); await p.click('#pap-col [data-v="negro"]'); await p.waitForTimeout(300);   // 7.0: el papel negro se elige en Empezar
+  await ir('alicatados.html#e/toledanos/cricut');
   await p.click('#cri-h [data-v="r04"]'); await p.waitForTimeout(300);
   ok(/papel negro/.test(await p.textContent('#cri-aviso')), 'Papel negro con rotulador fino: avisa de que no se ve');
   await p.click('#cri-h [data-v="foil"]'); await p.waitForTimeout(300);

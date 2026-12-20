@@ -35,7 +35,7 @@ async function axe(p, donde) {
         const n = await p.evaluate(i => PATS.find(x => x.id === i).pasos.length, id);
         for (let k = 0; k < n; k++) await p.click('#sig');
         const t = await p.textContent('#paso-t'), s = await p.textContent('#sig');
-        if (!/Terminado/.test(t) || !/teselar/.test(s)) fallo(`${id}: al final de Trazar no sale «Terminado» y «Siguiente: teselar»`); else ok++;
+        if (!/Terminado/.test(t) || !/repetir la pieza/.test(s)) fallo(`${id}: al final de Trazar no sale «Terminado» y «Siguiente: repetir la pieza» (7.0)`); else ok++;
         // El paso de repetir enseña la pieza repetida con su borde (los packs de Samira Mian tienen ese paso)
         if (!EST) { await p.click('#ant'); const vb = await p.getAttribute('#dib', 'viewBox'), nb = await p.$$eval('#dib .borde', x => x.length);
         if (!(nb >= 4) || !/^-2/.test(vb)) fallo(`${id}: el paso de repetir no enseña el mosaico (${nb} bordes, viewBox ${vb})`); else ok++;

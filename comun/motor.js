@@ -4040,6 +4040,22 @@ const TALLER_TZ = (() => {
     for (let i = 0; i < n; i++) { const a = Q[i], b = Q[(i + 1) % n], v = L[i][1]; if ((b[0] - a[0]) * v[0] + (b[1] - a[1]) * v[1] <= 0) return null; }
     return Q;
   }
+  // 7.0.1 · Una pieza encogida puede cruzarse consigo misma: si tiene un cuello más estrecho que la cinta (Patio de Felipe: dos dobleces
+  // punta con punta, a 1,2 cintas), al encogerla el cuello se da la vuelta y sus bordes se atraviesan (un nudo de líneas donde las
+  // dos cintas se tocan). Se parte por donde se cruza y se quedan los trozos que siguen del derecho: el cuello se cierra y la pieza
+  // queda en dos, como al recortar la cinta de verdad.
+  function partesPol(Q, sg) {
+    const out = [], pila = [Q], cruce = (a, b, c, d) => { const r = [b[0] - a[0], b[1] - a[1]], s = [d[0] - c[0], d[1] - c[1]], den = r[0] * s[1] - r[1] * s[0]; if (Math.abs(den) < 1e-14) return null;
+      const t = ((c[0] - a[0]) * s[1] - (c[1] - a[1]) * s[0]) / den, u = ((c[0] - a[0]) * r[1] - (c[1] - a[1]) * r[0]) / den; return t > 1e-9 && t < 1 - 1e-9 && u > 1e-9 && u < 1 - 1e-9 ? [a[0] + r[0] * t, a[1] + r[1] * t] : null; };
+    let vueltas = 0;
+    while (pila.length && vueltas++ < 50) { const P = pila.pop(), n = P.length; let hecho = false;
+      for (let i = 0; i < n && !hecho; i++) for (let j = i + 2; j < n && !hecho; j++) { if (i === 0 && j === n - 1) continue;
+        const X = cruce(P[i], P[(i + 1) % n], P[j], P[(j + 1) % n]); if (!X) continue;
+        pila.push([X, ...P.slice(i + 1, j + 1)], [X, ...P.slice(j + 1), ...P.slice(0, i + 1)]); hecho = true; }
+      if (!hecho && n >= 3 && Math.sign(areaPol(P)) === sg && Math.abs(areaPol(P)) > 1e-10) out.push(P); }
+    return out;
+  }
+  function encogerPartes(P, d) { const I = encogerPol(P, d); if (!I) return []; return partesPol(I, Math.sign(areaPol(P))); }
   // Las piezas para colorear del mosaico, ya en el papel: aMm lleva un punto del patrón al papel; ok dice qué copias entran
   function piezasEn(pat, aMm, alcance, ok) {
     const { caras } = CARAS.calcular(pat), out = [];
@@ -4128,8 +4144,8 @@ const TALLER_TZ = (() => {
     }
     const media = (pat.cinta.w + 2 * (pat.cinta.o || 0)) / 2 * Rm;
     const pon = (a, b) => { if (Math.hypot(a[0] - b[0], a[1] - b[1]) > 1e-4) d.push([a[0], a[1], b[0], b[1]]); };
-    for (const P of piezasEn(pat, aCm, alc, ok)) {
-      const I = encogerPol(P, media); if (!I) continue; encogidas.push(I);
+    for (const P of piezasEn(pat, aCm, alc, ok)) for (const I of encogerPartes(P, media)) {
+      encogidas.push(I);
       if (Ks) {   // 6.5.1: dentro de cada pieza del bloque; los cortes con su borde no se dibujan
         for (const K of Ks) { const Q = recortarPol(recortarConvexo(I, K), x0, y0, x1, y1); if (Q.length < 3 || Math.abs(areaPol(Q)) < 1e-8) continue;
           for (let i = 0; i < Q.length; i++) { const a = Q[i], b = Q[(i + 1) % Q.length], enBorde = sobreLado(a, b, K) || (Math.abs(a[0] - b[0]) < e && (Math.abs(a[0] - x0) < e || Math.abs(a[0] - x1) < e)) || (Math.abs(a[1] - b[1]) < e && (Math.abs(a[1] - y0) < e || Math.abs(a[1] - y1) < e)); if (!enBorde) pon(a, b); } }
@@ -4142,24 +4158,123 @@ const TALLER_TZ = (() => {
         if (!enBorde) pon(a, b); } } }
     if (entrelazar && pat.cruces && pat.cruces.length) {
       const P2 = puentesCintaPapel(pat, aCm, alc, encogidas, 2 * media, zonaCorte(M));
-      if (Ks) for (const [a, b, c, f] of P2) d.push(...tramoEnPiezas([a, b], [c, f], Ks)); else d.push(...P2);
+            if (Ks) for (const [a, b, c, f] of P2) d.push(...tramoEnPiezas([a, b], [c, f], Ks)); else d.push(...P2);
+      const oc = sinSolapes(ocultarDebajo(pat, aCm, alc, d, 2 * media)); d.length = 0; d.push(...oc);   // 7.0.1
     }
     return d;
   }
-  // Los bordes de la cinta de encima en cada cruce, en cm del papel: cada borde va de la esquina de una pieza encogida a la de la
-  // pieza del otro lado de la cinta de abajo (las dos esquinas están en la recta del borde, una a cada lado del cruce).
+  // Los bordes de la cinta de encima en cada cruce, en cm del papel: cada borde va de una pieza encogida a la del otro lado
+  // de la cinta de abajo, por la recta del borde.
+  // 7.0.1 · El puente acaba donde la recta del borde toca de verdad una pieza encogida, por lejos que esté. Antes se buscaba solo una
+  // esquina a menos de la anchura de la cinta de abajo: en Damas 36, en las esquinas de la pieza, las cintas se cruzan justo donde
+  // la otra dobla, el hueco es más largo, y el borde de la cinta de encima se quedaba a medias (bordes sueltos, cintas cortadas).
+  // 7.0.1 · Los cruces de la cinta, listos para el papel: { p, d (la de encima), v (la de abajo), sn }. La de abajo es la otra línea
+  // del dibujo que pasa por el cruce. Y si tres cintas se cruzan casi en el mismo sitio y cada una va por encima de la siguiente en
+  // círculo (Damas 36, en las cuatro esquinas de la pieza), eso no se puede dibujar: las tres zonas de cruce se pisan y quedaba un
+  // agujero sin bordes. Se da la vuelta al cruce más recto del círculo, y las tres cintas quedan una encima de otra.
+  const crucesCache = new WeakMap();
+  function crucesCinta(pat) {
+    if (crucesCache.has(pat)) return crucesCache.get(pat);
+    const T = (pat.pasos[0] && pat.pasos[0].tinta || []).flatMap(e => CARAS.segsDe(e)), { v1, v2 } = pat.rep, W = pat.cinta ? pat.cinta.w + 2 * (pat.cinta.o || 0) : 0;
+    const desp = (i, j) => GEO.add(GEO.mul(v1, i), GEO.mul(v2, j));
+    const C = pat.cruces.map(c => { let mejor = null;
+      for (const [a0, b0] of T) for (const i of [-1, 0, 1]) for (const j of [-1, 0, 1]) {
+        const dd = desp(i, j), a = GEO.add(a0, dd), u = GEO.sub(GEO.add(b0, dd), a), L = GEO.len(u); if (!(L > 1e-9)) continue;
+        const r = GEO.sub(c.p, a), t = GEO.dot(r, u) / (L * L); if (Math.abs(GEO.crs(u, r)) / L > 1e-4 || t < -1e-4 || t > 1 + 1e-4) continue;
+        const v = GEO.mul(u, 1 / L), sv = Math.abs(GEO.crs(v, c.d)); if (sv > 0.05 && (!mejor || sv > mejor.s)) mejor = { v, s: sv };
+      }
+      return { p: c.p, d: c.d, v: mejor && mejor.v, sn: c.sn };
+    });
+    if (W > 0) {
+      // la recta de una cinta, como clave: su ángulo (entre 0 y π) y su distancia al origen
+      const R = [], recta = (q, u) => { let a = Math.atan2(u.y, u.x); if (a < 0) a += Math.PI; if (a > Math.PI - 1e-6) a -= Math.PI; const o = q.y * Math.cos(a) - q.x * Math.sin(a);
+        const n = R.findIndex(r => Math.abs(r[0] - a) < 1e-4 && Math.abs(r[1] - o) < 1e-5); if (n >= 0) return n; R.push([a, o]); return R.length - 1; };
+      const I = []; for (const i of [-1, 0, 1]) for (const j of [-1, 0, 1]) C.forEach((c, k) => { if (c.v) I.push({ k, p: GEO.add(c.p, desp(i, j)) }); });
+      const visto = new Array(I.length).fill(false);
+      for (let s = 0; s < I.length; s++) { if (visto[s]) continue; const g = [s]; visto[s] = true;
+        for (let m = 0; m < g.length; m++) for (let t = 0; t < I.length; t++) if (!visto[t] && GEO.dist(I[g[m]].p, I[t].p) < 1.5 * W) { visto[t] = true; g.push(t); }
+        if (g.length < 3) continue;
+        // tres cruces a menos de 1,5 anchos uno de otro, entre tres cintas, y cada una por encima de la siguiente
+        for (let vuelta = 0, cambio = true; cambio && vuelta < 10; vuelta++) { cambio = false;
+          for (let x = 0; x < g.length && !cambio; x++) for (let y = x + 1; y < g.length && !cambio; y++) for (let z = y + 1; z < g.length && !cambio; z++) {
+            const t = [g[x], g[y], g[z]]; if (GEO.dist(I[t[0]].p, I[t[1]].p) >= 1.5 * W || GEO.dist(I[t[0]].p, I[t[2]].p) >= 1.5 * W || GEO.dist(I[t[1]].p, I[t[2]].p) >= 1.5 * W) continue;
+            const e = t.map(n => { const c = C[I[n].k]; return { k: I[n].k, a: recta(I[n].p, c.d), b: recta(I[n].p, c.v) }; });
+            if (new Set(e.flatMap(q => [q.a, q.b])).size !== 3) continue;
+            const sig = new Map(e.map(q => [q.a, q.b])); if (sig.size !== 3) continue;   // cada cinta va por encima de una distinta: un círculo
+            const m = e.reduce((m, q) => (C[q.k].sn > C[m.k].sn + 1e-9 || (Math.abs(C[q.k].sn - C[m.k].sn) <= 1e-9 && q.k < m.k)) ? q : m);
+            const c = C[m.k]; C[m.k] = { ...c, d: c.v, v: c.d }; cambio = true;
+          }
+        }
+      }
+    }
+    crucesCache.set(pat, C); return C;
+  }
+  // 7.0.1 · Los tramos que se pisan sobre la misma recta se juntan en uno (dos puentes seguidos cuando dos cruces se tocan: la Cricut
+  // pasaba dos veces por el mismo sitio). Los que solo se tocan por un extremo se dejan como están.
+  function sinSolapes(d) {
+    const grupos = new Map(), out = [];
+    for (const s of d) { const dx = s[2] - s[0], dy = s[3] - s[1], L = Math.hypot(dx, dy); if (!(L > 0)) continue;
+      let a = Math.atan2(dy, dx); if (a < 0) a += Math.PI; if (a > Math.PI - 1e-7) a -= Math.PI;
+      const ux = Math.cos(a), uy = Math.sin(a), o = s[1] * ux - s[0] * uy, k = a.toFixed(4) + '|' + o.toFixed(4);
+      if (!grupos.has(k)) grupos.set(k, { ux, uy, o, I: [] });
+      const t1 = s[0] * ux + s[1] * uy, t2 = s[2] * ux + s[3] * uy; grupos.get(k).I.push([Math.min(t1, t2), Math.max(t1, t2), s]); }
+    for (const { ux, uy, I } of grupos.values()) {
+      I.sort((p, q) => p[0] - q[0]); let cur = null;
+      const sale = c => out.push(c.n === 1 ? c.s : [c.p0[0], c.p0[1], c.p0[0] + ux * (c.b - c.a), c.p0[1] + uy * (c.b - c.a)]);
+      for (const [a, b, s] of I) {
+        if (cur && a < cur.b - 1e-6) { if (b > cur.b) cur.b = b; cur.n++; continue; }
+        if (cur) sale(cur);
+        const p0 = (s[0] * ux + s[1] * uy) <= (s[2] * ux + s[3] * uy) ? [s[0], s[1]] : [s[2], s[3]];
+        cur = { a, b, s, n: 1, p0 };
+      }
+      if (cur) sale(cur);
+    }
+    return out;
+  }
+  // 7.0.1 · En cada cruce, los bordes de la cinta de abajo no se ven dentro de la cinta de encima. Con los cruces separados ya salía así;
+  // hace falta cuando dos cruces se tocan (Damas 36, en las esquinas de la pieza: tres cintas casi por el mismo sitio), donde el puente
+  // de un cruce se metía por debajo de la cinta del cruce de al lado.
+  function ocultarDebajo(pat, aCm, alc, d, W) {
+    const CC = crucesCinta(pat), celda = W * 3, rej = new Map(), k = (i, j) => i + ',' + j;
+    d.forEach((s, n) => { const x0 = Math.min(s[0], s[2]), x1 = Math.max(s[0], s[2]), y0 = Math.min(s[1], s[3]), y1 = Math.max(s[1], s[3]);
+      for (let i = Math.floor(x0 / celda); i <= Math.floor(x1 / celda); i++) for (let j = Math.floor(y0 / celda); j <= Math.floor(y1 / celda); j++) { const kk = k(i, j); if (!rej.has(kk)) rej.set(kk, []); rej.get(kk).push(n); } });
+    const cortes = new Map();   // n → intervalos [a, b] (en el parámetro del tramo) que se quitan
+    for (const dd of CARAS.desplazamientos(pat, alc)) CC.forEach(c => { if (!c.v) return;
+      const q = GEO.add(c.p, dd), [px, py] = aCm(q), un = v => { const [a, b] = aCm(GEO.add(q, v)), l = Math.hypot(a - px, b - py); return [(a - px) / l, (b - py) / l]; };
+      const u = un(c.d), v = un(c.v), nu = [-u[1], u[0]], nv = [-v[1], v[0]], i0 = Math.floor(px / celda), j0 = Math.floor(py / celda), vistos = new Set();
+      for (let a = -2; a <= 2; a++) for (let b = -2; b <= 2; b++) for (const n of rej.get(k(i0 + a, j0 + b)) || []) { if (vistos.has(n)) continue; vistos.add(n);
+        const s = d[n], dx = s[2] - s[0], dy = s[3] - s[1], L = Math.hypot(dx, dy); if (!(L > 0)) continue;
+        if (Math.abs(dx * v[1] - dy * v[0]) / L > 1e-3) continue;   // un borde de la cinta de abajo va paralelo a ella…
+        const h = (s[0] - px) * nv[0] + (s[1] - py) * nv[1]; if (Math.abs(Math.abs(h) - W / 2) > 1e-4) continue;   // …a media cinta de su eje
+        const h0 = (s[0] - px) * nu[0] + (s[1] - py) * nu[1], dh = dx * nu[0] + dy * nu[1]; if (Math.abs(dh) < 1e-12) continue;
+        const t1 = (-W / 2 - h0) / dh, t2 = (W / 2 - h0) / dh, lo = Math.max(0, Math.min(t1, t2)), hi = Math.min(1, Math.max(t1, t2));
+        if (hi - lo > 1e-9) { if (!cortes.has(n)) cortes.set(n, []); cortes.get(n).push([lo, hi]); } }
+    });
+    const out = [];
+    d.forEach((s, n) => { const C = cortes.get(n); if (!C) return out.push(s);
+      let partes = [[0, 1]]; for (const [lo, hi] of C) partes = partes.flatMap(([a, b]) => hi <= a || lo >= b ? [[a, b]] : [[a, lo], [hi, b]].filter(([x, y]) => y - x > 1e-9));
+      const dx = s[2] - s[0], dy = s[3] - s[1]; for (const [a, b] of partes) if (Math.hypot(dx, dy) * (b - a) > 1e-4) out.push([s[0] + dx * a, s[1] + dy * a, s[0] + dx * b, s[1] + dy * b]); });
+    return out;
+  }
   function puentesCintaPapel(pat, aCm, alc, encogidas, W, C) {
     const celda = W * 4, rej = new Map(), clave = (i, j) => i + ',' + j, out = [];
-    for (const Q of encogidas) for (const v of Q) { const k = clave(Math.floor(v[0] / celda), Math.floor(v[1] / celda)); if (!rej.has(k)) rej.set(k, []); rej.get(k).push(v); }
-    const cerca = (x, y) => { const i = Math.floor(x / celda), j = Math.floor(y / celda), r = []; for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) r.push(...(rej.get(clave(i + a, j + b)) || [])); return r; };
-    for (const dd of CARAS.desplazamientos(pat, alc)) for (const c of pat.cruces) {
+    encogidas.forEach((Q, n) => { let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity; for (const [x, y] of Q) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+      for (let i = Math.floor(x0 / celda); i <= Math.floor(x1 / celda); i++) for (let j = Math.floor(y0 / celda); j <= Math.floor(y1 / celda); j++) { const k = clave(i, j); if (!rej.has(k)) rej.set(k, []); rej.get(k).push(n); } });
+    const cerca = (x, y, r) => { const n = Math.ceil(r / celda), i0 = Math.floor(x / celda), j0 = Math.floor(y / celda), s = new Set(); for (let a = -n; a <= n; a++) for (let b = -n; b <= n; b++) for (const k of rej.get(clave(i0 + a, j0 + b)) || []) s.add(k); return [...s].map(k => encogidas[k]); };
+    // Dónde toca la recta o + t·u a las piezas: el primer t > 0 y el último t < 0 (null si no toca ninguna hasta tmax)
+    const toques = (ox, oy, ux, uy, Ps, tmax) => { let tn = null, tp = null; const nx = -uy, ny = ux, E = 1e-4;
+      const anota = t => { if (Math.abs(t) > tmax || Math.abs(t) < 1e-6) return; if (t > 0 && (tp == null || t < tp)) tp = t; if (t < 0 && (tn == null || t > tn)) tn = t; };
+      for (const Q of Ps) for (let i = 0; i < Q.length; i++) { const p = Q[i], q = Q[(i + 1) % Q.length], hp = (p[0] - ox) * nx + (p[1] - oy) * ny, hq = (q[0] - ox) * nx + (q[1] - oy) * ny;
+        if (Math.abs(hp) < 1e-4 && Math.abs(hq) < 1e-4) { anota((p[0] - ox) * ux + (p[1] - oy) * uy); anota((q[0] - ox) * ux + (q[1] - oy) * uy); continue; }
+        if ((hp > E && hq > E) || (hp < -E && hq < -E)) continue;
+        const f = hp / (hp - hq), x = p[0] + (q[0] - p[0]) * f, y = p[1] + (q[1] - p[1]) * f; anota((x - ox) * ux + (y - oy) * uy); }
+      return { tn, tp }; };
+    for (const dd of CARAS.desplazamientos(pat, alc)) for (const c of crucesCinta(pat)) {
       const q = GEO.add(c.p, dd), [px, py] = aCm(q), [qx, qy] = aCm(GEO.add(q, c.d)), l0 = Math.hypot(qx - px, qy - py); if (!(l0 > 0)) continue;
       const ux = (qx - px) / l0, uy = (qy - py) / l0, nx = -uy, ny = ux, sn = Math.max(0.05, Math.abs(c.sn || 1)), Lm = W * (1 + Math.sqrt(Math.max(0, 1 - sn * sn))) / (2 * sn) * 1.02;
-      const V = cerca(px, py); if (!V.length) continue;
+      const tmax = Math.max(3 * W, 2 * Lm), Ps = cerca(px, py, tmax + W); if (!Ps.length) continue;
       for (const s of [-1, 1]) {
-        const ox = px + nx * s * W / 2, oy = py + ny * s * W / 2; let tn = null, tp = null;
-        for (const v of V) { const rx = v[0] - ox, ry = v[1] - oy, t = rx * ux + ry * uy; if (Math.abs(rx * nx + ry * ny) > 1e-4 || Math.abs(t) > Lm || Math.abs(t) < 1e-6) continue;
-          if (t > 0 && (tp == null || t < tp)) tp = t; if (t < 0 && (tn == null || t > tn)) tn = t; }
+        const ox = px + nx * s * W / 2, oy = py + ny * s * W / 2; let { tn, tp } = toques(ox, oy, ux, uy, Ps, tmax);
         if (tn == null && tp == null) continue;   // ninguna pieza toca este cruce: queda fuera del dibujo
         if (tn == null) tn = -Lm; if (tp == null) tp = Lm;
         for (const r of recortarEn(GEO.P(ox + ux * tn, oy + uy * tn), GEO.P(ox + ux * tp, oy + uy * tp), C)) if (Math.hypot(r[1].x - r[0].x, r[1].y - r[0].y) > 1e-4) out.push([r[0].x, r[0].y, r[1].x, r[1].y]);
@@ -4184,8 +4299,7 @@ const TALLER_TZ = (() => {
       if (!Ks) ok = c => polis.some(v => dentroPoli(c, v));
     }
     const media = pat.cinta && pat.cinta.w ? (pat.cinta.w + 2 * (pat.cinta.o || 0)) / 2 * Rm : 0.1, d = [...marcoSVG(M, pat, mm)], Fl = zonaCorte(M).forma && OBRAF.crecer(zonaCorte(M).forma, -media);
-    for (const P of piezasEn(pat, aCm, alc, ok)) {
-      const I = encogerPol(P, media); if (!I) continue;
+    for (const P of piezasEn(pat, aCm, alc, ok)) for (const I of encogerPartes(P, media)) {   // 7.0.1: en trozos si se cruza
       if (Ks) { for (const K of Ks) { const Q = recortarPol(recortarConvexo(I, K), x0 + media, y0 + media, x1 - media, y1 - media); if (Q.length >= 3 && Math.abs(areaPol(Q)) >= 0.01) d.push('M' + Q.map(p => mm(p[0]) + ',' + mm(p[1])).join('L') + 'Z'); } continue; }
       const Q0 = recortarPol(I, x0 + media, y0 + media, x1 - media, y1 - media); if (Q0.length < 3) continue;
       for (const Q of Fl ? OBRAF.cortarTodos(Q0.map(([x, y]) => ({ x, y })), Fl).map(v => v.map(p => [p.x, p.y])) : [Q0]) {   // 3.26: con entrantes, varios huecos
@@ -4205,11 +4319,11 @@ const TALLER_TZ = (() => {
     const out = [];
     for (const P of piezasEn(pat, q => [cx + q.x * u, cy - q.y * u], Math.hypot(x1 - x0, y1 - y0) / 2 / u + 2)) {
       if (P.every(p => p[0] <= x0) || P.every(p => p[0] >= x1) || P.every(p => p[1] <= y0) || P.every(p => p[1] >= y1)) continue;
-      const I = encogerPol(P, cinta / 2); if (!I) continue;
+      for (const I of encogerPartes(P, cinta / 2)) {   // 7.0.1: en trozos si se cruza
       const Q = recortarPol(I, x0, y0, x1, y1); if (Q.length < 3) continue;
       const A = Math.abs(areaPol(Q)); let per = 0; for (let k = 0; k < Q.length; k++) { const p = Q[k], q = Q[(k + 1) % Q.length]; per += Math.hypot(q[0] - p[0], q[1] - p[1]); }
       if (A < MP.minArea || A / (per / 2) < MP.minAncho) continue; // huecos que la cuchilla no corta bien
-      out.push(Q);
+      out.push(Q); }
     }
     return out;
   }

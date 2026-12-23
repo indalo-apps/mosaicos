@@ -286,11 +286,11 @@
   }
   // El rosetón suelto coloreado (también para «6 · Obra», 3.21)
   function svgSuelto(pat, cols, lin, sel) {
-    const L = LINEAS[lin] || LINEAS.tinta, { caras } = CARAS.calcular(pat);
-    const pieza = (i, c) => `<path class="cara${i === sel ? ' sel aqui' : ''}" data-i="${i}" d="M${c.v.map(p => f(p.x) + ' ' + f(-p.y)).join('L')}Z" fill="${cols[i] || '#fffdf8'}"/>`;
+    const L = lineaPintar(pat, lin), hj = hojaCol(pat), { caras } = CARAS.calcular(pat);
+    const pieza = (i, c) => `<path class="cara${i === sel ? ' sel aqui' : ''}" data-i="${i}" d="M${c.v.map(p => f(p.x) + ' ' + f(-p.y)).join('L')}Z" fill="${cols[i] || hj || '#fffdf8'}"/>`;
     // 3.71 · Con «Lazo» elegido: las piezas de colores y, encima, la cinta entrelazada (color de la cinta y de su contorno)
     const lazo = lazoSuelto(pat) ? (() => { const { rib, out } = cintaColores(pat, cols, L), ancho = Math.max(.045, (PP(pat.id).anchoCinta ?? ANCHO_CINTA.inicial) / 100); return `<g class="lazo-pintado" pointer-events="none" style="--d-tinta:${out};--d-fondo:${rib}">${dibujarCinta(geoCinta(pat), ancho, true, true)}</g>`; })() : '';
-    return `<rect x="-1.17" y="-1.17" width="2.34" height="2.34" fill="none"/>` + caras.map((c, i) => pieza(i, c)).join('') + (lazo || `<g style="--d-tinta:${L[1]}">${tintaFinal(pat)}</g>`) + (pat.marco === 'hexagono' ? '' : bordeSVG(pat, `fill="none" stroke="${L[1]}" stroke-width="1.5" vector-effect="non-scaling-stroke"`));
+    return `<rect x="-1.17" y="-1.17" width="2.34" height="2.34" fill="${hj || 'none'}"/>` + caras.map((c, i) => pieza(i, c)).join('') + (lazo || `<g style="--d-tinta:${L[1]}">${tintaFinal(pat)}</g>`) + (pat.marco === 'hexagono' ? '' : bordeSVG(pat, `fill="none" stroke="${L[1]}" stroke-width="1.5" vector-effect="non-scaling-stroke"`));
   }
   const pintarEntero = new Set();   // 6.7: dibujos en los que se ha pedido «Ver el papel entero» en Pintar
   function colorear(pat) {
@@ -321,7 +321,7 @@
     const gC = CO ? CO.g : giroDe(pat), cajaR = Rc && (gC ? cajaPts(Rc.lista.flatMap(t => t.v.map(q => girar(q, gC)))) : Rc.caja);
     const kR = (i, d) => i + '|' + f(d.x) + ',' + f(d.y), SR = Rc && new Set(Rc.lista.map(t => kR(t.i, t.d))), dentroR = (i, d) => CO ? CO.dentro(GEO.add(CEN[i], d)) : !Rc || SR.has(kR(i, d));
     const DVR = Rc ? [...new Map(Rc.lista.map(t => [f(t.d.x) + ',' + f(t.d.y), t.d])).values()] : DV;
-    const kO = CO && [CO.caja[0] - 0.05, CO.caja[1] + 0.05, CO.caja[2] - 0.05, CO.caja[3] + 0.05], vbP = h => CO ? vbCaja(kO) : Rc ? vbCaja(cajaR) : vb(h);
+    const kH = !parte && CO && hojaDe(pat, CO), kO = CO && (kH || [CO.caja[0] - 0.05, CO.caja[1] + 0.05, CO.caja[2] - 0.05, CO.caja[3] + 0.05]), vbP = h => CO ? vbCaja(kO) : Rc ? vbCaja(cajaR) : vb(h);
     const medio = CO ? GEO.P((CO.caja[0] + CO.caja[1]) / 2, (CO.caja[2] + CO.caja[3]) / 2) : Rc ? GEO.P((cajaR[0] + cajaR[1]) / 2, (cajaR[2] + cajaR[3]) / 2) : GEO.P(0, 0), HR = Rc || CO ? 1e9 : H;
     const nav = {
       inicio() { let m = 1e9, s = -1, a = null; for (const d of DVR) CEN.forEach((c, i) => { if (!dentroR(i, d)) return; const q = girar(GEO.add(c, d), gC), r = Math.hypot(q.x - medio.x, q.y - medio.y); if (r < m) { m = r; s = i; a = d; } }); return [s, a]; },

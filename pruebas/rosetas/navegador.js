@@ -3,6 +3,7 @@
 // Uso: node pruebas/con-servidor.js pruebas/rosetas/navegador.js
 // Con COLECCION=estrellas (pruebas/estrellas/motor.js), lo mismo con las losetas de Eric Broug en estrellas.html (motor común, 3.1)
 const { chromium } = require('playwright'), fs = require('fs'), path = require('path'); require('../abrir-plegables')(chromium);
+require('../abrir-ajustar')(chromium);   // 7.1: lo plegado en «Ajustar», a la vista
 const AXE = fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
 const ALIC = process.env.COLECCION === 'alicatados', EST = process.env.COLECCION === 'estrellas' || ALIC;
 const URL0 = `${process.env.BASE || 'http://127.0.0.1:8765/'}${ALIC ? 'alicatados' : EST ? 'estrellas' : 'rosetas'}.html`;

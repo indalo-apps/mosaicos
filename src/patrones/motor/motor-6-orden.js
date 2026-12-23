@@ -63,6 +63,10 @@
   const LINEAS_COL = { lapiz: ['Lápiz', 'Pencil', '#8a857c'], tinta: ['Tinta', 'Ink', '#1f1d1a'], dorado: ['Dorado', 'Gold', '#c9a44a'], blanco: ['Blanco', 'White', '#f4f1ea'] };
   const papelDe = pat => { const s = EST.p[pat.id] || {}; return PAPELES_COL[s.papelColor] ? s.papelColor : 'blanco'; };
   const lineaDe = pat => { const s = EST.p[pat.id] || {}; return LINEAS_COL[s.lineaColor] ? s.lineaColor : (papelDe(pat) === 'negro' ? 'dorado' : 'tinta'); };
+  // 7.1 · Pintar y Terminar también obedecen a la línea y al papel de Empezar. La línea: si en Pintar no se han elegido otras
+  // («Líneas»), la de Empezar; el papel: la hoja de su color alrededor del dibujo y las piezas sin pintar.
+  const lineaPintar = (pat, lin) => { const li = lineaDe(pat); return (!lin || lin === 'tinta') && li !== 'tinta' ? [LINEAS_COL[li][0], LINEAS_COL[li][2]] : LINEAS[lin] || LINEAS.tinta; };
+  const hojaCol = pat => papelDe(pat) === 'blanco' ? '' : PAPELES_COL[papelDe(pat)][2];
   function aplicarPapelTinta(pat) {
     const pa = papelDe(pat), li = lineaDe(pat);
     ['vista', 'cri-vista', 'lz', 'ob-vista'].forEach(id => { const e = $(id); if (!e) return;

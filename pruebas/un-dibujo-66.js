@@ -3,6 +3,7 @@
 // un recorte grande y una hoja A3); el giro solo está en Empezar; el campo del tamaño de la pieza se pone al día al cambiar el papel.
 // Uso: node pruebas/con-servidor.js pruebas/un-dibujo-66.js
 const { chromium } = require('playwright'), fs = require('fs');
+require('./abrir-ajustar')(chromium);   // 7.1: lo plegado en «Ajustar», a la vista
 const U = process.env.BASE || 'http://127.0.0.1:8765/';
 let mal = 0; const ok = (c, t) => { console.log((c ? '✓ ' : '✗ ') + t); if (!c) mal++; };
 const AXE = fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');

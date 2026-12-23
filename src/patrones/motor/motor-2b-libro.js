@@ -13,7 +13,7 @@
     const leerPos = () => { let v = metB ? st.pasoB : st.paso; if (v == null) { try { const x = localStorage.getItem(claveP()); if (x !== null) v = +x; } catch (e) { } } return Math.min(Math.max(+v || 0, 0), N); };
     LIBRO.datos(P);   // la geometría de lacería (piezas y cintas), antes de dibujar cualquier paso
     // Lo que se llevaba trazado en index.html (laceria-paso-<id>) sigue donde estaba
-    let pos = leerPos(), vistaObj = 'mosaico', tinta = false;
+    let pos = leerPos(), vistaObj = 'mosaico', tinta = false, lin = 0, nL = 0;   // lin, nL: la línea del paso y cuántas hay, con «Línea a línea» (7.1)
     const HK = 'mosaicos-hecho-v1';
     const hecho = (k, v) => { try { const H = JSON.parse(localStorage.getItem(HK) || '{}') || {}; H[pat.id] = H[pat.id] || {}; if (v) H[pat.id][k] = true; else delete H[pat.id][k]; localStorage.setItem(HK, JSON.stringify(H)); } catch (e) { } };
     const hechoDe = k => { try { return !!((JSON.parse(localStorage.getItem(HK) || '{}') || {})[pat.id] || {})[k]; } catch (e) { return false; } };
@@ -29,7 +29,7 @@
             <!-- 5.4: «Anterior / Empezar» arriba, como en Estrellas y Rosetas (antes, bajo el texto del paso y fuera de la pantalla en el iPhone) -->
             <div class="nav"><button id="ant">‹ ${tr('Anterior', 'Previous')}</button><span class="nav-n" id="nav-n" aria-hidden="true"></span><button class="prim" id="sig"></button></div>
             <p class="dots-tit" id="dots-tit">${tr('Pasos del trazado', 'Drawing steps')}</p><div class="dots" id="dots" role="group" aria-labelledby="dots-tit"></div>
-            <div aria-live="polite" aria-atomic="true"><p class="cuenta" id="stepn"></p><h2 id="steph" tabindex="-1"></h2><p class="texto-paso" id="stept"></p><p class="tip muted" id="stepc"></p></div>
+            <div aria-live="polite" aria-atomic="true"><p class="cuenta" id="stepn"></p><h2 id="steph" tabindex="-1"></h2><p class="texto-paso" id="stept"></p><p class="tip muted" id="stepc"></p></div>${LL_HTML()}<div id="red-sitio"></div>
             <div class="comprueba mt" id="stepok" hidden></div>
             <div class="ops mt" id="tinta-ops"><button type="button" id="tinta-on" aria-pressed="false">🖋 ${tr('Entintar', 'Inking')}</button></div>
             <div class="tinta-panel mt" id="tinta-panel" hidden></div>
@@ -56,7 +56,8 @@
     $('hecho-papel').onchange = e => { hecho('t', e.target.checked); marcarTrazada(e.target.checked); };   // 6.7: es el «Hecho» de Trazar (antes marcaba Calcar)
     if (hayB) $('metodo').onclick = e => { const b = e.target.closest('[data-met]'); if (!b || (b.dataset.met === 'B') === metB) return;
       metB = b.dataset.met === 'B'; try { localStorage.setItem('laceria-metodo-' + pat.id, b.dataset.met); } catch (err) { }
-      PS = metB ? P.pasosB : P.pasos; N = PS.length; pos = leerPos(); pintar(false); b.focus(); };
+      PS = metB ? P.pasosB : P.pasos; N = PS.length; pos = leerPos(); lin = 0; pintar(false); b.focus(); };
+    $('ll-on').onclick = () => { EST.lineaALinea = !EST.lineaALinea; lin = 0; guardar(); pintar(false); };
     $('vista-obj').onclick = e => { const b = e.target.closest('[data-vo]'); if (!b) return; vistaObj = b.dataset.vo; pintar(false); b.focus(); };
 
     // ---- El dibujo de cada paso: el de index.html (PATRONES.dibujarPaso), con el paso actual en azul y lo anterior en gris
@@ -162,6 +163,11 @@
       lz.classList.toggle('paso', !obj);   // 5.5 · los pasos, con el marco a la forma del dibujo (el objetivo llena su cuadro)
       const raiz = ponerDibujo(obj ? objetivoSvg() : pasoSvg(pos), anim);
       marcarPaso(raiz);
+      // 7.1 · Línea a línea (no en la red de partida, que lleva «Cómo hacer la red»)
+      const red = pos === 1 ? redHTML(pat, P, metB) : '', L = obj || red ? [] : lineasLibro(raiz), porLinea = !!(L.length && EST.lineaALinea);
+      nL = L.length; lin = porLinea ? Math.min(lin, nL - 1) : 0; if (porLinea) verLineaLibro(raiz, L, lin);
+      ponerLL(nL, lin, ''); if (porLinea) enPaso(true, tr(`Línea ${lin + 1} de ${nL}`, `Line ${lin + 1} of ${nL}`)); $('red-sitio').innerHTML = red;
+      if (porLinea) $('stepn').textContent += tr(` · línea ${lin + 1} de ${nL}`, ` · line ${lin + 1} of ${nL}`);
       caja.setAttribute('aria-label', obj ? h : tr(`Dibujo del paso ${pos}: ${h}`, `Drawing for step ${pos}: ${h}`));
       $('vista-obj').hidden = !obj; $('vista-obj').querySelectorAll('[data-vo]').forEach(b => { b.classList.toggle('on', b.dataset.vo === vistaObj); b.setAttribute('aria-pressed', b.dataset.vo === vistaObj); });
       $('tinta-ops').hidden = obj;
@@ -188,12 +194,13 @@
       else if (n.top < bajo - 1 || n.bottom > innerHeight || Math.min(x.bottom, x.top + 60) > innerHeight) nav.scrollIntoView({ block: 'start', behavior: REDUCIR.matches ? 'auto' : 'smooth' });
       if (foco) t.focus({ preventScroll: true });
     }));
-    const ir = (n, foco) => {
+    const ir = (n, foco, directo) => {
+      if (!directo && !tinta && EST.lineaALinea && nL && Math.abs(n - pos) === 1 && lin + n - pos >= 0 && lin + n - pos < nL) { lin += n - pos; pintar(false); return; }
       if (n > N) { location.replace('#e/' + pat.id + '/teselar'); return; }
-      n = Math.max(0, Math.min(N, n)); if (n === pos && !tinta) return; const adelante = n > pos; pos = n; pintar(adelante); verTexto(foco);
+      n = Math.max(0, Math.min(N, n)); if (n === pos && !tinta) return; const adelante = n > pos; pos = n; lin = adelante || directo ? 0 : 1e9; pintar(adelante); verTexto(foco);
     };
     $('ant').onclick = () => ir(pos - 1); $('sig').onclick = () => ir(pos + 1);
-    $('dots').onclick = e => { const b = e.target.closest('[data-step]'); if (b) ir(+b.dataset.step, true); };
+    $('dots').onclick = e => { const b = e.target.closest('[data-step]'); if (b) ir(+b.dataset.step, true, true); };
     let x0 = null, y0 = null;
     lz.addEventListener('touchstart', e => { if (e.touches.length === 1) { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; } else x0 = null; }, { passive: true });
     lz.addEventListener('touchend', e => { if (x0 == null || lz.classList.contains('ampliado')) return; const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0; x0 = null; if (Math.abs(dx) > 50 && Math.abs(dx) > 1.5 * Math.abs(dy)) ir(pos + (dx < 0 ? 1 : -1)); }, { passive: true });

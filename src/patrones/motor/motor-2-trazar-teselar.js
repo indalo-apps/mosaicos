@@ -77,7 +77,8 @@
     let acabado = conLazo && st.acabado === 'lazo' ? 'lazo' : 'alicatado', cinta;
     const NT = () => N + (acabado === 'lazo' ? 2 : 0);
     const modoCinta = q => acabado === 'lazo' && q > N ? (q === N + 1 ? 'ancho' : 'lazo') : null;
-    let pos = Math.min(st.paso || 0, NT()), lapiz = st.lapiz !== false, dv = -1;
+    let pos = Math.min(st.paso || 0, NT()), lapiz = st.lapiz !== false, dv = -1, lin = 0;   // lin: la línea del paso, con «Línea a línea» (7.1)
+    const nLin = () => dv < 0 && pos > 0 && pos <= N ? hayLineas(pat, pos - 1) : 0;
     const geometriaCinta = () => cinta ||= pat.cintaTrazado(CARAS.calcular(pat).caras);
     const DV = pat.division || [];
     $('etapa').innerHTML = `
@@ -91,7 +92,7 @@
               <div class="acabado-ops">${[['alicatado', 'Alicatado', 'Piezas de colores'], ['lazo', 'Lazo', 'Cinta entrelazada']].map(([v, t, d]) =>
                 `<button type="button" data-acabado="${v}"><svg class="dib" viewBox="-1.08 -1.08 2.16 2.16" aria-hidden="true">${v === 'lazo' ? dibujarCinta(geometriaCinta(), .07, true) : bordeSVG(pat, 'fill="none" stroke="var(--d-cons)" stroke-width="1" vector-effect="non-scaling-stroke"') + tintaFinal(pat)}</svg><span><b>${t}</b><small>${d}</small></span></button>`).join('')}</div>
             </fieldset>${controlAnchoCinta()}` : ''}
-            <p class="texto-paso" id="paso-txt" aria-live="polite"></p>
+            <p class="texto-paso" id="paso-txt" aria-live="polite"></p>${LL_HTML()}
             <div class="nav"><button id="ant">‹ Anterior</button><span class="nav-n" id="nav-n" aria-hidden="true"></span><button class="prim" id="sig">Siguiente ›</button></div>
             <div class="comprueba mt" id="comprueba" hidden></div>
             <details class="porque mt" id="porque" hidden><summary>¿Por qué se hace así?</summary><p id="porque-txt" style="margin:6px 0 0"></p></details>
@@ -113,6 +114,7 @@
               ${suelto(pat) ? '' : '<li><svg viewBox="0 0 34 16" aria-hidden="true"><line x1="0" y1="8" x2="34" y2="8" stroke="var(--d-marca)" stroke-width="1.5" stroke-dasharray="4 3"/></svg>Borde de la pieza que se repite (a rayas)</li>'}
             </ul></details>
             <label class="fila mt"><input type="checkbox" id="ver-med"> Medidas en cm sobre el dibujo (para tu papel)</label>
+            <label class="fila"><input type="checkbox" id="ver-pts"> ${tx('Números en los puntos que se unen', 'Numbers on the points to join')}</label>
             <label class="fila mt" id="fila-lapiz" hidden><input type="checkbox" id="ver-lapiz"> Ver las líneas de lápiz</label>
             <label class="fila" id="fila-hecho" hidden><input type="checkbox" id="hecho-papel"> ${tr('Lo he dibujado (Trazar hecha)', 'I have drawn it (Draw done)')}</label>
             ${DIBUJO.encendida.html}
@@ -123,6 +125,8 @@
     const dib = $('dib'), lz = $('lz'); fijar(lz); DIBUJO.zoomable(lz);
     $('ver-lapiz').checked = lapiz;
     let verMed = st.medDib !== false; $('ver-med').checked = verMed; $('ver-med').onchange = e => { verMed = st.medDib = e.target.checked; guardar(); pintar(false); };
+    $('ver-pts').checked = EST.numPuntos !== false; $('ver-pts').onchange = e => { EST.numPuntos = e.target.checked; guardar(); pintar(false); };
+    $('ll-on').onclick = () => { EST.lineaALinea = !EST.lineaALinea; lin = 0; guardar(); pintar(false); };
     DIBUJO.encendida.casilla($('encendida'), { valor: () => EST.encendida !== false, poner: v => { EST.encendida = v; guardar(); } });
     $('ver-lapiz').onchange = e => { lapiz = st.lapiz = e.target.checked; guardar(); pintar(false); };
     $('hecho-papel').checked = !!st.trazada || !!(st.hechoEt && st.hechoEt.trazar); $('hecho-papel').onchange = e => marcarTrazada(e.target.checked);   // 6.7: es el «Hecho» de Trazar (antes marcaba Calcar)
@@ -150,7 +154,7 @@
       $('puntos').innerHTML = '<i></i>'.repeat(DV.length); $('puntos').querySelectorAll('i').forEach((x, k) => x.className = k === dv ? 'a' : k < dv ? 'y' : '');
       $('ant').disabled = false; $('ant').textContent = dv === 0 ? '‹ Volver al paso 1' : '‹ Anterior';
       $('sig').textContent = dv === DV.length - 1 ? 'Volver al paso 1 ›' : 'Siguiente ›';
-      $('como-div').hidden = true; $('fila-lapiz').hidden = true; $('fila-hecho').hidden = true; $('med-paso').hidden = true;
+      $('como-div').hidden = true; ponerLL(0); $('fila-lapiz').hidden = true; $('fila-hecho').hidden = true; $('med-paso').hidden = true;
       if (selectorAcabado) { selectorAcabado.hidden = true; $('ancho-cinta').hidden = true; }
     }
     function pintar(anim) {
@@ -162,13 +166,15 @@
       const fin = !!p.fin && (acabado !== 'lazo' || pos === NT()), finLineas = !!p.fin && !fin;
       const sl = suelto(pat);
       const instruccionCinta = mc && ACABADO_CINTA[mc];
-      dib.setAttribute('viewBox', vb(sl ? 1.17 : objetivo || p.rep ? pat.vistaRep : pat.vista));
+      dib.setAttribute('viewBox', vb(sl ? (objetivo || fin || EST.numPuntos === false ? 1.17 : VISTA_NUM) : objetivo || p.rep ? pat.vistaRep : pat.vista));
+      const nL = nLin(), porLinea = nL && EST.lineaALinea; lin = porLinea ? Math.min(lin, nL - 1) : 0;
       const Mm = verMed && !objetivo && !p.rep && !fin && !finLineas && !mc ? medidas(pat) : null, k = Math.min(pos, N);
-      dib.innerHTML = objetivo && sl ? bordeSVG(pat, 'fill="none" stroke="var(--d-cons)" stroke-width="1" vector-effect="non-scaling-stroke"') + tintaFinal(pat) : objetivo ? mosaico(pat, pat.vistaRep, { bordes: true }) : p.rep ? mosaico(pat, pat.vistaRep, { bordes: true, resaltar: true, anim }) : capas(pat, k - 1, { anim, lapiz: fin || finLineas ? lapiz : true }) + (fin && !sl ? el(pat.borde, 'borde') : '') + (Mm && Mm.ok ? rotulosMedidas(pat, k - 1, Mm) : '');
+      dib.innerHTML = objetivo && sl ? bordeSVG(pat, 'fill="none" stroke="var(--d-cons)" stroke-width="1" vector-effect="non-scaling-stroke"') + tintaFinal(pat) : objetivo ? mosaico(pat, pat.vistaRep, { bordes: true }) : p.rep ? mosaico(pat, pat.vistaRep, { bordes: true, resaltar: true, anim }) : porLinea ? capasLinea(pat, k - 1, lin, anim, EST.numPuntos !== false, sl ? VISTA_NUM : pat.vista) : capas(pat, k - 1, { anim, lapiz: fin || finLineas ? lapiz : true }) + (nL && EST.numPuntos !== false ? numerosSvg(lineasPaso(pat, k - 1).P, null, sl ? VISTA_NUM : pat.vista) : '') + (fin && !sl ? el(pat.borde, 'borde') : '') + (Mm && Mm.ok ? rotulosMedidas(pat, k - 1, Mm) : '');
       dib.setAttribute('aria-label', objetivo ? (sl ? `${pat.nombre} terminada: el objetivo` : `${pat.nombre}: el objetivo, la pieza repetida formando el mosaico`) : `Paso ${pos} de ${NT()}: ${p.txt}`);
       $('paso-t').textContent = objetivo ? '★ El objetivo' : fin ? '✓ Terminado' : `Paso ${pos}`;
-      $('paso-n').textContent = objetivo ? `${NT()} pasos` : `${pos} de ${NT()}`;
-      enPaso(!objetivo || dv >= 0, dv >= 0 ? `${dv + 1} de ${DV.length}` : `${pos} de ${NT()}`);   // 6.7: barra fija abajo en el iPhone
+      $('paso-n').textContent = objetivo ? `${NT()} pasos` : `${pos} de ${NT()}` + (porLinea ? tx(` · línea ${lin + 1} de ${nL}`, ` · line ${lin + 1} of ${nL}`) : '');
+      ponerLL(nL, lin, porLinea ? lineasPaso(pat, pos - 1).L[lin].txt : '');
+      enPaso(!objetivo || dv >= 0, dv >= 0 ? `${dv + 1} de ${DV.length}` : porLinea ? tx(`Línea ${lin + 1} de ${nL}`, `Line ${lin + 1} of ${nL}`) : `${pos} de ${NT()}`);   // 6.7: barra fija abajo en el iPhone
       $('paso-txt').textContent = objetivo && sl ? 'Así queda la estrella terminada. Ten a mano compás, regla, lápiz y un rotulador, y pulsa «Empezar».' : objetivo ? `Así queda el mosaico: ${nombrePieza(pat)} marcado a rayas es la pieza que vas a dibujar; luego se repite. Ten a mano compás, regla, lápiz, un rotulador y papel vegetal, y pulsa «Empezar».` : p.txt;
       if (selectorAcabado) {
         selectorAcabado.hidden = true;   // 6.0: se elige en «1 · Empezar»; aquí solo se recuerda
@@ -208,6 +214,7 @@
     }
     const ir = (d, foco) => {
       if (dv >= 0) { dv += d; if (dv < 0 || dv >= DV.length) { dv = -1; pintar(false); } else pintar(d > 0); verTexto(foco); return; }
+      { const n = EST.lineaALinea ? nLin() : 0; if (n && lin + d >= 0 && lin + d < n) { lin += d; pintar(d > 0); return; } }   // 7.1: con «Línea a línea», primero las líneas del paso
       if (d > 0 && pos === NT()) {
         if (acabado === 'lazo' && !pat.rep) {
           st.plantilla = 'cinta';
@@ -216,7 +223,7 @@
         }
         location.replace('#e/' + pat.id + (suelto(pat) ? '/papel' : '/teselar')); return;
       }
-      const n = Math.max(0, Math.min(NT(), pos + d)); if (n === pos) return; pos = n; pintar(d > 0);
+      const n = Math.max(0, Math.min(NT(), pos + d)); if (n === pos) return; pos = n; lin = d < 0 ? 1e9 : 0; pintar(d > 0);
       verTexto(foco);
     };
     // 7.0 · «Todos los pasos»: las miniaturas de los pasos en una hoja; al tocar una, se va a ese paso (antes, «Anterior» 17 veces)
@@ -226,7 +233,7 @@
       document.body.insertAdjacentHTML('beforeend', `<div class="dlg" id="dlg-pasos" role="dialog" aria-modal="true" aria-labelledby="dp-t"><div class="hoja hoja-ancha"><button class="x" id="dp-x" aria-label="${tx('Cerrar', 'Close')}">✕</button><h2 id="dp-t">${tx('Todos los pasos', 'All the steps')}</h2>
         <ul class="todos-pasos"><li><button type="button" data-ir="0"${pos === 0 ? ' aria-current="step"' : ''}><span class="tp-obj" aria-hidden="true">★</span><span>${tx('Objetivo', 'Goal')}</span></button></li>${L}</ul></div></div>`);
       const d = $('dlg-pasos'), cerrar = () => { d.remove(); $('tz-todos').focus(); };
-      $('dp-x').onclick = cerrar; d.addEventListener('click', e => { const b = e.target.closest('[data-ir]'); if (b) { d.remove(); dv = -1; pos = +b.dataset.ir; pintar(false); verTexto(true); return; } if (e.target === d) cerrar(); });
+      $('dp-x').onclick = cerrar; d.addEventListener('click', e => { const b = e.target.closest('[data-ir]'); if (b) { d.remove(); dv = -1; lin = 0; pos = +b.dataset.ir; pintar(false); verTexto(true); return; } if (e.target === d) cerrar(); });
       d.addEventListener('keydown', e => { if (e.key === 'Escape') cerrar(); });
       (d.querySelector('[aria-current="step"]') || d.querySelector('[data-ir]')).focus();
     };
@@ -310,7 +317,7 @@
   }
   let nClipObra = 0;
   const contornoObra = CO => { const pts = CO.v.map(p => f(p.x) + ',' + f(-p.y)).join(' ');
-    return `<g class="obra-corte" aria-hidden="true" pointer-events="none"><polygon points="${pts}" fill="none" stroke="var(--d-fondo,#fffdf8)" stroke-width="6" vector-effect="non-scaling-stroke" stroke-linejoin="round"/><polygon points="${pts}" fill="none" stroke="var(--ink,#222)" stroke-width="${CO.pieza ? 1.5 : 3}" vector-effect="non-scaling-stroke" stroke-linejoin="round"/></g>`; };
+    return `<g class="obra-corte" aria-hidden="true" pointer-events="none"><polygon points="${pts}" fill="none" stroke="${CO.bordeCol ? CO.bordeCol[0] : 'var(--d-fondo,#fffdf8)'}" stroke-width="6" vector-effect="non-scaling-stroke" stroke-linejoin="round"/><polygon points="${pts}" fill="none" stroke="${CO.bordeCol ? CO.bordeCol[1] : 'var(--ink,#222)'}" stroke-width="${CO.pieza ? 1.5 : 3}" vector-effect="non-scaling-stroke" stroke-linejoin="round"/></g>`; };
   const clipObra = (CO, x) => { const id = 'obra-clip-' + (++nClipObra); return `<defs><clipPath id="${id}">${(CO.polys || [CO.v]).map(P => `<polygon points="${P.map(p => f(p.x) + ',' + f(-p.y)).join(' ')}"/>`).join('')}</clipPath></defs><g clip-path="url(#${id})">${x}</g>${CO.contorno === false ? '' : contornoObra(CO)}`; };
   const vbCaja = (k, m) => { m = m == null ? 0.06 * Math.max(k[1] - k[0], k[3] - k[2]) : m; return `${f(k[0] - m)} ${f(-k[3] - m)} ${f(k[1] - k[0] + 2 * m)} ${f(k[3] - k[2] + 2 * m)}`; };
   // 3.99 · Las piezas y sus nombres (alicatados): se toca una pieza del mosaico, o su nombre, y se marcan todas las de ese tipo.
@@ -703,13 +710,14 @@
   // El mosaico para colorear: cada pieza se dibuja en todas sus copias (todas llevan el mismo número y se pintan a la vez)
   // Reflejos más oscuros (1.15): las piezas que son la imagen en un espejo de otra salen un 22 % más oscuras (misma tinta, menos luz)
   const oscurecer = hex => { const m = /^#?([0-9a-f]{6})$/i.exec(hex || ''); if (!m) return hex; const n = parseInt(m[1], 16), k = 0.78; return '#' + [16, 8, 0].map(b => Math.round(((n >> b) & 255) * k).toString(16).padStart(2, '0')).join(''); };
-  const colorDe = (pat, cols, i) => { const c = cols[i]; if (!c) return '#fffdf8'; return PP(pat.id).reflOscuro && MODULOS.reflejadas(pat)[i] ? oscurecer(c) : c; };
+  const colorDe = (pat, cols, i) => { const c = cols[i]; if (!c) return hojaCol(pat) || '#fffdf8'; return PP(pat.id).reflOscuro && MODULOS.reflejadas(pat)[i] ? oscurecer(c) : c; };
   // 3.14 · Colores de la cinta: los que elijas en Pintar; si no, los de la paleta del alicatado que esté puesta; si no, cinta blanca
   function palDe(pat, cols) { const { caras } = CARAS.calcular(pat); return (pat.propias || []).find(p => caras.every((c, i) => String(cols[i] || '').toLowerCase() === String(p.porGrupo[c.g] || '').toLowerCase())); }
   function cintaColores(pat, cols, L) {
-    L = L || LINEAS.tinta; const pal = palDe(pat, cols), u = PP(pat.id).cintaUsr || {};
+    L = L || lineaPintar(pat, PP(pat.id).lineas); const pal = palDe(pat, cols), u = PP(pat.id).cintaUsr || {};
     // 3.36: con una paleta que no es del alicatado, la cinta (o las juntas) lleva el color que le toca con esa paleta (st.junta, del kit)
-    const jun = PP(pat.id).junta, rib = u.rib || (pal ? pal.cinta : /^#[0-9a-f]{6}$/i.test(jun || '') ? jun : !pat.cinta || pat.cinta.o ? '#ffffff' : L[1]), out = u.out || (pal ? pal.contorno : L[1]);
+    const deEmp = L[1] !== LINEAS.tinta[1] && lineaDe(pat) !== 'tinta' ? L[1] : '';   // 7.1: la línea elegida en Empezar manda sobre la de la paleta (las juntas, o el contorno de la cinta)
+    const jun = PP(pat.id).junta, rib = u.rib || (deEmp && pat.cinta && !pat.cinta.o ? deEmp : pal ? pal.cinta : /^#[0-9a-f]{6}$/i.test(jun || '') ? jun : !pat.cinta || pat.cinta.o ? '#ffffff' : L[1]), out = u.out || deEmp || (pal ? pal.contorno : L[1]);
     const tipos = (pat.cintas || []).map((_, k) => (u.tipos && u.tipos[k]) || (u.rib ? u.rib : pal && pal.cintas ? pal.cintas[k] : rib));
     return { rib, out, tipos };
   }
@@ -749,18 +757,20 @@
   }
   // red (3.21, «6 · Obra»): el mosaico entero, sin el recorte ni el giro de Teselar
   let coPintar = null;   // 6.7: en Pintar, con un papel enorme, solo el centro (lo pone colorear; las imágenes que se guardan, enteras)
+  // 7.1 · Con papel crema o negro, la hoja entera alrededor del mosaico (en las unidades del patrón): [x0, x1, y0, y1] o null
+  const hojaDe = (pat, CO) => { const M = CO && CO.M; if (!M || !hojaCol(pat)) return null; const cx = (CO.caja[0] + CO.caja[1]) / 2, cy = (CO.caja[2] + CO.caja[3]) / 2, a = M.w / M.R / 2, b = M.h / M.R / 2; return [cx - a, cx + a, cy - b, cy + b]; };
   function svgColor(pat, cols, lin, sel, h, aqui, red) {
     const CO = !red && (coPintar && coPintar.id === pat.id ? coPintar.CO : corteObra(pat));   // 3.29 · con la forma de la obra
     h = CO ? CO.h : h || pat.vistaRep;
-    const { caras } = CARAS.calcular(pat), L = LINEAS[lin] || LINEAS.tinta, Rc = !red && !CO && recorte(pat), g = red ? 0 : CO ? CO.g : giroDe(pat), hv = g ? h * Math.SQRT2 : h;
-    const fin = x => CO ? clipObra(CO, x) : x;
+    const { caras } = CARAS.calcular(pat), L = lineaPintar(pat, lin), Rc = !red && !CO && recorte(pat), g = red ? 0 : CO ? CO.g : giroDe(pat), hv = g ? h * Math.SQRT2 : h;
+    const hjC = !red && CO && CO.M && hojaCol(pat), fin = x => CO ? clipObra(hjC ? Object.assign({}, CO, { bordeCol: [hjC, L[1]] }) : CO, x) : x;
     // Recortado en rombo (Teselar): solo las figuras de dentro, y sus contornos como líneas
     if (Rc) {
       const mismo = d => aqui && Math.abs(aqui.x - d.x) < 1e-6 && Math.abs(aqui.y - d.y) < 1e-6;
       return gGiro(g, Rc.lista.map(t => `<path class="cara${t.i === sel ? (mismo(t.d) ? ' sel aqui' : ' sel') : ''}" data-i="${t.i}" d="M${t.v.map(p => f(p.x) + ' ' + f(-p.y)).join('L')}Z" fill="${colorDe(pat, cols, t.i)}"/>`).join('')
         + `<g style="--d-tinta:${L[1]}">${Rc.lista.map(t => el(GEO.poli(t.v, true), 't0')).join('')}</g>`);
     }
-    const D = CARAS.desplazamientos(pat, h * 1.5 + 1.5 + alcRep(pat)), fondo = `<rect x="${f(-h)}" y="${f(-h)}" width="${f(2 * h)}" height="${f(2 * h)}" fill="none"/>`;
+    const D = CARAS.desplazamientos(pat, h * 1.5 + 1.5 + alcRep(pat)), fondo = `<rect x="${f(-h)}" y="${f(-h)}" width="${f(2 * h)}" height="${f(2 * h)}" fill="none"/>` + (k => k ? `<rect class="hoja-col" x="${f(k[0])}" y="${f(-k[3])}" width="${f(k[1] - k[0])}" height="${f(k[3] - k[2])}" fill="${hojaCol(pat)}"/>` : '')(!red && hojaDe(pat, CO));
     let o = '';
     for (const d of D) caras.forEach((c, i) => {
       if (!cajaVe([c.caja[0] + d.x, c.caja[1] + d.x, c.caja[2] + d.y, c.caja[3] + d.y], hv)) return;

@@ -1812,6 +1812,8 @@ main .ficha>.cri-pill{align-self:start}
 .red-como{border:1px solid var(--line);border-radius:var(--r-m,12px);padding:0 14px 10px}
 .red-como>summary{font-weight:700}.red-como p{margin:0 0 6px}.red-como .aviso{margin:0 0 8px}
 .red-como ol{margin:0;padding-left:1.3em}.red-como li{margin:0 0 8px}
+/* Con la bandeja de colores abierta y el dibujo encogido, «Agrandar el dibujo» va arriba a la derecha: abajo tapaba uno de los colores */
+.lienzo.fijo.encogido:has(>.bandeja:not([hidden]))>.enc-b,.lienzo.fijo.encogido:has(.bandeja:not([hidden]))>.enc-b{top:6px;bottom:auto;left:auto;right:6px;transform:none;margin:0}
 </style>
 <style>
 /* ===== 3.54 · Utilidades (tamaños de papel, calculadora de módulos, escalador y plantilla a tamaño real) ===== */

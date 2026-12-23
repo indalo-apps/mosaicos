@@ -5,6 +5,7 @@
 // - sin conexión, cada página sale con su propio contenido (una no pisa a otra en la caché)
 // Uso: node pruebas/con-servidor.js pruebas/colecciones.js
 const { chromium } = require('playwright'), fs = require('fs'), path = require('path'); require('./abrir-plegables')(chromium);
+require('./abrir-ajustar')(chromium);   // 7.1: lo plegado en «Ajustar», a la vista
 const RAIZ = path.join(__dirname, '..'), URL0 = (process.env.BASE_L || 'http://localhost:8765/');
 const PAGINAS = { 'index.html': 'Mosaicos', 'estrellas.html': 'Estrellas', 'rosetas.html': 'Rosetas', 'alicatados.html': 'Alicatados' };
 const AXE = fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');

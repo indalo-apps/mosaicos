@@ -2,6 +2,7 @@
 // trackpad), sin estropear los botones 1 × 1 … 4 × 4; el tamaño se guarda; sin el zoom en una obra.
 // Uso: node pruebas/con-servidor.js pruebas/zoom-57.js
 const { chromium } = require('playwright'), fs = require('fs');
+require('./abrir-ajustar')(chromium);   // 7.1: lo plegado en «Ajustar», a la vista
 const U = process.env.BASE || 'http://127.0.0.1:8765/';
 let mal = 0; const ok = (c, t) => { console.log((c ? '✓ ' : '✗ ') + t); if (!c) mal++; };
 const AXE = fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');

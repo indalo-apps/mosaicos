@@ -3,6 +3,7 @@
 // Uso: node pruebas/con-servidor.js pruebas/rosetas/navegador.js
 // Con COLECCION=estrellas (pruebas/estrellas/motor.js), lo mismo con las losetas de Eric Broug en estrellas.html (motor común, 3.1)
 const { chromium } = require('playwright'), fs = require('fs'), path = require('path'); require('../abrir-plegables')(chromium);
+require('../abrir-ajustar')(chromium);   // 7.1: lo plegado en «Ajustar», a la vista
 const AXE = fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
 const ALIC = process.env.COLECCION === 'alicatados', EST = process.env.COLECCION === 'estrellas' || ALIC;
 const URL0 = `${process.env.BASE || 'http://127.0.0.1:8765/'}${ALIC ? 'alicatados' : EST ? 'estrellas' : 'rosetas'}.html`;
@@ -15,6 +16,7 @@ const alPrincipio = async p => { while (!(await p.isDisabled('#ant'))) await p.c
 let ok = 0, mal = 0; const fallo = m => { mal++; console.log('✗ ' + m); };
 async function axe(p, donde) {
   await p.evaluate(() => scrollTo(0, 0));   // 3.40: target-size depende de qué tapa lo pegado arriba; se mira siempre desde arriba
+  await p.waitForFunction(() => !document.querySelector('.lienzo.encogido'), null, { timeout: 2000 }).catch(() => {}); await p.waitForTimeout(120);   // 7.1: y con el dibujo ya a su tamaño (a veces se medía mientras se agrandaba)
   await p.addScriptTag({ content: AXE });
   const r = await p.evaluate(() => axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'] }).then(r => r.violations.map(v => v.id + ' (' + v.nodes.length + '): ' + v.nodes.slice(0, 2).map(n => n.target.join(' ')).join(', '))));
   if (r.length) fallo(`axe en ${donde}: ${r.join(' | ')}`); else ok++;

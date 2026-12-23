@@ -3,6 +3,7 @@
 // plegadas, dificultad en la lista, «Tu obra» plegada, final de Terminar, Trazar y Teselar más cortos, la obra en cuatro pasos,
 // medidas con «− +», la prueba de valores en Pintar › Más y versiones de un dibujo.
 const { chromium } = require('playwright');
+require('./abrir-ajustar')(chromium);   // 7.1: lo plegado en «Ajustar», a la vista
 const BASE = process.env.BASE || 'http://127.0.0.1:8765/';
 let mal = 0; const ok = (c, m) => { console.log((c ? '✓ ' : '✗ ') + m); if (!c) mal++; };
 (async () => {

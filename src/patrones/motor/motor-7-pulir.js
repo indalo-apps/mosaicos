@@ -4,8 +4,34 @@
     if (etapa === 'colorear') plegarExplicaciones();
     if (etapa === 'trazar') introDebajo();
     if (etapa === 'teselar') teselarCorto();
-    if (etapa === 'proyecto') { if (planObra(pat)) obraPorPasos(pat); versiones(pat); }
+    if (etapa === 'proyecto') { if (planObra(pat)) obraPorPasos(pat); else ajustarEmpezar(pat); versiones(pat); }
     pasosCm(); pegada();
+  }
+  // 7.1 · «Ajustar»: a la vista solo lo que casi siempre se decide; lo demás, plegado y con lo elegido en su título
+  function plegarAjustes(id, clave, antes, L) {
+    const d = document.createElement('details'); d.className = 'tarj aj-d'; d.id = id; d.open = !!EST[clave];
+    d.innerHTML = `<summary><span>${tx('Ajustar', 'Adjust')} <small id="${id}-r"></small></span></summary>`;
+    antes(d); L.filter(Boolean).forEach(x => d.appendChild(x));
+    d.addEventListener('toggle', () => { if (EST[clave] !== d.open) { EST[clave] = d.open; guardar(); } });
+    return d;
+  }
+  // Empezar con una pieza: qué vas a hacer, el tamaño del papel y el de la pieza. En «Ajustar»: el acabado, el papel y la línea,
+  // el margen, los papeles de la Cricut, el giro, los bordes y las otras formas de elegir el tamaño
+  function ajustarEmpezar(pat) {
+    const pn = $('pp-papel'), pap = $('pp') && $('pp').closest('section'); if (!pn || !pap || $('aj-emp')) return;
+    const de = (id, s) => { const x = $(id); return x && x.closest(s); }, tam = de('pt', 'section') || de('pz', 'section');
+    const suelta = (...X) => { const L = X.filter(Boolean); if (!L.length) return null; const s = document.createElement('div'); s.className = 'aj-g'; L.forEach(x => s.appendChild(x)); return s; };
+    const plan = $('plan-tarj'); if (plan) plan.after(pap); if (tam) pap.after(tam);
+    const giro = $('pt-giro'), sm = $('pt-sm') && $('pt-sm').closest('.ops'), smT = sm && sm.previousElementSibling;
+    const d = plegarAjustes('aj-emp', 'ajEmpezar', x => (tam || pap).after(x), [$('acabado-emp'), $('tinta-emp'), suelta(de('pm', 'label'), $('pp-cri-l'), $('pp-cri')), suelta($('pt-bordes-f'), giro, smT && smT.tagName === 'P' ? smT : null, sm, $('pt-otras'))]);
+    const res = () => { const r = $('aj-emp-r'); if (!r) return; const st = PP(pat.id), M = medidas(pat), ac = $('acabado-emp') ? (st.acabado === 'lazo' ? tx('lazo', 'interlace') : tx('alicatado', 'tilework')) : '';
+      r.textContent = [ac, tx(`papel ${PAPELES_COL[papelDe(pat)][0].toLowerCase()}`, `${PAPELES_COL[papelDe(pat)][1].toLowerCase()} paper`), tx(`línea en ${LINEAS_COL[lineaDe(pat)][0].toLowerCase()}`, `${LINEAS_COL[lineaDe(pat)][1].toLowerCase()} line`), tx(`margen ${cm(M.m)}`, `${cm(M.m).replace(',', '.')} margin`), giro && giroDe(pat) ? tx(`girado ${Math.abs(giroDe(pat))}°`, `turned ${Math.abs(giroDe(pat))}°`) : ''].filter(Boolean).join(' · '); };
+    res(); ['click', 'input', 'change'].forEach(t => pn.addEventListener(t, () => setTimeout(res, 0)));
+  }
+  // Cricut: con qué, la medida y el archivo; en «Ajustar», la máquina, el corte, el borde de la hoja y los datos
+  function ajustarCricut() {
+    const t = $('cri-tarj'); if (!t || $('aj-cri')) return;
+    const L = [$('cri-que'), $('cri-mia'), $('cri-c-l'), $('cri-c'), $('cri-hoja').closest('label'), $('cri-izq-t'), $('cri-datos')], d = plegarAjustes('aj-cri', 'ajCricut', x => $('cri-pasos-d').before(x), L); d.classList.remove('tarj'); d.classList.add('mt');
   }
   // 4 · Las pestañas pegadas bajo el dibujo llevan una franja del color del fondo detrás de las esquinas del dibujo
   // (así no asoma el texto de debajo); solo cuando están pegadas, para no tapar lo de encima al principio
@@ -36,6 +62,7 @@
 
   // 13 · Trazar: la descripción del patrón, debajo (antes, encima del dibujo: «Empezar ›» quedaba fuera de la primera pantalla)
   function introDebajo() {
+    { const d = $('intro-pl'), p = $('pp-paso'); if (d && p) { p.appendChild(d); return; } }   // 7.1: también plegada (ocupaba una fila encima del dibujo)
     const it = document.querySelector('main > p.intro'), pn = $('pp-paso'); if (!it || !pn) return;
     const sec = document.createElement('section'); sec.className = 'tarj intro-tarj'; sec.id = 'intro-tarj';
     sec.innerHTML = `<h3 style="margin-top:0">${tx('Sobre este patrón', 'About this pattern')}</h3>`;

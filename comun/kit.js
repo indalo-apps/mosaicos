@@ -1149,6 +1149,7 @@ DIBUJO.colorear = function (o) {
     notaPaleta(); llenarDya(); pintarMias();
   }
   function pintar() {
+    if (!$('tarj-orden')) return;   // kit 1.28: un aviso que llega tarde, ya en otra etapa
     dib.setAttribute('viewBox', o.vb());
     dib.innerHTML = o.svg(st.colores, st.lineas, sel, aqui); const n = Object.keys(st.colores).length;
     // Orden para pintar: los colores usados, de claro a oscuro, con su parte de la superficie y cuántas piezas distintas llevan
@@ -1586,7 +1587,7 @@ DIBUJO.colorear = function (o) {
   // ---- kit 1.10 · Comparar dos paletas: el mismo dibujo con cada una y la parte de cada color ----
   const barra = P => `<div class="prop-barra" role="img" aria-label="Parte del dibujo de cada color: ${esc(P.map(e => `${nombreDe(e.h)} ${e.pct} %`).join(', '))}">${P.map(e => `<i style="flex:${e.a.toFixed(4)};background:${e.h}"></i>`).join('')}</div>`;
   function comparar2() {
-    if (!$('cmp2').open) return;
+    if (!$('cmp2') || !$('cmp2').open) return;   // kit 1.28: el «toggle» puede llegar ya en otra etapa
     const V = VIS(); let [a, b] = st.cmp2 || []; if (!V.includes(a)) a = V.includes(pal) ? pal : V[0];
     if (!V.includes(b) || b === a) { b = V.find(i => i !== a && estado(i).t !== 'faltan'); if (b == null) b = V.find(i => i !== a); }
     st.cmp2 = [a, b];

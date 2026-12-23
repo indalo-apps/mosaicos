@@ -1150,8 +1150,8 @@ main .ficha>.cri-pill{align-self:start}
 /* 7.0 · Papel y línea de Empezar en las vistas: la hoja de su color y las líneas del dibujo del suyo (la hoja y el margen no cambian de línea) */
 .muestra-col{display:inline-block;width:14px;height:14px;border-radius:50%;margin-right:6px;vertical-align:-2px;box-shadow:0 0 0 1px var(--line)}
 :is(#vista,#cri-vista,#ob-vista):not(.papel-blanco) svg>rect:first-of-type{fill:var(--papel-col)}
-:is(#vista,#cri-vista,#ob-vista):not(.linea-tinta) svg :is(line,path,polyline,polygon,circle,ellipse)[stroke]:not([stroke="none"]):not([stroke-dasharray]){stroke:var(--linea-col)}
-:is(#vista,#cri-vista,#ob-vista):not(.linea-tinta) svg :is(.t0,.c0,.borde){stroke:var(--linea-col)}
+:is(#vista,#cri-vista,#ob-vista):not(.linea-tinta) svg :is(line,path,polyline,polygon,circle,ellipse)[stroke]:not([stroke="none"]):not([stroke-dasharray]):not(.cinta-g *,.puentes *,.lazo-pintado *,.obra-corte *){stroke:var(--linea-col)}
+:is(#vista,#cri-vista,#ob-vista):not(.linea-tinta) svg :is(.t0,.c0,.borde):not(.cinta-g *,.lazo-pintado *){stroke:var(--linea-col)}
 #lz:not(.linea-tinta){--d-tinta:var(--linea-col)}
 #lz:not(.papel-blanco) path.cara:is([fill="#fffdf8"],[fill="#FFFDF8"],[fill="#ffffff"],[fill="#fff"]){fill:var(--papel-col)}
 /* 7.0 · Series y trípticos */
@@ -1188,3 +1188,38 @@ main .ficha>.cri-pill{align-self:start}
 .todos-pasos button svg{width:100%;height:auto;aspect-ratio:1;display:block}
 .todos-pasos button[aria-current="step"]{box-shadow:inset 0 0 0 3px var(--accent);font-weight:800}
 .todos-pasos .tp-obj{display:grid;place-items:center;width:100%;aspect-ratio:1;font-size:32px}
+
+/* ===== 7.1 ===== */
+/* iPad en horizontal y ordenador: la hoja de Empezar y de Calcar, a toda la altura (en Estrellas y Rosetas salía a su tamaño de origen, unos 300 px) */
+@media (min-width:761px) and (min-height:501px){main .cz>.lienzo.fijo #vista.papel-vista:not([hidden]) svg{height:100dvh;width:auto}}
+@media (min-width:761px) and (max-width:1100px) and (orientation:portrait){main .cz>.lienzo.fijo #vista.papel-vista:not([hidden]) svg{height:min(50vh,720px)}main .cz>.lienzo.fijo.encogido #vista.papel-vista:not([hidden]) svg{height:22vh}}
+/* Las seis etapas: en el iPad, «Empezar» y «Terminar» tocaban el borde de su botón */
+@media (min-width:761px){.etapas,.tabs.etapas{max-width:800px}}
+/* El zoom, siempre abajo a la derecha (en Trazar estaba a la izquierda y en Pintar a la derecha) */
+.lienzo>.zoom-ui{left:auto;right:5px;align-items:flex-end}
+.lienzo:has(>.zoom-ui):not(:has(>.sobre)){padding-left:8px;padding-right:56px}
+.cz-libro>#lz:has(>.zoom-ui):not(:has(>.sobre)){padding-left:32px;padding-right:32px}
+@media (min-width:761px){.lienzo:has(>.sobre):has(>.zoom-ui){padding-left:56px;padding-right:56px}}
+/* Trazar en el iPhone: «Sobre este patrón» no ocupa una fila encima del dibujo */
+@media (max-width:760px){main .cz .ll{margin-top:8px}}
+/* Cricut: el aviso de que el papel no cabe, encima del dibujo, con los tres papeles en una fila */
+#etapa>.cri-nocabe{margin:0 0 10px}
+#etapa>.cri-nocabe .ops{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:8px}
+#etapa>.cri-nocabe .ops button{min-width:0;min-height:48px;padding:4px 2px;line-height:1.2;white-space:normal;justify-content:center;text-align:center;font-size:min(calc(13.5px * var(--esc,1)),17px)}
+/* «Ajustar»: plegado, con lo elegido debajo del título */
+.aj-d>summary{position:relative;display:flex;align-items:center;min-height:48px;padding-right:28px;cursor:pointer;font-weight:700;list-style:none}
+.aj-d>summary::-webkit-details-marker{display:none}
+.aj-d>summary::after{content:"";position:absolute;right:6px;top:50%;width:9px;height:9px;margin-top:-7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg)}
+.aj-d[open]>summary::after{transform:rotate(-135deg);margin-top:-2px}
+.aj-d>summary small{display:block;font-weight:400;font-size:min(calc(14px * var(--esc,1)),19px);line-height:1.3;color:var(--muted)}
+.aj-d>section.tarj{margin:0;padding:12px 0;border:0;border-top:1px solid var(--line);border-radius:0;box-shadow:none;background:none}
+.aj-d>.aj-g{padding:12px 0;border-top:1px solid var(--line)}
+/* Línea a línea y los números de los puntos */
+.ll{display:flex;align-items:center;gap:10px;margin:10px 0}.ll[hidden]{display:none}
+.ll>button{flex:none;min-height:44px}.ll>p{margin:0;font-weight:600;line-height:1.3}
+.num-pt text{fill:var(--d-marca);font-family:"Alegreya Sans",system-ui,sans-serif;font-weight:800;text-anchor:middle;paint-order:stroke;stroke:var(--d-fondo);stroke-linejoin:round}
+.red-como{border:1px solid var(--line);border-radius:var(--r-m,12px);padding:0 14px 10px}
+.red-como>summary{font-weight:700}.red-como p{margin:0 0 6px}.red-como .aviso{margin:0 0 8px}
+.red-como ol{margin:0;padding-left:1.3em}.red-como li{margin:0 0 8px}
+/* Con la bandeja de colores abierta y el dibujo encogido, «Agrandar el dibujo» va arriba a la derecha: abajo tapaba uno de los colores */
+.lienzo.fijo.encogido:has(>.bandeja:not([hidden]))>.enc-b,.lienzo.fijo.encogido:has(.bandeja:not([hidden]))>.enc-b{top:6px;bottom:auto;left:auto;right:6px;transform:none;margin:0}

@@ -23,6 +23,7 @@ En `src/estrellas/plantilla.html` y `src/rosetas/plantilla.html` (con `../dibujo
 
 ## Versiones
 
+- 1.28 (Mosaicos 7.1): al pasar muy deprisa de Pintar a otra etapa, «Comparar dos paletas» y el repintado ya no dan error (llegaban cuando sus tarjetas no estaban).
 - 1.27 (Mosaicos 6.7): el zoom amplía desde el sitio bueno (un `<svg>` no tiene `offsetLeft`: el origen salía en el centro y el dibujo se iba a una esquina); al deslizar hacia abajo, el dibujo pegado arriba se encoge (`.encogido`) y vuelve al subir o al tocarlo.
 - 1.26 (Mosaicos 6.3): bandeja de colores junto al dibujo (`#bandeja`): el primer toque abre la bandeja y espera el color (no pinta con uno que no has elegido); con ella abierta, cada toque pinta. Al tocar con el dedo, el choque se marca solo en la copia tocada; los demás, con «Ver choques».
 - 1.24 (Mosaicos 5.5): «Ver más paletas» con borde y flecha, como un botón; «Afinar» pasa a «Afinar los colores», título de sección (`h3.kit-afinar-t`).

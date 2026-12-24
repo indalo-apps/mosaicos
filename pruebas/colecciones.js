@@ -218,6 +218,7 @@ for (const f of precache.filter(f => f !== './')) comprobar(fs.existsSync(path.j
     comprobar(mz.v && /cm² · prepara/.test(mz.t), `Pintar: falta «Cuánta mezcla preparar» (${mz.t.slice(0, 80)})`);
     // Foto de una etapa: se guarda y sale en «Mis dibujos»
     const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAYAAABytg0kAAAAFklEQVR42mP8z8Dwn4GBgYGJAQoAADkAAvsHqbYAAAAASUVORK5CYII=', 'base64');
+    await p.goto(URL0 + 'rosetas.html#e/malaga/obra'); await p.waitForTimeout(800);   // 7.3: las fotos, solo en Terminar
     await p.setInputFiles('#foto-in', { name: 'p.png', mimeType: 'image/png', buffer: png }); await p.waitForTimeout(800);
     comprobar(await p.evaluate(() => document.querySelectorAll('#fotos-lista img').length === 1), 'Fotos: la foto no se guarda en el dibujo');
     await p.goto(URL0 + '#mis'); await p.waitForTimeout(800);
@@ -246,7 +247,7 @@ for (const f of precache.filter(f => f !== './')) comprobar(fs.existsSync(path.j
     comprobar(/alicatados\.html#e\/toledanos\/proyecto$/.test(p.url()), 'Mosaicos: «Tu papel» no lleva al motor común');
     // Inglés: el mismo ajuste que en la portada
     await p.evaluate(() => localStorage.setItem('laceria-pref-v1', JSON.stringify({ idioma: 'en' })));
-    for (const [pag, h, txt] of [['estrellas.html', '#e/bagdad/trazar', /The goal/], ['rosetas.html', '#e/malaga/teselar', /Tessellating with tracing paper/], ['alicatados.html', '#e/damas36/colorear', /Palettes/], ['estrellas.html', '#e/cordoba/papel', /Actual-size template|Transfer to watercolour paper/]]) {
+    for (const [pag, h, txt] of [['estrellas.html', '#e/bagdad/trazar', /The goal/], ['rosetas.html', '#e/malaga/teselar', /Repeating with tracing paper/], ['alicatados.html', '#e/damas36/colorear', /Palettes/], ['estrellas.html', '#e/cordoba/papel', /Actual-size template|Transfer to watercolour paper/]]) {
       await p.goto(URL0 + pag + h); await p.waitForTimeout(900);
       const r = await p.evaluate(() => ({ t: document.body.innerText, f: INGLES ? [...INGLES.faltan] : ['sin INGLES'], lang: document.documentElement.lang }));
       comprobar(r.lang === 'en' && txt.test(r.t), `Inglés: ${pag}${h} no sale en inglés`);
@@ -257,7 +258,7 @@ for (const f of precache.filter(f => f !== './')) comprobar(fs.existsSync(path.j
   // 3.5 · Auditoría: claro y oscuro, consejo de color, centros de cada pieza, tamaño por defecto, repaso y porqué
   await p.goto(URL0 + '#a/toledanos/trazado'); await p.waitForTimeout(1500);   // 5.0: lleva a alicatados.html#e/toledanos/trazar
   // 3.10: orden del trabajo en papel; en Mosaicos, Calcar va antes que Pintar
-  comprobar(await p.$$eval('#barra-etapas [role=tab], .etapas [role=tab]', x => x.map(b => b.textContent.replace(/^[\d✓]/, '').replace(/ \((hecha|done)\)$/, '')).join(',')) === 'Empezar,Trazar,Calcar,Cricut,Pintar,Terminar', 'Mosaicos: las etapas no van en el orden Empezar, Trazar, Calcar, Cricut, Pintar, Terminar (7.0) — antes: Empezar, Trazar, Teselar, Calcar, Pintar, Terminar (6.0)');
+  comprobar(await p.$$eval('#barra-etapas [role=tab], .etapas [role=tab]', x => x.map(b => b.textContent.replace(/^([\d✓]|o(?=Cricut))/, '').replace(/ \((hecha|done)\)$/, '')).join(',')) === 'Empezar,Trazar,Calcar,Cricut,Pintar,Terminar', 'Mosaicos: las etapas no van en el orden Empezar, Trazar, Calcar, Cricut, Pintar, Terminar (7.0) — antes: Empezar, Trazar, Teselar, Calcar, Pintar, Terminar (6.0)');
   await p.evaluate(() => localStorage.clear());
   await p.goto(URL0 + '#a/toledanos/trazado'); await p.waitForTimeout(500);
   await p.goto(URL0 + 'estrellas.html#e/ben-yusuf/proyecto'); await p.waitForTimeout(600);
@@ -309,7 +310,7 @@ for (const f of precache.filter(f => f !== './')) comprobar(fs.existsSync(path.j
   // 3.10: las etapas en el orden del trabajo en papel; «Tu papel» y «Calcar» se reparten las tarjetas; Pintar sin «Siguiente: en papel»
   for (const [pg, id, ets] of [['estrellas.html', 'kairuan', 'Empezar,Trazar,Calcar,Cricut,Pintar,Terminar'], ['estrellas.html', 'fez', 'Empezar,Trazar,Calcar,Cricut,Pintar,Terminar'], ['rosetas.html', 'malaga', 'Empezar,Trazar,Calcar,Cricut,Pintar,Terminar'], ['alicatados.html', 'zaguan', 'Empezar,Trazar,Calcar,Cricut,Pintar,Terminar']]) {
     await p.goto(URL0 + pg + '#e/' + id + '/proyecto'); await p.waitForTimeout(400);
-    const et = await p.$$eval('.etapas [data-et]', x => x.map(b => b.textContent.replace(/^[\d✓]/, '').replace(/ \((hecha|done)\)$/, '')).join(','));
+    const et = await p.$$eval('.etapas [data-et]', x => x.map(b => b.textContent.replace(/^([\d✓]|o(?=Cricut))/, '').replace(/ \((hecha|done)\)$/, '')).join(','));
     comprobar(et === ets, `${pg} ${id}: etapas «${et}»`);
     const vis = () => p.evaluate(() => ['pp', 'pt', 'lista', 'pq-m', 'pie-sig'].filter(i => { const e = document.getElementById(i); return e && e.offsetParent !== null; }).join(','));
     const v1 = await vis(); comprobar(v1 === (id === 'fez' ? 'pp,lista,pie-sig' : 'pp,pt,lista,pie-sig'), `${pg} ${id}: en «Empezar» se ve ${v1}`); // 3.17: las medidas también en Tu papel

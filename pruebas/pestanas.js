@@ -70,7 +70,7 @@ const AXE = fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
   if (await p.$('#mk-props li button')) {
     await p.click('#mk-props li:nth-child(1) button'); await p.waitForTimeout(900);
     const e = await estado();
-    ok(e.tabs.join() === 'Decidir,Medidas,Verla,Más' && e.sueltas === 0, 'Tras «Usar esta», Empezar se vuelve a pintar y sigue en pestañas');
+    ok(e.tabs.join() === 'Decidir,Medidas,Verla,Imprimir y versiones' && e.sueltas === 0, 'Tras «Usar esta», Empezar se vuelve a pintar y sigue en pestañas');
   } else ok(false, 'Tu marco no tiene propuestas');
   await ir('alicatados.html#e/zaguan/obra');
   { const e = await estado(); ok(e.tabs.join() === 'Material,Verla,Exponer,Exportar' && await p.evaluate(() => document.getElementById('et-obra').textContent.includes('Enmarcar')), `Con una obra, la última etapa es «Enmarcar»: Material, Verla, Exponer y Exportar (${e.tabs.join()})`);

@@ -111,7 +111,7 @@
     const papelX = () => { try { const X = (JSON.parse(localStorage.getItem('mosaicos-papel-trazar') || '{}'))[pat.id]; return X && X.k > 0 ? X : null; } catch (e) { return null; } };
     const descX = X => (X.p === 'medida' ? tr(`papel de ${num(X.w)} × ${num(X.h)} cm`, `${num(X.w)} × ${num(X.h)} cm paper`) : `${X.p} ${X.o === 'h' ? tr('horizontal', 'landscape') : tr('vertical', 'portrait')}`) + ' · ' + (Math.abs(X.l[0] - X.l[1]) < 0.01 ? tr(`pieza de ${num(X.l[0], 1)} cm de lado`, `${num(X.l[0], 1)} cm tile`) : tr(`pieza de ${num(X.l[0], 1)} × ${num(X.l[1], 1)} cm`, `${num(X.l[0], 1)} × ${num(X.l[1], 1)} cm tile`));
     function medidasPaso() {
-      const el = $('med-paso'), X = papelX(), ir = `<p class="mp-mas"><button type="button" class="enlace" id="mp-cambiar">${X ? tr('Cambiar en «1 · Empezar»', 'Change it in «1 · Start»') : tr('Elegir el papel en «1 · Empezar»', 'Choose the paper in «1 · Start»')}</button></p>`;
+      const el = $('med-paso'), X = papelX(), ir = `<p class="mp-mas"><button type="button" class="enlace" id="mp-cambiar">${X ? tr('Cambiar en «Empezar»', 'Change it in «Start»') : tr('Elegir el papel en «Empezar»', 'Choose the paper in «Start»')}</button></p>`;
       // 5.5 · Sin papel elegido, una sola línea (antes, título, párrafo y enlace: unos 150 px debajo de cada paso)
       if (!X) { el.innerHTML = `<p class="mp-una"><span><b>${tr('Tu papel', 'Your paper')}</b> <span class="muted">· ${tr('aún sin elegir: elígelo para ver las medidas en cm', 'not chosen yet: choose it to see the sizes in cm')}</span></span><button type="button" class="enlace" id="mp-cambiar">${tr('Elegir ›', 'Choose ›')}</button></p>`; el.hidden = false; $('mp-cambiar').onclick = () => location.replace('#e/' + pat.id + '/proyecto'); return; }
       else {
@@ -156,7 +156,7 @@
       const obj = pos === 0, s = obj ? null : PS[pos - 1], fin = pos === N;
       const h = obj ? tr('El objetivo', 'The goal') : s.h;
       const t = obj ? (vistaObj === 'modulo' ? tr('Este es el módulo: la pieza mínima que se repite (su contorno va a rayas). Dibujando solo esta pieza y repitiéndola, sale todo el mosaico. Pulsa «Empezar» para ver el primer paso.', 'This is the module: the smallest piece that repeats (its outline is dashed). Draw only this piece and repeat it, and the whole tiling appears. Tap “Start” to see the first step.')
-        : tr(`Este es el mosaico que vas a dibujar, con los colores ${P.coleccion === 'alhambra' ? 'de la Alhambra' : 'del Alcázar'}. Pulsa «Empezar» para ver el primer paso.`, `This is the mosaic you are going to draw, in the ${P.coleccion === 'alhambra' ? 'Alhambra' : 'Alcázar'} colors. Tap “Start” to see the first step.`)) : s.t;
+        : tr(`Este es el mosaico que vas a dibujar, con los colores ${P.coleccion === 'alhambra' ? 'de la Alhambra' : 'del Alcázar'}. Pulsa «Empezar» para ver el primer paso. Puedes dibujarlo en un borrador, para calcarlo después, o directamente en la hoja buena.`, `This is the mosaic you are going to draw, in the ${P.coleccion === 'alhambra' ? 'Alhambra' : 'Alcázar'} colors. Tap “Start” to see the first step. You can draw it on a rough sheet, to transfer it later, or straight onto the good sheet.`)) : s.t;
       $('stepn').textContent = obj ? tr('Antes de empezar', 'Before you start') : tr(`Paso ${pos} de ${N}`, `Step ${pos} of ${N}`);
       enPaso(!obj, `${pos} ${tr('de', 'of')} ${N}`);   // 6.7: barra fija abajo en el iPhone
       $('steph').textContent = h; $('stept').textContent = t; $('stepc').textContent = obj ? '' : s.c || ''; $('stepc').hidden = obj || !s.c;

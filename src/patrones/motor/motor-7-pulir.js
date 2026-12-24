@@ -126,8 +126,16 @@
   }
   let repReloj = 0, repTurno = 0;
   // Lo elegido se marca en seguida; los dibujos, un poco después (al arrastrar el tamaño no se rehacen a cada paso)
+  // 7.3 · El aviso de «la red es muy menuda» salía en el paso 1 de Trazar, una etapa después de decidir el tamaño: ahora, también aquí
+  function avisoRed(pat) {
+    const t = $('rep-tarj'); if (!t) return; let a = $('rep-red'), u = 0;
+    try { const P = deLibro(pat), D = P && REDES[P.id]; if (D && pat.cinta) { const M = medidas(pat); if (M.ok) u = (P.k || 1) * M.R * pat.cinta.k; } } catch (e) { u = 0; }
+    if (!(u > 0 && u < 1)) { if (a) a.remove(); return; }
+    if (!a) { a = document.createElement('p'); a.className = 'aviso'; a.id = 'rep-red'; t.append(a); }
+    const c = String(+u.toFixed(2)); a.textContent = tx(`Con este tamaño, la red de «Trazar» mide ${c.replace('.', ',')} cm: es muy menuda y cuesta que salga exacta. Elige menos repeticiones o un papel mayor.`, `At this size the grid in «Draw» measures ${c} cm: it is very small and hard to draw accurately. Choose fewer repeats or a larger sheet.`);
+  }
   function pintarRep(pat) {
-    if (!$('rep-tarj')) return;
+    if (!$('rep-tarj')) return; avisoRed(pat);
     if (!planObra(pat)) { const M = medidasPieza(pat), mos = M.t.modo === 'mos'; $('rep-llenar').setAttribute('aria-pressed', String(!mos)); $('rep-ancho').hidden = mos || !M.ok; $('rep-n').textContent = String(Math.max(1, M.cols)); $('rep-menos').disabled = M.cols <= 1; }
     else { const o = obraSt(pat); $('rep-n').textContent = String(o.n); $('rep-menos').disabled = o.n <= 1; $('rep-ops').querySelectorAll('[data-rn]').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.rn === +o.n))); }
     clearTimeout(repReloj); repReloj = setTimeout(() => { if ($('rep-tarj') && $('etapa').contains($('rep-tarj'))) dibujarRep(pat); }, $('rep-ops').querySelector('svg') ? 140 : 0);

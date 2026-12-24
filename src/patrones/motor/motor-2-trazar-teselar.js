@@ -178,7 +178,7 @@
       $('paso-txt').textContent = objetivo && sl ? 'Así queda la estrella terminada. Ten a mano compás, regla, lápiz y un rotulador, y pulsa «Empezar».' : objetivo ? `Así queda el mosaico: ${nombrePieza(pat)} marcado a rayas es la pieza que vas a dibujar; luego se repite. Ten a mano compás, regla, lápiz, un rotulador y papel vegetal, y pulsa «Empezar».` : p.txt;
       if (selectorAcabado) {
         selectorAcabado.hidden = true;   // 6.0: se elige en «1 · Empezar»; aquí solo se recuerda
-        { let n = $('acabado-nota'); if (!n) { $('paso-txt').insertAdjacentHTML('afterend', '<p class="muted acabado-nota" id="acabado-nota"></p>'); n = $('acabado-nota'); } n.hidden = !objetivo; n.textContent = (acabado === 'lazo' ? 'Se terminará como lazo (cinta entrelazada).' : 'Se terminará como alicatado (piezas de colores).') + ' Se cambia en «1 · Empezar».'; }
+        { let n = $('acabado-nota'); if (!n) { $('paso-txt').insertAdjacentHTML('afterend', '<p class="muted acabado-nota" id="acabado-nota"></p>'); n = $('acabado-nota'); } n.hidden = !objetivo; n.textContent = (acabado === 'lazo' ? 'Se terminará como lazo (cinta entrelazada).' : 'Se terminará como alicatado (piezas de colores).') + ' Se cambia en «Empezar».'; }
         $('ancho-cinta').hidden = !mc;
         selectorAcabado.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.acabado === acabado));
       }
@@ -385,7 +385,7 @@
       <div class="cz">
         <div class="lienzo fijo" id="lz"><svg class="dib" id="dib" role="img"></svg></div>
         <div class="panel">
-          <section class="tarj"><h2 style="margin-top:0">Teselar</h2>
+          <section class="tarj"><h2 style="margin-top:0">Repetir la pieza</h2>
             <p>${refl ? `Esta pieza se repite <b>reflejada</b>: la de al lado es su imagen en un espejo (das la vuelta al papel vegetal). La pieza y su reflejo, juntas, se repiten desplazándolas, sin girarlas.` : `La pieza se repite <b>desplazándola</b>, sin girarla ni darle la vuelta (por traslación).`} Así cubre la pared sin dejar huecos: eso es teselar. Las líneas pasan de una pieza a la siguiente.</p>
             <fieldset class="ts-forma"><legend>Ver</legend>
               <label class="fila"><input type="radio" name="ts-ver" value="mosaico"> El mosaico</label>
@@ -446,7 +446,7 @@
             <p style="margin-bottom:0">${FAM.porque}</p>
           </section>
           ${PZ.html}
-          <section class="tarj" id="tarj-cebolla"><h2 style="margin-top:0">Teselar con papel vegetal</h2>
+          <section class="tarj" id="tarj-cebolla"><h2 style="margin-top:0">Repetir con papel vegetal</h2>
             <p style="margin-top:0">En el papel se tesela calcando: no hace falta trazar cada pieza con el compás.</p>
             <ol class="consejos-l">
               <li>Traza una pieza en papel normal y repásala con rotulador fino.</li>

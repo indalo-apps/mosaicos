@@ -7,7 +7,7 @@
   Mosaicos con regla y compás (Real Alcázar de Sevilla y la Alhambra)
   © 2026 Carlos Moreno Otto. Todos los derechos reservados.
 -->
-<meta name="app-version" content="7.2.2">
+<meta name="app-version" content="7.3">
 <meta name="theme-color" content="#1f5f5b" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#15191a" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1819,6 +1819,23 @@ main .ficha>.cri-pill{align-self:start}
 .rep-ops button[aria-pressed="true"] b::before{content:"✓ "}
 .tarj:has(+.emp-sigue){border-bottom:0;padding-bottom:0}
 @media (min-width:361px){.pie-etapa button{white-space:nowrap}}
+
+/* ===== 7.3 · Usabilidad (auditoría de la 7.2.2) ===== */
+/* Empezar no tiene «Anterior»: «Hecho» a la izquierda y «Empezar a trazar» con todo el sitio que queda (antes salía cortado en el iPhone) */
+.pie-etapa.sin-ant{grid-template-columns:auto minmax(0,1fr)}
+.pie-etapa.sin-ant .pie-hecho{justify-self:start}
+/* …y en el móvil se queda a la vista mientras se decide, sin bajar dos pantallas (en pantallas bajas no: quitaría sitio) */
+@media (max-width:760px) and (min-height:740px) and (orientation:portrait){
+  .pie-etapa.sin-ant{position:sticky;bottom:0;z-index:6;margin-bottom:0;padding:10px 0 calc(10px + env(safe-area-inset-bottom));background:var(--paper)}
+}
+/* La Cricut no lleva número: lleva «o» (otra manera de hacer Calcar), sin círculo relleno para que no parezca un cero */
+.etapas .n.n-o{background:transparent;border:1.5px dashed currentColor;font-style:italic;font-weight:600}
+.etapas button.hecha .n.n-o{border-style:solid;font-style:normal}
+/* Pintar: la pieza elegida, con borde claro y halo oscuro: se ve sobre piezas claras y oscuras sin depender del color */
+.dib .cara.sel.aqui{stroke:#fff;stroke-width:4;filter:drop-shadow(0 0 1.2px #000) drop-shadow(0 0 1.2px #000)}
+/* Fotos (solo en Terminar): de qué etapa es cada una */
+.foto-et-f{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 10px}
+.foto-et-f select{min-height:44px}
 </style>
 <style>
 /* ===== 3.54 · Utilidades (tamaños de papel, calculadora de módulos, escalador y plantilla a tamaño real) ===== */
@@ -2298,6 +2315,7 @@ function origenMapa(id) {
 </section>
 <section id="v-buscar" class="vista" aria-labelledby="titulo" hidden>
   <label class="bus-campo" for="bus-q"><span id="bus-etq">Nombre, lugar o ciudad</span><input type="search" id="bus-q" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"></label>
+  <p style="margin:6px 0 0"><button type="button" class="btn-pill" id="bus-verf" hidden>Filtros</button></p>
   <div class="ops bus-filtros" role="group" aria-label="Mostrar" id="bus-filtros"></div>
   <div class="ops bus-filtros bus-nivel" role="group" aria-label="Nivel" id="bus-niveles"></div>
   <p class="muted" id="bus-n" role="status" aria-live="polite"></p>
@@ -2407,7 +2425,7 @@ function origenMapa(id) {
  </div>
 </div>
 <div class="barra-act" id="barra-act" hidden role="status">Actualizando a la versión nueva…</div>
-<script src="comun/libro.js?r=7.2.2"></script>
+<script src="comun/libro.js?r=7.3"></script>
 <script>
 /* 5.2 · Lacería, pasos, inglés de los alicatados, «Comprueba» y medidas: del archivo común comun/libro.js (el mismo de alicatados.html),
    en vez de una copia dentro de esta página. Sus nombres se sacan aquí como antes. */
@@ -2693,11 +2711,12 @@ const FOTOS = (function () {
   const borrar = k => tx('readwrite', s => s.delete(k));
   const sustituir = fotos => tx('readwrite', s => { s.clear(); fotos.forEach(x => s.put(x)); });
   const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  const ETQ = { proyecto: 'Empezar', trazar: 'Trazar', trazado: 'Trazar', teselar: 'Teselar', papel: 'Calcar', imprimir: 'Calcar', colorear: 'Pintar', obra: 'Terminar' };
+  const ETQ = { proyecto: 'Empezar', trazar: 'Trazar', trazado: 'Trazar', teselar: 'Trazar', papel: 'Calcar', imprimir: 'Calcar', colorear: 'Pintar', obra: 'Terminar' };
   const fecha = t => new Date(t).toLocaleDateString('es-ES', { day: 'numeric', month: 'short' });
   const tarjeta = o => `<section class="tarj fotos-tarj" id="fotos-tarj"><h2 style="margin-top:0">📷 Tu dibujo en fotos</h2>
     <p class="muted" style="margin-top:0">Haz una foto de tu papel al acabar cada etapa y verás cómo avanza. Se guardan solo en este dispositivo; las ves también en «Mis dibujos».</p>
-    <label class="btn-foto"><input type="file" accept="image/*" capture="environment" id="foto-in"> <span>📷 Añadir una foto de «${ETQ[o.etapa] || o.etapa}»</span></label>
+    <label class="fila foto-et-f" for="foto-et"><span>¿De qué etapa es la foto?</span> <select id="foto-et">${[['trazar', 'Trazar'], ['papel', 'Calcar'], ['colorear', 'Pintar'], ['obra', 'Terminar']].map(([k, n]) => `<option value="${k}"${k === 'obra' ? ' selected' : ''}>${n}</option>`).join('')}</select></label>
+    <label class="btn-foto"><input type="file" accept="image/*" id="foto-in"> <span>📷 Añadir una foto</span></label>
     <p class="muted" id="foto-msg" role="status" aria-live="polite" style="margin:6px 0 0"></p>
     <ul class="fotos" id="fotos-lista"></ul></section>`;
   async function pintar(o, ul, msg) {
@@ -2710,7 +2729,7 @@ const FOTOS = (function () {
     const inp = raiz.querySelector('#foto-in'), ul = raiz.querySelector('#fotos-lista'), msg = raiz.querySelector('#foto-msg'); if (!inp) return;
     if (typeof indexedDB === 'undefined') { raiz.querySelector('#fotos-tarj').hidden = true; return; }
     inp.onchange = async () => { const f = inp.files && inp.files[0]; if (!f) return; msg.textContent = 'Guardando…';
-      try { await guardar(f, { pag: o.pag, id: o.id, nombre: o.nombre, etapa: o.etapa }); msg.textContent = 'Foto guardada.'; } catch (e) { msg.textContent = 'No se ha podido guardar la foto.'; }
+      const se = raiz.querySelector('#foto-et'); try { await guardar(f, { pag: o.pag, id: o.id, nombre: o.nombre, etapa: se ? se.value : o.etapa }); msg.textContent = 'Foto guardada.'; } catch (e) { msg.textContent = 'No se ha podido guardar la foto.'; }
       inp.value = ''; pintar(o, ul, null); };
     ul.onclick = async e => { const b = e.target.closest('[data-k]'); if (!b || !confirm(tr('¿Borrar esta foto? No se puede deshacer.', 'Delete this photo? This cannot be undone.'))) return; try { await borrar(b.dataset.k); msg.textContent = tr('Foto borrada.', 'Photo deleted.'); pintar(o, ul, null); } catch (e) { msg.textContent = tr('No se ha podido borrar la foto.', 'The photo could not be deleted.'); } };
     pintar(o, ul, msg);
@@ -3786,7 +3805,7 @@ const SABER2 = (function () {
       h: `<p>${tr('A veces, al girar o reflejar un patrón, las piezas caen sobre piezas iguales pero de otro color, y los colores cambian de sitio de forma ordenada. En este tablero, girar un cuarto de vuelta alrededor del punto negro (una esquina) cambia cada 1 por un 2 y cada 2 por un 1: la forma se conserva y los colores se intercambian. Girar media vuelta, en cambio, los deja como estaban.', 'Sometimes, when a pattern is turned or reflected, pieces land on identical pieces of another colour, and the colours swap places in an orderly way. On this board, a quarter turn about the black point (a corner) changes every 1 into a 2 and every 2 into a 1: the shape is kept and the colours swap. A half turn, instead, leaves them as they were.')}</p>
         <div class="sab2-fila"><figure>${svg('0 0 180 180', s, tr('Tablero de cuatro por cuatro con casillas numeradas 1 y 2; las del 2 llevan trama de rayas.', 'Four-by-four board with squares numbered 1 and 2; the 2 squares are hatched.'), 180)}</figure>
         <div><div class="ops"><button id="sab2-g90">${tr('↻ Girar un cuarto de vuelta', '↻ Turn a quarter turn')}</button><button id="sab2-g180">${tr('↻ Girar media vuelta', '↻ Turn half a turn')}</button></div><p id="sab2-gtxt" aria-live="polite"></p></div></div>
-        <p class="muted">${tr('Muchos alicatados con dos o tres colores tienen esta simetría. Al elegir la paleta en «5 · Pintar», mira si al girar el dibujo los colores se corresponden: el mosaico se verá más ordenado.', 'Many tile patterns with two or three colours have this symmetry. When choosing the palette in «5 · Paint», check whether the colours correspond when the drawing is turned: the mosaic will look more ordered.')}</p>` };
+        <p class="muted">${tr('Muchos alicatados con dos o tres colores tienen esta simetría. Al elegir la paleta en «Pintar», mira si al girar el dibujo los colores se corresponden: el mosaico se verá más ordenado.', 'Many tile patterns with two or three colours have this symmetry. When choosing the palette in «Paint», check whether the colours correspond when the drawing is turned: the mosaic will look more ordered.')}</p>` };
   }
 
   // ---- 15 · El mismo patrón en lugares distintos (de los datos de la app)
@@ -3833,7 +3852,7 @@ const SABER2 = (function () {
       [gru, tr('Lápiz grueso o apretado', 'Thick or heavy pencil'), tr('Con líneas gruesas el cruce es una mancha y no se sabe dónde pinchar. Usa una mina dura y fina (2H o H) y aprieta poco: las líneas de construcción tienen que poder borrarse.', 'With thick lines the crossing is a blob and you cannot tell where to put the compass. Use a hard, fine lead (2H or H) and press lightly: construction lines must be erasable.')]];
     return { t: tr('Errores típicos y cómo evitarlos', 'Common mistakes and how to avoid them'),
       h: `<div class="sab2-errores">${E.map(([s, a, b]) => `<figure class="sab2-error">${s}<figcaption><b>${a}</b><br>${b}</figcaption></figure>`).join('')}</div>
-        <p class="muted">${tr('«Compara tu dibujo», en «4 · Calcar», marca dónde se separa tu trazo del patrón.', '«Compare your drawing», in «4 · Trace», marks where your line strays from the pattern.')}</p>` };
+        <p class="muted">${tr('«Compara tu dibujo», en «Calcar», marca dónde se separa tu trazo del patrón.', '«Compare your drawing», in «Trace», marks where your line strays from the pattern.')}</p>` };
   }
 
   // ---- 3.21 · Acabar, enmarcar y exponer: lo que va después de pintar, para colgar la obra
@@ -3847,10 +3866,10 @@ const SABER2 = (function () {
       [tr('Fotografiarla', 'Photographing it'), tr('Sin cristal, con luz de día difusa y sin sol directo; el móvil paralelo a la hoja y un poco lejos (con zoom, no con gran angular), para que los bordes salgan rectos. Ajusta el blanco tocando el papel y recorta después.', 'Without glass, in soft daylight with no direct sun; hold the phone parallel to the sheet and a little way back (zoom in rather than going wide), so the edges stay straight. Set the white balance on the paper and crop afterwards.')],
       [tr('Enmarcar', 'Framing'), tr('Paspartú y cartón de fondo de conservación (sin ácido), de 5 a 8 cm de ancho, a veces algo más ancho abajo. La hoja se sujeta por arriba con bisagras de papel japonés, nunca con celo, y el cristal, mejor con filtro UV, no debe tocar el papel: el paspartú los separa.', 'Conservation (acid-free) mat and backing board, 5 to 8 cm wide, sometimes a little wider at the bottom. Hinge the sheet at the top with Japanese paper hinges, never with sticky tape, and keep the glass, ideally UV-filtering, off the paper: the mat holds them apart.')],
       [tr('La luz', 'Light'), tr('La acuarela se aclara con la luz. Para una obra que se va a colgar, usa pinturas de solidez alta: ASTM I o II (Daniel Smith), +++ (Van Gogh) o AA y A (Winsor & Newton); y cuélgala lejos del sol directo.', 'Watercolour fades in light. For a work that will hang, use highly lightfast paints: ASTM I or II (Daniel Smith), +++ (Van Gogh) or AA and A (Winsor & Newton); and hang it away from direct sun.')],
-      [tr('La cartela', 'The label'), tr('Junto a la obra, una etiqueta con el título, el autor, el año, la técnica y las medidas (alto × ancho, en cm). Si quieres, una línea sobre el patrón: de dónde es y de qué libro sale. En «6 · Obra» se hace sola.', 'Next to the work, a label with the title, the artist, the year, the medium and the size (height × width, in cm). If you like, one line about the pattern: where it comes from and which book it is from. «6 · Artwork» makes it for you.')],
+      [tr('La cartela', 'The label'), tr('Junto a la obra, una etiqueta con el título, el autor, el año, la técnica y las medidas (alto × ancho, en cm). Si quieres, una línea sobre el patrón: de dónde es y de qué libro sale. En «Obra» se hace sola.', 'Next to the work, a label with the title, the artist, the year, the medium and the size (height × width, in cm). If you like, one line about the pattern: where it comes from and which book it is from. «Artwork» makes it for you.')],
       [tr('Una serie', 'A series'), tr('Las exposiciones suelen ser de series: obras del mismo tamaño y el mismo marco, y una paleta con algún color en común, se ven como un conjunto.', 'Exhibitions are usually series: works of the same size and frame, and palettes that share a colour, read as a set.')]];
     return { t: tr('Acabar, enmarcar y exponer', 'Finishing, framing and exhibiting'),
-      h: `<p>${tr('Lo que va después de pintar, para que la obra se pueda colgar y dure. Para componerla (dónde se corta el patrón, el marco y el aire) y hacer su plantilla y su cartela, abre cualquier patrón y ve a «6 · Obra».', 'What comes after painting, so the work can hang and last. To compose it (where the pattern is cut, the border and the margin) and make its template and label, open any pattern and go to «6 · Artwork».')}</p>
+      h: `<p>${tr('Lo que va después de pintar, para que la obra se pueda colgar y dure. Para componerla (dónde se corta el patrón, el marco y el aire) y hacer su plantilla y su cartela, abre cualquier patrón y ve a «Obra».', 'What comes after painting, so the work can hang and last. To compose it (where the pattern is cut, the border and the margin) and make its template and label, open any pattern and go to «Artwork».')}</p>
         <dl class="sab2-dl">${it.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl>` };
   }
 
@@ -4853,7 +4872,12 @@ function itemBus(x,M){const on=QUIERO.tiene(x.h),e=M.get(x.h),est=[on&&tr('Quier
 function pintarBus(){const M=estadosIdx(),P=numBus(normalLug(BUS.q.trim())).split(/\s+/).filter(Boolean),porTexto=INDICE.filter(x=>{const t=textoBus(x);return pasaNiv(x)&&P.every(p=>t.includes(p));});
   $('bus-niveles').innerHTML=NIVELES_BUS.map(([k,es,en])=>`<button type="button" data-n="${k}" aria-pressed="${BUS.n===k}">${BUS.n===k?icono('hecho'):''}${k?`<span aria-hidden="true">${PUNTOS_NIV(k)}</span> `:''}${tr(es,en)}</button>`).join('');
   $('bus-filtros').innerHTML=FILTROS_BUS.map(([k,es,en])=>`<button type="button" data-f="${k}" aria-pressed="${BUS.f===k}">${BUS.f===k?icono('hecho'):''}${tr(es,en)} <span class="bus-cu">${porTexto.filter(x=>pasaBus(x,k,M)).length}</span></button>`).join('');
-  const L=porTexto.filter(x=>pasaBus(x,BUS.f,M)),Par=!L.length&&P.length?parecidosBus(P).filter(x=>pasaBus(x,BUS.f,M)):[];
+  const L=porTexto.filter(x=>pasaBus(x,BUS.f,M));
+  // 7.3 · Primero, los que llevan en el nombre todo lo escrito («estrella de doce» empezaba por las de diez)
+  if(P.length){const enNombre=x=>{const t=numBus(normalLug(x.nombre||''));return P.every(p=>t.includes(p))?0:1;};const O=L.map((x,i)=>[enNombre(x),i,x]).sort((a,b)=>a[0]-b[0]||a[1]-b[1]);L.length=0;O.forEach(o=>L.push(o[2]));}
+  // 7.3 · Mientras se escribe, los filtros se recogen en un botón: así los resultados quedan por encima del teclado
+  {const rec=!!P.length&&!BUS.verF&&BUS.f==='todos'&&!BUS.n;$('bus-filtros').hidden=rec;$('bus-niveles').hidden=rec;const bf=$('bus-verf');if(bf){bf.hidden=!rec;bf.textContent=tr('Filtros','Filters');}}
+  const Par=!L.length&&P.length?parecidosBus(P).filter(x=>pasaBus(x,BUS.f,M)):[];
   $('lista-buscar').innerHTML=L.map(x=>itemBus(x,M)).join('')+(Par.length?`<li class="bus-par-t"><h2>${tr('Los más parecidos','Closest matches')}</h2></li>`+Par.map(x=>itemBus(x,M)).join(''):'');
   $('bus-n').textContent=L.length===1?tr('1 patrón','1 pattern'):tr(`${L.length} patrones`,`${L.length} patterns`);
   const v=$('bus-vacio');v.hidden=L.length>0||Par.length>0;
@@ -4862,7 +4886,8 @@ function buscar(){mostrar('buscar');cab(tr('Buscar un patrón','Find a pattern')
   $('bus-etq').textContent=tr('Nombre, lugar o ciudad','Name, place or city');$('bus-filtros').setAttribute('aria-label',tr('Mostrar','Show'));$('bus-niveles').setAttribute('aria-label',tr('Nivel','Level'));$('bus-q').value=BUS.q;pintarBus();}
 function quieroMis(){const M=estadosIdx(),L=INDICE.filter(x=>QUIERO.tiene(x.h)),s=$('quiero-mis');s.hidden=!L.length;
   $('quiero-mis-t').textContent=tr('Quiero dibujar','Want to draw');$('lista-quiero').innerHTML=L.map(x=>itemBus(x,M)).join('');}
-$('bus-q').addEventListener('input',e=>{BUS.q=e.target.value;pintarBus();});
+$('bus-q').addEventListener('input',e=>{BUS.q=e.target.value;if(!BUS.q.trim())BUS.verF=false;pintarBus();});
+{const bf=$('bus-verf');if(bf)bf.addEventListener('click',()=>{BUS.verF=true;pintarBus();const f=$('bus-filtros').querySelector('button');if(f)f.focus();});}
 $('bus-niveles').addEventListener('click',e=>{const b=e.target.closest('[data-n]');if(!b)return;BUS.n=+b.dataset.n;pintarBus();const n=$('bus-niveles').querySelector(`[data-n="${BUS.n}"]`);if(n)n.focus();});
 // 5.4 · Al tocar «Buscar un patrón» en la portada, el cursor va ya al campo (en el iPhone, con el teclado abierto: tiene que ser en el mismo toque)
 $('bus-acc').addEventListener('click',e=>{if(e.metaKey||e.ctrlKey||e.shiftKey)return;e.preventDefault();if(location.hash!=='#buscar')history.pushState(null,'','#buscar');buscar();scrollTo(0,0);$('bus-q').focus();});
@@ -5243,8 +5268,11 @@ async function fotosMis(){if(typeof FOTOS==='undefined')return;const F=await FOT
     if(li)li.insertAdjacentHTML('beforeend',tira);else ul.insertAdjacentHTML('beforeend',`<li><a href="${pag==='index.html'?'#a/'+id+'/trazado':pag+'#e/'+id+'/colorear'}"><span>${esc0(L[0].nombre)}</span><small>${L.length} ${L.length===1?tr('foto','photo'):tr('fotos','photos')}</small></a>${tira}</li>`);}}
 // 4.1 · «Mis dibujos»: cada tarjeta enseña por dónde va el dibujo (trazar, pintar, papel), con ✓ y negrita en lo hecho (no solo color)
 // 6.7 · Por dónde va cada dibujo, con las mismas etapas que su página: «●●○○○○ 2 de 6 · Sigue: Teselar» (relleno o vacío, no solo color)
-const NOM_ET={proyecto:tr('Empezar','Start'),trazar:tr('Trazar','Draw'),teselar:tr('Teselar','Tile'),papel:tr('Calcar','Transfer'),cricut:'Cricut',colorear:tr('Pintar','Paint'),obra:tr('Terminar','Finish')};
-function progMis(o){const n=o.n||6,h=o.et.length,hechas=o.et.map(k=>NOM_ET[k]||k).join(', ');
+const NOM_ET={proyecto:tr('Empezar','Start'),trazar:tr('Trazar','Draw'),teselar:tr('Repetir la pieza','Repeat the tile'),papel:tr('Calcar','Transfer'),cricut:'Cricut',colorear:tr('Pintar','Paint'),obra:tr('Terminar','Finish')};
+// 7.3 · La Cricut no cuenta: es otra manera de hacer Calcar. Los resúmenes guardados antes (seis etapas) se leen igual.
+function sinCricut(o){if(!o.et.includes('cricut')&&o.sig!=='cricut'&&(o.n||5)<6)return o;const et=o.et.filter(k=>k!=='cricut');if(o.et.includes('cricut')&&!et.includes('papel'))et.push('papel');
+  const sig=o.sig==='cricut'||et.includes(o.sig)?['colorear','obra','proyecto','trazar','papel'].find(k=>!et.includes(k)):o.sig;return Object.assign({},o,{et,n:5,sig});}
+function progMis(o){o=sinCricut(o);const n=o.n||5,h=o.et.length,hechas=o.et.map(k=>NOM_ET[k]||k).join(', ');
   return `<small class="mis-et mis-prog"><span class="mis-pts" aria-hidden="true">${'●'.repeat(Math.min(h,n))}${'○'.repeat(Math.max(0,n-h))}</span><span class="h">${h} ${tr('de','of')} ${n}</span>${h<n&&o.sig?`<span>${tr('Sigue','Next')}: ${NOM_ET[o.sig]||o.sig}</span>`:`<span class="h">✓ ${tr('Terminado','Finished')}</span>`}<span class="sr-only">. ${tr('Hechas','Done')}: ${hechas||tr('ninguna','none')}</span></small>`;}
 let MINIS_MIS={};
 

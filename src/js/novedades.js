@@ -6,6 +6,7 @@
    Ajustes › Ver novedades): la carga src/js/nov.js. */
 self.NOV_LISTAS=(function(){
   const NOVEDADES_EN=[
+    ["7.1.2",["🖼 An artwork to hang: tapping «Tilework» or «Interlace» in Start now changes the artwork view at once (before, it did not change)","📐 The crosses A, B, C and D no longer appear in the artwork view: they are in «Control measurements», in their own drawing and with the distances to measure"]],
     ["7.1.1",["🔄 Sync: if you paint different drawings on your iPhone and iPad, none of them is lost any more","💾 Backup: what you restore stays (sync no longer undoes it) and the file does not carry your sync access","🪟 With two windows of the same collection open, one no longer erases the other’s work"]],
     ["7.1",["✏️ Draw: “Line by line” shows the lines of each step one at a time, and the points to join are numbered","📐 Tilework: “How to draw the grid”, with your paper’s measurements","🖤 Paint and Finish show the paper and line you choose in Start (black, gold…)","📱 Start and Cricut are shorter: what you rarely change is under “Adjust”","🖼️ iPad in landscape: the Stars and Rosettes sheet at its proper size"]],
     ["7.0.1",["🪢 Interlace: in Green and blue straps (Damas 36), the corners where four tiles meet are woven properly: no loose edges or cut straps, on the sheet, the Cricut and the finished piece","🪢 Interlace: in the Patio de Felipe, where two bends of the strap touch tip to tip there is no longer a knot of lines; and no stretch is drawn twice (the Cricut does not go over it again)"]],
@@ -199,6 +200,7 @@ self.NOV_LISTAS=(function(){
     ["1.1",["📲 Installs on your phone like an app","📶 Works offline","🔄 Updates itself"]],
   ];
   const NOVEDADES_ES=[
+    ["7.1.2",["🖼 Una obra para colgar: al pulsar «Alicatado» o «Lazo» en Empezar, la vista de la obra cambia en seguida (antes no cambiaba)","📐 Las cruces A, B, C y D ya no salen en la vista de la obra: están en «Medidas de control», en su propio dibujo y con las distancias que hay que medir"]],
     ["7.1.1",["🔄 Sincronizar: si pintas dibujos distintos en el iPhone y en el iPad, ya no se pierde ninguno","💾 Copia de seguridad: lo que recuperas se queda (la sincronización ya no lo deshace) y el archivo no lleva tu acceso a la sincronización","🪟 Con dos ventanas abiertas de la misma colección, una ya no borra lo de la otra"]],
     ["7.1",["✏️ Trazar: «Línea a línea» saca las líneas del paso de una en una, y los puntos que se unen van numerados","📐 Alicatados: «Cómo hacer la red», con las medidas de tu papel","🖤 Pintar y Terminar enseñan el papel y la línea que eliges en Empezar (negro, dorado…)","📱 Empezar y Cricut, más cortas: lo que se toca poco está en «Ajustar»","🖼️ iPad en horizontal: la hoja de Estrellas y Rosetas, a su tamaño"]],
     ["7.0.1",["🪢 Lazo: en Cintas verdes y azules (Damas 36), las esquinas donde se juntan cuatro piezas salen bien entrelazadas: sin bordes sueltos ni cintas cortadas, en la hoja, la Cricut y la obra terminada","🪢 Lazo: en el Patio de Felipe, donde dos dobleces de la cinta se tocan punta con punta ya no queda un nudo de líneas; y ningún tramo se dibuja dos veces (la Cricut no repasa)"]],

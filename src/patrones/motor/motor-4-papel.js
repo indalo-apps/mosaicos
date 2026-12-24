@@ -642,16 +642,8 @@
   // (Rosetas y losetas): la cinta de Trazar, calculada sobre las piezas de la zona de dibujo. En cm del papel o null.
   let repintarEmpezar = null;
   const lazoCache = new Map();
-  function lazoEnPapel(pat, M, s) {
-    if (PP(pat.id).acabado !== 'lazo' || !M.ok || suelto(pat)) return null;
-    const tinta = 'stroke="#1f1d1a" stroke-linecap="round" stroke-linejoin="round"';
-    if (cintaDoble(pat)) {
-      const L = lineasCinta(pat, M, true); if (!L.length) return null;
-      return `<path class="lazo-papel" d="${L.map(([a, b, c, d]) => `M${(a * s).toFixed(2)} ${(b * s).toFixed(2)}L${(c * s).toFixed(2)} ${(d * s).toFixed(2)}`).join('')}" fill="none" ${tinta} stroke-width=".9"/>`;
-    }
-    if (!pat.rep || !pat.cintaTrazado || M.obra) return null;
-    const CO = cortePapel(pat, true); if (!CO) return null;
-    const [x0, x1, y0, y1] = cajaPts(CO.polys.flat()), g = CO.g;
+  // La cinta de un mosaico que se repite, calculada sobre las piezas de una caja (en radios, con el mosaico girado g grados)
+  function cintaEnCaja(pat, g, x0, x1, y0, y1) {
     const clave = [pat.id, g, x0, x1, y0, y1].map(v => typeof v === 'number' ? v.toFixed(5) : v).join('|');
     let geo = lazoCache.get(clave);
     if (!geo) {
@@ -663,6 +655,19 @@
       geo = CINTAS.cintasDe(piezas, GEO.poli([GEO.P(x0, y0), GEO.P(x1, y0), GEO.P(x1, y1), GEO.P(x0, y1)], true));
       if (lazoCache.size > 12) lazoCache.clear(); lazoCache.set(clave, geo);
     }
+    return geo;
+  }
+  function lazoEnPapel(pat, M, s) {
+    if (PP(pat.id).acabado !== 'lazo' || !M.ok || suelto(pat)) return null;
+    const tinta = 'stroke="#1f1d1a" stroke-linecap="round" stroke-linejoin="round"';
+    if (cintaDoble(pat)) {
+      const L = lineasCinta(pat, M, true); if (!L.length) return null;
+      return `<path class="lazo-papel" d="${L.map(([a, b, c, d]) => `M${(a * s).toFixed(2)} ${(b * s).toFixed(2)}L${(c * s).toFixed(2)} ${(d * s).toFixed(2)}`).join('')}" fill="none" ${tinta} stroke-width=".9"/>`;
+    }
+    if (!pat.rep || !pat.cintaTrazado || M.obra) return null;
+    const CO = cortePapel(pat, true); if (!CO) return null;
+    const [x0, x1, y0, y1] = cajaPts(CO.polys.flat()), g = CO.g;
+    const geo = cintaEnCaja(pat, g, x0, x1, y0, y1);
     const ancho = Math.max(.045, (PP(pat.id).anchoCinta ?? ANCHO_CINTA.inicial) / 100) * escalaCinta(pat);
     // La zona de dibujo, centrada en el papel (con «n × n», solo esas piezas)
     const mx = (x0 + x1) / 2, my = (y0 + y1) / 2, fN = v => (+v).toFixed(4);

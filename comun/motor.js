@@ -470,6 +470,32 @@ const TALLER_TZ = (() => {
   const $ = id => document.getElementById(id), main = $('principal');
   const store = { get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } } };
   const EST = store.get(COL.clave, {}); EST.p = EST.p || {};
+  // 7.1.1 · Dos ventanas de la misma colección no se pisan: antes de guardar se recoge lo que otra ventana haya guardado, dibujo a dibujo.
+  // SABIDO: cómo estaba cada parte la última vez que esta ventana la leyó o la guardó; lo que aquí no ha cambiado se toma de lo guardado.
+  const crudo = () => { try { return localStorage.getItem(COL.clave); } catch (e) { return null; } };
+  const partesDe = E => { const o = {}; for (const k of Object.keys(E)) if (k !== 'p') o['x/' + k] = JSON.stringify(E[k]); for (const k of Object.keys(E.p || {})) o['p/' + k] = JSON.stringify(E.p[k]); return o; };
+  let SABIDO_S = crudo(), SABIDO = {}, viejo = false; try { SABIDO = partesDe(JSON.parse(SABIDO_S || '{}') || {}); } catch (e) { }
+  function recoger() {
+    const s = crudo(); if (s === SABIDO_S || !s) return;
+    let G; try { G = JSON.parse(s); } catch (e) { return; } if (!G || typeof G !== 'object') return;
+    const g = partesDe(G), mio = partesDe(EST);
+    for (const c of new Set([...Object.keys(g), ...Object.keys(SABIDO)])) {
+      if (g[c] === SABIDO[c] || mio[c] !== SABIDO[c]) continue;   // no ha cambiado allí o ha cambiado aquí
+      const k = c.slice(2);
+      // el dibujo abierto se cambia por dentro (la pantalla tiene cogido este objeto) y se vuelve a pintar al volver a la ventana
+      if (c === 'p/' + ACTIVO && EST.p[k] && g[c] !== undefined) { const o = EST.p[k]; for (const q of Object.keys(o)) delete o[q]; Object.assign(o, JSON.parse(g[c])); viejo = true; continue; }
+      const D = c[0] === 'p' ? EST.p : EST; if (g[c] === undefined) delete D[k]; else D[k] = JSON.parse(g[c]);
+    }
+  }
+  // Al volver a esta ventana: si el dibujo abierto se cambió en otra (y aquí no), se abre de nuevo con lo último
+  function ponerseAlDia() {
+    if (viejo) { viejo = false; location.reload(); return; }
+    const s = crudo(); if (s === SABIDO_S || !s || !ACTIVO || !location.hash.startsWith('#e/' + ACTIVO + '/')) return;
+    let G; try { G = partesDe(JSON.parse(s)); } catch (e) { return; }
+    const c = 'p/' + ACTIVO; if (G[c] !== undefined && G[c] !== SABIDO[c] && partesDe(EST)[c] === SABIDO[c]) location.reload();
+  }
+  addEventListener('focus', ponerseAlDia); addEventListener('pageshow', ponerseAlDia);
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') ponerseAlDia(); });
   // 3.90 · La marca de acuarela y «Mis pinturas» son de la caja de pinturas, para toda la app (Ajustes), no de cada colección
   if (typeof CAJA !== 'undefined') CAJA.enlazar(EST);
   // 3.42 · «Mi primera obra» (portada): la obra se abre en la pestaña «Paso a paso»
@@ -489,7 +515,7 @@ const TALLER_TZ = (() => {
     if (ultimo) R.ultimo = Object.assign({ pag: COL.pagina, coleccion: COL.nombre, t: Date.now() }, ultimo);
     try { localStorage.setItem(RESUMEN, JSON.stringify(R)); } catch (e) { }
   }
-  const guardar = () => { anotarPuntos(); store.set(COL.clave, EST); resumir(); };
+  const guardar = () => { anotarPuntos(); recoger(); store.set(COL.clave, EST); if (crudo() !== SABIDO_S) { SABIDO_S = crudo(); try { SABIDO = partesDe(JSON.parse(SABIDO_S || '{}')); } catch (e) { } } resumir(); };
   // 4.0 · Los colores se guardan también por un punto de dentro de cada pieza pintada (st.ptos: { número: [x, y] }). Si una versión
   // nueva calcula las piezas de otra forma (más, menos o en otro orden, como pasó en Fez y Sultán Hasán), al abrir el dibujo cada
   // color vuelve a la pieza que contiene su punto. Así no hace falta una migración a medida para cada patrón.

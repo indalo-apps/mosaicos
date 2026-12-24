@@ -167,8 +167,9 @@ function familias(){mostrar('familias');const T=FAMILIAS.textos(EN);
 // QUIERO guarda las direcciones (x.h del índice) de los patrones apartados para más adelante. Entra en la copia de seguridad (mosaicos-…).
 const QUIERO={k:'mosaicos-quiero-v1',L:[],
   tiene(h){return this.L.includes(h);},
-  cambia(h){const i=this.L.indexOf(h);if(i<0)this.L.push(h);else this.L.splice(i,1);try{localStorage.setItem(this.k,JSON.stringify(this.L));}catch(e){}return i<0;}};
-try{const g=JSON.parse(localStorage.getItem(QUIERO.k)||'[]');if(Array.isArray(g))QUIERO.L=g.filter(x=>typeof x==='string');}catch(e){}
+  leer(){try{const g=JSON.parse(localStorage.getItem(this.k)||'[]');if(Array.isArray(g))this.L=g.filter(x=>typeof x==='string');}catch(e){}},
+  cambia(h){this.leer();const i=this.L.indexOf(h);if(i<0)this.L.push(h);else this.L.splice(i,1);try{localStorage.setItem(this.k,JSON.stringify(this.L));}catch(e){}return i<0;}};
+QUIERO.leer();
 // Estado de cada patrón: 0 sin empezar, 1 a medias (trazado, coloreado o repasado) y 2 terminado (dibujado en papel)
 function estadosIdx(){const M=new Map(),R=resumenCol().dib||{};let E={};
   try{E=JSON.parse(localStorage.getItem('laceria-estado-v2')||'{}').p||{};}catch(e){}
@@ -580,7 +581,7 @@ async function diarioMis(){const sec=$('diario-mis');if(!sec)return;let L=[];try
   const dur=ms=>{const m=Math.round((ms||0)/60000),h=Math.floor(m/60);return ms>=60000?(h?h+' h '+(m%60)+' min':m+' min'):'';};
   const fe=t=>new Date(t).toLocaleDateString(EN?'en-GB':'es-ES',{day:'numeric',month:'short',year:'numeric'});
   $('lista-diario').innerHTML=L.map((x,i)=>`<li><div class="dia-foto" data-k="${esc0(x.pag+'|'+x.id)}"></div><div class="dia-t"><b><a href="${x.pag==='index.html'?'#a/'+encodeURIComponent(x.id)+'/trazado':esc0(x.pag)+'#e/'+encodeURIComponent(x.id)+'/obra'}">${esc0(x.nombre||'')}</a></b> <span class="muted">· ${esc0(x.col||'')}</span><br><small>${fe(x.t)}${x.papel?' · '+esc0(x.papel):''}${x.paleta?' · '+esc0(x.paleta):''}${dur(x.ms)?' · ⏱ '+dur(x.ms):''}${x.sello?' · '+tr('con sello','stamped'):''}</small>${x.nota?`<br><span>${esc0(x.nota)}</span>`:''}</div><button type="button" class="dia-x" data-borrar="${i}" aria-label="${tr('Borrar del diario','Remove from the diary')}: ${esc0(x.nombre||'')}">✕</button></li>`).join('');
-  $('lista-diario').onclick=e=>{const b=e.target.closest('[data-borrar]');if(!b)return;if(!confirm(tr('¿Borrar esta entrada del diario?','Remove this entry from the diary?')))return;L.splice(+b.dataset.borrar,1);try{localStorage.setItem('mosaicos-diario-v1',JSON.stringify(L));}catch(e2){}diarioMis();};
+  $('lista-diario').onclick=e=>{const b=e.target.closest('[data-borrar]');if(!b)return;if(!confirm(tr('¿Borrar esta entrada del diario?','Remove this entry from the diary?')))return;const x=L[+b.dataset.borrar];try{const G=JSON.parse(localStorage.getItem('mosaicos-diario-v1')||'[]');if(Array.isArray(G))L=G;}catch(e2){}L=L.filter(y=>!(y.t===x.t&&y.pag===x.pag&&y.id===x.id));try{localStorage.setItem('mosaicos-diario-v1',JSON.stringify(L));}catch(e2){}diarioMis();};
   if(typeof FOTOS==='undefined')return;try{const F=await FOTOS.lista(),U={};F.forEach(f=>{const k=f.pag+'|'+f.id;if(!U[k]||f.t>U[k].t)U[k]=f;});
     $('lista-diario').querySelectorAll('.dia-foto').forEach(d=>{const f=U[d.dataset.k];if(f)d.innerHTML=`<img src="${URL.createObjectURL(f.blob)}" alt="">`;});}catch(e){}}
 

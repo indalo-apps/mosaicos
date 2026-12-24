@@ -7,7 +7,7 @@
   Mosaicos con regla y compás (Real Alcázar de Sevilla y la Alhambra)
   © 2026 Carlos Moreno Otto. Todos los derechos reservados.
 -->
-<meta name="app-version" content="7.1">
+<meta name="app-version" content="7.1.1">
 <meta name="theme-color" content="#1f5f5b" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#15191a" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -2402,7 +2402,7 @@ function origenMapa(id) {
  </div>
 </div>
 <div class="barra-act" id="barra-act" hidden role="status">Actualizando a la versión nueva…</div>
-<script src="comun/libro.js?r=7.1"></script>
+<script src="comun/libro.js?r=7.1.1"></script>
 <script>
 /* 5.2 · Lacería, pasos, inglés de los alicatados, «Comprueba» y medidas: del archivo común comun/libro.js (el mismo de alicatados.html),
    en vez de una copia dentro de esta página. Sus nombres se sacan aquí como antes. */
@@ -3092,7 +3092,8 @@ try{const e=JSON.parse(localStorage.getItem(ST2)||'null');if(e&&e.p&&typeof e.p=
 if(!ESTADO.p.lazo8){try{const g=JSON.parse(localStorage.getItem(ST_KEY)||'null');if(g)ESTADO.p.lazo8=g;}catch(e){}}
 function cargar(id){const p=PATS[id]||PATS.lazo8;PAT=p;D=datos(p);CELDA=null;ESTADO.pat=p.id;st=fresh(p);
   const g=ESTADO.p[p.id];if(g&&Array.isArray(g.cols)&&g.cols.length===p.nombres.length&&p.vistas[g.view])st=Object.assign(st,g);}
-function guardar(){ESTADO.p[PAT.id]=st;try{localStorage.setItem(ST2,JSON.stringify(ESTADO))}catch(e){}}
+// 7.1.1: antes de guardar, los demás alicatados se toman de lo guardado (otra ventana puede haberlos cambiado)
+function guardar(){try{const e=JSON.parse(localStorage.getItem(ST2)||'null');if(e&&e.p&&typeof e.p==='object')ESTADO.p=e.p;}catch(e){}ESTADO.p[PAT.id]=st;try{localStorage.setItem(ST2,JSON.stringify(ESTADO))}catch(e){}}
 const $=id=>document.getElementById(id);
 // 3.18: Teselar, Calcar y Pintar de Mosaicos se hacen en alicatados.html (motor común). Aquí quedan los datos del
 // coloreado (para las miniaturas, «Mis dibujos» y los pasos de color de Trazar), la galería y Trazar.
@@ -3220,8 +3221,9 @@ window.trazadoCambio=()=>{leerPaso();show();};
 // Tres marcas por alicatado: trazado completo (se llegó al último paso), coloreado (los colores no son los de partida)
 // y dibujado en papel (lo marca quien dibuja). Siempre con icono y texto, nunca solo con color.
 const HECHO={k:'mosaicos-hecho-v1',d:{},
-  marca(id,q,v=true){const e=this.d[id]||(this.d[id]={});if(!!e[q]===!!v)return;if(v)e[q]=1;else delete e[q];try{localStorage.setItem(this.k,JSON.stringify(this.d))}catch(err){}}};
-try{const g=JSON.parse(localStorage.getItem(HECHO.k)||'{}');if(g&&typeof g==='object')HECHO.d=g;}catch(e){}
+  leer(){try{const g=JSON.parse(localStorage.getItem(this.k)||'{}');if(g&&typeof g==='object')this.d=g;}catch(e){}},
+  marca(id,q,v=true){this.leer();const e=this.d[id]||(this.d[id]={});if(!!e[q]===!!v)return;if(v)e[q]=1;else delete e[q];try{localStorage.setItem(this.k,JSON.stringify(this.d))}catch(err){}}};
+HECHO.leer();
 function pintadoPat(p,g){if(!g)return false;const f=fresh(p);
   return Object.keys(g.over||{}).length>0||JSON.stringify(g.cols||f.cols)!==JSON.stringify(f.cols)||(g.ribbon||f.ribbon)!==f.ribbon||(g.outline||f.outline)!==f.outline;}
 function hechoDe(p){const h=HECHO.d[p.id]||{};return {t:!!h.t,c:pintadoPat(p,p===PAT?st:ESTADO.p[p.id]),p:!!h.p};}
@@ -4810,8 +4812,9 @@ function familias(){mostrar('familias');const T=FAMILIAS.textos(EN);
 // QUIERO guarda las direcciones (x.h del índice) de los patrones apartados para más adelante. Entra en la copia de seguridad (mosaicos-…).
 const QUIERO={k:'mosaicos-quiero-v1',L:[],
   tiene(h){return this.L.includes(h);},
-  cambia(h){const i=this.L.indexOf(h);if(i<0)this.L.push(h);else this.L.splice(i,1);try{localStorage.setItem(this.k,JSON.stringify(this.L));}catch(e){}return i<0;}};
-try{const g=JSON.parse(localStorage.getItem(QUIERO.k)||'[]');if(Array.isArray(g))QUIERO.L=g.filter(x=>typeof x==='string');}catch(e){}
+  leer(){try{const g=JSON.parse(localStorage.getItem(this.k)||'[]');if(Array.isArray(g))this.L=g.filter(x=>typeof x==='string');}catch(e){}},
+  cambia(h){this.leer();const i=this.L.indexOf(h);if(i<0)this.L.push(h);else this.L.splice(i,1);try{localStorage.setItem(this.k,JSON.stringify(this.L));}catch(e){}return i<0;}};
+QUIERO.leer();
 // Estado de cada patrón: 0 sin empezar, 1 a medias (trazado, coloreado o repasado) y 2 terminado (dibujado en papel)
 function estadosIdx(){const M=new Map(),R=resumenCol().dib||{};let E={};
   try{E=JSON.parse(localStorage.getItem('laceria-estado-v2')||'{}').p||{};}catch(e){}
@@ -5223,7 +5226,7 @@ async function diarioMis(){const sec=$('diario-mis');if(!sec)return;let L=[];try
   const dur=ms=>{const m=Math.round((ms||0)/60000),h=Math.floor(m/60);return ms>=60000?(h?h+' h '+(m%60)+' min':m+' min'):'';};
   const fe=t=>new Date(t).toLocaleDateString(EN?'en-GB':'es-ES',{day:'numeric',month:'short',year:'numeric'});
   $('lista-diario').innerHTML=L.map((x,i)=>`<li><div class="dia-foto" data-k="${esc0(x.pag+'|'+x.id)}"></div><div class="dia-t"><b><a href="${x.pag==='index.html'?'#a/'+encodeURIComponent(x.id)+'/trazado':esc0(x.pag)+'#e/'+encodeURIComponent(x.id)+'/obra'}">${esc0(x.nombre||'')}</a></b> <span class="muted">· ${esc0(x.col||'')}</span><br><small>${fe(x.t)}${x.papel?' · '+esc0(x.papel):''}${x.paleta?' · '+esc0(x.paleta):''}${dur(x.ms)?' · ⏱ '+dur(x.ms):''}${x.sello?' · '+tr('con sello','stamped'):''}</small>${x.nota?`<br><span>${esc0(x.nota)}</span>`:''}</div><button type="button" class="dia-x" data-borrar="${i}" aria-label="${tr('Borrar del diario','Remove from the diary')}: ${esc0(x.nombre||'')}">✕</button></li>`).join('');
-  $('lista-diario').onclick=e=>{const b=e.target.closest('[data-borrar]');if(!b)return;if(!confirm(tr('¿Borrar esta entrada del diario?','Remove this entry from the diary?')))return;L.splice(+b.dataset.borrar,1);try{localStorage.setItem('mosaicos-diario-v1',JSON.stringify(L));}catch(e2){}diarioMis();};
+  $('lista-diario').onclick=e=>{const b=e.target.closest('[data-borrar]');if(!b)return;if(!confirm(tr('¿Borrar esta entrada del diario?','Remove this entry from the diary?')))return;const x=L[+b.dataset.borrar];try{const G=JSON.parse(localStorage.getItem('mosaicos-diario-v1')||'[]');if(Array.isArray(G))L=G;}catch(e2){}L=L.filter(y=>!(y.t===x.t&&y.pag===x.pag&&y.id===x.id));try{localStorage.setItem('mosaicos-diario-v1',JSON.stringify(L));}catch(e2){}diarioMis();};
   if(typeof FOTOS==='undefined')return;try{const F=await FOTOS.lista(),U={};F.forEach(f=>{const k=f.pag+'|'+f.id;if(!U[k]||f.t>U[k].t)U[k]=f;});
     $('lista-diario').querySelectorAll('.dia-foto').forEach(d=>{const f=U[d.dataset.k];if(f)d.innerHTML=`<img src="${URL.createObjectURL(f.blob)}" alt="">`;});}catch(e){}}
 
@@ -5913,7 +5916,7 @@ const NOV=(function(){
    (en el móvil, por «Compartir», para guardarlo en Archivos); COPIA.leer(file) lo comprueba y COPIA.poner(copia) lo recupera,
    sustituyendo lo de este dispositivo. No se guardan las miniaturas ni las bandas de portada (mosaicos-mini-…, mosaicos-banda-…), que se vuelven a dibujar solas. */
 const COPIA = (function () {
-  const SI = /^(laceria-|mosaicos-|alicatados-|estrellas-|rosetas-)/, NO = /^mosaicos-(mini|banda|copia)-/;
+  const SI = /^(laceria-|mosaicos-|alicatados-|estrellas-|rosetas-)/, NO = /^mosaicos-(mini|banda|copia|nube)-/;   // 7.1.1: tampoco «nube» (el acceso a la sincronización es de cada aparato)
   const claves = () => { const o = []; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (SI.test(k) && !NO.test(k)) o.push(k); } return o.sort(); };
   const aTexto = b => new Promise((ok, mal) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = () => mal(r.error); r.readAsDataURL(b); });
   const aBlob = u => { const m = /^data:([^;,]+)[^,]*,(.*)$/.exec(u); if (!m) throw new Error('foto'); const s = atob(m[2]), a = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) a[i] = s.charCodeAt(i); return new Blob([a], { type: m[1] }); };
@@ -5940,6 +5943,7 @@ const COPIA = (function () {
   async function leer(file) {
     const c = JSON.parse(await file.text());
     if (!c || c.app !== 'mosaicos' || !c.datos || typeof c.datos !== 'object' || Array.isArray(c.datos)) throw new Error('no es una copia de Mosaicos');
+    delete c.datos['mosaicos-nube-v1'];   // las copias de la 4.6 a la 7.1 lo llevaban
     for (const k of Object.keys(c.datos)) if (!SI.test(k) || NO.test(k) || typeof c.datos[k] !== 'string') throw new Error('datos inválidos');
     if (!Array.isArray(c.fotos) || c.fotos.some(x => !x || typeof x.k !== 'string' || typeof x.img !== 'string' || !/^data:image\/[^;,]+;base64,/.test(x.img) || typeof x.pag !== 'string' || typeof x.id !== 'string' || typeof x.etapa !== 'string' || !Number.isFinite(x.t))) throw new Error('fotos inválidas');
     if (c.fotos.some(x => !['index.html', 'alicatados.html', 'estrellas.html', 'rosetas.html'].includes(x.pag) || !/^[\w-]+$/.test(x.id) || !Object.hasOwn(FOTOS.ETQ, x.etapa) || typeof x.nombre !== 'string')) throw new Error('datos de foto inválidos');
@@ -5953,10 +5957,12 @@ const COPIA = (function () {
     try {
       for (const k of claves()) localStorage.removeItem(k);
       for (const k of Object.keys(c.datos)) localStorage.setItem(k, c.datos[k]);
+      if (typeof NUBE !== 'undefined') NUBE.recuperada();
       await FOTOS.sustituir(fotos); // IndexedDB aplica el borrado y la escritura en una sola transacción.
     } catch (e) {
       for (const k of claves()) localStorage.removeItem(k);
       for (const k of Object.keys(anterior)) localStorage.setItem(k, anterior[k]);
+      if (typeof NUBE !== 'undefined') NUBE.recuperada();
       throw e;
     }
     return fotos.length;
@@ -6025,7 +6031,7 @@ const COPIA = (function () {
 })();
 /* ===== 4.6 · Sincronizar entre dispositivos (servidor propio en Cloudflare, como Biblioteca 2.4) · © 2026 Carlos Moreno Otto =====
    Lo tuyo (dibujos, colores, papeles, obras, «Quiero dibujar»… de las cuatro páginas) se guarda en el servidor «mosaicos-nube»
-   y se fusiona dato a dato: gana el cambio más reciente. No se sincronizan las fotos de los papeles (van en la copia de
+   y se fusiona dibujo a dibujo (7.1.1; antes, colección entera): gana el cambio más reciente. No se sincronizan las fotos de los papeles (van en la copia de
    seguridad), ni lo que es de cada aparato (letra, tema, idioma, versión vista, aviso de copia).
    Va en las cuatro páginas; los mandos, en Ajustes de la portada («Sincronizar entre dispositivos»).
    Nunca toca nada con un dibujo abierto (#e/…, #a/…, #c/…): espera a que se salga, para no pisar lo que se está haciendo. */
@@ -6033,46 +6039,126 @@ const NUBE = (function () {
   const SI = /^(laceria-|mosaicos-|alicatados-|estrellas-|rosetas-)/, NO = /^(mosaicos-(mini|banda|copia|nube|version)|[a-z]+-pref-|[a-z]+-version$)/;
   const META = 'mosaicos-nube-v1', DEF = 'https://mosaicos-nube.carlos-bd9.workers.dev', DIAS_BORR = 180 * 864e5;
   const ls = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) { } }, del(k) { try { localStorage.removeItem(k); } catch (e) { } } };
-  const leerMeta = () => { try { return Object.assign({ url: DEF, tk: '', v: 0, h: {}, t: {}, b: {}, ult: 0 }, JSON.parse(ls.get(META) || '{}')); } catch (e) { return { url: DEF, tk: '', v: 0, h: {}, t: {}, b: {}, ult: 0 }; } };
+  // h, t, b: huella, hora y borrado de cada dato; ph, pt, pb (7.1.1): lo mismo de cada parte (cada dibujo, cada entrada del diario…)
+  const vacia = url => ({ url: url || DEF, tk: '', v: 0, h: {}, t: {}, b: {}, ph: {}, pt: {}, pb: {}, ult: 0 });
+  const leerMeta = () => { try { return Object.assign(vacia(), JSON.parse(ls.get(META) || '{}')); } catch (e) { return vacia(); } };
   let M = leerMeta();
   const guardarMeta = () => ls.set(META, JSON.stringify(M));
   const claves = () => { const o = []; try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (SI.test(k) && !NO.test(k)) o.push(k); } } catch (e) { } return o; };
   const huella = s => { let h = 2166136261; for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619); return (h >>> 0).toString(36) + ':' + s.length; };
   const enDibujo = () => /^#(a|c|e)\//.test(location.hash);
   const conectado = () => !!(M.tk && M.url);
+  // ---- 7.1.1 · Datos que se fusionan por partes ----
+  // Los dibujos de una colección van juntos en un solo dato: si se fusionara entero, pintar Fez en el iPhone y Konya en el iPad
+  // borraría uno de los dos. Cada dibujo, cada entrada del diario y cada patrón de «Quiero dibujar» lleva su propia hora.
+  const TIPOS = { 'estrellas-v1': 'col', 'rosetas-v1': 'col', 'alicatados-v1': 'col', 'laceria-estado-v2': 'col', 'mosaicos-hecho-v1': 'mapa', 'laceria-practica-v1': 'mapa',
+    'mosaicos-papel-trazar': 'mapa', 'mosaicos-colecciones-v1': 'resumen', 'mosaicos-diario-v1': 'diario', 'mosaicos-quiero-v1': 'lista' };
+  const esObj = v => !!v && typeof v === 'object' && !Array.isArray(v);
+  // { parte: valor } o null si el dato no se puede partir (entonces se fusiona entero, como antes)
+  function partir(k, s) {
+    const T = TIPOS[k]; if (!T || s == null) return null;
+    let v; try { v = JSON.parse(s); } catch (e) { return null; }
+    const P = {};
+    if (T === 'diario') { if (!Array.isArray(v) || v.some(x => !esObj(x))) return null; for (const x of v) P['e/' + x.t + '|' + x.pag + '|' + x.id] = x; return P; }
+    if (T === 'lista') { if (!Array.isArray(v) || v.some(x => typeof x !== 'string')) return null; for (const x of v) P['q/' + x] = 1; return P; }
+    if (!esObj(v)) return null;
+    if (T === 'mapa') { for (const c of Object.keys(v)) P['m/' + c] = v[c]; return P; }
+    const c = T === 'col' ? 'p' : 'dib', D = v[c]; if (D !== undefined && !esObj(D)) return null;
+    const resto = Object.assign({}, v); delete resto[c]; if (Object.keys(resto).length) P.x = resto;
+    if (T === 'col') for (const id of Object.keys(D || {})) P['p/' + id] = D[id];
+    else for (const pag of Object.keys(D || {})) { if (!Array.isArray(D[pag])) return null; for (const x of D[pag]) { if (!esObj(x)) return null; P['d/' + pag + '/' + x.id] = x; } }
+    return P;
+  }
+  function juntar(k, P, hora) {
+    const T = TIPOS[k], C = Object.keys(P).sort();
+    if (T === 'diario') return JSON.stringify(C.map(c => P[c]).sort((a, b) => b.t - a.t).slice(0, 300));
+    if (T === 'lista') return JSON.stringify(C.sort((a, b) => (hora[a] || 0) - (hora[b] || 0)).map(c => c.slice(2)));
+    if (T === 'mapa') { const o = {}; for (const c of C) o[c.slice(2)] = P[c]; return JSON.stringify(o); }
+    const o = Object.assign({}, P.x), D = {}; o[T === 'col' ? 'p' : 'dib'] = D;
+    for (const c of C) {
+      if (c.startsWith('p/')) D[c.slice(2)] = P[c];
+      else if (c.startsWith('d/')) { const pag = c.slice(2, c.indexOf('/', 2)); (D[pag] = D[pag] || []).push(P[c]); }
+    }
+    return JSON.stringify(o);
+  }
+  const huellas = P => { const o = {}; for (const c of Object.keys(P)) o[c] = huella(JSON.stringify(P[c])); return o; };
+  const iguales = (A, B) => { const a = Object.keys(A); return a.length === Object.keys(B).length && a.every(c => A[c] === B[c]); };
+  const horas = (P, t) => { const o = {}; for (const c of Object.keys(P)) o[c] = t; return o; };
   // Apunta qué ha cambiado aquí desde la última vez (con la hora del cambio, o 0 al conectar: entonces gana lo del servidor)
   function marcar(t) {
     const ahora = t == null ? Date.now() : t, vistas = new Set();
-    for (const k of claves()) { vistas.add(k); const h = huella(ls.get(k) || ''); if (M.h[k] !== h) { M.h[k] = h; M.t[k] = ahora; delete M.b[k]; } }
-    for (const k of Object.keys(M.h)) if (!vistas.has(k)) { delete M.h[k]; delete M.t[k]; M.b[k] = ahora; }
+    for (const k of claves()) {
+      vistas.add(k); const s = ls.get(k) || '', h = huella(s), cambia = M.h[k] !== h;
+      if (cambia || (TIPOS[k] && !M.ph[k])) {
+        const P = partir(k, s);
+        if (P) {
+          const H = huellas(P), H0 = M.ph[k], T = M.pt[k] || {}, B = M.pb[k] || {};
+          // la primera vez (al actualizar desde la 7.1) no se sabe qué parte cambió: todas llevan la hora del dato
+          if (!H0) { M.pt[k] = horas(P, cambia ? ahora : M.t[k] || 0); for (const c of Object.keys(P)) delete B[c]; }
+          else {
+            for (const c of Object.keys(H)) if (H0[c] !== H[c]) { T[c] = ahora; delete B[c]; }
+            for (const c of Object.keys(H0)) if (!(c in H)) { delete T[c]; B[c] = ahora; }
+            M.pt[k] = T;
+          }
+          M.ph[k] = H; M.pb[k] = B;
+        } else { delete M.ph[k]; delete M.pt[k]; }
+      }
+      if (cambia) { M.h[k] = h; M.t[k] = ahora; delete M.b[k]; }
+    }
+    for (const k of Object.keys(M.h)) if (!vistas.has(k)) {
+      delete M.h[k]; delete M.t[k]; M.b[k] = ahora;
+      if (M.ph[k]) { M.pb[k] = Object.assign(M.pb[k] || {}, horas(M.ph[k], ahora)); delete M.ph[k]; delete M.pt[k]; }
+    }
   }
   async function pedir(ruta, op = {}) {
     const r = await fetch(M.url.replace(/\/+$/, '') + ruta, Object.assign({ cache: 'no-store' }, op, { headers: Object.assign({ Authorization: 'Bearer ' + M.tk }, op.headers || {}) }));
     if (r.status === 401 || r.status === 429) { let j = {}; try { j = await r.json(); } catch (e) { } const e = new Error(j.texto || 'clave'); e.codigo = j.error || 'clave'; throw e; }
     return r;
   }
-  // Fusión dato a dato: valor o borrado, gana el más reciente; a igualdad, lo del servidor
+  // Fusión por partes de un dato: null si alguno de los dos lados no se puede partir
+  function fusionarPartes(k, lv, rd, rt, tb, R) {
+    if (!TIPOS[k]) return null;
+    const L = lv != null ? partir(k, lv) : {}, D = rd ? partir(k, rd[0]) : {}; if (!L || !D) return null;
+    const HL = huellas(L), HD = huellas(D), rp = (R.partes || {})[k] || {}, RT = rp.t || {}, RB = rp.b || {}, LT = M.pt[k] || {}, LB = M.pb[k] || {};
+    const P = {}, H = {}, t = {}, b = {}, ahora = Date.now();
+    for (const c of [...new Set([...Object.keys(L), ...Object.keys(D), ...Object.keys(LB), ...Object.keys(RB)])].sort()) {
+      const tl = c in L ? LT[c] || 0 : -1, td = c in D ? (RT[c] != null ? RT[c] : rt) : -1, bb = Math.max(LB[c] != null ? LB[c] : -1, RB[c] != null ? RB[c] : -1, tb);
+      const tv = Math.max(tl, td);
+      if (tv >= 0 && tv >= bb) { const r = td >= tl; P[c] = r ? D[c] : L[c]; H[c] = r ? HD[c] : HL[c]; t[c] = tv; }
+      else if (bb >= 0 && ahora - bb < DIAS_BORR) b[c] = bb;
+    }
+    // Si no cambia nada, se deja el mismo texto (aunque el orden sea otro): así no se reescribe ni se recarga sin motivo
+    const val = rd && iguales(H, HD) ? rd[0] : lv != null && iguales(H, HL) ? lv : juntar(k, P, t);
+    return { val, H, t, b, aqui: lv != null && iguales(H, HL) ? lv : val };
+  }
+  // Fusión: valor o borrado, gana el más reciente; a igualdad, lo del servidor
   function fusionar(R) {
-    const out = { app: 'mosaicos', datos: {}, borr: {} }, aplicar = [], ahora = Date.now();
-    const todas = new Set([...claves(), ...Object.keys(M.b), ...Object.keys(R.datos || {}), ...Object.keys(R.borr || {})]);
+    const out = { app: 'mosaicos', datos: {}, borr: {}, partes: {} }, aplicar = [], ahora = Date.now();
+    const todas = [...new Set([...claves(), ...Object.keys(M.b), ...Object.keys(R.datos || {}), ...Object.keys(R.borr || {})])].sort();
     for (const k of todas) {
       if (!SI.test(k) || NO.test(k)) continue;
       const lv = ls.get(k), lt = lv != null ? (M.t[k] || 0) : -1, lb = M.b[k] != null ? M.b[k] : -1;
       const rd = (R.datos || {})[k], rt = rd ? rd[1] : -1, rb = (R.borr || {})[k] != null ? R.borr[k] : -1;
       const tv = Math.max(lt, rt), tb = Math.max(lb, rb);
       if (tv >= 0 && tv >= tb) {
-        const val = rt >= lt && rd ? rd[0] : lv, t = Math.max(lt, rt); out.datos[k] = [val, t];
-        if (val !== lv) aplicar.push([k, val]);
-        M.h[k] = huella(val); M.t[k] = t; delete M.b[k];
+        const t = Math.max(lt, rt), F = fusionarPartes(k, lv, rd, rt, tb, R), val = F ? F.val : rt >= lt && rd ? rd[0] : lv, aqui = F ? F.aqui : val;
+        out.datos[k] = [val, t];
+        if (aqui !== lv) aplicar.push([k, aqui]);
+        M.h[k] = huella(aqui); M.t[k] = t; delete M.b[k];
+        if (F) { M.ph[k] = F.H; M.pt[k] = F.t; M.pb[k] = F.b; out.partes[k] = { t: F.t, b: F.b }; }
+        else { const P = partir(k, aqui); if (P) { M.ph[k] = huellas(P); M.pt[k] = horas(P, t); } else { delete M.ph[k]; delete M.pt[k]; } }
       } else if (tb >= 0) {
         if (ahora - tb < DIAS_BORR) out.borr[k] = tb;
         if (lv != null) aplicar.push([k, null]);
-        delete M.h[k]; delete M.t[k]; if (ahora - tb < DIAS_BORR) M.b[k] = tb; else delete M.b[k];
+        delete M.h[k]; delete M.t[k]; delete M.ph[k]; delete M.pt[k]; if (ahora - tb < DIAS_BORR) M.b[k] = tb; else delete M.b[k];
       }
     }
     return { out, aplicar };
   }
-  let enCurso = null, pendiente = false, timer = null;
+  // El mismo contenido sin mirar el orden de los datos: así no se sube una versión nueva (el servidor guarda 30) por nada
+  const orden = v => Array.isArray(v) ? v.map(orden) : esObj(v) ? Object.keys(v).sort().reduce((o, k) => (o[k] = orden(v[k]), o), {}) : v;
+  const mismo = (a, b) => JSON.stringify(orden(a || {})) === JSON.stringify(orden(b || {}));
+  let enCurso = null, pendiente = false, timer = null, vuelta = 0;   // vuelta: cambia al recuperar una copia (lo que estuviera a medias no vale)
   const avisar = (estado, texto) => window.dispatchEvent(new CustomEvent('mosaicos-nube', { detail: { estado, texto } }));
   async function sincronizar(intento = 0) {
     if (!conectado()) return { estado: 'apagado' };
@@ -6081,13 +6167,15 @@ const NUBE = (function () {
     if (enCurso) return enCurso;
     enCurso = (async () => {
       try {
-        M = leerMeta(); marcar();
+        M = leerMeta(); marcar(); const mia = vuelta;
         const g = await pedir('/estado'), rv = +(g.headers.get('X-Version') || 0);
         let R = { datos: {}, borr: {} }; if (g.status === 200) R = await g.json(); else if (g.status !== 204) throw new Error('servidor');
+        if (vuelta !== mia) return { estado: 'espera' };
         if (enDibujo()) { pendiente = true; guardarMeta(); return { estado: 'espera' }; }
+        marcar();   // lo que se haya tocado mientras contestaba el servidor
         const { out, aplicar } = fusionar(R);
         for (const [k, v] of aplicar) v == null ? ls.del(k) : ls.set(k, v);
-        const igual = JSON.stringify(out.datos) === JSON.stringify(R.datos || {}) && JSON.stringify(out.borr) === JSON.stringify(R.borr || {});
+        const igual = mismo(out.datos, R.datos) && mismo(out.borr, R.borr) && mismo(out.partes, R.partes);
         let v = rv;
         if (!igual || rv === 0) {
           const p = await pedir('/estado?v=' + rv, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(out) });
@@ -6102,7 +6190,7 @@ const NUBE = (function () {
         if (aplicar.length && !enDibujo() && !document.querySelector('.dlg:not([hidden]), dialog[open]')) { try { sessionStorage.setItem('mosaicos-nube-llego', String(aplicar.length)); } catch (e) { } location.reload(); }
         return { estado: 'bien', llegan: aplicar.length };
       } catch (e) {
-        guardarMeta(); avisar('mal', e.codigo || e.message);
+        if (M.tk) guardarMeta(); avisar('mal', e.codigo || e.message);
         return { estado: 'mal', codigo: e.codigo || e.message, texto: e.message };
       } finally { enCurso = null; }
     })();
@@ -6123,17 +6211,24 @@ const NUBE = (function () {
     const tk = await sha('mosaicos·' + clave);
     const r = await fetch(u + '/info', { cache: 'no-store', headers: { Authorization: 'Bearer ' + tk, 'X-Nueva': '1' } });
     if (!r.ok) { let j = {}; try { j = await r.json(); } catch (e) { } const e = new Error(j.texto || 'servidor'); e.codigo = j.error || 'servidor'; throw e; }
-    M = { url: u, tk, v: 0, h: {}, t: {}, b: {}, ult: 0 }; marcar(0); guardarMeta();
+    M = Object.assign(vacia(u), { tk }); marcar(0); guardarMeta();
     return sincronizar();
   }
-  function desconectar() { M = { url: M.url || DEF, tk: '', v: 0, h: {}, t: {}, b: {}, ult: 0 }; guardarMeta(); clearTimeout(timer); avisar('apagado', ''); }
+  function desconectar() { M = vacia(M.url); guardarMeta(); clearTimeout(timer); avisar('apagado', ''); }
+  // 7.1.1 · Al recuperar una copia de seguridad, lo recuperado cuenta como lo más reciente: si no, el servidor lo desharía al momento
+  function recuperada() {
+    vuelta++; M = leerMeta(); if (!conectado()) return;
+    const ahora = Date.now(); marcar(ahora);
+    for (const k of Object.keys(M.h)) { M.t[k] = ahora; if (M.ph[k]) M.pt[k] = horas(M.ph[k], ahora); }
+    guardarMeta();
+  }
   // Cuándo: al abrir, al volver a la app, al recuperar la conexión, al salir de un dibujo y cada 3 minutos a la vista
   if (conectado()) setTimeout(() => sincronizar(), 2000);
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') programar(800); else if (conectado()) sincronizar(); });
   addEventListener('online', () => programar(800));
   addEventListener('hashchange', () => { if (pendiente && !enDibujo()) programar(500); });
   setInterval(() => { if (document.visibilityState === 'visible') sincronizar(); }, 180000);
-  return { sincronizar, conectar, desconectar, estado: () => ({ conectado: conectado(), url: M.url, ult: M.ult, v: M.v }), _fusionar: fusionar, _marcar: marcar, DEF };
+  return { sincronizar, conectar, desconectar, recuperada, estado: () => ({ conectado: conectado(), url: M.url, ult: M.ult, v: M.v }), _fusionar: fusionar, _marcar: marcar, DEF };
 })();
 // Mandos en Ajustes (solo la portada tiene el hueco #aj-nube)
 (function () {

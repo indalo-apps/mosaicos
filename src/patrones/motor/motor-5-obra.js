@@ -623,12 +623,13 @@
   }
   // Pone un valor en un campo; en un menú que no lo tiene, lo añade
   function ponerCampo(id, v) { const i = $(id); if (!i) return; if (i.tagName === 'SELECT' && ![...i.options].some(x => x.value === String(v))) i.add(new Option(String(v).replace('.', ','), String(v)), [...i.options].find(x => +x.value > +v) || null); i.value = String(v); }
+  let verPropuestas = null;
   function marcoIkea(pat, modo, o) {
     const sl = suelto(pat), sel = o.mkSel || (o.mkSel = o.mk ? Object.assign({}, o.mk) : {}), GR = ['mk-t', 'mk-t2', 'mk-t3'];
     const num = id => parseFloat(String($(id).value).replace(',', '.'));
     if (sel.t === 'otro') { $('mr-w').value = sel.w || ''; $('mr-h').value = sel.h || ''; }
     let K = null, P = [];
-    const pintarMk = () => {
+    const pintarMk = previo => {   // previo: después viene «aplicar», que lo vuelve a pintar
       GR.forEach(g => $(g).querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === sel.t))));
       const m = MARCOS_IKEA.find(x => x[0] === sel.t), conPas = !!(m && m[3]);
       if (sel.t && !sel.pas) sel.pas = conPas ? 'ikea' : 'sin';
@@ -644,6 +645,8 @@
         : K.pas === 'sin' ? tx(`Hoja de ${nCm(K.W)} × ${nCm(K.H)} cm, lo que mide el marco por dentro. El borde blanco del papel (${nCm(K.aire)} cm) hace de paspartú.`, `A ${nCm(K.W)} × ${nCm(K.H)} cm sheet, the size of the frame inside. The white edge of the paper (${nCm(K.aire)} cm) acts as the mat.`)
         : tx(`Hoja de ${nCm(K.W)} × ${nCm(K.H)} cm, con un paspartú de 6 cm que hay que cortar o encargar (de ${nCm(K.w)} × ${nCm(K.h)} cm por fuera).`, `A ${nCm(K.W)} × ${nCm(K.H)} cm sheet, with a 6 cm mat to cut or order (${nCm(K.w)} × ${nCm(K.h)} cm outside).`);
       P = propuestasMarco(pat, K);
+      // 7.2 · Los dibujos de las otras obras se hacen al abrir «Ajustar» (con muchas piezas tardan)
+      if (modo === 'proyecto') { const aj = $('aj-obra'); if (previo || !(aj && aj.open)) { $('mk-props').innerHTML = ''; return; } }
       const actual = o.mk && mkDatos(o.mk);
       $('mk-props').innerHTML = P.length ? P.map((q, i) => {
         const S = obraSVG(pat, q.G, true, { suf: 'mk' + i }), G = q.G, rep = !sl && G.sim ? tx(` · ${nCm(G.cols)} × ${nCm(G.filas)} repeticiones`, ` · ${nCm(G.cols)} × ${nCm(G.filas)} repeats`) : '';
@@ -660,11 +663,12 @@
       guardar(); for (const [id, k] of [['ob-w', 'w'], ['ob-h', 'h'], ['ob-aire', 'aire'], ['ob-n', 'n']]) ponerCampo(id, o[k]);
       if (repintarEmpezar) repintarEmpezar(); pintarMk();
     };
-    const elegir = (k, v) => { sel[k] = v; if (k === 't') { delete sel.pas; if (v !== 'otro') delete sel.o; } guardar(); pintarMk(); aplicar(); };
+    verPropuestas = modo === 'proyecto' ? () => pintarMk() : null;
+    const elegir = (k, v) => { sel[k] = v; if (k === 't') { delete sel.pas; if (v !== 'otro') delete sel.o; } guardar(); pintarMk(true); aplicar(); };
     GR.forEach(g => { $(g).onclick = e => { const b = e.target.closest('button'); if (b) elegir('t', b.dataset.v); }; });
     $('mk-o').onclick = e => { const b = e.target.closest('button'); if (b) elegir('o', b.dataset.v); };
     $('mk-pas').onclick = e => { const b = e.target.closest('button'); if (b) elegir('pas', b.dataset.v); };
-    ['mr-w', 'mr-h'].forEach(id => { $(id).oninput = () => { sel.w = num('mr-w'); sel.h = num('mr-h'); guardar(); pintarMk(); aplicar(); }; });
+    ['mr-w', 'mr-h'].forEach(id => { $(id).oninput = () => { sel.w = num('mr-w'); sel.h = num('mr-h'); guardar(); pintarMk(true); aplicar(); }; });
     // Usar una propuesta (o un patrón de la lista): la obra toma la hoja, el aire, la forma y las repeticiones, y se vuelve a pintar la página
     const usar = (pid, ex) => {
       const q = PP(pid); q.obra = Object.assign({}, OBRA_DEF, q.obra || {}, ex, { mkSel: Object.assign({}, sel) }); delete q.obra.r; q.plan = 'obra'; guardar();

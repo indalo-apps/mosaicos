@@ -66,8 +66,8 @@ const AXE = fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
   await p.click('[data-pp="fotos"]'); await p.click('#ob-plan'); await p.waitForTimeout(900);
   ok(/\/proyecto$/.test(p.url()) && await p.getAttribute('#pp-t-diseno', 'aria-selected') === 'true', 'Desde Terminar, «Hacer una obra para colgar» abre Empezar › Decidir');
   await p.click('#mk-t [data-v="50x70"]').catch(() => {}); await p.waitForTimeout(400);
+  await p.evaluate(() => { document.getElementById('aj-obra').open = true; }); await p.waitForTimeout(600);   // 7.2: las otras obras del marco, en «Ajustar»
   if (await p.$('#mk-props li button')) {
-    await p.evaluate(() => { document.getElementById('aj-obra').open = true; }); await p.waitForTimeout(100);   // 7.2: las otras obras del marco, en «Ajustar»
     await p.click('#mk-props li:nth-child(1) button'); await p.waitForTimeout(900);
     const e = await estado();
     ok(e.tabs.join() === 'Decidir,Medidas,Verla,Más' && e.sueltas === 0, 'Tras «Usar esta», Empezar se vuelve a pintar y sigue en pestañas');

@@ -94,9 +94,9 @@
   const REP_MINI = new Map();
   const repGuarda = (k, f) => { if (REP_MINI.has(k)) return REP_MINI.get(k); if (REP_MINI.size > 80) REP_MINI.clear(); const v = f(); REP_MINI.set(k, v); return v; };
   function miniPapel(pat, M) {
-    return repGuarda(JSON.stringify([pat.id, giroDe(pat), M.w, M.h, M.m, M.R, M.t.modo === 'mos' ? M.t.v : 0, papelDe(pat), lineaDe(pat)]), () => {
+    return repGuarda(JSON.stringify([pat.id, giroDe(pat), M.w, M.h, M.m, M.R, M.t.modo === 'mos' ? M.t.v : 0, M.obra ? [M.corte, M.corte.forma, M.obra.c0, M.obra.marco, M.obra.rot] : 0, papelDe(pat), lineaDe(pat)]), () => {
       const T = mosaicoPapel(pat, M, M.R), g = Math.max(M.w, M.h) / 110;
-      return `<svg viewBox="0 0 ${M.w} ${M.h}" aria-hidden="true"><rect width="${M.w}" height="${M.h}" fill="${PAPELES_COL[papelDe(pat)][2]}"/><path d="${T.tinta.map(([a, b]) => `M${a.x.toFixed(2)} ${a.y.toFixed(2)}L${b.x.toFixed(2)} ${b.y.toFixed(2)}`).join('')}" fill="none" stroke="${LINEAS_COL[lineaDe(pat)][2]}" stroke-width="${g.toFixed(3)}" stroke-linecap="round"/></svg>`;
+      return `<svg viewBox="0 0 ${M.w} ${M.h}" aria-hidden="true"><rect width="${M.w}" height="${M.h}" fill="${PAPELES_COL[papelDe(pat)][2]}"/><path d="${T.tinta.map(([a, b]) => `M${a.x.toFixed(2)} ${a.y.toFixed(2)}L${b.x.toFixed(2)} ${b.y.toFixed(2)}`).join('')}" fill="none" stroke="${LINEAS_COL[lineaDe(pat)][2]}" stroke-width="${(M.obra ? g * .7 : g).toFixed(3)}" stroke-linecap="round"/>${(T.marco || []).length ? `<path d="${T.marco.map(([a, b, c, d]) => `M${a.toFixed(2)} ${b.toFixed(2)}L${c.toFixed(2)} ${d.toFixed(2)}`).join('')}" fill="none" stroke="${LINEAS_COL[lineaDe(pat)][2]}" stroke-width="${(g * 1.3).toFixed(3)}"/>` : ''}</svg>`;
     });
   }
   function tarjetaRep(pat) {
@@ -123,13 +123,13 @@
     $('rep-llenar').onclick = () => { const M = medidasPieza(pat); if (M.t.modo === 'mos') columnas(nDe(M.t)); };
     $('rep-menos').onclick = () => columnas(Math.ceil(caben() - 1e-6) - 1); $('rep-mas').onclick = () => columnas(Math.floor(caben() + 1e-6) + 1);
   }
-  let repReloj = 0;
+  let repReloj = 0, repTurno = 0;
   // Lo elegido se marca en seguida; los dibujos, un poco después (al arrastrar el tamaño no se rehacen a cada paso)
   function pintarRep(pat) {
     if (!$('rep-tarj')) return;
     if (!planObra(pat)) { const M = medidasPieza(pat), mos = M.t.modo === 'mos'; $('rep-llenar').setAttribute('aria-pressed', String(!mos)); $('rep-ancho').hidden = mos || !M.ok; $('rep-n').textContent = String(Math.max(1, M.cols)); $('rep-menos').disabled = M.cols <= 1; }
     else { const o = obraSt(pat); $('rep-n').textContent = String(o.n); $('rep-menos').disabled = o.n <= 1; $('rep-ops').querySelectorAll('[data-rn]').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.rn === +o.n))); }
-    clearTimeout(repReloj); repReloj = setTimeout(() => { if ($('rep-tarj') && $('etapa').contains($('rep-tarj'))) dibujarRep(pat); }, $('rep-ops').querySelector('svg,img') ? 140 : 0);
+    clearTimeout(repReloj); repReloj = setTimeout(() => { if ($('rep-tarj') && $('etapa').contains($('rep-tarj'))) dibujarRep(pat); }, $('rep-ops').querySelector('svg') ? 140 : 0);
   }
   function dibujarRep(pat) {
     const poner = (b, dib, tit, pie) => { const d = b.querySelector('.rep-dib'); if (d.innerHTML !== dib) d.innerHTML = dib; b.querySelector('b').textContent = tit; b.querySelector('small').textContent = pie; b.removeAttribute('aria-label'); };
@@ -139,12 +139,15 @@
       const F = mos ? medidasTam(pat, { modo: 'columnas', v: nDe(M.t) }) : M; poner($('rep-llenar'), miniPapel(pat, F), tx('Llenar el papel', 'Fill the sheet'), repPieza(pat, F.R));
       return;
     }
-    const o = obraSt(pat), st = PP(pat.id), N = [1, 2, 3, 4]; if (+o.n > 4) N.push(+o.n);
+    const o = obraSt(pat), N = [1, 2, 3, 4]; if (+o.n > 4) N.push(+o.n);
     const L = N.map(n => [n, obraGeo(pat, { n })]).filter(([n, G]) => G.ok && (!G.falta || n === +o.n)), foco = document.activeElement && document.activeElement.dataset.rn;
     $('rep-ops').setAttribute('role', 'group'); $('rep-ops').setAttribute('aria-labelledby', 'rep-h');
     const claves = L.map(x => x[0]).join(); if ($('rep-ops').dataset.n !== claves) { $('rep-ops').dataset.n = claves; $('rep-ops').innerHTML = L.map(([n]) => `<button type="button" data-rn="${n}" aria-pressed="${n === +o.n}"><span class="rep-dib"></span><b></b> <small></small></button>`).join(''); }
-    const base = JSON.stringify([pat.id, Object.assign({}, o, { n: 0, mkSel: 0, camino: 0 }), st.colores || 0, st.lineas, st.acabado, papelDe(pat), lineaDe(pat)]);
-    L.forEach(([n, G]) => poner($('rep-ops').querySelector(`[data-rn="${n}"]`), repGuarda(base + n, () => `<img alt="" src="${obraDato(obraSVG(pat, G, true, { suf: 'rp' + n }), false, true)}">`), G.sim ? `${nCm(G.cols)} × ${nCm(G.filas)}` : tx(`${n} a lo ancho`, `${n} across`), repPieza(pat, G.R)));
+    const tit = G => G.sim ? `${nCm(G.cols)} × ${nCm(G.filas)}` : '', medidasN = n => { const a = o.n; o.n = n; try { return medidasObra(pat); } finally { o.n = a; } };
+    L.forEach(([n, G]) => { const b = $('rep-ops').querySelector(`[data-rn="${n}"]`); b.querySelector('b').textContent = tit(G) || tx(`${n} a lo ancho`, `${n} across`); b.querySelector('small').textContent = repPieza(pat, G.R); });
+    // Los dibujos, de uno en uno: en los patrones con muchas piezas (Rueda de ocho sesgada, Ruedas de dieciséis) la pantalla no se para
+    const turno = ++repTurno, sig = i => { if (turno !== repTurno || i >= L.length) return; const [n] = L[i], b = $('rep-ops') && $('rep-ops').querySelector(`[data-rn="${n}"]`); if (!b) return; const d = b.querySelector('.rep-dib'), v = miniPapel(pat, medidasN(n)); if (d.innerHTML !== v) d.innerHTML = v; setTimeout(() => sig(i + 1), 0); };
+    sig(0);
     if (foco) { const b = $('rep-ops').querySelector(`[data-rn="${foco}"]`); if (b && document.activeElement !== b) b.focus({ preventScroll: true }); }
   }
   // En un marco: a la vista, el marco y las repeticiones; en «Ajustar», el acabado, el papel y la línea, las otras obras, la hoja, la forma,
@@ -156,7 +159,8 @@
     const otras = document.createElement('div'); otras.className = 'aj-g'; otras.append($('mk-otras')); { const v = $('mr-ver'); if (v) otras.append(v.closest('.ops'), $('mr-txt'), $('mr-lista')); }
     const fuera = new Set([$('plan-tarj'), mr, $('rep-tarj'), $('acabado-emp'), $('tinta-emp')]), resto = [...pn.querySelectorAll(':scope > section.tarj')].filter(x => !fuera.has(x));
     $('plan-tarj').after(mr); if ($('rep-tarj')) mr.after($('rep-tarj'));
-    plegarAjustes('aj-obra', 'ajObra', x => ($('rep-tarj') || mr).after(x), [$('acabado-emp'), $('tinta-emp'), otras, ...resto]);
+    const d = plegarAjustes('aj-obra', 'ajObra', x => ($('rep-tarj') || mr).after(x), [$('acabado-emp'), $('tinta-emp'), otras, ...resto]);
+    d.addEventListener('toggle', () => { if (d.open && verPropuestas) verPropuestas(); });
     const res = () => { const r = $('aj-obra-r'); if (!r) return; const st = PP(pat.id), G = obraGeo(pat), en = s => tx(s, enT(s)).toLowerCase();
       r.textContent = [$('acabado-emp') ? (st.acabado === 'lazo' ? tx('lazo', 'interlace') : tx('alicatado', 'tilework')) : '', OBRA_MARCO[G.marco] ? tx('borde: ', 'border: ') + en(OBRA_MARCO[G.marco][0]) : '', tx(`papel ${PAPELES_COL[papelDe(pat)][0].toLowerCase()}`, `${PAPELES_COL[papelDe(pat)][1].toLowerCase()} paper`), tx(`línea en ${LINEAS_COL[lineaDe(pat)][0].toLowerCase()}`, `${LINEAS_COL[lineaDe(pat)][1].toLowerCase()} line`)].filter(Boolean).join(' · '); };
     res(); ['click', 'input', 'change'].forEach(t => pn.addEventListener(t, () => setTimeout(res, 0)));

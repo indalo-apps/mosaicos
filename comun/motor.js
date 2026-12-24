@@ -1431,7 +1431,8 @@ const TALLER_TZ = (() => {
   // Mosaicos rápidos (1.13): 1 × 1, 2 × 2, 3 × 3 y 4 × 4 piezas, en Teselar y en «En papel»
   const RAPIDO = [1, 2, 3, 4];
   // Si las filas van al tresbolillo (cada una avanza media pieza), «n × n» pone las filas que lo hacen tan alto como ancho
-  const filasRap = (pat, n) => { const r = piezasMosaico(pat, 1, 1), k = r.sx / r.sy; return k > 1.3 ? Math.round(n * k) : n; };
+  // 7.2: lo elegido en «¿Cuántas repeticiones?» (tam.f) es n × n de verdad; los dibujos guardados antes conservan sus filas
+  const filasRap = (pat, n) => { const t = PP(pat.id).tam; if (t && t.modo === 'mos' && t.f) return n; const r = piezasMosaico(pat, 1, 1), k = r.sx / r.sy; return k > 1.3 ? Math.round(n * k) : n; };
   // Cada pieza del mosaico es una copia (la pieza o su reflejo) desplazada. Se eligen las que tienen el centro dentro de
   // un rectángulo de columnas × filas, con el paso horizontal y vertical de la red de la pieza.
   function piezasMosaico(pat, cols, filas) {
@@ -3046,7 +3047,7 @@ const TALLER_TZ = (() => {
   // Mosaico de n × n piezas (las mismas que en Teselar), en radios y ya girado: tinta, bordes y su caja
   const BLQ = {};
   function bloqueNxN(pat, n) {
-    const g = giroDe(pat), k = pat.id + '|' + n + '|' + g; if (BLQ[k]) return BLQ[k];
+    const g = giroDe(pat), k = pat.id + '|' + n + '|' + filasRap(pat, n) + '|' + g; if (BLQ[k]) return BLQ[k];
     const { lista } = piezasMosaico(pat, n, filasRap(pat, n)), B = CARAS.bordes(pat), Mc = CARAS.copias(pat), base = CARAS.tintaDe(pat), tinta = [], bordes = [], pts = [];
     lista.forEach(t => {
       const mueve = q => girar(GEO.add(CARAS.aplica(Mc[t.k], q), t.d), g);
@@ -3706,7 +3707,7 @@ const TALLER_TZ = (() => {
     };
     $('pt').onclick = e => { const b = e.target.closest('button'); if (!b) return; const M = medidas(pat); ponerTam(b.dataset.v, valorEn(b.dataset.v, M)); campoTam(); pintar(); };
     $('pv').oninput = e => { const v = parseFloat(String(e.target.value).replace(',', '.')); if (!isNaN(v) && v > 0) { ponerTam(medidas(pat).t.modo, v); pintar(); } };
-    $('pn').onclick = e => { const b = e.target.closest('[data-n]'); if (!b) return; ponerTam('mos', +b.dataset.n); que = st.plantilla = 'mosaico'; guardar(); campoTam(); pintar(); };
+    $('pn').onclick = e => { const b = e.target.closest('[data-n]'); if (!b) return; ponerTam('mos', +b.dataset.n); st.tam.f = 1; que = st.plantilla = 'mosaico'; guardar(); campoTam(); pintar(); };
     // 5.7 · Zoom dinámico: un deslizador (y pellizcar la vista) cambia el tamaño de la pieza poco a poco, de la más pequeña
     // razonable a la más grande que cabe entera; guarda el tamaño por el radio (o por el lado, en los alicatados)
     let zoomPend = 0, pinza = null;
@@ -5301,11 +5302,12 @@ const TALLER_TZ = (() => {
   // «¿Cuántas repeticiones?»: en un papel, un mosaico justo de n × n o «Llenar el papel»; en un marco, cuántas a lo ancho (las de alto
   // salen del marco). Cada opción lleva su dibujo y lo que mide la pieza. Las estrellas sueltas no se repiten: no sale.
   const repPieza = (pat, R) => { const L = ladosPieza(pat).map(l => l * R), n = v => nCm(+v.toFixed(1)); return COL.sinRadio ? (L.length > 1 ? `${n(L[0])} × ${n(L[L.length - 1])} cm` : `${n(L[0])} cm`) : tx(`radio ${n(R)} cm`, `radius ${n(R)} cm`); };
-  const medidasTam = (pat, t) => { const st = PP(pat.id), a = st.tam, r = st.radioMos; st.tam = t; delete st.radioMos; try { return medidasPieza(pat); } finally { if (a) st.tam = a; else delete st.tam; if (r != null) st.radioMos = r; } };
+  // Hace algo como si el tamaño elegido fuera otro (para dibujar las opciones), sin guardarlo
+  const conTam = (pat, t, hacer) => { const st = PP(pat.id), a = st.tam, r = st.radioMos; st.tam = t; delete st.radioMos; try { return hacer(); } finally { if (a) st.tam = a; else delete st.tam; if (r != null) st.radioMos = r; } };
   const REP_MINI = new Map();
   const repGuarda = (k, f) => { if (REP_MINI.has(k)) return REP_MINI.get(k); if (REP_MINI.size > 80) REP_MINI.clear(); const v = f(); REP_MINI.set(k, v); return v; };
   function miniPapel(pat, M) {
-    return repGuarda(JSON.stringify([pat.id, giroDe(pat), M.w, M.h, M.m, M.R, M.t.modo === 'mos' ? M.t.v : 0, M.obra ? [M.corte, M.corte.forma, M.obra.c0, M.obra.marco, M.obra.rot] : 0, papelDe(pat), lineaDe(pat)]), () => {
+    return repGuarda(JSON.stringify([pat.id, giroDe(pat), M.w, M.h, M.m, M.R, M.t.modo === 'mos' ? [M.t.v, M.t.f] : 0, M.obra ? [M.corte, M.corte.forma, M.obra.c0, M.obra.marco, M.obra.rot] : 0, papelDe(pat), lineaDe(pat)]), () => {
       const T = mosaicoPapel(pat, M, M.R), g = Math.max(M.w, M.h) / 110;
       return `<svg viewBox="0 0 ${M.w} ${M.h}" aria-hidden="true"><rect width="${M.w}" height="${M.h}" fill="${PAPELES_COL[papelDe(pat)][2]}"/><path d="${T.tinta.map(([a, b]) => `M${a.x.toFixed(2)} ${a.y.toFixed(2)}L${b.x.toFixed(2)} ${b.y.toFixed(2)}`).join('')}" fill="none" stroke="${LINEAS_COL[lineaDe(pat)][2]}" stroke-width="${(M.obra ? g * .7 : g).toFixed(3)}" stroke-linecap="round"/>${(T.marco || []).length ? `<path d="${T.marco.map(([a, b, c, d]) => `M${a.toFixed(2)} ${b.toFixed(2)}L${c.toFixed(2)} ${d.toFixed(2)}`).join('')}" fill="none" stroke="${LINEAS_COL[lineaDe(pat)][2]}" stroke-width="${(g * 1.3).toFixed(3)}"/>` : ''}</svg>`;
     });
@@ -5346,8 +5348,9 @@ const TALLER_TZ = (() => {
     const poner = (b, dib, tit, pie) => { const d = b.querySelector('.rep-dib'); if (d.innerHTML !== dib) d.innerHTML = dib; b.querySelector('b').textContent = tit; b.querySelector('small').textContent = pie; b.removeAttribute('aria-label'); };
     if (!planObra(pat)) {
       if (!$('pn')) return; const M = medidasPieza(pat), mos = M.t.modo === 'mos'; if (!M.ok) return;
-      $('pn').querySelectorAll('[data-n]').forEach(b => { const n = +b.dataset.n, X = medidasTam(pat, { modo: 'mos', v: n }); poner(b, miniPapel(pat, X), `${n} × ${n}`, repPieza(pat, X.R)); });
-      const F = mos ? medidasTam(pat, { modo: 'columnas', v: nDe(M.t) }) : M; poner($('rep-llenar'), miniPapel(pat, F), tx('Llenar el papel', 'Fill the sheet'), repPieza(pat, F.R));
+      $('pn').querySelectorAll('[data-n]').forEach(b => { const n = +b.dataset.n, t = mos && nDe(M.t) === n ? M.t : { modo: 'mos', v: n, f: 1 };
+        conTam(pat, t, () => { const X = medidasPieza(pat); poner(b, miniPapel(pat, X), `${n} × ${filasRap(pat, n)}`, repPieza(pat, X.R)); }); });
+      const F = mos ? conTam(pat, { modo: 'columnas', v: nDe(M.t) }, () => medidasPieza(pat)) : M; poner($('rep-llenar'), miniPapel(pat, F), tx('Llenar el papel', 'Fill the sheet'), repPieza(pat, F.R));
       return;
     }
     const o = obraSt(pat), N = [1, 2, 3, 4]; if (+o.n > 4) N.push(+o.n);

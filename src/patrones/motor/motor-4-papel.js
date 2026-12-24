@@ -70,7 +70,7 @@
   // Mosaico de n × n piezas (las mismas que en Teselar), en radios y ya girado: tinta, bordes y su caja
   const BLQ = {};
   function bloqueNxN(pat, n) {
-    const g = giroDe(pat), k = pat.id + '|' + n + '|' + g; if (BLQ[k]) return BLQ[k];
+    const g = giroDe(pat), k = pat.id + '|' + n + '|' + filasRap(pat, n) + '|' + g; if (BLQ[k]) return BLQ[k];
     const { lista } = piezasMosaico(pat, n, filasRap(pat, n)), B = CARAS.bordes(pat), Mc = CARAS.copias(pat), base = CARAS.tintaDe(pat), tinta = [], bordes = [], pts = [];
     lista.forEach(t => {
       const mueve = q => girar(GEO.add(CARAS.aplica(Mc[t.k], q), t.d), g);
@@ -730,7 +730,7 @@
     };
     $('pt').onclick = e => { const b = e.target.closest('button'); if (!b) return; const M = medidas(pat); ponerTam(b.dataset.v, valorEn(b.dataset.v, M)); campoTam(); pintar(); };
     $('pv').oninput = e => { const v = parseFloat(String(e.target.value).replace(',', '.')); if (!isNaN(v) && v > 0) { ponerTam(medidas(pat).t.modo, v); pintar(); } };
-    $('pn').onclick = e => { const b = e.target.closest('[data-n]'); if (!b) return; ponerTam('mos', +b.dataset.n); que = st.plantilla = 'mosaico'; guardar(); campoTam(); pintar(); };
+    $('pn').onclick = e => { const b = e.target.closest('[data-n]'); if (!b) return; ponerTam('mos', +b.dataset.n); st.tam.f = 1; que = st.plantilla = 'mosaico'; guardar(); campoTam(); pintar(); };
     // 5.7 · Zoom dinámico: un deslizador (y pellizcar la vista) cambia el tamaño de la pieza poco a poco, de la más pequeña
     // razonable a la más grande que cabe entera; guarda el tamaño por el radio (o por el lado, en los alicatados)
     let zoomPend = 0, pinza = null;

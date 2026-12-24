@@ -17,10 +17,14 @@ const num = s => +String(s).replace(',', '.');
     ok(await p.getAttribute('#rep-llenar', 'aria-pressed') === 'true' && await p.$$eval('#pn [aria-pressed="true"]', x => x.length) === 0, `${id}: de partida, el papel lleno, como hasta ahora`);
     await p.click('#pn [data-n="3"]'); await p.waitForTimeout(300); let s = await guardado(p, k, id);
     ok(s.tam.modo === 'mos' && s.tam.v === 3 && await p.getAttribute('#rep-llenar', 'aria-pressed') === 'false' && await p.isHidden('#rep-ancho') && /Mosaico de 3 × 3/.test(await p.textContent('#pt-txt')), `${id}: 3 × 3 se guarda y se marca`);
+    ok(/\(9 piezas\)/.test(await p.textContent('#pt-txt')), `${id}: 3 × 3 son nueve piezas (antes, 15 en Hexágonos y triángulos)`);
     await p.click('#rep-llenar'); await p.waitForTimeout(300); ok(await p.textContent('#rep-n') === '3' && await p.getAttribute('#rep-llenar', 'aria-pressed') === 'true', `${id}: «Llenar el papel» conserva las tres a lo ancho`);
     await p.click('#rep-mas'); await p.waitForTimeout(200); const n4 = await p.textContent('#rep-n'); await p.click('#rep-menos'); await p.click('#rep-menos'); await p.waitForTimeout(300); ok(n4 === '4' && await p.textContent('#rep-n') === '2', `${id}: «−» y «+» van de una en una (4 → 2)`);
     ok(await cabe(p), `${id}: nada se sale`);
   }
+  // Un dibujo guardado antes de la 7.2 no cambia: conserva sus filas, y el botón lo dice
+  await p.evaluate(() => { const s = JSON.parse(localStorage.getItem('alicatados-v1')); s.p.toledanos.tam = { modo: 'mos', v: 3 }; localStorage.setItem('alicatados-v1', JSON.stringify(s)); }); await p.ir('alicatados.html#e/toledanos/proyecto');
+  ok(/\(15 piezas\)/.test(await p.textContent('#pt-txt')) && /3 × 5/.test(await p.textContent('#pn [data-n="3"]')), 'Un 3 × 3 de antes sigue con sus 15 piezas, y pone 3 × 5');
   // Al cambiar el papel, las medidas de cada opción se ponen al día
   await p.ir('alicatados.html#e/zaguan/proyecto'); const a4 = await p.textContent('#pn [data-n="1"] small'); await p.click('#pp [data-v="A3"]'); await p.waitForTimeout(400); const a3 = await p.textContent('#pn [data-n="1"] small'); ok(num(a3.split(' ')[0]) > num(a4.split(' ')[0]), `Con A3 la pieza de 1 × 1 crece (${a4} → ${a3})`);
   await p.click('#pie-sig'); await p.waitForTimeout(700); ok(/\/trazar$/.test(p.url()), '«Empezar a trazar» lleva a Trazar');

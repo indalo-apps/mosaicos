@@ -6,6 +6,7 @@
    Ajustes › Ver novedades): la carga src/js/nov.js. */
 self.NOV_LISTAS=(function(){
   const NOVEDADES_EN=[
+    ["7.2.1",["🪢 Interlace in a frame and in Paint: in Green and blue straps (Damas 36), the corners where three straps cross are properly woven, with no spikes or broken edges, just as on the sheet","🎨 Paint: in Green and blue straps, the blue strap no longer turns green where it passes over the green one","🖼 In a frame: only the frame that really sets the size of your sheet is marked"]],
     ["7.2",["📐 A simpler Start: first the size (a sheet or a frame), then how many repeats: 1 × 1, 2 × 2, 3 × 3, 4 × 4 or fill the sheet, each with its drawing and the size of the piece","🖼 In a frame: it applies as soon as you choose it, and the repeats fit it. No more four separate steps","🎛 Everything else (tilework or interlace, colours, margin, exact size, border) is already set, in «Adjust»"]],
     ["7.1.2",["🖼 An artwork to hang: tapping «Tilework» or «Interlace» in Start now changes the artwork view at once (before, it did not change)","📐 The crosses A, B, C and D no longer appear in the artwork view: they are in «Control measurements», in their own drawing and with the distances to measure"]],
     ["7.1.1",["🔄 Sync: if you paint different drawings on your iPhone and iPad, none of them is lost any more","💾 Backup: what you restore stays (sync no longer undoes it) and the file does not carry your sync access","🪟 With two windows of the same collection open, one no longer erases the other’s work"]],
@@ -201,6 +202,7 @@ self.NOV_LISTAS=(function(){
     ["1.1",["📲 Installs on your phone like an app","📶 Works offline","🔄 Updates itself"]],
   ];
   const NOVEDADES_ES=[
+    ["7.2.1",["🪢 Lazo en un marco y en Pintar: en Cintas verdes y azules (Damas 36), las esquinas donde se cruzan tres cintas salen bien tejidas, sin picos ni bordes a medias, igual que en la hoja","🎨 Pintar: en Cintas verdes y azules, la cinta azul ya no se vuelve verde al pasar por encima de la verde","🖼 En un marco: solo sale marcado el marco que de verdad da la medida de tu hoja"]],
     ["7.2",["📐 Empezar, más sencillo: primero el tamaño (un papel o un marco) y después cuántas repeticiones: 1 × 1, 2 × 2, 3 × 3, 4 × 4 o llenar el papel, cada una con su dibujo y lo que mide la pieza","🖼 En un marco: vale en cuanto lo eliges, y las repeticiones salen a su medida. Ya no hay cuatro pasos aparte","🎛 Lo demás (alicatado o lazo, colores, margen, tamaño exacto, cenefa) ya está puesto, en «Ajustar»"]],
     ["7.1.2",["🖼 Una obra para colgar: al pulsar «Alicatado» o «Lazo» en Empezar, la vista de la obra cambia en seguida (antes no cambiaba)","📐 Las cruces A, B, C y D ya no salen en la vista de la obra: están en «Medidas de control», en su propio dibujo y con las distancias que hay que medir"]],
     ["7.1.1",["🔄 Sincronizar: si pintas dibujos distintos en el iPhone y en el iPad, ya no se pierde ninguno","💾 Copia de seguridad: lo que recuperas se queda (la sincronización ya no lo deshace) y el archivo no lleva tu acceso a la sincronización","🪟 Con dos ventanas abiertas de la misma colección, una ya no borra lo de la otra"]],

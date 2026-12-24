@@ -623,12 +623,16 @@
   }
   // Pone un valor en un campo; en un menú que no lo tiene, lo añade
   function ponerCampo(id, v) { const i = $(id); if (!i) return; if (i.tagName === 'SELECT' && ![...i.options].some(x => x.value === String(v))) i.add(new Option(String(v).replace('.', ','), String(v)), [...i.options].find(x => +x.value > +v) || null); i.value = String(v); }
-  let verPropuestas = null;
+  let verPropuestas = null, soltarMarco = null;
   function marcoIkea(pat, modo, o) {
     const sl = suelto(pat), sel = o.mkSel || (o.mkSel = o.mk ? Object.assign({}, o.mk) : {}), GR = ['mk-t', 'mk-t2', 'mk-t3'];
     const num = id => parseFloat(String($(id).value).replace(',', '.'));
     if (sel.t === 'otro') { $('mr-w').value = sel.w || ''; $('mr-h').value = sel.h || ''; }
     let K = null, P = [];
+    // 7.2.1 · En Empezar solo se marca el marco que de verdad da la hoja. Quedaba marcado uno elegido antes de la 7.2 (sin tocar «Usar esta») o
+    // seguido de otra hoja en «Ajustar»: 20 × 25 marcado y la hoja, un A3
+    const soltarMk = () => { const q = mkDatos(sel), G = obraGeo(pat); if (modo !== 'proyecto' || !q || (Math.abs(q.W - G.W) < 0.06 && Math.abs(q.H - G.H) < 0.06)) return false; for (const k of Object.keys(sel)) delete sel[k]; guardar(); return true; };
+    soltarMk(); soltarMarco = () => { if (soltarMk()) pintarMk(); };
     const pintarMk = previo => {   // previo: después viene «aplicar», que lo vuelve a pintar
       GR.forEach(g => $(g).querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === sel.t))));
       const m = MARCOS_IKEA.find(x => x[0] === sel.t), conPas = !!(m && m[3]);
@@ -1035,7 +1039,7 @@ ${pro ? PASOS : FIN}
         $('ob-pasos').innerHTML = renumEt(L.map(([a, b, c]) => `<li><b>${a}:</b> <span>${esc(b)}</span>${c ? ` <span>${esc(c)}</span>` : ''}</li>`).join(''));
       }
     }
-    const cambiar = (k, v) => { if (k === 'n' && po && !(v >= 1)) { v = 1; if ($('ob-n')) $('ob-n').value = '1'; } if (k === 'hojas' || k === 'hoja') v = +v; if (k === 'hojas') o.hoja = 0; o[k] = v; guardar(); pintar(); };
+    const cambiar = (k, v) => { if (k === 'n' && po && !(v >= 1)) { v = 1; if ($('ob-n')) $('ob-n').value = '1'; } if (k === 'hojas' || k === 'hoja') v = +v; if (k === 'hojas') o.hoja = 0; o[k] = v; guardar(); pintar(); if (soltarMarco && ['p', 'o', 'w', 'h'].includes(k)) soltarMarco(); };
     if ($('ob-medio')) { $('ob-medio').checked = !!o.medio; $('ob-medio').onchange = e => cambiar('medio', e.target.checked); }
     if ($('ob-r')) { $('ob-r').value = o.r > 0 ? String(o.r) : ''; $('ob-r').onchange = e => { const v = parseFloat(String(e.target.value).replace(',', '.')); if (v > 0) cambiar('r', Math.min(60, v)); }; }
     if ($('ob-plan')) $('ob-plan').onclick = () => abrirPlanObra(pat);
@@ -1044,7 +1048,7 @@ ${pro ? PASOS : FIN}
     [['ob-p', 'p'], ['ob-o', 'o'], ['ob-corte', 'corte'], ['ob-centro', 'centro'], ['ob-marco', 'marco'], ['ob-forma', 'forma'], ['ob-comp', 'comp'], ['ob-rot', 'rot'], ['ob-pauta', 'pauta'], ['ob-cmp', 'cmp'], ['ob-hojas', 'hojas'], ['ob-hoja', 'hoja']].forEach(([id, k]) => { if ($(id)) $(id).onclick = e => { const b = e.target.closest('button'); if (b) cambiar(k, b.dataset.v); }; });
     if ($('ob-rottxt')) { $('ob-rottxt').value = o.rotTxt || ''; $('ob-rottxt').oninput = e => cambiar('rotTxt', e.target.value.slice(0, 80)); }
     [['ob-w', 'w'], ['ob-h', 'h'], ['ob-aire', 'aire'], ['ob-n', 'n'], ['ob-roth', 'rotH']].forEach(([id, k]) => { const i = $(id); if (!i) return; if (i.tagName === 'SELECT' && ![...i.options].some(op => op.value === String(o[k]))) { const op = new Option(id === 'ob-aire' ? String(o[k]).replace('.', ',') + ' cm' : String(o[k]), String(o[k])); const sig = [...i.options].find(x => +x.value > +o[k]); i.add(op, sig || null); }  /* 3.28: un valor guardado que no está en el menú se añade en su sitio */ i.value = String(o[k]); i.onchange = () => { const v = parseFloat(String(i.value).replace(',', '.')); if (isFinite(v) && v >= 0) cambiar(k, v); else i.value = String(o[k]); }; });
-    if ($('mr-tarj')) marcoIkea(pat, modo, o);
+    soltarMarco = null; if ($('mr-tarj')) marcoIkea(pat, modo, o);
     // 3.86 · La obra terminada en PDF, para pintarla a la acuarela: solo las líneas finales de la obra (vectoriales), cortadas y con su marco,
     // en una página del tamaño de la hoja y sin nada más (ni título, ni regla, ni pie, ni borde de la hoja). El tono de la línea, el de la
     // lámina para pintar de «4 · Calcar» (gris por defecto, negra o suave). Está en «6 · Obra» y en «1 · Empezar» (plan de obra).

@@ -1959,14 +1959,16 @@ const TALLER_TZ = (() => {
       // Entrelazado (3.8): en cada cruce se vuelve a dibujar un trozo de la cinta que pasa por encima, con su contorno
       let puentes = '';
       if (pat.cruces && pat.cruces.length) {
-        // 3.38 · Un solo trazo por color y grosor (antes un <line> por cruce: decenas de miles en una obra grande)
-        const Wt = pat.cinta.w + 2 * pat.cinta.o, kk = pat.cinta.k || 1, trazos = new Map(), ln = (p, d, l, col, w) => { const k = col + '|' + f(w); if (!trazos.has(k)) trazos.set(k, []); trazos.get(k).push(`M${f(p.x - d.x * l)} ${f(-(p.y - d.y * l))}L${f(p.x + d.x * l)} ${f(-(p.y + d.y * l))}`); return ''; };
-        for (const d of D) for (const c of pat.cruces) {
+        // 7.2.1 · Los mismos cruces que en la hoja y en la Cricut (zonasCruce, motor-4): primero las zonas, cada una de su color, y encima los
+        // bordes. Antes, un trazo recto algo más largo que el cruce: en las esquinas de Damas 36 quedaban picos y bordes a medias.
+        // 3.38 · Un solo trazo por color (antes un <line> por cruce: decenas de miles en una obra grande)
+        const capas = new Map(), pon = (k, Q, d) => { if (!capas.has(k)) capas.set(k, []); capas.get(k).push('M' + Q.map(q => f(q.x + d.x) + ' ' + f(-(q.y + d.y))).join('L') + 'Z'); }, bordes = [];
+        for (const d of D) for (const c of zonasCruce(pat)) {
           const p = GEO.add(c.p, d); if (!cajaVe([p.x, p.x, p.y, p.y], hv + padC)) continue;
-          const l = (Wt / c.sn + Wt * Math.sqrt(Math.max(0, 1 - c.sn * c.sn)) / c.sn + 0.02 * kk) / 2;
-          puentes += (pat.cinta.o ? ln(p, c.d, l, out, Wt) : '') + ln(p, c.d, l + 0.03 * kk, ribDe(c.c), pat.cinta.w);
+          for (const Q of c.zona) pon(ribDe(c.c), Q, d);
+          for (const Q of c.bordes) bordes.push('M' + Q.map(q => f(q.x + d.x) + ' ' + f(-(q.y + d.y))).join('L') + 'Z');
         }
-        puentes = [...trazos].map(([k, v]) => { const [col, w] = k.split('|'); return `<path class="puente" d="${v.join('')}" fill="none" stroke="${col}" stroke-width="${w}"/>`; }).join('');
+        puentes = [...capas].map(([col, v]) => `<path class="puente" d="${v.join('')}" fill="${col}"/>`).join('') + (bordes.length ? `<path class="puente" d="${bordes.join('')}" fill="${out}"/>` : '');
       }
       return fondo + fin(gGiro(g, o + (pat.cinta.o ? `<g class="cinta-g" style="--d-tinta:${out};--cw:${f(pat.cinta.w + 2 * pat.cinta.o)}">${m}</g>` : '') + (varias ? [-1, ...tipos.map((_, k) => k)].map(k => `<g class="cinta-g" style="--d-tinta:${ribDe(k)};--cw:${f(pat.cinta.w)}">${mDe(k)}</g>`).join('') : `<g class="cinta-g" style="--d-tinta:${rib};--cw:${f(pat.cinta.w)}">${m}</g>`) + (puentes ? `<g class="puentes" pointer-events="none">${puentes}</g>` : '')));
     }
@@ -4350,15 +4352,15 @@ const TALLER_TZ = (() => {
   const crucesCache = new WeakMap();
   function crucesCinta(pat) {
     if (crucesCache.has(pat)) return crucesCache.get(pat);
-    const T = (pat.pasos[0] && pat.pasos[0].tinta || []).flatMap(e => CARAS.segsDe(e)), { v1, v2 } = pat.rep, W = pat.cinta ? pat.cinta.w + 2 * (pat.cinta.o || 0) : 0;
+    const T = (pat.pasos[0] && pat.pasos[0].tinta || []).flatMap(e => CARAS.segsDe(e).map(([a, b]) => [a, b, e.ct])), { v1, v2 } = pat.rep, W = pat.cinta ? pat.cinta.w + 2 * (pat.cinta.o || 0) : 0;
     const desp = (i, j) => GEO.add(GEO.mul(v1, i), GEO.mul(v2, j));
-    const C = pat.cruces.map(c => { let mejor = null;
-      for (const [a0, b0] of T) for (const i of [-1, 0, 1]) for (const j of [-1, 0, 1]) {
+    const C = pat.cruces.map(c => { let mejor = null, propia = null;
+      for (const [a0, b0, ct] of T) for (const i of [-1, 0, 1]) for (const j of [-1, 0, 1]) {
         const dd = desp(i, j), a = GEO.add(a0, dd), u = GEO.sub(GEO.add(b0, dd), a), L = GEO.len(u); if (!(L > 1e-9)) continue;
         const r = GEO.sub(c.p, a), t = GEO.dot(r, u) / (L * L); if (Math.abs(GEO.crs(u, r)) / L > 1e-4 || t < -1e-4 || t > 1 + 1e-4) continue;
-        const v = GEO.mul(u, 1 / L), sv = Math.abs(GEO.crs(v, c.d)); if (sv > 0.05 && (!mejor || sv > mejor.s)) mejor = { v, s: sv };
+        const v = GEO.mul(u, 1 / L), sv = Math.abs(GEO.crs(v, c.d)); if (sv < 0.01) propia = { ct }; if (sv > 0.05 && (!mejor || sv > mejor.s)) mejor = { v, s: sv, ct };
       }
-      return { p: c.p, d: c.d, v: mejor && mejor.v, sn: c.sn };
+      return { p: c.p, d: c.d, v: mejor && mejor.v, sn: c.sn, c: propia ? propia.ct : c.c, cv: mejor && mejor.ct };   // c, cv: el color de la de encima y el de la de abajo. 7.2.1: el de su propia línea (el que venía con el cruce, c.c, era a veces el de la otra: en Pintar, la cinta azul se volvía verde al pasar por encima)
     });
     if (W > 0) {
       // la recta de una cinta, como clave: su ángulo (entre 0 y π) y su distancia al origen
@@ -4377,12 +4379,35 @@ const TALLER_TZ = (() => {
             if (new Set(e.flatMap(q => [q.a, q.b])).size !== 3) continue;
             const sig = new Map(e.map(q => [q.a, q.b])); if (sig.size !== 3) continue;   // cada cinta va por encima de una distinta: un círculo
             const m = e.reduce((m, q) => (C[q.k].sn > C[m.k].sn + 1e-9 || (Math.abs(C[q.k].sn - C[m.k].sn) <= 1e-9 && q.k < m.k)) ? q : m);
-            const c = C[m.k]; C[m.k] = { ...c, d: c.v, v: c.d }; cambio = true;
+            const c = C[m.k]; C[m.k] = { ...c, d: c.v, v: c.d, c: c.cv, cv: c.c }; cambio = true;
           }
         }
       }
     }
     crucesCache.set(pat, C); return C;
+  }
+  // 7.2.1 · Lo que se pinta en cada cruce (svgColor: Pintar, la obra y sus imágenes), en las unidades del patrón: la zona justa donde se pisan
+  // las dos cintas y los dos bordes de la de encima, sin lo que tapa otro cruce que pase por encima de ella. Así sale igual que la hoja aunque
+  // las cintas se tapen en círculo (el molinillo de las esquinas de Damas 36), que por capas no se puede pintar.
+  const zonasCache = new WeakMap();
+  function zonasCruce(pat) {
+    if (zonasCache.has(pat)) return zonasCache.get(pat);
+    const C = crucesCinta(pat), { v1, v2 } = pat.rep, o = pat.cinta.o || 0, w = pat.cinta.w, W = w + 2 * o, P = GEO.P, sum = GEO.add, por = GEO.mul;
+    const pol = (c, h0, h1, mas) => { const v = c.v || P(-c.d.y, c.d.x), sn = GEO.crs(c.d, v), S = (W / 2 + mas) / Math.abs(sn), q = (s, h) => sum(c.p, sum(por(c.d, s * S), por(v, h / sn))); return [q(-1, h0), q(1, h0), q(1, h1), q(-1, h1)]; };
+    // Un polígono convexo menos otro convexo: los trozos convexos que quedan
+    const menos = (A, K) => { let ar = 0; K.forEach((p, i) => { ar += GEO.crs(p, K[(i + 1) % K.length]); }); const k = ar < 0 ? [...K].reverse() : K, out = []; let R = A;
+      const parte = (Q, a, b, sg) => { const O = [], h = q => sg * GEO.crs(GEO.sub(b, a), GEO.sub(q, a)); Q.forEach((p, i) => { const q = Q[(i + 1) % Q.length], x = h(p), y = h(q); if (x >= 0) O.push(p); if ((x > 0 && y < 0) || (x < 0 && y > 0)) O.push(sum(p, por(GEO.sub(q, p), x / (x - y)))); }); return O; };
+      const area = Q => Math.abs(Q.reduce((s, p, i) => s + GEO.crs(p, Q[(i + 1) % Q.length]), 0)) / 2;
+      for (let i = 0; i < k.length && R.length > 2; i++) { const a = k[i], b = k[(i + 1) % k.length], F = parte(R, a, b, -1); if (F.length > 2 && area(F) > 1e-9) out.push(F); R = parte(R, a, b, 1); }
+      return R.length > 2 && area(R) > 1e-9 ? out : [A]; };
+    const L = [-1, 0, 1].flatMap(i => [-1, 0, 1].flatMap(j => C.filter(c => c.v).map(c => ({ ...c, p: sum(c.p, sum(por(v1, i), por(v2, j))) }))));
+    const Z = C.map(c => {
+      // los cruces donde otra cinta pasa por encima de la que aquí va encima
+      const enc = L.filter(x => GEO.dist(x.p, c.p) < 6 * W && GEO.dist(x.p, c.p) > 1e-6 && Math.abs(GEO.crs(x.v, c.d)) < 1e-4 && Math.abs(GEO.crs(c.d, GEO.sub(x.p, c.p))) < 1e-4);
+      const quita = (Q, mas) => enc.reduce((T, x) => T.flatMap(q => menos(q, pol(x, -W / 2 - mas, W / 2 + mas, mas))), [Q]), e = W * 0.006;
+      return { p: c.p, c: c.c, zona: quita(pol(c, -W / 2, W / 2, e), -e), bordes: o ? [pol(c, -W / 2, -w / 2, e), pol(c, w / 2, W / 2, e)].flatMap(b => quita(b, 0)) : [] };
+    });
+    zonasCache.set(pat, Z); return Z;
   }
   // 7.0.1 · Los tramos que se pisan sobre la misma recta se juntan en uno (dos puentes seguidos cuando dos cruces se tocan: la Cricut
   // pasaba dos veces por el mismo sitio). Los que solo se tocan por un extremo se dejan como están.
@@ -6067,12 +6092,16 @@ const TALLER_TZ = (() => {
   }
   // Pone un valor en un campo; en un menú que no lo tiene, lo añade
   function ponerCampo(id, v) { const i = $(id); if (!i) return; if (i.tagName === 'SELECT' && ![...i.options].some(x => x.value === String(v))) i.add(new Option(String(v).replace('.', ','), String(v)), [...i.options].find(x => +x.value > +v) || null); i.value = String(v); }
-  let verPropuestas = null;
+  let verPropuestas = null, soltarMarco = null;
   function marcoIkea(pat, modo, o) {
     const sl = suelto(pat), sel = o.mkSel || (o.mkSel = o.mk ? Object.assign({}, o.mk) : {}), GR = ['mk-t', 'mk-t2', 'mk-t3'];
     const num = id => parseFloat(String($(id).value).replace(',', '.'));
     if (sel.t === 'otro') { $('mr-w').value = sel.w || ''; $('mr-h').value = sel.h || ''; }
     let K = null, P = [];
+    // 7.2.1 · En Empezar solo se marca el marco que de verdad da la hoja. Quedaba marcado uno elegido antes de la 7.2 (sin tocar «Usar esta») o
+    // seguido de otra hoja en «Ajustar»: 20 × 25 marcado y la hoja, un A3
+    const soltarMk = () => { const q = mkDatos(sel), G = obraGeo(pat); if (modo !== 'proyecto' || !q || (Math.abs(q.W - G.W) < 0.06 && Math.abs(q.H - G.H) < 0.06)) return false; for (const k of Object.keys(sel)) delete sel[k]; guardar(); return true; };
+    soltarMk(); soltarMarco = () => { if (soltarMk()) pintarMk(); };
     const pintarMk = previo => {   // previo: después viene «aplicar», que lo vuelve a pintar
       GR.forEach(g => $(g).querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === sel.t))));
       const m = MARCOS_IKEA.find(x => x[0] === sel.t), conPas = !!(m && m[3]);
@@ -6479,7 +6508,7 @@ ${pro ? PASOS : FIN}
         $('ob-pasos').innerHTML = renumEt(L.map(([a, b, c]) => `<li><b>${a}:</b> <span>${esc(b)}</span>${c ? ` <span>${esc(c)}</span>` : ''}</li>`).join(''));
       }
     }
-    const cambiar = (k, v) => { if (k === 'n' && po && !(v >= 1)) { v = 1; if ($('ob-n')) $('ob-n').value = '1'; } if (k === 'hojas' || k === 'hoja') v = +v; if (k === 'hojas') o.hoja = 0; o[k] = v; guardar(); pintar(); };
+    const cambiar = (k, v) => { if (k === 'n' && po && !(v >= 1)) { v = 1; if ($('ob-n')) $('ob-n').value = '1'; } if (k === 'hojas' || k === 'hoja') v = +v; if (k === 'hojas') o.hoja = 0; o[k] = v; guardar(); pintar(); if (soltarMarco && ['p', 'o', 'w', 'h'].includes(k)) soltarMarco(); };
     if ($('ob-medio')) { $('ob-medio').checked = !!o.medio; $('ob-medio').onchange = e => cambiar('medio', e.target.checked); }
     if ($('ob-r')) { $('ob-r').value = o.r > 0 ? String(o.r) : ''; $('ob-r').onchange = e => { const v = parseFloat(String(e.target.value).replace(',', '.')); if (v > 0) cambiar('r', Math.min(60, v)); }; }
     if ($('ob-plan')) $('ob-plan').onclick = () => abrirPlanObra(pat);
@@ -6488,7 +6517,7 @@ ${pro ? PASOS : FIN}
     [['ob-p', 'p'], ['ob-o', 'o'], ['ob-corte', 'corte'], ['ob-centro', 'centro'], ['ob-marco', 'marco'], ['ob-forma', 'forma'], ['ob-comp', 'comp'], ['ob-rot', 'rot'], ['ob-pauta', 'pauta'], ['ob-cmp', 'cmp'], ['ob-hojas', 'hojas'], ['ob-hoja', 'hoja']].forEach(([id, k]) => { if ($(id)) $(id).onclick = e => { const b = e.target.closest('button'); if (b) cambiar(k, b.dataset.v); }; });
     if ($('ob-rottxt')) { $('ob-rottxt').value = o.rotTxt || ''; $('ob-rottxt').oninput = e => cambiar('rotTxt', e.target.value.slice(0, 80)); }
     [['ob-w', 'w'], ['ob-h', 'h'], ['ob-aire', 'aire'], ['ob-n', 'n'], ['ob-roth', 'rotH']].forEach(([id, k]) => { const i = $(id); if (!i) return; if (i.tagName === 'SELECT' && ![...i.options].some(op => op.value === String(o[k]))) { const op = new Option(id === 'ob-aire' ? String(o[k]).replace('.', ',') + ' cm' : String(o[k]), String(o[k])); const sig = [...i.options].find(x => +x.value > +o[k]); i.add(op, sig || null); }  /* 3.28: un valor guardado que no está en el menú se añade en su sitio */ i.value = String(o[k]); i.onchange = () => { const v = parseFloat(String(i.value).replace(',', '.')); if (isFinite(v) && v >= 0) cambiar(k, v); else i.value = String(o[k]); }; });
-    if ($('mr-tarj')) marcoIkea(pat, modo, o);
+    soltarMarco = null; if ($('mr-tarj')) marcoIkea(pat, modo, o);
     // 3.86 · La obra terminada en PDF, para pintarla a la acuarela: solo las líneas finales de la obra (vectoriales), cortadas y con su marco,
     // en una página del tamaño de la hoja y sin nada más (ni título, ni regla, ni pie, ni borde de la hoja). El tono de la línea, el de la
     // lámina para pintar de «4 · Calcar» (gris por defecto, negra o suave). Está en «6 · Obra» y en «1 · Empezar» (plan de obra).

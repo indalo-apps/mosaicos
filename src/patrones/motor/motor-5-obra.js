@@ -461,9 +461,8 @@
   function proyecto(pat) {
     const ob = planObra(pat);
     if (ob) obra(pat, 'proyecto'); else papel(pat, 'proyecto');
-    ($('etapa').querySelector('.panel') || $('etapa')).insertAdjacentHTML('afterbegin', `<section class="tarj" id="plan-tarj"><h2 style="margin-top:0">¿Qué vas a hacer?</h2>
-            <div class="ops" role="group" aria-label="Qué vas a hacer" id="plan"><button data-v="pieza" aria-pressed="${!ob}">Una pieza para aprender</button><button data-v="obra" aria-pressed="${ob}">Una obra para colgar</button></div>
-            <p class="muted" style="margin:8px 0 0">${ob ? tx('Decide aquí la hoja, el corte y el marco antes de trazar. Las demás etapas usarán estas medidas. Arriba, en cada etapa, verás los pasos de la obra que tocan en ella; la última etapa, «Enmarcar», ayuda a enmarcarla y exponerla.', 'Choose the sheet, cut and frame here before drawing. The other stages will use these measurements. At the top of each stage you’ll see the steps of the work that belong to it; the last stage, «Frame», helps you frame and display it.') : tx('Para practicar, elige el papel y el tamaño de la pieza. Si quieres hacer un cuadro, elige «Una obra para colgar» antes de trazar y prepara aquí sus medidas.', 'To practise, choose the paper and the piece size. To make a framed work, choose «An artwork to hang» before drawing and set its measurements here.')}</p>
+    ($('etapa').querySelector('.panel') || $('etapa')).insertAdjacentHTML('afterbegin', `<section class="tarj" id="plan-tarj"><h2 style="margin-top:0" id="plan-h">${tx('¿De qué tamaño?', 'What size?')}</h2>
+            <div class="ops" role="group" aria-labelledby="plan-h" id="plan"><button data-v="pieza" aria-pressed="${!ob}">${tx('En un papel', 'On a sheet')}</button><button data-v="obra" aria-pressed="${ob}">${tx('En un marco', 'In a frame')}</button></div>
             ${ob ? '<p id="ob-res" style="margin:8px 0 0"></p>' : ''}</section>`);
     $('plan').onclick = e => {
       const b = e.target.closest('button');
@@ -622,6 +621,8 @@
     }
     return out;
   }
+  // Pone un valor en un campo; en un menú que no lo tiene, lo añade
+  function ponerCampo(id, v) { const i = $(id); if (!i) return; if (i.tagName === 'SELECT' && ![...i.options].some(x => x.value === String(v))) i.add(new Option(String(v).replace('.', ','), String(v)), [...i.options].find(x => +x.value > +v) || null); i.value = String(v); }
   function marcoIkea(pat, modo, o) {
     const sl = suelto(pat), sel = o.mkSel || (o.mkSel = o.mk ? Object.assign({}, o.mk) : {}), GR = ['mk-t', 'mk-t2', 'mk-t3'];
     const num = id => parseFloat(String($(id).value).replace(',', '.'));
@@ -633,7 +634,7 @@
       if (sel.t && !sel.pas) sel.pas = conPas ? 'ikea' : 'sin';
       if (sel.pas === 'ikea' && !conPas) sel.pas = 'sin';
       $('mk-otro').hidden = sel.t !== 'otro';
-      K = mkDatos(sel); $('mk-op').hidden = !K;
+      K = mkDatos(sel); $('mk-op').hidden = !K; $('mk-otras').hidden = !K;
       if ($('mr-ver')) $('mr-ver').closest('.ops').hidden = !K && sel.t !== 'otro';
       if (!K) { $('mk-props').innerHTML = ''; return; }
       $('mk-or').hidden = K.cuadrado || sel.t === 'otro';
@@ -650,18 +651,27 @@
         return `<li><img class="ob-mini" alt="${esc(q.nombre)}" src="${obraDato(S, false, true)}"><div><b>${esc(q.nombre)}</b><span>${esc(tamBi(pat, G.R) + rep)}</span><button data-i="${i}"${usada ? ' aria-pressed="true"' : ''}>${esc(usada ? tx('Es la que tienes', 'It’s the one you have') : tx('Usar esta', 'Use this one'))}</button></div></li>`;
       }).join('') : `<li>${esc(tx('Con este marco no sale ninguna obra: elige uno mayor o quita el paspartú.', 'No work fits this frame: choose a bigger one or drop the mat.'))}</li>`;
     };
-    const elegir = (k, v) => { sel[k] = v; if (k === 't') { delete sel.pas; if (v !== 'otro') delete sel.o; } guardar(); pintarMk(); };
+    // 7.2 · En Empezar, el marco vale en cuanto se elige (antes, solo al tocar «Usar esta»): la hoja y el aire salen de él y se conservan la
+    // forma, la cenefa y, si las has elegido tú, las repeticiones
+    const aplicar = () => {
+      if (modo !== 'proyecto' || !K) return; const q = P.find(x => x.ex.forma === o.forma && x.ex.rot === o.rot) || P[0]; if (!q) return;
+      Object.assign(o, { p: 'medida', o: 'v', w: K.W, h: K.H, aire: K.aire, mk: K.mk, medio: true }); delete o.r;
+      if (!sl) { const G = o.nMano && obraGeo(pat); if (!G || !G.ok || G.falta) o.n = q.ex.n; }
+      guardar(); for (const [id, k] of [['ob-w', 'w'], ['ob-h', 'h'], ['ob-aire', 'aire'], ['ob-n', 'n']]) ponerCampo(id, o[k]);
+      if (repintarEmpezar) repintarEmpezar(); pintarMk();
+    };
+    const elegir = (k, v) => { sel[k] = v; if (k === 't') { delete sel.pas; if (v !== 'otro') delete sel.o; } guardar(); pintarMk(); aplicar(); };
     GR.forEach(g => { $(g).onclick = e => { const b = e.target.closest('button'); if (b) elegir('t', b.dataset.v); }; });
     $('mk-o').onclick = e => { const b = e.target.closest('button'); if (b) elegir('o', b.dataset.v); };
     $('mk-pas').onclick = e => { const b = e.target.closest('button'); if (b) elegir('pas', b.dataset.v); };
-    ['mr-w', 'mr-h'].forEach(id => { $(id).oninput = () => { sel.w = num('mr-w'); sel.h = num('mr-h'); guardar(); pintarMk(); }; });
+    ['mr-w', 'mr-h'].forEach(id => { $(id).oninput = () => { sel.w = num('mr-w'); sel.h = num('mr-h'); guardar(); pintarMk(); aplicar(); }; });
     // Usar una propuesta (o un patrón de la lista): la obra toma la hoja, el aire, la forma y las repeticiones, y se vuelve a pintar la página
     const usar = (pid, ex) => {
       const q = PP(pid); q.obra = Object.assign({}, OBRA_DEF, q.obra || {}, ex, { mkSel: Object.assign({}, sel) }); delete q.obra.r; q.plan = 'obra'; guardar();
       if (pid !== pat.id) { location.hash = '#e/' + pid + '/proyecto'; return; }
-      obra(pat, modo); if (modo === 'obra' || modo === 'proyecto') { pestanas(modo, pat); plegar(modo); }   // 3.41: la obra se vuelve a pintar entera: sus pestañas también
+      if (modo === 'proyecto') verEstrella(pat, 'proyecto'); else { obra(pat, modo); if (modo === 'obra') { pestanas(modo, pat); plegar(modo); } }   // 3.41: la obra se vuelve a pintar entera: sus pestañas también
       const v = $('ob-vista'); if (v && v.scrollIntoView) v.scrollIntoView({ block: 'nearest' });
-      if ($('mk-msg')) $('mk-msg').textContent = tx('Hecho: la obra ya tiene esas medidas. Abajo, las medidas para dibujarla.', 'Done: the work now has those measurements. Below, the measurements to draw it.');
+      if ($('mk-msg')) $('mk-msg').textContent = tx('Hecho: la obra ya tiene esas medidas.', 'Done: the work now has those measurements.');
     };
     $('mk-props').onclick = e => { const b = e.target.closest('button[data-i]'); if (b && P[+b.dataset.i]) usar(pat.id, P[+b.dataset.i].ex); };
     if ($('mr-ver')) $('mr-ver').onclick = () => {
@@ -796,7 +806,7 @@
     // 3.37 · «Tu marco»: se elige el marco de IKEA (o se escribe otro) y el paspartú, y la app calcula la hoja y propone varias obras
     const mkB = L => L.map(m => [m[0], m[0].replace('x', ' × ')]);
     const MK = `          <section class="tarj" id="mr-tarj"><h2 style="margin-top:0">🖼 ${tx('Tu marco', 'Your frame')}</h2>
-            <p class="muted" style="margin:0 0 8px">${tx('Elige el marco y la app calcula la hoja, el corte y la pieza, y te propone varias obras. La medida es la del nombre del marco de IKEA: lo que cabe por dentro sin paspartú.', 'Choose the frame and the app works out the sheet, the cut and the piece, and suggests several works. The size is the one in the IKEA frame’s name: what fits inside without the mat.')}</p>
+            <p class="muted" style="margin:0 0 8px">${tx('La medida del nombre del marco de IKEA, en cm: lo que cabe por dentro sin paspartú. La app calcula la hoja.', 'The size in the IKEA frame’s name, in cm: what fits inside without the mat. The app works out the sheet.')}</p>
             <p style="margin:0 0 4px">${tx('Rectangulares', 'Rectangular')}</p>${btn('mk-t', mkB(MARCOS_IKEA.slice(0, 7)), tx('Marcos rectangulares', 'Rectangular frames'))}
             <p style="margin:12px 0 4px">${tx('Cuadrados', 'Square')}</p>${btn('mk-t2', mkB(MARCOS_IKEA.slice(7, 11)), tx('Marcos cuadrados', 'Square frames'))}
             <p style="margin:12px 0 4px">${tx('De varias fotos (sin su paspartú) u otro', 'Multi-photo (without their mat) or another')}</p>${btn('mk-t3', [...mkB(MARCOS_IKEA.slice(11)), ['otro', tx('Otro marco', 'Another frame')]], tx('Otros marcos', 'Other frames'))}
@@ -805,7 +815,8 @@
               <div id="mk-or"><p style="margin:12px 0 4px">${tx('Cómo lo cuelgas', 'How you hang it')}</p>${btn('mk-o', [['v', tx('Vertical', 'Portrait')], ['h', tx('Horizontal', 'Landscape')]], tx('Cómo lo cuelgas', 'How you hang it'))}</div>
               <p style="margin:12px 0 4px">${tx('Paspartú', 'Mat')}</p>${btn('mk-pas', [['ikea', tx('El que trae el marco', 'The one it comes with')], ['sin', tx('Sin paspartú', 'No mat')], ['propio', tx('Uno a medida de 6 cm', 'A custom 6 cm one')]], tx('Paspartú', 'Mat'))}
               <p id="mk-txt" style="margin:8px 0 0"></p>
-              <h3 style="margin:14px 0 6px;font-size:1rem">${tx('Elige tu obra', 'Choose your work')}</h3>
+            </div>
+            <div id="mk-otras" hidden><h3 style="margin:14px 0 6px;font-size:1rem">${pro ? tx('Otras obras para este marco', 'Other works for this frame') : tx('Elige tu obra', 'Choose your work')}</h3>
               <ul class="mk-props" id="mk-props"></ul>
               <p class="muted" id="mk-msg" role="status" style="margin:6px 0 0"></p>
             </div>
@@ -981,7 +992,7 @@ ${pro ? PASOS : FIN}
       }
       const M = { w: G.W, h: G.H, m: Math.max(1, Math.min(G.aire, 2)) }; if ($('ob-a4')) $('ob-a4').hidden = DIBUJO.cabeEnA4(M);
       if ($('ct-med') && !$('ct-med').dataset.mano) $('ct-med').value = medObra(G);
-      resumenObra(G);
+      resumenObra(G); if (pro) pintarRep(pat);
       if (po) enviarTrazar(pat, medidas(pat));
       // 3.24 · La forma y la composición, la banda, la obra colgada, las medidas de control y la prueba de valores
       if ($('fo-txt')) $('fo-txt').textContent = [

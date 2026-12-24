@@ -780,7 +780,10 @@
       $('pt').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === M.t.modo));
       const nn = M.t.modo === 'mos' ? nDe(M.t) : 0, Bq = nn && bloqueNxN(pat, nn), tamB = Bq ? [(Bq.caja[1] - Bq.caja[0]) * M.R, (Bq.caja[3] - Bq.caja[2]) * M.R] : null;
       $('pn').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.n === nn));
-      $('pt-txt').textContent = ok ? `${nn ? `Mosaico de ${nn} × ${nn} (${Bq.piezas === 1 ? '1 pieza' : Bq.piezas + ' piezas'}): ${cm(tamB[0]).replace(' cm', '')} × ${cm(tamB[1])}. ` : ''}${COL.sinRadio ? 'Pieza de ' : `Radio ${cm(M.R)} · `}${LADOS.map((l, i) => (LADOS.length > 1 ? (i ? 'lado largo ' : 'lado corto ') : 'lado ') + cm(l * M.R)).join(' · ')}. ${M.cols && M.filas ? `En tu papel caben unas ${M.cols} ${M.cols === 1 ? 'columna' : 'columnas'} y ${M.filas} ${M.filas === 1 ? 'fila' : 'filas'} de piezas.${que === 'mosaico' && conBordes() ? ' En la vista, el borde de cada pieza va a rayas gruesas.' : ''}` : 'En tu papel no cabe ni una pieza entera.'}` : '';
+      $('pt-txt').textContent = !ok ? '' : enObra() ? (() => { const c = x => cm(x).replace(',', '.'), pc = n => n === 1 ? '1 piece' : n + ' pieces';
+        return `${nn ? `${nn} × ${nn} mosaic (${pc(Bq.piezas)}): ${c(tamB[0]).replace(' cm', '')} × ${c(tamB[1])}. ` : ''}${COL.sinRadio ? 'Piece: ' : `Radius ${c(M.R)} · `}${LADOS.map((l, i) => (LADOS.length > 1 ? (i ? 'long side ' : 'short side ') : 'side ') + c(l * M.R)).join(' · ')}. ${nn && modo === 'proyecto' ? '' : M.cols && M.filas ? `About ${M.cols} ${M.cols === 1 ? 'column' : 'columns'} and ${M.filas} ${M.filas === 1 ? 'row' : 'rows'} of pieces fit on your paper.${que === 'mosaico' && conBordes() ? ' In the preview, the edge of each piece is a thick dashed line.' : ''}` : 'Not even one whole piece fits on your paper.'}`; })()
+        : `${nn ? `Mosaico de ${nn} × ${nn} (${Bq.piezas === 1 ? '1 pieza' : Bq.piezas + ' piezas'}): ${cm(tamB[0]).replace(' cm', '')} × ${cm(tamB[1])}. ` : ''}${COL.sinRadio ? 'Pieza de ' : `Radio ${cm(M.R)} · `}${LADOS.map((l, i) => (LADOS.length > 1 ? (i ? 'lado largo ' : 'lado corto ') : 'lado ') + cm(l * M.R)).join(' · ')}. ${nn && modo === 'proyecto' ? '' : M.cols && M.filas ? `En tu papel caben unas ${M.cols} ${M.cols === 1 ? 'columna' : 'columnas'} y ${M.filas} ${M.filas === 1 ? 'fila' : 'filas'} de piezas.${que === 'mosaico' && conBordes() ? ' En la vista, el borde de cada pieza va a rayas gruesas.' : ''}` : 'En tu papel no cabe ni una pieza entera.'}`;
+      if (modo === 'proyecto') pintarRep(pat);
       $('pz-f').hidden = !ok || !!M.obra;
       if (ok && !M.obra) {
         const z = $('pz'), pos = zoomPos(M), [lo, hi] = zoomLim(M);
@@ -789,7 +792,7 @@
         const tol = (COL.sinRadio || M.t.modo === 'lado' ? 0.1 / LADOS[0] : 0.1) + 1e-6; $('pz-menos').disabled = M.R <= lo + tol; $('pz-mas').disabled = M.R >= hi - tol;
       }
       $('pt-aviso').hidden = !ok || M.cabe;
-      $('pt-aviso-t').textContent = `⚠️ La pieza entera no cabe en este papel: como mucho, ${tamTxt(pat, M.Rmax, 'radio ')}. La plantilla del mosaico sí se puede hacer.`;
+      $('pt-aviso-t').textContent = tx(`⚠️ La pieza entera no cabe en este papel: como mucho, ${tamTxt(pat, M.Rmax, 'radio ')}. La plantilla del mosaico sí se puede hacer.`, `⚠️ The whole piece does not fit on this paper: at most, ${repPieza(pat, M.Rmax)}. The mosaic template can still be made.`);
       $('lista').innerHTML = ok ? [
         ['Papel', `${cm(M.w).replace(' cm', '')} × ${cm(M.h)}`],
         ...(mos && nn ? [[`Mosaico de ${nn} × ${nn}`, `${cm(tamB[0]).replace(' cm', '')} × ${cm(tamB[1])}`], ['Mosaico: desde el borde izquierdo', cm((M.w - tamB[0]) / 2)], ['Mosaico: desde el borde de arriba', cm((M.h - tamB[1]) / 2)]] : []),

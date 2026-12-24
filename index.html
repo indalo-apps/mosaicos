@@ -7,7 +7,7 @@
   Mosaicos con regla y compás (Real Alcázar de Sevilla y la Alhambra)
   © 2026 Carlos Moreno Otto. Todos los derechos reservados.
 -->
-<meta name="app-version" content="7.1.2">
+<meta name="app-version" content="7.2">
 <meta name="theme-color" content="#1f5f5b" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#15191a" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1605,15 +1605,6 @@ details.expl>p{margin:0 0 6px}
 details.ts-mas>summary{min-height:44px;display:flex;align-items:center;font-weight:600;cursor:pointer}
 details.ts-mas[open]>summary{margin-bottom:4px}
 /* 15 · Empezar con una obra, en cuatro pasos */
-.po-nav{list-style:none;margin:0 0 10px;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
-.po-nav button{width:100%;min-height:44px;padding:4px 2px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:calc(13px * var(--esc,1));line-height:1.15;border-radius:var(--r-m,12px)}
-.po-nav .po-n{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;border:1.5px solid currentColor;font-weight:700;font-size:12px}
-.po-nav button[aria-current="step"]{background:var(--btn-on);color:var(--btn-on-t);border-color:var(--btn-on);font-weight:700}
-.po-nav button.hecho .po-n{background:currentColor;color:var(--card)}
-.po-fuera{display:none!important}
-.po-pie{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:8px;margin:6px 0 12px}
-.po-pie #po-cuenta{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
-.po-pie #po-sig{grid-column:3}
 /* 16 · Medidas con − valor + */
 .cm-paso{display:inline-flex;align-items:center;gap:6px;margin-top:4px}
 .cm-paso input{width:5.5em!important;min-width:0;text-align:center}
@@ -1623,7 +1614,6 @@ details.ts-mas[open]>summary{margin-bottom:4px}
 .ver-lista{list-style:none;margin:0 0 8px;padding:0;display:grid;gap:6px}
 .ver-lista li{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;padding:6px 0;border-top:1px solid var(--line)}
 .ver-lista .ops{margin:0}
-.po-todo{margin:4px 0 8px;text-align:center}.po-todo button{min-height:44px}
 @media (max-width:380px){.cab{gap:4px}.crono-b{padding:0}.crono-b .crono-n{display:none}}
 .cm-paso{max-width:100%}
 /* ===== 6.5 · Cricut: acceso en la ficha de cada patrón y la pestaña «Cricut» de Calcar ===== */
@@ -1815,6 +1805,20 @@ main .ficha>.cri-pill{align-self:start}
 .red-como ol{margin:0;padding-left:1.3em}.red-como li{margin:0 0 8px}
 /* Con la bandeja de colores abierta y el dibujo encogido, «Agrandar el dibujo» va arriba a la derecha: abajo tapaba uno de los colores */
 .lienzo.fijo.encogido:has(>.bandeja:not([hidden]))>.enc-b,.lienzo.fijo.encogido:has(.bandeja:not([hidden]))>.enc-b{top:6px;bottom:auto;left:auto;right:6px;transform:none;margin:0}
+/* 7.2 · Empezar: el tamaño y las repeticiones, con su dibujo. Lo elegido, con borde grueso y ✓ (no solo por el color) */
+.tarj.emp-sigue{border-top:0;padding-top:0;margin-top:0}
+.rep-ops{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.rep-ops #pn{display:contents}
+.rep-ops button{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:2px;min-width:0;min-height:128px;padding:8px 4px;text-align:center;line-height:1.2;white-space:normal}
+.rep-ops .rep-dib{flex:1;display:flex;align-items:center;justify-content:center;width:100%;min-height:78px}
+.rep-ops .rep-dib svg,.rep-ops .rep-dib img{display:block;width:auto;height:auto;max-width:82%;max-height:78px;box-shadow:0 0 0 1px var(--line)}
+.rep-ops .rep-dib svg{height:78px}
+.rep-ops small{font-weight:400;font-size:min(calc(13px * var(--esc,1)),17px);color:var(--muted)}
+.rep-ancho{display:flex;align-items:center;gap:10px;margin:12px 0 0}.rep-ancho[hidden]{display:none}
+.rep-ancho>span{flex:1}.rep-ancho>b{min-width:2ch;text-align:center;font-variant-numeric:tabular-nums}
+.rep-ops button[aria-pressed="true"] b::before{content:"✓ "}
+.tarj:has(+.emp-sigue){border-bottom:0;padding-bottom:0}
+@media (min-width:361px){.pie-etapa .pie-nom{white-space:nowrap}}
 </style>
 <style>
 /* ===== 3.54 · Utilidades (tamaños de papel, calculadora de módulos, escalador y plantilla a tamaño real) ===== */
@@ -2403,7 +2407,7 @@ function origenMapa(id) {
  </div>
 </div>
 <div class="barra-act" id="barra-act" hidden role="status">Actualizando a la versión nueva…</div>
-<script src="comun/libro.js?r=7.1.2"></script>
+<script src="comun/libro.js?r=7.2"></script>
 <script>
 /* 5.2 · Lacería, pasos, inglés de los alicatados, «Comprueba» y medidas: del archivo común comun/libro.js (el mismo de alicatados.html),
    en vez de una copia dentro de esta página. Sus nombres se sacan aquí como antes. */

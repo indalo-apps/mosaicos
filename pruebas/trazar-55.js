@@ -44,6 +44,7 @@ let mal = 0; const ok = (c, t) => { console.log((c ? '✓ ' : '✗ ') + t); if (
   await p.goto(U + 'alicatados.html#e/toledanos/proyecto'); await p.waitForTimeout(1000);
   const pv = await p.evaluate(() => { const i = document.getElementById('pv'); return { ver: Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').get.call(i), val: i.value }; });
   ok(/,/.test(pv.ver) && /\./.test(pv.val), `El lado se ve con coma (${pv.ver}) y el código lo lee con punto (${pv.val})`);
+  await p.evaluate(() => { document.getElementById('aj-emp').open = true; }); await p.waitForTimeout(100);   // 7.2: la medida exacta, en «Ajustar»
   await p.fill('#pv', '5,2'); await p.dispatchEvent('#pv', 'input'); await p.waitForTimeout(400);
   ok(await p.evaluate(() => /lado corto 5,2 cm/.test(document.body.innerText)), 'Escribir «5,2» cambia la pieza a 5,2 cm');
   // 11 · Pintar: botones en una fila debajo del dibujo, sin pisarlo

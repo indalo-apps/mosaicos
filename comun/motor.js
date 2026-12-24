@@ -1056,7 +1056,7 @@ const TALLER_TZ = (() => {
     proyecto: { clave: 'pestProyecto', aria: ['Partes de Tu papel', 'Parts of Your paper'], resto: 'papel', modo: 'proyecto',
       t: [['papel', 'Decidir', 'Decide', '#plan-tarj, #acabado-emp, #pp, #pt, #pp-sig'], ['medidas', 'Medidas', 'Measurements', '#lista'], ['mas', 'Más', 'More', '#cero-tarj, #fotos-tarj']] },
     proyectoObra: { clave: 'pestProyectoObra', aria: ['Partes de Tu papel', 'Parts of Your paper'], resto: 'diseno', modo: 'proyecto',
-      t: [['diseno', 'Decidir', 'Decide', '#plan-tarj, #acabado-emp, #mr-tarj, #ob-p, #fo-tarj, #ob-corte, #ob-marco, #ro-tarj, #ob-pasos'], ['medidas', 'Medidas', 'Measurements', '#ob-lista, #co-tarj'], ['ver', 'Verla', 'See it', '#pa-tarj, #va-tarj'], ['mas', 'Más', 'More', '#fin-tarj, #cero-tarj, #fotos-tarj']] },
+      t: [['diseno', 'Decidir', 'Decide', '#plan-tarj, #acabado-emp, #mr-tarj, #ob-p, #fo-tarj, #ob-corte, #ob-marco, #ro-tarj'], ['medidas', 'Medidas', 'Measurements', '#ob-lista, #co-tarj, #ob-pasos'], ['ver', 'Verla', 'See it', '#pa-tarj, #va-tarj'], ['mas', 'Más', 'More', '#fin-tarj, #cero-tarj, #fotos-tarj']] },
     teselar: { clave: 'pestTeselar', aria: ['Partes de Teselar', 'Parts of Tessellate'], resto: 'mosaico',
       t: [['mosaico', 'Mosaico', 'Mosaic', '#ts-obra, #ts-form'], ['porque', 'Por qué así', 'Why this way', '#tarj-porque, #tarj-piezas'], ['cebolla', 'Papel vegetal', 'Tracing paper', '#tarj-cebolla, #fotos-tarj']] },
     // Trazar: el paso (con sus botones) es la primera pestaña, y siempre se empieza en ella; el selector de pasos y el dibujo fijo siguen como antes
@@ -3756,7 +3756,10 @@ const TALLER_TZ = (() => {
       $('pt').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === M.t.modo));
       const nn = M.t.modo === 'mos' ? nDe(M.t) : 0, Bq = nn && bloqueNxN(pat, nn), tamB = Bq ? [(Bq.caja[1] - Bq.caja[0]) * M.R, (Bq.caja[3] - Bq.caja[2]) * M.R] : null;
       $('pn').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.n === nn));
-      $('pt-txt').textContent = ok ? `${nn ? `Mosaico de ${nn} × ${nn} (${Bq.piezas === 1 ? '1 pieza' : Bq.piezas + ' piezas'}): ${cm(tamB[0]).replace(' cm', '')} × ${cm(tamB[1])}. ` : ''}${COL.sinRadio ? 'Pieza de ' : `Radio ${cm(M.R)} · `}${LADOS.map((l, i) => (LADOS.length > 1 ? (i ? 'lado largo ' : 'lado corto ') : 'lado ') + cm(l * M.R)).join(' · ')}. ${M.cols && M.filas ? `En tu papel caben unas ${M.cols} ${M.cols === 1 ? 'columna' : 'columnas'} y ${M.filas} ${M.filas === 1 ? 'fila' : 'filas'} de piezas.${que === 'mosaico' && conBordes() ? ' En la vista, el borde de cada pieza va a rayas gruesas.' : ''}` : 'En tu papel no cabe ni una pieza entera.'}` : '';
+      $('pt-txt').textContent = !ok ? '' : enObra() ? (() => { const c = x => cm(x).replace(',', '.'), pc = n => n === 1 ? '1 piece' : n + ' pieces';
+        return `${nn ? `${nn} × ${nn} mosaic (${pc(Bq.piezas)}): ${c(tamB[0]).replace(' cm', '')} × ${c(tamB[1])}. ` : ''}${COL.sinRadio ? 'Piece: ' : `Radius ${c(M.R)} · `}${LADOS.map((l, i) => (LADOS.length > 1 ? (i ? 'long side ' : 'short side ') : 'side ') + c(l * M.R)).join(' · ')}. ${nn && modo === 'proyecto' ? '' : M.cols && M.filas ? `About ${M.cols} ${M.cols === 1 ? 'column' : 'columns'} and ${M.filas} ${M.filas === 1 ? 'row' : 'rows'} of pieces fit on your paper.${que === 'mosaico' && conBordes() ? ' In the preview, the edge of each piece is a thick dashed line.' : ''}` : 'Not even one whole piece fits on your paper.'}`; })()
+        : `${nn ? `Mosaico de ${nn} × ${nn} (${Bq.piezas === 1 ? '1 pieza' : Bq.piezas + ' piezas'}): ${cm(tamB[0]).replace(' cm', '')} × ${cm(tamB[1])}. ` : ''}${COL.sinRadio ? 'Pieza de ' : `Radio ${cm(M.R)} · `}${LADOS.map((l, i) => (LADOS.length > 1 ? (i ? 'lado largo ' : 'lado corto ') : 'lado ') + cm(l * M.R)).join(' · ')}. ${nn && modo === 'proyecto' ? '' : M.cols && M.filas ? `En tu papel caben unas ${M.cols} ${M.cols === 1 ? 'columna' : 'columnas'} y ${M.filas} ${M.filas === 1 ? 'fila' : 'filas'} de piezas.${que === 'mosaico' && conBordes() ? ' En la vista, el borde de cada pieza va a rayas gruesas.' : ''}` : 'En tu papel no cabe ni una pieza entera.'}`;
+      if (modo === 'proyecto') pintarRep(pat);
       $('pz-f').hidden = !ok || !!M.obra;
       if (ok && !M.obra) {
         const z = $('pz'), pos = zoomPos(M), [lo, hi] = zoomLim(M);
@@ -3765,7 +3768,7 @@ const TALLER_TZ = (() => {
         const tol = (COL.sinRadio || M.t.modo === 'lado' ? 0.1 / LADOS[0] : 0.1) + 1e-6; $('pz-menos').disabled = M.R <= lo + tol; $('pz-mas').disabled = M.R >= hi - tol;
       }
       $('pt-aviso').hidden = !ok || M.cabe;
-      $('pt-aviso-t').textContent = `⚠️ La pieza entera no cabe en este papel: como mucho, ${tamTxt(pat, M.Rmax, 'radio ')}. La plantilla del mosaico sí se puede hacer.`;
+      $('pt-aviso-t').textContent = tx(`⚠️ La pieza entera no cabe en este papel: como mucho, ${tamTxt(pat, M.Rmax, 'radio ')}. La plantilla del mosaico sí se puede hacer.`, `⚠️ The whole piece does not fit on this paper: at most, ${repPieza(pat, M.Rmax)}. The mosaic template can still be made.`);
       $('lista').innerHTML = ok ? [
         ['Papel', `${cm(M.w).replace(' cm', '')} × ${cm(M.h)}`],
         ...(mos && nn ? [[`Mosaico de ${nn} × ${nn}`, `${cm(tamB[0]).replace(' cm', '')} × ${cm(tamB[1])}`], ['Mosaico: desde el borde izquierdo', cm((M.w - tamB[0]) / 2)], ['Mosaico: desde el borde de arriba', cm((M.h - tamB[1]) / 2)]] : []),
@@ -4849,7 +4852,7 @@ const TALLER_TZ = (() => {
   const NOMBRE_ET = { proyecto: ['Empezar', 'Start'], trazar: ['Trazar', 'Draw'], teselar: ['Teselar', 'Tile'], papel: ['Calcar', 'Transfer'], cricut: ['Cricut', 'Cricut'], colorear: ['Pintar', 'Paint'] };
   const nombreEtapa = (k, pat) => k === 'obra' ? (pat && planObra(pat) ? tx('Enmarcar', 'Frame') : tx('Terminar', 'Finish')) : tx(...NOMBRE_ET[k]);
   const QUE_HACES = {
-    proyecto: ['Decide qué vas a hacer, en qué papel y cómo la vas a terminar. Las demás etapas usan lo que elijas aquí.', 'Decide what you will make, on which paper and how you will finish it. The other stages use what you choose here.'],
+    proyecto: ['Elige el tamaño y las repeticiones. Lo demás ya está puesto; cámbialo solo si quieres.', 'Choose the size and the repeats. The rest is already set; change it only if you like.'],
     trazar: ['Dibuja el patrón con regla y compás, paso a paso.', 'Draw the pattern with ruler and compass, step by step.'],
     teselar: ['Repite la pieza con papel vegetal hasta formar el mosaico.', 'Repeat the piece with tracing paper until it forms the mosaic.'],
     papel: ['Pasa el dibujo a la hoja buena: elige cómo calcarlo y sigue su orden.', 'Move the drawing to the good sheet: choose how to trace it and follow its order.'],
@@ -4885,7 +4888,7 @@ const TALLER_TZ = (() => {
     // 6.2 · En el móvil se lee el nombre de la etapa («‹ Empezar», «Teselar ›»), para no confundirlo con «‹ Anterior» de los pasos de Trazar
     nav.innerHTML = `${ant ? `<button type="button" id="pie-ant" data-ir="${ant[0]}">‹ <span class="pie-pal">${esc(tx('Anterior', 'Back'))}: </span><span class="pie-nom">${esc(nombreEtapa(ant[0], pat))}</span></button>` : '<span></span>'}
       <label class="fila pie-hecho"><input type="checkbox" id="pie-hecho"${marcado ? ' checked' : ''}> ${esc(tx('Hecho', 'Done'))}<span class="sr-only">: ${esc(nombreEtapa(etapa, pat))}</span></label>
-      ${sig ? `<button type="button" class="prim" id="pie-sig" data-ir="${sig[0]}"><span class="pie-pal">${esc(tx('Siguiente', 'Next'))}: </span><span class="pie-nom">${esc(nombreEtapa(sig[0], pat))}</span> ›</button>` : parecido(pat) ? `<button type="button" class="prim" id="pie-otro"><span class="pie-pal">${esc(tx('Siguiente', 'Next'))}: </span><span class="pie-nom">${esc(tx('Otro patrón', 'Another pattern'))}</span> ›</button>` : '<span></span>'}`;
+      ${sig ? `<button type="button" class="prim" id="pie-sig" data-ir="${sig[0]}">${etapa === 'proyecto' ? `<span class="pie-nom">${esc(tx('Empezar a trazar', 'Start drawing'))}</span>` : `<span class="pie-pal">${esc(tx('Siguiente', 'Next'))}: </span><span class="pie-nom">${esc(nombreEtapa(sig[0], pat))}</span>`} ›</button>` : parecido(pat) ? `<button type="button" class="prim" id="pie-otro"><span class="pie-pal">${esc(tx('Siguiente', 'Next'))}: </span><span class="pie-nom">${esc(tx('Otro patrón', 'Another pattern'))}</span> ›</button>` : '<span></span>'}`;
     $('etapa').after(nav);
     { const o = $('pie-otro'); if (o) o.onclick = () => irParecido(pat); }   // 6.3 · la última etapa no se queda sin «Siguiente»
     nav.onclick = e => { const b = e.target.closest('[data-ir]'); if (!b) return; history.replaceState(null, '', '#e/' + pat.id + '/' + b.dataset.ir); verEstrella(pat, b.dataset.ir); scrollTo(0, 0); const t = $('et-' + b.dataset.ir); if (t) t.focus({ preventScroll: true }); };
@@ -4977,7 +4980,7 @@ const TALLER_TZ = (() => {
   // Terminar (una pieza): en vez de la «Propuesta de cuadro», una línea para pasar a una obra (se elige en «1 · Empezar»)
   function terminarPieza(pat) {
     const pu = $('ob-propuesta'); if (!pu) return;
-    pu.innerHTML = `<p style="margin:0">${tx('¿Quieres hacer un cuadro con este patrón? Elige «Una obra para colgar» en «1 · Empezar»: esta etapa pasará a ser «Enmarcar».', 'Want to make a framed work with this pattern? Choose «An artwork to hang» in «1 · Start»: this stage will become «Frame».')}</p>
+    pu.innerHTML = `<p style="margin:0">${tx('¿Quieres hacer un cuadro con este patrón? Elige «En un marco» en «1 · Empezar»: esta etapa pasará a ser «Enmarcar».', 'Want to make a framed work with this pattern? Choose «In a frame» in «1 · Start»: this stage will become «Frame».')}</p>
             <div class="ops mt"><button type="button" id="ob-plan">${tx('Hacer una obra para colgar', 'Make an artwork to hang')} ›</button></div>`;
     $('ob-plan').onclick = () => abrirPlanObra(pat);
   }
@@ -5212,7 +5215,7 @@ const TALLER_TZ = (() => {
     if (etapa === 'colorear') plegarExplicaciones();
     if (etapa === 'trazar') introDebajo();
     if (etapa === 'teselar') teselarCorto();
-    if (etapa === 'proyecto') { if (planObra(pat)) obraPorPasos(pat); else ajustarEmpezar(pat); versiones(pat); }
+    if (etapa === 'proyecto') { tarjetaRep(pat); if (planObra(pat)) ajustarObra(pat); else ajustarEmpezar(pat); versiones(pat); pintarRep(pat); }
     pasosCm(); pegada();
   }
   // 7.1 · «Ajustar»: a la vista solo lo que casi siempre se decide; lo demás, plegado y con lo elegido en su título
@@ -5223,15 +5226,16 @@ const TALLER_TZ = (() => {
     d.addEventListener('toggle', () => { if (EST[clave] !== d.open) { EST[clave] = d.open; guardar(); } });
     return d;
   }
-  // Empezar con una pieza: qué vas a hacer, el tamaño del papel y el de la pieza. En «Ajustar»: el acabado, el papel y la línea,
-  // el margen, los papeles de la Cricut, el giro, los bordes y las otras formas de elegir el tamaño
+  // Empezar en un papel (7.2): el papel (también los de la Cricut) y las repeticiones. En «Ajustar»: el acabado, el papel y la línea,
+  // el margen, el tamaño exacto de la pieza, el giro, los bordes y la hoja de acuarela
   function ajustarEmpezar(pat) {
     const pn = $('pp-papel'), pap = $('pp') && $('pp').closest('section'); if (!pn || !pap || $('aj-emp')) return;
     const de = (id, s) => { const x = $(id); return x && x.closest(s); }, tam = de('pt', 'section') || de('pz', 'section');
     const suelta = (...X) => { const L = X.filter(Boolean); if (!L.length) return null; const s = document.createElement('div'); s.className = 'aj-g'; L.forEach(x => s.appendChild(x)); return s; };
-    const plan = $('plan-tarj'); if (plan) plan.after(pap); if (tam) pap.after(tam);
+    const plan = $('plan-tarj'), rep = $('rep-tarj'), hoja = [...pn.querySelectorAll(':scope > section.tarj')].find(x => /Tu hoja de acuarela|Your watercolour sheet/.test(x.textContent.slice(0, 60)));
+    if (plan) { plan.after(pap); pap.classList.add('emp-sigue'); const h = pap.querySelector('h2'); if (h) h.classList.add('sr-only'); } if (rep) pap.after(rep);
     const giro = $('pt-giro'), sm = $('pt-sm') && $('pt-sm').closest('.ops'), smT = sm && sm.previousElementSibling;
-    const d = plegarAjustes('aj-emp', 'ajEmpezar', x => (tam || pap).after(x), [$('acabado-emp'), $('tinta-emp'), suelta(de('pm', 'label'), $('pp-cri-l'), $('pp-cri')), suelta($('pt-bordes-f'), giro, smT && smT.tagName === 'P' ? smT : null, sm, $('pt-otras'))]);
+    const d = plegarAjustes('aj-emp', 'ajEmpezar', x => (rep || pap).after(x), [$('acabado-emp'), $('tinta-emp'), suelta(de('pm', 'label')), tam, suelta($('pt-bordes-f'), giro, smT && smT.tagName === 'P' ? smT : null, sm), hoja]);
     const res = () => { const r = $('aj-emp-r'); if (!r) return; const st = PP(pat.id), M = medidas(pat), ac = $('acabado-emp') ? (st.acabado === 'lazo' ? tx('lazo', 'interlace') : tx('alicatado', 'tilework')) : '';
       r.textContent = [ac, tx(`papel ${PAPELES_COL[papelDe(pat)][0].toLowerCase()}`, `${PAPELES_COL[papelDe(pat)][1].toLowerCase()} paper`), tx(`línea en ${LINEAS_COL[lineaDe(pat)][0].toLowerCase()}`, `${LINEAS_COL[lineaDe(pat)][1].toLowerCase()} line`), tx(`margen ${cm(M.m)}`, `${cm(M.m).replace(',', '.')} margin`), giro && giroDe(pat) ? tx(`girado ${Math.abs(giroDe(pat))}°`, `turned ${Math.abs(giroDe(pat))}°`) : ''].filter(Boolean).join(' · '); };
     res(); ['click', 'input', 'change'].forEach(t => pn.addEventListener(t, () => setTimeout(res, 0)));
@@ -5293,36 +5297,80 @@ const TALLER_TZ = (() => {
     d.addEventListener('toggle', () => { EST.tsMas = d.open; guardar(); });
   }
 
-  // 15 · Empezar con una obra: cuatro pasos cortos con «Siguiente» (marco, hoja, corte y cenefa, resumen), en vez de una página de 5 pantallas
-  const PASOS_OBRA = [['marco', 'Marco', 'Frame', '#plan-tarj, #acabado-emp, #mr-tarj'], ['hoja', 'Hoja', 'Sheet', '#ob-p, #fo-tarj'], ['corte', 'Corte y cenefa', 'Cut and border', '#ob-corte, #ob-marco, #ro-tarj'], ['resumen', 'Resumen', 'Summary', '#ob-pasos']];
-  function obraPorPasos(pat) {
-    const pn = $('pp-diseno'); if (!pn || $('po-nav')) return;
-    let todo = false; try { todo = localStorage.getItem('mosaicos-obra-todo') === '1'; } catch (e) { }
-    const sw = `<p class="po-todo"><button type="button" class="btn-enlace" id="po-todo">${todo ? tx('Ir paso a paso', 'Go step by step') : tx('Ver los cuatro pasos juntos', 'See the four steps together')}</button></p>`;
-    const alternar = () => { try { localStorage.setItem('mosaicos-obra-todo', todo ? '0' : '1'); } catch (e) { } verEstrella(pat, 'proyecto'); const b = $('po-todo'); if (b) b.focus(); };
-    if (todo) { pn.insertAdjacentHTML('afterbegin', sw.replace('id="po-todo"', 'id="po-todo" data-x="1"')); $('po-todo').onclick = alternar; return; }
-    const S = [...pn.querySelectorAll(':scope > section.tarj')]; if (S.length < 3) return;
-    let k = 0; const de = S.map(x => { const j = PASOS_OBRA.findIndex(([, , , sel]) => x.matches(sel) || x.querySelector(sel)); if (j >= 0) k = j; return k; });
-    const st = PP(pat.id); let act = Math.max(0, Math.min(3, st.pasoObra || 0));
-    pn.insertAdjacentHTML('afterbegin', `<ol class="po-nav" id="po-nav" aria-label="${esc(tx('Pasos para decidir la obra', 'Steps to decide the work'))}">${PASOS_OBRA.map(([c, es, en], i) => `<li><button type="button" data-po="${i}"><span class="po-n" aria-hidden="true">${i + 1}</span> ${esc(tx(es, en))}</button></li>`).join('')}</ol>`);
-    pn.insertAdjacentHTML('beforeend', sw + `<div class="po-pie" id="po-pie"><button type="button" id="po-ant">‹ <span></span></button><span class="muted" id="po-cuenta" aria-live="polite"></span><button type="button" class="prim" id="po-sig"><span></span> ›</button></div>`);
-    const nom = i => tx(PASOS_OBRA[i][1], PASOS_OBRA[i][2]);
-    const ir = (i, foco) => {
-      act = i; st.pasoObra = i; guardar();
-      S.forEach((x, n) => x.classList.toggle('po-fuera', de[n] !== i));
-      pn.querySelectorAll('[data-po]').forEach(b => { const si = +b.dataset.po === i; b.setAttribute('aria-current', si ? 'step' : 'false'); b.classList.toggle('hecho', +b.dataset.po < i); });
-      const a = $('po-ant'), s = $('po-sig');
-      a.hidden = i === 0; a.querySelector('span').textContent = i ? nom(i - 1) : '';
-      s.hidden = i === 3; s.querySelector('span').textContent = i < 3 ? tx('Siguiente: ', 'Next: ') + nom(i + 1) : '';
-      $('po-cuenta').textContent = tx(`Paso ${i + 1} de 4`, `Step ${i + 1} of 4`);
-      if (foco) { const t = $('po-nav'); t.scrollIntoView({ block: 'nearest' }); const b = t.querySelector(`[data-po="${i}"]`); if (b) b.focus({ preventScroll: true }); }
-    };
-    $('po-nav').onclick = e => { const b = e.target.closest('[data-po]'); if (b) ir(+b.dataset.po, true); };
-    $('po-ant').onclick = () => ir(Math.max(0, act - 1), true);
-    $('po-sig').onclick = () => ir(Math.min(3, act + 1), true);
-    $('po-todo').onclick = alternar;
-    window.pasoObra = i => ir(i, false);   // para las pruebas y el modo taller
-    ir(act, false);
+  // ===== 7.2 · Empezar: el tamaño (papel o marco) y las repeticiones; lo demás, puesto y plegado en «Ajustar» =====
+  // «¿Cuántas repeticiones?»: en un papel, un mosaico justo de n × n o «Llenar el papel»; en un marco, cuántas a lo ancho (las de alto
+  // salen del marco). Cada opción lleva su dibujo y lo que mide la pieza. Las estrellas sueltas no se repiten: no sale.
+  const repPieza = (pat, R) => { const L = ladosPieza(pat).map(l => l * R), n = v => nCm(+v.toFixed(1)); return COL.sinRadio ? (L.length > 1 ? `${n(L[0])} × ${n(L[L.length - 1])} cm` : `${n(L[0])} cm`) : tx(`radio ${n(R)} cm`, `radius ${n(R)} cm`); };
+  const medidasTam = (pat, t) => { const st = PP(pat.id), a = st.tam, r = st.radioMos; st.tam = t; delete st.radioMos; try { return medidasPieza(pat); } finally { if (a) st.tam = a; else delete st.tam; if (r != null) st.radioMos = r; } };
+  const REP_MINI = new Map();
+  const repGuarda = (k, f) => { if (REP_MINI.has(k)) return REP_MINI.get(k); if (REP_MINI.size > 80) REP_MINI.clear(); const v = f(); REP_MINI.set(k, v); return v; };
+  function miniPapel(pat, M) {
+    return repGuarda(JSON.stringify([pat.id, giroDe(pat), M.w, M.h, M.m, M.R, M.t.modo === 'mos' ? M.t.v : 0, papelDe(pat), lineaDe(pat)]), () => {
+      const T = mosaicoPapel(pat, M, M.R), g = Math.max(M.w, M.h) / 110;
+      return `<svg viewBox="0 0 ${M.w} ${M.h}" aria-hidden="true"><rect width="${M.w}" height="${M.h}" fill="${PAPELES_COL[papelDe(pat)][2]}"/><path d="${T.tinta.map(([a, b]) => `M${a.x.toFixed(2)} ${a.y.toFixed(2)}L${b.x.toFixed(2)} ${b.y.toFixed(2)}`).join('')}" fill="none" stroke="${LINEAS_COL[lineaDe(pat)][2]}" stroke-width="${g.toFixed(3)}" stroke-linecap="round"/></svg>`;
+    });
+  }
+  function tarjetaRep(pat) {
+    if ($('rep-tarj') || suelto(pat)) return; const ob = planObra(pat); if (ob && !periodos(pat).Tx) return;
+    const ref = ob ? $('mr-tarj') : $('pp') && $('pp').closest('section'); if (!ref) return;
+    const s = document.createElement('section'); s.className = 'tarj'; s.id = 'rep-tarj';
+    s.innerHTML = `<h2 style="margin-top:0" id="rep-h">${tx('¿Cuántas repeticiones?', 'How many repeats?')}</h2><div class="rep-ops" id="rep-ops"></div>
+      <div class="rep-ancho" id="rep-ancho"><span id="rep-ancho-l">${tx('Piezas a lo ancho', 'Pieces across')}</span><button type="button" class="cm-b" id="rep-menos" aria-label="${tx('Menos piezas a lo ancho', 'Fewer pieces across')}">−</button><b id="rep-n" aria-live="polite"></b><button type="button" class="cm-b" id="rep-mas" aria-label="${tx('Más piezas a lo ancho', 'More pieces across')}">+</button></div>`;
+    ref.after(s);
+    const st = PP(pat.id);
+    if (ob) {
+      const poner = n => { const o = obraSt(pat); o.nMano = true; o.n = Math.max(1, Math.min(40, n)); delete o.r; guardar(); ponerCampo('ob-n', o.n); if (repintarEmpezar) repintarEmpezar(); };
+      $('rep-ops').onclick = e => { const b = e.target.closest('[data-rn]'); if (b) poner(+b.dataset.rn); };
+      $('rep-menos').onclick = () => poner(+obraSt(pat).n - 1); $('rep-mas').onclick = () => poner(+obraSt(pat).n + 1);
+      return;
+    }
+    // Los botones 1 × 1 … 4 × 4 son los que estaban en «Otras formas de elegirlo» (mismo sitio donde se guardan)
+    const pn = $('pn'), pl = $('pn-l'); if (pl) pl.remove(); pn.classList.remove('ops'); pn.setAttribute('aria-labelledby', 'rep-h');
+    pn.querySelectorAll('[data-n]').forEach(b => { b.innerHTML = `<span class="rep-dib"></span><b>${b.dataset.n} × ${b.dataset.n}</b> <small></small>`; });
+    $('rep-ops').append(pn); $('rep-ops').insertAdjacentHTML('beforeend', `<button type="button" id="rep-llenar" aria-pressed="false"><span class="rep-dib"></span><b>${tx('Llenar el papel', 'Fill the sheet')}</b> <small></small></button>`);
+    for (const id of ['pt-txt', 'pt-aviso']) if ($(id)) s.append($(id));
+    const columnas = v => { st.tam = { modo: 'columnas', v: Math.max(1, Math.min(40, v)) }; delete st.radioMos; guardar(); if (repintarEmpezar) repintarEmpezar(); };
+    const caben = () => { const M = medidasPieza(pat); return (M.w - 2 * M.m) / (M.R * red(pat).sx); };
+    $('rep-llenar').onclick = () => { const M = medidasPieza(pat); if (M.t.modo === 'mos') columnas(nDe(M.t)); };
+    $('rep-menos').onclick = () => columnas(Math.ceil(caben() - 1e-6) - 1); $('rep-mas').onclick = () => columnas(Math.floor(caben() + 1e-6) + 1);
+  }
+  let repReloj = 0;
+  // Lo elegido se marca en seguida; los dibujos, un poco después (al arrastrar el tamaño no se rehacen a cada paso)
+  function pintarRep(pat) {
+    if (!$('rep-tarj')) return;
+    if (!planObra(pat)) { const M = medidasPieza(pat), mos = M.t.modo === 'mos'; $('rep-llenar').setAttribute('aria-pressed', String(!mos)); $('rep-ancho').hidden = mos || !M.ok; $('rep-n').textContent = String(Math.max(1, M.cols)); $('rep-menos').disabled = M.cols <= 1; }
+    else { const o = obraSt(pat); $('rep-n').textContent = String(o.n); $('rep-menos').disabled = o.n <= 1; $('rep-ops').querySelectorAll('[data-rn]').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.rn === +o.n))); }
+    clearTimeout(repReloj); repReloj = setTimeout(() => { if ($('rep-tarj') && $('etapa').contains($('rep-tarj'))) dibujarRep(pat); }, $('rep-ops').querySelector('svg,img') ? 140 : 0);
+  }
+  function dibujarRep(pat) {
+    const poner = (b, dib, tit, pie) => { const d = b.querySelector('.rep-dib'); if (d.innerHTML !== dib) d.innerHTML = dib; b.querySelector('b').textContent = tit; b.querySelector('small').textContent = pie; b.removeAttribute('aria-label'); };
+    if (!planObra(pat)) {
+      if (!$('pn')) return; const M = medidasPieza(pat), mos = M.t.modo === 'mos'; if (!M.ok) return;
+      $('pn').querySelectorAll('[data-n]').forEach(b => { const n = +b.dataset.n, X = medidasTam(pat, { modo: 'mos', v: n }); poner(b, miniPapel(pat, X), `${n} × ${n}`, repPieza(pat, X.R)); });
+      const F = mos ? medidasTam(pat, { modo: 'columnas', v: nDe(M.t) }) : M; poner($('rep-llenar'), miniPapel(pat, F), tx('Llenar el papel', 'Fill the sheet'), repPieza(pat, F.R));
+      return;
+    }
+    const o = obraSt(pat), st = PP(pat.id), N = [1, 2, 3, 4]; if (+o.n > 4) N.push(+o.n);
+    const L = N.map(n => [n, obraGeo(pat, { n })]).filter(([n, G]) => G.ok && (!G.falta || n === +o.n)), foco = document.activeElement && document.activeElement.dataset.rn;
+    $('rep-ops').setAttribute('role', 'group'); $('rep-ops').setAttribute('aria-labelledby', 'rep-h');
+    const claves = L.map(x => x[0]).join(); if ($('rep-ops').dataset.n !== claves) { $('rep-ops').dataset.n = claves; $('rep-ops').innerHTML = L.map(([n]) => `<button type="button" data-rn="${n}" aria-pressed="${n === +o.n}"><span class="rep-dib"></span><b></b> <small></small></button>`).join(''); }
+    const base = JSON.stringify([pat.id, Object.assign({}, o, { n: 0, mkSel: 0, camino: 0 }), st.colores || 0, st.lineas, st.acabado, papelDe(pat), lineaDe(pat)]);
+    L.forEach(([n, G]) => poner($('rep-ops').querySelector(`[data-rn="${n}"]`), repGuarda(base + n, () => `<img alt="" src="${obraDato(obraSVG(pat, G, true, { suf: 'rp' + n }), false, true)}">`), G.sim ? `${nCm(G.cols)} × ${nCm(G.filas)}` : tx(`${n} a lo ancho`, `${n} across`), repPieza(pat, G.R)));
+    if (foco) { const b = $('rep-ops').querySelector(`[data-rn="${foco}"]`); if (b && document.activeElement !== b) b.focus({ preventScroll: true }); }
+  }
+  // En un marco: a la vista, el marco y las repeticiones; en «Ajustar», el acabado, el papel y la línea, las otras obras, la hoja, la forma,
+  // el corte, la cenefa y la banda (7.2: antes, cuatro pasos con sus propios «Siguiente»)
+  function ajustarObra(pat) {
+    const pn = $('pp-diseno'), mr = $('mr-tarj'); if (!pn || !mr || $('aj-obra')) return;
+    let todo = false; try { todo = localStorage.getItem('mosaicos-obra-todo') === '1'; } catch (e) { }   // quien tenía «los cuatro pasos juntos» lo encuentra abierto
+    if (todo && EST.ajObra == null) EST.ajObra = true;
+    const otras = document.createElement('div'); otras.className = 'aj-g'; otras.append($('mk-otras')); { const v = $('mr-ver'); if (v) otras.append(v.closest('.ops'), $('mr-txt'), $('mr-lista')); }
+    const fuera = new Set([$('plan-tarj'), mr, $('rep-tarj'), $('acabado-emp'), $('tinta-emp')]), resto = [...pn.querySelectorAll(':scope > section.tarj')].filter(x => !fuera.has(x));
+    $('plan-tarj').after(mr); if ($('rep-tarj')) mr.after($('rep-tarj'));
+    plegarAjustes('aj-obra', 'ajObra', x => ($('rep-tarj') || mr).after(x), [$('acabado-emp'), $('tinta-emp'), otras, ...resto]);
+    const res = () => { const r = $('aj-obra-r'); if (!r) return; const st = PP(pat.id), G = obraGeo(pat), en = s => tx(s, enT(s)).toLowerCase();
+      r.textContent = [$('acabado-emp') ? (st.acabado === 'lazo' ? tx('lazo', 'interlace') : tx('alicatado', 'tilework')) : '', OBRA_MARCO[G.marco] ? tx('borde: ', 'border: ') + en(OBRA_MARCO[G.marco][0]) : '', tx(`papel ${PAPELES_COL[papelDe(pat)][0].toLowerCase()}`, `${PAPELES_COL[papelDe(pat)][1].toLowerCase()} paper`), tx(`línea en ${LINEAS_COL[lineaDe(pat)][0].toLowerCase()}`, `${LINEAS_COL[lineaDe(pat)][1].toLowerCase()} line`)].filter(Boolean).join(' · '); };
+    res(); ['click', 'input', 'change'].forEach(t => pn.addEventListener(t, () => setTimeout(res, 0)));
   }
 
   // 16 · Medidas: «− valor +» con «cm» en lugar de una caja de texto a todo lo ancho
@@ -5850,9 +5898,8 @@ const TALLER_TZ = (() => {
   function proyecto(pat) {
     const ob = planObra(pat);
     if (ob) obra(pat, 'proyecto'); else papel(pat, 'proyecto');
-    ($('etapa').querySelector('.panel') || $('etapa')).insertAdjacentHTML('afterbegin', `<section class="tarj" id="plan-tarj"><h2 style="margin-top:0">¿Qué vas a hacer?</h2>
-            <div class="ops" role="group" aria-label="Qué vas a hacer" id="plan"><button data-v="pieza" aria-pressed="${!ob}">Una pieza para aprender</button><button data-v="obra" aria-pressed="${ob}">Una obra para colgar</button></div>
-            <p class="muted" style="margin:8px 0 0">${ob ? tx('Decide aquí la hoja, el corte y el marco antes de trazar. Las demás etapas usarán estas medidas. Arriba, en cada etapa, verás los pasos de la obra que tocan en ella; la última etapa, «Enmarcar», ayuda a enmarcarla y exponerla.', 'Choose the sheet, cut and frame here before drawing. The other stages will use these measurements. At the top of each stage you’ll see the steps of the work that belong to it; the last stage, «Frame», helps you frame and display it.') : tx('Para practicar, elige el papel y el tamaño de la pieza. Si quieres hacer un cuadro, elige «Una obra para colgar» antes de trazar y prepara aquí sus medidas.', 'To practise, choose the paper and the piece size. To make a framed work, choose «An artwork to hang» before drawing and set its measurements here.')}</p>
+    ($('etapa').querySelector('.panel') || $('etapa')).insertAdjacentHTML('afterbegin', `<section class="tarj" id="plan-tarj"><h2 style="margin-top:0" id="plan-h">${tx('¿De qué tamaño?', 'What size?')}</h2>
+            <div class="ops" role="group" aria-labelledby="plan-h" id="plan"><button data-v="pieza" aria-pressed="${!ob}">${tx('En un papel', 'On a sheet')}</button><button data-v="obra" aria-pressed="${ob}">${tx('En un marco', 'In a frame')}</button></div>
             ${ob ? '<p id="ob-res" style="margin:8px 0 0"></p>' : ''}</section>`);
     $('plan').onclick = e => {
       const b = e.target.closest('button');
@@ -6011,6 +6058,8 @@ const TALLER_TZ = (() => {
     }
     return out;
   }
+  // Pone un valor en un campo; en un menú que no lo tiene, lo añade
+  function ponerCampo(id, v) { const i = $(id); if (!i) return; if (i.tagName === 'SELECT' && ![...i.options].some(x => x.value === String(v))) i.add(new Option(String(v).replace('.', ','), String(v)), [...i.options].find(x => +x.value > +v) || null); i.value = String(v); }
   function marcoIkea(pat, modo, o) {
     const sl = suelto(pat), sel = o.mkSel || (o.mkSel = o.mk ? Object.assign({}, o.mk) : {}), GR = ['mk-t', 'mk-t2', 'mk-t3'];
     const num = id => parseFloat(String($(id).value).replace(',', '.'));
@@ -6022,7 +6071,7 @@ const TALLER_TZ = (() => {
       if (sel.t && !sel.pas) sel.pas = conPas ? 'ikea' : 'sin';
       if (sel.pas === 'ikea' && !conPas) sel.pas = 'sin';
       $('mk-otro').hidden = sel.t !== 'otro';
-      K = mkDatos(sel); $('mk-op').hidden = !K;
+      K = mkDatos(sel); $('mk-op').hidden = !K; $('mk-otras').hidden = !K;
       if ($('mr-ver')) $('mr-ver').closest('.ops').hidden = !K && sel.t !== 'otro';
       if (!K) { $('mk-props').innerHTML = ''; return; }
       $('mk-or').hidden = K.cuadrado || sel.t === 'otro';
@@ -6039,18 +6088,27 @@ const TALLER_TZ = (() => {
         return `<li><img class="ob-mini" alt="${esc(q.nombre)}" src="${obraDato(S, false, true)}"><div><b>${esc(q.nombre)}</b><span>${esc(tamBi(pat, G.R) + rep)}</span><button data-i="${i}"${usada ? ' aria-pressed="true"' : ''}>${esc(usada ? tx('Es la que tienes', 'It’s the one you have') : tx('Usar esta', 'Use this one'))}</button></div></li>`;
       }).join('') : `<li>${esc(tx('Con este marco no sale ninguna obra: elige uno mayor o quita el paspartú.', 'No work fits this frame: choose a bigger one or drop the mat.'))}</li>`;
     };
-    const elegir = (k, v) => { sel[k] = v; if (k === 't') { delete sel.pas; if (v !== 'otro') delete sel.o; } guardar(); pintarMk(); };
+    // 7.2 · En Empezar, el marco vale en cuanto se elige (antes, solo al tocar «Usar esta»): la hoja y el aire salen de él y se conservan la
+    // forma, la cenefa y, si las has elegido tú, las repeticiones
+    const aplicar = () => {
+      if (modo !== 'proyecto' || !K) return; const q = P.find(x => x.ex.forma === o.forma && x.ex.rot === o.rot) || P[0]; if (!q) return;
+      Object.assign(o, { p: 'medida', o: 'v', w: K.W, h: K.H, aire: K.aire, mk: K.mk, medio: true }); delete o.r;
+      if (!sl) { const G = o.nMano && obraGeo(pat); if (!G || !G.ok || G.falta) o.n = q.ex.n; }
+      guardar(); for (const [id, k] of [['ob-w', 'w'], ['ob-h', 'h'], ['ob-aire', 'aire'], ['ob-n', 'n']]) ponerCampo(id, o[k]);
+      if (repintarEmpezar) repintarEmpezar(); pintarMk();
+    };
+    const elegir = (k, v) => { sel[k] = v; if (k === 't') { delete sel.pas; if (v !== 'otro') delete sel.o; } guardar(); pintarMk(); aplicar(); };
     GR.forEach(g => { $(g).onclick = e => { const b = e.target.closest('button'); if (b) elegir('t', b.dataset.v); }; });
     $('mk-o').onclick = e => { const b = e.target.closest('button'); if (b) elegir('o', b.dataset.v); };
     $('mk-pas').onclick = e => { const b = e.target.closest('button'); if (b) elegir('pas', b.dataset.v); };
-    ['mr-w', 'mr-h'].forEach(id => { $(id).oninput = () => { sel.w = num('mr-w'); sel.h = num('mr-h'); guardar(); pintarMk(); }; });
+    ['mr-w', 'mr-h'].forEach(id => { $(id).oninput = () => { sel.w = num('mr-w'); sel.h = num('mr-h'); guardar(); pintarMk(); aplicar(); }; });
     // Usar una propuesta (o un patrón de la lista): la obra toma la hoja, el aire, la forma y las repeticiones, y se vuelve a pintar la página
     const usar = (pid, ex) => {
       const q = PP(pid); q.obra = Object.assign({}, OBRA_DEF, q.obra || {}, ex, { mkSel: Object.assign({}, sel) }); delete q.obra.r; q.plan = 'obra'; guardar();
       if (pid !== pat.id) { location.hash = '#e/' + pid + '/proyecto'; return; }
-      obra(pat, modo); if (modo === 'obra' || modo === 'proyecto') { pestanas(modo, pat); plegar(modo); }   // 3.41: la obra se vuelve a pintar entera: sus pestañas también
+      if (modo === 'proyecto') verEstrella(pat, 'proyecto'); else { obra(pat, modo); if (modo === 'obra') { pestanas(modo, pat); plegar(modo); } }   // 3.41: la obra se vuelve a pintar entera: sus pestañas también
       const v = $('ob-vista'); if (v && v.scrollIntoView) v.scrollIntoView({ block: 'nearest' });
-      if ($('mk-msg')) $('mk-msg').textContent = tx('Hecho: la obra ya tiene esas medidas. Abajo, las medidas para dibujarla.', 'Done: the work now has those measurements. Below, the measurements to draw it.');
+      if ($('mk-msg')) $('mk-msg').textContent = tx('Hecho: la obra ya tiene esas medidas.', 'Done: the work now has those measurements.');
     };
     $('mk-props').onclick = e => { const b = e.target.closest('button[data-i]'); if (b && P[+b.dataset.i]) usar(pat.id, P[+b.dataset.i].ex); };
     if ($('mr-ver')) $('mr-ver').onclick = () => {
@@ -6185,7 +6243,7 @@ const TALLER_TZ = (() => {
     // 3.37 · «Tu marco»: se elige el marco de IKEA (o se escribe otro) y el paspartú, y la app calcula la hoja y propone varias obras
     const mkB = L => L.map(m => [m[0], m[0].replace('x', ' × ')]);
     const MK = `          <section class="tarj" id="mr-tarj"><h2 style="margin-top:0">🖼 ${tx('Tu marco', 'Your frame')}</h2>
-            <p class="muted" style="margin:0 0 8px">${tx('Elige el marco y la app calcula la hoja, el corte y la pieza, y te propone varias obras. La medida es la del nombre del marco de IKEA: lo que cabe por dentro sin paspartú.', 'Choose the frame and the app works out the sheet, the cut and the piece, and suggests several works. The size is the one in the IKEA frame’s name: what fits inside without the mat.')}</p>
+            <p class="muted" style="margin:0 0 8px">${tx('La medida del nombre del marco de IKEA, en cm: lo que cabe por dentro sin paspartú. La app calcula la hoja.', 'The size in the IKEA frame’s name, in cm: what fits inside without the mat. The app works out the sheet.')}</p>
             <p style="margin:0 0 4px">${tx('Rectangulares', 'Rectangular')}</p>${btn('mk-t', mkB(MARCOS_IKEA.slice(0, 7)), tx('Marcos rectangulares', 'Rectangular frames'))}
             <p style="margin:12px 0 4px">${tx('Cuadrados', 'Square')}</p>${btn('mk-t2', mkB(MARCOS_IKEA.slice(7, 11)), tx('Marcos cuadrados', 'Square frames'))}
             <p style="margin:12px 0 4px">${tx('De varias fotos (sin su paspartú) u otro', 'Multi-photo (without their mat) or another')}</p>${btn('mk-t3', [...mkB(MARCOS_IKEA.slice(11)), ['otro', tx('Otro marco', 'Another frame')]], tx('Otros marcos', 'Other frames'))}
@@ -6194,7 +6252,8 @@ const TALLER_TZ = (() => {
               <div id="mk-or"><p style="margin:12px 0 4px">${tx('Cómo lo cuelgas', 'How you hang it')}</p>${btn('mk-o', [['v', tx('Vertical', 'Portrait')], ['h', tx('Horizontal', 'Landscape')]], tx('Cómo lo cuelgas', 'How you hang it'))}</div>
               <p style="margin:12px 0 4px">${tx('Paspartú', 'Mat')}</p>${btn('mk-pas', [['ikea', tx('El que trae el marco', 'The one it comes with')], ['sin', tx('Sin paspartú', 'No mat')], ['propio', tx('Uno a medida de 6 cm', 'A custom 6 cm one')]], tx('Paspartú', 'Mat'))}
               <p id="mk-txt" style="margin:8px 0 0"></p>
-              <h3 style="margin:14px 0 6px;font-size:1rem">${tx('Elige tu obra', 'Choose your work')}</h3>
+            </div>
+            <div id="mk-otras" hidden><h3 style="margin:14px 0 6px;font-size:1rem">${pro ? tx('Otras obras para este marco', 'Other works for this frame') : tx('Elige tu obra', 'Choose your work')}</h3>
               <ul class="mk-props" id="mk-props"></ul>
               <p class="muted" id="mk-msg" role="status" style="margin:6px 0 0"></p>
             </div>
@@ -6370,7 +6429,7 @@ ${pro ? PASOS : FIN}
       }
       const M = { w: G.W, h: G.H, m: Math.max(1, Math.min(G.aire, 2)) }; if ($('ob-a4')) $('ob-a4').hidden = DIBUJO.cabeEnA4(M);
       if ($('ct-med') && !$('ct-med').dataset.mano) $('ct-med').value = medObra(G);
-      resumenObra(G);
+      resumenObra(G); if (pro) pintarRep(pat);
       if (po) enviarTrazar(pat, medidas(pat));
       // 3.24 · La forma y la composición, la banda, la obra colgada, las medidas de control y la prueba de valores
       if ($('fo-txt')) $('fo-txt').textContent = [

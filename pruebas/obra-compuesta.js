@@ -37,7 +37,8 @@ const num = s => +String(s).replace(',', '.');
       if (!suelto) {
         const ejes = (await fila('^(Ejes verticales|Vertical axes)')), ac = await fila('(alejados|farthest)');
         comp(ejes && /^0 · /.test(ejes) && ac && /A–B/.test(ac), `${T}: sin ejes de centros o sin distancias entre centros (${ejes} | ${ac})`);
-        comp(await p.$$eval('#ob-vista svg text', l => l.filter(t => /^[ABCD]$/.test(t.textContent)).length) === 4, `${T}: la vista no lleva las cruces A, B, C y D`);
+        comp(await p.$$eval('#co-cuerpo svg text', l => l.filter(t => /^[ABCD]$/.test(t.textContent)).length) === 4, `${T}: «Medidas de control» no lleva las cruces A, B, C y D`);
+        comp(await p.$$eval('#ob-vista svg text', l => l.filter(t => /^[ABCD]$/.test(t.textContent)).length) === 0, `${T}: 7.1.2: las cruces siguen en la vista de la obra`);
         const m = ac.match(/[\d.,]+/g).map(num); comp(Math.abs(Math.hypot(m[0], m[1]) - m[2]) < 0.11, `${T}: A–C no es la diagonal de A–B y A–D (${m})`);
       }
       // ---- 7 · Cinta entrelazada y zócalo con almenillas
@@ -71,7 +72,7 @@ const num = s => +String(s).replace(',', '.');
           else if (f === 'rombo') comp(m[0] > 2 && m[1] > 2, `${T} rombo: sin medidas (${m})`);
           else if (f !== 'arco') comp(Math.abs(m[0] - m[1]) < 0.11, `${T} ${f}: el mosaico no es tan ancho como alto (${m})`); else comp(m[1] > m[0] * 0.74, `${T} arco: demasiado bajo (${m})`);
           comp(f === 'cuadrado' ? /^rect/.test(n) : f === 'tondo' ? n === 'polygon:96' : f === 'octogono' ? n === 'polygon:8' : f === 'rombo' ? n === 'polygon:4' : f === 'triangulo' ? n === 'polygon:3' : f === 'hexagono' ? n === 'polygon:6' : f === 'dodecagono' ? n === 'polygon:12' : f === 'estrella8' ? n === 'polygon:16' : f === 'apuntado' ? n === 'polygon:51' : f === 'herradura' ? n === 'polygon:99' : n === 'polygon:51', `${T} ${f}: el recorte no tiene su forma (${n})`);
-          if (!/^(cuadrado|arco|apuntado)$/.test(f)) comp(await p.$$eval('#ob-vista svg text', l => l.filter(t => /^[ABCD]$/.test(t.textContent)).length) === 0 && /(cada lado|each side)/.test(await p.textContent('#co-cuerpo')), `${T} ${f}: las medidas de control no son las de una forma sin esquinas`);
+          if (!/^(cuadrado|arco|apuntado)$/.test(f)) comp(await p.$$eval('#co-cuerpo svg text', l => l.filter(t => /^[ABCD]$/.test(t.textContent)).length) === 0 && /(cada lado|each side)/.test(await p.textContent('#co-cuerpo')), `${T} ${f}: las medidas de control no son las de una forma sin esquinas`);
           if (f !== 'cuadrado') { comp(await fila(f === 'tondo' ? '^Tondo' : f === 'octogono' ? '^(Octógono|Octagon)' : f === 'rombo' ? '^(Rombo|Rhombus)' : f === 'triangulo' ? '^(Triángulo|Triangle)' : f === 'hexagono' ? '^(Hexágono|Hexagon)' : f === 'dodecagono' ? '^(Dodecágono|Dodecagon)' : f === 'estrella8' ? '^(Estrella de ocho|Eight-pointed star)' : f === 'apuntado' ? '^(Arco apuntado|Pointed arch)' : f === 'herradura' ? '^(Arco de herradura|Horseshoe arch)' : '^(Arco|Arch)'), `${T} ${f}: faltan sus medidas`); comp(await p.isHidden('#fo-recta') && await p.isHidden('#ob-rot'), `${T} ${f}: siguen el zócalo o la banda`); }
           comp((await p.textContent('#ob-pasos')).length > 50 && await p.isVisible('.ob-pared'), `${T} ${f}: sin pasos o sin pared`);
           await foto(f);

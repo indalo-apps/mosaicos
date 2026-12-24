@@ -152,10 +152,10 @@ const LIBRO={
       ok(cerca(A,2*e,1e-12)&&cerca(w,A/4,1e-12)&&cerca(p.rw,w*p.k,1e-3),'N.º 36: la cinta mide A/4 (cuerda y calle en proporción 1/3)');
       // cada cinta, de un solo color dentro de lo que se ve; los cambios solo pueden estar en el borde de la zona calculada
       const D=p.D,dentro=(x,y)=>x>=0&&x<=4*p.W&&y>=0&&y<=3*p.H;
-      ok(D.S.every(([cl,pts,c])=>c===11||c===12),'N.º 36: cada cinta es verde o azul');
+      ok(D.S.every(([cl,pts,c])=>c===9||c===10),'N.º 36: cada cinta es verde o azul');
       const ext=new Map();for(const [cl,pts,c] of D.S)if(!cl)for(const i of [0,pts.length-2]){const k=pts[i].toFixed(2)+','+pts[i+1].toFixed(2);(ext.get(k)||ext.set(k,[]).get(k)).push(c);}
       ok([...ext.entries()].every(([k,cs])=>new Set(cs).size===1||!dentro(...k.split(',').map(Number))),'N.º 36: las cintas no cambian de color a la vista');
-      const nv=D.S.filter(s=>s[2]===11).length,na=D.S.filter(s=>s[2]===12).length;ok(nv>0&&na>0,'N.º 36: hay cintas verdes y azules');},
+      const nv=D.S.filter(s=>s[2]===9).length,na=D.S.filter(s=>s[2]===10).length;ok(nv>0&&na>0,'N.º 36: hay cintas verdes y azules');},
     simetria:{centro:p=>[p.k,p.k],estrella:8,giros:[[4,p=>0.95*p.k],[8,p=>0.4*p.k]]}},
   damas37:{pasos:11,modulo:2,
     extra(p){const {h,dE,rc,A,w}=p.G37,s3=Math.sqrt(3);

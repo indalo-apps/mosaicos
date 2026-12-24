@@ -378,7 +378,7 @@
   }
   function obraDato(S, gris, mini) {
     const [vx, vy, vw, vh] = S.vent, vb = [S.x0 + vx / S.R, S.y0 + vy / S.R, vw / S.R, vh / S.R].map(v => v.toFixed(4)).join(' ');
-    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb}"><style>.t0{fill:none;stroke:var(--d-tinta,#1f1d1a);stroke-width:${(S.trazo * 0.8).toFixed(5)};stroke-linejoin:round;stroke-linecap:round}.cinta-g .t0{stroke-width:var(--cw)}.cara{stroke:none}</style>${S.cuerpo}</svg>`;
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb}"><style>.t0{fill:none;stroke:var(--d-tinta,#1f1d1a);stroke-width:${(S.trazo * 0.8).toFixed(5)};stroke-linejoin:round;stroke-linecap:round}.cinta-g .t0{stroke-width:var(--cw);stroke-linecap:var(--cap,round);stroke-linejoin:var(--jun,round);stroke-miterlimit:12}.cara{stroke:none}</style>${S.cuerpo}</svg>`;
     return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(mini ? aligerar(gris ? enGris(svg) : svg) : gris ? enGris(svg) : svg);
   }
   const pasTxt = (P, es) => !P.K || P.K.pas === 'propio' ? (es ? `con paspartú de ${MARCO_PASPARTU} cm` : `with a ${MARCO_PASPARTU} cm mat`) : P.K.pas === 'ikea' ? (es ? 'con el paspartú del marco IKEA' : 'with the IKEA frame’s mat') : (es ? 'sin paspartú' : 'without a mat');

@@ -30,7 +30,7 @@ const IDS = ['lazo8', 'zaguan2', 'felipe', 'barca', 'arrayanes', 'damas36', 'dam
         for (const [x, y] of [[s[0], s[1]], [s[2], s[3]]]) { if (Math.min(x - X0, X1 - x, y - Y0, Y1 - y) < E) continue; let b = false; for (const j of cerca(x, y)) if (j !== i && dSeg(x, y, S[j]) < E) { b = true; break; } if (!b) sueltos++; }
         const mx = (s[0] + s[2]) / 2, my = (s[1] + s[3]) / 2, L = Math.hypot(s[2] - s[0], s[3] - s[1]);
         for (const j of cerca(mx, my)) { if (j <= i) continue; const t = S[j], rx = s[2] - s[0], ry = s[3] - s[1], sx = t[2] - t[0], sy = t[3] - t[1], den = rx * sy - ry * sx, Lt = Math.hypot(sx, sy);
-          if (Math.abs(den) > 1e-9) { const a = ((t[0] - s[0]) * sy - (t[1] - s[1]) * sx) / den, c = ((t[0] - s[0]) * ry - (t[1] - s[1]) * rx) / den; if (a > .02 && a < .98 && c > .02 && c < .98) cruzan++; }
+          if (Math.abs(den) > 1e-9) { const a = ((t[0] - s[0]) * sy - (t[1] - s[1]) * sx) / den, c = ((t[0] - s[0]) * ry - (t[1] - s[1]) * rx) / den; if (a > .02 && a < .98 && c > .02 && c < .98 && Math.min(a * L, (1 - a) * L, c * Lt, (1 - c) * Lt) > .03) cruzan++; /* 7.2.2: más de 0,03 mm (en un tramo de 0,2 mm, el redondeo a la centésima ya pasaba del 2 %) */ }
           if (Math.abs(den) / (L * Lt) < 0.02 && dSeg(mx, my, t) < 0.05 && dSeg((t[0] + t[2]) / 2, (t[1] + t[3]) / 2, s) < 0.05 && Math.min(L, Lt) > 0.1) dobles++; }
       });
       return { n: S.length, sueltos, cruzan, dobles };

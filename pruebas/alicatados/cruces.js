@@ -11,8 +11,8 @@ const L8 = PAT[0];
 comprobar(L8.nombres.length === 9 && L8.propias.length >= 5, 'Lazo de 8: nombres o paletas');
 let conCruces = 0;
 for (const p of PAT) {
-  // 3.10: Arrayanes y Damas 36 también salen entrelazados (copian lo que hace Mosaicos en el periodo central)
-  const DIFICILES = ['arrayanes', 'damas36'], m = p.mosaicos, cinta = m.tipo !== 'mosaico' && m.entrelazar !== false;
+  // 7.2.2: Damas 36 ya alterna del todo (sus esquinas estaban mal trazadas). 3.10: Arrayanes también sale entrelazado (copian lo que hace Mosaicos en el periodo central)
+  const DIFICILES = ['arrayanes'], m = p.mosaicos, cinta = m.tipo !== 'mosaico' && m.entrelazar !== false;
   comprobar(cinta ? p.cruces.length > 0 : p.cruces.length === 0, `${p.id}: ${p.cruces.length} cruces, ${cinta ? 'y es de cinta' : 'y es de juntas'}`);
   if (!p.cruces.length) continue; conCruces++;
   const T = p.pasos[0].tinta, w = p.rep.v1.x, h = p.rep.v2.y;
@@ -39,5 +39,21 @@ for (const p of PAT) {
   comprobar(DIFICILES.includes(p.id) ? malAlt <= 0.1 * pares : malAlt === 0, `${p.id}: ${malAlt} de ${pares} parejas de cruces seguidos no alternan`);
   if (DIFICILES.includes(p.id)) console.log(`  ${p.id}: ${malAlt} de ${pares} parejas de cruces seguidos no alternan`);
 }
+// 7.2.2 · Siguiendo cada cinta de cruce en cruce, también por los dobleces (lo de arriba solo mira tramos enteros, y el dibujo viene cortado en
+// los cruces: salía «0 de 0»): una vez por encima y la siguiente por debajo. En Damas 36, además, las esquinas como en el libro.
+for (const p of PAT) { if (!p.cruces.length) continue;
+  const w = p.rep.v1.x, h = p.rep.v2.y, PT = [], cer = (a, b, n) => { const r = Math.abs(a - b) % n; return Math.min(r, n - r) < 2e-3; }, K = q => { let i = PT.findIndex(z => cer(z.x, q.x, w) && cer(z.y, q.y, h)); if (i < 0) { i = PT.length; PT.push(q); } return i; }, N = new Map();
+  for (const e of p.pasos[0].tinta) for (const [a, b] of [[e.a, e.b], [e.b, e.a]]) { const u = G.sub(b, a), L = G.len(u); if (L < 1e-6) continue; const k = K(a); (N.get(k) || N.set(k, []).get(k)).push({ d: G.mul(u, 1 / L), k: K(b) }); }
+  const X = new Map(p.cruces.map(c => [K(c.p), c])), encima = (k, d) => Math.abs(G.crs(X.get(k).d, d)) < 1e-2; let pares = 0, malos = 0;
+  for (const k0 of X.keys()) for (const r of N.get(k0) || []) { let k = r.k, d = r.d, n = 0;
+    while (!X.has(k) && n++ < 60) { const s = (N.get(k) || []).filter(x => G.dot(x.d, d) > -1 + 1e-6); if (s.length !== 1) break; d = s[0].d; k = s[0].k; }
+    if (!X.has(k)) continue; pares++; if (encima(k0, r.d) === encima(k, d)) malos++; }
+  comprobar(pares >= p.cruces.length * 3, `${p.id}: solo se han podido seguir ${pares} tramos entre cruces`);
+  comprobar(malos === 0, `${p.id}: ${malos} de ${pares} tramos no alternan`);
+  console.log(`  ${p.id}: ${pares} tramos entre cruces, ${malos} sin alternar`);
+}
+{ const d = PAT.find(p => p.id === 'damas36'), A = v => Math.abs(v.reduce((s, q, i) => s + G.crs(q, v[(i + 1) % v.length]), 0)) / 2, E = d.piezasLibro.filter(q => q.v.length === 16).map(q => A(q.v)), T = p => Math.max(...p.map(c => p.filter(e => [-d.rep.v1.x, 0, d.rep.v1.x].some(x => [-d.rep.v2.y, 0, d.rep.v2.y].some(y => G.dist(G.P(e.p.x + x, e.p.y + y), c.p) < 1.2 * d.cinta.w))).length));
+  comprobar(E.length === 2 && Math.abs(E[0] - E[1]) < 1e-3, 'Damas 36: la estrella de ocho de la esquina no es igual que la del centro');
+  comprobar(T(d.cruces) === 1, 'Damas 36: hay cruces pegados (tres cintas en el mismo sitio)'); }
 comprobar(conCruces >= 5, 'Pocos alicatados con entrelazado: ' + conCruces);
 console.log(`Cruces: ${ok} bien, ${mal} mal`); process.exit(mal ? 1 : 0);

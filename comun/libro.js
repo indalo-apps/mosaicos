@@ -743,29 +743,32 @@ const enModulo=(k,x,y)=>[((x/k)%2+2)%2-1,1-((y/k)%2+2)%2];   // de la app (y hac
 // n.º 36. Circunferencia de radio √2 con dos cuadrados inscritos (el de lados paralelos a los ejes es el módulo). Rectas del trazado:
 // a e = 3/√2 − 2 (las barras del paso 4 y la estrella del paso 8), √2 − 1 (octógono estrellado del paso 2), 1/√2 (paso 3),
 // 5/√2 − 3 y 3 − 3/√2 (paso 5) y, a 22,5°, 4 − 5/√2 (los cuadrados del paso 7, en la circunferencia de radio AB = 4√2 − 5).
+// En las esquinas (7.2.2, con los pasos 12 y 13 del libro) solo se cruzan dos cintas: cada una sigue recta 3/√2 − 2 · tan 22,5° más allá del eje y
+// se quiebra en pico, y las cuatro dejan una estrella de ocho. Antes seguían rectas y se cruzaban de tres en tres, cosa que el libro no hace.
 // La cinta mide A/4, con A = 2e (paso 11: cuerda y calle en proporción 1/3). Las cintas verdes son las de los tramos VERDE.
 (function(){const s2=Math.SQRT2,e=3/s2-2,AB=4*s2-5,rB=e/Math.sin(rad(22.5)),A=2*e,w=A/4;
-const T36=[[0.87867965644,-0.363961030679,0.87867965644,0.363961030679],[0.87867965644,0.535533905933,0.87867965644,1],[0.092854570978,-0.092854570978,0.707106781187,0.161577025208],[0.502734477519,0,0.606854196949,0.251367238759],[1,0.828427124746,0.828427124746,1],[0,0.131316193606,0.614252210208,0.385747789792],[0.614252210208,0.385747789792,0.535533905933,0.464466094067],[0.707106781187,-0.050252531694,1,0.242640687119],[0.606854196949,0.251367238759,0.35548695819,0.35548695819],[0.464466094067,0.535533905933,0.87867965644,0.535533905933],[0.87867965644,0.363961030679,0.363961030679,0.87867965644],[1,0.585786437627,0.585786437627,1],[0.707106781187,0.050252531694,0.707106781187,0.161577025208]];
+const T36=[[0.87867965644,-0.363961030679,0.87867965644,0.363961030679],[0.87867965644,0.535533905933,0.87867965644,0.949747468306],[0.092854570978,-0.092854570978,0.707106781187,0.161577025208],[0.502734477519,0,0.606854196949,0.251367238759],[1,0.828427124746,0.949747468306,0.87867965644],[0,0.131316193606,0.614252210208,0.385747789792],[0.614252210208,0.385747789792,0.535533905933,0.464466094067],[0.707106781187,-0.050252531694,1,0.242640687119],[0.606854196949,0.251367238759,0.35548695819,0.35548695819],[0.464466094067,0.535533905933,0.87867965644,0.535533905933],[0.87867965644,0.363961030679,0.363961030679,0.87867965644],[1,0.585786437627,0.585786437627,1],[0.707106781187,0.050252531694,0.707106781187,0.161577025208]];
 const VERDE=simetrizar([0,3,8,10,11].map(i=>T36[i]));   // el octógono grande, la estrella que rodea la rueda y las diagonales de las esquinas
 const modulo=()=>simetrizar(T36);
 P.damas36=escalar({id:'damas36',coleccion:'alhambra',num:36,pags:'177 a 183',nombre:'Cintas verdes y azules',lugar:'Torre de las Damas · Alicatado A · El Partal',tipo:'cinta',
   W:2,H:2,
   lineas(){return modulo().map(([x1,y1,x2,y2])=>[x1+1,1-y1,x2+1,1-y2]);},
   clase(Q){const n=Q.length,a=Math.abs(areaD(Q))/this.k/this.k;
-    if(n===12)return entrantesD(Q)===6?0:1;if(n===16)return 3;if(n===6)return 2;
-    if(n===3)return a>0.008?8:10;
-    if(n===4)return entrantesD(Q)?7:9;
-    if(n===8){const r=entrantesD(Q);return r===1?4:r===2?6:5;}
+    if(n===12)return entrantesD(Q)===6?0:1;if(n===16)return 3;   // la del centro de la rueda y la de las esquinas son iguales
+    if(n===6)return 2;
+    if(n===3)return 7;
+    if(n===4)return entrantesD(Q)?6:8;
+    if(n===8)return entrantesD(Q)===1?4:5;
     return 0;},
-  cinta(pts){const [u,v]=enModulo(this.k,(pts[0]+pts[2])/2,(pts[1]+pts[3])/2);return sobre(VERDE,u,v)?11:12;},
-  nombres:['Pieza grande del borde','Pieza grande junto a la rueda','Alfardón (hexágono alargado)','Estrella de ocho del centro','Pieza del borde','Octógono de la esquina','Punta con muesca','Punta de flecha','Triángulo','Almendrilla','Triángulo pequeño','Cinta verde','Cinta azul'],
+  cinta(pts){const [u,v]=enModulo(this.k,(pts[0]+pts[2])/2,(pts[1]+pts[3])/2);return sobre(VERDE,u,v)?9:10;},
+  nombres:['Pieza grande del borde','Pieza grande junto a la rueda','Alfardón (hexágono alargado)','Estrella de ocho','Pieza del borde','Punta con muesca','Punta de flecha','Triángulo','Almendrilla','Cinta verde','Cinta azul'],
   paletas:{
-    'Alhambra':{cols:[...Array(11).fill('#fbfaf5'),'#45b994','#26406f'],ribbon:'#fbfaf5',outline:'#1c1c1c'},
-    'Azul y oro':{cols:[...Array(11).fill('#fbf7ee'),'#d4a83c','#1d2a55'],ribbon:'#fbf7ee',outline:'#1c1c1c'},
-    'Terracota':{cols:[...Array(11).fill('#fbf4ec'),'#d98e6e','#5a3022'],ribbon:'#fbf4ec',outline:'#3a2a20'},
-    'Para colorear':{cols:Array(13).fill('#ffffff'),ribbon:'#ffffff',outline:'#222222'}}
+    'Alhambra':{cols:[...Array(9).fill('#fbfaf5'),'#45b994','#26406f'],ribbon:'#fbfaf5',outline:'#1c1c1c'},
+    'Azul y oro':{cols:[...Array(9).fill('#fbf7ee'),'#d4a83c','#1d2a55'],ribbon:'#fbf7ee',outline:'#1c1c1c'},
+    'Terracota':{cols:[...Array(9).fill('#fbf4ec'),'#d98e6e','#5a3022'],ribbon:'#fbf4ec',outline:'#3a2a20'},
+    'Para colorear':{cols:Array(11).fill('#ffffff'),ribbon:'#ffffff',outline:'#222222'}}
 });
-Object.assign(P.damas36,{rw:+(w*P.damas36.k).toFixed(4),ow:0.06,cintas:[11,12],G36:{e,AB,rB,A,w},modBase:modulo,T:T36,VERDE,
+Object.assign(P.damas36,{rw:+(w*P.damas36.k).toFixed(4),ow:0.06,cintas:[9,10],G36:{e,AB,rB,A,w},modBase:modulo,T:T36,VERDE,
   modulo:{m:2*P.damas36.k,cx:P.damas36.k,cy:P.damas36.k,giro:0}});
 })();
 
@@ -1644,7 +1647,7 @@ const PAT_EN={
    {h:'The pieces',t:'Six different pieces appear: the eight-, six- and four-pointed stars, the large piece, the V piece and a small four-sided piece.',c:'The module repeats by translation. When it repeats, the eight- and four-pointed stars alternate their colors.'},
    {h:'Strap and color',t:'Give the strap its width with two parallels to each line and alternate the crossings over and under. In the zaguán the six-pointed stars and the small pieces are blue and the large pieces, black. The eight-pointed stars alternate black and honey, and the four-pointed ones, honey and green.',c:'Try other combinations in «5 · Paint».'}]},
  damas36:{nombre:'Green and blue straps',lugar:'Ladies’ Tower · Tile pattern A · El Partal',
-  nombres:['Large edge piece','Large piece by the wheel','Alfardón (long hexagon)','Central eight-pointed star','Edge piece','Corner octagon','Notched point','Arrowhead','Triangle','Almendrilla','Small triangle','Green strap','Blue strap'],
+  nombres:['Large edge piece','Large piece by the wheel','Alfardón (long hexagon)','Eight-pointed star','Edge piece','Notched point','Arrowhead','Triangle','Almendrilla','Green strap','Blue strap'],
   resumen:'Narrow green and blue straps that interlace on a white ground, forming octagons and eight-pointed stars. It fills two corners of the Ladies’ Tower, to the left and right of the entrance arch.',
   pie:'Everything comes from a circle divided into eight and the two squares inscribed in it: their diagonals, their sides and the parallels through their crossings give the lines of the central wheel. The module is the square with sides parallel to the axes, and it repeats by translation.',
   pasos:[

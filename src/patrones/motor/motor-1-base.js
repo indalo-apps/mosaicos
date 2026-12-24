@@ -595,7 +595,7 @@
     proyecto: { clave: 'pestProyecto', aria: ['Partes de Tu papel', 'Parts of Your paper'], resto: 'papel', modo: 'proyecto',
       t: [['papel', 'Decidir', 'Decide', '#plan-tarj, #acabado-emp, #pp, #pt, #pp-sig'], ['medidas', 'Medidas', 'Measurements', '#lista'], ['mas', 'Más', 'More', '#cero-tarj, #fotos-tarj']] },
     proyectoObra: { clave: 'pestProyectoObra', aria: ['Partes de Tu papel', 'Parts of Your paper'], resto: 'diseno', modo: 'proyecto',
-      t: [['diseno', 'Decidir', 'Decide', '#plan-tarj, #acabado-emp, #mr-tarj, #ob-p, #fo-tarj, #ob-corte, #ob-marco, #ro-tarj, #ob-pasos'], ['medidas', 'Medidas', 'Measurements', '#ob-lista, #co-tarj'], ['ver', 'Verla', 'See it', '#pa-tarj, #va-tarj'], ['mas', 'Más', 'More', '#fin-tarj, #cero-tarj, #fotos-tarj']] },
+      t: [['diseno', 'Decidir', 'Decide', '#plan-tarj, #acabado-emp, #mr-tarj, #ob-p, #fo-tarj, #ob-corte, #ob-marco, #ro-tarj'], ['medidas', 'Medidas', 'Measurements', '#ob-lista, #co-tarj, #ob-pasos'], ['ver', 'Verla', 'See it', '#pa-tarj, #va-tarj'], ['mas', 'Más', 'More', '#fin-tarj, #cero-tarj, #fotos-tarj']] },
     teselar: { clave: 'pestTeselar', aria: ['Partes de Teselar', 'Parts of Tessellate'], resto: 'mosaico',
       t: [['mosaico', 'Mosaico', 'Mosaic', '#ts-obra, #ts-form'], ['porque', 'Por qué así', 'Why this way', '#tarj-porque, #tarj-piezas'], ['cebolla', 'Papel vegetal', 'Tracing paper', '#tarj-cebolla, #fotos-tarj']] },
     // Trazar: el paso (con sus botones) es la primera pestaña, y siempre se empieza en ella; el selector de pasos y el dibujo fijo siguen como antes

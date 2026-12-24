@@ -97,7 +97,7 @@ const num = s => +String(s).replace(',', '.');
       await ir('proyecto'); await p.click('#plan [data-v="pieza"]'); await p.waitForTimeout(400);
       comp(await p.isVisible('#pp') && !(await p.$('.ob-dib')), `${T}: no se vuelve a «Una pieza para aprender»`);
       await ir('obra');
-      comp(await p.isVisible('#ob-plan') && /Terminar|Finish/.test(await p.textContent('#et-obra')) && (await p.textContent('#ob-propuesta')).includes(es ? 'Una obra para colgar' : 'An artwork to hang'), `${T}: con una pieza, «Terminar» ofrece pasar a una obra para colgar (6.0)`);
+      comp(await p.isVisible('#ob-plan') && /Terminar|Finish/.test(await p.textContent('#et-obra')) && (await p.textContent('#ob-propuesta')).includes(es ? 'En un marco' : 'In a frame'), `${T}: con una pieza, «Terminar» ofrece pasar a una obra para colgar (6.0)`);
       comp(!(await p.isVisible('#ob-p')) && !(await p.$('#pp-t-diseno')), `${T}: sin el plan de obra, «6 · Obra» repite el diseño (3.93: solo en Tu papel)`);
       await p.click('#ob-plan'); await p.waitForTimeout(600);
       comp(/\/proyecto$/.test(p.url()) && await p.getAttribute('#plan [data-v="obra"]', 'aria-pressed') === 'true' && await p.getAttribute('#pp-t-diseno', 'aria-selected') === 'true', `${T}: «Planificar el cuadro» no abre el diseño en Tu papel`);

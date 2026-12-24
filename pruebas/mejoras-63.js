@@ -74,10 +74,9 @@ let mal = 0; const ok = (c, m) => { console.log((c ? '✓ ' : '✗ ') + m); if (
   // 15 · Empezar con una obra: cuatro pasos
   await ir('alicatados.html#e/zaguan/proyecto');
   await p.evaluate(() => { const b = document.querySelector('#plan [data-v="obra"]'); if (b) b.click(); }); await p.waitForTimeout(900);
-  ok(await p.isVisible('#po-nav') && await p.$$eval('#po-nav button', x => x.length) === 4 && await p.isVisible('#mr-tarj') && await p.isHidden('#fo-tarj'), '15 · Obra: cuatro pasos; en el primero, el marco (lo demás, oculto)');
-  await p.click('#po-sig'); await p.waitForTimeout(200); ok(await p.isVisible('#fo-tarj') && await p.isHidden('#mr-tarj') && await p.getAttribute('#po-nav [data-po="1"]', 'aria-current') === 'step', '15 · «Siguiente» lleva a la hoja');
-  await p.click('#po-todo'); await p.waitForTimeout(900); ok(await p.isVisible('#mr-tarj') && await p.isVisible('#fo-tarj') && !(await p.$('#po-nav')), '15 · «Ver los cuatro pasos juntos» lo enseña todo');
-  await p.click('#po-todo'); await p.waitForTimeout(900);
+  // 7.2 · Ya no son cuatro pasos: a la vista, el marco y las repeticiones; lo demás, en «Ajustar»
+  ok(!(await p.$('#po-nav')) && await p.isVisible('#mr-tarj') && await p.isVisible('#rep-tarj'), '15 · Obra: a la vista, el marco y las repeticiones');
+  ok(await p.isVisible('#aj-obra #fo-tarj') && await p.isVisible('#aj-obra #ob-marco'), '15 · En «Ajustar», la hoja, la forma y la cenefa');
   // 11 · «Tu obra», plegada
   ok(await p.evaluate(() => { const d = document.querySelector('#prog details'); return !!d && !d.open && document.getElementById('prog').getBoundingClientRect().height < 90; }), '11 · «Tu obra: n de 12» plegada (menos de 90 px)');
   // 12 · Terminar acaba con «Obra terminada» y «Otro patrón»

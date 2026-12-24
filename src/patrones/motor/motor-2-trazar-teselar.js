@@ -262,7 +262,8 @@
   // Mosaicos rápidos (1.13): 1 × 1, 2 × 2, 3 × 3 y 4 × 4 piezas, en Teselar y en «En papel»
   const RAPIDO = [1, 2, 3, 4];
   // Si las filas van al tresbolillo (cada una avanza media pieza), «n × n» pone las filas que lo hacen tan alto como ancho
-  const filasRap = (pat, n) => { const r = piezasMosaico(pat, 1, 1), k = r.sx / r.sy; return k > 1.3 ? Math.round(n * k) : n; };
+  // 7.2: lo elegido en «¿Cuántas repeticiones?» (tam.f) es n × n de verdad; los dibujos guardados antes conservan sus filas
+  const filasRap = (pat, n) => { const t = PP(pat.id).tam; if (t && t.modo === 'mos' && t.f) return n; const r = piezasMosaico(pat, 1, 1), k = r.sx / r.sy; return k > 1.3 ? Math.round(n * k) : n; };
   // Cada pieza del mosaico es una copia (la pieza o su reflejo) desplazada. Se eligen las que tienen el centro dentro de
   // un rectángulo de columnas × filas, con el paso horizontal y vertical de la red de la pieza.
   function piezasMosaico(pat, cols, filas) {

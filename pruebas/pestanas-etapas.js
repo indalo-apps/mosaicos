@@ -23,12 +23,12 @@ let mal = 0; const ok = (c, t) => { console.log((c ? '✓ ' : '✗ ') + t); if (
     // Tu papel · una pieza
     await ir(u + '/proyecto'); let e = await est();
     ok(e.tabs.join() === 'Decidir,Medidas,Más' && e.vis.join() === 'papel', `${n} · Empezar (6.0): Decidir, Medidas y Más, empieza en Decidir`);
-    ok(tiene(e.tarj.papel, 'Qué vas a hacer?') && tiene(e.tarj.papel, 'Tu papel') && tiene(e.tarj.medidas, 'Medidas para dibujarla') && tiene(e.tarj.mas, 'Empezar de cero') && tiene(e.tarj.mas, 'Tu dibujo en fotos'), `${n} · Tu papel: cada tarjeta en su pestaña`);
+    ok(tiene(e.tarj.papel, 'De qué tamaño?') && tiene(e.tarj.papel, 'Tu papel') && (n === 'estrellas' || tiene(e.tarj.papel, 'Cuántas repeticiones?')) && tiene(e.tarj.medidas, 'Medidas para dibujarla') && tiene(e.tarj.mas, 'Empezar de cero') && tiene(e.tarj.mas, 'Tu dibujo en fotos'), `${n} · Tu papel: cada tarjeta en su pestaña`);
     ok(e.sueltas === 0, `${n} · Tu papel: ninguna tarjeta con título fuera de las pestañas`);
     // Tu papel · una obra
     await p.click('#plan [data-v="obra"]'); await p.waitForTimeout(1000); e = await est();
     ok(e.tabs.join() === 'Decidir,Medidas,Verla,Más' && e.sueltas === 0, `${n} · Empezar (obra, 6.0): Decidir, Medidas, Verla y Más, sin Exportar (${e.tabs.join()})`);
-    ok(tiene(e.tarj.diseno, 'Qué vas a hacer?') && tiene(e.tarj.diseno, 'Tu marco') && tiene(e.tarj.medidas, 'Medidas para dibujarla') && tiene(e.tarj.ver, 'Verla colgada') && tiene(e.tarj.mas, 'Imprimirla directamente'), `${n} · Empezar (obra): tarjetas en su sitio (Imprimirla directamente, en Más)`);
+    ok(tiene(e.tarj.diseno, 'De qué tamaño?') && tiene(e.tarj.diseno, 'Tu marco') && tiene(e.tarj.medidas, 'Medidas para dibujarla') && tiene(e.tarj.ver, 'Verla colgada') && tiene(e.tarj.mas, 'Imprimirla directamente'), `${n} · Empezar (obra): tarjetas en su sitio (Imprimirla directamente, en Más)`);
     await p.click('#plan [data-v="pieza"]'); await p.waitForTimeout(800);
     // Trazar
     await ir(u + '/trazar'); e = await est();

@@ -33,7 +33,8 @@ const num = s => +String(s).replace(',', '.');
       await p.click('#mk-o [data-v="v"]'); await p.waitForTimeout(300);
       // Usar la segunda (con el título debajo): la obra queda con esa hoja, el aire de 4,5 cm y la banda
       await p.click('#mk-props li:nth-child(2) button'); await p.waitForTimeout(800);
-      const o = await p.evaluate(() => { const e = JSON.parse(Object.values(localStorage).find(v => /"obra"/.test(v)) || '{}'); return Object.values(e.p || {}).map(x => x.obra).filter(Boolean).pop(); });
+      // (7.2: el marco vale al elegirlo, así que cada patrón guarda el suyo: se mira el de este)
+      const o = await p.evaluate(([k, id]) => ((JSON.parse(localStorage.getItem(k) || '{}').p || {})[id] || {}).obra, [pg.replace('.html', '-v1'), id]);
       comp(o && o.p === 'medida' && o.w === 45 && o.h === 55 && o.aire === 4.5 && o.rot === 'abajo' && o.mk && o.mk.t === '50x70' && o.mk.pas === 'ikea', `${T}: no se guarda la obra del marco (${JSON.stringify(o && { w: o.w, h: o.h, aire: o.aire, rot: o.rot, mk: o.mk })})`);
       comp(await p.isVisible('.ob-dib'), `${T}: no se ve la obra`);
       comp(await p.$eval('#mk-props li:nth-child(2) button', e => e.getAttribute('aria-pressed')) === 'true', `${T}: la propuesta usada no se marca`);

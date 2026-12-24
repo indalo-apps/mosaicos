@@ -25,7 +25,7 @@ let mal = 0; const ok = (c, t) => { console.log((c ? '✓ ' : '✗ ') + t); if (
   await p.ir('alicatados.html#e/toledanos/proyecto');
   const medir = () => p.evaluate(() => ({ alto: document.documentElement.scrollHeight / innerHeight, mandos: [...document.querySelectorAll('button,a[href],input,select,summary')].filter(e => e.checkVisibility() && e.getBoundingClientRect().width > 1).length }));
   let m = await medir(); ok(m.alto < 2.5 && m.mandos <= 40, `Empezar: ${m.alto.toFixed(1)} pantallas y ${m.mandos} mandos (antes, 3,1 y 53)`);
-  ok(await p.isVisible('#pp') && await p.isVisible('#pz') && !(await p.isVisible('#pap-col')) && !(await p.isVisible('#pm')), 'A la vista, el papel y el tamaño de la pieza; lo demás, en «Ajustar»');
+  ok(await p.isVisible('#pp') && await p.isVisible('#pn') && !(await p.isVisible('#pz')) && !(await p.isVisible('#pap-col')) && !(await p.isVisible('#pm')), 'A la vista, el papel y las repeticiones; lo demás, en «Ajustar»');
   ok(/papel blanco · línea en tinta · margen/.test(await p.textContent('#aj-emp-r')), '«Ajustar» dice lo elegido');
   await p.click('#aj-emp > summary'); await p.click('#pap-col [data-v="crema"]'); await p.waitForTimeout(100); ok(/papel crema/.test(await p.textContent('#aj-emp-r')), '…y se pone al día');
   let v = await axe(p); ok(!v.length, 'Empezar con «Ajustar» abierto, sin avisos de axe' + (v.length ? ': ' + v : ''));

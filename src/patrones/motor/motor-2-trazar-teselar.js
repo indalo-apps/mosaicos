@@ -782,10 +782,10 @@
     if (pat.cinta) {
       // 3.33: la cinta llega tan lejos como las piezas (antes se quedaba corta en los bordes del mosaico: Damas 37, la Barca)
       const padC = Math.max(...caras.map(c => Math.max(c.caja[1] - c.caja[0], c.caja[3] - c.caja[2])));
-      const { rib, out, tipos } = cintaColores(pat, cols, L), m = mosaico(pat, h, { giro: !!g, pad: padC });
+      const { rib, out, tipos } = cintaColores(pat, cols, L), dob = ct => doblecesSVG(pat, D, p => cajaVe([p.x, p.x, p.y, p.y], hv + padC), ct), m = mosaico(pat, h, { giro: !!g, pad: padC }) + dob();
       // 3.14 · Cintas de varios colores (Damas 36): cada tipo de cinta con su color
       const varias = tipos.length && tipos.some(t => t.toLowerCase() !== rib.toLowerCase());
-      const mDe = k => mosaico(Object.assign({}, pat, { pasos: pat.pasos.map(p => Object.assign({}, p, { tinta: (p.tinta || []).filter(e => (e.ct == null ? -1 : e.ct) === k) })) }), h, { giro: !!g, pad: padC });
+      const mDe = k => mosaico(Object.assign({}, pat, { pasos: pat.pasos.map(p => Object.assign({}, p, { tinta: (p.tinta || []).filter(e => (e.ct == null ? -1 : e.ct) === k) })) }), h, { giro: !!g, pad: padC }) + dob(k);
       const ribDe = k => k == null || k < 0 || !varias ? rib : tipos[k] || rib;
       // Entrelazado (3.8): en cada cruce se vuelve a dibujar un trozo de la cinta que pasa por encima, con su contorno
       let puentes = '';
@@ -801,7 +801,7 @@
         }
         puentes = [...capas].map(([col, v]) => `<path class="puente" d="${v.join('')}" fill="${col}"/>`).join('') + (bordes.length ? `<path class="puente" d="${bordes.join('')}" fill="${out}"/>` : '');
       }
-      return fondo + fin(gGiro(g, o + (pat.cinta.o ? `<g class="cinta-g" style="--d-tinta:${out};--cw:${f(pat.cinta.w + 2 * pat.cinta.o)}">${m}</g>` : '') + (varias ? [-1, ...tipos.map((_, k) => k)].map(k => `<g class="cinta-g" style="--d-tinta:${ribDe(k)};--cw:${f(pat.cinta.w)}">${mDe(k)}</g>`).join('') : `<g class="cinta-g" style="--d-tinta:${rib};--cw:${f(pat.cinta.w)}">${m}</g>`) + (puentes ? `<g class="puentes" pointer-events="none">${puentes}</g>` : '')));
+      return fondo + fin(gGiro(g, o + (pat.cinta.o ? `<g class="cinta-g" style="--d-tinta:${out};--cw:${f(pat.cinta.w + 2 * pat.cinta.o)}${vivaDe(pat)}">${m}</g>` : '') + (varias ? [-1, ...tipos.map((_, k) => k)].map(k => `<g class="cinta-g" style="--d-tinta:${ribDe(k)};--cw:${f(pat.cinta.w)}${vivaDe(pat)}">${mDe(k)}</g>`).join('') : `<g class="cinta-g" style="--d-tinta:${rib};--cw:${f(pat.cinta.w)}${vivaDe(pat)}">${m}</g>`) + (puentes ? `<g class="puentes" pointer-events="none">${puentes}</g>` : '')));
     }
     // 3.72 · Con «Lazo» elegido en una loseta: las piezas de colores y encima la cinta entrelazada (solo en la vista normal)
     if (lazoSuelto(pat) && !CO && !g && !red && h <= pat.vistaRep + 1e-9) {

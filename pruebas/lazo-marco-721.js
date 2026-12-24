@@ -29,6 +29,9 @@ let mal = 0; const ok = (c, t) => { console.log((c ? '✓ ' : '✗ ') + t); if (
     return { tot, falta };
   }, S);
   ok(r.tot > 200 && r.falta === 0, `En las esquinas, la obra lleva todos los bordes de cinta de la hoja (faltan ${r.falta} de ${r.tot})`);
+  // 7.2.2 · Los dobleces de la cinta, en ángulo vivo (antes, redondeados por fuera): la punta de cada pico de la hoja está también en la obra
+  const pic = await p.evaluate(() => { const s = document.querySelector('#ob-vista svg'), g = s.querySelector('.cinta-g'), t = [...g.querySelectorAll('.t0')], c = getComputedStyle(t[0]); return { j: c.strokeLinejoin, c: c.strokeLinecap, n: t.length > 1 ? (t[t.length - 1].getAttribute('d').match(/M/g) || []).length : 0 }; });
+  ok(pic.j === 'miter' && pic.c === 'butt' && pic.n > 50, `Los dobleces de la cinta van en ángulo vivo (${pic.j}, ${pic.n} dobleces)`);
   // El marco marcado es el que da la hoja
   const marcado = () => p.$$eval('#mk-t [aria-pressed="true"], #mk-t2 [aria-pressed="true"], #mk-t3 [aria-pressed="true"]', x => x.map(y => y.dataset.v).join());
   await p.evaluate(K => { const s = JSON.parse(localStorage.getItem(K)); s.p.damas36.obra = { p: 'A3', o: 'v', n: 1, forma: 'cuadrado', mkSel: { t: '20x25', pas: 'ikea' } }; localStorage.setItem(K, JSON.stringify(s)); }, K); await ir();

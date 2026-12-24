@@ -777,6 +777,30 @@ const TALLER_TZ = (() => {
     }
     return b + Object.keys(rectas).map(k => `<path class="${k}" d="${rectas[k].join('')}"/>`).join('') + t;
   }
+  // 7.2.2 · Los dobleces de la cinta, en ángulo vivo como en el libro (antes, redondeados por fuera y en punta por dentro): cada línea va por su
+  // lado, así que en cada doblez se añade un trazo con sus dos brazos, y los trazos acaban a escuadra (--cap y --jun, en coleccion.css)
+  const VIVA = ';--cap:butt;--jun:miter', doblesCache = new WeakMap(), vivaDe = pat => pat.cruces && pat.cruces.length ? VIVA : '';
+  function dobleces(pat) {
+    if (doblesCache.has(pat)) return doblesCache.get(pat);
+    const { v1, v2 } = pat.rep, k = q => q.x.toFixed(5) + ',' + q.y.toFixed(5), N = new Map(), largo = 2 * (pat.cinta.w + 2 * (pat.cinta.o || 0));
+    for (const e of pat.pasos[0].tinta || []) for (const [a0, b0] of CARAS.segsDe(e)) for (const i of [-1, 0, 1]) for (const j of [-1, 0, 1]) {
+      const d = GEO.add(GEO.mul(v1, i), GEO.mul(v2, j)), a = GEO.add(a0, d), b = GEO.add(b0, d);
+      for (const [p, q] of [[a, b], [b, a]]) { const u = GEO.sub(q, p), L = GEO.len(u); if (L < 1e-6) continue; const c = k(GEO.P(p.x + 0, p.y + 0)).replace(/-0\.00000/g, '0.00000'); (N.get(c) || N.set(c, { p, u: [] }).get(c)).u.push({ v: GEO.mul(u, 1 / L), L, ct: e.ct }); }
+    }
+    // dónde cae p en la pieza (de −½ a ½, sin repetir el borde)
+    const S = GEO.crs(v1, v2), dentro = p => [GEO.crs(p, v2) / S, GEO.crs(v1, p) / S].every(t => t >= -0.5 - 1e-6 && t < 0.5 - 1e-6), out = [];
+    for (const { p, u } of N.values()) {
+      if (!dentro(p)) continue;
+      const R = u.filter((x, i) => u.findIndex(y => GEO.dist(x.v, y.v) < 1e-4) === i); if (R.length !== 2 || Math.abs(GEO.crs(R[0].v, R[1].v)) < 1e-4) continue;
+      const [a, b] = R.map(x => GEO.add(p, GEO.mul(x.v, Math.min(x.L, largo)))); out.push({ v: [a, p, b], ct: R[0].ct });
+    }
+    doblesCache.set(pat, out); return out;
+  }
+  // ct: solo los de ese color de cinta (-1, los que no tienen)
+  function doblecesSVG(pat, D, ve, ct) {
+    let s = ''; if (vivaDe(pat)) for (const d of D) for (const x of dobleces(pat)) { if (ct != null && (x.ct == null ? -1 : x.ct) !== ct) continue; const p = GEO.add(x.v[1], d); if (ve && !ve(p)) continue; s += 'M' + x.v.map(q => f(q.x + d.x) + ' ' + f(-(q.y + d.y))).join('L'); }
+    return s ? `<path class="t0" d="${s}"/>` : '';
+  }
   function capas(pat, i, o) { return capasDe(pat.pasos, i, o); }
   const nombrePieza = pat => ({ 'hexágono': 'el hexágono', cuadrado: 'el cuadrado', 'rectángulo': 'el rectángulo' }[pat.pieza] || 'la pieza');
   const miniCache = {};
@@ -807,8 +831,8 @@ const TALLER_TZ = (() => {
       // 4.4: también la miniatura pintada respeta pat.miniR y pat.miniC (4.3.3), como la de líneas
       const mr = pat.cinta ? 1 : (pat.miniR || 1.6), mc = pat.miniC || [0, 0], h = mr + Math.hypot(mc[0], mc[1]), D = CARAS.desplazamientos(pat, h * 1.5 + 1.5 + alcRep(pat)); let o = '';
       for (const d of D) for (const c of caras) if (cajaVe([c.caja[0] + d.x, c.caja[1] + d.x, c.caja[2] + d.y, c.caja[3] + d.y], h)) o += camino(c, d);
-      const m = mosaico(pat, h);
-      if (pat.cinta) o += (pat.cinta.o ? `<g class="cinta-g" style="--d-tinta:${pal ? pal.contorno : '#1f1d1a'};--cw:${f(pat.cinta.w + 2 * pat.cinta.o)}">${m}</g>` : '') + `<g class="cinta-g" style="--d-tinta:${pal ? pal.cinta : '#ffffff'};--cw:${f(pat.cinta.w)}">${m}</g>`;
+      const m = mosaico(pat, h) + (pat.cinta ? doblecesSVG(pat, D) : '');
+      if (pat.cinta) o += (pat.cinta.o ? `<g class="cinta-g" style="--d-tinta:${pal ? pal.contorno : '#1f1d1a'};--cw:${f(pat.cinta.w + 2 * pat.cinta.o)}${vivaDe(pat)}">${m}</g>` : '') + `<g class="cinta-g" style="--d-tinta:${pal ? pal.cinta : '#ffffff'};--cw:${f(pat.cinta.w)}${vivaDe(pat)}">${m}</g>`;
       else o += m.replace(/class="t0"/g, 'class="t0" style="stroke-width:1.2"');
       r = { vb: (pat.miniR || pat.miniC) && !pat.cinta ? `${f(mc[0] - mr)} ${f(mc[1] - mr)} ${f(2 * mr)} ${f(2 * mr)}` : vb(mr), cuerpo: o };
     }
@@ -1951,10 +1975,10 @@ const TALLER_TZ = (() => {
     if (pat.cinta) {
       // 3.33: la cinta llega tan lejos como las piezas (antes se quedaba corta en los bordes del mosaico: Damas 37, la Barca)
       const padC = Math.max(...caras.map(c => Math.max(c.caja[1] - c.caja[0], c.caja[3] - c.caja[2])));
-      const { rib, out, tipos } = cintaColores(pat, cols, L), m = mosaico(pat, h, { giro: !!g, pad: padC });
+      const { rib, out, tipos } = cintaColores(pat, cols, L), dob = ct => doblecesSVG(pat, D, p => cajaVe([p.x, p.x, p.y, p.y], hv + padC), ct), m = mosaico(pat, h, { giro: !!g, pad: padC }) + dob();
       // 3.14 · Cintas de varios colores (Damas 36): cada tipo de cinta con su color
       const varias = tipos.length && tipos.some(t => t.toLowerCase() !== rib.toLowerCase());
-      const mDe = k => mosaico(Object.assign({}, pat, { pasos: pat.pasos.map(p => Object.assign({}, p, { tinta: (p.tinta || []).filter(e => (e.ct == null ? -1 : e.ct) === k) })) }), h, { giro: !!g, pad: padC });
+      const mDe = k => mosaico(Object.assign({}, pat, { pasos: pat.pasos.map(p => Object.assign({}, p, { tinta: (p.tinta || []).filter(e => (e.ct == null ? -1 : e.ct) === k) })) }), h, { giro: !!g, pad: padC }) + dob(k);
       const ribDe = k => k == null || k < 0 || !varias ? rib : tipos[k] || rib;
       // Entrelazado (3.8): en cada cruce se vuelve a dibujar un trozo de la cinta que pasa por encima, con su contorno
       let puentes = '';
@@ -1970,7 +1994,7 @@ const TALLER_TZ = (() => {
         }
         puentes = [...capas].map(([col, v]) => `<path class="puente" d="${v.join('')}" fill="${col}"/>`).join('') + (bordes.length ? `<path class="puente" d="${bordes.join('')}" fill="${out}"/>` : '');
       }
-      return fondo + fin(gGiro(g, o + (pat.cinta.o ? `<g class="cinta-g" style="--d-tinta:${out};--cw:${f(pat.cinta.w + 2 * pat.cinta.o)}">${m}</g>` : '') + (varias ? [-1, ...tipos.map((_, k) => k)].map(k => `<g class="cinta-g" style="--d-tinta:${ribDe(k)};--cw:${f(pat.cinta.w)}">${mDe(k)}</g>`).join('') : `<g class="cinta-g" style="--d-tinta:${rib};--cw:${f(pat.cinta.w)}">${m}</g>`) + (puentes ? `<g class="puentes" pointer-events="none">${puentes}</g>` : '')));
+      return fondo + fin(gGiro(g, o + (pat.cinta.o ? `<g class="cinta-g" style="--d-tinta:${out};--cw:${f(pat.cinta.w + 2 * pat.cinta.o)}${vivaDe(pat)}">${m}</g>` : '') + (varias ? [-1, ...tipos.map((_, k) => k)].map(k => `<g class="cinta-g" style="--d-tinta:${ribDe(k)};--cw:${f(pat.cinta.w)}${vivaDe(pat)}">${mDe(k)}</g>`).join('') : `<g class="cinta-g" style="--d-tinta:${rib};--cw:${f(pat.cinta.w)}${vivaDe(pat)}">${m}</g>`) + (puentes ? `<g class="puentes" pointer-events="none">${puentes}</g>` : '')));
     }
     // 3.72 · Con «Lazo» elegido en una loseta: las piezas de colores y encima la cinta entrelazada (solo en la vista normal)
     if (lazoSuelto(pat) && !CO && !g && !red && h <= pat.vistaRep + 1e-9) {
@@ -5847,7 +5871,7 @@ const TALLER_TZ = (() => {
   }
   function obraDato(S, gris, mini) {
     const [vx, vy, vw, vh] = S.vent, vb = [S.x0 + vx / S.R, S.y0 + vy / S.R, vw / S.R, vh / S.R].map(v => v.toFixed(4)).join(' ');
-    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb}"><style>.t0{fill:none;stroke:var(--d-tinta,#1f1d1a);stroke-width:${(S.trazo * 0.8).toFixed(5)};stroke-linejoin:round;stroke-linecap:round}.cinta-g .t0{stroke-width:var(--cw)}.cara{stroke:none}</style>${S.cuerpo}</svg>`;
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb}"><style>.t0{fill:none;stroke:var(--d-tinta,#1f1d1a);stroke-width:${(S.trazo * 0.8).toFixed(5)};stroke-linejoin:round;stroke-linecap:round}.cinta-g .t0{stroke-width:var(--cw);stroke-linecap:var(--cap,round);stroke-linejoin:var(--jun,round);stroke-miterlimit:12}.cara{stroke:none}</style>${S.cuerpo}</svg>`;
     return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(mini ? aligerar(gris ? enGris(svg) : svg) : gris ? enGris(svg) : svg);
   }
   const pasTxt = (P, es) => !P.K || P.K.pas === 'propio' ? (es ? `con paspartú de ${MARCO_PASPARTU} cm` : `with a ${MARCO_PASPARTU} cm mat`) : P.K.pas === 'ikea' ? (es ? 'con el paspartú del marco IKEA' : 'with the IKEA frame’s mat') : (es ? 'sin paspartú' : 'without a mat');

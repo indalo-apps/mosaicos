@@ -316,6 +316,30 @@
     }
     return b + Object.keys(rectas).map(k => `<path class="${k}" d="${rectas[k].join('')}"/>`).join('') + t;
   }
+  // 7.2.2 · Los dobleces de la cinta, en ángulo vivo como en el libro (antes, redondeados por fuera y en punta por dentro): cada línea va por su
+  // lado, así que en cada doblez se añade un trazo con sus dos brazos, y los trazos acaban a escuadra (--cap y --jun, en coleccion.css)
+  const VIVA = ';--cap:butt;--jun:miter', doblesCache = new WeakMap(), vivaDe = pat => pat.cruces && pat.cruces.length ? VIVA : '';
+  function dobleces(pat) {
+    if (doblesCache.has(pat)) return doblesCache.get(pat);
+    const { v1, v2 } = pat.rep, k = q => q.x.toFixed(5) + ',' + q.y.toFixed(5), N = new Map(), largo = 2 * (pat.cinta.w + 2 * (pat.cinta.o || 0));
+    for (const e of pat.pasos[0].tinta || []) for (const [a0, b0] of CARAS.segsDe(e)) for (const i of [-1, 0, 1]) for (const j of [-1, 0, 1]) {
+      const d = GEO.add(GEO.mul(v1, i), GEO.mul(v2, j)), a = GEO.add(a0, d), b = GEO.add(b0, d);
+      for (const [p, q] of [[a, b], [b, a]]) { const u = GEO.sub(q, p), L = GEO.len(u); if (L < 1e-6) continue; const c = k(GEO.P(p.x + 0, p.y + 0)).replace(/-0\.00000/g, '0.00000'); (N.get(c) || N.set(c, { p, u: [] }).get(c)).u.push({ v: GEO.mul(u, 1 / L), L, ct: e.ct }); }
+    }
+    // dónde cae p en la pieza (de −½ a ½, sin repetir el borde)
+    const S = GEO.crs(v1, v2), dentro = p => [GEO.crs(p, v2) / S, GEO.crs(v1, p) / S].every(t => t >= -0.5 - 1e-6 && t < 0.5 - 1e-6), out = [];
+    for (const { p, u } of N.values()) {
+      if (!dentro(p)) continue;
+      const R = u.filter((x, i) => u.findIndex(y => GEO.dist(x.v, y.v) < 1e-4) === i); if (R.length !== 2 || Math.abs(GEO.crs(R[0].v, R[1].v)) < 1e-4) continue;
+      const [a, b] = R.map(x => GEO.add(p, GEO.mul(x.v, Math.min(x.L, largo)))); out.push({ v: [a, p, b], ct: R[0].ct });
+    }
+    doblesCache.set(pat, out); return out;
+  }
+  // ct: solo los de ese color de cinta (-1, los que no tienen)
+  function doblecesSVG(pat, D, ve, ct) {
+    let s = ''; if (vivaDe(pat)) for (const d of D) for (const x of dobleces(pat)) { if (ct != null && (x.ct == null ? -1 : x.ct) !== ct) continue; const p = GEO.add(x.v[1], d); if (ve && !ve(p)) continue; s += 'M' + x.v.map(q => f(q.x + d.x) + ' ' + f(-(q.y + d.y))).join('L'); }
+    return s ? `<path class="t0" d="${s}"/>` : '';
+  }
   function capas(pat, i, o) { return capasDe(pat.pasos, i, o); }
   const nombrePieza = pat => ({ 'hexágono': 'el hexágono', cuadrado: 'el cuadrado', 'rectángulo': 'el rectángulo' }[pat.pieza] || 'la pieza');
   const miniCache = {};
@@ -346,8 +370,8 @@
       // 4.4: también la miniatura pintada respeta pat.miniR y pat.miniC (4.3.3), como la de líneas
       const mr = pat.cinta ? 1 : (pat.miniR || 1.6), mc = pat.miniC || [0, 0], h = mr + Math.hypot(mc[0], mc[1]), D = CARAS.desplazamientos(pat, h * 1.5 + 1.5 + alcRep(pat)); let o = '';
       for (const d of D) for (const c of caras) if (cajaVe([c.caja[0] + d.x, c.caja[1] + d.x, c.caja[2] + d.y, c.caja[3] + d.y], h)) o += camino(c, d);
-      const m = mosaico(pat, h);
-      if (pat.cinta) o += (pat.cinta.o ? `<g class="cinta-g" style="--d-tinta:${pal ? pal.contorno : '#1f1d1a'};--cw:${f(pat.cinta.w + 2 * pat.cinta.o)}">${m}</g>` : '') + `<g class="cinta-g" style="--d-tinta:${pal ? pal.cinta : '#ffffff'};--cw:${f(pat.cinta.w)}">${m}</g>`;
+      const m = mosaico(pat, h) + (pat.cinta ? doblecesSVG(pat, D) : '');
+      if (pat.cinta) o += (pat.cinta.o ? `<g class="cinta-g" style="--d-tinta:${pal ? pal.contorno : '#1f1d1a'};--cw:${f(pat.cinta.w + 2 * pat.cinta.o)}${vivaDe(pat)}">${m}</g>` : '') + `<g class="cinta-g" style="--d-tinta:${pal ? pal.cinta : '#ffffff'};--cw:${f(pat.cinta.w)}${vivaDe(pat)}">${m}</g>`;
       else o += m.replace(/class="t0"/g, 'class="t0" style="stroke-width:1.2"');
       r = { vb: (pat.miniR || pat.miniC) && !pat.cinta ? `${f(mc[0] - mr)} ${f(mc[1] - mr)} ${f(2 * mr)} ${f(2 * mr)}` : vb(mr), cuerpo: o };
     }

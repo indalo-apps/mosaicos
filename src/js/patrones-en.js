@@ -245,7 +245,7 @@ const PAT_EN={
    {h:'The pieces',t:'Six different pieces appear: the eight-, six- and four-pointed stars, the large piece, the V piece and a small four-sided piece.',c:'The module repeats by translation. When it repeats, the eight- and four-pointed stars alternate their colors.'},
    {h:'Strap and color',t:'Give the strap its width with two parallels to each line and alternate the crossings over and under. In the zaguán the six-pointed stars and the small pieces are blue and the large pieces, black. The eight-pointed stars alternate black and honey, and the four-pointed ones, honey and green.',c:'Try other combinations in «5 · Paint».'}]},
  damas36:{nombre:'Green and blue straps',lugar:'Ladies’ Tower · Tile pattern A · El Partal',
-  nombres:['Large edge piece','Large piece by the wheel','Alfardón (long hexagon)','Central eight-pointed star','Edge piece','Corner octagon','Notched point','Arrowhead','Triangle','Almendrilla','Small triangle','Green strap','Blue strap'],
+  nombres:['Large edge piece','Large piece by the wheel','Alfardón (long hexagon)','Eight-pointed star','Edge piece','Notched point','Arrowhead','Triangle','Almendrilla','Green strap','Blue strap'],
   resumen:'Narrow green and blue straps that interlace on a white ground, forming octagons and eight-pointed stars. It fills two corners of the Ladies’ Tower, to the left and right of the entrance arch.',
   pie:'Everything comes from a circle divided into eight and the two squares inscribed in it: their diagonals, their sides and the parallels through their crossings give the lines of the central wheel. The module is the square with sides parallel to the axes, and it repeats by translation.',
   pasos:[

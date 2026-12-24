@@ -1373,15 +1373,15 @@
   const crucesCache = new WeakMap();
   function crucesCinta(pat) {
     if (crucesCache.has(pat)) return crucesCache.get(pat);
-    const T = (pat.pasos[0] && pat.pasos[0].tinta || []).flatMap(e => CARAS.segsDe(e)), { v1, v2 } = pat.rep, W = pat.cinta ? pat.cinta.w + 2 * (pat.cinta.o || 0) : 0;
+    const T = (pat.pasos[0] && pat.pasos[0].tinta || []).flatMap(e => CARAS.segsDe(e).map(([a, b]) => [a, b, e.ct])), { v1, v2 } = pat.rep, W = pat.cinta ? pat.cinta.w + 2 * (pat.cinta.o || 0) : 0;
     const desp = (i, j) => GEO.add(GEO.mul(v1, i), GEO.mul(v2, j));
-    const C = pat.cruces.map(c => { let mejor = null;
-      for (const [a0, b0] of T) for (const i of [-1, 0, 1]) for (const j of [-1, 0, 1]) {
+    const C = pat.cruces.map(c => { let mejor = null, propia = null;
+      for (const [a0, b0, ct] of T) for (const i of [-1, 0, 1]) for (const j of [-1, 0, 1]) {
         const dd = desp(i, j), a = GEO.add(a0, dd), u = GEO.sub(GEO.add(b0, dd), a), L = GEO.len(u); if (!(L > 1e-9)) continue;
         const r = GEO.sub(c.p, a), t = GEO.dot(r, u) / (L * L); if (Math.abs(GEO.crs(u, r)) / L > 1e-4 || t < -1e-4 || t > 1 + 1e-4) continue;
-        const v = GEO.mul(u, 1 / L), sv = Math.abs(GEO.crs(v, c.d)); if (sv > 0.05 && (!mejor || sv > mejor.s)) mejor = { v, s: sv };
+        const v = GEO.mul(u, 1 / L), sv = Math.abs(GEO.crs(v, c.d)); if (sv < 0.01) propia = { ct }; if (sv > 0.05 && (!mejor || sv > mejor.s)) mejor = { v, s: sv, ct };
       }
-      return { p: c.p, d: c.d, v: mejor && mejor.v, sn: c.sn };
+      return { p: c.p, d: c.d, v: mejor && mejor.v, sn: c.sn, c: propia ? propia.ct : c.c, cv: mejor && mejor.ct };   // c, cv: el color de la de encima y el de la de abajo. 7.2.1: el de su propia línea (el que venía con el cruce, c.c, era a veces el de la otra: en Pintar, la cinta azul se volvía verde al pasar por encima)
     });
     if (W > 0) {
       // la recta de una cinta, como clave: su ángulo (entre 0 y π) y su distancia al origen
@@ -1400,12 +1400,35 @@
             if (new Set(e.flatMap(q => [q.a, q.b])).size !== 3) continue;
             const sig = new Map(e.map(q => [q.a, q.b])); if (sig.size !== 3) continue;   // cada cinta va por encima de una distinta: un círculo
             const m = e.reduce((m, q) => (C[q.k].sn > C[m.k].sn + 1e-9 || (Math.abs(C[q.k].sn - C[m.k].sn) <= 1e-9 && q.k < m.k)) ? q : m);
-            const c = C[m.k]; C[m.k] = { ...c, d: c.v, v: c.d }; cambio = true;
+            const c = C[m.k]; C[m.k] = { ...c, d: c.v, v: c.d, c: c.cv, cv: c.c }; cambio = true;
           }
         }
       }
     }
     crucesCache.set(pat, C); return C;
+  }
+  // 7.2.1 · Lo que se pinta en cada cruce (svgColor: Pintar, la obra y sus imágenes), en las unidades del patrón: la zona justa donde se pisan
+  // las dos cintas y los dos bordes de la de encima, sin lo que tapa otro cruce que pase por encima de ella. Así sale igual que la hoja aunque
+  // las cintas se tapen en círculo (el molinillo de las esquinas de Damas 36), que por capas no se puede pintar.
+  const zonasCache = new WeakMap();
+  function zonasCruce(pat) {
+    if (zonasCache.has(pat)) return zonasCache.get(pat);
+    const C = crucesCinta(pat), { v1, v2 } = pat.rep, o = pat.cinta.o || 0, w = pat.cinta.w, W = w + 2 * o, P = GEO.P, sum = GEO.add, por = GEO.mul;
+    const pol = (c, h0, h1, mas) => { const v = c.v || P(-c.d.y, c.d.x), sn = GEO.crs(c.d, v), S = (W / 2 + mas) / Math.abs(sn), q = (s, h) => sum(c.p, sum(por(c.d, s * S), por(v, h / sn))); return [q(-1, h0), q(1, h0), q(1, h1), q(-1, h1)]; };
+    // Un polígono convexo menos otro convexo: los trozos convexos que quedan
+    const menos = (A, K) => { let ar = 0; K.forEach((p, i) => { ar += GEO.crs(p, K[(i + 1) % K.length]); }); const k = ar < 0 ? [...K].reverse() : K, out = []; let R = A;
+      const parte = (Q, a, b, sg) => { const O = [], h = q => sg * GEO.crs(GEO.sub(b, a), GEO.sub(q, a)); Q.forEach((p, i) => { const q = Q[(i + 1) % Q.length], x = h(p), y = h(q); if (x >= 0) O.push(p); if ((x > 0 && y < 0) || (x < 0 && y > 0)) O.push(sum(p, por(GEO.sub(q, p), x / (x - y)))); }); return O; };
+      const area = Q => Math.abs(Q.reduce((s, p, i) => s + GEO.crs(p, Q[(i + 1) % Q.length]), 0)) / 2;
+      for (let i = 0; i < k.length && R.length > 2; i++) { const a = k[i], b = k[(i + 1) % k.length], F = parte(R, a, b, -1); if (F.length > 2 && area(F) > 1e-9) out.push(F); R = parte(R, a, b, 1); }
+      return R.length > 2 && area(R) > 1e-9 ? out : [A]; };
+    const L = [-1, 0, 1].flatMap(i => [-1, 0, 1].flatMap(j => C.filter(c => c.v).map(c => ({ ...c, p: sum(c.p, sum(por(v1, i), por(v2, j))) }))));
+    const Z = C.map(c => {
+      // los cruces donde otra cinta pasa por encima de la que aquí va encima
+      const enc = L.filter(x => GEO.dist(x.p, c.p) < 6 * W && GEO.dist(x.p, c.p) > 1e-6 && Math.abs(GEO.crs(x.v, c.d)) < 1e-4 && Math.abs(GEO.crs(c.d, GEO.sub(x.p, c.p))) < 1e-4);
+      const quita = (Q, mas) => enc.reduce((T, x) => T.flatMap(q => menos(q, pol(x, -W / 2 - mas, W / 2 + mas, mas))), [Q]), e = W * 0.006;
+      return { p: c.p, c: c.c, zona: quita(pol(c, -W / 2, W / 2, e), -e), bordes: o ? [pol(c, -W / 2, -w / 2, e), pol(c, w / 2, W / 2, e)].flatMap(b => quita(b, 0)) : [] };
+    });
+    zonasCache.set(pat, Z); return Z;
   }
   // 7.0.1 · Los tramos que se pisan sobre la misma recta se juntan en uno (dos puentes seguidos cuando dos cruces se tocan: la Cricut
   // pasaba dos veces por el mismo sitio). Los que solo se tocan por un extremo se dejan como están.

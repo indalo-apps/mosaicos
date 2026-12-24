@@ -790,14 +790,16 @@
       // Entrelazado (3.8): en cada cruce se vuelve a dibujar un trozo de la cinta que pasa por encima, con su contorno
       let puentes = '';
       if (pat.cruces && pat.cruces.length) {
-        // 3.38 · Un solo trazo por color y grosor (antes un <line> por cruce: decenas de miles en una obra grande)
-        const Wt = pat.cinta.w + 2 * pat.cinta.o, kk = pat.cinta.k || 1, trazos = new Map(), ln = (p, d, l, col, w) => { const k = col + '|' + f(w); if (!trazos.has(k)) trazos.set(k, []); trazos.get(k).push(`M${f(p.x - d.x * l)} ${f(-(p.y - d.y * l))}L${f(p.x + d.x * l)} ${f(-(p.y + d.y * l))}`); return ''; };
-        for (const d of D) for (const c of pat.cruces) {
+        // 7.2.1 · Los mismos cruces que en la hoja y en la Cricut (zonasCruce, motor-4): primero las zonas, cada una de su color, y encima los
+        // bordes. Antes, un trazo recto algo más largo que el cruce: en las esquinas de Damas 36 quedaban picos y bordes a medias.
+        // 3.38 · Un solo trazo por color (antes un <line> por cruce: decenas de miles en una obra grande)
+        const capas = new Map(), pon = (k, Q, d) => { if (!capas.has(k)) capas.set(k, []); capas.get(k).push('M' + Q.map(q => f(q.x + d.x) + ' ' + f(-(q.y + d.y))).join('L') + 'Z'); }, bordes = [];
+        for (const d of D) for (const c of zonasCruce(pat)) {
           const p = GEO.add(c.p, d); if (!cajaVe([p.x, p.x, p.y, p.y], hv + padC)) continue;
-          const l = (Wt / c.sn + Wt * Math.sqrt(Math.max(0, 1 - c.sn * c.sn)) / c.sn + 0.02 * kk) / 2;
-          puentes += (pat.cinta.o ? ln(p, c.d, l, out, Wt) : '') + ln(p, c.d, l + 0.03 * kk, ribDe(c.c), pat.cinta.w);
+          for (const Q of c.zona) pon(ribDe(c.c), Q, d);
+          for (const Q of c.bordes) bordes.push('M' + Q.map(q => f(q.x + d.x) + ' ' + f(-(q.y + d.y))).join('L') + 'Z');
         }
-        puentes = [...trazos].map(([k, v]) => { const [col, w] = k.split('|'); return `<path class="puente" d="${v.join('')}" fill="none" stroke="${col}" stroke-width="${w}"/>`; }).join('');
+        puentes = [...capas].map(([col, v]) => `<path class="puente" d="${v.join('')}" fill="${col}"/>`).join('') + (bordes.length ? `<path class="puente" d="${bordes.join('')}" fill="${out}"/>` : '');
       }
       return fondo + fin(gGiro(g, o + (pat.cinta.o ? `<g class="cinta-g" style="--d-tinta:${out};--cw:${f(pat.cinta.w + 2 * pat.cinta.o)}">${m}</g>` : '') + (varias ? [-1, ...tipos.map((_, k) => k)].map(k => `<g class="cinta-g" style="--d-tinta:${ribDe(k)};--cw:${f(pat.cinta.w)}">${mDe(k)}</g>`).join('') : `<g class="cinta-g" style="--d-tinta:${rib};--cw:${f(pat.cinta.w)}">${m}</g>`) + (puentes ? `<g class="puentes" pointer-events="none">${puentes}</g>` : '')));
     }

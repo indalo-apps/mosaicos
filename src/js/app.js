@@ -9,7 +9,8 @@ try{const e=JSON.parse(localStorage.getItem(ST2)||'null');if(e&&e.p&&typeof e.p=
 if(!ESTADO.p.lazo8){try{const g=JSON.parse(localStorage.getItem(ST_KEY)||'null');if(g)ESTADO.p.lazo8=g;}catch(e){}}
 function cargar(id){const p=PATS[id]||PATS.lazo8;PAT=p;D=datos(p);CELDA=null;ESTADO.pat=p.id;st=fresh(p);
   const g=ESTADO.p[p.id];if(g&&Array.isArray(g.cols)&&g.cols.length===p.nombres.length&&p.vistas[g.view])st=Object.assign(st,g);}
-function guardar(){ESTADO.p[PAT.id]=st;try{localStorage.setItem(ST2,JSON.stringify(ESTADO))}catch(e){}}
+// 7.1.1: antes de guardar, los demás alicatados se toman de lo guardado (otra ventana puede haberlos cambiado)
+function guardar(){try{const e=JSON.parse(localStorage.getItem(ST2)||'null');if(e&&e.p&&typeof e.p==='object')ESTADO.p=e.p;}catch(e){}ESTADO.p[PAT.id]=st;try{localStorage.setItem(ST2,JSON.stringify(ESTADO))}catch(e){}}
 const $=id=>document.getElementById(id);
 // 3.18: Teselar, Calcar y Pintar de Mosaicos se hacen en alicatados.html (motor común). Aquí quedan los datos del
 // coloreado (para las miniaturas, «Mis dibujos» y los pasos de color de Trazar), la galería y Trazar.

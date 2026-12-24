@@ -4,7 +4,7 @@
    (en el móvil, por «Compartir», para guardarlo en Archivos); COPIA.leer(file) lo comprueba y COPIA.poner(copia) lo recupera,
    sustituyendo lo de este dispositivo. No se guardan las miniaturas ni las bandas de portada (mosaicos-mini-…, mosaicos-banda-…), que se vuelven a dibujar solas. */
 const COPIA = (function () {
-  const SI = /^(laceria-|mosaicos-|alicatados-|estrellas-|rosetas-)/, NO = /^mosaicos-(mini|banda|copia)-/;
+  const SI = /^(laceria-|mosaicos-|alicatados-|estrellas-|rosetas-)/, NO = /^mosaicos-(mini|banda|copia|nube)-/;   // 7.1.1: tampoco «nube» (el acceso a la sincronización es de cada aparato)
   const claves = () => { const o = []; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (SI.test(k) && !NO.test(k)) o.push(k); } return o.sort(); };
   const aTexto = b => new Promise((ok, mal) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = () => mal(r.error); r.readAsDataURL(b); });
   const aBlob = u => { const m = /^data:([^;,]+)[^,]*,(.*)$/.exec(u); if (!m) throw new Error('foto'); const s = atob(m[2]), a = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) a[i] = s.charCodeAt(i); return new Blob([a], { type: m[1] }); };
@@ -31,6 +31,7 @@ const COPIA = (function () {
   async function leer(file) {
     const c = JSON.parse(await file.text());
     if (!c || c.app !== 'mosaicos' || !c.datos || typeof c.datos !== 'object' || Array.isArray(c.datos)) throw new Error('no es una copia de Mosaicos');
+    delete c.datos['mosaicos-nube-v1'];   // las copias de la 4.6 a la 7.1 lo llevaban
     for (const k of Object.keys(c.datos)) if (!SI.test(k) || NO.test(k) || typeof c.datos[k] !== 'string') throw new Error('datos inválidos');
     if (!Array.isArray(c.fotos) || c.fotos.some(x => !x || typeof x.k !== 'string' || typeof x.img !== 'string' || !/^data:image\/[^;,]+;base64,/.test(x.img) || typeof x.pag !== 'string' || typeof x.id !== 'string' || typeof x.etapa !== 'string' || !Number.isFinite(x.t))) throw new Error('fotos inválidas');
     if (c.fotos.some(x => !['index.html', 'alicatados.html', 'estrellas.html', 'rosetas.html'].includes(x.pag) || !/^[\w-]+$/.test(x.id) || !Object.hasOwn(FOTOS.ETQ, x.etapa) || typeof x.nombre !== 'string')) throw new Error('datos de foto inválidos');
@@ -44,10 +45,12 @@ const COPIA = (function () {
     try {
       for (const k of claves()) localStorage.removeItem(k);
       for (const k of Object.keys(c.datos)) localStorage.setItem(k, c.datos[k]);
+      if (typeof NUBE !== 'undefined') NUBE.recuperada();
       await FOTOS.sustituir(fotos); // IndexedDB aplica el borrado y la escritura en una sola transacción.
     } catch (e) {
       for (const k of claves()) localStorage.removeItem(k);
       for (const k of Object.keys(anterior)) localStorage.setItem(k, anterior[k]);
+      if (typeof NUBE !== 'undefined') NUBE.recuperada();
       throw e;
     }
     return fotos.length;

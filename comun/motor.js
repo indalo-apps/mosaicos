@@ -6542,7 +6542,7 @@ ${pro ? PASOS : FIN}
       if ($('ob-pasos')) {
         const Mo = medidasObra(pat), L = [];
         L.push(['Trazar', `Se traza con una ${tamTxt(pat, G.R, 'pieza de radio ')}.`, sl ? `El centro va a ${cm(Mo.cx)} del borde izquierdo y ${cm(Mo.cy)} del de arriba.` : `El centro de la primera pieza va a ${cm(Mo.cx)} del borde izquierdo y ${cm(Mo.cy)} del de arriba.`]);
-        if (!sl) { const rd = red(pat); L.push(['Teselar', `Tu obra lleva ${piezasTxt(obraPiezas(pat, G))}.`, `De una pieza a la siguiente hay ${cm(rd.sx * G.R)} a lo ancho y ${cm(rd.sy * G.R)} a lo alto.`]); }
+        if (!sl) { const rd = red(pat); L.push(['Repetir la pieza', `Tu obra lleva ${piezasTxt(obraPiezas(pat, G))}.`, `De una pieza a la siguiente hay ${cm(rd.sx * G.R)} a lo ancho y ${cm(rd.sy * G.R)} a lo alto.`]); }
         L.push(['Calcar', sl ? 'Las plantillas llevan la circunferencia en su sitio en tu hoja, a tamaño real.' : 'La plantilla «Mosaico repetido» trae la obra a tamaño real, con el corte y el marco.', DIBUJO.cabeEnA4(M) ? '' : 'Como la hoja no cabe en un A4, sale en hojas A4 para pegar.']);
         L.push(['Pintar', sl ? '«Cuánta mezcla preparar» y la plantilla numerada cuentan tu obra.' : `El mosaico mide ${Math.round(G.area * G.hojas)} cm².`, sl ? '' : '«Cuánta mezcla preparar» y la plantilla numerada cuentan la obra entera.']);
         L.push(['Obra', 'El paspartú, el marco de tienda y la cartela.', '']);

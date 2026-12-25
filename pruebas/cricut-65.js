@@ -32,7 +32,7 @@ function leer(s) {
   ok(await p.isVisible('#et-cricut') && !(await p.$('.ficha .cri-pill')), '7.0: la Cricut es una etapa, sin acceso aparte en la ficha');
   await p.click('#et-cricut'); await p.waitForTimeout(1300);
   ok(/#e\/toledanos\/cricut$/.test(p.url()) && await p.getAttribute('[data-pp="cricut"]', 'aria-selected') === 'true' && await p.isVisible('#cri-tarj'), 'La etapa «Cricut» abre con la máquina');
-  ok((await p.$$eval('.pp-pest [role=tab]', x => x.map(e => e.textContent))).join() === 'Tu Cricut,Marcapáginas,Fotos', 'Cricut: Tu Cricut, Marcapáginas y Fotos');
+  ok((await p.$$eval('.pp-pest [role=tab]', x => x.map(e => e.textContent))).join() === 'Tu Cricut,Marcapáginas', 'Cricut: Tu Cricut y Marcapáginas (7.3: las fotos, solo en Terminar)');
   ok(!!(await p.$('#pp-marca #marca-tarj')), 'El marcapáginas calado, en su pestaña');
   // 6.6 · La pestaña parte siempre de tu papel de «Empezar»: un A4 no cabe en la Joy y lo avisa, con los papeles de la Cricut a mano
   ok(!(await p.$('#cri-f')) && !(await p.$('#cri-tam')) && !(await p.$('#cri-lazo')), '6.6: sin formatos, «Cuánto mosaico» ni lazo propios en la pestaña');

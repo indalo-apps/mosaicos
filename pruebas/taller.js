@@ -18,7 +18,7 @@ let mal=0,bien=0;const ok=(c,msg)=>{if(c)bien++;else{mal++;console.log('  ✗',m
     await ir('#inicio');await pg.evaluate(()=>localStorage.removeItem('mosaicos-papel-trazar'));
     await ir('#a/arrayanes/trazado');await pg.evaluate(()=>document.querySelector('[data-step="1"]').click());await pg.waitForTimeout(150);
     const sinP=await pg.locator('#stepm, #med-paso').innerText();
-    ok(sinP.includes(EN?'not chosen yet':'aún sin elegir')&&await pg.locator('#stepm a[href*="alicatados.html#e/arrayanes/proyecto"], #med-paso #mp-cambiar').count()===1,`${loc}: sin papel, Trazar no da medidas y enlaza a «1 · Tu papel»`);
+    ok(sinP.includes(EN?'not chosen yet':'aún sin elegir')&&await pg.locator('#stepm a[href*="alicatados.html#e/arrayanes/proyecto"], #med-paso #mp-cambiar').count()===1,`${loc}: sin papel, Trazar no da medidas y enlaza a «Tu papel»`);
     await pg.evaluate(()=>localStorage.setItem('mosaicos-papel-trazar',JSON.stringify({arrayanes:{k:0.5,p:'A4',o:'v',w:21,h:29.7,l:[6,6]}})));
     await ir('#inicio');await ir('#a/arrayanes/trazado');await pg.evaluate(()=>document.querySelector('[data-step="1"]').click());await pg.waitForTimeout(150);
     const conP=await pg.locator('#stepm, #med-paso').innerText();

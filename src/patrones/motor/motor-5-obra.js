@@ -428,12 +428,12 @@
   }
   function valoresHTML(pat, G) {
     const V = valoresObra(pat);
-    if (!V.pintado) return `<p class="muted" style="margin:0">${esc(tx('Aún no has elegido colores. Elígelos en «5 · Pintar» y vuelve: aquí verás la obra entera en grises, para comprobar que el dibujo se sostiene por el claro y el oscuro.', 'You have not chosen colours yet. Choose them in “5 · Paint” and come back: here you will see the whole work in greys, to check that the design holds through light and dark.'))}</p>`;
+    if (!V.pintado) return `<p class="muted" style="margin:0">${esc(tx('Aún no has elegido colores. Elígelos en «Pintar» y vuelve: aquí verás la obra entera en grises, para comprobar que el dibujo se sostiene por el claro y el oscuro.', 'You have not chosen colours yet. Choose them in “Paint” and come back: here you will see the whole work in greys, to check that the design holds through light and dark.'))}</p>`;
     const S = obraSVG(pat, G, true, { suf: 'v' }), una = (gris, lab) => `<figure><img class="ob-mini" alt="${esc(lab)}" src="${obraDato(S, gris)}"><figcaption>${esc(lab)}</figcaption></figure>`;
     const cab = `<div class="ob-valores">${una(false, tx('La obra con tus colores', 'The work in your colours'))}${una(true, tx('La obra en grises', 'The work in greys'))}</div>`;
     const esc2 = `<ol class="ob-escala" aria-label="${esc(tx('Escala de valores, del más claro al más oscuro', 'Value scale, from lightest to darkest'))}">${V.escala.map(e => `<li><span class="ob-muestra" style="background:${e.h}"></span><span class="ob-muestra" style="background:${OBRAF.gris(e.L)}"></span><span>${esc(e.nombre)}</span><b>${Math.round(e.L)}</b></li>`).join('')}</ol>`;
     const avisos = V.pares.length
-      ? `<p style="margin:10px 0 4px"><b>${esc(tx('⚠️ Piezas vecinas con casi la misma claridad:', '⚠️ Neighbouring pieces with almost the same lightness:'))}</b></p><ul class="ob-lista" id="ob-val-pares">${V.pares.slice(0, 6).map(p => `<li>${esc(tx(`«${p.na}» y «${p.nb}» (diferencia de ${Math.round(p.d)})`, `“${p.na}” and “${p.nb}” (difference of ${Math.round(p.d)})`))}</li>`).join('')}</ul><p class="muted" style="margin:6px 0 0">${esc(tx('De lejos, o en una foto en blanco y negro, se verán como una sola mancha. Aclara una u oscurece la otra en «5 · Pintar».', 'From a distance, or in a black-and-white photo, they will read as a single patch. Lighten one or darken the other in “5 · Paint”.'))}</p>`
+      ? `<p style="margin:10px 0 4px"><b>${esc(tx('⚠️ Piezas vecinas con casi la misma claridad:', '⚠️ Neighbouring pieces with almost the same lightness:'))}</b></p><ul class="ob-lista" id="ob-val-pares">${V.pares.slice(0, 6).map(p => `<li>${esc(tx(`«${p.na}» y «${p.nb}» (diferencia de ${Math.round(p.d)})`, `“${p.na}” and “${p.nb}” (difference of ${Math.round(p.d)})`))}</li>`).join('')}</ul><p class="muted" style="margin:6px 0 0">${esc(tx('De lejos, o en una foto en blanco y negro, se verán como una sola mancha. Aclara una u oscurece la otra en «Pintar».', 'From a distance, or in a black-and-white photo, they will read as a single patch. Lighten one or darken the other in “Paint”.'))}</p>`
       : `<p style="margin:10px 0 0" id="ob-val-bien">${esc(tx(`✓ Todas las piezas vecinas se distinguen por su claridad (al menos ${VALOR_MIN} puntos de diferencia).`, `✓ All neighbouring pieces can be told apart by lightness (at least ${VALOR_MIN} points of difference).`))}</p>`;
     const rango = `<p class="muted" style="margin:6px 0 0">${esc(tx(`Los números son la claridad de cada color, de 0 (negro) a 100 (blanco). Del más claro al más oscuro hay ${Math.round(V.rango)} puntos${V.rango < 40 ? ': es poco contraste, de lejos la obra quedará plana' : ''}.`, `The numbers are the lightness of each colour, from 0 (black) to 100 (white). From the lightest to the darkest there are ${Math.round(V.rango)} points${V.rango < 40 ? ': that is little contrast, from a distance the work will look flat' : ''}.`))}</p>`;
     return cab + esc2 + avisos + rango;
@@ -716,14 +716,14 @@
   }
   // 3.42 · «Mi obra, paso a paso»: los doce pasos de una obra terminada, con lo que suele tardar cada uno en esta obra
   const CAMINO = [
-    ['marco', 'Elige el marco y la obra', 'Choose the frame and the work', 'En «1 · Empezar › Decidir»: el marco, la hoja y el corte.', 'In «1 · Start › Decide»: the frame, the sheet and the cut.', ['proyecto', 'diseno']],
+    ['marco', 'Elige el marco y la obra', 'Choose the frame and the work', 'En «Empezar › Decidir»: el marco, la hoja y el corte.', 'In «Start › Decide»: the frame, the sheet and the cut.', ['proyecto', 'diseno']],
     ['compra', 'Compra lo que necesitas', 'Buy what you need', 'La lista está debajo; compártela.', 'The list is below; share it.', null],
-    ['practica', 'Practica en papel barato', 'Practise on cheap paper', '«Hoja de práctica» en «4 · Calcar › Plantilla»: tres intentos pequeños.', '«Practice sheet» in «4 · Trace › Template»: three small tries.', ['papel', 'plantilla']],
-    ['trazar', 'Traza a lápiz en la hoja buena', 'Draw in pencil on the good sheet', 'Con regla y compás («2 · Trazar») o calcando la plantilla («4 · Calcar»).', 'With ruler and compass («2 · Draw») or tracing the template («4 · Trace»).', ['trazar']],
-    ['control', 'Comprueba que el dibujo cierra', 'Check that the drawing closes', '«Medidas de control», en «1 · Empezar › Medidas», antes de entintar.', '«Control measurements», in «1 · Start › Measurements», before inking.', ['proyecto', 'medidas']],
+    ['practica', 'Practica en papel barato', 'Practise on cheap paper', '«Hoja de práctica» en «Calcar › Plantilla»: tres intentos pequeños.', '«Practice sheet» in «Trace › Template»: three small tries.', ['papel', 'plantilla']],
+    ['trazar', 'Traza a lápiz en la hoja buena', 'Draw in pencil on the good sheet', 'Con regla y compás («Trazar») o calcando la plantilla («Calcar»).', 'With ruler and compass («Draw») or tracing the template («Trace»).', ['trazar']],
+    ['control', 'Comprueba que el dibujo cierra', 'Check that the drawing closes', '«Medidas de control», en «Empezar › Medidas», antes de entintar.', '«Control measurements», in «Start › Measurements», before inking.', ['proyecto', 'medidas']],
     ['tinta', 'Entinta y deja secar', 'Ink it and let it dry', 'Rotulador pigmentado o plumilla; una hora de secado.', 'Pigment pen or dip pen; one hour to dry.', null],
     ['limpiar', 'Quita el lápiz', 'Remove the pencil', 'Goma moldeable, a toques y sin frotar.', 'Kneaded eraser, dabbing, without rubbing.', null],
-    ['pintar', 'Pinta por tandas, de claro a oscuro', 'Paint in rounds, light to dark', 'Las tandas están en «5 · Pintar › Acuarela».', 'The rounds are in «5 · Paint › Watercolour».', ['colorear', 'plan']],
+    ['pintar', 'Pinta por tandas, de claro a oscuro', 'Paint in rounds, light to dark', 'Las tandas están en «Pintar › Acuarela».', 'The rounds are in «Paint › Watercolour».', ['colorear', 'plan']],
     ['aplanar', 'Aplana y deja secar un día', 'Flatten it and let it dry for a day', 'Bajo peso, entre papeles secantes.', 'Under weight, between blotting papers.', null],
     ['firmar', 'Firma y pon tu sello', 'Sign it and add your seal', 'A lápiz, abajo a la derecha dentro de la ventana del paspartú; el sello en seco, si lo usas, en la esquina.', 'In pencil, bottom right inside the mat window; the embossed seal, if you use one, in the corner.', null],
     ['cartela', 'Imprime la cartela', 'Print the label', '«Cartela de la obra», en «Exportar».', '«Label for the work», in «Export».', ['obra', 'exportar']],
@@ -785,7 +785,7 @@
       [tx('Para entintar', 'To ink'), [
         G.R < 2.5 ? tx('Rotulador de tinta pigmentada resistente al agua de 0,1 y 0,3 mm (piezas pequeñas).', 'Waterproof pigment pens, 0.1 and 0.3 mm (small pieces).') : tx('Rotulador de tinta pigmentada resistente al agua de 0,3 y 0,5 mm, o plumilla y tinta china.', 'Waterproof pigment pens, 0.3 and 0.5 mm, or a dip pen and Indian ink.')]],
       [tx('Para pintar', 'To paint'), [
-        pint ? tx(`Pinturas: ${pint}.`, `Paints: ${pint}.`) : ley.length ? tx(`Acuarelas de estos colores: ${ley.map(e => e.nombre).join(', ')}.`, `Watercolours in these colours: ${ley.map(e => e.nombre).join(', ')}.`) : tx('Acuarelas: elige antes los colores en «5 · Pintar» y aquí saldrán.', 'Watercolours: choose the colours in «5 · Paint» first and they will show here.'),
+        pint ? tx(`Pinturas: ${pint}.`, `Paints: ${pint}.`) : ley.length ? tx(`Acuarelas de estos colores: ${ley.map(e => e.nombre).join(', ')}.`, `Watercolours in these colours: ${ley.map(e => e.nombre).join(', ')}.`) : tx('Acuarelas: elige antes los colores en «Pintar» y aquí saldrán.', 'Watercolours: choose the colours in «Paint» first and they will show here.'),
         mez && mez.length ? tx(`Mezcla que preparar: ${mez.map(e => `${e.nombre} ${ml(e.cm2 * 0.02 * 1.3)}`).join('; ')}.`, `Mix to prepare: ${mez.map(e => `${e.nombre} ${ml(e.cm2 * 0.02 * 1.3).replace(',', '.')}`).join('; ')}.`) : '',
         tx('Pinceles redondos n.º 2 y n.º 6, dos vasos de agua, paleta y papel de cocina.', 'Round brushes no. 2 and no. 6, two water jars, a palette and kitchen paper.')].filter(Boolean)],
       [tx('Para acabar', 'To finish'), [
@@ -888,7 +888,7 @@
           </section>`;
     const RES = `          <section class="tarj"><h2 style="margin-top:0">Tu obra</h2><p id="ob-res" style="margin:0"></p>
             <div class="ops mt"><button id="ob-editar">${tx('Diseño: marco, hoja y corte ›', 'Design: frame, sheet and cut ›')}</button><button id="ob-medidas">${tx('Medidas ›', 'Measurements ›')}</button></div>
-            <p class="muted" style="margin:6px 0 0">${tx('Se cambian en «1 · Empezar».', 'You change them in «1 · Start».')}</p></section>`;
+            <p class="muted" style="margin:6px 0 0">${tx('Se cambian en «Empezar».', 'You change them in «Start».')}</p></section>`;
     const PUENTE = `          <section class="tarj" id="ob-propuesta" aria-label="${tx('Propuesta de cuadro', 'Artwork proposal')}">
             <p style="margin:0 0 8px"><strong>${tx('Propuesta de cuadro', 'Artwork proposal')}</strong><br>${tx('Esta vista tiene su propia hoja. Tu papel de práctica conserva sus medidas.', 'This preview has its own sheet. Your practice paper keeps its measurements.')}</p>
             <div class="ops"><button class="prim" id="ob-plan">${tx('Planificar el cuadro en «Empezar»', 'Plan the artwork in «Start»')}</button></div></section>`;
@@ -900,7 +900,7 @@
             <p class="mt" style="margin-bottom:4px" id="ob-tono-l">${tx('Tono de la línea en «Obra terminada»', 'Line tone in “Finished work”')}</p><div class="ops" role="group" aria-labelledby="ob-tono-l" id="ob-tono"><button data-v="">${tx('Gris', 'Grey')}</button><button data-v="negra">${tx('Negra', 'Black')}</button><button data-v="suave">${tx('Gris suave', 'Soft grey')}</button></div>
             <p class="muted" id="ob-msg" role="status" style="margin:6px 0 0"></p></section>`;
     const FIN = `          <section class="tarj"><h2 style="margin-top:0">Plantilla e imagen de la obra</h2>
-            <p class="muted" style="margin:0 0 8px">La plantilla es un PDF a tamaño real con el patrón ya cortado y el marco: imprímelo al 100 % y cálcalo a la hoja buena, como en «4 · Calcar». La imagen lleva tus colores de «5 · Pintar».</p>
+            <p class="muted" style="margin:0 0 8px">La plantilla es un PDF a tamaño real con el patrón ya cortado y el marco: imprímelo al 100 % y cálcalo a la hoja buena, como en «Calcar». La imagen lleva tus colores de «Pintar».</p>
             <p class="muted" style="margin:0 0 8px">${tx('«Obra terminada» son solo las líneas de la obra, a tamaño real, para pintarla a la acuarela: sin título, sin regla y sin pie. Imprímela al 100 % en una hoja de su medida Elige debajo el tono de la línea; «Gris suave» casi desaparece bajo la acuarela.', '«Finished work» is just the lines of the work, at full size, to paint in watercolour: no title, no ruler and no footer. Print it at 100 % on a sheet of its size Choose the line tone below; «Soft grey» almost vanishes under the watercolour.')}</p>
             <div class="ops"><button id="ob-pdf">📄 Plantilla de la obra (PDF)</button><button id="ob-a4" hidden>📄 En hojas A4</button><button id="ob-fin">🖼 ${tx('Obra terminada (PDF)', 'Finished work (PDF)')}</button><button id="ob-img">🖼 Guardar la imagen</button><button id="ob-luz">💡 ${tx('Calcar en la pantalla', 'Trace on the screen')}</button></div>
             <p class="mt" style="margin-bottom:4px" id="ob-tono-l">${tx('Tono de la línea en «Obra terminada»', 'Line tone in “Finished work”')}</p><div class="ops" role="group" aria-labelledby="ob-tono-l" id="ob-tono"><button data-v="">${tx('Gris', 'Grey')}</button><button data-v="negra">${tx('Negra', 'Black')}</button><button data-v="suave">${tx('Gris suave', 'Soft grey')}</button></div>
@@ -916,7 +916,7 @@
             <div class="ob-dos mt"><label class="campo"><span>Año</span><input type="text" id="ct-anio" inputmode="numeric"></label><label class="campo"><span>Medidas (alto × ancho)</span><input type="text" id="ct-med"></label></div>
             <label class="campo mt"><span>Técnica</span><input type="text" id="ct-tec"></label>
             <label class="campo mt"><span>Pinturas</span><textarea id="ct-pint" rows="2" aria-describedby="ct-pint-n"></textarea></label>
-            <p class="muted" id="ct-pint-n" style="margin:4px 0 0">Las pinturas con las que has pintado el dibujo (las pone la app si elegiste una carta de acuarela en «5 · Pintar»). Salen en la cartela y en la ficha; si lo dejas vacío, no salen.</p>
+            <p class="muted" id="ct-pint-n" style="margin:4px 0 0">Las pinturas con las que has pintado el dibujo (las pone la app si elegiste una carta de acuarela en «Pintar»). Salen en la cartela y en la ficha; si lo dejas vacío, no salen.</p>
             <label class="campo mt"><span>Sobre el patrón (para la ficha)</span><textarea id="ct-texto" rows="4"></textarea></label>
             <div class="ops mt"><button id="ct-pdf">🏷 Cartela (10 × 6,5 cm)</button><button id="ct-ficha">📄 Ficha A5 con la construcción</button><button id="ct-rehacer">Volver a los textos de la app</button></div>
             <p class="muted" id="ct-msg" role="status" style="margin:6px 0 0"></p>
@@ -936,7 +936,7 @@
     // 3.42 · Mi obra, paso a paso (con lo que suele tardar) y lo que hay que comprar
     // 6.0 · Los doce pasos ya no van en una lista aquí: salen arriba, en cada etapa los suyos (motor-6, pasosObraArriba)
     const CAM = pro ? '' : `          <section class="tarj" id="mt-tarj"><h2 style="margin-top:0">${tx('Lo que necesitas', 'What you need')}</h2>
-            <p class="muted" style="margin:0 0 8px">${tx('Sale de tu obra: el tamaño de la hoja, el marco, la pieza y los colores de «5 · Pintar». Compártela para llevarla a la tienda o pedirla.', 'It comes from your work: the sheet size, the frame, the piece and the colours from «5 · Paint». Share it to take to the shop or to order it.')}</p>
+            <p class="muted" style="margin:0 0 8px">${tx('Sale de tu obra: el tamaño de la hoja, el marco, la pieza y los colores de «Pintar». Compártela para llevarla a la tienda o pedirla.', 'It comes from your work: the sheet size, the frame, the piece and the colours from «Paint». Share it to take to the shop or to order it.')}</p>
             <div id="mt-cuerpo"></div>
             <div class="ops mt"><button id="mt-comp">${tx('Compartir la lista', 'Share the list')}</button></div><p class="muted" id="mt-msg" role="status" style="margin:6px 0 0"></p>
           </section>
@@ -1031,11 +1031,11 @@ ${pro ? PASOS : FIN}
       // Cómo se hace esta obra: lo que sale de ella para cada etapa
       if ($('ob-pasos')) {
         const Mo = medidasObra(pat), L = [];
-        L.push(['2 · Trazar', `Se traza con una ${tamTxt(pat, G.R, 'pieza de radio ')}.`, sl ? `El centro va a ${cm(Mo.cx)} del borde izquierdo y ${cm(Mo.cy)} del de arriba.` : `El centro de la primera pieza va a ${cm(Mo.cx)} del borde izquierdo y ${cm(Mo.cy)} del de arriba.`]);
-        if (!sl) { const rd = red(pat); L.push(['3 · Teselar', `Tu obra lleva ${piezasTxt(obraPiezas(pat, G))}.`, `De una pieza a la siguiente hay ${cm(rd.sx * G.R)} a lo ancho y ${cm(rd.sy * G.R)} a lo alto.`]); }
-        L.push(['4 · Calcar', sl ? 'Las plantillas llevan la circunferencia en su sitio en tu hoja, a tamaño real.' : 'La plantilla «Mosaico repetido» trae la obra a tamaño real, con el corte y el marco.', DIBUJO.cabeEnA4(M) ? '' : 'Como la hoja no cabe en un A4, sale en hojas A4 para pegar.']);
-        L.push(['5 · Pintar', sl ? '«Cuánta mezcla preparar» y la plantilla numerada cuentan tu obra.' : `El mosaico mide ${Math.round(G.area * G.hojas)} cm².`, sl ? '' : '«Cuánta mezcla preparar» y la plantilla numerada cuentan la obra entera.']);
-        L.push(['6 · Obra', 'El paspartú, el marco de tienda y la cartela.', '']);
+        L.push(['Trazar', `Se traza con una ${tamTxt(pat, G.R, 'pieza de radio ')}.`, sl ? `El centro va a ${cm(Mo.cx)} del borde izquierdo y ${cm(Mo.cy)} del de arriba.` : `El centro de la primera pieza va a ${cm(Mo.cx)} del borde izquierdo y ${cm(Mo.cy)} del de arriba.`]);
+        if (!sl) { const rd = red(pat); L.push(['Repetir la pieza', `Tu obra lleva ${piezasTxt(obraPiezas(pat, G))}.`, `De una pieza a la siguiente hay ${cm(rd.sx * G.R)} a lo ancho y ${cm(rd.sy * G.R)} a lo alto.`]); }
+        L.push(['Calcar', sl ? 'Las plantillas llevan la circunferencia en su sitio en tu hoja, a tamaño real.' : 'La plantilla «Mosaico repetido» trae la obra a tamaño real, con el corte y el marco.', DIBUJO.cabeEnA4(M) ? '' : 'Como la hoja no cabe en un A4, sale en hojas A4 para pegar.']);
+        L.push(['Pintar', sl ? '«Cuánta mezcla preparar» y la plantilla numerada cuentan tu obra.' : `El mosaico mide ${Math.round(G.area * G.hojas)} cm².`, sl ? '' : '«Cuánta mezcla preparar» y la plantilla numerada cuentan la obra entera.']);
+        L.push(['Obra', 'El paspartú, el marco de tienda y la cartela.', '']);
         $('ob-pasos').innerHTML = renumEt(L.map(([a, b, c]) => `<li><b>${a}:</b> <span>${esc(b)}</span>${c ? ` <span>${esc(c)}</span>` : ''}</li>`).join(''));
       }
     }

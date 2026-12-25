@@ -60,7 +60,7 @@ const STEPS=[
  {h:'Remarcar: remates',t:'Añade los remates cortos a 45°. Unen las rectas con las diagonales y dibujan las puntas en V de las estrellas. Con esto el lazo forma cintas continuas y cerradas.',c:'Si una línea se queda suelta, falta algún remate: cada cinta tiene que seguir sin cortes.'},
  {h:'Dar ancho a la cinta',t:'Convierte cada línea en una cinta: dibuja una paralela a cada lado del trazo, a la misma distancia. Después borra la línea central y las de construcción.',c:'Una cinta de algo más de medio cuadro de ancho es la proporción del alicatado. Calcula el ancho con el recuadro de la página 134.'},
  {h:'Entrelazar',t:'En cada cruce, una cinta pasa por encima y la otra por debajo. Recorre cada cinta alternando: encima, debajo, encima… y borra los trozos de la que queda debajo.',c:'Si alternas bien en una cinta, las demás encajan solas.'},
- {h:'Los colores del original',t:'Ya puedes pintar. Las estrellas y los alfardones en negro y las piezas en V en verde reproducen el zócalo del patio.',c:'Prueba antes las combinaciones en «5 · Pintar».'}
+ {h:'Los colores del original',t:'Ya puedes pintar. Las estrellas y los alfardones en negro y las piezas en V en verde reproducen el zócalo del patio.',c:'Prueba antes las combinaciones en «Pintar».'}
 ];
 window.LAZO_PASOS=STEPS.length;
 if(EN&&PAT_EN.lazo8)STEPS.forEach((q,i)=>Object.assign(q,PAT_EN.lazo8.pasos[i]||{}));

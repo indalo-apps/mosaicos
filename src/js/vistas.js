@@ -203,7 +203,12 @@ function itemBus(x,M){const on=QUIERO.tiene(x.h),e=M.get(x.h),est=[on&&tr('Quier
 function pintarBus(){const M=estadosIdx(),P=numBus(normalLug(BUS.q.trim())).split(/\s+/).filter(Boolean),porTexto=INDICE.filter(x=>{const t=textoBus(x);return pasaNiv(x)&&P.every(p=>t.includes(p));});
   $('bus-niveles').innerHTML=NIVELES_BUS.map(([k,es,en])=>`<button type="button" data-n="${k}" aria-pressed="${BUS.n===k}">${BUS.n===k?icono('hecho'):''}${k?`<span aria-hidden="true">${PUNTOS_NIV(k)}</span> `:''}${tr(es,en)}</button>`).join('');
   $('bus-filtros').innerHTML=FILTROS_BUS.map(([k,es,en])=>`<button type="button" data-f="${k}" aria-pressed="${BUS.f===k}">${BUS.f===k?icono('hecho'):''}${tr(es,en)} <span class="bus-cu">${porTexto.filter(x=>pasaBus(x,k,M)).length}</span></button>`).join('');
-  const L=porTexto.filter(x=>pasaBus(x,BUS.f,M)),Par=!L.length&&P.length?parecidosBus(P).filter(x=>pasaBus(x,BUS.f,M)):[];
+  const L=porTexto.filter(x=>pasaBus(x,BUS.f,M));
+  // 7.3 · Primero, los que llevan en el nombre todo lo escrito («estrella de doce» empezaba por las de diez)
+  if(P.length){const enNombre=x=>{const t=numBus(normalLug(x.nombre||''));return P.every(p=>t.includes(p))?0:1;};const O=L.map((x,i)=>[enNombre(x),i,x]).sort((a,b)=>a[0]-b[0]||a[1]-b[1]);L.length=0;O.forEach(o=>L.push(o[2]));}
+  // 7.3 · Mientras se escribe, los filtros se recogen en un botón: así los resultados quedan por encima del teclado
+  {const rec=!!P.length&&!BUS.verF&&BUS.f==='todos'&&!BUS.n;$('bus-filtros').hidden=rec;$('bus-niveles').hidden=rec;const bf=$('bus-verf');if(bf){bf.hidden=!rec;bf.textContent=tr('Filtros','Filters');}}
+  const Par=!L.length&&P.length?parecidosBus(P).filter(x=>pasaBus(x,BUS.f,M)):[];
   $('lista-buscar').innerHTML=L.map(x=>itemBus(x,M)).join('')+(Par.length?`<li class="bus-par-t"><h2>${tr('Los más parecidos','Closest matches')}</h2></li>`+Par.map(x=>itemBus(x,M)).join(''):'');
   $('bus-n').textContent=L.length===1?tr('1 patrón','1 pattern'):tr(`${L.length} patrones`,`${L.length} patterns`);
   const v=$('bus-vacio');v.hidden=L.length>0||Par.length>0;
@@ -212,7 +217,8 @@ function buscar(){mostrar('buscar');cab(tr('Buscar un patrón','Find a pattern')
   $('bus-etq').textContent=tr('Nombre, lugar o ciudad','Name, place or city');$('bus-filtros').setAttribute('aria-label',tr('Mostrar','Show'));$('bus-niveles').setAttribute('aria-label',tr('Nivel','Level'));$('bus-q').value=BUS.q;pintarBus();}
 function quieroMis(){const M=estadosIdx(),L=INDICE.filter(x=>QUIERO.tiene(x.h)),s=$('quiero-mis');s.hidden=!L.length;
   $('quiero-mis-t').textContent=tr('Quiero dibujar','Want to draw');$('lista-quiero').innerHTML=L.map(x=>itemBus(x,M)).join('');}
-$('bus-q').addEventListener('input',e=>{BUS.q=e.target.value;pintarBus();});
+$('bus-q').addEventListener('input',e=>{BUS.q=e.target.value;if(!BUS.q.trim())BUS.verF=false;pintarBus();});
+{const bf=$('bus-verf');if(bf)bf.addEventListener('click',()=>{BUS.verF=true;pintarBus();const f=$('bus-filtros').querySelector('button');if(f)f.focus();});}
 $('bus-niveles').addEventListener('click',e=>{const b=e.target.closest('[data-n]');if(!b)return;BUS.n=+b.dataset.n;pintarBus();const n=$('bus-niveles').querySelector(`[data-n="${BUS.n}"]`);if(n)n.focus();});
 // 5.4 · Al tocar «Buscar un patrón» en la portada, el cursor va ya al campo (en el iPhone, con el teclado abierto: tiene que ser en el mismo toque)
 $('bus-acc').addEventListener('click',e=>{if(e.metaKey||e.ctrlKey||e.shiftKey)return;e.preventDefault();if(location.hash!=='#buscar')history.pushState(null,'','#buscar');buscar();scrollTo(0,0);$('bus-q').focus();});
@@ -593,8 +599,11 @@ async function fotosMis(){if(typeof FOTOS==='undefined')return;const F=await FOT
     if(li)li.insertAdjacentHTML('beforeend',tira);else ul.insertAdjacentHTML('beforeend',`<li><a href="${pag==='index.html'?'#a/'+id+'/trazado':pag+'#e/'+id+'/colorear'}"><span>${esc0(L[0].nombre)}</span><small>${L.length} ${L.length===1?tr('foto','photo'):tr('fotos','photos')}</small></a>${tira}</li>`);}}
 // 4.1 · «Mis dibujos»: cada tarjeta enseña por dónde va el dibujo (trazar, pintar, papel), con ✓ y negrita en lo hecho (no solo color)
 // 6.7 · Por dónde va cada dibujo, con las mismas etapas que su página: «●●○○○○ 2 de 6 · Sigue: Teselar» (relleno o vacío, no solo color)
-const NOM_ET={proyecto:tr('Empezar','Start'),trazar:tr('Trazar','Draw'),teselar:tr('Teselar','Tile'),papel:tr('Calcar','Transfer'),cricut:'Cricut',colorear:tr('Pintar','Paint'),obra:tr('Terminar','Finish')};
-function progMis(o){const n=o.n||6,h=o.et.length,hechas=o.et.map(k=>NOM_ET[k]||k).join(', ');
+const NOM_ET={proyecto:tr('Empezar','Start'),trazar:tr('Trazar','Draw'),teselar:tr('Repetir la pieza','Repeat the tile'),papel:tr('Calcar','Transfer'),cricut:'Cricut',colorear:tr('Pintar','Paint'),obra:tr('Terminar','Finish')};
+// 7.3 · La Cricut no cuenta: es otra manera de hacer Calcar. Los resúmenes guardados antes (seis etapas) se leen igual.
+function sinCricut(o){if(!o.et.includes('cricut')&&o.sig!=='cricut'&&(o.n||5)<6)return o;const et=o.et.filter(k=>k!=='cricut');if(o.et.includes('cricut')&&!et.includes('papel'))et.push('papel');
+  const sig=o.sig==='cricut'||et.includes(o.sig)?['colorear','obra','proyecto','trazar','papel'].find(k=>!et.includes(k)):o.sig;return Object.assign({},o,{et,n:5,sig});}
+function progMis(o){o=sinCricut(o);const n=o.n||5,h=o.et.length,hechas=o.et.map(k=>NOM_ET[k]||k).join(', ');
   return `<small class="mis-et mis-prog"><span class="mis-pts" aria-hidden="true">${'●'.repeat(Math.min(h,n))}${'○'.repeat(Math.max(0,n-h))}</span><span class="h">${h} ${tr('de','of')} ${n}</span>${h<n&&o.sig?`<span>${tr('Sigue','Next')}: ${NOM_ET[o.sig]||o.sig}</span>`:`<span class="h">✓ ${tr('Terminado','Finished')}</span>`}<span class="sr-only">. ${tr('Hechas','Done')}: ${hechas||tr('ninguna','none')}</span></small>`;}
 let MINIS_MIS={};
 

@@ -1030,3 +1030,20 @@ main .ficha>.cri-pill{align-self:start}
 .rep-ops button[aria-pressed="true"] b::before{content:"✓ "}
 .tarj:has(+.emp-sigue){border-bottom:0;padding-bottom:0}
 @media (min-width:361px){.pie-etapa button{white-space:nowrap}}
+
+/* ===== 7.3 · Usabilidad (auditoría de la 7.2.2) ===== */
+/* Empezar no tiene «Anterior»: «Hecho» a la izquierda y «Empezar a trazar» con todo el sitio que queda (antes salía cortado en el iPhone) */
+.pie-etapa.sin-ant{grid-template-columns:auto minmax(0,1fr)}
+.pie-etapa.sin-ant .pie-hecho{justify-self:start}
+/* …y en el móvil se queda a la vista mientras se decide, sin bajar dos pantallas (en pantallas bajas no: quitaría sitio) */
+@media (max-width:760px) and (min-height:740px) and (orientation:portrait){
+  .pie-etapa.sin-ant{position:sticky;bottom:0;z-index:6;margin-bottom:0;padding:10px 0 calc(10px + env(safe-area-inset-bottom));background:var(--paper)}
+}
+/* La Cricut no lleva número: lleva «o» (otra manera de hacer Calcar), sin círculo relleno para que no parezca un cero */
+.etapas .n.n-o{background:transparent;border:1.5px dashed currentColor;font-style:italic;font-weight:600}
+.etapas button.hecha .n.n-o{border-style:solid;font-style:normal}
+/* Pintar: la pieza elegida, con borde claro y halo oscuro: se ve sobre piezas claras y oscuras sin depender del color */
+.dib .cara.sel.aqui{stroke:#fff;stroke-width:4;filter:drop-shadow(0 0 1.2px #000) drop-shadow(0 0 1.2px #000)}
+/* Fotos (solo en Terminar): de qué etapa es cada una */
+.foto-et-f{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 10px}
+.foto-et-f select{min-height:44px}

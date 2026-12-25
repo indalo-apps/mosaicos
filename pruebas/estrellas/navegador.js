@@ -74,7 +74,7 @@ async function axe(p, donde) {
         if (await p.evaluate(i => !!PATS.find(q => q.id === i).cintaTrazado, id) && tema === 'light') {
           for (let k = 0; k < n; k++) await p.click('#ant');
           // 6.0 · Se elige en «1 · Empezar»; en El objetivo solo se recuerda (y se dice dónde cambiarlo)
-          if (!(await p.isHidden('#acabado-sel')) || !/Se cambia en «1 · Empezar»/.test(await p.textContent('#acabado-nota'))) fallo(`${id}: El objetivo no recuerda el acabado ni dice que se cambia en Empezar`); else ok++;
+          if (!(await p.isHidden('#acabado-sel')) || !/Se cambia en «Empezar»/.test(await p.textContent('#acabado-nota'))) fallo(`${id}: El objetivo no recuerda el acabado ni dice que se cambia en Empezar`); else ok++;
           await p.goto(URL0 + `#e/${id}/proyecto`); await p.waitForTimeout(300); await p.click('#acabado-ops [data-acabado="lazo"]'); await p.goto(URL0 + `#e/${id}/trazar`); await p.waitForTimeout(300);
           const lazo = await p.locator('#dib .cinta-cruces line').count();
           if ((await p.textContent('#paso-n')).trim() !== `${n + 2} pasos` || !lazo || (id === 'fez' && lazo !== 192)) fallo(`${id}: con lazo, El objetivo no enseña la cinta o no suma dos pasos`); else ok++;

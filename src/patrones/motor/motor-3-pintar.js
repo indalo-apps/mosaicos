@@ -430,7 +430,8 @@
     const b = document.querySelector('#paletas button[data-p]'); if (!b) return;
     st.colorInicial = true; b.click(); st.colorAuto = JSON.stringify(st.colores); guardar();
     const n = (b.querySelector('.pal-n, b, strong') || b).textContent.trim().split('\n')[0], m = $('col-msg');
-    if (m) { m.textContent = `Empieza con los colores de «${n}». Toca una pieza para cambiar su color.`; m.dataset.inicial = '1'; }
+    const chicas = document.querySelectorAll('#dib .cara').length > 150;   // 7.3: con muchas piezas son pequeñas para el dedo
+    if (m) { m.textContent = `Empieza con los colores de «${n}». Toca una pieza para cambiar su color.` + (chicas ? ' Si son pequeñas, amplía antes el dibujo con «+».' : ''); m.dataset.inicial = '1'; }
   }
   // 4.3 · Visor de acabados: el dibujo de Pintar visto en cerámica, acuarela, papel, madera o color plano, con zoom,
   // pantalla completa y PNG. Usa el SVG limpio de exportación, sin selección ni guías.

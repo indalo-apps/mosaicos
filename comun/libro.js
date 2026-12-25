@@ -845,7 +845,7 @@ Object.assign(P.zaguan,{vt:[0,0,24,24],
      guia(p,vt){const L=[],b=caja(vt,1),k=p.k;for(let c=-40;c<=40;c++){for(const s of [recta([c*s2*k,0],[1,-1],b),recta([c*s2*k,0],[1,1],b)])if(s)L.push(s);}return guia(L,AZ,0.05);}},
     {h:'El ritmo 1-2',t:'Remarca las líneas siguiendo el ritmo 1-2-1-2…: una calle de un cuadro y un hueco de dos, en las dos direcciones. Las calles serán las cintas; los huecos, los cuadrados grandes.',c:'Cuenta en voz baja: remarca, remarca, salta dos.',tipo:'remarcar'},
     {h:'Las piezas',t:'Salen tres piezas: cuadrados de 2 × 2 en los huecos, cuadraditos de 1 × 1 donde se cruzan las calles y rectángulos de 1 × 2 que forman las cintas.',c:'En el zócalo las cintas son blancas y los cuadrados, negros, verdes y melados.',tipo:'piezas'},
-    {h:'Los colores del original',t:'Los cuadrados negros y los melados se agrupan de cuatro en cuatro alrededor de un cuadradito del mismo color, en filas que se alternan. Todo lo demás es verde y las cintas, blancas.',c:'Prueba otras combinaciones en «5 · Pintar».',tipo:'color'}]});
+    {h:'Los colores del original',t:'Los cuadrados negros y los melados se agrupan de cuatro en cuatro alrededor de un cuadradito del mismo color, en filas que se alternan. Todo lo demás es verde y las cintas, blancas.',c:'Prueba otras combinaciones en «Pintar».',tipo:'color'}]});
 
 Object.assign(P.munecas17,{vt:[0,0,24,24],
   resumen:'Octógonos de lados desiguales partidos en tres franjas, que giran 90° de uno a otro, y cuadrados verdes entre ellos.',
@@ -857,7 +857,7 @@ Object.assign(P.munecas17,{vt:[0,0,24,24],
      guia(p,vt){return animar(p.baldosa(0,0,false).map(s=>s.map(v=>v*p.k)),RO,0.12);}},
     {h:'Girar 90°',t:'Repite la baldosa girándola 90° alrededor de una de sus esquinas. Las franjas quedan alternadas, horizontales y verticales, y con cuatro baldosas tienes el módulo que se repite.',c:'Fíjate en que entre cuatro octógonos queda un cuadrado de pico.',tipo:'remarcar'},
     {h:'Las piezas',t:'Hay tres piezas: el rectángulo de la franja central, dos trapecios a sus lados y el cuadrado que queda entre cuatro octógonos.',c:'Todas tienen lados de 1 cuadro o diagonales de un cuadro.',tipo:'piezas'},
-    {h:'Los colores del original',t:'En el zócalo los rectángulos son negros, los trapecios blancos y los cuadrados verdes. El dibujo parece un tejido de cintas que se cruzan.',c:'Prueba otras combinaciones en «5 · Pintar».',tipo:'color'}]});
+    {h:'Los colores del original',t:'En el zócalo los rectángulos son negros, los trapecios blancos y los cuadrados verdes. El dibujo parece un tejido de cintas que se cruzan.',c:'Prueba otras combinaciones en «Pintar».',tipo:'color'}]});
 
 Object.assign(P.toledanos,{vt:[0,0,24,P.toledanos.H],
   resumen:'Hexágonos que se tocan por los vértices y triángulos blancos entre ellos; el color se agrupa en rombos.',
@@ -867,7 +867,7 @@ Object.assign(P.toledanos,{vt:[0,0,24,P.toledanos.H],
      guia(p,vt){return guia(redTri(caja(vt,2),p.k,90),AZ,0.05);}},
     {h:'Hexágonos',t:'Remarca hexágonos de seis triángulos que se toquen por los vértices. Entre cada tres hexágonos queda libre un triángulo.',c:'Si empiezas por una fila, la siguiente va desplazada medio hexágono.',tipo:'remarcar'},
     {h:'Las piezas',t:'Solo hay dos piezas: el hexágono y el triángulo, los dos con el mismo lado.',c:'Es uno de los alicatados más sencillos del Alcázar.',tipo:'piezas'},
-    {h:'Los colores del original',t:'El color se organiza en rombos de 3 × 3 hexágonos: uno melado en el centro rodeado de seis negros, y verdes en los ángulos agudos. Los triángulos son blancos.',c:'Prueba otras combinaciones en «5 · Pintar».',tipo:'color'}]});
+    {h:'Los colores del original',t:'El color se organiza en rombos de 3 × 3 hexágonos: uno melado en el centro rodeado de seis negros, y verdes en los ángulos agudos. Los triángulos son blancos.',c:'Prueba otras combinaciones en «Pintar».',tipo:'color'}]});
 
 Object.assign(P.cenador6,{vt:[0,0,24,P.cenador6.H],
   resumen:'Estrellas de seis puntas de colores, punta con punta, con rombos y alfardones blancos entre ellas.',
@@ -896,7 +896,7 @@ Object.assign(P.cubos,{vt:[0,0,24,24],
      guia(p,vt){const L=[],D=[],b=caja(vt,1),k=p.k;for(let n=-2;n<=12;n++)L.push([n*k,b[1],n*k,b[3]],[b[0],n*k,b[2],n*k]);for(let n=-12;n<=12;n++){const s=recta([n*k,0],[1,1],b);if(s)D.push(s);}return guia(D,RO,0.05,'0.3 0.2')+guia(L,AZ,0.05);}},
     {h:'Cuadros enteros y caras',t:'En cada fila deja entero uno de cada tres cuadros, corriéndolo un cuadro a la izquierda en la fila de abajo. Remarca las diagonales de los demás y borra las líneas que unen dos triángulos de una misma cara: arriba de cada cuadro queda un paralelogramo tumbado y a su izquierda, otro de pie.',c:'Cada cubo es un cuadro entero, la cara de arriba y la del lado.',tipo:'remarcar'},
     {h:'Las piezas',t:'Salen tres piezas: el cuadrado (la cara de delante), el paralelogramo tumbado (la de arriba) y el paralelogramo de pie (la del lado).',c:'Los dos paralelogramos son iguales, solo cambia su posición.',tipo:'piezas'},
-    {h:'Los colores del original',t:'Las caras de arriba son blancas y las del lado, azules. Los cuadrados cambian de color en cada escalera: verde, melado y negro.',c:'Prueba otras combinaciones en «5 · Pintar».',tipo:'color'}]});
+    {h:'Los colores del original',t:'Las caras de arriba son blancas y las del lado, azules. Los cuadrados cambian de color en cada escalera: verde, melado y negro.',c:'Prueba otras combinaciones en «Pintar».',tipo:'color'}]});
 
 Object.assign(P.alargadas,{vt:[0,0,24,24],
   resumen:'Estrellas de ocho alargadas de colores, tumbadas, y blancas de pie, con cuadraditos partidos en aspa entre ellas.',
@@ -908,7 +908,7 @@ Object.assign(P.alargadas,{vt:[0,0,24,24],
      guia(p,vt){const L=[],k=p.k,s=Math.SQRT1_2;for(let a=-1;a<=7;a++)for(let b=-1;b<=7;b++){const x=2*a,y=2*b;L.push(...contorno([[x-s,y-s],[x+s,y-s],[x+s,y+s],[x-s,y+s]]),...contorno([[x,y-1],[x+1,y],[x,y+1],[x-1,y]]));}return animar(L.map(q=>q.map(v=>v*k)),RO,0.08);},anim:'draw'},
     {h:'Remarcar',t:'Remarca las estrellas alargadas: alrededor de una circunferencia, tumbada (con una punta arriba y otra abajo); alrededor de las vecinas, de pie. Entre cuatro estrellas queda un cuadradito; traza sus diagonales.',c:'Cada estrella alargada encaja con sus vecinas sin dejar huecos: la punta de una entra en la muesca de la otra.',tipo:'remarcar'},
     {h:'Las piezas',t:'Hay dos piezas: la estrella alargada, igual tumbada que de pie, y el triángulo del cuadradito partido en aspa.',c:'En los bordes del panel las estrellas se recortan.',tipo:'piezas'},
-    {h:'Los colores del original',t:'Las estrellas de pie son blancas. Las tumbadas van en filas: una de estrellas meladas y otra alternando azul y negro. En los cuadraditos, los triángulos de arriba y abajo son oscuros.',c:'Prueba otras combinaciones en «5 · Pintar».',tipo:'color'}]});
+    {h:'Los colores del original',t:'Las estrellas de pie son blancas. Las tumbadas van en filas: una de estrellas meladas y otra alternando azul y negro. En los cuadraditos, los triángulos de arriba y abajo son oscuros.',c:'Prueba otras combinaciones en «Pintar».',tipo:'color'}]});
 
 Object.assign(P.alfardones,{vt:[0,0,24,24],
   resumen:'Alfardones (hexágonos alargados) tumbados y de pie que se entrecruzan como un tejido, con estrellas de cuatro blancas entre ellos.',
@@ -922,7 +922,7 @@ Object.assign(P.alfardones,{vt:[0,0,24,24],
        for(let i=0;i<8;i++){const A=pt[i],B=pt[(i+3)%8];L.push([A[0]*k,A[1]*k,B[0]*k,B[1]*k]);}}return animar(L,RO,0.08);}},
     {h:'Remarcar',t:'De cada estrella remarca solo los trazos que forman los alfardones: hexágonos alargados con las puntas a 45°, tumbados y de pie alternando. La punta de cada alfardón toca el lado largo del vecino. Lo que queda entre ellos son las estrellas de cuatro.',c:'Una estrella es simétrica de la de al lado: si una gira a la derecha, la vecina gira a la izquierda.',tipo:'remarcar'},
     {h:'Las piezas',t:'Solo hay dos piezas: el alfardón, igual tumbado que de pie, y la estrella de cuatro puntas.',c:'Es el mismo motivo del vestíbulo del palacio, entre los alicatados del zaguán.',tipo:'piezas'},
-    {h:'Los colores del original',t:'En las jambas casi todos los alfardones son negros, con algunas filas verdes o meladas que dibujan una cruz en el centro del panel. Las estrellas son blancas.',c:'Prueba otras combinaciones en «5 · Pintar».',tipo:'color'}]});
+    {h:'Los colores del original',t:'En las jambas casi todos los alfardones son negros, con algunas filas verdes o meladas que dibujan una cruz en el centro del panel. Las estrellas son blancas.',c:'Prueba otras combinaciones en «Pintar».',tipo:'color'}]});
 
 Object.assign(P.octogonos,{vt:[0,0,72,72],
   resumen:'Octógonos regulares que se tocan por los vértices, en filas oscuras y verdes, con estrellas de cuatro blancas en los huecos.',
@@ -932,7 +932,7 @@ Object.assign(P.octogonos,{vt:[0,0,72,72],
      guia(p,vt){const C=[];for(let a=-1;a<=7;a++)for(let b=-1;b<=7;b++)C.push([(2*a+1)*p.k,(2*b+1)*p.k]);return cuadricula(p,vt,2,true)+circulos(C,p.k,RO,0.06);}},
     {h:'Octógonos',t:'Une en orden los ocho puntos donde los ejes y las diagonales cortan cada circunferencia: sale un octógono regular, con una punta arriba. Los octógonos vecinos se tocan por las puntas.',c:'Los huecos que quedan entre cuatro octógonos son estrellas de cuatro.',tipo:'remarcar'},
     {h:'Las piezas',t:'Dos piezas: el octógono y la estrella de cuatro puntas.',c:'En los bordes del panel se usan medias estrellas y cuartos de estrella.',tipo:'piezas'},
-    {h:'Los colores del original',t:'Las filas de octógonos se alternan en verde y negro, y las estrellas siempre son blancas.',c:'Prueba otras combinaciones en «5 · Pintar».',tipo:'color'}]});
+    {h:'Los colores del original',t:'Las filas de octógonos se alternan en verde y negro, y las estrellas siempre son blancas.',c:'Prueba otras combinaciones en «Pintar».',tipo:'color'}]});
 
 Object.assign(P.zaguan2,{vt:[0,0,12,12],
   resumen:'Estrellas de ocho en las esquinas del módulo, de seis en el centro de sus lados y de cuatro en el centro, unidas por una cinta blanca que se entrelaza.',
@@ -950,7 +950,7 @@ Object.assign(P.zaguan2,{vt:[0,0,12,12],
      guia(p,vt){const k=p.k,r=Math.SQRT2,C=[[0,0],[8,0],[0,8],[8,8]];const L=C.map(([x,y])=>[x*k,(y?y-r:y+r)*k,(x?x-r:x+r)*k,y*k]);return circulos(C.map(([x,y])=>[x*k,y*k]),r*k,RO,0.05)+animar(L,RO,0.08);}},
     {h:'Remarcar',t:'Remarca solo los trazos del dibujo: una estrella de ocho puntas alrededor de cada esquina, una de seis en el centro de cada lado y una de cuatro en el centro. Las líneas se enlazan en una red continua.',c:'Las puntas de la estrella de cuatro tocan la circunferencia del centro.',tipo:'remarcar'},
     {h:'Las piezas',t:'Salen seis piezas distintas: las estrellas de ocho, de seis y de cuatro puntas, la pieza grande, la pieza en V y una pieza pequeña de cuatro lados.',c:'El módulo se repite por traslación. Al repetirlo, las estrellas de ocho y de cuatro alternan sus colores.',tipo:'piezas'},
-    {h:'La cinta y el color',t:'Da ancho a la cinta con dos paralelas a cada línea y alterna los cruces por encima y por debajo. En el zaguán, las estrellas de seis y las piezas pequeñas son azules y las piezas grandes, negras. Las estrellas de ocho alternan negro y melado, y las de cuatro, melado y verde.',c:'Prueba otras combinaciones en «5 · Pintar».',tipo:'color'}]});
+    {h:'La cinta y el color',t:'Da ancho a la cinta con dos paralelas a cada línea y alterna los cruces por encima y por debajo. En el zaguán, las estrellas de seis y las piezas pequeñas son azules y las piezas grandes, negras. Las estrellas de ocho alternan negro y melado, y las de cuatro, melado y verde.',c:'Prueba otras combinaciones en «Pintar».',tipo:'color'}]});
 
 (function(){const p=P.felipe,G=p.G,k=p.k,C=[6,6],R=G.R*k,X=v=>C[0]+v*k,Y=v=>C[1]+v*k;
   const lin=(a,d,box)=>recta([X(a[0]),Y(a[1])],d,box);
@@ -1030,7 +1030,7 @@ Object.assign(P.zaguan2,{vt:[0,0,12,12],
      guia(){return `<g stroke="#2b4f73" stroke-width="0.06" fill="#2b4f73">${[[X(-a),Y(-a)-0.25,X(a),Y(-a)-0.25]].map(s=>ln_(s)).join('')}<text x="${X(0)}" y="${Y(-a)-0.45}" font-size="0.55" text-anchor="middle" font-family="'Alegreya Sans',sans-serif" stroke="none">A</text></g>`;}},
     {h:'Las cintas se cruzan',t:'Una vez obtenido el contorno, solo queda prolongar algunos de sus lados para generar el efecto de lazo: unas cintas parecen pasar sobre otras en un ritmo alterno.',c:'Cada cinta pasa por encima en un cruce y por debajo en el siguiente.',tipo:'cinta',entrelazar:true},
     {h:'Repetir el módulo',t:'La repetición por traslación del módulo permite cubrir el plano.',c:'Si se mira solo el contorno, el módulo se puede dividir en ocho partes iguales y simétricas.',tipo:'piezas',vt:vtG},
-    {h:'Girar 45°',t:'Para colocar el diseño en la posición en que aparece en el muro hay que girarlo 45°. En el zócalo los sinos son azules, negros y melados, los alfardones verdes y las piezas en Y, negras.',c:'Prueba otras combinaciones en «5 · Pintar».',tipo:'color',vt:vtG,sinGiro:true}]});
+    {h:'Girar 45°',t:'Para colocar el diseño en la posición en que aparece en el muro hay que girarlo 45°. En el zócalo los sinos son azules, negros y melados, los alfardones verdes y las piezas en Y, negras.',c:'Prueba otras combinaciones en «Pintar».',tipo:'color',vt:vtG,sinGiro:true}]});
   function ln_(s0){return `<line x1="${s0[0]}" y1="${s0[1]}" x2="${s0[2]}" y2="${s0[3]}"/>`;}
 })();
 
@@ -1060,7 +1060,7 @@ Object.assign(P.zaguan2,{vt:[0,0,12,12],
     {h:'La estrella de doce',t:'Remarcando los trazos convenientes obtienes la estrella de doce puntas inscrita en el hexágono. Este es el módulo que hay que repetir por traslación para cubrir el plano.',c:'Cada lado de las dos estrellas de seis se remarca desde donde se cruza con otro lado de su misma estrella hasta el lado del hexágono.',anim:'draw',
      guia(){return animar(p.modBase().map(t=>[X(t[0]),Y(t[1]),X(t[2]),Y(t[3])]),'#1b1b1b',0.16)+cerrado(hexV,'#1b1b1b',0.12,true);}},
     {h:'Repetir el módulo',t:'El módulo se repite por traslación hasta cubrir el plano. Es posible porque el hexágono regular es uno de los polígonos que teselan el plano.',c:'Si unes los centros de las estrellas aparece una red de triángulos equiláteros.',tipo:'piezas',vt:[C[0]-2.6*k,C[1]-2.2*k,5.2*k,4.4*k]},
-    {h:'Las cintas',t:'Da ancho a las líneas con dos paralelas y alterna los cruces por encima y por debajo. En el zaguán es yesería: todo es del color del yeso y el dibujo se lee por el relieve.',c:'Prueba otras combinaciones en «5 · Pintar».',tipo:'color',vt:[C[0]-2.6*k,C[1]-2.2*k,5.2*k,4.4*k]}]});
+    {h:'Las cintas',t:'Da ancho a las líneas con dos paralelas y alterna los cruces por encima y por debajo. En el zaguán es yesería: todo es del color del yeso y el dibujo se lee por el relieve.',c:'Prueba otras combinaciones en «Pintar».',tipo:'color',vt:[C[0]-2.6*k,C[1]-2.2*k,5.2*k,4.4*k]}]});
 })();
 
 (function(){const p=P.taca,{a1,d2,d3,c}=p.Gt,k=p.k,C=[k,k],X=v=>C[0]+v*k,Y=v=>C[1]+v*k;
@@ -1087,7 +1087,7 @@ Object.assign(P.zaguan2,{vt:[0,0,12,12],
     {h:'El módulo básico',t:'De las líneas obtenidas en los pasos anteriores, remarca los trazos adecuados para obtener el módulo básico.',c:'Si divides el cuadrado por sus ejes, las cuatro partes son iguales, aunque giradas 90° alrededor del centro: es la unidad básica mínima.',tipo:'remarcar'},
     {h:'Simetría',t:'Una vez obtenido el módulo, replícalo por simetría tomando como ejes dos de sus lados perpendiculares.',c:'Sale una baldosa de 2 × 2 módulos.',tipo:'piezas',vt:vtB},
     {h:'Repetir la baldosa',t:'Repite por traslación, en sentido vertical y horizontal, la baldosa obtenida en el paso anterior.',c:'En Teselar verás que basta un cuadrado más pequeño, girado 45°, para cubrir el plano.',tipo:'piezas',vt:vtG},
-    {h:'Color',t:'En el alicatado, los sinos son azules; los zafates, verdes, melados y negros, y el resto de las piezas, blancas. En el panel los bordes se rematan y se corona con un friso de almenillas blancas y negras, que aquí no se dibujan.',c:'Prueba otras combinaciones en «5 · Pintar».',tipo:'color',vt:vtG}]});
+    {h:'Color',t:'En el alicatado, los sinos son azules; los zafates, verdes, melados y negros, y el resto de las piezas, blancas. En el panel los bordes se rematan y se corona con un friso de almenillas blancas y negras, que aquí no se dibujan.',c:'Prueba otras combinaciones en «Pintar».',tipo:'color',vt:vtG}]});
 })();
 
 (function(){const p=P.reyes28,{a,e,t}=p.Gr,k=p.k;
@@ -1293,7 +1293,7 @@ Object.assign(P.zaguan2,{vt:[0,0,12,12],
     {h:'La cinta',t:'También aquí la proporción entre el ancho de la cinta y el espacio entre cintas es de 1/3. Como en el alicatado anterior, traza paralelas a ambos lados de los ejes a una distancia igual a 1/8 de A.',c:'A es la distancia entre dos brazos paralelos de la estrella de doce: la cinta mide A/4.',tipo:'cinta',vt:vtM},
     {h:'El entrelazado',t:'Remarca los trazos adecuados para conseguir el efecto de entrelazado, de modo que cada cinta pase por encima o por debajo al cruzarse con otra.',c:'En el pilar, un marco exterior completa los sinos de las esquinas; aquí se dibuja solo el módulo que se repite.',tipo:'cinta',entrelazar:true,vt:vtM},
     {h:'Repetir el módulo',t:'El panel que reviste cada pilar está compuesto por cuatro ruedas enlazadas entre sí. El módulo se repite por traslación.',c:'Donde se juntan cuatro módulos aparece la estrella de ocho completa.',tipo:'color',vt:vtG},
-    {h:'Color',t:'El sino y los zafates están esmaltados en negro; las almendrillas y los candilejos, en verde turquesa. La lacería es una cinta blanca.',c:'Prueba otras combinaciones en «5 · Pintar».',tipo:'color',vt:vtM}]});
+    {h:'Color',t:'El sino y los zafates están esmaltados en negro; las almendrillas y los candilejos, en verde turquesa. La lacería es una cinta blanca.',c:'Prueba otras combinaciones en «Pintar».',tipo:'color',vt:vtM}]});
 })();
 
 (function(){const p=P.mexuar,{X,XB,M,c,s2}=p.Gm,k=p.k,g=24/19;
@@ -1325,7 +1325,7 @@ Object.assign(P.zaguan2,{vt:[0,0,12,12],
      guia(){return `<rect x="0" y="0" width="${+C.toFixed(3)}" height="${+C.toFixed(3)}" fill="#1b1b1b" fill-opacity="0.12"/>`+guia([[C,0,C,24],[0,C,24,C]],'#b5444b',0.08,'0.5 0.25')
        +rot(C,C,C*0.92,-112)+rot(C,C,C*0.92,-22)+rot(C,C,C*0.92,68)+rot(C,C,C*0.92,158);}},
     {h:'Repetir el módulo',t:'Repite el módulo por traslación, en la dirección de los lados del cuadrado, como si fuera una baldosa, hasta cubrir la superficie que quieras.',c:'Donde se juntan cuatro módulos, las líneas quebradas se cruzan y dibujan la esvástica: una cruz con los brazos doblados en ángulo recto.',tipo:'piezas',vt:vtG},
-    {h:'Las dos formas',t:'El paño se compone de solo dos formas: la estrella de ocho puntas y la llave nazarí. En la yesería las estrellas están talladas por dentro, con lazo unas y gallonadas otras; las llaves son planas y se distinguen por líneas rehundidas en el estuco.',c:'Los dos paños de la portada parecen iguales, pero son simétricos respecto al eje de la puerta. Aquí se dibuja el de la derecha. Prueba colores en «5 · Pintar».',tipo:'color',vt:vtG}]});
+    {h:'Las dos formas',t:'El paño se compone de solo dos formas: la estrella de ocho puntas y la llave nazarí. En la yesería las estrellas están talladas por dentro, con lazo unas y gallonadas otras; las llaves son planas y se distinguen por líneas rehundidas en el estuco.',c:'Los dos paños de la portada parecen iguales, pero son simétricos respecto al eje de la puerta. Aquí se dibuja el de la derecha. Prueba colores en «Pintar».',tipo:'color',vt:vtG}]});
   // Segundo método (pág. 38): una cuadrícula de 19 × 19 cuadros con la secuencia 3-3-2-3-2-3-3 (√2 se toma como 3/2). Resultado aproximado.
   const fino=[];for(let i=0;i<=19;i++)if(!XB.includes(i))fino.push([i*g,0,i*g,24],[0,i*g,24,i*g]);
   p.pasosB=[
@@ -1448,7 +1448,7 @@ const PAT_EN={
    {h:'Ink: short joins',t:'Add the short joins at 45°. They link the straight lines with the diagonals and draw the V points of the stars. Now the knot forms continuous, closed straps.',c:'If a line is left loose, a join is missing: every strap must run without breaks.'},
    {h:'Give the strap its width',t:'Turn each line into a strap: draw a parallel on each side of the line, at the same distance. Then erase the center line and the construction lines.',c:'A strap a little over half a square wide matches the tilework. Work out the width with the box on page 134.'},
    {h:'Interlace',t:'At each crossing one strap goes over and the other under. Follow each strap alternating: over, under, over… and erase the parts of the strap that goes under.',c:'If you alternate correctly along one strap, the others fall into place.'},
-   {h:'The original colors',t:'Now you can paint. Stars and alfardones in black and the V pieces in green reproduce the dado of the patio.',c:'Try out combinations first in «5 · Paint».'}]},
+   {h:'The original colors',t:'Now you can paint. Stars and alfardones in black and the V pieces in green reproduce the dado of the patio.',c:'Try out combinations first in «Paint».'}]},
  zaguan:{nombre:'Squares and straps',lugar:'Entrance hall',
   nombres:['Black square','Green square','Honey square','Small black square','Small green square','Small honey square','Strap (rectangle)'],
   resumen:'White straps crossing at right angles, large squares in the gaps and small squares at the crossings.',
@@ -1457,7 +1457,7 @@ const PAT_EN={
    {h:'A turned grid',t:'Draw a grid of equal squares turned 45°, like a board standing on a corner. The side of each square will be the width of the white straps.',c:'If it is easier, turn the paper and work with the grid straight: it is the same drawing.'},
    {h:'The 1-2 rhythm',t:'Ink the lines with the rhythm 1-2-1-2…: a one-square lane and a two-square gap, in both directions. The lanes will be the straps; the gaps, the large squares.',c:'Count under your breath: ink, ink, skip two.'},
    {h:'The pieces',t:'Three pieces appear: 2 × 2 squares in the gaps, 1 × 1 squares where the lanes cross and 1 × 2 rectangles that make the straps.',c:'On the dado the straps are white and the squares black, green and honey.'},
-   {h:'The original colors',t:'The black and honey squares are grouped in fours around a small square of the same color, in alternating rows. Everything else is green and the straps, white.',c:'Try other combinations in «5 · Paint».'}]},
+   {h:'The original colors',t:'The black and honey squares are grouped in fours around a small square of the same color, in alternating rows. Everything else is green and the straps, white.',c:'Try other combinations in «Paint».'}]},
  munecas17:{nombre:'Octagons and squares',lugar:'Courtyard of the Dolls',
   nombres:['Central band rectangle','Trapezium','Square between octagons'],
   resumen:'Octagons with unequal sides split into three bands, turning 90° from one to the next, with green squares between them.',
@@ -1467,7 +1467,7 @@ const PAT_EN={
    {h:'The octagon',t:'Join the points that divide each side into three: you get an octagon with four long sides and four short ones, which are diagonals of the corner squares. Also ink the two lines that split it into three equal bands.',c:'The leftover corners of the square are triangles: four of them together make a square.'},
    {h:'Turn 90°',t:'Repeat the tile turning it 90° around one of its corners. The bands alternate, horizontal and vertical, and four tiles make the repeating module.',c:'Notice that a square standing on its corner is left between four octagons.'},
    {h:'The pieces',t:'There are three pieces: the rectangle of the central band, two trapeziums beside it and the square left between four octagons.',c:'All of them have sides of one square or one square’s diagonal.'},
-   {h:'The original colors',t:'On the dado the rectangles are black, the trapeziums white and the squares green. The drawing looks like a weave of crossing straps.',c:'Try other combinations in «5 · Paint».'}]},
+   {h:'The original colors',t:'On the dado the rectangles are black, the trapeziums white and the squares green. The drawing looks like a weave of crossing straps.',c:'Try other combinations in «Paint».'}]},
  toledanos:{nombre:'Hexagons and triangles',lugar:'Halls of the Toledanos and Sevillanos',
   nombres:['Black hexagon','Green hexagon','Honey hexagon','Triangle'],
   resumen:'Hexagons touching at their corners with white triangles between them; the colors are grouped in rhombuses.',
@@ -1476,7 +1476,7 @@ const PAT_EN={
    {h:'Triangle network',t:'Draw a network of equilateral triangles. You can build it with circles of the same radius, each centered on a crossing of the previous one, or with set squares.',c:'Here the lines of the network are vertical and at 30°, so the hexagons stand on a corner.'},
    {h:'Hexagons',t:'Ink hexagons of six triangles touching at their corners. One triangle is left free between every three hexagons.',c:'If you start with a row, the next one is shifted half a hexagon.'},
    {h:'The pieces',t:'There are only two pieces: the hexagon and the triangle, both with the same side.',c:'It is one of the simplest tile patterns in the Alcázar.'},
-   {h:'The original colors',t:'The color is arranged in rhombuses of 3 × 3 hexagons: a honey one in the middle surrounded by six black ones, and green ones in the acute corners. The triangles are white.',c:'Try other combinations in «5 · Paint».'}]},
+   {h:'The original colors',t:'The color is arranged in rhombuses of 3 × 3 hexagons: a honey one in the middle surrounded by six black ones, and green ones in the acute corners. The triangles are white.',c:'Try other combinations in «Paint».'}]},
  cenador6:{nombre:'Six-pointed stars',lugar:'Pavilion of Charles V',
   nombres:['Black star','Honey star','Green star','Blue star','Rhombus','Alfardón (long hexagon)'],
   resumen:'Colored six-pointed stars point to point, with white rhombuses and alfardones between them.',
@@ -1494,7 +1494,7 @@ const PAT_EN={
    {h:'Grid and diagonals',t:'Draw a grid and in each square draw the diagonal that goes down from left to right.',c:'With 1.5 cm squares, the 3 × 3 module is 4.5 cm.'},
    {h:'Whole squares and faces',t:'In each row leave one square in three whole, moving it one square to the left in the row below. Ink the diagonals of the others and erase the lines joining two triangles of the same face: above each square there is a lying parallelogram and to its left, a standing one.',c:'Each cube is a whole square, the top face and the side face.'},
    {h:'The pieces',t:'Three pieces appear: the square (the front face), the lying parallelogram (the top) and the standing parallelogram (the side).',c:'The two parallelograms are equal; only their position changes.'},
-   {h:'The original colors',t:'The top faces are white and the side faces blue. The squares change color on each staircase: green, honey and black.',c:'Try other combinations in «5 · Paint».'}]},
+   {h:'The original colors',t:'The top faces are white and the side faces blue. The squares change color on each staircase: green, honey and black.',c:'Try other combinations in «Paint».'}]},
  alargadas:{nombre:'Long eight-pointed stars',lugar:'Pavilion of Charles V',
   nombres:['Blue long star','Black long star','Honey long star','White long star (standing)','Dark triangle','Light triangle'],
   resumen:'Colored long eight-pointed stars lying down, and white standing ones, with small squares split in a cross between them.',
@@ -1504,7 +1504,7 @@ const PAT_EN={
    {h:'Eight-pointed stars',t:'In each circle inscribe an eight-pointed star made of two squares: one with horizontal and vertical sides, and another turned 45°. Extend the horizontal and vertical sides.',c:'The extended sides form a network of lanes; small squares will appear at their crossings.'},
    {h:'Ink',t:'Ink the long stars: around one circle, lying down (with one point up and one down); around its neighbors, standing. A small square is left between four stars; draw its diagonals.',c:'Each long star fits its neighbors with no gaps: the point of one goes into the notch of the other.'},
    {h:'The pieces',t:'There are two pieces: the long star, the same lying down or standing, and the triangle of the small square split in a cross.',c:'At the edges of the panel the stars are cut.'},
-   {h:'The original colors',t:'The standing stars are white. The lying ones go in rows: one of honey stars and another alternating blue and black. In the small squares, the top and bottom triangles are dark.',c:'Try other combinations in «5 · Paint».'}]},
+   {h:'The original colors',t:'The standing stars are white. The lying ones go in rows: one of honey stars and another alternating blue and black. In the small squares, the top and bottom triangles are dark.',c:'Try other combinations in «Paint».'}]},
  alfardones:{nombre:'Four-pointed stars and alfardones',lugar:'Courtyard of the Dolls',
   nombres:['Lying alfardón','Standing alfardón','Four-pointed star'],
   resumen:'Alfardones (long hexagons) lying and standing that interweave like a fabric, with white four-pointed stars between them.',
@@ -1514,7 +1514,7 @@ const PAT_EN={
    {h:'Eight-pointed stars',t:'In each 12-square draw a second-crossing eight-pointed star: the horizontal and vertical sides run along the inked lines and the slanted ones, at 45°, join the points two by two. Neighboring stars touch at their points.',c:'Each point is 6 squares from the center of its star.'},
    {h:'Ink',t:'From each star ink only the strokes forming the alfardones: long hexagons with 45° ends, lying and standing alternately. The end of each alfardón touches the long side of its neighbor. What is left between them are the four-pointed stars.',c:'Each star mirrors the next: if one turns right, its neighbor turns left.'},
    {h:'The pieces',t:'There are only two pieces: the alfardón, the same lying or standing, and the four-pointed star.',c:'It is the same motif as in the palace entrance, among the tiles of the zaguán.'},
-   {h:'The original colors',t:'On the door jambs almost all the alfardones are black, with some green or honey rows drawing a cross in the middle of the panel. The stars are white.',c:'Try other combinations in «5 · Paint».'}]},
+   {h:'The original colors',t:'On the door jambs almost all the alfardones are black, with some green or honey rows drawing a cross in the middle of the panel. The stars are white.',c:'Try other combinations in «Paint».'}]},
  octogonos:{nombre:'Octagons and four-pointed stars',lugar:'Skirting of the dados',
   nombres:['Octagon of the dark rows','Octagon of the green rows','Four-pointed star'],
   resumen:'Regular octagons touching at their corners, in dark and green rows, with white four-pointed stars in the gaps.',
@@ -1523,7 +1523,7 @@ const PAT_EN={
    {h:'Grid and circles',t:'Draw a grid with its diagonals and, in each square, the inscribed circle.',c:'The axes and diagonals divide each circle into eight equal parts.'},
    {h:'Octagons',t:'Join in order the eight points where the axes and diagonals cut each circle: you get a regular octagon with one point up. Neighboring octagons touch at their points.',c:'The gaps left between four octagons are four-pointed stars.'},
    {h:'The pieces',t:'Two pieces: the octagon and the four-pointed star.',c:'At the edges of the panel half stars and quarter stars are used.'},
-   {h:'The original colors',t:'The rows of octagons alternate green and black, and the stars are always white.',c:'Try other combinations in «5 · Paint».'}]},
+   {h:'The original colors',t:'The rows of octagons alternate green and black, and the stars are always white.',c:'Try other combinations in «Paint».'}]},
  arrayanes:{nombre:'Twelve-pointed stars',lugar:'Entrance to the Court of the Myrtles · plasterwork of the entrance hall',
   nombres:['Twelve-pointed star','Zafate (pentagon)','Four-sided piece','Triangle'],
   resumen:'Twelve-pointed stars inscribed in circles that touch one another, ringed by zafates, on a network of hexagons and another of equilateral triangles.',
@@ -1536,7 +1536,7 @@ const PAT_EN={
    {h:'Second six-pointed star',t:'Now join the ends of the diameters of the inner circle that pass through the corners of the hexagon. You get two new equilateral triangles. Extend their sides until they meet the hexagon’s sides.',c:'Together, the two six-pointed stars give twelve points.'},
    {h:'The twelve-pointed star',t:'Inking the right strokes you get the twelve-pointed star inscribed in the hexagon. This is the module to repeat by translation to cover the plane.',c:'Each side of the two six-pointed stars is inked from where it crosses another side of the same star to the side of the hexagon.'},
    {h:'Repeat the module',t:'The module repeats by translation until it covers the plane. This works because the regular hexagon is one of the polygons that tile the plane.',c:'If you join the centers of the stars, a network of equilateral triangles appears.'},
-   {h:'The straps',t:'Give the lines their width with two parallels and alternate the crossings over and under. In the hall it is plasterwork: everything is plaster-colored and the design reads through the relief.',c:'Try other combinations in «5 · Paint».'}]},
+   {h:'The straps',t:'Give the lines their width with two parallels and alternate the crossings over and under. In the hall it is plasterwork: everything is plaster-colored and the design reads through the relief.',c:'Try other combinations in «Paint».'}]},
  jambas31:{nombre:'Wheels of sixteen and eight',lugar:'Door jambs · Palace of the Lions',
   nombres:['Sixteen-pointed star (sino)','Black zafate of the sixteen wheel','Black harp zafate','Sino (eight-pointed star)','Green zafate','Honey zafate','Violet zafate','Black small square','Large candilejo','Side candilejo','Candilejo by the star','Candilejo between wheels','Almendrilla of the sixteen wheel','Almendrilla of the eight wheel'],
   resumen:'A great wheel of sixteen black zafates around a blue sino, ringed by eight wheels of eight with green or honey zafates. It covers the jambs of the arches between the side rooms and the central hall; the design went on into the floor.',
@@ -1596,7 +1596,7 @@ const PAT_EN={
    {h:'The basic module',t:'From the lines obtained in the previous steps, ink the right strokes to get the basic module.',c:'If you divide the square by its axes, the four parts are equal but turned 90° around the center: it is the smallest basic unit.'},
    {h:'Symmetry',t:'Once you have the module, mirror it using two of its perpendicular sides as axes.',c:'You get a tile of 2 × 2 modules.'},
    {h:'Repeat the tile',t:'Repeat the tile from the previous step by translation, vertically and horizontally.',c:'In Tessellate you will see that a smaller square, turned 45°, is enough to cover the plane.'},
-   {h:'The original colors',t:'In the tilework the sinos are blue; the zafates, green, honey and black, and the rest of the pieces, white. On the panel the edges are finished off and it is crowned with a frieze of white and black merlons, not drawn here.',c:'Try other combinations in «5 · Paint».'}]},
+   {h:'The original colors',t:'In the tilework the sinos are blue; the zafates, green, honey and black, and the rest of the pieces, white. On the panel the edges are finished off and it is crowned with a frieze of white and black merlons, not drawn here.',c:'Try other combinations in «Paint».'}]},
  barca:{nombre:'Eight-pointed stars and Y pieces',lugar:'Hall of the Boat · Comares Palace',
   nombres:['Blue sino','Honey sino','Black sino','Alfardón (long four-pointed star)','Y piece','Square piece'],
   resumen:'White straps interlace into overlapping octagons, with blue, black and honey eight-pointed stars at their centers, green alfardones and black Y-shaped pieces.',
@@ -1612,7 +1612,7 @@ const PAT_EN={
    {h:'The strap',t:'To draw the strap, whose width is 2B, draw parallels on both sides of the axis at a distance B = A/10, A being the distance between the two lines of step 4. The ratio between strap and gap is 1/4.',c:'The blue mark shows A.'},
    {h:'The straps cross',t:'Once the outline is drawn, just extend some of its sides to create the interlace effect: some straps seem to pass over others in turn.',c:'Each strap goes over at one crossing and under at the next.'},
    {h:'Repeat the module',t:'Repeating the module by translation covers the plane.',c:'Looking only at the outline, the module can be divided into eight equal, symmetrical parts.'},
-   {h:'Turn 45°',t:'To place the design as it appears on the wall, turn it 45°. On the dado the sinos are blue, black and honey, the alfardones green and the Y pieces black.',c:'Try other combinations in «5 · Paint».'}]},
+   {h:'Turn 45°',t:'To place the design as it appears on the wall, turn it 45°. On the dado the sinos are blue, black and honey, the alfardones green and the Y pieces black.',c:'Try other combinations in «Paint».'}]},
  felipe:{nombre:'Skewed eight-fold rosette',lugar:'Hall of the Ceiling of Philip II',
   nombres:['Black sino (central star)','Green sino (central star)','Blue zafate','Green zafate','Arrow','Small corner star','Piece between two rosettes','Small piece'],
   resumen:'An eight-fold rosette whose central star is “skewed”: its points cross as they turn, ringed by eight zafates, with small stars and arrows between the rosettes.',
@@ -1645,7 +1645,7 @@ const PAT_EN={
    {h:'The corners',t:'Centered on each corner draw a quarter circle with a radius equal to the diagonal of one square. Join the ends of each arc with a 45° line.',c:'These lines close the points of the eight-pointed stars at the corners.'},
    {h:'Ink',t:'Ink only the strokes of the design: an eight-pointed star around each corner, a six-pointed one at the middle of each side and a four-pointed one in the center. The lines link into one continuous network.',c:'The points of the four-pointed star touch the central circle.'},
    {h:'The pieces',t:'Six different pieces appear: the eight-, six- and four-pointed stars, the large piece, the V piece and a small four-sided piece.',c:'The module repeats by translation. When it repeats, the eight- and four-pointed stars alternate their colors.'},
-   {h:'Strap and color',t:'Give the strap its width with two parallels to each line and alternate the crossings over and under. In the zaguán the six-pointed stars and the small pieces are blue and the large pieces, black. The eight-pointed stars alternate black and honey, and the four-pointed ones, honey and green.',c:'Try other combinations in «5 · Paint».'}]},
+   {h:'Strap and color',t:'Give the strap its width with two parallels to each line and alternate the crossings over and under. In the zaguán the six-pointed stars and the small pieces are blue and the large pieces, black. The eight-pointed stars alternate black and honey, and the four-pointed ones, honey and green.',c:'Try other combinations in «Paint».'}]},
  damas36:{nombre:'Green and blue straps',lugar:'Ladies’ Tower · Tile pattern A · El Partal',
   nombres:['Large edge piece','Large piece by the wheel','Alfardón (long hexagon)','Eight-pointed star','Edge piece','Notched point','Arrowhead','Triangle','Almendrilla','Green strap','Blue strap'],
   resumen:'Narrow green and blue straps that interlace on a white ground, forming octagons and eight-pointed stars. It fills two corners of the Ladies’ Tower, to the left and right of the entrance arch.',
@@ -1680,7 +1680,7 @@ const PAT_EN={
    {h:'The strap',t:'Here too the ratio between the width of the strap and the space between straps is 1/3. As in the previous pattern, draw parallels on both sides of the axes at a distance equal to 1/8 of A.',c:'A is the distance between two parallel arms of the twelve-pointed star: the strap measures A/4.'},
    {h:'The interlacing',t:'Ink the right strokes to get the interlacing effect, so that each strap goes over or under when it crosses another.',c:'On the pier, an outer frame completes the sinos at the corners; here only the repeating module is drawn.'},
    {h:'Repeat the module',t:'The panel on each pier is made of four wheels linked together. The module repeats by translation.',c:'Where four modules meet, the full eight-pointed star appears.'},
-   {h:'The original colors',t:'The sino and the zafates are glazed black; the almendrillas and candilejos, turquoise green. The strapwork is a white strap.',c:'Try other combinations in «5 · Paint».'}]},
+   {h:'The original colors',t:'The sino and the zafates are glazed black; the almendrillas and candilejos, turquoise green. The strapwork is a white strap.',c:'Try other combinations in «Paint».'}]},
  mexuar:{nombre:'Eight-pointed stars and Nasrid keys',lugar:'Gateway of the Mexuar · plasterwork',
   nombres:['Eight-pointed star','Nasrid key'],
   resumen:'Two plasterwork panels on either side of the door of the Mexuar, the first hall of the Nasrid palaces. Eight-pointed stars linked by a bundle of broken lines that draw the swastika where they cross. The pieces around the stars are one version of the Nasrid key.',
@@ -1692,7 +1692,7 @@ const PAT_EN={
    {h:'Ink',t:'Now ink the rest of the grid strokes shown in the drawing. They are horizontal and vertical stretches that surround the star and reach the edge of the module.',c:'The lines break at right angles; at the corners of the module, where four meet, they will draw the swastika.'},
    {h:'A quarter and four turns',t:'The axes of the square divide it into four equal parts. Each one is the next one turned 90° about the center. One of these quarters is the smallest basic unit: the smallest shape that generates the whole composition.',c:'Turn the paper a quarter turn: the drawing stays the same. In a mirror it does not: the module has no lines of symmetry.'},
    {h:'Repeat the module',t:'Repeat the module by translation, in the direction of the sides of the square, like a tile, until you cover the surface you want.',c:'Where four modules meet, the broken lines cross and draw the swastika: a cross with its arms bent at right angles.'},
-   {h:'The two shapes',t:'The panel is made of only two shapes: the eight-pointed star and the Nasrid key. In the plasterwork the stars are carved inside, some with strapwork and some with lobes; the keys are flat and are told apart by lines sunk into the stucco.',c:'The two panels of the gateway look the same, but they are mirror images about the axis of the door. The right-hand one is drawn here. Try colors in «5 · Paint».'}],
+   {h:'The two shapes',t:'The panel is made of only two shapes: the eight-pointed star and the Nasrid key. In the plasterwork the stars are carved inside, some with strapwork and some with lobes; the keys are flat and are told apart by lines sunk into the stucco.',c:'The two panels of the gateway look the same, but they are mirror images about the axis of the door. The right-hand one is drawn here. Try colors in «Paint».'}],
   pasosB:[
    {h:'3-3-2-3-2-3-3 grid',t:'Instead of the dynamic grid, which has an irrational value (√2), use a grid of 19 × 19 squares and ink the lines with the sequence 3-3-2-3-2-3-3.',c:'A is 2 squares and A√2 is approximated by 3. The result is approximate, but it is worth it for how easy the drawing is.'},
    {h:'The diagonals',t:'As with the dynamic grid, draw the diagonals shown: four 45° lines that make a square on its point and reach the second inked line on each side.',c:'Each line runs from crossing to crossing of the grid: 8 squares across and 8 down.'},
@@ -1700,7 +1700,7 @@ const PAT_EN={
    {h:'Ink',t:'Ink the rest of the grid strokes shown in the drawing to complete the module.',c:'It is the same module as with the dynamic grid: the grid gives a very good approximation.'},
    {h:'A quarter and four turns',t:'The axes of the square divide it into four equal parts. Each one is the next one turned 90° about the center. One of these quarters is the smallest basic unit: the smallest shape that generates the whole composition.',c:'Turn the paper a quarter turn: the drawing stays the same. In a mirror it does not: the module has no lines of symmetry.'},
    {h:'Repeat the module',t:'Repeat the module by translation, in the direction of the sides of the square, like a tile, until you cover the surface you want.',c:'Where four modules meet, the broken lines cross and draw the swastika: a cross with its arms bent at right angles.'},
-   {h:'The two shapes',t:'The panel is made of only two shapes: the eight-pointed star and the Nasrid key. In the plasterwork the stars are carved inside, some with strapwork and some with lobes; the keys are flat and are told apart by lines sunk into the stucco.',c:'The two panels of the gateway look the same, but they are mirror images about the axis of the door. The right-hand one is drawn here. Try colors in «5 · Paint».'}]},
+   {h:'The two shapes',t:'The panel is made of only two shapes: the eight-pointed star and the Nasrid key. In the plasterwork the stars are carved inside, some with strapwork and some with lobes; the keys are flat and are told apart by lines sunk into the stucco.',c:'The two panels of the gateway look the same, but they are mirror images about the axis of the door. The right-hand one is drawn here. Try colors in «Paint».'}]},
 };
 if(EN){
   for(const [id,e] of Object.entries(PAT_EN)){const p=PATS[id];if(!p)continue;
@@ -1934,7 +1934,7 @@ const STEPS=[
  {h:'Remarcar: remates',t:'Añade los remates cortos a 45°. Unen las rectas con las diagonales y dibujan las puntas en V de las estrellas. Con esto el lazo forma cintas continuas y cerradas.',c:'Si una línea se queda suelta, falta algún remate: cada cinta tiene que seguir sin cortes.'},
  {h:'Dar ancho a la cinta',t:'Convierte cada línea en una cinta: dibuja una paralela a cada lado del trazo, a la misma distancia. Después borra la línea central y las de construcción.',c:'Una cinta de algo más de medio cuadro de ancho es la proporción del alicatado. Calcula el ancho con el recuadro de la página 134.'},
  {h:'Entrelazar',t:'En cada cruce, una cinta pasa por encima y la otra por debajo. Recorre cada cinta alternando: encima, debajo, encima… y borra los trozos de la que queda debajo.',c:'Si alternas bien en una cinta, las demás encajan solas.'},
- {h:'Los colores del original',t:'Ya puedes pintar. Las estrellas y los alfardones en negro y las piezas en V en verde reproducen el zócalo del patio.',c:'Prueba antes las combinaciones en «5 · Pintar».'}
+ {h:'Los colores del original',t:'Ya puedes pintar. Las estrellas y los alfardones en negro y las piezas en V en verde reproducen el zócalo del patio.',c:'Prueba antes las combinaciones en «Pintar».'}
 ];
 window.LAZO_PASOS=STEPS.length;
 if(EN&&PAT_EN.lazo8)STEPS.forEach((q,i)=>Object.assign(q,PAT_EN.lazo8.pasos[i]||{}));

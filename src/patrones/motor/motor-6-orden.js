@@ -3,14 +3,14 @@
   // hace en la etapa, la acción principal, como mucho cuatro pestañas y el pie común «‹ Anterior · ☐ Hecho · Siguiente ›».
   // Las decisiones van todas en «1 · Empezar» (pieza u obra, papel, alicatado o lazo y, en una obra, el marco). La última etapa
   // es «Terminar» con una pieza y «Enmarcar» con una obra; los doce pasos de la obra salen arriba, en cada etapa los suyos.
-  const NOMBRE_ET = { proyecto: ['Empezar', 'Start'], trazar: ['Trazar', 'Draw'], teselar: ['Teselar', 'Tile'], papel: ['Calcar', 'Transfer'], cricut: ['Cricut', 'Cricut'], colorear: ['Pintar', 'Paint'] };
+  const NOMBRE_ET = { proyecto: ['Empezar', 'Start'], trazar: ['Trazar', 'Draw'], teselar: ['Repetir la pieza', 'Repeat the tile'], papel: ['Calcar', 'Transfer'], cricut: ['Cricut', 'Cricut'], colorear: ['Pintar', 'Paint'] };
   const nombreEtapa = (k, pat) => k === 'obra' ? (pat && planObra(pat) ? tx('Enmarcar', 'Frame') : tx('Terminar', 'Finish')) : tx(...NOMBRE_ET[k]);
   const QUE_HACES = {
     proyecto: ['Elige el tamaño y las repeticiones. Lo demás ya está puesto; cámbialo solo si quieres.', 'Choose the size and the repeats. The rest is already set; change it only if you like.'],
     trazar: ['Dibuja el patrón con regla y compás, paso a paso.', 'Draw the pattern with ruler and compass, step by step.'],
-    teselar: ['Repite la pieza con papel vegetal hasta formar el mosaico.', 'Repeat the piece with tracing paper until it forms the mosaic.'],
-    papel: ['Pasa el dibujo a la hoja buena: elige cómo calcarlo y sigue su orden.', 'Move the drawing to the good sheet: choose how to trace it and follow its order.'],
-    cricut: ['Otra manera de pasarlo a la hoja buena: la máquina lo dibuja en una postal, una tarjeta o un marcapáginas. Si no usas Cricut, sáltala.', 'Another way to put it on the good sheet: the machine draws it on a postcard, card or bookmark. If you have no Cricut, skip it.'],
+    teselar: ['Si has dibujado una sola pieza, repítela con papel vegetal hasta formar el mosaico. Si has trazado ya la hoja entera, no hace falta.', 'If you drew a single tile, repeat it with tracing paper until it forms the mosaic. If you already drew the whole sheet, there is no need.'],
+    papel: ['Pasa el dibujo a la hoja buena: elige cómo calcarlo y sigue su orden. Si lo trazaste ya en la hoja buena, sáltate esta etapa.', 'Move the drawing to the good sheet: choose how to trace it and follow its order. If you drew it straight onto the good sheet, skip this stage.'],
+    cricut: ['En lugar de calcar: la máquina lo dibuja en una postal, una tarjeta o un marcapáginas. Es opcional y no cuenta entre las etapas; si no usas Cricut, sáltala.', 'Instead of transferring by hand: the machine draws it on a postcard, card or bookmark. It is optional and is not counted among the stages; if you have no Cricut, skip it.'],
     colorear: ['Elige los colores y pinta.', 'Choose the colours and paint.'],
     terminar: ['Hazle una foto, guárdala y, si quieres, compártela.', 'Take a photo of it, save it and share it if you like.'],
     enmarcar: ['Compra el material, enmarca la obra, prepara su cartela y cuélgala.', 'Buy the materials, frame the work, make its label and hang it.']
@@ -38,21 +38,24 @@
     const i = ETp.findIndex(([k]) => k === etapa), ant = ETp[i - 1], sig = ETp[i + 1], s = EST.p[pat.id] = EST.p[pat.id] || {};
     const marcado = etapa === 'papel' ? !!s.enPapel || hechoEt(pat, 'papel') : etapa === 'trazar' ? !!s.trazada || hechoEt(pat, 'trazar') : hechoEt(pat, etapa);
     const nav = document.createElement('nav');
-    nav.className = 'pie-etapa'; nav.id = 'pie-etapa'; nav.setAttribute('aria-label', tx('Etapas: anterior y siguiente', 'Stages: previous and next'));
+    nav.className = 'pie-etapa' + (ant ? '' : ' sin-ant'); nav.id = 'pie-etapa';   // 7.3: sin «Anterior» (Empezar), el botón de seguir ocupa su hueco
+     nav.setAttribute('aria-label', tx('Etapas: anterior y siguiente', 'Stages: previous and next'));
     // 6.2 · En el móvil se lee el nombre de la etapa («‹ Empezar», «Teselar ›»), para no confundirlo con «‹ Anterior» de los pasos de Trazar
-    nav.innerHTML = `${ant ? `<button type="button" id="pie-ant" data-ir="${ant[0]}">‹ <span class="pie-pal">${esc(tx('Anterior', 'Back'))}: </span><span class="pie-nom">${esc(nombreEtapa(ant[0], pat))}</span></button>` : '<span></span>'}
+    nav.innerHTML = `${ant ? `<button type="button" id="pie-ant" data-ir="${ant[0]}">‹ <span class="pie-pal">${esc(tx('Anterior', 'Back'))}: </span><span class="pie-nom">${esc(nombreEtapa(ant[0], pat))}</span></button>` : ''}
       <label class="fila pie-hecho"><input type="checkbox" id="pie-hecho"${marcado ? ' checked' : ''}> ${esc(tx('Hecho', 'Done'))}<span class="sr-only">: ${esc(nombreEtapa(etapa, pat))}</span></label>
       ${sig ? `<button type="button" class="prim" id="pie-sig" data-ir="${sig[0]}">${etapa === 'proyecto' ? `<span class="pie-nom">${esc(tx('Empezar a trazar', 'Start drawing'))}</span>` : `<span class="pie-pal">${esc(tx('Siguiente', 'Next'))}: </span><span class="pie-nom">${esc(nombreEtapa(sig[0], pat))}</span>`} ›</button>` : parecido(pat) ? `<button type="button" class="prim" id="pie-otro"><span class="pie-pal">${esc(tx('Siguiente', 'Next'))}: </span><span class="pie-nom">${esc(tx('Otro patrón', 'Another pattern'))}</span> ›</button>` : '<span></span>'}`;
     $('etapa').after(nav);
     { const o = $('pie-otro'); if (o) o.onclick = () => irParecido(pat); }   // 6.3 · la última etapa no se queda sin «Siguiente»
-    nav.onclick = e => { const b = e.target.closest('[data-ir]'); if (!b) return; history.replaceState(null, '', '#e/' + pat.id + '/' + b.dataset.ir); verEstrella(pat, b.dataset.ir); scrollTo(0, 0); const t = $('et-' + b.dataset.ir); if (t) t.focus({ preventScroll: true }); };
+    nav.onclick = e => { const b = e.target.closest('[data-ir]'); if (!b) return;
+      if (etapa === 'proyecto' && b.id === 'pie-sig') { s.hechoEt = s.hechoEt || {}; s.hechoEt.proyecto = 1; guardar(); }   // 7.3: «Empezar a trazar» deja Empezar hecha, se haya tocado algo o no
+      history.replaceState(null, '', '#e/' + pat.id + '/' + b.dataset.ir); verEstrella(pat, b.dataset.ir); scrollTo(0, 0); const t = $('et-' + b.dataset.ir); if (t) t.focus({ preventScroll: true }); };
     $('pie-hecho').onchange = e => {
       const v = e.target.checked; s.hechoEt = s.hechoEt || {}; if (v) s.hechoEt[etapa] = 1; else delete s.hechoEt[etapa];
       if (etapa === 'papel') { s.enPapel = v; const h = $('hecho'); if (h) h.checked = v; }
       if (etapa === 'trazar') { if (v) s.trazada = true; else delete s.trazada; const hp = $('hecho-papel'); if (hp) hp.checked = v; }
       if (COL.deMosaicos && (etapa === 'trazar' || etapa === 'papel')) { try { const HK = 'mosaicos-hecho-v1', H = JSON.parse(localStorage.getItem(HK) || '{}') || {}, k = etapa === 'trazar' ? 't' : 'p'; H[pat.id] = H[pat.id] || {}; if (v) H[pat.id][k] = true; else delete H[pat.id][k]; localStorage.setItem(HK, JSON.stringify(H)); } catch (e) { } }
       guardar();
-      const b = $('et-' + etapa); if (b) { const n = b.querySelector('.n'); if (n) n.textContent = v ? '✓' : String(ET.findIndex(([k]) => k === etapa) + 1); b.classList.toggle('hecha', v); }
+      const b = $('et-' + etapa); if (b) { const n = b.querySelector('.n'); if (n) n.textContent = v ? '✓' : numEtapa(ET, etapa); b.classList.toggle('hecha', v); }
       anunciar(v ? tx(`«${nombreEtapa(etapa, pat)}» hecha.`, `«${nombreEtapa(etapa, pat)}» done.`) : tx(`«${nombreEtapa(etapa, pat)}» sin hacer.`, `«${nombreEtapa(etapa, pat)}» not done.`));
     };
   }
@@ -134,7 +137,7 @@
   // Terminar (una pieza): en vez de la «Propuesta de cuadro», una línea para pasar a una obra (se elige en «1 · Empezar»)
   function terminarPieza(pat) {
     const pu = $('ob-propuesta'); if (!pu) return;
-    pu.innerHTML = `<p style="margin:0">${tx('¿Quieres hacer un cuadro con este patrón? Elige «En un marco» en «1 · Empezar»: esta etapa pasará a ser «Enmarcar».', 'Want to make a framed work with this pattern? Choose «In a frame» in «1 · Start»: this stage will become «Frame».')}</p>
+    pu.innerHTML = `<p style="margin:0">${tx('¿Quieres hacer un cuadro con este patrón? Elige «En un marco» en «Empezar»: esta etapa pasará a ser «Enmarcar».', 'Want to make a framed work with this pattern? Choose «In a frame» in «Start»: this stage will become «Frame».')}</p>
             <div class="ops mt"><button type="button" id="ob-plan">${tx('Hacer una obra para colgar', 'Make an artwork to hang')} ›</button></div>`;
     $('ob-plan').onclick = () => abrirPlanObra(pat);
   }
@@ -213,7 +216,7 @@
   if (typeof window !== 'undefined') window.grupoPlano = grupoPlano;
   function grupoEnTeselar(pat) {
     const G = grupoPlano(pat); if (!G || $('ts-grupo')) return;
-    const h = [...$('etapa').querySelectorAll('section.tarj h2')].find(x => /^(Teselar|Tessellate|Tile)/.test(x.textContent.trim())), p0 = h && h.nextElementSibling; if (!p0) return;
+    const h = [...$('etapa').querySelectorAll('section.tarj h2')].find(x => /^(Repetir la pieza|Repeat the tile|Teselar|Tessellate|Tile)/.test(x.textContent.trim())), p0 = h && h.nextElementSibling; if (!p0) return;
     const lazo = pat.cintaTrazado || pat.cinta || (pat.cintas && pat.cintas.length);
     p0.insertAdjacentHTML('afterend', `<p class="ts-grupo" id="ts-grupo"><b>${tx('Grupo de simetría', 'Symmetry group')}: <span class="gr-n">${G.g}</span></b> · ${esc(tx(...G.txt))}.${lazo && G.lazo !== G.g ? ` ${tx(`Terminado como lazo: <b>${G.lazo}</b>, porque un espejo cambiaría el «encima» por el «debajo» en los cruces.`, `Finished as interlace: <b>${G.lazo.replace(' o ', ' or ')}</b>, because a mirror would swap «over» and «under» at the crossings.`)}` : ''} <span class="muted">${tx('Es uno de los 17 grupos del plano; el Teselador los tiene todos.', 'It is one of the 17 plane groups; the Tessellator has them all.')}</span></p>`);
   }
@@ -263,7 +266,7 @@
             <div class="ops mt"><button type="button" class="prim" id="diario-g">📔 ${tx('Guardar en el diario', 'Save to the diary')}</button></div>
             <p class="msg" id="diario-msg" role="status" aria-live="polite">${mios.length ? tx(`Ya hay ${mios.length} ${mios.length === 1 ? 'entrada' : 'entradas'} de este dibujo en el diario.`, `This drawing already has ${mios.length} ${mios.length === 1 ? 'entry' : 'entries'} in the diary.`) : ''}</p></section>`);
     const ficha = () => { const T = tiempoDe(pat), ms = tiempoMs(T); return { papel, paleta: st.palN || '', ms }; };
-    const res = () => { const f = ficha(); $('diario-res').innerHTML = [[tx('Papel', 'Paper'), f.papel || '—'], [tx('Paleta', 'Palette'), f.paleta || tx('sin pintar', 'not painted')], [tx('Tiempo', 'Time'), f.ms >= 60000 ? durCrono(f.ms) : tx('sin contar (usa «Contar el tiempo»)', 'not timed (use «Time my work»)')]].map(([a, b]) => `<li><span>${esc(a)}</span> <b>${esc(b)}</b></li>`).join(''); };
+    const res = () => { const f = ficha(); $('diario-res').innerHTML = [[tx('Papel', 'Paper'), f.papel || '—'], [tx('Paleta', 'Palette'), f.paleta || tx('sin pintar', 'not painted')], [tx('Tiempo', 'Time'), f.ms >= 60000 ? durCrono(f.ms) : tx('sin contar (para contarlo, toca el reloj de arriba)', 'not timed (to time it, tap the clock at the top)')]].map(([a, b]) => `<li><span>${esc(a)}</span> <b>${esc(b)}</b></li>`).join(''); };
     res();
     $('diario-g').onclick = () => {
       const T = tiempoDe(pat); if (T.desde) { T.ms = tiempoMs(T); T.desde = 0; T.ses = (T.ses || 0) + 1; guardar(); }

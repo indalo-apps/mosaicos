@@ -23,13 +23,13 @@ const AXE = fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
     await p.evaluate(() => localStorage.clear()).catch(() => {});
     await ir(u);
     const e = await estado(), n = u.split('.')[0];
-    ok(e.tabs.map(x => x.t).join() === 'Colores,Retocar,Acuarela,Más', `${n}: cuatro pestañas (6.0: Colores, Retocar, Acuarela y Más; sin Exportar)`);
+    ok(e.tabs.map(x => x.t).join() === 'Colores,Retocar,Acuarela,Afinar', `${n}: cuatro pestañas (7.3: Colores, Retocar, Acuarela y Afinar; sin Exportar)`);
     ok(e.tabs.every(x => x.c && x.ti === (x.s === 'true' ? 0 : -1)) && e.tabs.filter(x => x.s === 'true').length === 1, `${n}: una sola pestaña elegida y en el orden del tabulador`);
     ok(e.vis.join() === 'pp-paletas', `${n}: empieza en Paletas`);
     ok(e.sueltas === 0, `${n}: ninguna tarjeta queda fuera de las pestañas`);
     ok(/^Paletas/.test(e.tarj['pp-paletas'][0]) && !e.tarj['pp-paletas'].some(x => /^Guardar imagen/.test(x)) && /^Prueba de valores/.test(e.tarj['pp-mas'][0]) && /^Afinar los colores/.test(e.tarj['pp-mas'][1]) && e.tarj['pp-mas'].some(x => /^Guardar imagen/.test(x)) && !e.tarj['pp-paletas'].some(x => /^Afinar/.test(x)) && e.tarj['pp-pincel'].length === 1 && /^Retocar/.test(e.tarj['pp-pincel'][0]), `${n}: Paletas en Colores; la prueba de valores (6.3), afinar los colores y Guardar imagen en Más (6.0); en Retocar, solo el pincel (${e.tarj['pp-paletas']} · ${e.tarj['pp-pincel']})`);
     ok(/^Carta de acuarela/.test(e.tarj['pp-plan'][0]) && /^Cuánta mezcla/.test(e.tarj['pp-plan'][1]), `${n}: carta y mezclas, lo primero de En papel`);
-    ok(['Tandas de pintura', 'Al pintar con acuarela'].every(t => e.tarj['pp-plan'].some(x => x.startsWith(t))) && /Tu dibujo en fotos/.test(e.tarj['pp-mas'].slice(-1)[0]) && !e.tarj['pp-plan'].some(x => /Tu dibujo en fotos/.test(x)), `${n}: tandas y consejos en Acuarela; las fotos, al final de «Más» (6.2)`);
+    ok(['Tandas de pintura', 'Al pintar con acuarela'].every(t => e.tarj['pp-plan'].some(x => x.startsWith(t))) && !e.tarj['pp-mas'].some(x => /Tu dibujo en fotos/.test(x)) && !e.tarj['pp-plan'].some(x => /Tu dibujo en fotos/.test(x)), `${n}: tandas y consejos en Acuarela; las fotos ya no salen en Pintar (7.3: solo en Terminar)`);
     // 3.81 · Una sola lista para pintar: las tandas llevan la parte de cada color y «Orden para pintar» no sale aparte
     const una = await p.evaluate(() => ({ orden: document.getElementById('tarj-orden').hidden, tandas: !document.getElementById('tarj-tandas').hidden, pct: [...document.querySelectorAll('#tandas button')].filter(b => /\d+ % del dibujo/.test(b.textContent)).length, n: document.querySelectorAll('#tandas button').length }));
     ok(una.orden && una.tandas && una.pct >= 2 && una.pct <= una.n, `${n}: una sola lista para pintar, con la parte de cada color (${una.pct} de ${una.n} tandas)`);
@@ -118,7 +118,7 @@ const AXE = fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
   const c2 = await b.newContext({ viewport: { width: 390, height: 844 }, locale: 'en-GB', hasTouch: true, isMobile: true }), q = await c2.newPage();
   await q.goto(U + 'rosetas.html#e/malaga/colorear'); await q.waitForTimeout(1500);
   const en = await q.evaluate(() => [...document.querySelectorAll('.pp-pest [role=tab]')].map(x => x.textContent).join());
-  ok(en === 'Colours,Touch up,Watercolour,More', `En inglés: ${en}`);
+  ok(en === 'Colours,Touch up,Watercolour,Fine-tune', `En inglés: ${en}`);
   const fe = await q.evaluate(() => { document.querySelectorAll('#etapa details').forEach(d => { d.open = true; }); document.querySelectorAll('.pp-panel').forEach(d => { d.hidden = false; }); return new Promise(r => setTimeout(() => r(INGLES ? [...INGLES.faltan].filter(x => !/El Partal/.test(x)) : ['sin INGLES']), 600)); });
   ok(!fe.length, `En inglés, Pintar sin textos sin traducir${fe.length ? ': ' + fe.slice(0, 5).join(' | ') : ''}`);
 

@@ -171,7 +171,7 @@ const num = s => +String(s).replace(',', '.');
     { const n = await p.evaluate(() => document.querySelectorAll('*').length); comp(n < 30000, `Tu papel con la obra compuesta: la página tiene ${n} nodos (las vistas pequeñas han de ir como imágenes)`); }
     await medir('Tu papel con la obra compuesta'); await axe('Tu papel con la obra compuesta');
     await p.goto(U2 + 'colorear'); await p.waitForTimeout(900); await p.click('[data-pp="mas"]').catch(() => {}); await p.click('#va-ver'); await p.waitForTimeout(300); await p.evaluate(() => scrollTo(0, 0)); await p.waitForTimeout(300);   /* 6.7: al deslizar, el dibujo se encoge y las etapas pueden quedar a medias bajo la cabecera pegada (axe lo cuenta como solape) */ await medir('Pintar con la prueba de valores'); await axe('Pintar con la prueba de valores');
-    await p.goto(U2 + 'obra'); await p.waitForTimeout(700); await medir('Obra'); await axe('6 · Obra');
+    await p.goto(U2 + 'obra'); await p.waitForTimeout(700); await medir('Obra'); await axe('Obra');
     await p.close();
   }
   await b.close();

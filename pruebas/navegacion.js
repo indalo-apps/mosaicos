@@ -22,7 +22,7 @@ let mal = 0; const ok = (c, t) => { console.log((c ? '✓ ' : '✗ ') + t); if (
   // 5.0: el Zaguán ya se traza en el motor común (alicatados.html#e/zaguan/trazar)
   const enTrazar = async () => /alicatados\.html#e\/zaguan\/trazar$/.test(p.url()) && await p.isVisible('#steph');
   await ir('index.html#a/zaguan');
-  ok(/alicatados\.html#e\/zaguan\/proyecto$/.test(p.url()), 'primera vez: entra por «1 · Empezar» (6.0; ' + p.url().split('/').pop() + ')');
+  ok(/alicatados\.html#e\/zaguan\/proyecto$/.test(p.url()), 'primera vez: entra por «Empezar» (6.0; ' + p.url().split('/').pop() + ')');
   await ir('alicatados.html#e/zaguan/proyecto');
   const pieza = await p.evaluate(() => document.getElementById('pt-txt').textContent);
   await ir('index.html#a/zaguan');

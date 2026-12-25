@@ -8,7 +8,7 @@
   © 2026 Carlos Moreno Otto. Todos los derechos reservados.
 -->
 <!-- Colección de la app Mosaicos (indalo-apps/mosaicos), antes app aparte (indalo-apps/estrellas). -->
-<meta name="app-version" content="7.2.2">
+<meta name="app-version" content="7.3">
 <meta name="theme-color" content="#1f5f5b" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#13171d" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -253,15 +253,15 @@ body{font-variant-numeric:lining-nums tabular-nums}
 /* Motor común (3.1): lo de Rosetas que no tenía Estrellas (Teselar, medidas sobre el dibujo, borde de la pieza) */
 .fila input[type=checkbox]{width:24px;height:24px}
 </style>
-<link rel="stylesheet" href="comun/estilos.css?r=7.2.2">
+<link rel="stylesheet" href="comun/estilos.css?r=7.3">
 <style>:root{--ik-accent:#1f5f5b}</style>
-<script src="comun/cabeza.js?r=7.2.2"></script>
+<script src="comun/cabeza.js?r=7.3"></script>
 </head>
 <body>
 <a class="saltar" href="#principal">Saltar al contenido</a>
 <header class="cab" id="cab">
  <button class="volver" id="volver" hidden><svg class="flecha" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg><span id="volver-t">Inicio</span><span class="sr-only" id="volver-sr"></span></button>
- <a class="volver a-col" id="a-col" href="./" aria-label="Mosaicos: todas las colecciones"><svg class="flecha" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>Mosaicos</a>
+ <a class="volver a-col" id="a-col" href="./" aria-label="Inicio de Mosaicos: todas las colecciones"><svg class="flecha" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>Inicio</a>
  <a class="marca" id="marca" href="#inicio" aria-label="Estrellas, inicio"><svg viewBox="-12 -12 24 24" aria-hidden="true"><use href="#ic-estrella"/></svg><span>Estrellas</span></a>
  <span class="hueco"></span>
  <a class="redondo" id="btn-casa" href="./" aria-label="Inicio de Mosaicos" title="Inicio"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 11.5L12 4l8.5 7.5"/><path d="M6 9.8V20h4.5v-5.5h3V20H18V9.8"/></svg></a>
@@ -330,7 +330,7 @@ body{font-variant-numeric:lining-nums tabular-nums}
 <div class="barra-act" id="barra-act" hidden role="status">Actualizando a la versión nueva…</div>
 <p class="sr-only" id="anuncio" aria-live="polite"></p>
 <script>if(EN)document.write('<script src="en-textos.js?v='+(document.querySelector('meta[name="app-version"]')||{content:""}).content+'"><\/script>')</script>
-<script src="comun/inicio.js?r=7.2.2"></script>
+<script src="comun/inicio.js?r=7.3"></script>
 <script>
 /* Tramos que se repasan con rotulador en las estrellas 6 y 7, sacados de las figuras del libro y ajustados a los cruces
    exactos de las líneas de construcción (la prueba de geometría comprueba que cada extremo es un cruce).
@@ -1177,7 +1177,7 @@ const LOSETAS = (function () {
 })();
 if (typeof module !== 'undefined') module.exports = LOSETAS;
 </script>
-<script src="comun/kit.js?r=7.2.2"></script>
+<script src="comun/kit.js?r=7.3"></script>
 <script>
 /* ===== Estrellas · el porqué escrito a mano para cada paso (3.18) · © 2026 Carlos Moreno Otto =====
    Un texto propio por paso, en español e inglés, para los patrones de los dos libros de Eric Broug. Explica la geometría
@@ -1719,7 +1719,7 @@ const HANKIN = (function () {
 })();
 if (typeof module !== 'undefined') module.exports = HANKIN;
 </script>
-<script src="comun/motor.js?r=7.2.2"></script>
-<script src="comun/ajustes.js?r=7.2.2"></script>
+<script src="comun/motor.js?r=7.3"></script>
+<script src="comun/ajustes.js?r=7.3"></script>
 </body>
 </html>

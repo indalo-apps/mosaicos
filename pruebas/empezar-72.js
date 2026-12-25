@@ -11,7 +11,7 @@ const num = s => +String(s).replace(',', '.');
   let p = await pagina(390, 844);
   for (const [pag, k, id] of [['alicatados', 'alicatados-v1', 'toledanos'], ['rosetas', 'rosetas-v1', 'malaga'], ['alicatados', 'alicatados-v1', 'damas37']]) {
     await p.ir(`${pag}.html#e/${id}/proyecto`);
-    const orden = await p.evaluate(() => ['plan-tarj', 'pp', 'rep-tarj', 'aj-emp', 'pie-etapa'].map(x => document.getElementById(x).getBoundingClientRect().top));
+    const orden = await p.evaluate(() => { scrollTo(0, 1e6); const L = ['plan-tarj', 'pp', 'rep-tarj', 'aj-emp', 'pie-etapa'].map(x => document.getElementById(x).getBoundingClientRect().top); scrollTo(0, 0); return L; });   // 7.3: el pie se queda pegado abajo en el móvil; se mide con la página bajada
     ok(orden.every((y, i) => !i || y > orden[i - 1]), `${id}: tamaño, papel, repeticiones, «Ajustar» y «Empezar a trazar», en ese orden`);
     ok(await p.$$eval('#rep-ops .rep-dib svg path', x => x.filter(y => y.getAttribute('d').length > 20).length) === 5, `${id}: las cinco opciones llevan su dibujo`);
     ok(await p.getAttribute('#rep-llenar', 'aria-pressed') === 'true' && await p.$$eval('#pn [aria-pressed="true"]', x => x.length) === 0, `${id}: de partida, el papel lleno, como hasta ahora`);

@@ -46,7 +46,7 @@
      nav.setAttribute('aria-label', tx('Etapas: anterior y siguiente', 'Stages: previous and next'));
     // 6.2 · En el móvil se lee el nombre de la etapa («‹ Empezar», «Teselar ›»), para no confundirlo con «‹ Anterior» de los pasos de Trazar
     nav.innerHTML = `${ant ? `<button type="button" id="pie-ant" data-ir="${ant[0]}">‹ <span class="pie-pal">${esc(tx('Anterior', 'Back'))}: </span><span class="pie-nom">${esc(nombrePaso(ant[0], pat))}</span></button>` : ''}
-      <label class="fila pie-hecho"><input type="checkbox" id="pie-hecho"${marcado ? ' checked' : ''}> ${esc(tx('Hecho', 'Done'))}<span class="sr-only">: ${esc(nombreEtapa(etapa, pat))}</span></label>
+      <label class="fila pie-hecho"><input type="checkbox" id="pie-hecho"${marcado ? ' checked' : ''}> ${esc(tx('Hecho', 'Done'))}<span class="sr-only">: ${esc(SENC ? nombrePaso(etapa === 'cricut' ? 'papel' : etapa === 'teselar' ? 'trazar' : etapa, pat) : nombreEtapa(etapa, pat))}</span></label>
       ${sig ? `<button type="button" class="prim" id="pie-sig" data-ir="${sig[0]}">${etapa === 'proyecto' ? `<span class="pie-nom">${esc(tx('Empezar a trazar', 'Start drawing'))}</span>` : `<span class="pie-pal">${esc(tx('Siguiente', 'Next'))}: </span><span class="pie-nom">${esc(nombrePaso(sig[0], pat))}</span>`} ›</button>` : SENC && etapa === 'colorear' ? `<button type="button" class="prim" id="pie-fin" aria-pressed="${marcado}">${esc(tx('Terminado', 'Finished'))}</button>` : parecido(pat) ? `<button type="button" class="prim" id="pie-otro"><span class="pie-pal">${esc(tx('Siguiente', 'Next'))}: </span><span class="pie-nom">${esc(tx('Otro patrón', 'Another pattern'))}</span> ›</button>` : '<span></span>'}`;
     $('etapa').after(nav);
     { const o = $('pie-otro'); if (o) o.onclick = () => irParecido(pat); }   // 6.3 · la última etapa no se queda sin «Siguiente»
@@ -132,9 +132,9 @@
       const n = CAMINO.filter(c => hecho[c[0]]).length, aqui = CAMINO.filter(c => CAMINO_ET[c[0]] === etapa), sig = CAMINO.find(c => !hecho[c[0]]);
       // 6.3 · Plegada en una línea («Tu obra · 1 de 12 ▾»): ocupaba unos 180 px encima del dibujo en cada etapa. Se recuerda abierta o cerrada.
       const ab = pr.querySelector('details') ? pr.querySelector('details').open : !!EST.obArribaAb;
-      pr.innerHTML = `<details class="ob-arriba-d"${ab ? ' open' : ''}><summary><span class="ob-arriba-t" id="ob-arriba-t">${esc(n === CAMINO.length ? tx('¡Obra terminada! Los doce pasos hechos.', 'Work finished! All twelve steps done.') : tx(`Tu obra: ${n} de ${CAMINO.length} pasos hechos`, `Your work: ${n} of ${CAMINO.length} steps done`) + (sig ? tx(` · ahora: ${sig[1]}`, ` · now: ${sig[2]}`) : ''))}</span>
+      pr.innerHTML = `<details class="ob-arriba-d"${ab ? ' open' : ''}><summary><span class="ob-arriba-t" id="ob-arriba-t">${esc(n === CAMINO.length ? (SENC ? tx('¡Obra terminada! Las doce tareas hechas.', 'Work finished! All twelve tasks done.') : tx('¡Obra terminada! Los doce pasos hechos.', 'Work finished! All twelve steps done.')) : (SENC ? tx(`Tu obra: ${n} de ${CAMINO.length} tareas hechas`, `Your work: ${n} of ${CAMINO.length} tasks done`) : tx(`Tu obra: ${n} de ${CAMINO.length} pasos hechos`, `Your work: ${n} of ${CAMINO.length} steps done`)) + (sig ? tx(` · ahora: ${sig[1]}`, ` · now: ${sig[2]}`) : ''))}</span>
         <progress max="${CAMINO.length}" value="${n}" aria-labelledby="ob-arriba-t"></progress></summary>
-        ${aqui.length ? `<ul class="ob-arriba-l" aria-label="${esc(tx('Pasos de la obra en esta etapa', 'Steps of the work in this stage'))}">${aqui.map(c => `<li><label class="fila"><input type="checkbox" data-cm="${c[0]}"${hecho[c[0]] ? ' checked' : ''}> <span><b>${esc(tx(c[1], c[2]))}</b> <span class="muted">${esc(tx(c[3], c[4]))}</span></span></label></li>`).join('')}</ul>` : ''}</details>`;
+        ${aqui.length ? `<ul class="ob-arriba-l" aria-label="${esc(SENC ? tx('Tareas de la obra en este paso', 'Tasks of the work in this step') : tx('Pasos de la obra en esta etapa', 'Steps of the work in this stage'))}">${aqui.map(c => `<li><label class="fila"><input type="checkbox" data-cm="${c[0]}"${hecho[c[0]] ? ' checked' : ''}> <span><b>${esc(tx(c[1], c[2]))}</b> <span class="muted">${esc(tx(c[3], c[4]))}</span></span></label></li>`).join('')}</ul>` : ''}</details>`;
       pr.querySelector('details').addEventListener('toggle', e => { if (EST.obArribaAb !== e.target.open) { EST.obArribaAb = e.target.open; guardar(); } });
     };
     pr.classList.add('ob-arriba'); pr.removeAttribute('role'); pinta();
@@ -143,7 +143,7 @@
   // Terminar (una pieza): en vez de la «Propuesta de cuadro», una línea para pasar a una obra (se elige en «1 · Empezar»)
   function terminarPieza(pat) {
     const pu = $('ob-propuesta'); if (!pu) return;
-    pu.innerHTML = `<p style="margin:0">${tx('¿Quieres hacer un cuadro con este patrón? Elige «En un marco» en «Empezar»: esta etapa pasará a ser «Enmarcar».', 'Want to make a framed work with this pattern? Choose «In a frame» in «Start»: this stage will become «Frame».')}</p>
+    pu.innerHTML = `<p style="margin:0">${SENC ? tx('¿Quieres hacer un cuadro con este patrón? Elige «En un marco» en «Empezar»: en «Más», «Terminar» pasará a ser «Enmarcar».', 'Want to make a framed work with this pattern? Choose «In a frame» in «Start»: in «More», «Finish» will become «Frame».') : tx('¿Quieres hacer un cuadro con este patrón? Elige «En un marco» en «Empezar»: esta etapa pasará a ser «Enmarcar».', 'Want to make a framed work with this pattern? Choose «In a frame» in «Start»: this stage will become «Frame».')}</p>
             <div class="ops mt"><button type="button" id="ob-plan">${tx('Hacer una obra para colgar', 'Make an artwork to hang')} ›</button></div>`;
     $('ob-plan').onclick = () => abrirPlanObra(pat);
   }
@@ -272,7 +272,7 @@
             <div class="ops mt"><button type="button" class="prim" id="diario-g">📔 ${tx('Guardar en el diario', 'Save to the diary')}</button></div>
             <p class="msg" id="diario-msg" role="status" aria-live="polite">${mios.length ? tx(`Ya hay ${mios.length} ${mios.length === 1 ? 'entrada' : 'entradas'} de este dibujo en el diario.`, `This drawing already has ${mios.length} ${mios.length === 1 ? 'entry' : 'entries'} in the diary.`) : ''}</p></section>`);
     const ficha = () => { const T = tiempoDe(pat), ms = tiempoMs(T); return { papel, paleta: st.palN || '', ms }; };
-    const res = () => { const f = ficha(); $('diario-res').innerHTML = [[tx('Papel', 'Paper'), f.papel || '—'], [tx('Paleta', 'Palette'), f.paleta || tx('sin pintar', 'not painted')], [tx('Tiempo', 'Time'), f.ms >= 60000 ? durCrono(f.ms) : tx('sin contar (para contarlo, toca el reloj de arriba)', 'not timed (to time it, tap the clock at the top)')]].map(([a, b]) => `<li><span>${esc(a)}</span> <b>${esc(b)}</b></li>`).join(''); };
+    const res = () => { const f = ficha(); $('diario-res').innerHTML = [[tx('Papel', 'Paper'), f.papel || '—'], [tx('Paleta', 'Palette'), f.paleta || tx('sin pintar', 'not painted')], [tx('Tiempo', 'Time'), f.ms >= 60000 ? durCrono(f.ms) : (SENC ? tx('sin contar (para contarlo, pulsa «Contar el tiempo» en «Más»)', 'not timed (to time it, tap «Time my work» in «More»)') : tx('sin contar (para contarlo, toca el reloj de arriba)', 'not timed (to time it, tap the clock at the top)'))]].map(([a, b]) => `<li><span>${esc(a)}</span> <b>${esc(b)}</b></li>`).join(''); };
     res();
     $('diario-g').onclick = () => {
       const T = tiempoDe(pat); if (T.desde) { T.ms = tiempoMs(T); T.desde = 0; T.ses = (T.ses || 0) + 1; guardar(); }

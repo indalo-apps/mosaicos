@@ -21,6 +21,13 @@
     // el idioma se aplica al cargar: se recarga la página (el coloreado y el trazado ya están guardados)
     if(g.dataset.op==='idioma'&&antes!==b.dataset.val)setTimeout(()=>location.reload(),150);}));
   aplicarPref();
+  // 8.1 · «Pantallas de los patrones» (sencillas o completas), también aquí: en la 8.0 solo salía en los Ajustes de Estrellas, de Rosetas y de dentro de un patrón
+  {const g=q('#dlg-ajustes .grupo');if(g&&!q('#v8-op')){const senc=(()=>{try{return (window.MOSAICOS_VISTA||localStorage.getItem('mosaicos-vista'))!=='completa'}catch(e){return true}})();
+    g.insertAdjacentHTML('beforeend',`<p style="margin-top:10px" id="v8-op-l">${tr('Pantallas de los patrones','Pattern screens')}</p><div class="ops" id="v8-op" role="group" aria-labelledby="v8-op-l"><button type="button" data-vista="sencilla" class="${senc?'on':''}" aria-pressed="${senc}">${tr('Sencillas','Simple')}</button><button type="button" data-vista="completa" class="${senc?'':'on'}" aria-pressed="${!senc}">${tr('Completas','Full')}</button></div>
+      <p class="muted" style="margin:6px 0 0">${tr('Sencillas: cuatro pasos y lo demás en «Más». Completas: todas las etapas y pestañas a la vista, como hasta la versión 7.3. No cambia nada de lo guardado.','Simple: four steps and the rest in “More”. Full: every stage and tab in view, as up to version 7.3. Nothing you saved changes.')}</p>`);
+    q('#v8-op').onclick=e=>{const b=e.target.closest('[data-vista]');if(!b||(b.dataset.vista==='sencilla')===senc)return;
+      try{if(b.dataset.vista==='completa')localStorage.setItem('mosaicos-vista','completa');else localStorage.removeItem('mosaicos-vista')}catch(x){}
+      location.reload();};}}
   // ---- Ventanas ----
   let foco=null;
   window.abrirDlg=id=>abrir(id);window.cerrarDlg=id=>cerrar(id);

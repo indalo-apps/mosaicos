@@ -159,7 +159,7 @@
         : tr(`Este es el mosaico que vas a dibujar, con los colores ${P.coleccion === 'alhambra' ? 'de la Alhambra' : 'del Alcázar'}. Pulsa «Empezar» para ver el primer paso. Puedes dibujarlo en un borrador, para calcarlo después, o directamente en la hoja buena.`, `This is the mosaic you are going to draw, in the ${P.coleccion === 'alhambra' ? 'Alhambra' : 'Alcázar'} colors. Tap “Start” to see the first step. You can draw it on a rough sheet, to transfer it later, or straight onto the good sheet.`)) : s.t;
       $('stepn').textContent = obj ? tr('Antes de empezar', 'Before you start') : tr(`Paso ${pos} de ${N}`, `Step ${pos} of ${N}`);
       enPaso(!obj, `${pos} ${tr('de', 'of')} ${N}`);   // 6.7: barra fija abajo en el iPhone
-      $('steph').textContent = h; $('stept').textContent = t; $('stepc').textContent = obj ? '' : s.c || ''; $('stepc').hidden = obj || !s.c;
+      $('steph').textContent = h; $('stept').textContent = SENC && obj ? t.replace('Pulsa «Empezar»', 'Pulsa «Ver el paso 1»').replace('Tap “Start”', 'Tap “See step 1”') : t;   /* 8.1: el botón verde ya no se llama «Empezar» */ $('stepc').textContent = obj ? '' : s.c || ''; $('stepc').hidden = obj || !s.c;
       lz.classList.toggle('paso', !obj);   // 5.5 · los pasos, con el marco a la forma del dibujo (el objetivo llena su cuadro)
       const raiz = ponerDibujo(obj ? objetivoSvg() : pasoSvg(pos), anim);
       marcarPaso(raiz);
@@ -175,8 +175,10 @@
       if (hayB) $('metodo').querySelectorAll('[data-met]').forEach(b => { const on = (b.dataset.met === 'B') === metB; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
       { const ds = $('dots'), on = ds.querySelector('.on'); if (on && ds.scrollWidth > ds.clientWidth) ds.scrollLeft = on.offsetLeft - ds.offsetLeft - (ds.clientWidth - on.offsetWidth) / 2; }
       $('ant').disabled = obj;
-      $('sig').textContent = obj ? tr('Empezar ›', 'Start ›') : fin ? tr('Siguiente: repetir la pieza ›', 'Next: repeat the tile ›') : tr('Siguiente ›', 'Next ›');
+      // 8.1 · Con las pantallas sencillas: el botón verde no se llama como el paso 1 («Empezar») y el último paso lleva a «Pasar al papel»
+      $('sig').textContent = obj ? (SENC ? tr('Ver el paso 1 ›', 'See step 1 ›') : tr('Empezar ›', 'Start ›')) : fin ? (SENC ? tr('Siguiente: Pasar al papel ›', 'Next: Move to paper ›') : tr('Siguiente: repetir la pieza ›', 'Next: repeat the tile ›')) : tr('Siguiente ›', 'Next ›');
       $('fila-hecho').hidden = !fin;
+      if (SENC) sencRepNota(pat, fin);
       comprobar(); medidasPaso();
       // 6.7 · Ya no se marca solo al llegar al último paso
       if (metB) st.pasoB = pos; else st.paso = pos; guardar();
@@ -196,7 +198,7 @@
     }));
     const ir = (n, foco, directo) => {
       if (!directo && !tinta && EST.lineaALinea && nL && Math.abs(n - pos) === 1 && lin + n - pos >= 0 && lin + n - pos < nL) { lin += n - pos; pintar(false); return; }
-      if (n > N) { location.replace('#e/' + pat.id + '/teselar'); return; }
+      if (n > N) { location.replace('#e/' + pat.id + '/' + (SENC ? sencDestino(pat, 'papel') : 'teselar')); return; }
       n = Math.max(0, Math.min(N, n)); if (n === pos && !tinta) return; const adelante = n > pos; pos = n; lin = adelante || directo ? 0 : 1e9; pintar(adelante); verTexto(foco);
     };
     $('ant').onclick = () => ir(pos - 1); $('sig').onclick = () => ir(pos + 1);

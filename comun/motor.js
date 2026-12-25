@@ -1026,7 +1026,8 @@ const TALLER_TZ = (() => {
   function enPaso(v, cuenta) { document.documentElement.classList.toggle('tz-en-paso', !!v); const n = $('nav-n'); if (n) n.textContent = v ? cuenta : ''; }
   function verEstrella(pat, etapa) {
     enPaso(false); barraCol(false); if (etapa !== 'colorear') coPintar = null;
-    if (caminoObra1) { caminoObra1 = false; if (!planObra(pat)) ponerPlan(pat, 'obra'); }
+    if (caminoObra1) { caminoObra1 = false; if (!planObra(pat)) ponerPlan(pat, 'obra');
+      if (SENC && etapa === 'obra') { etapa = 'proyecto'; try { history.replaceState(null, '', '#e/' + pat.id + '/proyecto'); } catch (e) { } } }   // 8.1: con las pantallas sencillas, «Mi primera obra» empieza por el primer paso (Enmarcar ya no es un paso)
     // 3.16: la flecha lleva a la colección del dibujo (en los alicatados, a la de Mosaicos: Alcázar o Alhambra), como en Trazar
     let desdeRecorrido = false; try { desdeRecorrido = COL.deMosaicos && sessionStorage.getItem('mosaicos-recorrido') === pat.id; } catch (e) { }
     const mapa = origenMapa(pat.id);
@@ -1113,15 +1114,15 @@ const TALLER_TZ = (() => {
   };
   // 3.88 · Qué se exporta en cada etapa, con un botón que abre su pestaña Exportar (Tu papel no sale: lo suyo está también en Calcar u Obra)
   const MAPA_EXP = [
-    ['papel', 'pestPapel', ['Calcar', 'Transfer'], ['Plantilla a tamaño real (PDF) y corte láser (SVG)', 'Full-size template (PDF) and laser cutting (SVG)'], 'plantilla'],
-    ['cricut', 'pestCricut', ['Cricut', 'Cricut'], ['El SVG para Design Space, la prueba de escala y el marcapáginas calado', 'The SVG for Design Space, the scale test and the cut-out bookmark'], 'cricut'],
-    ['colorear', 'pestPintar', ['Pintar', 'Paint'], ['Imagen con tus colores (PNG o JPG), en «Afinar»', 'Image in your colours (PNG or JPG), in «Fine-tune»'], 'mas'],
+    ['papel', 'pestPapel', SENC ? ['Pasar al papel · Plantilla', 'Move to paper · Template'] : ['Calcar', 'Transfer'], ['Plantilla a tamaño real (PDF) y corte láser (SVG)', 'Full-size template (PDF) and laser cutting (SVG)'], 'plantilla'],
+    ['cricut', 'pestCricut', SENC ? ['Pasar al papel · Con la Cricut', 'Move to paper · With the Cricut'] : ['Cricut', 'Cricut'], ['El SVG para Design Space, la prueba de escala y el marcapáginas calado', 'The SVG for Design Space, the scale test and the cut-out bookmark'], 'cricut'],
+    ['colorear', 'pestPintar', SENC ? ['Pintar · Afinar', 'Paint · Fine-tune'] : ['Pintar', 'Paint'], SENC ? ['Imagen con tus colores (PNG o JPG)', 'Image in your colours (PNG or JPG)'] : ['Imagen con tus colores (PNG o JPG), en «Afinar»', 'Image in your colours (PNG or JPG), in «Fine-tune»'], 'mas'],
     ['obra', 'pestObra', ['Terminar o Enmarcar', 'Finish or Frame'], ['Plantilla de la obra y obra terminada (PDF), imagen (PNG o JPG), cartela y ficha (PDF), paquete para vender en Etsy (ZIP), certificado, estarcido y vídeo', 'Artwork template and finished work (PDF), image (PNG or JPG), label and sheet (PDF), pack to sell on Etsy (ZIP), certificate, stencils and video']]];
   function mapaExportar(pat, etapa) {
     const pn = $('pp-exportar'); if (!pn || pn.querySelector('#exp-mapa')) return;
     const L = MAPA_EXP.filter(([k]) => k !== etapa);
-    { const a = MAPA_EXP.find(([k]) => k === etapa); if (a) pn.insertAdjacentHTML('afterbegin', `<p class="exp-aqui">${tx('Desde aquí', 'From here')}: ${esc(tx(...a[3]))}. <a href="#exp-mapa">${tx('Lo demás, en otras etapas ↓', 'The rest, in other stages ↓')}</a></p>`); }
-    pn.insertAdjacentHTML('beforeend', `<section class="tarj" id="exp-mapa"><h2 style="margin-top:0">${tx('Exportar desde otras etapas', 'Export from other stages')}</h2>
+    { const a = MAPA_EXP.find(([k]) => k === etapa); if (a) pn.insertAdjacentHTML('afterbegin', `<p class="exp-aqui">${tx('Desde aquí', 'From here')}: ${esc(tx(...a[3]))}. <a href="#exp-mapa">${SENC ? tx('Lo demás, en otros pasos ↓', 'The rest, in other steps ↓') : tx('Lo demás, en otras etapas ↓', 'The rest, in other stages ↓')}</a></p>`); }
+    pn.insertAdjacentHTML('beforeend', `<section class="tarj" id="exp-mapa"><h2 style="margin-top:0">${SENC ? tx('Exportar desde otros pasos', 'Export from other steps') : tx('Exportar desde otras etapas', 'Export from other stages')}</h2>
             <ul class="exp-mapa">${L.map(([k, , n, q]) => `<li><button type="button" data-exp="${k}"><b>${tx(...n)} ›</b><span>${tx(...q)}</span></button></li>`).join('')}</ul></section>`);
     pn.querySelectorAll('[data-exp]').forEach(b => b.onclick = () => {
       const [k, clave, , , pest] = MAPA_EXP.find(x => x[0] === b.dataset.exp); EST[clave] = pest || 'exportar'; guardar();
@@ -1188,6 +1189,7 @@ const TALLER_TZ = (() => {
   }
   // 3.17 · Tarjetas que se pliegan (Calcar y Pintar eran de 6 a 8 pantallas): se abren al tocar el título y se recuerda
   const PLEGAR = { teselar: ['Por qué así', 'Why this way', 'Repetir con papel vegetal', 'Repeating with tracing paper'], proyecto: ['Tu hoja de acuarela', 'Your watercolour sheet', 'Formato y composición', 'Format and composition', 'Banda para rotular', 'Lettering band', 'Medidas de control', 'Control measurements', 'Empezar de cero', 'Start from scratch'], papel: ['Marcapáginas calado', 'Compara tu dibujo'], colorear: ['Al pintar con acuarela', 'When painting with watercolour', 'Aspecto de zellige', 'Zellige look', 'El oro', 'Gold'], obra: ['Paquete para vender (Etsy)', 'Pack to sell (Etsy)', 'Certificado de autenticidad', 'Certificate of authenticity', 'Plantillas de estarcido por colores', 'Stencils by colour', 'Vídeo de cómo se dibuja', 'Video of how it is drawn', 'Formato y composición', 'Format and composition', 'Dónde se corta el patrón', 'Where the pattern is cut', 'El marco', 'The border', 'Banda para rotular', 'Lettering band', 'Acabar y exponer', 'Cartela de la obra', 'Artwork label'], '*': ['Tu dibujo en fotos'] };
+  if (SENC) PLEGAR.papel.push('Las líneas bajo la acuarela', 'The lines under the watercolour', 'Orden para calcar', 'Order for tracing');   // 8.1: «Lo calco» era la pantalla más larga (2,8 pantallas en el iPad)
   function plegar(etapa) {
     const tit = [...(PLEGAR[etapa] || []), ...PLEGAR['*']], ab = EST.abiertas || (EST.abiertas = {});
     $('etapa').querySelectorAll('section.tarj').forEach(sec => {
@@ -1411,8 +1413,11 @@ const TALLER_TZ = (() => {
       $('porque').hidden = !pq; $('porque').open = false; $('porque-txt').textContent = pq;
       $('comprueba').hidden = !ck.length; $('comprueba').innerHTML = ck.length ? '<p class="ok-t"><b>✓ Comprueba antes de seguir</b></p><ul>' + ck.map(t => `<li>${t}</li>`).join('') + '</ul>' : '';
       $('ant').disabled = pos === 0;
-      $('sig').textContent = objetivo ? 'Empezar ›' : fin ? (sl ? 'Siguiente: calcar ›' : 'Siguiente: repetir la pieza ›') : 'Siguiente ›';
+      // 8.1 · Con las pantallas sencillas: el botón verde no se llama como el paso 1 («Empezar») y el último paso lleva a «Pasar al papel»
+      $('sig').textContent = objetivo ? (SENC ? tx('Ver el paso 1 ›', 'See step 1 ›') : 'Empezar ›') : fin ? (SENC ? tx('Siguiente: Pasar al papel ›', 'Next: Move to paper ›') : sl ? 'Siguiente: calcar ›' : 'Siguiente: repetir la pieza ›') : 'Siguiente ›';
+      if (SENC && objetivo) { const pt = $('paso-txt'); pt.textContent = pt.textContent.replace('pulsa «Empezar».', 'pulsa «Ver el paso 1».'); }
       $('fila-lapiz').hidden = !(fin || finLineas) || !!mc; $('fila-hecho').hidden = !fin;
+      if (SENC) sencRepNota(pat, fin && !sl && !mc);
       // Medidas en cm de este paso, para el papel y el tamaño de pieza elegidos en «Empezar»
       const m = mc ? '' : tarjetaMedidas(pat, pos - 1);
       $('med-paso').hidden = !m; $('med-paso').innerHTML = m;
@@ -1428,7 +1433,7 @@ const TALLER_TZ = (() => {
           EST.pestPapel = 'plantilla';
           guardar();
         }
-        location.replace('#e/' + pat.id + (suelto(pat) ? '/papel' : '/teselar')); return;
+        location.replace('#e/' + pat.id + '/' + (SENC ? sencDestino(pat, 'papel') : suelto(pat) ? 'papel' : 'teselar')); return;
       }
       const n = Math.max(0, Math.min(NT(), pos + d)); if (n === pos) return; pos = n; lin = d < 0 ? 1e9 : 0; pintar(d > 0);
       verTexto(foco);
@@ -1662,7 +1667,7 @@ const TALLER_TZ = (() => {
               <li>Empieza por la pieza del centro y ve hacia fuera: así el error no se acumula en un lado.</li>
               ${MD.minimo ? '<li>Con el módulo es igual, pero girando el papel vegetal alrededor de la cruz del centro (sujeto con un alfiler) o dándole la vuelta, como en «Cómo se forma».</li>' : ''}
             </ol>
-            <p class="muted" style="margin-bottom:0">Las plantillas del módulo y del mosaico, con las marcas para calcar, están en «Calcar».</p>
+            <p class="muted" style="margin-bottom:0">${SENC ? tx('Las plantillas del módulo y del mosaico, con las marcas para calcar, están en «Pasar al papel», en «Más» › «Plantilla».', 'The templates of the module and the mosaic, with the tracing marks, are in «Move to paper», in «More» › «Template».') : 'Las plantillas del módulo y del mosaico, con las marcas para calcar, están en «Calcar».'}</p>
           </section>
         </div>
       </div>`;
@@ -2178,7 +2183,7 @@ const TALLER_TZ = (() => {
         : tr(`Este es el mosaico que vas a dibujar, con los colores ${P.coleccion === 'alhambra' ? 'de la Alhambra' : 'del Alcázar'}. Pulsa «Empezar» para ver el primer paso. Puedes dibujarlo en un borrador, para calcarlo después, o directamente en la hoja buena.`, `This is the mosaic you are going to draw, in the ${P.coleccion === 'alhambra' ? 'Alhambra' : 'Alcázar'} colors. Tap “Start” to see the first step. You can draw it on a rough sheet, to transfer it later, or straight onto the good sheet.`)) : s.t;
       $('stepn').textContent = obj ? tr('Antes de empezar', 'Before you start') : tr(`Paso ${pos} de ${N}`, `Step ${pos} of ${N}`);
       enPaso(!obj, `${pos} ${tr('de', 'of')} ${N}`);   // 6.7: barra fija abajo en el iPhone
-      $('steph').textContent = h; $('stept').textContent = t; $('stepc').textContent = obj ? '' : s.c || ''; $('stepc').hidden = obj || !s.c;
+      $('steph').textContent = h; $('stept').textContent = SENC && obj ? t.replace('Pulsa «Empezar»', 'Pulsa «Ver el paso 1»').replace('Tap “Start”', 'Tap “See step 1”') : t;   /* 8.1: el botón verde ya no se llama «Empezar» */ $('stepc').textContent = obj ? '' : s.c || ''; $('stepc').hidden = obj || !s.c;
       lz.classList.toggle('paso', !obj);   // 5.5 · los pasos, con el marco a la forma del dibujo (el objetivo llena su cuadro)
       const raiz = ponerDibujo(obj ? objetivoSvg() : pasoSvg(pos), anim);
       marcarPaso(raiz);
@@ -2194,8 +2199,10 @@ const TALLER_TZ = (() => {
       if (hayB) $('metodo').querySelectorAll('[data-met]').forEach(b => { const on = (b.dataset.met === 'B') === metB; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
       { const ds = $('dots'), on = ds.querySelector('.on'); if (on && ds.scrollWidth > ds.clientWidth) ds.scrollLeft = on.offsetLeft - ds.offsetLeft - (ds.clientWidth - on.offsetWidth) / 2; }
       $('ant').disabled = obj;
-      $('sig').textContent = obj ? tr('Empezar ›', 'Start ›') : fin ? tr('Siguiente: repetir la pieza ›', 'Next: repeat the tile ›') : tr('Siguiente ›', 'Next ›');
+      // 8.1 · Con las pantallas sencillas: el botón verde no se llama como el paso 1 («Empezar») y el último paso lleva a «Pasar al papel»
+      $('sig').textContent = obj ? (SENC ? tr('Ver el paso 1 ›', 'See step 1 ›') : tr('Empezar ›', 'Start ›')) : fin ? (SENC ? tr('Siguiente: Pasar al papel ›', 'Next: Move to paper ›') : tr('Siguiente: repetir la pieza ›', 'Next: repeat the tile ›')) : tr('Siguiente ›', 'Next ›');
       $('fila-hecho').hidden = !fin;
+      if (SENC) sencRepNota(pat, fin);
       comprobar(); medidasPaso();
       // 6.7 · Ya no se marca solo al llegar al último paso
       if (metB) st.pasoB = pos; else st.paso = pos; guardar();
@@ -2215,7 +2222,7 @@ const TALLER_TZ = (() => {
     }));
     const ir = (n, foco, directo) => {
       if (!directo && !tinta && EST.lineaALinea && nL && Math.abs(n - pos) === 1 && lin + n - pos >= 0 && lin + n - pos < nL) { lin += n - pos; pintar(false); return; }
-      if (n > N) { location.replace('#e/' + pat.id + '/teselar'); return; }
+      if (n > N) { location.replace('#e/' + pat.id + '/' + (SENC ? sencDestino(pat, 'papel') : 'teselar')); return; }
       n = Math.max(0, Math.min(N, n)); if (n === pos && !tinta) return; const adelante = n > pos; pos = n; lin = adelante || directo ? 0 : 1e9; pintar(adelante); verTexto(foco);
     };
     $('ant').onclick = () => ir(pos - 1); $('sig').onclick = () => ir(pos + 1);
@@ -3268,7 +3275,7 @@ const TALLER_TZ = (() => {
     o1: ['Sujeta la hoja con cinta de carrocero (y la plantilla encima).', 'Fix the sheet with masking tape (and the template on top).'],
     o2: ['Primero, las cruces de registro y las esquinas del margen: con ellas vuelves a casar la plantilla si se mueve.', 'First the registration crosses and the margin corners: with them you can line the template up again if it moves.'],
     o3: ['Las rectas largas, con regla, para que no se tuerzan.', 'The long straight lines, with a ruler, so they stay straight.'],
-    o4: ['Repasa los cruces y compruébalo en «Comprobar».', 'Check the crossings and check it in “Check”.'],
+    o4: SENC ? ['Repasa los cruces y compruébalo en «Más» › «Comprobar».', 'Go over the crossings and check it in “More” › “Check”.'] : ['Repasa los cruces y compruébalo en «Comprobar».', 'Check the crossings and check it in “Check”.'],
     n1: ['Frota el revés de la plantilla con tiza o pastel blanco (o pon papel de transferencia blanco debajo).', 'Rub the back of the template with white chalk or pastel (or put white transfer paper underneath).'],
     p1: ['La primera vez, ajusta la escala en «Escala y consejos» (con una regla o una tarjeta).', 'The first time, set the scale in “Scale and tips” (with a ruler or a card).'],
     p2: ['Sujeta la hoja sobre la pantalla con cinta de carrocero y bloquea los toques antes de calcar.', 'Fix the sheet on the screen with masking tape and lock touches before tracing.'],
@@ -3723,7 +3730,7 @@ const TALLER_TZ = (() => {
             <p style="margin:10px 0 4px">Ancho de la cinta de papel</p><div class="ops" id="mp-c" role="group" aria-label="Ancho de la cinta de papel"><button data-v="1.2">Fina · 0,12 cm</button><button data-v="1.5">Normal · 0,15 cm</button><button data-v="2">Gruesa · 0,2 cm</button></div>
             <div class="marca-fila"><div id="mp-vista" class="marca-caja"></div><p class="muted" id="mp-info" style="margin:0"></p></div>
             <div class="ops mt"><button id="mp-svg">🔖 Descargar el marcapáginas (SVG)</button></div><p class="muted" id="mp-msg" role="status" style="margin:6px 0 0"></p></section>` : ''}
-          ${DIBUJO.tarjetaPlantilla([['lapiz', 'Líneas de lápiz de la pieza'], ['dibujo', 'Pieza terminada en gris'], ...(MDp.minimo ? [['modulo', 'Módulo para calcar']] : []), ['mosaico', 'Mosaico repetido'], ['numerada', 'Numerada para pintar'], ['contraluz', tx('Para contraluz', 'Against the light')]], '', '<p class="muted" id="pnum" style="margin:8px 0 0" hidden></p><ul class="orden-pintar" id="pnum-ley" hidden></ul>' + '<label class="fila mt" id="pnum-g" hidden><input type="checkbox" id="pnum-gris"> En grises: cada pieza con la claridad de su color (para ver el claro y el oscuro)</label><div id="pnum-j" class="mt" hidden><p style="margin:0 0 4px" id="pnum-j-h">Junta entre piezas</p><div class="ops" role="group" aria-labelledby="pnum-j-h" id="pnum-junta"><button data-j="0">Sin junta</button><button data-j="0.5">0,5 mm</button><button data-j="1">1 mm</button></div><p class="muted" style="margin:4px 0 0">Cada pieza se dibuja un poco hacia dentro: entre dos piezas queda una tira de papel blanco, como la llaga del alicatado, y una pieza húmeda no se corre a la de al lado.</p></div>' + '<div id="pmos"><div class="ops mt" role="group" aria-label="Línea de la plantilla" id="lam-l"><button data-v="">Con guías</button><button data-v="suave">Lámina: gris suave</button><button data-v="negra">Lámina: negra</button></div><label class="fila"><input type="checkbox" id="lam-lista"> Añadir la lista de pinturas (abajo)</label><p class="muted" id="pmos-t" style="margin:8px 0 0">La plantilla llena tu hoja con la pieza repetida, del tamaño elegido; el borde de cada pieza va a rayas finas.</p><label class="fila mt"><input type="checkbox" id="pt-guias"> Marcas para calcar: una cruz en cada esquina de pieza y un círculo en el centro de cada ' + (COL.deMosaicos ? 'pieza mayor' : 'roseta') + '</label>' + '<details class="plegable maq" id="maq"><summary><h3 style="margin:0">' + tx('Corte láser y SVG del papel entero', 'Laser cutting and SVG of the whole paper') + '</h3></summary><p class="muted" style="margin:8px 0 0">' + tx('Para tu Cricut (postal, tarjeta, marcapáginas, rotulador o foil), mejor la pestaña «Cricut».', 'For your Cricut (postcard, card, bookmark, pen or foil), better use the “Cricut” tab.') + '</p><div class="ops mt"><button id="svg-rot">✒️ SVG para rotulador (Cricut)</button><button id="svg-las">✂️ Corte láser: piezas</button><button id="svg-cel">✂️ Corte láser: celosía</button></div><p class="muted" style="margin:6px 0 0">Solo las líneas del mosaico, a tamaño real, para que una Cricut u otra máquina las dibuje con rotulador en tu papel; luego lo pintas a mano. Cada línea va una sola vez y lleva un marco por el margen. Corte láser (en rojo, línea fina): «piezas» corta cada pieza por sus líneas; «celosía» deja la cinta y el marco y calca los huecos de las piezas (cinta de ' + (pat.cinta && pat.cinta.w ? 'su ancho' : '0,2 cm') + ').' + (cintaDoble(pat) ? ' Salen los dos bordes de cada cinta, como en el alicatado.</p><label class="fila mt"><input type="checkbox" id="rot-eje"> Solo el eje de la cinta (una línea por cinta)</label>' : '</p>') + '</details></div><p class="muted" id="pmod" style="margin:8px 0 0" hidden>' + (MDp.minimo ? `El módulo es ${MDp.minimo.frac === 2 ? 'media pieza' : `1/${MDp.minimo.frac} de la pieza`}, a tamaño real, con el borde de la pieza a puntos y una cruz en su centro. Cálcalo en papel vegetal y, copia a copia, gíralo o dale la vuelta alrededor de la cruz hasta llenar la pieza (en Teselar › «Cómo se forma» ves en qué orden).` : '') + '</p>')}
+          ${DIBUJO.tarjetaPlantilla([['lapiz', 'Líneas de lápiz de la pieza'], ['dibujo', 'Pieza terminada en gris'], ...(MDp.minimo ? [['modulo', 'Módulo para calcar']] : []), ['mosaico', 'Mosaico repetido'], ['numerada', 'Numerada para pintar'], ['contraluz', tx('Para contraluz', 'Against the light')]], '', '<p class="muted" id="pnum" style="margin:8px 0 0" hidden></p><ul class="orden-pintar" id="pnum-ley" hidden></ul>' + '<label class="fila mt" id="pnum-g" hidden><input type="checkbox" id="pnum-gris"> En grises: cada pieza con la claridad de su color (para ver el claro y el oscuro)</label><div id="pnum-j" class="mt" hidden><p style="margin:0 0 4px" id="pnum-j-h">Junta entre piezas</p><div class="ops" role="group" aria-labelledby="pnum-j-h" id="pnum-junta"><button data-j="0">Sin junta</button><button data-j="0.5">0,5 mm</button><button data-j="1">1 mm</button></div><p class="muted" style="margin:4px 0 0">Cada pieza se dibuja un poco hacia dentro: entre dos piezas queda una tira de papel blanco, como la llaga del alicatado, y una pieza húmeda no se corre a la de al lado.</p></div>' + '<div id="pmos"><div class="ops mt" role="group" aria-label="Línea de la plantilla" id="lam-l"><button data-v="">Con guías</button><button data-v="suave">Lámina: gris suave</button><button data-v="negra">Lámina: negra</button></div><label class="fila"><input type="checkbox" id="lam-lista"> Añadir la lista de pinturas (abajo)</label><p class="muted" id="pmos-t" style="margin:8px 0 0">La plantilla llena tu hoja con la pieza repetida, del tamaño elegido; el borde de cada pieza va a rayas finas.</p><label class="fila mt"><input type="checkbox" id="pt-guias"> Marcas para calcar: una cruz en cada esquina de pieza y un círculo en el centro de cada ' + (COL.deMosaicos ? 'pieza mayor' : 'roseta') + '</label>' + '<details class="plegable maq" id="maq"><summary><h3 style="margin:0">' + tx('Corte láser y SVG del papel entero', 'Laser cutting and SVG of the whole paper') + '</h3></summary><p class="muted" style="margin:8px 0 0">' + (SENC ? tx('Para tu Cricut (postal, tarjeta, marcapáginas, rotulador o foil), mejor «Con la Cricut», en «Pasar al papel».', 'For your Cricut (postcard, card, bookmark, pen or foil), better «With the Cricut», in «Move to paper».') : tx('Para tu Cricut (postal, tarjeta, marcapáginas, rotulador o foil), mejor la pestaña «Cricut».', 'For your Cricut (postcard, card, bookmark, pen or foil), better use the “Cricut” tab.')) + '</p><div class="ops mt"><button id="svg-rot">✒️ SVG para rotulador (Cricut)</button><button id="svg-las">✂️ Corte láser: piezas</button><button id="svg-cel">✂️ Corte láser: celosía</button></div><p class="muted" style="margin:6px 0 0">Solo las líneas del mosaico, a tamaño real, para que una Cricut u otra máquina las dibuje con rotulador en tu papel; luego lo pintas a mano. Cada línea va una sola vez y lleva un marco por el margen. Corte láser (en rojo, línea fina): «piezas» corta cada pieza por sus líneas; «celosía» deja la cinta y el marco y calca los huecos de las piezas (cinta de ' + (pat.cinta && pat.cinta.w ? 'su ancho' : '0,2 cm') + ').' + (cintaDoble(pat) ? ' Salen los dos bordes de cada cinta, como en el alicatado.</p><label class="fila mt"><input type="checkbox" id="rot-eje"> Solo el eje de la cinta (una línea por cinta)</label>' : '</p>') + '</details></div><p class="muted" id="pmod" style="margin:8px 0 0" hidden>' + (MDp.minimo ? `El módulo es ${MDp.minimo.frac === 2 ? 'media pieza' : `1/${MDp.minimo.frac} de la pieza`}, a tamaño real, con el borde de la pieza a puntos y una cruz en su centro. Cálcalo en papel vegetal y, copia a copia, gíralo o dale la vuelta alrededor de la cruz hasta llenar la pieza (en Teselar › «Cómo se forma» ves en qué orden).` : '') + '</p>')}
         </div>
         <div class="lienzo fijo" style="order:1"><div class="papel-vista" id="vista"></div></div>
       </div>`;
@@ -4957,7 +4964,7 @@ const TALLER_TZ = (() => {
      nav.setAttribute('aria-label', tx('Etapas: anterior y siguiente', 'Stages: previous and next'));
     // 6.2 · En el móvil se lee el nombre de la etapa («‹ Empezar», «Teselar ›»), para no confundirlo con «‹ Anterior» de los pasos de Trazar
     nav.innerHTML = `${ant ? `<button type="button" id="pie-ant" data-ir="${ant[0]}">‹ <span class="pie-pal">${esc(tx('Anterior', 'Back'))}: </span><span class="pie-nom">${esc(nombrePaso(ant[0], pat))}</span></button>` : ''}
-      <label class="fila pie-hecho"><input type="checkbox" id="pie-hecho"${marcado ? ' checked' : ''}> ${esc(tx('Hecho', 'Done'))}<span class="sr-only">: ${esc(nombreEtapa(etapa, pat))}</span></label>
+      <label class="fila pie-hecho"><input type="checkbox" id="pie-hecho"${marcado ? ' checked' : ''}> ${esc(tx('Hecho', 'Done'))}<span class="sr-only">: ${esc(SENC ? nombrePaso(etapa === 'cricut' ? 'papel' : etapa === 'teselar' ? 'trazar' : etapa, pat) : nombreEtapa(etapa, pat))}</span></label>
       ${sig ? `<button type="button" class="prim" id="pie-sig" data-ir="${sig[0]}">${etapa === 'proyecto' ? `<span class="pie-nom">${esc(tx('Empezar a trazar', 'Start drawing'))}</span>` : `<span class="pie-pal">${esc(tx('Siguiente', 'Next'))}: </span><span class="pie-nom">${esc(nombrePaso(sig[0], pat))}</span>`} ›</button>` : SENC && etapa === 'colorear' ? `<button type="button" class="prim" id="pie-fin" aria-pressed="${marcado}">${esc(tx('Terminado', 'Finished'))}</button>` : parecido(pat) ? `<button type="button" class="prim" id="pie-otro"><span class="pie-pal">${esc(tx('Siguiente', 'Next'))}: </span><span class="pie-nom">${esc(tx('Otro patrón', 'Another pattern'))}</span> ›</button>` : '<span></span>'}`;
     $('etapa').after(nav);
     { const o = $('pie-otro'); if (o) o.onclick = () => irParecido(pat); }   // 6.3 · la última etapa no se queda sin «Siguiente»
@@ -5043,9 +5050,9 @@ const TALLER_TZ = (() => {
       const n = CAMINO.filter(c => hecho[c[0]]).length, aqui = CAMINO.filter(c => CAMINO_ET[c[0]] === etapa), sig = CAMINO.find(c => !hecho[c[0]]);
       // 6.3 · Plegada en una línea («Tu obra · 1 de 12 ▾»): ocupaba unos 180 px encima del dibujo en cada etapa. Se recuerda abierta o cerrada.
       const ab = pr.querySelector('details') ? pr.querySelector('details').open : !!EST.obArribaAb;
-      pr.innerHTML = `<details class="ob-arriba-d"${ab ? ' open' : ''}><summary><span class="ob-arriba-t" id="ob-arriba-t">${esc(n === CAMINO.length ? tx('¡Obra terminada! Los doce pasos hechos.', 'Work finished! All twelve steps done.') : tx(`Tu obra: ${n} de ${CAMINO.length} pasos hechos`, `Your work: ${n} of ${CAMINO.length} steps done`) + (sig ? tx(` · ahora: ${sig[1]}`, ` · now: ${sig[2]}`) : ''))}</span>
+      pr.innerHTML = `<details class="ob-arriba-d"${ab ? ' open' : ''}><summary><span class="ob-arriba-t" id="ob-arriba-t">${esc(n === CAMINO.length ? (SENC ? tx('¡Obra terminada! Las doce tareas hechas.', 'Work finished! All twelve tasks done.') : tx('¡Obra terminada! Los doce pasos hechos.', 'Work finished! All twelve steps done.')) : (SENC ? tx(`Tu obra: ${n} de ${CAMINO.length} tareas hechas`, `Your work: ${n} of ${CAMINO.length} tasks done`) : tx(`Tu obra: ${n} de ${CAMINO.length} pasos hechos`, `Your work: ${n} of ${CAMINO.length} steps done`)) + (sig ? tx(` · ahora: ${sig[1]}`, ` · now: ${sig[2]}`) : ''))}</span>
         <progress max="${CAMINO.length}" value="${n}" aria-labelledby="ob-arriba-t"></progress></summary>
-        ${aqui.length ? `<ul class="ob-arriba-l" aria-label="${esc(tx('Pasos de la obra en esta etapa', 'Steps of the work in this stage'))}">${aqui.map(c => `<li><label class="fila"><input type="checkbox" data-cm="${c[0]}"${hecho[c[0]] ? ' checked' : ''}> <span><b>${esc(tx(c[1], c[2]))}</b> <span class="muted">${esc(tx(c[3], c[4]))}</span></span></label></li>`).join('')}</ul>` : ''}</details>`;
+        ${aqui.length ? `<ul class="ob-arriba-l" aria-label="${esc(SENC ? tx('Tareas de la obra en este paso', 'Tasks of the work in this step') : tx('Pasos de la obra en esta etapa', 'Steps of the work in this stage'))}">${aqui.map(c => `<li><label class="fila"><input type="checkbox" data-cm="${c[0]}"${hecho[c[0]] ? ' checked' : ''}> <span><b>${esc(tx(c[1], c[2]))}</b> <span class="muted">${esc(tx(c[3], c[4]))}</span></span></label></li>`).join('')}</ul>` : ''}</details>`;
       pr.querySelector('details').addEventListener('toggle', e => { if (EST.obArribaAb !== e.target.open) { EST.obArribaAb = e.target.open; guardar(); } });
     };
     pr.classList.add('ob-arriba'); pr.removeAttribute('role'); pinta();
@@ -5054,7 +5061,7 @@ const TALLER_TZ = (() => {
   // Terminar (una pieza): en vez de la «Propuesta de cuadro», una línea para pasar a una obra (se elige en «1 · Empezar»)
   function terminarPieza(pat) {
     const pu = $('ob-propuesta'); if (!pu) return;
-    pu.innerHTML = `<p style="margin:0">${tx('¿Quieres hacer un cuadro con este patrón? Elige «En un marco» en «Empezar»: esta etapa pasará a ser «Enmarcar».', 'Want to make a framed work with this pattern? Choose «In a frame» in «Start»: this stage will become «Frame».')}</p>
+    pu.innerHTML = `<p style="margin:0">${SENC ? tx('¿Quieres hacer un cuadro con este patrón? Elige «En un marco» en «Empezar»: en «Más», «Terminar» pasará a ser «Enmarcar».', 'Want to make a framed work with this pattern? Choose «In a frame» in «Start»: in «More», «Finish» will become «Frame».') : tx('¿Quieres hacer un cuadro con este patrón? Elige «En un marco» en «Empezar»: esta etapa pasará a ser «Enmarcar».', 'Want to make a framed work with this pattern? Choose «In a frame» in «Start»: this stage will become «Frame».')}</p>
             <div class="ops mt"><button type="button" id="ob-plan">${tx('Hacer una obra para colgar', 'Make an artwork to hang')} ›</button></div>`;
     $('ob-plan').onclick = () => abrirPlanObra(pat);
   }
@@ -5183,7 +5190,7 @@ const TALLER_TZ = (() => {
             <div class="ops mt"><button type="button" class="prim" id="diario-g">📔 ${tx('Guardar en el diario', 'Save to the diary')}</button></div>
             <p class="msg" id="diario-msg" role="status" aria-live="polite">${mios.length ? tx(`Ya hay ${mios.length} ${mios.length === 1 ? 'entrada' : 'entradas'} de este dibujo en el diario.`, `This drawing already has ${mios.length} ${mios.length === 1 ? 'entry' : 'entries'} in the diary.`) : ''}</p></section>`);
     const ficha = () => { const T = tiempoDe(pat), ms = tiempoMs(T); return { papel, paleta: st.palN || '', ms }; };
-    const res = () => { const f = ficha(); $('diario-res').innerHTML = [[tx('Papel', 'Paper'), f.papel || '—'], [tx('Paleta', 'Palette'), f.paleta || tx('sin pintar', 'not painted')], [tx('Tiempo', 'Time'), f.ms >= 60000 ? durCrono(f.ms) : tx('sin contar (para contarlo, toca el reloj de arriba)', 'not timed (to time it, tap the clock at the top)')]].map(([a, b]) => `<li><span>${esc(a)}</span> <b>${esc(b)}</b></li>`).join(''); };
+    const res = () => { const f = ficha(); $('diario-res').innerHTML = [[tx('Papel', 'Paper'), f.papel || '—'], [tx('Paleta', 'Palette'), f.paleta || tx('sin pintar', 'not painted')], [tx('Tiempo', 'Time'), f.ms >= 60000 ? durCrono(f.ms) : (SENC ? tx('sin contar (para contarlo, pulsa «Contar el tiempo» en «Más»)', 'not timed (to time it, tap «Time my work» in «More»)') : tx('sin contar (para contarlo, toca el reloj de arriba)', 'not timed (to time it, tap the clock at the top)'))]].map(([a, b]) => `<li><span>${esc(a)}</span> <b>${esc(b)}</b></li>`).join(''); };
     res();
     $('diario-g').onclick = () => {
       const T = tiempoDe(pat); if (T.desde) { T.ms = tiempoMs(T); T.desde = 0; T.ses = (T.ses || 0) + 1; guardar(); }
@@ -5560,10 +5567,12 @@ const TALLER_TZ = (() => {
     if (b) { b.hidden = false; b.onclick = () => sencMas(); }
     if (etapa === 'papel' || etapa === 'cricut') sencComo(pat, etapa);
     if (etapa === 'proyecto') sencEmpezar();
-    { const f = $('pie-fin'), ph = $('pie-hecho'); if (f && ph) f.onclick = () => { ph.checked = !ph.checked; ph.dispatchEvent(new Event('change', { bubbles: true })); if (ph.checked) sencFin(pat); else { const a = $('v8-fin'); if (a) a.remove(); } }; }
-    sencFuera();
+    { const f = $('pie-fin'), ph = $('pie-hecho'); if (f && ph) f.onclick = () => { ph.checked = !ph.checked; ph.dispatchEvent(new Event('change', { bubbles: true })); if (ph.checked) { sencTodoHecho(pat); sencFin(pat); } else { const a = $('v8-fin'); if (a) a.remove(); } }; }
+    // 8.1 · Con marco, la barra «Tu obra: n de 12 tareas» va en la columna de los mandos: encima del dibujo le quitaba 60 px de alto
+    { const pr = $('prog'), pn = sencPanel(); if (pr && pn && pr.classList.contains('ob-arriba') && pr.parentNode !== pn) pn.prepend(pr); }
+    sencFuera(); sencMedir();
   }
-  document.addEventListener('mosaicos-pestana', () => { if (SENC && sencAhora) sencFuera(); });
+  document.addEventListener('mosaicos-pestana', () => { if (SENC && sencAhora) { sencFuera(); sencMedir(); } });
 
   // «‹ Volver» y el nombre de lo que se mira, cuando no es lo principal del paso: otra pestaña, «Repetir la pieza» o Terminar
   function sencFuera() {
@@ -5575,7 +5584,7 @@ const TALLER_TZ = (() => {
     const et = $('etapa');
     if (!enSec && !fuera) { if (et && !$(et.getAttribute('aria-labelledby'))) et.setAttribute('aria-labelledby', 'et-' + (etapa === 'cricut' ? 'papel' : etapa)); return; }
     const tit = fuera ? nombreEtapa(etapa, pat) + (act && T.length > 1 ? ' · ' + act.textContent : '') : act.textContent;
-    const vuelve = fuera ? nombrePaso(fuera === 'cricut' ? 'papel' : fuera, pat) : nombreEtapa(etapa, pat);
+    const vuelve = nombrePaso((fuera || etapa) === 'cricut' ? 'papel' : (fuera || etapa), pat);   /* 8.1: el nombre del paso («Pasar al papel»), no «Calcar» ni «Cricut» */
     panel.insertAdjacentHTML('afterbegin', `<div class="v8-fuera" id="v8-fuera"><button type="button" class="v8-volver" id="v8-volver"><span aria-hidden="true">‹</span><span class="sr-only">${tx('Volver a', 'Back to')} </span>${esc(vuelve)}</button><h2 id="v8-fuera-t" tabindex="-1">${esc(tit)}</h2></div>`);
     if (fuera && et) et.setAttribute('aria-labelledby', 'v8-fuera-t');
     $('v8-volver').onclick = () => {
@@ -5584,6 +5593,46 @@ const TALLER_TZ = (() => {
     };
     if (teniaFoco) $('v8-volver').focus({ preventScroll: true });
   }
+
+  // ===== 8.1 · Arreglos de la auditoría de la 8.0 =====
+  // «Terminado» deja hechos los cuatro pasos: quien llega hasta ahí con «Siguiente» (que no marca nada) veía «Dibujo terminado» aquí
+  // y «2 de 4 · Sigue: Trazar» en «Mis dibujos». Al desmarcarlo solo se desmarca Pintar.
+  function sencTodoHecho(pat) {
+    const s = EST.p[pat.id] = EST.p[pat.id] || {}; s.hechoEt = s.hechoEt || {};
+    ['proyecto', 'trazar', 'papel'].forEach(k => { s.hechoEt[k] = 1; const b = $('et-' + k); if (b) { const n = b.querySelector('.n'); if (n) n.textContent = '✓'; b.classList.add('hecha'); } });
+    guardar();
+  }
+  // El último paso de Trazar lleva a «Pasar al papel»; «Repetir la pieza» (que está en «Más») se ofrece debajo, para quien dibujó una sola
+  function sencRepNota(pat, ver) {
+    const f = $('fila-hecho'), v = $('v8-rep'); if (!ver || !f || suelto(pat)) { if (v) v.remove(); return; }
+    if (v) return;
+    f.insertAdjacentHTML('afterend', `<div class="v8-rep" id="v8-rep"><p class="muted">${tx('¿Has dibujado una sola pieza? Antes de seguir, repítela con papel vegetal.', 'Did you draw a single tile? Before going on, repeat it with tracing paper.')}</p><div class="ops"><button type="button" id="v8-rep-b">${esc(nombreEtapa('teselar', pat))} ›</button></div></div>`);
+    $('v8-rep-b').onclick = () => { sencIr(pat, 'teselar'); const x = $('v8-volver'); if (x) x.focus({ preventScroll: true }); scrollTo(0, 0); };
+  }
+  // El pie fijo no tapa nada:
+  //  · su alto va a --v8-pie (scroll-padding-bottom): el foco del teclado y lo que se trae a la vista quedan por encima de él;
+  //  · en dos columnas (iPad apaisado y ordenador), si el dibujo de la izquierda no cabe entre su sitio y el pie, se encoge lo justo
+  //    (--v8-libre). Antes, al abrir Empezar o «Pasar al papel», el pie tapaba la quinta parte de abajo de la hoja.
+  function sencMedir() {
+    const R = document.documentElement, pie = $('pie-etapa'), fijo = !!pie && getComputedStyle(pie).position === 'sticky';
+    R.style.setProperty('--v8-pie', (fijo ? pie.offsetHeight : 0) + 'px');
+    R.classList.remove('v8-libre');
+    const cz = main.querySelector('.cz'), lz = cz && cz.querySelector(':scope > .lienzo'); if (!fijo || !lz || R.classList.contains('con-taller')) return;
+    if (getComputedStyle(cz).gridTemplateColumns.split(' ').length < 2) return;   // una sola columna (iPhone, iPad vertical): el dibujo va arriba, encogido
+    const S = [...lz.querySelectorAll('svg')].filter(x => x.checkVisibility()).sort((a, b) => b.getBoundingClientRect().height * b.getBoundingClientRect().width - a.getBoundingClientRect().height * a.getBoundingClientRect().width)[0]; if (!S) return;
+    const alto = S.getBoundingClientRect().height, sobra = cz.getBoundingClientRect().top + scrollY + lz.offsetHeight - (innerHeight - pie.offsetHeight - 8);
+    if (sobra <= 0 || alto - sobra < 260) return;   // cabe (o quedaría demasiado pequeño)
+    R.style.setProperty('--v8-libre', Math.floor(alto - sobra) + 'px'); R.classList.add('v8-libre');
+  }
+  { let t = 0; addEventListener('resize', () => { if (!SENC || !sencAhora) return; clearTimeout(t); t = setTimeout(sencMedir, 120); }); }
+  // Pintar en dos columnas: la bandeja «Elige el color para esta pieza» sale debajo del dibujo y el pie la tapaba (se tocaba una
+  // pieza y parecía que no pasaba nada). Al abrirse, la página sube lo justo para que se vea entera, con el «+» de ampliar.
+  document.addEventListener('click', e => {
+    if (!SENC || !sencAhora || !e.composedPath().some(n => n.classList && n.classList.contains('lienzo'))) return;   /* composedPath: al pintar, el dibujo se rehace y la pieza tocada ya no cuelga de la página */
+    setTimeout(() => { const b = $('bandeja'), pie = $('pie-etapa'); if (!b || b.hidden || !pie || getComputedStyle(pie).position !== 'sticky') return;
+      const lz = b.closest('.lienzo') || b, bajo = Math.max(b.getBoundingClientRect().bottom, lz.getBoundingClientRect().bottom) - (pie.getBoundingClientRect().top - 6);
+      if (bajo > 0) scrollBy({ top: Math.ceil(bajo), behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); }, 30);
+  });
 
   // Pasar al papel: una pregunta con tres respuestas. Calcar y Cricut son las etapas de siempre; «Ya está» deja el paso hecho.
   function sencComo(pat, etapa) {
@@ -5632,9 +5681,9 @@ const TALLER_TZ = (() => {
     const T = sencTabs(), act = T.find(x => x.getAttribute('aria-selected') === 'true'), G = [], F = [];
     const fila = (t, f) => { F.push(f); return `<li><button type="button" data-mas="${F.length - 1}"><span>${esc(t)}</span><span aria-hidden="true">›</span></button></li>`; };
     // 1 · De este paso: las otras pestañas de la etapa (y, en Trazar, «Repetir la pieza»)
-    { const L = T.filter(x => x !== act).map(x => fila(x.textContent, () => { x.click(); const v = $('v8-volver') || $('v8-mas'); if (v) v.focus({ preventScroll: true }); scrollTo(0, 0); }));
+    { const L = T.filter(x => x !== act).map(x => fila(etapa === 'proyecto' && x.dataset.pp === 'ver' ? tx('Prueba de valores', 'Value check') : x.textContent, () => {   /* 8.1: con marco, «Verla» de Empezar se confundía con «Verla colgada» de Enmarcar */ x.click(); const v = $('v8-volver') || $('v8-mas'); if (v) v.focus({ preventScroll: true }); scrollTo(0, 0); }));
       if (etapa === 'trazar' && !suelto(pat)) L.push(fila(nombreEtapa('teselar', pat), () => { sencIr(pat, 'teselar'); const v = $('v8-volver'); if (v) v.focus({ preventScroll: true }); scrollTo(0, 0); }));
-      if (L.length) G.push([tx('De este paso', 'In this step') + ' · ' + nombreEtapa(etapa, pat), L]); }
+      if (L.length) G.push([tx('De este paso', 'In this step') + ' · ' + nombrePaso(etapa === 'cricut' ? 'papel' : etapa === 'teselar' ? 'trazar' : etapa, pat), L]); }
     // 2 · Terminar o Enmarcar: sus pestañas, una a una
     if (etapa !== 'obra') { const D = PESTANAS[planObra(pat) ? 'obra' : 'obraPieza'];
       G.push([nombreEtapa('obra', pat), D.t.map(([k, es, en]) => fila(SENC_NOM[k] ? tx(...SENC_NOM[k]) : tx(es, en), () => { EST[D.clave] = k; guardar(); sencIr(pat, 'obra'); const v = $('v8-volver'); if (v) v.focus({ preventScroll: true }); scrollTo(0, 0); }))]); }
@@ -5645,7 +5694,7 @@ const TALLER_TZ = (() => {
       if (L.length) G.push([tx('De este dibujo', 'This drawing'), L]); }
     // 4 · De la app
     { const L = [], gl = $('btn-glo'), aj = $('btn-ajustes'), ca = $('btn-casa');
-      if (gl) L.push(fila(tx('Glosario', 'Glossary'), () => { location.href = gl.href; }));
+      if (gl) L.push(fila(tx('Glosario', 'Glossary'), () => { try { const h = main.querySelector('h1'); sessionStorage.setItem('mosaicos-vuelve', JSON.stringify({ h: location.pathname.split('/').pop() + location.hash, n: h ? h.textContent.trim() : pat.nombre })); } catch (e) { } location.href = gl.href; }));   /* 8.1: al cerrar el glosario se vuelve a este dibujo */
       if (aj) L.push(fila(tx('Ajustes', 'Settings'), () => { const m = $('v8-mas'); if (m) m.focus(); aj.click(); }));
       if (ca && !ca.hidden) L.push(fila(tx('Ir al inicio', 'Go to the start'), () => { location.href = ca.href; }));
       if (L.length) G.push([tx('De la app', 'The app'), L]); }
@@ -6391,19 +6440,21 @@ const TALLER_TZ = (() => {
   }
   // 3.42 · «Mi obra, paso a paso»: los doce pasos de una obra terminada, con lo que suele tardar cada uno en esta obra
   const CAMINO = [
-    ['marco', 'Elige el marco y la obra', 'Choose the frame and the work', 'En «Empezar › Decidir»: el marco, la hoja y el corte.', 'In «Start › Decide»: the frame, the sheet and the cut.', ['proyecto', 'diseno']],
+    ['marco', 'Elige el marco y la obra', 'Choose the frame and the work', SENC ? 'En «Empezar»: el marco, la hoja y el corte.' : 'En «Empezar › Decidir»: el marco, la hoja y el corte.', SENC ? 'In «Start»: the frame, the sheet and the cut.' : 'In «Start › Decide»: the frame, the sheet and the cut.', ['proyecto', 'diseno']],
     ['compra', 'Compra lo que necesitas', 'Buy what you need', 'La lista está debajo; compártela.', 'The list is below; share it.', null],
-    ['practica', 'Practica en papel barato', 'Practise on cheap paper', '«Hoja de práctica» en «Calcar › Plantilla»: tres intentos pequeños.', '«Practice sheet» in «Trace › Template»: three small tries.', ['papel', 'plantilla']],
-    ['trazar', 'Traza a lápiz en la hoja buena', 'Draw in pencil on the good sheet', 'Con regla y compás («Trazar») o calcando la plantilla («Calcar»).', 'With ruler and compass («Draw») or tracing the template («Trace»).', ['trazar']],
-    ['control', 'Comprueba que el dibujo cierra', 'Check that the drawing closes', '«Medidas de control», en «Empezar › Medidas», antes de entintar.', '«Control measurements», in «Start › Measurements», before inking.', ['proyecto', 'medidas']],
+    ['practica', 'Practica en papel barato', 'Practise on cheap paper', SENC ? '«Hoja de práctica», en «Pasar al papel», «Más» › «Plantilla»: tres intentos pequeños.' : '«Hoja de práctica» en «Calcar › Plantilla»: tres intentos pequeños.', SENC ? '«Practice sheet», in «Move to paper», «More» › «Template»: three small tries.' : '«Practice sheet» in «Trace › Template»: three small tries.', ['papel', 'plantilla']],
+    ['trazar', 'Traza a lápiz en la hoja buena', 'Draw in pencil on the good sheet', SENC ? 'Con regla y compás («Trazar») o calcando la plantilla («Pasar al papel»).' : 'Con regla y compás («Trazar») o calcando la plantilla («Calcar»).', SENC ? 'With ruler and compass («Draw») or tracing the template («Move to paper»).' : 'With ruler and compass («Draw») or tracing the template («Trace»).', ['trazar']],
+    ['control', 'Comprueba que el dibujo cierra', 'Check that the drawing closes', SENC ? '«Medidas de control», en «Empezar», «Más» › «Medidas», antes de entintar.' : '«Medidas de control», en «Empezar › Medidas», antes de entintar.', SENC ? '«Control measurements», in «Start», «More» › «Measurements», before inking.' : '«Control measurements», in «Start › Measurements», before inking.', ['proyecto', 'medidas']],
     ['tinta', 'Entinta y deja secar', 'Ink it and let it dry', 'Rotulador pigmentado o plumilla; una hora de secado.', 'Pigment pen or dip pen; one hour to dry.', null],
     ['limpiar', 'Quita el lápiz', 'Remove the pencil', 'Goma moldeable, a toques y sin frotar.', 'Kneaded eraser, dabbing, without rubbing.', null],
-    ['pintar', 'Pinta por tandas, de claro a oscuro', 'Paint in rounds, light to dark', 'Las tandas están en «Pintar › Acuarela».', 'The rounds are in «Paint › Watercolour».', ['colorear', 'plan']],
+    ['pintar', 'Pinta por tandas, de claro a oscuro', 'Paint in rounds, light to dark', SENC ? 'Las tandas están en «Pintar», «Más» › «Acuarela».' : 'Las tandas están en «Pintar › Acuarela».', SENC ? 'The rounds are in «Paint», «More» › «Watercolour».' : 'The rounds are in «Paint › Watercolour».', ['colorear', 'plan']],
     ['aplanar', 'Aplana y deja secar un día', 'Flatten it and let it dry for a day', 'Bajo peso, entre papeles secantes.', 'Under weight, between blotting papers.', null],
     ['firmar', 'Firma y pon tu sello', 'Sign it and add your seal', 'A lápiz, abajo a la derecha dentro de la ventana del paspartú; el sello en seco, si lo usas, en la esquina.', 'In pencil, bottom right inside the mat window; the embossed seal, if you use one, in the corner.', null],
-    ['cartela', 'Imprime la cartela', 'Print the label', '«Cartela de la obra», en «Exportar».', '«Label for the work», in «Export».', ['obra', 'exportar']],
+    ['cartela', 'Imprime la cartela', 'Print the label', SENC ? '«Cartela de la obra», en «Más» › «Exportar».' : '«Cartela de la obra», en «Exportar».', SENC ? '«Label for the work», in «More» › «Export».' : '«Label for the work», in «Export».', ['obra', 'exportar']],
     ['enmarcar', 'Enmarca, cuelga y hazle una foto', 'Frame it, hang it and take a photo', 'Bisagras de papel japonés, nunca celo; la foto, en «Tu dibujo en fotos».', 'Japanese paper hinges, never sticky tape; the photo, in «Your drawing in photos».', ['obra', 'exponer']]
   ];
+  // 8.1 · En inglés, los nombres de las acuarelas de la lista de material («≈ Siena tostada, con poca agua») también se traducen
+  const nomEn = n => { const m = /^(≈ )?(.*)$/.exec(String(n)); return (m[1] || '') + (typeof INGLES !== 'undefined' && INGLES ? INGLES.t(m[2]) : m[2]); };
   const durTxt = m => { m = m > 180 ? Math.round(m / 30) * 30 : Math.max(5, Math.round(m / 5) * 5); const h = Math.floor(m / 60), r = m % 60; return '≈ ' + (h ? `${h} h` + (r ? ` ${r} min` : '') : `${r} min`); };
   function irA(pat, et, pest) {
     const CL = { colorear: 'pestPintar', papel: 'pestPapel', obra: 'pestObra' };
@@ -6460,8 +6511,8 @@ const TALLER_TZ = (() => {
       [tx('Para entintar', 'To ink'), [
         G.R < 2.5 ? tx('Rotulador de tinta pigmentada resistente al agua de 0,1 y 0,3 mm (piezas pequeñas).', 'Waterproof pigment pens, 0.1 and 0.3 mm (small pieces).') : tx('Rotulador de tinta pigmentada resistente al agua de 0,3 y 0,5 mm, o plumilla y tinta china.', 'Waterproof pigment pens, 0.3 and 0.5 mm, or a dip pen and Indian ink.')]],
       [tx('Para pintar', 'To paint'), [
-        pint ? tx(`Pinturas: ${pint}.`, `Paints: ${pint}.`) : ley.length ? tx(`Acuarelas de estos colores: ${ley.map(e => e.nombre).join(', ')}.`, `Watercolours in these colours: ${ley.map(e => e.nombre).join(', ')}.`) : tx('Acuarelas: elige antes los colores en «Pintar» y aquí saldrán.', 'Watercolours: choose the colours in «Paint» first and they will show here.'),
-        mez && mez.length ? tx(`Mezcla que preparar: ${mez.map(e => `${e.nombre} ${ml(e.cm2 * 0.02 * 1.3)}`).join('; ')}.`, `Mix to prepare: ${mez.map(e => `${e.nombre} ${ml(e.cm2 * 0.02 * 1.3).replace(',', '.')}`).join('; ')}.`) : '',
+        pint ? tx(`Pinturas: ${pint}.`, `Paints: ${pint}.`) : ley.length ? tx(`Acuarelas de estos colores: ${ley.map(e => e.nombre).join(', ')}.`, `Watercolours in these colours: ${ley.map(e => nomEn(e.nombre)).join(', ')}.`) : tx('Acuarelas: elige antes los colores en «Pintar» y aquí saldrán.', 'Watercolours: choose the colours in «Paint» first and they will show here.'),
+        mez && mez.length ? tx(`Mezcla que preparar: ${mez.map(e => `${e.nombre} ${ml(e.cm2 * 0.02 * 1.3)}`).join('; ')}.`, `Mix to prepare: ${mez.map(e => `${nomEn(e.nombre)} ${ml(e.cm2 * 0.02 * 1.3).replace(',', '.')}`).join('; ')}.`) : '',
         tx('Pinceles redondos n.º 2 y n.º 6, dos vasos de agua, paleta y papel de cocina.', 'Round brushes no. 2 and no. 6, two water jars, a palette and kitchen paper.')].filter(Boolean)],
       [tx('Para acabar', 'To finish'), [
         tx('Papel japonés o cinta de conservación para las bisagras (nunca celo).', 'Japanese paper or conservation tape for the hinges (never sticky tape).'),
@@ -6575,7 +6626,7 @@ const TALLER_TZ = (() => {
             <p class="mt" style="margin-bottom:4px" id="ob-tono-l">${tx('Tono de la línea en «Obra terminada»', 'Line tone in “Finished work”')}</p><div class="ops" role="group" aria-labelledby="ob-tono-l" id="ob-tono"><button data-v="">${tx('Gris', 'Grey')}</button><button data-v="negra">${tx('Negra', 'Black')}</button><button data-v="suave">${tx('Gris suave', 'Soft grey')}</button></div>
             <p class="muted" id="ob-msg" role="status" style="margin:6px 0 0"></p></section>`;
     const FIN = `          <section class="tarj"><h2 style="margin-top:0">Plantilla e imagen de la obra</h2>
-            <p class="muted" style="margin:0 0 8px">La plantilla es un PDF a tamaño real con el patrón ya cortado y el marco: imprímelo al 100 % y cálcalo a la hoja buena, como en «Calcar». La imagen lleva tus colores de «Pintar».</p>
+            <p class="muted" style="margin:0 0 8px">La plantilla es un PDF a tamaño real con el patrón ya cortado y el marco: imprímelo al 100 % y cálcalo a la hoja buena, como en «${SENC ? 'Pasar al papel' : 'Calcar'}». La imagen lleva tus colores de «Pintar».</p>
             <p class="muted" style="margin:0 0 8px">${tx('«Obra terminada» son solo las líneas de la obra, a tamaño real, para pintarla a la acuarela: sin título, sin regla y sin pie. Imprímela al 100 % en una hoja de su medida Elige debajo el tono de la línea; «Gris suave» casi desaparece bajo la acuarela.', '«Finished work» is just the lines of the work, at full size, to paint in watercolour: no title, no ruler and no footer. Print it at 100 % on a sheet of its size Choose the line tone below; «Soft grey» almost vanishes under the watercolour.')}</p>
             <div class="ops"><button id="ob-pdf">📄 Plantilla de la obra (PDF)</button><button id="ob-a4" hidden>📄 En hojas A4</button><button id="ob-fin">🖼 ${tx('Obra terminada (PDF)', 'Finished work (PDF)')}</button><button id="ob-img">🖼 Guardar la imagen</button><button id="ob-luz">💡 ${tx('Calcar en la pantalla', 'Trace on the screen')}</button></div>
             <p class="mt" style="margin-bottom:4px" id="ob-tono-l">${tx('Tono de la línea en «Obra terminada»', 'Line tone in “Finished work”')}</p><div class="ops" role="group" aria-labelledby="ob-tono-l" id="ob-tono"><button data-v="">${tx('Gris', 'Grey')}</button><button data-v="negra">${tx('Negra', 'Black')}</button><button data-v="suave">${tx('Gris suave', 'Soft grey')}</button></div>
@@ -6650,10 +6701,10 @@ ${pro ? PASOS : FIN}
         // 6.6: tu papel de «Empezar», como en Pintar (antes, un trozo del mosaico sin papel)
         const Hp = pat.vistaRep || 1.17, COp = !sl && corteObra(pat), cuerpoP = sl ? svgSuelto(pat, st.colores || {}, st.lineas, -1) : svgColor(pat, st.colores || {}, st.lineas, -1, Hp, null, !COp);
         $('ob-vista').innerHTML = `<svg class="dib ob-dib ob-pieza" viewBox="${sl ? VB : COp ? vbCaja([COp.caja[0] - 0.05, COp.caja[1] + 0.05, COp.caja[2] - 0.05, COp.caja[3] + 0.05]) : vb(Hp)}" role="img" aria-label="${esc(tx('Tu dibujo', 'Your drawing') + ': ' + pat.nombre)}">${cuerpoP}</svg>`;
-        $('ob-ley').textContent = Object.keys(st.colores || {}).length ? tx('Tu dibujo, con los colores de Pintar.', 'Your drawing, with the colours from Paint.') : tx('Aún no has pintado: el dibujo saldrá con tus colores de «' + (sl ? 4 : 5) + ' · Pintar».', 'Not painted yet: the drawing will show your colours from «' + (sl ? 4 : 5) + ' · Paint».');
+        $('ob-ley').textContent = Object.keys(st.colores || {}).length ? tx('Tu dibujo, con los colores de Pintar.', 'Your drawing, with the colours from Paint.') : tx('Aún no has pintado: el dibujo saldrá con tus colores de «Pintar».', 'Not painted yet: the drawing will show your colours from «Paint».')   /* 8.1: sin número (decía «5 · Pintar») */;
       } else {
       $('ob-vista').innerHTML = `<svg class="dib ob-dib" style="aspect-ratio:${asp}" viewBox="${S.vb}" role="img" aria-label="${esc(`${tituloVista}: ${pat.nombre} · ${hoja}`)}">${S.cuerpo}</svg>`;
-      $('ob-ley').textContent = (po ? '' : `${tituloVista} · ${hoja}. `) + (Object.keys(st.colores || {}).length ? '' : 'Aún no has pintado: la vista saldrá con tus colores de «' + (sl ? 4 : 5) + ' · Pintar». ') + 'A rayas, la ventana del paspartú; en cursiva, dónde firmar.' + (pro && !sl && cintaDoble(pat) && st.acabado !== 'lazo' ? ' ' + tx('Con «Alicatado» se ven las líneas que vas a trazar; en Pintar, cada cinta lleva su ancho y su color.', 'With «Tilework» you see the lines you will draw; in Paint, each strap has its width and colour.') : '');
+      $('ob-ley').textContent = (po ? '' : `${tituloVista} · ${hoja}. `) + (Object.keys(st.colores || {}).length ? '' : 'Aún no has pintado: la vista saldrá con tus colores de «Pintar». ') + 'A rayas, la ventana del paspartú; en cursiva, dónde firmar.' + (pro && !sl && cintaDoble(pat) && st.acabado !== 'lazo' ? ' ' + tx('Con «Alicatado» se ven las líneas que vas a trazar; en Pintar, cada cinta lleva su ancho y su color.', 'With «Tilework» you see the lines you will draw; in Paint, each strap has its width and colour.') : '');
       }
       if ($('ob-r-f')) $('ob-r-f').hidden = !(po && G.sinRed);
       if ($('ob-medio')) $('ob-medio').closest('label').hidden = !!G.sinRed || !(+o.n > 0);

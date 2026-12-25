@@ -25,9 +25,10 @@ const FOTOS = (function () {
   const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const ETQ = { proyecto: 'Empezar', trazar: 'Trazar', trazado: 'Trazar', teselar: 'Trazar', papel: 'Calcar', imprimir: 'Calcar', colorear: 'Pintar', obra: 'Terminar' };
   const fecha = t => new Date(t).toLocaleDateString('es-ES', { day: 'numeric', month: 'short' });
+  const V8 = () => document.documentElement.classList.contains('v8');   // 8.1 · con las pantallas sencillas son «pasos» y el tercero es «Pasar al papel»
   const tarjeta = o => `<section class="tarj fotos-tarj" id="fotos-tarj"><h2 style="margin-top:0">📷 Tu dibujo en fotos</h2>
-    <p class="muted" style="margin-top:0">Haz una foto de tu papel al acabar cada etapa y verás cómo avanza. Se guardan solo en este dispositivo; las ves también en «Mis dibujos».</p>
-    <label class="fila foto-et-f" for="foto-et"><span>¿De qué etapa es la foto?</span> <select id="foto-et">${[['trazar', 'Trazar'], ['papel', 'Calcar'], ['colorear', 'Pintar'], ['obra', 'Terminar']].map(([k, n]) => `<option value="${k}"${k === 'obra' ? ' selected' : ''}>${n}</option>`).join('')}</select></label>
+    <p class="muted" style="margin-top:0">Haz una foto de tu papel al acabar cada ${V8() ? 'paso' : 'etapa'} y verás cómo avanza. Se guardan solo en este dispositivo; las ves también en «Mis dibujos».</p>
+    <label class="fila foto-et-f" for="foto-et"><span>${V8() ? '¿De qué paso es la foto?' : '¿De qué etapa es la foto?'}</span> <select id="foto-et">${[['trazar', 'Trazar'], ['papel', V8() ? 'Pasar al papel' : 'Calcar'], ['colorear', 'Pintar'], ['obra', V8() ? 'Terminado' : 'Terminar']].map(([k, n]) => `<option value="${k}"${k === 'obra' ? ' selected' : ''}>${n}</option>`).join('')}</select></label>
     <label class="btn-foto"><input type="file" accept="image/*" id="foto-in"> <span>📷 Añadir una foto</span></label>
     <p class="muted" id="foto-msg" role="status" aria-live="polite" style="margin:6px 0 0"></p>
     <ul class="fotos" id="fotos-lista"></ul></section>`;

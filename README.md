@@ -219,3 +219,12 @@ Tipos de letra: Alegreya y Alegreya Sans (Huerta Tipográfica), incluidos en `fo
 - **Pantallas completas**: Ajustes › Apariencia › «Pantallas de los patrones» › Completas (`localStorage` «mosaicos-vista» = «completa») deja las seis etapas, las pestañas y los iconos de la cabecera como en la 7.3. En el código, `SENC` (en `motor-1-base.js`) dice cuál está puesta.
 - **Pruebas**: las de antes de la 8.0 se pasan con las pantallas completas (`pruebas/con-servidor.js` les carga `pruebas/vista-completa.js`, que pone `window.MOSAICOS_VISTA = 'completa'`): comprueban que cada función sigue donde estaba. `pruebas/sencilla-80.js` (las que lleven «sencilla» en el nombre no cargan ese archivo) comprueba las pantallas sencillas: que a todas las pestañas de todas las etapas se llega desde «Más», «Pasar al papel», «Terminado», «Mis dibujos» (4 de 4), lo guardado con la 7.3, inglés, axe y que nada se corta de 320 px al iPad.
 - **Pendiente:** el texto «≈ Blanco del papel» sale sin traducir en inglés en Enmarcar › Material de Damas 36 (ya pasaba en la 7.3; `motor-5-obra.js`, lista de acuarelas).
+
+## Desde la 8.1: arreglos de la auditoría de la 8.0
+
+- **El pie fijo no tapa nada** (`motor-8-sencilla.js`, `sencMedir`, y el bloque «8.1» de `src/css/comun.css`): el alto del pie va a `--v8-pie` (`scroll-padding-bottom`, para el foco del teclado); en dos columnas, si el dibujo no cabe entre su sitio y el pie, se encoge lo justo (`--v8-libre`, clase `v8-libre`); en Pintar, al abrirse la bandeja de colores de una pieza, la página sube lo justo para que se vea. Con un paso de Trazar abierto, el pie sigue abajo en el iPad y el ordenador; en el iPhone apaisado no es fijo.
+- **«Terminado» deja hechos los cuatro pasos** (`sencTodoHecho`); al desmarcarlo solo se desmarca Pintar.
+- **Trazar:** el botón verde es «Ver el paso 1 ›»; el último paso lleva a «Pasar al papel» y ofrece «Repetir la pieza» (`sencRepNota`).
+- **Nombres:** con las pantallas sencillas, los textos dicen «Pasar al papel», «Más» › … y «pasos»; con una obra, lo de la barra son «tareas» y va en la columna de los mandos. Todo va con `SENC ? … : …`: las pantallas completas no cambian.
+- **Portada:** `ETQ` de «Seguir donde lo dejaste» (`src/js/vistas.js`), «Pantallas de los patrones» en sus Ajustes (`src/js/ajustes.js`) y la vuelta del glosario al dibujo (`sessionStorage` «mosaicos-vuelve», `gloVuelve`).
+- **Pruebas:** `pruebas/sencilla-81.js` (en `ci-colecciones`). Mira, entre otras cosas, que nada que se toque quede detrás del pie.

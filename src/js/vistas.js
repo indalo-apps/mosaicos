@@ -48,7 +48,9 @@ function calcSeguir(){
       html=`${miniatura(p).replace('width="48" height="48"','width="44" height="44"')}<span><small>${tr('Seguir donde lo dejaste','Continue where you left off')}</small><b>${p.nombre} · ${e}</b></span>`;}
     else if(c){const k=CONS.L.find(x=>x.id===c[1]);if(k)html=`${mini(k)}<span><small>${tr('Seguir donde lo dejaste','Continue where you left off')}</small><b>${lt(k.nombre)}</b></span>`;}}
   // 3.2: si lo último que se abrió es de Estrellas o de Rosetas (con su resumen), se sigue allí
-  const R=resumenCol(),ICO=ICO_COL,ETQ={proyecto:tr('Empezar','Start'),trazar:tr('Trazar','Draw'),teselar:tr('Teselar','Tessellate'),papel:tr('Calcar','Transfer'),colorear:tr('Pintar','Paint'),obra:tr('Terminar','Finish')};
+  // 8.1 · Los nombres de ahora: «Repetir la pieza» (antes «Teselar») y, con las pantallas sencillas, «Pasar al papel» (calcando o con la Cricut, que antes salía sin nombre)
+  const senc=(()=>{try{return (window.MOSAICOS_VISTA||localStorage.getItem('mosaicos-vista'))!=='completa'}catch(e){return true}})(),pap=senc?tr('Pasar al papel','Move to paper'):tr('Calcar','Transfer');
+  const R=resumenCol(),ICO=ICO_COL,ETQ={proyecto:tr('Empezar','Start'),trazar:tr('Trazar','Draw'),teselar:tr('Repetir la pieza','Repeat the tile'),papel:pap,cricut:senc?pap:'Cricut',colorear:tr('Pintar','Paint'),obra:tr('Terminar','Finish')};
   const otra=R.ultimo&&ICO[R.ultimo.pag]&&R.ultimo.t>(store.get(ULT+'-t',0)||0)?R.ultimo:null;
   if(otra)html=`<img src="${ICO[otra.pag]}" alt="" width="44" height="44" class="seguir-ic"><span><small>${tr('Seguir donde lo dejaste','Continue where you left off')} · ${otra.coleccion}</small><b>${otra.nombre} · ${ETQ[otra.etapa]||''}</b></span>`;
   return {html,href:otra?otra.pag+otra.h:'#'+u};}
@@ -746,7 +748,12 @@ const abrirGlo=()=>{pintarGlosario($('glo-buscar').value);window.abrirDlg('dlg-g
 $('btn-glosario').onclick=abrirGlo;$('glo-aprender').onclick=abrirGlo;
 if(EN)$('glo-buscar').placeholder='Search…';
 $('glo-buscar').addEventListener('input',e=>pintarGlosario(e.target.value));
-['glo-x','glo-cerrar'].forEach(id=>$(id).onclick=()=>window.cerrarDlg('dlg-glosario'));
+// 8.1 · Si se llegó desde un dibujo («Más» › Glosario, que deja apuntado a dónde volver), el botón dice «‹ Volver a …» y cerrar el glosario lleva de vuelta
+let GLO_VUELVE=null;const GLO_LISTO=$('glo-cerrar').textContent;
+function gloVuelve(){GLO_VUELVE=null;try{const v=JSON.parse(sessionStorage.getItem('mosaicos-vuelve')||'null');sessionStorage.removeItem('mosaicos-vuelve');
+  if(v&&typeof v.h==='string'&&/^(alicatados|estrellas|rosetas)\.html#e\/[\w-]+\/\w+$/.test(v.h))GLO_VUELVE={h:v.h,n:String(v.n||'').slice(0,60)};}catch(e){}
+  $('glo-cerrar').textContent=GLO_VUELVE?'‹ '+tr('Volver a ','Back to ')+(GLO_VUELVE.n||tr('tu dibujo','your drawing')):GLO_LISTO;}
+['glo-x','glo-cerrar'].forEach(id=>$(id).onclick=()=>{if(GLO_VUELVE){const u=GLO_VUELVE.h;GLO_VUELVE=null;location.href=u;return;}window.cerrarDlg('dlg-glosario');});
 // ---- Rutas
 function ruta(){if (/^#lugares(?:\?|$)/.test(location.hash)) return lugares();
   let h=decodeURIComponent(location.hash.slice(1));
@@ -754,7 +761,7 @@ function ruta(){if (/^#lugares(?:\?|$)/.test(location.hash)) return lugares();
   if(!h&&q&&PATS[q]){location.replace('#a/'+q+'/trazado');return;}
   if(h==='trazado'||h==='colorear'){location.replace('#a/'+PAT.id+'/'+h);return;}
   if(!h||h==='inicio')return inicio();
-  if(h==='glosario'){inicio();setTimeout(abrirGlo,60);return;} // 3.5: enlace al glosario desde Estrellas y Rosetas
+  if(h==='glosario'){inicio();gloVuelve();setTimeout(abrirGlo,60);return;} // 3.5: enlace al glosario desde Estrellas y Rosetas
   if(h==='aprende')return aprende();if(h==='herramientas')return herramientas();
   if(h==='aprender')return aprender();if(h==='alicatados')return alicatados('alcazar');if(h==='alhambra')return alicatados('alhambra');if(h==='mis')return mis();if(h==='utilidades')return utilidades();if(h==='cricut')return cricut();if(h==='recorrido')return recorrido();if(h==='familias')return familias();if(h==='buscar')return buscar();if(h==='saber')return saber();if(h==='matematicas')return matematicas();
   let m=h.match(/^c\/([\w-]+)$/);if(m)return construccion(m[1]);

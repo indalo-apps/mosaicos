@@ -1291,3 +1291,20 @@ html.v8 .pie-etapa:has(#pie-fin) .pie-hecho{position:absolute;width:1px;height:1
 .v8-fin{scroll-margin-bottom:90px}
 html.v8 .pie-etapa:has(#pie-fin){grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
 @media (max-width:560px){html.v8 .pie-etapa button{white-space:normal;line-height:1.15;text-align:center;padding-top:4px;padding-bottom:4px}}
+/* ===== 8.1 · Arreglos de la auditoría de la 8.0: el pie fijo no tapa nada ===== */
+/* El foco del teclado y lo que se trae a la vista quedan por encima del pie (su alto lo mide motor-8-sencilla.js: --v8-pie) */
+html.v8-pat{scroll-padding-bottom:calc(var(--v8-pie,0px) + 10px)}
+/* En dos columnas (iPad apaisado, ordenador), el dibujo no pasa del hueco que hay entre su sitio y el pie (--v8-libre, también de motor-8) */
+html.v8-libre main .cz>.lienzo svg{max-height:var(--v8-libre)!important}
+/* Trazar con un paso abierto: el pie sigue abajo también en el iPad y el ordenador (en el iPhone vertical manda la barra fija de los pasos) */
+@media (min-width:761px),(orientation:landscape){html.v8.tz-en-paso .pie-etapa{position:sticky;bottom:0;z-index:6;margin-bottom:0;padding:10px 0 calc(10px + env(safe-area-inset-bottom));background:var(--paper)}}
+/* iPhone apaisado: el pie no se queda fijo (quitaba 66 px de los 390 de alto y dejaba 149 px de dibujo en Pintar) */
+@media (orientation:landscape) and (max-height:500px){html.v8:not(.tz-en-paso) .pie-etapa,html.v8.tz-en-paso .pie-etapa{position:static}}
+/* Pintar: «Terminado» es la casilla «Hecho»; la casilla ya no está (antes, escondida en 1 px, cogía el foco del teclado sin verse) */
+html.v8 .pie-etapa:has(#pie-fin) .pie-hecho{display:none}
+/* Último paso de Trazar: «Repetir la pieza», para quien ha dibujado una sola */
+.v8-rep{margin:12px 0 0}
+.v8-rep p{margin:0 0 6px}
+/* Con marco, la barra de las doce tareas de la obra va dentro de la columna de los mandos (también con «Ya está en la hoja buena») */
+html.v8 .panel>.prog.ob-arriba{margin:0 0 12px}
+html.v8 .panel.v8-ya>.prog.ob-arriba{display:block!important}

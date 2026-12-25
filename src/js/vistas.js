@@ -603,7 +603,13 @@ const NOM_ET={proyecto:tr('Empezar','Start'),trazar:tr('Trazar','Draw'),teselar:
 // 7.3 · La Cricut no cuenta: es otra manera de hacer Calcar. Los resúmenes guardados antes (seis etapas) se leen igual.
 function sinCricut(o){if(!o.et.includes('cricut')&&o.sig!=='cricut'&&(o.n||5)<6)return o;const et=o.et.filter(k=>k!=='cricut');if(o.et.includes('cricut')&&!et.includes('papel'))et.push('papel');
   const sig=o.sig==='cricut'||et.includes(o.sig)?['colorear','obra','proyecto','trazar','papel'].find(k=>!et.includes(k)):o.sig;return Object.assign({},o,{et,n:5,sig});}
-function progMis(o){o=sinCricut(o);const n=o.n||5,h=o.et.length,hechas=o.et.map(k=>NOM_ET[k]||k).join(', ');
+// 8.0 · Con las pantallas sencillas (lo normal) los pasos son cuatro y Terminar no cuenta: un resumen guardado con la 7.3
+// («4 de 5 · Sigue: Terminar») se lee «4 de 4 · Terminado». El tercero se llama «Pasar al papel».
+const SENC_MIS=(()=>{try{return (window.MOSAICOS_VISTA||localStorage.getItem('mosaicos-vista'))!=='completa'}catch(e){return true}})();
+if(SENC_MIS)NOM_ET.papel=tr('Pasar al papel','Move to paper');
+function sencillaMis(o){if(!SENC_MIS)return o;const et=o.et.filter(k=>k!=='obra'),P=['proyecto','trazar','papel','colorear'];
+  return Object.assign({},o,{et,n:4,sig:o.sig==='obra'||et.includes(o.sig)?P.find(k=>!et.includes(k)):o.sig});}
+function progMis(o){o=sencillaMis(sinCricut(o));const n=o.n||5,h=o.et.length,hechas=o.et.map(k=>NOM_ET[k]||k).join(', ');
   return `<small class="mis-et mis-prog"><span class="mis-pts" aria-hidden="true">${'●'.repeat(Math.min(h,n))}${'○'.repeat(Math.max(0,n-h))}</span><span class="h">${h} ${tr('de','of')} ${n}</span>${h<n&&o.sig?`<span>${tr('Sigue','Next')}: ${NOM_ET[o.sig]||o.sig}</span>`:`<span class="h">✓ ${tr('Terminado','Finished')}</span>`}<span class="sr-only">. ${tr('Hechas','Done')}: ${hechas||tr('ninguna','none')}</span></small>`;}
 let MINIS_MIS={};
 

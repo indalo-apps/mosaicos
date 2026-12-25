@@ -7,6 +7,11 @@
   // …y, si es aquí, con los pasos del libro (el alicatado tal como lo traza Mosaicos; comun/libro.js)
   const deLibro = pat => COL.trazarLibro ? COL.trazarLibro(pat.id) : null;
   const $ = id => document.getElementById(id), main = $('principal');
+  // 8.0 · Pantallas sencillas (motor-8-sencilla.js): cuatro pasos, sin pestañas a la vista y un solo «Más». Es lo que sale si no se
+  // elige otra cosa; con «completa» en Ajustes (o en las pruebas de antes de la 8.0) todo sigue como en la 7.3.
+  const VISTA_K = 'mosaicos-vista';
+  const SENC = (() => { try { return (window.MOSAICOS_VISTA || localStorage.getItem(VISTA_K)) !== 'completa'; } catch (e) { return true; } })();   // window.MOSAICOS_VISTA: lo ponen las pruebas (pruebas/vista-completa.js)
+  document.documentElement.classList.toggle('v8', SENC);
   const store = { get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } } };
   const EST = store.get(COL.clave, {}); EST.p = EST.p || {};
   // 7.1.1 · Dos ventanas de la misma colección no se pisan: antes de guardar se recoge lo que otra ventana haya guardado, dibujo a dibujo.
@@ -49,7 +54,7 @@
     const R = leerResumen(); R.dib = R.dib || {};
     // 6.7 · Cada dibujo lleva las etapas hechas (et) y cuántas tiene (n): «Mis dibujos» cuenta lo mismo que las etapas.
     // Antes solo miraba trazada, pintado y en papel, y el «Hecho» del pie de Trazar no lo apuntaba (salía «Todavía no has trazado…»).
-    R.dib[COL.pagina] = PATS.filter(p => EST.p[p.id]).map(p => { const s = EST.p[p.id], HE0 = etapasHechas(p), HE = Object.assign({}, HE0, { papel: HE0.papel || HE0.cricut }), L = listaEtapas(p).map(([k]) => k).filter(k => k !== 'cricut'), et = L.filter(k => HE[k]); return { id: p.id, nombre: p.nombre, col: HE.colorear, traz: HE.trazar, pap: HE.papel, et, n: L.length, sig: (L.slice(Math.max(...L.map((k, i) => HE[k] ? i : -1)) + 1).find(k => !HE[k])) || L.find(k => !HE[k]) || 'obra',   /* la que sigue a la última hecha */ ...(s.versiones && s.versiones.length ? { ver: s.versiones.length + 1 } : {}) }; }).filter(x => x.et.some(k => k !== 'proyecto') || (EST.p[x.id].hechoEt || {}).proyecto || x.ver);   // 6.3: y cuántas versiones tiene
+    R.dib[COL.pagina] = PATS.filter(p => EST.p[p.id]).map(p => { const s = EST.p[p.id], HE0 = etapasHechas(p), HE = Object.assign({}, HE0, { papel: HE0.papel || HE0.cricut }), L = listaEtapas(p).map(([k]) => k).filter(k => k !== 'cricut'), et = L.filter(k => HE[k]); return { id: p.id, nombre: p.nombre, col: HE.colorear, traz: HE.trazar, pap: HE.papel, et, n: L.length, sig: (L.slice(Math.max(...L.map((k, i) => HE[k] ? i : -1)) + 1).find(k => !HE[k])) || L.find(k => !HE[k]) || (SENC ? 'colorear' : 'obra'),   /* la que sigue a la última hecha */ ...(s.versiones && s.versiones.length ? { ver: s.versiones.length + 1 } : {}) }; }).filter(x => x.et.some(k => k !== 'proyecto') || (EST.p[x.id].hechoEt || {}).proyecto || x.ver);   // 6.3: y cuántas versiones tiene
     clearTimeout(resumir.t); resumir.t = setTimeout(guardarMini, 1500);
     if (ultimo) R.ultimo = Object.assign({ pag: COL.pagina, coleccion: COL.nombre, t: Date.now() }, ultimo);
     try { localStorage.setItem(RESUMEN, JSON.stringify(R)); } catch (e) { }
@@ -457,7 +462,7 @@
   function verInicio() {
     if (COL.deMosaicos) { location.replace(EST.libro == 2 ? 'index.html#alhambra' : 'index.html#alicatados'); return; }
     barraCol(true);
-    cabecera(null); document.title = COL.nombre + ' · Mosaicos'; pantalla = null;
+    cabecera(null); document.title = COL.nombre + ' · Mosaicos'; pantalla = null; if (SENC) sencSale();
     const u = EST.ultimo && porId(EST.ultimo.id);
     const ETAPA = { proyecto: 'Tu papel', trazar: 'Trazar', teselar: 'Repetir la pieza', papel: 'Calcar', colorear: 'Pintar', obra: 'Obra' };
     // Con libros (Estrellas): selector de libro y, en el segundo, los dibujos por niveles
@@ -524,8 +529,9 @@
   function progresoObra(pat, etapa, ET) {
     const pr = $('prog'); if (!pr) return;
     const i = ET.findIndex(([k]) => k === etapa), sig = ET[i + 1], nom = { proyecto: tx('Tu papel', 'Your paper'), trazar: tx('Trazar', 'Draw'), teselar: tx('Repetir la pieza', 'Repeat the tile'), papel: tx('Calcar', 'Transfer'), colorear: tx('Pintar', 'Paint'), obra: tx('Obra', 'Artwork') };
+    if (SENC && planObra(pat) && i < 0) { pr.textContent = tx('Tu obra para colgar', 'Your artwork to hang') + ' · ' + nombreEtapa(etapa, pat); return; }   // 8.0: Cricut, «Repetir la pieza» y Enmarcar no están entre los cuatro pasos
     if (planObra(pat) && etapa === 'cricut') { pr.textContent = tx('Tu obra para colgar · Cricut, en lugar de Calcar (opcional)', 'Your artwork to hang · Cricut, instead of Transfer (optional)'); return; }
-    if (planObra(pat)) { pr.textContent = tx(`Tu obra para colgar · etapa ${numEtapa(ET, etapa)} de ${ET.length - 1}` + (sig ? ` · siguiente: ${nom[sig[0]] || sig[1]}` : ' · es la última'), `Your artwork to hang · stage ${numEtapa(ET, etapa)} of ${ET.length - 1}` + (sig ? ` · next: ${nom[sig[0]] || sig[1]}` : ' · the last one')); return; }
+    if (planObra(pat)) { const nET = ET.filter(([k]) => k !== 'cricut').length, ns = sig && (SENC ? sig[1] : nom[sig[0]] || sig[1]); pr.textContent = tx(`Tu obra para colgar · etapa ${numEtapa(ET, etapa)} de ${nET}` + (sig ? ` · siguiente: ${ns}` : ' · es la última'), `Your artwork to hang · stage ${numEtapa(ET, etapa)} of ${nET}` + (sig ? ` · next: ${ns}` : ' · the last one')); return; }
     pr.hidden = true; return;   // 6.0: sin enlace «¿Quieres un cuadro para colgar?» en cada etapa: se elige en «1 · Empezar» (y lo recuerda Terminar)
     pr.innerHTML = `${esc(tx('¿Quieres un cuadro para colgar?', 'Want a work to hang?'))} <a href="#e/${pat.id}/proyecto" id="prog-obra">${esc(tx('Hacer una obra para colgar ›', 'Make an artwork to hang ›'))}</a>`;
     $('prog-obra').onclick = e => { e.preventDefault(); abrirPlanObra(pat); };
@@ -539,7 +545,9 @@
   // 7.3 · La Cricut es otra manera de hacer Calcar: su pestaña no lleva número (lleva «o») y no cuenta para el progreso.
   // Las numeradas son cinco: Empezar · Trazar · Calcar · Pintar · Terminar. En la cuenta, Calcar vale también si se hizo con la Cricut.
   const numEtapa = (ET, k) => k === 'cricut' ? tx('o', 'or') : String(ET.filter(([x]) => x !== 'cricut').findIndex(([x]) => x === k) + 1);
-  function listaEtapas(pat) { return ['proyecto', 'trazar', 'papel', 'cricut', 'colorear', 'obra'].map(k => [k, nombreEtapa(k, pat)]); }
+  // 8.0 · Con las pantallas sencillas, cuatro pasos: Empezar · Trazar · Pasar al papel (calcar o Cricut) · Pintar. Terminar (o Enmarcar)
+  // sigue existiendo, fuera del camino: se llega por «Más».
+  function listaEtapas(pat) { return (SENC ? ['proyecto', 'trazar', 'papel', 'colorear'] : ['proyecto', 'trazar', 'papel', 'cricut', 'colorear', 'obra']).map(k => [k, nombrePaso(k, pat)]); }
   function etapasHechas(pat) {
     const s = EST.p[pat.id] || {}, he = s.hechoEt || {}; let t = !!s.trazada || !!he.trazar, pp = !!s.enPapel || !!he.papel;
     if (COL.deMosaicos) { try { const h = (JSON.parse(localStorage.getItem('mosaicos-hecho-v1') || '{}') || {})[pat.id] || {}; t = t || !!h.t; pp = pp || !!h.p; } catch (e) { } }
@@ -567,9 +575,9 @@
     // Orden del trabajo en papel (3.10): elegir la hoja, trazar, teselar con papel vegetal, calcar al papel de acuarela y pintar
     // 5.4 · Si se llega a otra etapa desde Obra (sus botones «Ir ›» o «Planificar el cuadro»), arriba sale «‹ Volver a Obra»
     if (etapa === 'obra' || porEtapas || (pantalla && pantalla !== etapa && pantalla !== 'obra')) volverObra = null; else if (pantalla === 'obra') volverObra = pat.id;
-    const ET = listaEtapas(pat), etSel = etapa === 'teselar' ? 'trazar' : etapa;   // 7.0: «Repetir la pieza» (teselar) es parte de Trazar
+    const ET = listaEtapas(pat), etSel = etapa === 'teselar' ? 'trazar' : SENC && etapa === 'cricut' ? 'papel' : etapa;   // 7.0: «Repetir la pieza» (teselar) es parte de Trazar; 8.0: la Cricut, de «Pasar al papel»
     if (etapa === 'proyecto') { const q = EST.p[pat.id] = EST.p[pat.id] || {}; q.empezado = 1; }
-    const HE = etapasHechas(pat);
+    const HE = etapasHechas(pat); if (SENC) HE.papel = HE.papel || HE.cricut;
     main.innerHTML = `
       <div class="ficha">${mini(pat)}<div><h1>${esc(pat.nombre)}</h1><div class="ficha-fila"><a class="mapa" href="https://www.google.com/maps/search/?api=1&amp;query=${encodeURIComponent(pat.lugar + ', ' + pat.ciudad)}" target="_blank" rel="noopener"><span class="pin" aria-hidden="true"><svg class="ic-l" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg></span><span><u>${esc(pat.lugar)}, ${esc(pat.ciudad)}</u> · ${esc(COL.fechaFicha(pat))}<span class="sr-only"> (${tx('ver en Google Maps', 'see on Google Maps')})</span></span></a></div></div>${botonQuiero(pat)}</div>
       <div class="etapas" role="tablist" aria-label="Etapas">${ET.map(([k, t], i) => `<button role="tab" id="et-${k}" aria-controls="etapa" aria-selected="${k === etSel}" tabindex="${k === etSel ? 0 : -1}" data-et="${k}"${HE[k] ? ' class="hecha"' : ''}><span class="n${k === 'cricut' ? ' n-o' : ''}" aria-hidden="true">${HE[k] ? '✓' : numEtapa(ET, k)}</span>${t}${HE[k] ? `<span class="sr-only"> (${tx('hecha', 'done')})</span>` : ''}</button>`).join('')}</div>
@@ -577,12 +585,12 @@
       ${planObra(pat) ? '<p class="muted prog" id="prog" role="status"></p>' : ''}
       ${subTrazar(pat, etapa)}<div id="etapa" role="tabpanel" aria-labelledby="et-${etSel}"></div>
       ${planObra(pat) ? '' : '<p class="muted prog prog-pie" id="prog"></p>'}`;
-    if (volverObra === pat.id && etapa !== 'obra') { main.querySelector('.etapas').insertAdjacentHTML('afterend', `<p class="volver-obra"><button type="button" class="btn-pill" id="volver-obra">‹ ${esc(tx('Volver a', 'Back to') + ' ' + nombreEtapa('obra', pat))}</button></p>`); $('volver-obra').onclick = () => { history.replaceState(null, '', '#e/' + pat.id + '/obra'); verEstrella(pat, 'obra'); main.querySelector('[aria-selected="true"]').focus(); }; }
+    /* 8.0: con las pantallas sencillas, a Terminar se vuelve por «Más» */ if (volverObra === pat.id && etapa !== 'obra' && !SENC) { main.querySelector('.etapas').insertAdjacentHTML('afterend', `<p class="volver-obra"><button type="button" class="btn-pill" id="volver-obra">‹ ${esc(tx('Volver a', 'Back to') + ' ' + nombreEtapa('obra', pat))}</button></p>`); $('volver-obra').onclick = () => { history.replaceState(null, '', '#e/' + pat.id + '/obra'); verEstrella(pat, 'obra'); main.querySelector('[aria-selected="true"]').focus(); }; }
     { const iq = $('intro-pl'); if (iq) iq.addEventListener('toggle', () => { EST.introPlegada = !iq.open; guardar(); }); }
     { const bq = $('quiero-pat'); if (bq) bq.onclick = () => { const on = QUIERO_P.cambia(hQuiero(pat)); bq.setAttribute('aria-pressed', on); bq.innerHTML = quieroHTML(on); anunciar(on ? tx('Apartado en «Quiero dibujar».', 'Set aside in “Want to draw”.') : tx('Quitado de «Quiero dibujar».', 'Removed from “Want to draw”.')); }; }
     progresoObra(pat, etapa, ET); // 3.92: «Empezar de cero» ya no va bajo las etapas (está en «Empezar › Más»)
     // Alicatados (adaptador): Trazar sigue en Mosaicos, con los pasos del libro
-    main.querySelectorAll('[data-et]').forEach(b => b.onclick = () => { if (b.dataset.et !== etSel) { history.replaceState(null, '', '#e/' + pat.id + '/' + b.dataset.et); porEtapas = true; try { verEstrella(pat, b.dataset.et); } finally { porEtapas = false; } main.querySelector('[aria-selected="true"]').focus(); } });
+    main.querySelectorAll('[data-et]').forEach(b => b.onclick = () => { if (b.dataset.et !== etSel || (SENC && etapa !== etSel)) { const dest = sencDestino(pat, b.dataset.et); history.replaceState(null, '', '#e/' + pat.id + '/' + dest); porEtapas = true; try { verEstrella(pat, dest); } finally { porEtapas = false; } main.querySelector('[aria-selected="true"]').focus(); } });
     main.querySelector('.etapas').addEventListener('keydown', e => { const B = [...main.querySelectorAll('[data-et]')], i = B.indexOf(document.activeElement); if (i < 0) return; const j = { ArrowRight: (i + 1) % B.length, ArrowLeft: (i + B.length - 1) % B.length, Home: 0, End: B.length - 1 }[e.key]; if (j == null) return; e.preventDefault(); B[j].focus(); });
     pantalla = etapa; llenarMinis();
     if (etapa === 'trazar') { if (deLibro(pat)) trazarLibro(pat, deLibro(pat)); else trazar(pat); } else if (etapa === 'teselar') teselar(pat); else if (etapa === 'colorear') colorear(pat); else if (etapa === 'obra') obra(pat, 'obra'); else if (etapa === 'proyecto') proyecto(pat); else papel(pat, 'calcar');   // «cricut» también: Calcar con solo lo de la máquina
@@ -596,6 +604,7 @@
     { const st = $('sub-trazar'); if (st) st.onclick = e => { const b = e.target.closest('[data-sub]'); if (!b || b.dataset.sub === etapa) return; history.replaceState(null, '', '#e/' + pat.id + '/' + b.dataset.sub); verEstrella(pat, b.dataset.sub); const n = $('sub-trazar').querySelector(`[data-sub="${b.dataset.sub}"]`); if (n) n.focus(); }; }
     document.documentElement.style.setProperty('--pp-alto', '0px'); pestanas(etapa, pat); mapaExportar(pat, etapa);
     plegar(etapa); rematarEtapa(pat, etapa, ET, etSel);
+    if (SENC) sencEtapa(pat, etapa);
   }
   // 3.40 · Pintar en pestañas, debajo del dibujo fijo (antes, unas 6 pantallas de tarjetas una debajo de otra).
   // 3.41 · También Calcar y Obra. Cada tarjeta va a la pestaña del primer selector que encaja con ella (ella misma o algo de

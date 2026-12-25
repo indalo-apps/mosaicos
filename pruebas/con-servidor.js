@@ -2,6 +2,9 @@
 // Uso: node pruebas/con-servidor.js pruebas/navegador.js [otra.js …]
 // 3.35 · El servidor toma un puerto libre (ya no el 8765 fijo: dos grupos de pruebas pueden correr a la vez) y se lo pasa
 // a cada prueba en BASE («http://127.0.0.1:41873/») y BASE_L (lo mismo con «localhost», donde la app registra el service worker). Con PUERTO=8765 se fuerza uno. Al final sale un resumen con
+// 8.0 · Las pruebas de antes de la 8.0 se pasan con las «pantallas completas» (todas las etapas y pestañas a la vista, como en la 7.3):
+// a cada una se le carga antes pruebas/vista-completa.js, que pone window.MOSAICOS_VISTA = 'completa' en todas las páginas.
+// Las de las pantallas sencillas (lo que ve quien abre la app) llevan «sencilla» en el nombre y no lo cargan.
 // cada prueba, lo que tardó y si falló: cuenta los «✗» y también el código de salida (un error de Playwright no imprime «✗»).
 const http = require('http'), fs = require('fs'), path = require('path');
 const RAIZ = process.env.APP_DIR || path.join(__dirname, '..');
@@ -17,7 +20,7 @@ srv.listen(+process.env.PUERTO || 0, '127.0.0.1', async () => {
   for (const t of process.argv.slice(2)) {
     const t0 = Date.now(); let cruces = 0, resto = '';
     const cod = await new Promise(ok => {
-      const h = spawn(process.execPath, [path.resolve(t)], { stdio: ['inherit', 'pipe', 'inherit'], env: Object.assign({}, process.env, { BASE, BASE_L: BASE.replace('127.0.0.1', 'localhost') }) });
+      const h = spawn(process.execPath, [path.resolve(t)], { stdio: ['inherit', 'pipe', 'inherit'], env: Object.assign({}, process.env, { BASE, BASE_L: BASE.replace('127.0.0.1', 'localhost') }, /sencilla/.test(path.basename(t)) ? {} : { NODE_OPTIONS: ((process.env.NODE_OPTIONS || '') + ' --require ' + JSON.stringify(path.join(__dirname, 'vista-completa.js'))).trim() }) });
       h.stdout.on('data', d => { process.stdout.write(d); const L = (resto + d).split('\n'); resto = L.pop(); cruces += L.filter(l => l.includes('✗')).length; });
       h.on('exit', (c, s) => ok(c == null ? 'señal ' + s : c));
     });

@@ -4,6 +4,9 @@
   // Las decisiones van todas en «1 · Empezar» (pieza u obra, papel, alicatado o lazo y, en una obra, el marco). La última etapa
   // es «Terminar» con una pieza y «Enmarcar» con una obra; los doce pasos de la obra salen arriba, en cada etapa los suyos.
   const NOMBRE_ET = { proyecto: ['Empezar', 'Start'], trazar: ['Trazar', 'Draw'], teselar: ['Repetir la pieza', 'Repeat the tile'], papel: ['Calcar', 'Transfer'], cricut: ['Cricut', 'Cricut'], colorear: ['Pintar', 'Paint'] };
+  // 8.0 · El nombre que se lee en los pasos de arriba y en el pie: con las pantallas sencillas, el tercero es «Pasar al papel»
+  // (dentro se elige calcar o la Cricut). En los demás textos, Calcar y Cricut conservan su nombre.
+  const nombrePaso = (k, pat) => SENC && k === 'papel' ? tx('Pasar al papel', 'Move to paper') : nombreEtapa(k, pat);
   const nombreEtapa = (k, pat) => k === 'obra' ? (pat && planObra(pat) ? tx('Enmarcar', 'Frame') : tx('Terminar', 'Finish')) : tx(...NOMBRE_ET[k]);
   const QUE_HACES = {
     proyecto: ['Elige el tamaño y las repeticiones. Lo demás ya está puesto; cámbialo solo si quieres.', 'Choose the size and the repeats. The rest is already set; change it only if you like.'],
@@ -21,6 +24,7 @@
   function queHaces(pat, etapa) {
     const panel = $('etapa').querySelector('.panel'); if (!panel || panel.querySelector(':scope > .que-haces')) return;
     const k = etapa === 'obra' ? (planObra(pat) ? 'enmarcar' : 'terminar') : etapa;
+    if (SENC && (etapa === 'papel' || etapa === 'cricut')) return;   // 8.0: lo dice la pregunta «¿Cómo lo pasas a la hoja buena?»
     panel.insertAdjacentHTML('afterbegin', `<p class="que-haces" id="que-haces">${esc(tx(...QUE_HACES[k]))}</p>`);
   }
   // Los botones de avanzar que tenía cada etapa (cada uno distinto) se quedan ocultos: los sustituye el pie común
@@ -34,21 +38,22 @@
   function marcarTrazada(v) { const ph = $('pie-hecho'); if (ph && ph.checked !== v) { ph.checked = v; ph.dispatchEvent(new Event('change', { bubbles: true })); } }
   function pieEtapa(pat, etapa, ET) {
     // 7.0 · La Cricut es opcional: de Calcar se sigue a Pintar (a la Cricut se llega por su etapa); desde ella, a Pintar o a Calcar
-    const ETp = etapa === 'cricut' ? ET : ET.filter(([k]) => k !== 'cricut');
+    const ETp = SENC ? (etapa === 'obra' ? ET.concat([['obra', nombreEtapa('obra', pat)]]) : ET) : etapa === 'cricut' ? ET : ET.filter(([k]) => k !== 'cricut');   // 8.0: Terminar va detrás de Pintar, aunque no esté entre los pasos
     const i = ETp.findIndex(([k]) => k === etapa), ant = ETp[i - 1], sig = ETp[i + 1], s = EST.p[pat.id] = EST.p[pat.id] || {};
     const marcado = etapa === 'papel' ? !!s.enPapel || hechoEt(pat, 'papel') : etapa === 'trazar' ? !!s.trazada || hechoEt(pat, 'trazar') : hechoEt(pat, etapa);
     const nav = document.createElement('nav');
     nav.className = 'pie-etapa' + (ant ? '' : ' sin-ant'); nav.id = 'pie-etapa';   // 7.3: sin «Anterior» (Empezar), el botón de seguir ocupa su hueco
      nav.setAttribute('aria-label', tx('Etapas: anterior y siguiente', 'Stages: previous and next'));
     // 6.2 · En el móvil se lee el nombre de la etapa («‹ Empezar», «Teselar ›»), para no confundirlo con «‹ Anterior» de los pasos de Trazar
-    nav.innerHTML = `${ant ? `<button type="button" id="pie-ant" data-ir="${ant[0]}">‹ <span class="pie-pal">${esc(tx('Anterior', 'Back'))}: </span><span class="pie-nom">${esc(nombreEtapa(ant[0], pat))}</span></button>` : ''}
+    nav.innerHTML = `${ant ? `<button type="button" id="pie-ant" data-ir="${ant[0]}">‹ <span class="pie-pal">${esc(tx('Anterior', 'Back'))}: </span><span class="pie-nom">${esc(nombrePaso(ant[0], pat))}</span></button>` : ''}
       <label class="fila pie-hecho"><input type="checkbox" id="pie-hecho"${marcado ? ' checked' : ''}> ${esc(tx('Hecho', 'Done'))}<span class="sr-only">: ${esc(nombreEtapa(etapa, pat))}</span></label>
-      ${sig ? `<button type="button" class="prim" id="pie-sig" data-ir="${sig[0]}">${etapa === 'proyecto' ? `<span class="pie-nom">${esc(tx('Empezar a trazar', 'Start drawing'))}</span>` : `<span class="pie-pal">${esc(tx('Siguiente', 'Next'))}: </span><span class="pie-nom">${esc(nombreEtapa(sig[0], pat))}</span>`} ›</button>` : parecido(pat) ? `<button type="button" class="prim" id="pie-otro"><span class="pie-pal">${esc(tx('Siguiente', 'Next'))}: </span><span class="pie-nom">${esc(tx('Otro patrón', 'Another pattern'))}</span> ›</button>` : '<span></span>'}`;
+      ${sig ? `<button type="button" class="prim" id="pie-sig" data-ir="${sig[0]}">${etapa === 'proyecto' ? `<span class="pie-nom">${esc(tx('Empezar a trazar', 'Start drawing'))}</span>` : `<span class="pie-pal">${esc(tx('Siguiente', 'Next'))}: </span><span class="pie-nom">${esc(nombrePaso(sig[0], pat))}</span>`} ›</button>` : SENC && etapa === 'colorear' ? `<button type="button" class="prim" id="pie-fin" aria-pressed="${marcado}">${esc(tx('Terminado', 'Finished'))}</button>` : parecido(pat) ? `<button type="button" class="prim" id="pie-otro"><span class="pie-pal">${esc(tx('Siguiente', 'Next'))}: </span><span class="pie-nom">${esc(tx('Otro patrón', 'Another pattern'))}</span> ›</button>` : '<span></span>'}`;
     $('etapa').after(nav);
     { const o = $('pie-otro'); if (o) o.onclick = () => irParecido(pat); }   // 6.3 · la última etapa no se queda sin «Siguiente»
     nav.onclick = e => { const b = e.target.closest('[data-ir]'); if (!b) return;
       if (etapa === 'proyecto' && b.id === 'pie-sig') { s.hechoEt = s.hechoEt || {}; s.hechoEt.proyecto = 1; guardar(); }   // 7.3: «Empezar a trazar» deja Empezar hecha, se haya tocado algo o no
-      history.replaceState(null, '', '#e/' + pat.id + '/' + b.dataset.ir); verEstrella(pat, b.dataset.ir); scrollTo(0, 0); const t = $('et-' + b.dataset.ir); if (t) t.focus({ preventScroll: true }); };
+      const dest = sencDestino(pat, b.dataset.ir);
+      history.replaceState(null, '', '#e/' + pat.id + '/' + dest); verEstrella(pat, dest); scrollTo(0, 0); const t = $('et-' + b.dataset.ir); if (t) t.focus({ preventScroll: true }); };
     $('pie-hecho').onchange = e => {
       const v = e.target.checked; s.hechoEt = s.hechoEt || {}; if (v) s.hechoEt[etapa] = 1; else delete s.hechoEt[etapa];
       if (etapa === 'papel') { s.enPapel = v; const h = $('hecho'); if (h) h.checked = v; }
@@ -56,6 +61,7 @@
       if (COL.deMosaicos && (etapa === 'trazar' || etapa === 'papel')) { try { const HK = 'mosaicos-hecho-v1', H = JSON.parse(localStorage.getItem(HK) || '{}') || {}, k = etapa === 'trazar' ? 't' : 'p'; H[pat.id] = H[pat.id] || {}; if (v) H[pat.id][k] = true; else delete H[pat.id][k]; localStorage.setItem(HK, JSON.stringify(H)); } catch (e) { } }
       guardar();
       const b = $('et-' + etapa); if (b) { const n = b.querySelector('.n'); if (n) n.textContent = v ? '✓' : numEtapa(ET, etapa); b.classList.toggle('hecha', v); }
+      { const f = $('pie-fin'); if (f) f.setAttribute('aria-pressed', v); }
       anunciar(v ? tx(`«${nombreEtapa(etapa, pat)}» hecha.`, `«${nombreEtapa(etapa, pat)}» done.`) : tx(`«${nombreEtapa(etapa, pat)}» sin hacer.`, `«${nombreEtapa(etapa, pat)}» not done.`));
     };
   }
@@ -346,7 +352,7 @@
       document.body.insertAdjacentHTML('beforeend', `<div class="dlg" id="dlg-desc" role="dialog" aria-modal="true" aria-labelledby="desc-t"><div class="hoja"><button class="x" id="desc-x" aria-label="${tx('Cerrar', 'Close')}">✕</button>
         <h2 id="desc-t">${tx('Descargas', 'Downloads')}</h2><p class="muted" style="margin-top:0">${tx('Todos los archivos de este dibujo. Al tocar uno, vas a su sitio, con sus opciones.', 'All the files of this drawing. Tap one to go to its place, with its options.')}</p>
         ${DESCARGAS().map(([g, L]) => `<h3>${esc(g)}</h3><ul class="desc-l">${L.map((x, i) => `<li><button type="button" data-desc="${esc(JSON.stringify(x.slice(0, 4)))}"><span>${esc(x[4])}</span><span aria-hidden="true">›</span></button></li>`).join('')}</ul>`).join('')}</div></div>`);
-      d = $('dlg-desc'); const cerrar = () => { d.remove(); const b = $('desc-b'); if (b) b.focus(); };
+      d = $('dlg-desc'); const cerrar = () => { d.remove(); const b = (SENC && $('v8-mas')) || $('desc-b'); if (b) b.focus(); };
       $('desc-x').onclick = cerrar; d.addEventListener('click', e => { if (e.target === d) cerrar(); });
       d.addEventListener('keydown', e => { if (e.key === 'Escape') cerrar(); });
       d.querySelectorAll('[data-desc]').forEach(b => b.onclick = () => {

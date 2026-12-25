@@ -7,7 +7,7 @@
   Mosaicos con regla y compás (Real Alcázar de Sevilla y la Alhambra)
   © 2026 Carlos Moreno Otto. Todos los derechos reservados.
 -->
-<meta name="app-version" content="8.0">
+<meta name="app-version" content="8.1">
 <meta name="theme-color" content="#1f5f5b" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#15191a" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1882,6 +1882,23 @@ html.v8 .pie-etapa:has(#pie-fin) .pie-hecho{position:absolute;width:1px;height:1
 .v8-fin{scroll-margin-bottom:90px}
 html.v8 .pie-etapa:has(#pie-fin){grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
 @media (max-width:560px){html.v8 .pie-etapa button{white-space:normal;line-height:1.15;text-align:center;padding-top:4px;padding-bottom:4px}}
+/* ===== 8.1 · Arreglos de la auditoría de la 8.0: el pie fijo no tapa nada ===== */
+/* El foco del teclado y lo que se trae a la vista quedan por encima del pie (su alto lo mide motor-8-sencilla.js: --v8-pie) */
+html.v8-pat{scroll-padding-bottom:calc(var(--v8-pie,0px) + 10px)}
+/* En dos columnas (iPad apaisado, ordenador), el dibujo no pasa del hueco que hay entre su sitio y el pie (--v8-libre, también de motor-8) */
+html.v8-libre main .cz>.lienzo svg{max-height:var(--v8-libre)!important}
+/* Trazar con un paso abierto: el pie sigue abajo también en el iPad y el ordenador (en el iPhone vertical manda la barra fija de los pasos) */
+@media (min-width:761px),(orientation:landscape){html.v8.tz-en-paso .pie-etapa{position:sticky;bottom:0;z-index:6;margin-bottom:0;padding:10px 0 calc(10px + env(safe-area-inset-bottom));background:var(--paper)}}
+/* iPhone apaisado: el pie no se queda fijo (quitaba 66 px de los 390 de alto y dejaba 149 px de dibujo en Pintar) */
+@media (orientation:landscape) and (max-height:500px){html.v8:not(.tz-en-paso) .pie-etapa,html.v8.tz-en-paso .pie-etapa{position:static}}
+/* Pintar: «Terminado» es la casilla «Hecho»; la casilla ya no está (antes, escondida en 1 px, cogía el foco del teclado sin verse) */
+html.v8 .pie-etapa:has(#pie-fin) .pie-hecho{display:none}
+/* Último paso de Trazar: «Repetir la pieza», para quien ha dibujado una sola */
+.v8-rep{margin:12px 0 0}
+.v8-rep p{margin:0 0 6px}
+/* Con marco, la barra de las doce tareas de la obra va dentro de la columna de los mandos (también con «Ya está en la hoja buena») */
+html.v8 .panel>.prog.ob-arriba{margin:0 0 12px}
+html.v8 .panel.v8-ya>.prog.ob-arriba{display:block!important}
 </style>
 <style>
 /* ===== 3.54 · Utilidades (tamaños de papel, calculadora de módulos, escalador y plantilla a tamaño real) ===== */
@@ -2471,7 +2488,7 @@ function origenMapa(id) {
  </div>
 </div>
 <div class="barra-act" id="barra-act" hidden role="status">Actualizando a la versión nueva…</div>
-<script src="comun/libro.js?r=8.0"></script>
+<script src="comun/libro.js?r=8.1"></script>
 <script>
 /* 5.2 · Lacería, pasos, inglés de los alicatados, «Comprueba» y medidas: del archivo común comun/libro.js (el mismo de alicatados.html),
    en vez de una copia dentro de esta página. Sus nombres se sacan aquí como antes. */
@@ -2759,9 +2776,10 @@ const FOTOS = (function () {
   const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const ETQ = { proyecto: 'Empezar', trazar: 'Trazar', trazado: 'Trazar', teselar: 'Trazar', papel: 'Calcar', imprimir: 'Calcar', colorear: 'Pintar', obra: 'Terminar' };
   const fecha = t => new Date(t).toLocaleDateString('es-ES', { day: 'numeric', month: 'short' });
+  const V8 = () => document.documentElement.classList.contains('v8');   // 8.1 · con las pantallas sencillas son «pasos» y el tercero es «Pasar al papel»
   const tarjeta = o => `<section class="tarj fotos-tarj" id="fotos-tarj"><h2 style="margin-top:0">📷 Tu dibujo en fotos</h2>
-    <p class="muted" style="margin-top:0">Haz una foto de tu papel al acabar cada etapa y verás cómo avanza. Se guardan solo en este dispositivo; las ves también en «Mis dibujos».</p>
-    <label class="fila foto-et-f" for="foto-et"><span>¿De qué etapa es la foto?</span> <select id="foto-et">${[['trazar', 'Trazar'], ['papel', 'Calcar'], ['colorear', 'Pintar'], ['obra', 'Terminar']].map(([k, n]) => `<option value="${k}"${k === 'obra' ? ' selected' : ''}>${n}</option>`).join('')}</select></label>
+    <p class="muted" style="margin-top:0">Haz una foto de tu papel al acabar cada ${V8() ? 'paso' : 'etapa'} y verás cómo avanza. Se guardan solo en este dispositivo; las ves también en «Mis dibujos».</p>
+    <label class="fila foto-et-f" for="foto-et"><span>${V8() ? '¿De qué paso es la foto?' : '¿De qué etapa es la foto?'}</span> <select id="foto-et">${[['trazar', 'Trazar'], ['papel', V8() ? 'Pasar al papel' : 'Calcar'], ['colorear', 'Pintar'], ['obra', V8() ? 'Terminado' : 'Terminar']].map(([k, n]) => `<option value="${k}"${k === 'obra' ? ' selected' : ''}>${n}</option>`).join('')}</select></label>
     <label class="btn-foto"><input type="file" accept="image/*" id="foto-in"> <span>📷 Añadir una foto</span></label>
     <p class="muted" id="foto-msg" role="status" aria-live="polite" style="margin:6px 0 0"></p>
     <ul class="fotos" id="fotos-lista"></ul></section>`;
@@ -4763,7 +4781,9 @@ function calcSeguir(){
       html=`${miniatura(p).replace('width="48" height="48"','width="44" height="44"')}<span><small>${tr('Seguir donde lo dejaste','Continue where you left off')}</small><b>${p.nombre} · ${e}</b></span>`;}
     else if(c){const k=CONS.L.find(x=>x.id===c[1]);if(k)html=`${mini(k)}<span><small>${tr('Seguir donde lo dejaste','Continue where you left off')}</small><b>${lt(k.nombre)}</b></span>`;}}
   // 3.2: si lo último que se abrió es de Estrellas o de Rosetas (con su resumen), se sigue allí
-  const R=resumenCol(),ICO=ICO_COL,ETQ={proyecto:tr('Empezar','Start'),trazar:tr('Trazar','Draw'),teselar:tr('Teselar','Tessellate'),papel:tr('Calcar','Transfer'),colorear:tr('Pintar','Paint'),obra:tr('Terminar','Finish')};
+  // 8.1 · Los nombres de ahora: «Repetir la pieza» (antes «Teselar») y, con las pantallas sencillas, «Pasar al papel» (calcando o con la Cricut, que antes salía sin nombre)
+  const senc=(()=>{try{return (window.MOSAICOS_VISTA||localStorage.getItem('mosaicos-vista'))!=='completa'}catch(e){return true}})(),pap=senc?tr('Pasar al papel','Move to paper'):tr('Calcar','Transfer');
+  const R=resumenCol(),ICO=ICO_COL,ETQ={proyecto:tr('Empezar','Start'),trazar:tr('Trazar','Draw'),teselar:tr('Repetir la pieza','Repeat the tile'),papel:pap,cricut:senc?pap:'Cricut',colorear:tr('Pintar','Paint'),obra:tr('Terminar','Finish')};
   const otra=R.ultimo&&ICO[R.ultimo.pag]&&R.ultimo.t>(store.get(ULT+'-t',0)||0)?R.ultimo:null;
   if(otra)html=`<img src="${ICO[otra.pag]}" alt="" width="44" height="44" class="seguir-ic"><span><small>${tr('Seguir donde lo dejaste','Continue where you left off')} · ${otra.coleccion}</small><b>${otra.nombre} · ${ETQ[otra.etapa]||''}</b></span>`;
   return {html,href:otra?otra.pag+otra.h:'#'+u};}
@@ -5461,7 +5481,12 @@ const abrirGlo=()=>{pintarGlosario($('glo-buscar').value);window.abrirDlg('dlg-g
 $('btn-glosario').onclick=abrirGlo;$('glo-aprender').onclick=abrirGlo;
 if(EN)$('glo-buscar').placeholder='Search…';
 $('glo-buscar').addEventListener('input',e=>pintarGlosario(e.target.value));
-['glo-x','glo-cerrar'].forEach(id=>$(id).onclick=()=>window.cerrarDlg('dlg-glosario'));
+// 8.1 · Si se llegó desde un dibujo («Más» › Glosario, que deja apuntado a dónde volver), el botón dice «‹ Volver a …» y cerrar el glosario lleva de vuelta
+let GLO_VUELVE=null;const GLO_LISTO=$('glo-cerrar').textContent;
+function gloVuelve(){GLO_VUELVE=null;try{const v=JSON.parse(sessionStorage.getItem('mosaicos-vuelve')||'null');sessionStorage.removeItem('mosaicos-vuelve');
+  if(v&&typeof v.h==='string'&&/^(alicatados|estrellas|rosetas)\.html#e\/[\w-]+\/\w+$/.test(v.h))GLO_VUELVE={h:v.h,n:String(v.n||'').slice(0,60)};}catch(e){}
+  $('glo-cerrar').textContent=GLO_VUELVE?'‹ '+tr('Volver a ','Back to ')+(GLO_VUELVE.n||tr('tu dibujo','your drawing')):GLO_LISTO;}
+['glo-x','glo-cerrar'].forEach(id=>$(id).onclick=()=>{if(GLO_VUELVE){const u=GLO_VUELVE.h;GLO_VUELVE=null;location.href=u;return;}window.cerrarDlg('dlg-glosario');});
 // ---- Rutas
 function ruta(){if (/^#lugares(?:\?|$)/.test(location.hash)) return lugares();
   let h=decodeURIComponent(location.hash.slice(1));
@@ -5469,7 +5494,7 @@ function ruta(){if (/^#lugares(?:\?|$)/.test(location.hash)) return lugares();
   if(!h&&q&&PATS[q]){location.replace('#a/'+q+'/trazado');return;}
   if(h==='trazado'||h==='colorear'){location.replace('#a/'+PAT.id+'/'+h);return;}
   if(!h||h==='inicio')return inicio();
-  if(h==='glosario'){inicio();setTimeout(abrirGlo,60);return;} // 3.5: enlace al glosario desde Estrellas y Rosetas
+  if(h==='glosario'){inicio();gloVuelve();setTimeout(abrirGlo,60);return;} // 3.5: enlace al glosario desde Estrellas y Rosetas
   if(h==='aprende')return aprende();if(h==='herramientas')return herramientas();
   if(h==='aprender')return aprender();if(h==='alicatados')return alicatados('alcazar');if(h==='alhambra')return alicatados('alhambra');if(h==='mis')return mis();if(h==='utilidades')return utilidades();if(h==='cricut')return cricut();if(h==='recorrido')return recorrido();if(h==='familias')return familias();if(h==='buscar')return buscar();if(h==='saber')return saber();if(h==='matematicas')return matematicas();
   let m=h.match(/^c\/([\w-]+)$/);if(m)return construccion(m[1]);
@@ -5930,6 +5955,13 @@ const NOV=(function(){
     // el idioma se aplica al cargar: se recarga la página (el coloreado y el trazado ya están guardados)
     if(g.dataset.op==='idioma'&&antes!==b.dataset.val)setTimeout(()=>location.reload(),150);}));
   aplicarPref();
+  // 8.1 · «Pantallas de los patrones» (sencillas o completas), también aquí: en la 8.0 solo salía en los Ajustes de Estrellas, de Rosetas y de dentro de un patrón
+  {const g=q('#dlg-ajustes .grupo');if(g&&!q('#v8-op')){const senc=(()=>{try{return (window.MOSAICOS_VISTA||localStorage.getItem('mosaicos-vista'))!=='completa'}catch(e){return true}})();
+    g.insertAdjacentHTML('beforeend',`<p style="margin-top:10px" id="v8-op-l">${tr('Pantallas de los patrones','Pattern screens')}</p><div class="ops" id="v8-op" role="group" aria-labelledby="v8-op-l"><button type="button" data-vista="sencilla" class="${senc?'on':''}" aria-pressed="${senc}">${tr('Sencillas','Simple')}</button><button type="button" data-vista="completa" class="${senc?'':'on'}" aria-pressed="${!senc}">${tr('Completas','Full')}</button></div>
+      <p class="muted" style="margin:6px 0 0">${tr('Sencillas: cuatro pasos y lo demás en «Más». Completas: todas las etapas y pestañas a la vista, como hasta la versión 7.3. No cambia nada de lo guardado.','Simple: four steps and the rest in “More”. Full: every stage and tab in view, as up to version 7.3. Nothing you saved changes.')}</p>`);
+    q('#v8-op').onclick=e=>{const b=e.target.closest('[data-vista]');if(!b||(b.dataset.vista==='sencilla')===senc)return;
+      try{if(b.dataset.vista==='completa')localStorage.setItem('mosaicos-vista','completa');else localStorage.removeItem('mosaicos-vista')}catch(x){}
+      location.reload();};}}
   // ---- Ventanas ----
   let foco=null;
   window.abrirDlg=id=>abrir(id);window.cerrarDlg=id=>cerrar(id);

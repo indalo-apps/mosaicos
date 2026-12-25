@@ -204,8 +204,11 @@
       $('porque').hidden = !pq; $('porque').open = false; $('porque-txt').textContent = pq;
       $('comprueba').hidden = !ck.length; $('comprueba').innerHTML = ck.length ? '<p class="ok-t"><b>✓ Comprueba antes de seguir</b></p><ul>' + ck.map(t => `<li>${t}</li>`).join('') + '</ul>' : '';
       $('ant').disabled = pos === 0;
-      $('sig').textContent = objetivo ? 'Empezar ›' : fin ? (sl ? 'Siguiente: calcar ›' : 'Siguiente: repetir la pieza ›') : 'Siguiente ›';
+      // 8.1 · Con las pantallas sencillas: el botón verde no se llama como el paso 1 («Empezar») y el último paso lleva a «Pasar al papel»
+      $('sig').textContent = objetivo ? (SENC ? tx('Ver el paso 1 ›', 'See step 1 ›') : 'Empezar ›') : fin ? (SENC ? tx('Siguiente: Pasar al papel ›', 'Next: Move to paper ›') : sl ? 'Siguiente: calcar ›' : 'Siguiente: repetir la pieza ›') : 'Siguiente ›';
+      if (SENC && objetivo) { const pt = $('paso-txt'); pt.textContent = pt.textContent.replace('pulsa «Empezar».', 'pulsa «Ver el paso 1».'); }
       $('fila-lapiz').hidden = !(fin || finLineas) || !!mc; $('fila-hecho').hidden = !fin;
+      if (SENC) sencRepNota(pat, fin && !sl && !mc);
       // Medidas en cm de este paso, para el papel y el tamaño de pieza elegidos en «Empezar»
       const m = mc ? '' : tarjetaMedidas(pat, pos - 1);
       $('med-paso').hidden = !m; $('med-paso').innerHTML = m;
@@ -221,7 +224,7 @@
           EST.pestPapel = 'plantilla';
           guardar();
         }
-        location.replace('#e/' + pat.id + (suelto(pat) ? '/papel' : '/teselar')); return;
+        location.replace('#e/' + pat.id + '/' + (SENC ? sencDestino(pat, 'papel') : suelto(pat) ? 'papel' : 'teselar')); return;
       }
       const n = Math.max(0, Math.min(NT(), pos + d)); if (n === pos) return; pos = n; lin = d < 0 ? 1e9 : 0; pintar(d > 0);
       verTexto(foco);
@@ -455,7 +458,7 @@
               <li>Empieza por la pieza del centro y ve hacia fuera: así el error no se acumula en un lado.</li>
               ${MD.minimo ? '<li>Con el módulo es igual, pero girando el papel vegetal alrededor de la cruz del centro (sujeto con un alfiler) o dándole la vuelta, como en «Cómo se forma».</li>' : ''}
             </ol>
-            <p class="muted" style="margin-bottom:0">Las plantillas del módulo y del mosaico, con las marcas para calcar, están en «Calcar».</p>
+            <p class="muted" style="margin-bottom:0">${SENC ? tx('Las plantillas del módulo y del mosaico, con las marcas para calcar, están en «Pasar al papel», en «Más» › «Plantilla».', 'The templates of the module and the mosaic, with the tracing marks, are in «Move to paper», in «More» › «Template».') : 'Las plantillas del módulo y del mosaico, con las marcas para calcar, están en «Calcar».'}</p>
           </section>
         </div>
       </div>`;

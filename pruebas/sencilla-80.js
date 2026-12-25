@@ -145,7 +145,7 @@ const URL0 = (process.env.BASE || 'http://127.0.0.1:8080/'); let mal = 0; const 
   await p.ir('alicatados.html#e/zaguan/proyecto'); await p.click('#plan [data-v="obra"]'); await p.waitForTimeout(1000);
   ok((await pasos(p)).join(' · ') === 'Empezar · Trazar · Pasar al papel · Pintar', 'Con marco: los mismos cuatro pasos');
   { await abrirMas(p); const F = await masFilas(p); await p.keyboard.press('Escape');
-    ok(['Medidas', 'Verla', 'Imprimir y versiones', 'Material', 'Verla colgada', 'Exponer', 'Exportar'].every(x => F.some(f => f === x)), 'Con marco, «Más» lleva las pestañas de Empezar y las cuatro de Enmarcar · ' + F.join(' · ')); }
+    ok(['Medidas', 'Prueba de valores', 'Imprimir y versiones', 'Material', 'Verla colgada', 'Exponer', 'Exportar'].every(x => F.some(f => f === x)),   /* 8.1: «Verla» de Empezar se llama aquí «Prueba de valores» (se confundía con «Verla colgada») */ 'Con marco, «Más» lleva las pestañas de Empezar y las cuatro de Enmarcar · ' + F.join(' · ')); }
   for (const [fila, panel] of [['Material', 'pp-camino'], ['Exponer', 'pp-exponer'], ['Exportar', 'pp-exportar']]) {
     await p.ir('alicatados.html#e/zaguan/trazar'); await tocarMas(p, fila);
     ok(/\/obra$/.test(await hash(p)) && (await visibles(p, '.pp-panel')).join() === panel && (await p.innerText('#v8-fuera-t')) === 'Enmarcar · ' + fila, `Enmarcar › ${fila}: desde «Más»`);

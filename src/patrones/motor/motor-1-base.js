@@ -565,7 +565,8 @@
   function enPaso(v, cuenta) { document.documentElement.classList.toggle('tz-en-paso', !!v); const n = $('nav-n'); if (n) n.textContent = v ? cuenta : ''; }
   function verEstrella(pat, etapa) {
     enPaso(false); barraCol(false); if (etapa !== 'colorear') coPintar = null;
-    if (caminoObra1) { caminoObra1 = false; if (!planObra(pat)) ponerPlan(pat, 'obra'); }
+    if (caminoObra1) { caminoObra1 = false; if (!planObra(pat)) ponerPlan(pat, 'obra');
+      if (SENC && etapa === 'obra') { etapa = 'proyecto'; try { history.replaceState(null, '', '#e/' + pat.id + '/proyecto'); } catch (e) { } } }   // 8.1: con las pantallas sencillas, «Mi primera obra» empieza por el primer paso (Enmarcar ya no es un paso)
     // 3.16: la flecha lleva a la colección del dibujo (en los alicatados, a la de Mosaicos: Alcázar o Alhambra), como en Trazar
     let desdeRecorrido = false; try { desdeRecorrido = COL.deMosaicos && sessionStorage.getItem('mosaicos-recorrido') === pat.id; } catch (e) { }
     const mapa = origenMapa(pat.id);
@@ -652,15 +653,15 @@
   };
   // 3.88 · Qué se exporta en cada etapa, con un botón que abre su pestaña Exportar (Tu papel no sale: lo suyo está también en Calcar u Obra)
   const MAPA_EXP = [
-    ['papel', 'pestPapel', ['Calcar', 'Transfer'], ['Plantilla a tamaño real (PDF) y corte láser (SVG)', 'Full-size template (PDF) and laser cutting (SVG)'], 'plantilla'],
-    ['cricut', 'pestCricut', ['Cricut', 'Cricut'], ['El SVG para Design Space, la prueba de escala y el marcapáginas calado', 'The SVG for Design Space, the scale test and the cut-out bookmark'], 'cricut'],
-    ['colorear', 'pestPintar', ['Pintar', 'Paint'], ['Imagen con tus colores (PNG o JPG), en «Afinar»', 'Image in your colours (PNG or JPG), in «Fine-tune»'], 'mas'],
+    ['papel', 'pestPapel', SENC ? ['Pasar al papel · Plantilla', 'Move to paper · Template'] : ['Calcar', 'Transfer'], ['Plantilla a tamaño real (PDF) y corte láser (SVG)', 'Full-size template (PDF) and laser cutting (SVG)'], 'plantilla'],
+    ['cricut', 'pestCricut', SENC ? ['Pasar al papel · Con la Cricut', 'Move to paper · With the Cricut'] : ['Cricut', 'Cricut'], ['El SVG para Design Space, la prueba de escala y el marcapáginas calado', 'The SVG for Design Space, the scale test and the cut-out bookmark'], 'cricut'],
+    ['colorear', 'pestPintar', SENC ? ['Pintar · Afinar', 'Paint · Fine-tune'] : ['Pintar', 'Paint'], SENC ? ['Imagen con tus colores (PNG o JPG)', 'Image in your colours (PNG or JPG)'] : ['Imagen con tus colores (PNG o JPG), en «Afinar»', 'Image in your colours (PNG or JPG), in «Fine-tune»'], 'mas'],
     ['obra', 'pestObra', ['Terminar o Enmarcar', 'Finish or Frame'], ['Plantilla de la obra y obra terminada (PDF), imagen (PNG o JPG), cartela y ficha (PDF), paquete para vender en Etsy (ZIP), certificado, estarcido y vídeo', 'Artwork template and finished work (PDF), image (PNG or JPG), label and sheet (PDF), pack to sell on Etsy (ZIP), certificate, stencils and video']]];
   function mapaExportar(pat, etapa) {
     const pn = $('pp-exportar'); if (!pn || pn.querySelector('#exp-mapa')) return;
     const L = MAPA_EXP.filter(([k]) => k !== etapa);
-    { const a = MAPA_EXP.find(([k]) => k === etapa); if (a) pn.insertAdjacentHTML('afterbegin', `<p class="exp-aqui">${tx('Desde aquí', 'From here')}: ${esc(tx(...a[3]))}. <a href="#exp-mapa">${tx('Lo demás, en otras etapas ↓', 'The rest, in other stages ↓')}</a></p>`); }
-    pn.insertAdjacentHTML('beforeend', `<section class="tarj" id="exp-mapa"><h2 style="margin-top:0">${tx('Exportar desde otras etapas', 'Export from other stages')}</h2>
+    { const a = MAPA_EXP.find(([k]) => k === etapa); if (a) pn.insertAdjacentHTML('afterbegin', `<p class="exp-aqui">${tx('Desde aquí', 'From here')}: ${esc(tx(...a[3]))}. <a href="#exp-mapa">${SENC ? tx('Lo demás, en otros pasos ↓', 'The rest, in other steps ↓') : tx('Lo demás, en otras etapas ↓', 'The rest, in other stages ↓')}</a></p>`); }
+    pn.insertAdjacentHTML('beforeend', `<section class="tarj" id="exp-mapa"><h2 style="margin-top:0">${SENC ? tx('Exportar desde otros pasos', 'Export from other steps') : tx('Exportar desde otras etapas', 'Export from other stages')}</h2>
             <ul class="exp-mapa">${L.map(([k, , n, q]) => `<li><button type="button" data-exp="${k}"><b>${tx(...n)} ›</b><span>${tx(...q)}</span></button></li>`).join('')}</ul></section>`);
     pn.querySelectorAll('[data-exp]').forEach(b => b.onclick = () => {
       const [k, clave, , , pest] = MAPA_EXP.find(x => x[0] === b.dataset.exp); EST[clave] = pest || 'exportar'; guardar();
@@ -727,6 +728,7 @@
   }
   // 3.17 · Tarjetas que se pliegan (Calcar y Pintar eran de 6 a 8 pantallas): se abren al tocar el título y se recuerda
   const PLEGAR = { teselar: ['Por qué así', 'Why this way', 'Repetir con papel vegetal', 'Repeating with tracing paper'], proyecto: ['Tu hoja de acuarela', 'Your watercolour sheet', 'Formato y composición', 'Format and composition', 'Banda para rotular', 'Lettering band', 'Medidas de control', 'Control measurements', 'Empezar de cero', 'Start from scratch'], papel: ['Marcapáginas calado', 'Compara tu dibujo'], colorear: ['Al pintar con acuarela', 'When painting with watercolour', 'Aspecto de zellige', 'Zellige look', 'El oro', 'Gold'], obra: ['Paquete para vender (Etsy)', 'Pack to sell (Etsy)', 'Certificado de autenticidad', 'Certificate of authenticity', 'Plantillas de estarcido por colores', 'Stencils by colour', 'Vídeo de cómo se dibuja', 'Video of how it is drawn', 'Formato y composición', 'Format and composition', 'Dónde se corta el patrón', 'Where the pattern is cut', 'El marco', 'The border', 'Banda para rotular', 'Lettering band', 'Acabar y exponer', 'Cartela de la obra', 'Artwork label'], '*': ['Tu dibujo en fotos'] };
+  if (SENC) PLEGAR.papel.push('Las líneas bajo la acuarela', 'The lines under the watercolour', 'Orden para calcar', 'Order for tracing');   // 8.1: «Lo calco» era la pantalla más larga (2,8 pantallas en el iPad)
   function plegar(etapa) {
     const tit = [...(PLEGAR[etapa] || []), ...PLEGAR['*']], ab = EST.abiertas || (EST.abiertas = {});
     $('etapa').querySelectorAll('section.tarj').forEach(sec => {

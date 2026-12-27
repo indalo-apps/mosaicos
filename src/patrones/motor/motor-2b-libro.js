@@ -109,7 +109,7 @@
     const num = (v, d = 1) => (Math.round(v * 10 ** d) / 10 ** d).toLocaleString(EN ? 'en' : 'es', { minimumFractionDigits: 0, maximumFractionDigits: d });
     const cmTxt = c => { const q = Math.abs(c * 20 - Math.round(c * 20)) < 1e-6 && Math.abs(c * 10 - Math.round(c * 10)) > 1e-6; return num(c, q ? 2 : 1) + ' cm'; };
     const papelX = () => { try { const X = (JSON.parse(localStorage.getItem('mosaicos-papel-trazar') || '{}'))[pat.id]; return X && X.k > 0 ? X : null; } catch (e) { return null; } };
-    const descX = X => (X.p === 'medida' ? tr(`papel de ${num(X.w)} × ${num(X.h)} cm`, `${num(X.w)} × ${num(X.h)} cm paper`) : `${X.p} ${X.o === 'h' ? tr('horizontal', 'landscape') : tr('vertical', 'portrait')}`) + ' · ' + (Math.abs(X.l[0] - X.l[1]) < 0.01 ? tr(`pieza de ${num(X.l[0], 1)} cm de lado`, `${num(X.l[0], 1)} cm tile`) : tr(`pieza de ${num(X.l[0], 1)} × ${num(X.l[1], 1)} cm`, `${num(X.l[0], 1)} × ${num(X.l[1], 1)} cm tile`));
+    const descX = X => (X.p === 'medida' ? tr(`papel de ${num(X.w)} × ${num(X.h)} cm`, `${num(X.w)} × ${num(X.h)} cm paper`) : `${X.p} ${X.o === 'h' ? tr('horizontal', 'landscape') : tr('vertical', 'portrait')}`) + ' · ' + (Math.abs(X.l[0] - X.l[1]) < 0.01 ? tr(`pieza de ${num(+X.l[0].toFixed(1))} cm de lado`, `${num(+X.l[0].toFixed(1))} cm tile`) : tr(`pieza de ${num(+X.l[0].toFixed(1))} × ${num(+X.l[1].toFixed(1))} cm`, `${num(+X.l[0].toFixed(1))} × ${num(+X.l[1].toFixed(1))} cm tile`));
     function medidasPaso() {
       const el = $('med-paso'), X = papelX(), ir = `<p class="mp-mas"><button type="button" class="enlace" id="mp-cambiar">${X ? tr('Cambiar en «Empezar»', 'Change it in «Start»') : tr('Elegir el papel en «Empezar»', 'Choose the paper in «Start»')}</button></p>`;
       // 5.5 · Sin papel elegido, una sola línea (antes, título, párrafo y enlace: unos 150 px debajo de cada paso)
@@ -120,7 +120,11 @@
         let L = propio ? propio.map(([a, b, v]) => [tr(a, b), cmv(v)]) : pos === 0 ? base : base.slice(0, 1);
         if (pos === 0 && X.w && X.h) L = L.concat([[X.cx != null ? tr('La primera pieza de tu obra', 'The first piece of your artwork') : tr('La pieza del centro, en el centro de tu hoja', 'The middle piece, in the middle of your sheet'), tr(`${cmTxt(+(X.cx != null ? X.cx : X.w / 2).toFixed(1))} del borde izquierdo · ${cmTxt(+(X.cy != null ? X.cy : X.h / 2).toFixed(1))} del de arriba`, `${cmTxt(+(X.cx != null ? X.cx : X.w / 2).toFixed(1))} from the left edge · ${cmTxt(+(X.cy != null ? X.cy : X.h / 2).toFixed(1))} from the top`)]]);
         if (pos > 0 && !propio) { const M = P.modulo, A = M && M.tipo === 'hex' ? [2 * M.R * Math.sqrt(3) / 2, 0] : M ? [M.m, 0] : [P.W, 0], B = M && M.tipo === 'hex' ? [M.R * Math.sqrt(3) / 2, 1.5 * M.R] : M ? [0, M.m] : [0, P.H], a = Math.hypot(...A) * X.k, b = Math.hypot(...B) * X.k;
-          L = L.concat([[tr('Cada módulo', 'Each module'), Math.abs(a - b) < 0.005 ? tr(`${cmTxt(a)} de lado`, `${cmTxt(a)} per side`) : `${cmTxt(a).replace(' cm', '')} × ${cmTxt(b)}`]]); }
+          L = L.concat([M && M.tipo === 'hex' ? [tr('De un centro al siguiente', 'From one centre to the next'), tr(`${cmTxt(a)}, en seis direcciones (cada 60°)`, `${cmTxt(a)}, in six directions (every 60°)`)]
+            : [tr('De un centro al siguiente', 'From one centre to the next'), Math.abs(a - b) < 0.005 ? tr(`${cmTxt(a)}, a los lados y arriba y abajo`, `${cmTxt(a)}, sideways and up and down`) : tr(`${cmTxt(a)} a los lados y ${cmTxt(b)} arriba y abajo`, `${cmTxt(a)} sideways and ${cmTxt(b)} up and down`)]]);
+          // 8.2 · El módulo (lo del libro) y la pieza (lo que se repite en tu papel) no siempre son lo mismo: aquí se dice
+          const am = M && M.tipo === 'hex' ? 1.5 * Math.sqrt(3) * M.R * M.R : M ? M.m * M.m : 0, nm = am ? X.l[0] * X.l[1] / (am * X.k * X.k) : 0;
+          if (nm > 1.5 && Math.abs(nm - Math.round(nm)) < 0.03 && /m[óo]dul/i.test(PS[pos - 1].h + PS[pos - 1].t)) L.push([tr('La pieza de tu papel', 'The tile on your paper'), tr(`${Math.round(nm)} módulos`, `${Math.round(nm)} modules`)]); }
         el.innerHTML = `<h3 style="margin-top:0">${tr('Tu papel', 'Your paper')} <span class="muted">· ${esc(descX(X))}</span></h3><ul>` + L.map(([t, v]) => `<li>${t}: <b>${v}</b></li>`).join('') + '</ul>' + ir;
       }
       el.hidden = false;
@@ -155,7 +159,7 @@
       tinta = false; $('tinta-panel').hidden = true; $('tinta-on').setAttribute('aria-pressed', 'false');
       const obj = pos === 0, s = obj ? null : PS[pos - 1], fin = pos === N;
       const h = obj ? tr('El objetivo', 'The goal') : s.h;
-      const t = obj ? (vistaObj === 'modulo' ? tr('Este es el módulo: la pieza mínima que se repite (su contorno va a rayas). Dibujando solo esta pieza y repitiéndola, sale todo el mosaico. Pulsa «Empezar» para ver el primer paso.', 'This is the module: the smallest piece that repeats (its outline is dashed). Draw only this piece and repeat it, and the whole tiling appears. Tap “Start” to see the first step.')
+      const t = obj ? (vistaObj === 'modulo' ? tr('Este es el módulo: la parte más pequeña que se repite (su contorno va a rayas). Dibujando solo esta parte y repitiéndola, sale todo el mosaico. Pulsa «Empezar» para ver el primer paso.', 'This is the module: the smallest part that repeats (its outline is dashed). Draw only this part and repeat it, and the whole tiling appears. Tap “Start” to see the first step.')
         : tr(`Este es el mosaico que vas a dibujar, con los colores ${P.coleccion === 'alhambra' ? 'de la Alhambra' : 'del Alcázar'}. Pulsa «Empezar» para ver el primer paso. Puedes dibujarlo en un borrador, para calcarlo después, o directamente en la hoja buena.`, `This is the mosaic you are going to draw, in the ${P.coleccion === 'alhambra' ? 'Alhambra' : 'Alcázar'} colors. Tap “Start” to see the first step. You can draw it on a rough sheet, to transfer it later, or straight onto the good sheet.`)) : s.t;
       $('stepn').textContent = obj ? tr('Antes de empezar', 'Before you start') : tr(`Paso ${pos} de ${N}`, `Step ${pos} of ${N}`);
       enPaso(!obj, `${pos} ${tr('de', 'of')} ${N}`);   // 6.7: barra fija abajo en el iPhone
@@ -164,9 +168,9 @@
       const raiz = ponerDibujo(obj ? objetivoSvg() : pasoSvg(pos), anim);
       marcarPaso(raiz);
       // 7.1 · Línea a línea (no en la red de partida, que lleva «Cómo hacer la red»)
-      const red = pos === 1 ? redHTML(pat, P, metB) : '', L = obj || red ? [] : lineasLibro(raiz), porLinea = !!(L.length && EST.lineaALinea);
+      const X = papelX(), red = pos === 1 ? redHTML(pat, P, metB) : '', L = obj || red ? [] : lineasLibro(raiz), porLinea = !!(L.length && EST.lineaALinea);
       nL = L.length; lin = porLinea ? Math.min(lin, nL - 1) : 0; if (porLinea) verLineaLibro(raiz, L, lin);
-      ponerLL(nL, lin, ''); if (porLinea) enPaso(true, tr(`Línea ${lin + 1} de ${nL}`, `Line ${lin + 1} of ${nL}`)); $('red-sitio').innerHTML = red;
+      ponerLL(nL, lin, porLinea ? descLineaLibro(raiz, L[lin], X ? X.k : 0) : ''); if (porLinea) enPaso(true, tr(`Línea ${lin + 1} de ${nL}`, `Line ${lin + 1} of ${nL}`)); $('red-sitio').innerHTML = red;
       if (porLinea) $('stepn').textContent += tr(` · línea ${lin + 1} de ${nL}`, ` · line ${lin + 1} of ${nL}`);
       caja.setAttribute('aria-label', obj ? h : tr(`Dibujo del paso ${pos}: ${h}`, `Drawing for step ${pos}: ${h}`));
       $('vista-obj').hidden = !obj; $('vista-obj').querySelectorAll('[data-vo]').forEach(b => { b.classList.toggle('on', b.dataset.vo === vistaObj); b.setAttribute('aria-pressed', b.dataset.vo === vistaObj); });
@@ -178,7 +182,7 @@
       // 8.1 · Con las pantallas sencillas: el botón verde no se llama como el paso 1 («Empezar») y el último paso lleva a «Pasar al papel»
       $('sig').textContent = obj ? (SENC ? tr('Ver el paso 1 ›', 'See step 1 ›') : tr('Empezar ›', 'Start ›')) : fin ? (SENC ? tr('Siguiente: Pasar al papel ›', 'Next: Move to paper ›') : tr('Siguiente: repetir la pieza ›', 'Next: repeat the tile ›')) : tr('Siguiente ›', 'Next ›');
       $('fila-hecho').hidden = !fin;
-      if (SENC) sencRepNota(pat, fin);
+      if (SENC) { sencRepNota(pat, fin); sencUltimo(fin); }
       comprobar(); medidasPaso();
       // 6.7 · Ya no se marca solo al llegar al último paso
       if (metB) st.pasoB = pos; else st.paso = pos; guardar();
@@ -198,7 +202,7 @@
     }));
     const ir = (n, foco, directo) => {
       if (!directo && !tinta && EST.lineaALinea && nL && Math.abs(n - pos) === 1 && lin + n - pos >= 0 && lin + n - pos < nL) { lin += n - pos; pintar(false); return; }
-      if (n > N) { location.replace('#e/' + pat.id + '/' + (SENC ? sencDestino(pat, 'papel') : 'teselar')); return; }
+      if (n > N) { if (SENC) sencHecho(pat, 'trazar', true); location.replace('#e/' + pat.id + '/' + (SENC ? sencDestino(pat, 'papel') : 'teselar')); return; }
       n = Math.max(0, Math.min(N, n)); if (n === pos && !tinta) return; const adelante = n > pos; pos = n; lin = adelante || directo ? 0 : 1e9; pintar(adelante); verTexto(foco);
     };
     $('ant').onclick = () => ir(pos - 1); $('sig').onclick = () => ir(pos + 1);
@@ -208,5 +212,5 @@
     lz.addEventListener('touchend', e => { if (x0 == null || lz.classList.contains('ampliado')) return; const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0; x0 = null; if (Math.abs(dx) > 50 && Math.abs(dx) > 1.5 * Math.abs(dy)) ir(pos + (dx < 0 ? 1 : -1)); }, { passive: true });
     teclas = e => { if (pantalla !== 'trazar' || document.querySelector('.dlg:not([hidden])') || (document.activeElement && document.activeElement.closest && document.activeElement.closest('[role=tablist]')) || /INPUT|SELECT|TEXTAREA/.test((document.activeElement || {}).tagName)) return; if (e.key === 'ArrowRight') { ir(pos + 1); e.preventDefault(); } else if (e.key === 'ArrowLeft') { ir(pos - 1); e.preventDefault(); } };
     pintar(false);
-    TALLER_TZ.enlazar({ dibujo: () => caja, titulo: () => $('steph'), cuenta: () => $('stepn'), ant: () => $('ant'), sig: () => $('sig') });   // 5.5
+    TALLER_TZ.enlazar({ dibujo: () => caja, titulo: () => $('steph'), cuenta: () => $('stepn'), texto: () => $('stept'), ant: () => $('ant'), sig: () => $('sig') });   // 5.5
   }

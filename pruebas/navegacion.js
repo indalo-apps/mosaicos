@@ -33,7 +33,7 @@ let mal = 0; const ok = (c, t) => { console.log((c ? '✓ ' : '✗ ') + t); if (
   ok(/A4 vertical · pieza de 6 × 12 cm/.test(m0) && /6,0 cm · lado largo 12,0 cm/.test(pieza), 'Trazar resume Tu papel: ' + m0.split('\n')[0].slice(0, 60));
   ok(!(await p.$('#mpr-papel')), 'Trazar ya no repite la elección de papel');
   await p.click('#sig'); await p.waitForTimeout(300);
-  ok(/Cada módulo: 6 × 12 cm/.test(await p.evaluate(() => document.getElementById('med-paso').innerText)), 'el módulo de Trazar mide como la pieza de Tu papel');
+  ok(/De un centro al siguiente: 6 cm a los lados y 12 cm arriba y abajo/.test(await p.evaluate(() => document.getElementById('med-paso').innerText)), 'el módulo de Trazar mide como la pieza de Tu papel');
   ok(await p.evaluate(() => !!document.getElementById('dots-tit') && document.getElementById('dots').getAttribute('aria-labelledby') === 'dots-tit'), 'los pasos llevan su rótulo (no se confunden con las etapas)');
 
   // 3 · Cabecera de alicatados.html: vuelve a la colección de Mosaicos, con Inicio y Glosario

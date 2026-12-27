@@ -52,6 +52,7 @@
     { const o = $('pie-otro'); if (o) o.onclick = () => irParecido(pat); }   // 6.3 · la última etapa no se queda sin «Siguiente»
     nav.onclick = e => { const b = e.target.closest('[data-ir]'); if (!b) return;
       if (etapa === 'proyecto' && b.id === 'pie-sig') { s.hechoEt = s.hechoEt || {}; s.hechoEt.proyecto = 1; guardar(); }   // 7.3: «Empezar a trazar» deja Empezar hecha, se haya tocado algo o no
+      if (SENC && b.id === 'pie-sig') sencHecho(pat, etapa, true);   // 8.2: «Siguiente» deja hecho el paso (la casilla «Hecho» ya no se ve)
       const dest = sencDestino(pat, b.dataset.ir);
       history.replaceState(null, '', '#e/' + pat.id + '/' + dest); verEstrella(pat, dest); scrollTo(0, 0); const t = $('et-' + b.dataset.ir); if (t) t.focus({ preventScroll: true }); };
     $('pie-hecho').onchange = e => {
@@ -358,7 +359,8 @@
       d.querySelectorAll('[data-desc]').forEach(b => b.onclick = () => {
         const [et, clave, pest, sel] = JSON.parse(b.dataset.desc); d.remove();
         if (et === '*cuaderno') { cuaderno(pat); return; }
-        EST[clave] = pest; if (et === 'obra') EST.pestTerminar = pest; guardar();   // Terminar (una pieza) guarda su pestaña aparte history.replaceState(null, '', '#e/' + pat.id + '/' + et); verEstrella(pat, et);
+        EST[clave] = pest; if (et === 'obra') EST.pestTerminar = pest; guardar();   /* Terminar (una pieza) guarda su pestaña aparte */
+        history.replaceState(null, '', '#e/' + pat.id + '/' + et); verEstrella(pat, et);
         requestAnimationFrame(() => { const t = buscarDesc(sel); if (!t) return; const det = t.closest('details'); if (det) det.open = true;
           t.scrollIntoView({ block: 'center', behavior: REDUCIR.matches ? 'auto' : 'smooth' }); t.classList.add('desc-marca'); setTimeout(() => t.classList.remove('desc-marca'), 2600);
           const f = t.matches('button, a') ? t : t.querySelector('button, summary'); if (f) f.focus({ preventScroll: true }); });

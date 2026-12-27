@@ -1110,3 +1110,71 @@ html.v8 .pie-etapa:has(#pie-fin) .pie-hecho{display:none}
 /* Con marco, la barra de las doce tareas de la obra va dentro de la columna de los mandos (también con «Ya está en la hoja buena») */
 html.v8 .panel>.prog.ob-arriba{margin:0 0 12px}
 html.v8 .panel.v8-ya>.prog.ob-arriba{display:block!important}
+/* ===== 8.2 · Análisis de mejoras de la 8.1 ===== */
+/* «Siguiente» deja hecho el paso: la casilla «Hecho» del pie no se ve (se pone o se quita en «Más») */
+html.v8 .pie-etapa .pie-hecho,html.v8 #fila-hecho{display:none}
+html.v8 .pie-etapa{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+html.v8 .pie-etapa.sin-ant{grid-template-columns:minmax(0,1fr)}
+/* Trazar: mientras quedan pasos, el botón que sale de Trazar no va relleno; en el último, no hay dos botones iguales */
+html.v8.v8-quedan .pie-etapa:has(#pie-ant[data-ir="proyecto"]) #pie-sig{background:var(--btn,var(--card));color:var(--ink);border-color:var(--line);font-weight:600}
+@media (min-width:761px),(orientation:landscape){html.v8.v8-ultimo .cz-trazado .nav #sig{display:none}}
+/* Trazar con un paso abierto: el dibujo manda. Sin la ficha (como ya pasaba en el iPhone) y a todo el alto que queda */
+@media (min-width:761px){
+  html.v8.tz-en-paso main>.ficha{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:0;padding:0}
+  html.v8.tz-en-paso main .que-haces{display:none}
+  html.v8 .cz-trazado>.lienzo{padding-bottom:60px}
+}
+@media (min-width:761px) and (orientation:landscape) and (min-height:501px),(min-width:1101px) and (min-height:501px){
+  html.v8.tz-en-paso main .cz-trazado>.lienzo svg.dib,html.v8.tz-en-paso main .cz-libro #tzsvg svg{max-height:calc(100dvh - var(--cab,60px) - var(--v8-pie,66px) - 166px)}
+}
+@media (min-width:761px) and (max-width:1100px) and (orientation:portrait){
+  html.v8 main .cz-libro #tzsvg svg{max-height:min(52vh,760px);width:auto;max-width:100%;margin:0 auto}
+  html.v8.tz-en-paso main .cz-trazado>.lienzo.encogido svg,html.v8.tz-en-paso main .cz-trazado>.lienzo.encogido svg.dib{max-height:40vh!important}
+}
+.lienzo>.tz-taller-b.v8-tz{position:absolute;bottom:8px;left:8px;z-index:3;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border-radius:22px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-weight:600}
+@media (max-width:760px){.lienzo>.tz-taller-b.v8-tz{width:44px;padding:0;justify-content:center;border-radius:50%}.lienzo>.tz-taller-b.v8-tz span{display:none}}
+@media (orientation:landscape) and (max-height:500px){.lienzo>.tz-taller-b.v8-tz span{display:none}.lienzo>.tz-taller-b.v8-tz{width:44px;padding:0;justify-content:center}}
+/* Las medidas del paso, dentro del paso: primero la medida, en grande */
+.tarj .tarj.v8-med{display:flex;flex-direction:column;margin:12px 0;padding:10px 12px;border:1px solid var(--line);border-radius:var(--r-m,12px);background:var(--ayuda,var(--suave));box-shadow:none}
+.tarj .tarj.v8-med[hidden]{display:none}
+#med-paso.v8-med>ul{order:-1;margin:0 0 6px;padding:0;list-style:none;font-size:calc(17px * var(--esc,1))}
+.v8-med>ul>li{margin:2px 0}
+.v8-med>h3{margin:0;font:400 calc(15px * var(--esc,1))/1.35 "Alegreya Sans",system-ui,sans-serif;color:var(--muted)}
+.v8-med>h3 .muted{color:inherit}
+#med-paso.v8-med>p{margin:0}
+html.v8 .cz-trazado .dots-tit{margin-top:10px}
+/* Pantalla completa: la instrucción y la medida, debajo del dibujo */
+.taller-tz .tt-txt{grid-column:1/-1;max-width:70ch;margin:4px auto 0;padding:0 8px;text-align:center}
+.taller-tz .tt-txt p{margin:0;font-size:min(calc(17px * var(--esc,1)),21px);line-height:1.35}
+.taller-tz .tt-med{font-weight:700}
+.taller-tz .tt-inst:first-letter{text-transform:uppercase}
+@media (max-height:520px){.taller-tz .tt-txt p{font-size:15px;line-height:1.25}.taller-tz .tt-inst{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.taller-tz .tt-ayuda{display:none}}
+/* Empezar › Ajustar, por apartados */
+.v8-ap{border-top:1px solid var(--line)}
+.v8-ap>summary{min-height:48px;display:flex;align-items:center;justify-content:space-between;gap:8px;font-weight:600;cursor:pointer;list-style:none}
+.v8-ap>summary::-webkit-details-marker{display:none}
+.v8-ap>summary::after{content:"";flex:none;width:9px;height:9px;margin-right:4px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg)}
+.v8-ap[open]>summary::after{transform:rotate(-135deg)}
+.v8-ap>:not(summary){margin-bottom:12px}
+#v8-rep-t{margin:8px 0 0}
+/* Pintar: el nombre de los botones junto al dibujo, «Contraste» y el paso a la acuarela */
+.rd-t{display:none}
+@media (min-width:761px){
+  html.v8 .lienzo:has(>.sobre .con-t){padding-left:76px}
+  html.v8 .lienzo>.sobre{left:6px}
+  html.v8 .sobre .redondo.con-t{width:66px;height:auto;min-height:54px;padding:5px 2px 4px;border-radius:var(--r-m,12px);gap:1px}
+  html.v8 .sobre .con-t .rd-t{display:block;font:600 13px/1.1 "Alegreya Sans",system-ui,sans-serif}
+}
+.dib.v8-con{filter:grayscale(1) brightness(.62) contrast(5)}
+.v8-acu{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:56px;margin:0 0 14px;padding:8px 16px;text-align:left;border:1px solid var(--line);border-radius:var(--r-m,12px);background:var(--btn,var(--card));color:var(--ink);font:inherit;cursor:pointer}
+.v8-acu b,.v8-acu small{display:block}
+.v8-acu small{color:var(--muted);font-size:calc(14px * var(--esc,1))}
+/* Buscador: «Por familias» y «Mapa de lugares»; «Mis dibujos»: borrar */
+.bus-otras{margin:12px 0}
+.bus-otras[hidden]{display:none}
+@media (min-width:700px){.bus-otras{display:grid;grid-template-columns:1fr 1fr;gap:0 20px}}
+#lista-mis .lista-c>li{position:relative}
+#lista-mis .lista-c>li:has(>.mis-x)>a{padding-right:56px}
+.mis-x{position:absolute;right:6px;top:6px;min-width:44px;min-height:44px;padding:0 10px;border-radius:22px;border:1px solid transparent;background:var(--card);color:var(--ink)}
+.mis-aviso{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:0 0 12px;padding:10px 14px;border:1px solid var(--line);border-left:5px solid var(--ink);border-radius:var(--r-m,12px);background:var(--card)}
+.mis-aviso[hidden]{display:none}.mis-aviso p{margin:0;flex:1 1 220px}

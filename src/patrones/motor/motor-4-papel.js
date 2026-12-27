@@ -50,7 +50,7 @@
   // (k: cm por unidad del alicatado de Mosaicos; el adaptador pasa el periodo a lado mayor 2, factor pat.cinta.k)
   function enviarTrazar(pat, M) {
     if (!COL.deMosaicos || !pat.cinta || !M || !M.ok) return;
-    try { const K = 'mosaicos-papel-trazar', o = JSON.parse(localStorage.getItem(K) || '{}'), L = ladosPieza(pat).map(l => +(l * M.R).toFixed(2));
+    try { const K = 'mosaicos-papel-trazar', o = JSON.parse(localStorage.getItem(K) || '{}'), L = ladosPieza(pat).map(l => +(l * M.R).toFixed(4));   // 8.2: sin redondear antes (12,845 pasaba a 12,85 y Trazar decía 12,9 donde Empezar dice 12,8)
       const v = { k: +(M.R * pat.cinta.k).toFixed(5), p: M.P.p, o: M.P.o, w: +M.w.toFixed(1), h: +M.h.toFixed(1), l: [L[0], L[L.length - 1]] };
       if (M.obra) { v.cx = +M.cx.toFixed(1); v.cy = +M.cy.toFixed(1); }
       if (JSON.stringify(o[pat.id]) !== JSON.stringify(v)) { o[pat.id] = v; localStorage.setItem(K, JSON.stringify(o)); } } catch (e) { }

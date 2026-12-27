@@ -34,7 +34,8 @@
     if (!b) { const ancla = $('btn-ajustes'); if (ancla) { ancla.insertAdjacentHTML('afterend', `<button type="button" class="v8-mas" id="v8-mas" aria-haspopup="dialog">${SENC_ICO}<span>${tx('Más', 'More')}</span></button>`); b = $('v8-mas'); } }
     if (b) { b.hidden = false; b.onclick = () => sencMas(); }
     if (etapa === 'papel' || etapa === 'cricut') sencComo(pat, etapa);
-    if (etapa === 'proyecto') sencEmpezar();
+    if (etapa === 'proyecto') sencEmpezar(pat);
+    if (etapa === 'trazar') sencTrazar();
     { const f = $('pie-fin'), ph = $('pie-hecho'); if (f && ph) f.onclick = () => { ph.checked = !ph.checked; ph.dispatchEvent(new Event('change', { bubbles: true })); if (ph.checked) { sencTodoHecho(pat); sencFin(pat); } else { const a = $('v8-fin'); if (a) a.remove(); } }; }
     // 8.1 · Con marco, la barra «Tu obra: n de 12 tareas» va en la columna de los mandos: encima del dibujo le quitaba 60 px de alto
     { const pr = $('prog'), pn = sencPanel(); if (pr && pn && pr.classList.contains('ob-arriba') && pr.parentNode !== pn) pn.prepend(pr); }
@@ -65,10 +66,45 @@
   // ===== 8.1 · Arreglos de la auditoría de la 8.0 =====
   // «Terminado» deja hechos los cuatro pasos: quien llega hasta ahí con «Siguiente» (que no marca nada) veía «Dibujo terminado» aquí
   // y «2 de 4 · Sigue: Trazar» en «Mis dibujos». Al desmarcarlo solo se desmarca Pintar.
-  function sencTodoHecho(pat) {
-    const s = EST.p[pat.id] = EST.p[pat.id] || {}; s.hechoEt = s.hechoEt || {};
-    ['proyecto', 'trazar', 'papel'].forEach(k => { s.hechoEt[k] = 1; const b = $('et-' + k); if (b) { const n = b.querySelector('.n'); if (n) n.textContent = '✓'; b.classList.add('hecha'); } });
+  function sencTodoHecho(pat) { ['proyecto', 'trazar', 'papel'].forEach(k => sencHecho(pat, k, true)); }
+  // 8.2 · Un paso, hecho o sin hacer, en todos los sitios donde se apunta. Lo pone «Siguiente» al dejar el paso (antes solo Empezar se marcaba
+  // así y «Mis dibujos» decía «2 de 4 · Sigue: Trazar» tras recorrerlo todo); se quita, o se pone a mano, en «Más».
+  const sencPasoDe = k => k === 'teselar' ? 'trazar' : k === 'cricut' ? 'papel' : k;
+  function sencHecho(pat, k, v) {
+    k = sencPasoDe(k); if (!['proyecto', 'trazar', 'papel', 'colorear'].includes(k)) return;
+    const s = EST.p[pat.id] = EST.p[pat.id] || {}; s.hechoEt = s.hechoEt || {}; if (v) s.hechoEt[k] = 1; else delete s.hechoEt[k];
+    if (k === 'papel') { s.enPapel = !!v; if (!v) delete s.hechoEt.cricut; } if (k === 'trazar') { if (v) s.trazada = true; else delete s.trazada; }
+    if (COL.deMosaicos && (k === 'trazar' || k === 'papel')) try { const HK = 'mosaicos-hecho-v1', H = JSON.parse(localStorage.getItem(HK) || '{}') || {}, q = k === 'trazar' ? 't' : 'p'; H[pat.id] = H[pat.id] || {}; if (v) H[pat.id][q] = true; else delete H[pat.id][q]; localStorage.setItem(HK, JSON.stringify(H)); } catch (e) { }
     guardar();
+    const b = $('et-' + k), n = b && b.querySelector('.n'); if (b) { b.classList.toggle('hecha', !!v); if (n) n.textContent = v ? '✓' : numEtapa(listaEtapas(pat), k); }
+    const ph = $('pie-hecho'); if (ph && sencAhora && sencPasoDe(sencAhora.etapa) === k) ph.checked = !!v;
+  }
+  // Trazar: «Pantalla completa», junto al dibujo (estaba al final del texto, fuera de la vista) y las medidas del paso, dentro del paso
+  function sencTrazar() {
+    const b = $('tz-taller'), lz = $('lz'), m = $('med-paso'), ck = $('stepok') || $('comprueba');
+    if (b && lz) { b.classList.add('v8-tz'); b.setAttribute('aria-label', tx('Pantalla completa', 'Full screen')); const s = b.querySelector('svg'); b.innerHTML = (s ? s.outerHTML : '') + `<span>${tx('Pantalla completa', 'Full screen')}</span>`; lz.appendChild(b); }
+    if (m && ck) { m.classList.add('v8-med'); ck.before(m); }
+  }
+  // Mientras quedan pasos del trazado, el botón del pie (que sale de Trazar) no es verde: solo lo es «Siguiente ›». En el último, solo queda el del pie
+  function sencUltimo(fin) { document.documentElement.classList.toggle('v8-quedan', !fin); document.documentElement.classList.toggle('v8-ultimo', !!fin); if (sencAhora) requestAnimationFrame(sencMedir); }
+  // Pintar: el consejo de los primeros colores se va al cambiarlos; «Contraste», solo si los colores del dibujo son casi iguales de claros
+  function sencPintado(st) {
+    if (!SENC) return; const m = $('col-msg'); if (m && m.dataset.inicial && JSON.stringify(st.colores) !== st.colorAuto) { m.textContent = ''; delete m.dataset.inicial; }
+    const b = $('ver-con'), d = $('dib'); if (!b || !d) return;
+    const L = [...new Set(Object.values(st.colores || {}))].map(h => ACUARELA.claridad(h)), poco = L.length > 1 && Math.max(...L) - Math.min(...L) < 22;
+    b.hidden = !poco; if (!poco && b.getAttribute('aria-pressed') === 'true') { b.setAttribute('aria-pressed', 'false'); d.classList.remove('v8-con'); }
+  }
+  function sencPintar(st) {
+    // Los botones redondos, con su nombre (donde cabe)
+    for (const [id, t] of [['desh', tx('Deshacer', 'Undo')], ['ver-gris', tx('En grises', 'Greyscale')], ['ver-num', tx('Números', 'Numbers')]]) { const b = $(id); if (b && !b.querySelector('.rd-t')) { b.classList.add('con-t'); b.insertAdjacentHTML('beforeend', `<span class="rd-t" aria-hidden="true">${t}</span>`); } }
+    const n = $('ver-num');
+    if (n && !$('ver-con')) { n.insertAdjacentHTML('afterend', `<button type="button" class="redondo con-t" id="ver-con" aria-pressed="false" aria-label="${tx('Contraste: separar en la pantalla los tonos parecidos', 'Contrast: tell similar tones apart on the screen')}" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18 12 5l8 13Z"/><path d="M12 5v13h8Z" fill="currentColor"/></svg><span class="rd-t" aria-hidden="true">${tx('Contraste', 'Contrast')}</span></button>`);
+      $('ver-con').onclick = () => { const b = $('ver-con'), v = b.getAttribute('aria-pressed') !== 'true'; b.setAttribute('aria-pressed', String(v)); $('dib').classList.toggle('v8-con', v); anunciar(v ? tx('Con más contraste, solo en la pantalla: los colores no cambian.', 'More contrast, on the screen only: the colours do not change.') : tx('Contraste normal.', 'Normal contrast.')); }; }
+    // Lo de pintar de verdad, a la vista (estaba solo en «Más»)
+    const pal = $('paletas'), sec = pal && pal.closest('section.tarj');
+    if (sec && !$('v8-acu')) { sec.insertAdjacentHTML('beforebegin', `<button type="button" class="v8-acu" id="v8-acu"><span><b>${tx('Pintarlo con acuarela', 'Paint it in watercolour')}</b><small>${tx('Cuánta mezcla, qué pincel y en qué orden', 'How much mix, which brush and in what order')}</small></span><span aria-hidden="true">›</span></button>`);
+      $('v8-acu').onclick = () => { const x = $('pp-t-plan'); if (!x) return; x.click(); const v = $('v8-volver'); if (v) v.focus({ preventScroll: true }); scrollTo(0, 0); }; }
+    sencPintado(st);
   }
   // El último paso de Trazar lleva a «Pasar al papel»; «Repetir la pieza» (que está en «Más») se ofrece debajo, para quien dibujó una sola
   function sencRepNota(pat, ver) {
@@ -98,7 +134,11 @@
   document.addEventListener('click', e => {
     if (!SENC || !sencAhora || !e.composedPath().some(n => n.classList && n.classList.contains('lienzo'))) return;   /* composedPath: al pintar, el dibujo se rehace y la pieza tocada ya no cuelga de la página */
     setTimeout(() => { const b = $('bandeja'), pie = $('pie-etapa'); if (!b || b.hidden || !pie || getComputedStyle(pie).position !== 'sticky') return;
-      const lz = b.closest('.lienzo') || b, bajo = Math.max(b.getBoundingClientRect().bottom, lz.getBoundingClientRect().bottom) - (pie.getBoundingClientRect().top - 6);
+      const lz = b.closest('.lienzo') || b, S = $('dib');
+      // 8.2: con el aviso de la pieza de al lado la bandeja crece: si el dibujo y ella no caben entre la cabecera y el pie, el dibujo se encoge lo justo
+      { const cz = lz.parentElement, dos = cz && getComputedStyle(cz).gridTemplateColumns.split(' ').length > 1, top = parseFloat(getComputedStyle(lz).top) || 0, de = lz.offsetHeight - (pie.getBoundingClientRect().top - 6 - top);
+        if (dos && S && de > 0) { const h = S.getBoundingClientRect().height - de; if (h > 220) { document.documentElement.style.setProperty('--v8-libre', Math.floor(h) + 'px'); document.documentElement.classList.add('v8-libre'); } } }
+      const bajo = Math.max(b.getBoundingClientRect().bottom, lz.getBoundingClientRect().bottom) - (pie.getBoundingClientRect().top - 6);
       if (bajo > 0) scrollBy({ top: Math.ceil(bajo), behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); }, 30);
   });
 
@@ -124,10 +164,25 @@
   }
 
   // Empezar: los tamaños de la Cricut pasan a «Ajustar» (en el paso «Pasar al papel», la Cricut los vuelve a ofrecer si el papel no cabe)
-  function sencEmpezar() {
-    const aj = $('aj-emp'), l = $('pp-cri-l'), o = $('pp-cri'); if (!aj || !o || aj.contains(o)) return;
-    const d = document.createElement('div'); d.className = 'aj-g v8-cri'; if (l) d.appendChild(l); d.appendChild(o);
-    const su = aj.querySelector(':scope > summary'); if (su) su.after(d); else aj.prepend(d);
+  function sencEmpezar(pat) {
+    const aj = $('aj-emp'), l = $('pp-cri-l'), o = $('pp-cri');
+    if (aj && o && !aj.contains(o)) {
+      const d = document.createElement('div'); d.className = 'aj-g v8-cri'; if (l) d.appendChild(l); d.appendChild(o);
+      const su = aj.querySelector(':scope > summary'); if (su) su.after(d); else aj.prepend(d);
+    }
+    // 8.2 · A la vista, solo las repeticiones y «Llenar el papel», con una frase que dice en qué se diferencian. «Piezas a lo ancho» pasa a «Ajustar»
+    const caja = aj || $('aj-obra'), ra = $('rep-ancho'), rt = $('rep-tarj');
+    if (caja && ra && !caja.contains(ra)) { const su = caja.querySelector(':scope > summary'), d = document.createElement('div'); d.className = 'aj-g'; d.id = 'v8-ancho'; d.appendChild(ra); su.after(d); }
+    if (aj && rt && !$('v8-rep-t')) $('rep-ops').insertAdjacentHTML('afterend', `<p class="muted" id="v8-rep-t">${tx('«2 × 2» es un mosaico justo, con las piezas enteras y papel alrededor. «Llenar el papel» sigue hasta el margen y corta las piezas del borde.', '«2 × 2» is an exact mosaic, with whole tiles and paper around it. «Fill the sheet» goes on to the margin and cuts the tiles at the edge.')}</p>`);
+    // Alicatado o lazo es una decisión grande: a la vista cuando cambia el trazado (en los alicatados solo cambia la Cricut, y se queda en «Ajustar»)
+    const ac = $('acabado-emp'); if (ac && caja && caja.contains(ac) && pat.cintaTrazado) caja.before(ac);
+    // «Ajustar», por apartados: abierto medía más de tres pantallas
+    if (aj && !aj.querySelector('.v8-ap')) {
+      const G = [[tx('Alicatado o lazo', 'Tilework or interlace'), x => x.id === 'acabado-emp'], [tx('Papel y línea', 'Paper and line'), x => x.id === 'tinta-emp'], [tx('Tamaño de la pieza y margen', 'Tile size and margin'), x => x.id === 'v8-ancho' || !!x.querySelector('#pt, #pz, #pm') || x.matches('#pt, #pz')], [tx('Girar y bordes', 'Turn and edges'), x => !!x.querySelector('#pt-giro, #pt-bordes-f')], [tx('Tamaños para la Cricut', 'Sizes for the Cricut'), x => x.classList.contains('v8-cri')]];
+      for (const [t, f] of G) { const L = [...aj.children].filter(x => x.tagName !== 'SUMMARY' && !x.classList.contains('v8-ap') && f(x)); if (!L.length) continue;
+        const d = document.createElement('details'); d.className = 'v8-ap'; d.innerHTML = `<summary>${esc(t)}</summary>`; L.forEach(x => d.appendChild(x)); aj.appendChild(d); }
+      { const h = [...aj.children].find(x => x.tagName === 'SECTION'); if (h) aj.appendChild(h); }   // la hoja de acuarela (ya plegada), al final
+    }
   }
 
   // Al pulsar «Terminado»: el dibujo queda hecho, y se dice dónde está lo que antes era la etapa Terminar
@@ -143,14 +198,18 @@
 
   // «Más»: todo lo que no es lo principal del paso, en un solo sitio y con su nombre
   const SENC_NOM = { fotos: ['Fotos y diario de obras', 'Photos and work log'], ver: ['Verla colgada', 'See it on the wall'] };
+  // 8.2 · «Retocar», «Acuarela» y «Afinar» no decían qué hacen
+  const SENC_PES = { pincel: ['Retocar pieza a pieza', 'Touch up piece by piece'], plan: ['Acuarela: mezcla, pincel y orden', 'Watercolour: mix, brush and order'], mas: ['Afinar los colores y guardar la imagen', 'Fine-tune the colours and save the image'] };
   function sencMas() {
     if (!sencAhora) return; const { pat, etapa } = sencAhora;
     { const v = $('dlg-mas'); if (v) v.remove(); }
     const T = sencTabs(), act = T.find(x => x.getAttribute('aria-selected') === 'true'), G = [], F = [];
     const fila = (t, f) => { F.push(f); return `<li><button type="button" data-mas="${F.length - 1}"><span>${esc(t)}</span><span aria-hidden="true">›</span></button></li>`; };
     // 1 · De este paso: las otras pestañas de la etapa (y, en Trazar, «Repetir la pieza»)
-    { const L = T.filter(x => x !== act).map(x => fila(etapa === 'proyecto' && x.dataset.pp === 'ver' ? tx('Prueba de valores', 'Value check') : x.textContent, () => {   /* 8.1: con marco, «Verla» de Empezar se confundía con «Verla colgada» de Enmarcar */ x.click(); const v = $('v8-volver') || $('v8-mas'); if (v) v.focus({ preventScroll: true }); scrollTo(0, 0); }));
+    { const L = T.filter(x => x !== act).map(x => fila(etapa === 'proyecto' && x.dataset.pp === 'ver' ? tx('Prueba de valores', 'Value check') : SENC_PES[x.dataset.pp] && etapa === 'colorear' ? tx(...SENC_PES[x.dataset.pp]) : x.textContent, () => {   /* 8.1: con marco, «Verla» de Empezar se confundía con «Verla colgada» de Enmarcar */ x.click(); const v = $('v8-volver') || $('v8-mas'); if (v) v.focus({ preventScroll: true }); scrollTo(0, 0); }));
       if (etapa === 'trazar' && !suelto(pat)) L.push(fila(nombreEtapa('teselar', pat), () => { sencIr(pat, 'teselar'); const v = $('v8-volver'); if (v) v.focus({ preventScroll: true }); scrollTo(0, 0); }));
+      { const k = sencPasoDe(etapa), HE = etapasHechas(pat), ya = k === 'papel' ? HE.papel || HE.cricut : HE[k];   // 8.2: lo que hacía la casilla «Hecho» del pie
+        if (['proyecto', 'trazar', 'papel'].includes(k)) L.push(fila(ya ? tx('Quitar la marca de hecho', 'Remove the done mark') : tx('Marcar este paso como hecho', 'Mark this step as done'), () => { sencHecho(pat, k, !ya); anunciar(ya ? tx('Paso sin hacer.', 'Step not done.') : tx('Paso hecho.', 'Step done.')); const m = $('v8-mas'); if (m) m.focus(); })); }
       if (L.length) G.push([tx('De este paso', 'In this step') + ' · ' + nombrePaso(etapa === 'cricut' ? 'papel' : etapa === 'teselar' ? 'trazar' : etapa, pat), L]); }
     // 2 · Terminar o Enmarcar: sus pestañas, una a una
     if (etapa !== 'obra') { const D = PESTANAS[planObra(pat) ? 'obra' : 'obraPieza'];

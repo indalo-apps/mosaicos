@@ -202,7 +202,7 @@ const TERMINAR = (function () {
     const tam = r => r ? [ZH, ZW] : [ZW, ZH];
     const plan = (r, vw, vh) => { const [U, V] = tam(r), RU = r ? rectas(EJ, 'y', Z.y0).map(([v, l]) => [ZH - v, l]) : rectas(EJ, 'x', Z.x0), RV = r ? rectas(EJ, 'x', Z.x0) : rectas(EJ, 'y', Z.y0);
       const cu = cortes(U, Math.max(1, vw - SOLAPE), RU), cv = cortes(V, Math.max(1, vh - SOLAPE), RV); return { r, U, V, cu, cv, nu: cu.length - 1, nv: cv.length - 1 }; };
-    let P = null, cur = [0, 0], partes = Object.assign({ hechas: [] }, (st.partes || {})[clave]);
+    let alto0 = 0, P = null, cur = [0, 0], partes = Object.assign({ hechas: [] }, (st.partes || {})[clave]);
     const guardarPartes = () => { const todo = leer().partes || {}; todo[clave] = partes; const ks = Object.keys(todo); if (ks.length > 40) delete todo[ks[0]]; guardarM({ partes: todo }); };
     const vista = () => [zona.clientWidth / k, zona.clientHeight / k];
     const inicio = (i, c) => (i ? c[i] - SOLAPE : 0);
@@ -252,7 +252,10 @@ const TERMINAR = (function () {
         <defs><pattern id="ml-rayas" width="0.35" height="0.35" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="0.35" height="0.35" fill="#fff" fill-opacity="0"/><path d="M0 0v0.35" stroke="#999" stroke-width="0.06"/></pattern></defs>
         <g transform="${tr}">${reg}${cuerpo}</g>${sobre}<path d="${esq}" fill="none" stroke="#000" stroke-width="0.12"/></svg>`;
       hoja.dataset.zona = `${ZW.toFixed(2)}x${ZH.toFixed(2)}`;
-      hoja.style.transform = `translate(${-Math.round(inicio(i, cu) * k)}px, ${-Math.round(inicio(j, cv) * k)}px)`;
+      // 8.2 · Si el dibujo cabe entero y sobra sitio, empieza debajo de los botones (antes tapaban su borde de arriba hasta «Bloquear»). No se mueve al bloquear.
+      const bj = $('ml-barra'), op = $('ml-opc').hidden; $('ml-opc').hidden = true; const hb = sinBarra ? alto0 : bj.offsetHeight || alto0; $('ml-opc').hidden = op; alto0 = hb;
+      const baja = P.nu * P.nv === 1 && V * k + hb + 4 <= zona.clientHeight ? hb + 4 : 0;
+      hoja.style.transform = `translate(${-Math.round(inicio(i, cu) * k)}px, ${baja - Math.round(inicio(j, cv) * k)}px)`;
       const hecha = partes.hechas.includes(nombre(i, j)), n = P.nu * P.nv;
       $('ml-hecha').setAttribute('aria-pressed', String(hecha));
       $('ml-hecha').hidden = n <= 1 || soloCentro;

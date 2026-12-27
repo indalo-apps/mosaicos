@@ -4,7 +4,7 @@
 const LAZO_ROSETAS = ['malaga', 'alhambra-barca', 'el-cairo', 'lisboa-rabat'];
 PATRONES.forEach(p => { if (p.rep && !p.cintaTrazado && LAZO_ROSETAS.includes(p.id)) { let c; p.cintaTrazado = () => c || (c = CINTAS.deMosaico(p)); } });
 window.COLECCION = {
-  nombre: 'Rosetas', pagina: 'rosetas.html', icono: 'rosetas-icono.svg', global: 'ROSETAS', clave: 'rosetas-v1', web: 'indalo-apps.github.io/mosaicos/rosetas.html',
+  nombre: 'Rosetas', titulo: 'Rosetas de Samira Mian', pagina: 'rosetas.html', icono: 'rosetas-icono.svg', global: 'ROSETAS', clave: 'rosetas-v1', web: 'indalo-apps.github.io/mosaicos/rosetas.html',
   patrones: PATRONES, portada: (PATRONES[1] || PATRONES[0]).id,
   h2: 'Los patrones',
   corto: 'Diez mosaicos, de Málaga a Samarcanda: se dibuja una pieza y se repite.',

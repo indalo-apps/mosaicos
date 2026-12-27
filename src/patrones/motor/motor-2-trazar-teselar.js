@@ -208,7 +208,7 @@
       $('sig').textContent = objetivo ? (SENC ? tx('Ver el paso 1 ›', 'See step 1 ›') : 'Empezar ›') : fin ? (SENC ? tx('Siguiente: Pasar al papel ›', 'Next: Move to paper ›') : sl ? 'Siguiente: calcar ›' : 'Siguiente: repetir la pieza ›') : 'Siguiente ›';
       if (SENC && objetivo) { const pt = $('paso-txt'); pt.textContent = pt.textContent.replace('pulsa «Empezar».', 'pulsa «Ver el paso 1».'); }
       $('fila-lapiz').hidden = !(fin || finLineas) || !!mc; $('fila-hecho').hidden = !fin;
-      if (SENC) sencRepNota(pat, fin && !sl && !mc);
+      if (SENC) { sencRepNota(pat, fin && !sl && !mc); sencUltimo(fin); }
       // Medidas en cm de este paso, para el papel y el tamaño de pieza elegidos en «Empezar»
       const m = mc ? '' : tarjetaMedidas(pat, pos - 1);
       $('med-paso').hidden = !m; $('med-paso').innerHTML = m;
@@ -224,7 +224,7 @@
           EST.pestPapel = 'plantilla';
           guardar();
         }
-        location.replace('#e/' + pat.id + '/' + (SENC ? sencDestino(pat, 'papel') : suelto(pat) ? 'papel' : 'teselar')); return;
+        if (SENC) sencHecho(pat, 'trazar', true); location.replace('#e/' + pat.id + '/' + (SENC ? sencDestino(pat, 'papel') : suelto(pat) ? 'papel' : 'teselar')); return;
       }
       const n = Math.max(0, Math.min(NT(), pos + d)); if (n === pos) return; pos = n; lin = d < 0 ? 1e9 : 0; pintar(d > 0);
       verTexto(foco);
@@ -257,7 +257,7 @@
     lz.addEventListener('touchend', e => { if (x0 == null || lz.classList.contains('ampliado')) return; const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0; x0 = null; if (Math.abs(dx) > 50 && Math.abs(dx) > 1.5 * Math.abs(dy)) ir(dx < 0 ? 1 : -1); }, { passive: true });
     teclas = e => { if (pantalla !== 'trazar' || document.querySelector('.dlg:not([hidden])') || (document.activeElement && document.activeElement.closest && document.activeElement.closest('[role=tablist]')) || /INPUT|SELECT|TEXTAREA/.test((document.activeElement || {}).tagName)) return; if (e.key === 'ArrowRight') { ir(1); e.preventDefault(); } else if (e.key === 'ArrowLeft') { ir(-1); e.preventDefault(); } };
     pintar(false);
-    TALLER_TZ.enlazar({ dibujo: () => $('dib'), titulo: () => $('paso-t'), cuenta: () => $('paso-n'), ant: () => $('ant'), sig: () => $('sig') });   // 5.5
+    TALLER_TZ.enlazar({ dibujo: () => $('dib'), titulo: () => $('paso-t'), cuenta: () => $('paso-n'), texto: () => $('paso-txt'), ant: () => $('ant'), sig: () => $('sig') });   // 5.5
   }
   let teclas = null; addEventListener('keydown', e => teclas && teclas(e));
 

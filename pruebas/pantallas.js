@@ -50,9 +50,9 @@ let mal = 0; const ok = (c, t) => { console.log((c ? '✓ ' : '✗ ') + t); if (
   // 3.94 · La portada lleva el recorrido y las colecciones; lo demás, en la barra de abajo (Colecciones, Mis dibujos, Aprender, Herramientas)
   ok(await p.evaluate(() => { const b = document.getElementById('barra-inf'); return !b.hidden && [...b.querySelectorAll('a')].map(a => a.textContent).join() === 'Colecciones,Mis dibujos,Aprender,Herramientas' && b.querySelector('[aria-current="page"]').dataset.ap === 'inicio' && !document.querySelector('#v-inicio a[href="#utilidades"]'); }), 'Portada: barra de cuatro apartados, con Colecciones marcado');
   await p.click('#barra-inf a[href="#herramientas"]'); await p.waitForTimeout(400);
-  ok(await p.evaluate(() => [...document.querySelectorAll('#v-herramientas .acceso')].length === 5 && document.querySelector('#barra-inf [aria-current="page"]').dataset.ap === 'herramientas'), 'Herramientas: Cricut, Utilidades, caja de pinturas, familias y mapa');
-  await p.click('#v-herramientas a[href="#lugares"]'); await p.waitForTimeout(400);
-  ok(/#lugares$/.test(p.url()) && await p.evaluate(() => document.querySelector('#barra-inf [aria-current="page"]').dataset.ap === 'herramientas' && document.getElementById('volver').getAttribute('href') === '#herramientas'), 'Herramientas › Mapa de lugares abre el mapa (y vuelve a Herramientas)');
+  ok(await p.evaluate(() => [...document.querySelectorAll('#v-herramientas .acceso')].length === 3 && document.querySelector('#barra-inf [aria-current="page"]').dataset.ap === 'herramientas'), 'Herramientas: Cricut, Utilidades y caja de pinturas (familias y mapa, en el buscador: 8.2)');
+  await p.goto(p.url().split('#')[0] + '#buscar'); await p.waitForTimeout(400); await p.click('#bus-otras a[href="#lugares"]'); await p.waitForTimeout(400);
+  ok(/#lugares$/.test(p.url()) && await p.evaluate(() => document.querySelector('#barra-inf [aria-current="page"]').dataset.ap === 'inicio' && document.getElementById('volver').getAttribute('href') === '#buscar'), 'Buscador › Mapa de lugares abre el mapa (y vuelve al buscador)');
   await p.click('#barra-inf a[href="#aprende"]'); await p.waitForTimeout(400);
   ok(await p.evaluate(() => !!document.querySelector('#v-aprende a[href="#aprender"]') && !!document.querySelector('#v-aprende #primera-obra')), 'Aprender: Aprender a trazar y Mi primera obra');
   await ir('index.html#c/tri-lado'); ok(await p.evaluate(() => document.getElementById('barra-inf').hidden), 'En un dibujo no sale la barra de abajo');

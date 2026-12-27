@@ -61,7 +61,7 @@ const URL0 = (process.env.BASE || 'http://127.0.0.1:8080/'); let mal = 0; const 
   for (let i = 0; i < 20 && !/Pasar al papel/.test(await p.innerText('#sig')); i++) { await p.click('#sig'); await p.waitForTimeout(150); }
   ok((await p.innerText('#sig')).trim() === 'Siguiente: Pasar al papel ›' && await p.isVisible('#v8-rep-b'), 'El último paso dice «Siguiente: Pasar al papel ›» y ofrece «Repetir la pieza»');
   await p.click('#v8-rep-b'); await p.waitForTimeout(700); ok(/\/teselar$/.test(await hash(p)) && /Trazar/.test(await p.innerText('#v8-volver')), '…que abre «Repetir la pieza», con «‹ Trazar» para volver');
-  await p.click('#v8-volver'); await p.waitForTimeout(600); await p.click('#sig'); await p.waitForTimeout(900);
+  await p.click('#v8-volver'); await p.waitForTimeout(600); await p.click('#pie-sig'); await p.waitForTimeout(900);
   ok(/\/papel$/.test(await hash(p)), 'El último paso de Trazar lleva a «Pasar al papel»');
   await p.click('#pie-sig'); await p.waitForTimeout(800); await p.click('#pie-fin'); await p.waitForTimeout(500);
   ok(await p.evaluate(() => [...document.querySelectorAll('.etapas .n')].map(e => e.textContent).join('') === '✓✓✓✓' && ['proyecto', 'trazar', 'papel', 'colorear'].every(k => JSON.parse(localStorage.getItem(COLECCION.clave)).p.damas36.hechoEt[k] === 1)), '«Terminado» deja hechos los cuatro pasos (✓✓✓✓)');
@@ -72,7 +72,7 @@ const URL0 = (process.env.BASE || 'http://127.0.0.1:8080/'); let mal = 0; const 
   // Estrella suelta: sin «Repetir la pieza»
   await p.ir('estrellas.html#e/fez/trazar'); ok((await p.innerText('#sig')).trim() === 'Ver el paso 1 ›' && /pulsa «Ver el paso 1»/.test(await p.innerText('#paso-txt')), 'Estrellas: «Ver el paso 1 ›»');
   for (let i = 0; i < 40 && !/Pasar al papel/.test(await p.innerText('#sig')); i++) { await p.click('#sig'); await p.waitForTimeout(120); }
-  ok(!(await p.$('#v8-rep')), 'Una estrella suelta no ofrece «Repetir la pieza»'); await p.click('#sig'); await p.waitForTimeout(900); ok(/\/papel$/.test(await hash(p)), '…y su último paso lleva a «Pasar al papel»');
+  ok(!(await p.$('#v8-rep')), 'Una estrella suelta no ofrece «Repetir la pieza»'); await p.click('#pie-sig'); await p.waitForTimeout(900); ok(/\/papel$/.test(await hash(p)), '…y su último paso lleva a «Pasar al papel»');
 
   // ---------- 5 · «Mi primera obra» ----------
   await p.evaluate(() => localStorage.clear()); await p.ir('alicatados.html?camino#e/toledanos/obra', 1500);

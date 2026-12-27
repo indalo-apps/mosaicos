@@ -42,7 +42,7 @@ const AXE = fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
   // Terminar: «Verla colgada» y la cartela con tu papel, no con un A3
   await ir('alicatados.html#e/damas37/obra'); await p.click('[data-pp="ver"]'); await p.waitForTimeout(400);
   const pa = await p.textContent('#pa-txt');
-  ok(!/A3/.test(pa) && /hoja a medida/.test(pa), `Terminar › Verla: tu papel, no un A3 (${pa.slice(0, 70)}…)`);
+  ok(!/A3/.test(pa) && /Tu dibujo/.test(pa), `Terminar › Verla: tu papel, no un A3 (${pa.slice(0, 70)}…)`);
   await p.click('[data-pp="exportar"]'); await p.waitForTimeout(300);
   ok(/^10 × 10/.test(await p.inputValue('#ct-med')), `Cartela: medidas de tu papel (${await p.inputValue('#ct-med')})`);
   ok(!!(await p.$('#ob-vista svg clipPath polygon')), 'Terminar: tu dibujo con el recorte de tu papel');

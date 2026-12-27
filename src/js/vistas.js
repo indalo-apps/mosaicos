@@ -8,7 +8,7 @@ const ETAPAS=['trazado','teselar','colorear','imprimir'];
 const pasoGuardado=c=>{try{const v=localStorage.getItem('laceria-paso-c-'+c.id);return v===null?null:+v;}catch(e){return null;}};
 const mini=c=>consSvg(c,0,true).replace('width="100%"','aria-hidden="true" focusable="false"');
 const VCORTO={'#aprender':['Aprender','Learn']}; // v2.15: el nombre corto cabe con la casa, el glosario y los ajustes en una línea
-const VOLVER={'#inicio':['Inicio','Home'],'#aprende':['Aprender','Learn'],'#herramientas':['Herramientas','Tools'],'#recorrido':['Recorrido para empezar','Getting started'],'#aprender':['Aprender a trazar','Learn to draw'],'#alicatados':['Alcázar','Alcázar'],'#alhambra':['Alhambra','Alhambra']};
+const VOLVER={'#inicio':['Inicio','Home'],'#buscar':['Buscar un patrón','Find a pattern'],'#aprende':['Aprender','Learn'],'#herramientas':['Herramientas','Tools'],'#recorrido':['Recorrido para empezar','Getting started'],'#aprender':['Aprender a trazar','Learn to draw'],'#alicatados':['Alcázar','Alcázar'],'#alhambra':['Alhambra','Alhambra']};
 function cab(t,sub,volver,intro){$('titulo').innerHTML=t+(sub?`<span class="sub">${sub}</span>`:'');
   if(volver){const mapa=volver.startsWith('index.html#lugares'),n=mapa?tr('Mapa de lugares','Map of places'):lt(VOLVER[volver]||VOLVER['#inicio']),corto=mapa?tr('Mapa','Map'):lt(VCORTO[volver]||n);$('volver-txt').textContent=corto;$('volver').setAttribute('aria-label',tr('Volver a ','Back to ')+n);}
   document.querySelector('.cab-top').classList.toggle('con-volver',!!volver);document.querySelector('.cab-top').classList.toggle('en-inicio',t==='Mosaicos'&&!volver);document.title=t==='Mosaicos'?tr('Mosaicos con regla y compás','Mosaicos with ruler and compass'):(t.replace(/<[^>]+>/g,'')+' · ')+'Mosaicos';
@@ -34,7 +34,7 @@ const tono=col=>{if(col)document.documentElement.dataset.monu=col;else delete do
 const SOBRE_ALI=document.createElement('div');SOBRE_ALI.id='sobre-ali';SOBRE_ALI.className='sobre-ali';$('tab-trazado').appendChild(SOBRE_ALI);
 function mostrar(v){tono(null);(v==='a'?SOBRE_ALI:$('cab-info')).append($('ficha'),$('intro'),$('intro-mas'));['inicio','aprende','herramientas','aprender','alicatados','mis','recorrido','familias','lugares','saber','utilidades','cricut','matematicas','buscar'].forEach(n=>$('v-'+n).hidden=n!==v);
   // 3.94 · La barra de abajo con los cuatro apartados (Colecciones, Mis dibujos, Aprender, Herramientas), fuera de los dibujos
-  {const AP={buscar:'inicio',inicio:'inicio',alicatados:'inicio',mis:'mis',aprende:'aprende',aprender:'aprende',recorrido:'aprende',matematicas:'aprende',saber:'aprende',herramientas:'herramientas',utilidades:'herramientas',cricut:'herramientas',familias:'herramientas',lugares:'herramientas'},ap=AP[v],bi=$('barra-inf');
+  {const AP={buscar:'inicio',inicio:'inicio',alicatados:'inicio',mis:'mis',aprende:'aprende',aprender:'aprende',recorrido:'aprende',matematicas:'aprende',saber:'aprende',herramientas:'herramientas',utilidades:'herramientas',cricut:'herramientas',familias:'inicio',lugares:'inicio'},ap=AP[v],bi=$('barra-inf');
    bi.hidden=!ap;document.body.classList.toggle('con-barra',!!ap);bi.querySelectorAll('[data-ap]').forEach(a=>{if(a.dataset.ap===ap)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});}
   const ali=v==='a',con=v==='c';$('barra-etapas').hidden=!ali;
   if(!ali&&!con)document.querySelectorAll('.tab').forEach(x=>x.classList.remove('show'));
@@ -50,7 +50,7 @@ function calcSeguir(){
   // 3.2: si lo último que se abrió es de Estrellas o de Rosetas (con su resumen), se sigue allí
   // 8.1 · Los nombres de ahora: «Repetir la pieza» (antes «Teselar») y, con las pantallas sencillas, «Pasar al papel» (calcando o con la Cricut, que antes salía sin nombre)
   const senc=(()=>{try{return (window.MOSAICOS_VISTA||localStorage.getItem('mosaicos-vista'))!=='completa'}catch(e){return true}})(),pap=senc?tr('Pasar al papel','Move to paper'):tr('Calcar','Transfer');
-  const R=resumenCol(),ICO=ICO_COL,ETQ={proyecto:tr('Empezar','Start'),trazar:tr('Trazar','Draw'),teselar:tr('Repetir la pieza','Repeat the tile'),papel:pap,cricut:senc?pap:'Cricut',colorear:tr('Pintar','Paint'),obra:tr('Terminar','Finish')};
+  const R=resumenCol(),ICO=ICO_COL,ETQ={proyecto:tr('Empezar','Start'),trazar:tr('Trazar','Draw'),teselar:tr('Repetir la pieza','Repeat the tile'),papel:pap,cricut:senc?pap:'Cricut',colorear:tr('Pintar','Paint'),obra:senc?tr('Fotos y acabado','Photos and finish'):tr('Terminar','Finish')};
   const otra=R.ultimo&&ICO[R.ultimo.pag]&&R.ultimo.t>(store.get(ULT+'-t',0)||0)?R.ultimo:null;
   if(otra)html=`<img src="${ICO[otra.pag]}" alt="" width="44" height="44" class="seguir-ic"><span><small>${tr('Seguir donde lo dejaste','Continue where you left off')} · ${otra.coleccion}</small><b>${otra.nombre} · ${ETQ[otra.etapa]||''}</b></span>`;
   return {html,href:otra?otra.pag+otra.h:'#'+u};}
@@ -82,9 +82,13 @@ function inicio(){try { sessionStorage.removeItem('mosaicos-recorrido'); } catch
   $('ic-saber').innerHTML=`<svg viewBox="0 0 40 40" width="40" height="40" aria-hidden="true"><rect width="40" height="40" rx="8" fill="#c98b2b"/><path d="M20 7l11 6.5v13L20 33 9 26.5v-13z" fill="none" stroke="#fbf4e2" stroke-width="2.4"/><path d="M20 7v26M9 13.5l22 13M31 13.5l-22 13" stroke="#fbf4e2" stroke-width="1.4"/></svg>`;
   $('n-mates').textContent=tr('Dividir la circunferencia, simetría, ángulos, razones del compás…','Dividing the circle, symmetry, angles, compass ratios…');
   $('ic-mates').innerHTML=`<svg viewBox="0 0 40 40" width="40" height="40" aria-hidden="true"><rect width="40" height="40" rx="8" fill="#2f4fa3"/><circle cx="20" cy="20" r="12.5" fill="none" stroke="#fbf4e2" stroke-width="1.6"/><path d="M20 7.5l10.8 18.75H9.2z" fill="none" stroke="#fbf4e2" stroke-width="2.2" stroke-linejoin="round"/><path d="M20 20V7.5" stroke="#e2a93b" stroke-width="2" stroke-linecap="round"/><circle cx="20" cy="20" r="2" fill="#e2a93b"/></svg>`;
+  datosOtras();datosHerr();}
+// 8.2 · «Por familias» y «Mapa de lugares», en el buscador: son maneras de encontrar un patrón, no herramientas
+function datosOtras(){
   $('n-familias').textContent=tr('De 8, de 6 y 12, de 10…','Of 8, of 6 and 12, of 10…');$('n-lugares').textContent=tr(`${new Set(INDICE.filter(x=>x.ll).map(x=>x.ciudad)).size} ciudades`,`${new Set(INDICE.filter(x=>x.ll).map(x=>x.ciudad)).size} cities`);
   $('ic-familias').innerHTML=`<svg viewBox="0 0 40 40" width="40" height="40" aria-hidden="true"><rect width="40" height="40" rx="8" fill="#2f4fa3"/><path d="M20 6l3.5 8.5L32 11l-3.5 8.5L37 23l-8.5 3.5L32 35l-8.5-3.5L20 40l-3.5-8.5L8 35l3.5-8.5L3 23l8.5-3.5L8 11l8.5 3.5Z" transform="translate(20 20) scale(.62) translate(-20 -23)" fill="#fbf4e2"/></svg>`;
-  $('ic-lugares').innerHTML=`<svg viewBox="0 0 40 40" width="40" height="40" aria-hidden="true"><rect width="40" height="40" rx="8" fill="#1f5f5b"/><path d="M20 8c-5 0-9 4-9 9 0 7 9 15 9 15s9-8 9-15c0-5-4-9-9-9z" fill="#fbf4e2"/><circle cx="20" cy="17" r="3.5" fill="#1f5f5b"/></svg>`;
+  $('ic-lugares').innerHTML=`<svg viewBox="0 0 40 40" width="40" height="40" aria-hidden="true"><rect width="40" height="40" rx="8" fill="#1f5f5b"/><path d="M20 8c-5 0-9 4-9 9 0 7 9 15 9 15s9-8 9-15c0-5-4-9-9-9z" fill="#fbf4e2"/><circle cx="20" cy="17" r="3.5" fill="#1f5f5b"/></svg>`;}
+function datosHerr(){
   $('ic-utilidades').innerHTML=`<svg viewBox="0 0 40 40" width="40" height="40" aria-hidden="true"><rect width="40" height="40" rx="8" fill="#7a5a2b"/><g transform="rotate(-35 20 20)"><rect x="5" y="14.5" width="30" height="11" rx="1.5" fill="#fbf4e2"/><path d="M10 14.5v4.5M15 14.5v6.5M20 14.5v4.5M25 14.5v6.5M30 14.5v4.5" stroke="#7a5a2b" stroke-width="1.6" stroke-linecap="round"/></g></svg>`;
   $('ic-cricut').innerHTML=`<svg viewBox="0 0 40 40" width="40" height="40" aria-hidden="true"><rect width="40" height="40" rx="8" fill="#1f3a5f"/><rect x="7" y="13" width="26" height="14" rx="3" fill="none" stroke="#fbf4e2" stroke-width="2.2"/><path d="M20 13v9l-3 4M12 27v5M28 27v5" stroke="#e2a93b" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
   $('n-cricut').textContent=tr('Postales, tarjetas y marcapáginas con rotulador o foil','Postcards, cards and bookmarks with pen or foil');
@@ -93,7 +97,7 @@ function inicio(){try { sessionStorage.removeItem('mosaicos-recorrido'); } catch
   const n=misDibujos().length;if($('n-mis'))$('n-mis').textContent=n?tr(`${n} ${n===1?'guardado':'guardados'}`,`${n} saved`):tr('Aún no hay ninguno','None yet');}
 // ---- 3.94 · Los apartados «Aprender» y «Herramientas» de la barra de abajo (antes, todo en la portada)
 function aprende(){inicio();mostrar('aprende');cab(tr('Aprender','Learn'),tr('Trazar, matemáticas, historia y glosario','Drawing, maths, history and glossary'),null,'');$('casa').hidden=true;document.querySelector('.cab-top').classList.remove('en-inicio');}
-function herramientas(){inicio();mostrar('herramientas');cab(tr('Herramientas','Tools'),tr('Papel, pinturas, familias y mapa','Paper, paints, families and map'),null,'');$('casa').hidden=true;document.querySelector('.cab-top').classList.remove('en-inicio');}
+function herramientas(){inicio();mostrar('herramientas');cab(tr('Herramientas','Tools'),tr('Cricut, papel y pinturas','Cricut, paper and paints'),null,'');$('casa').hidden=true;document.querySelector('.cab-top').classList.remove('en-inicio');}
 $('acc-glosario').onclick=()=>abrirGlo();
 $('acc-caja').onclick=()=>{window.abrirDlg('dlg-ajustes');setTimeout(()=>{const t=$('aj-caja-t');if(t){t.scrollIntoView({block:'start'});t.tabIndex=-1;t.focus({preventScroll:true});}},80);};
 // ---- 6.5 · Cricut: elegir un patrón y abrir su pestaña «Cricut» (en Calcar)
@@ -162,7 +166,7 @@ const COL_IDX=x=>x.col==='Estrellas'?tr('Estrellas','Stars'):x.col==='Rosetas'?t
 const imgIdx=(x,t)=>{const ic=ICO_IDX(x);if(ic)return `<img src="miniaturas/${x.h.startsWith('estrellas')?'estrellas':'rosetas'}-${x.id}.webp" alt="" width="${t}" height="${t}" class="mis-ic" loading="lazy" onerror="this.onerror=null;this.src='${ic}'">`;const p=PATS[x.id];return p?miniatura(p).replace('width="48" height="48"',`width="${t}" height="${t}"`):'';};
 const itemIdx=x=>`<li><a href="${x.h}">${imgIdx(x,48)}<span>${esc0(x.nombre)} <span class="mis-col">· ${COL_IDX(x)}</span><small class="idx-l">${esc0(x.lugar||'')}${x.ciudad?' · '+esc0(x.ciudad):''}</small></span></a></li>`;
 function familias(){mostrar('familias');const T=FAMILIAS.textos(EN);
-  cab(tr('Por familias','By families'),tr('Las estrellas según sus puntas y su red','Stars by their points and their grid'),'#herramientas',tr('Cada familia de estrellas va en su red: las de 8 en la cuadrada, las de 6 y 12 en la hexagonal, y las de 10 se las arreglan como pueden. Toca un patrón para abrirlo.','Each family of stars goes on its own grid: 8-pointed ones on the square grid, 6 and 12 on the hexagonal one, and 10-pointed ones manage as best they can. Tap a pattern to open it.'));
+  cab(tr('Por familias','By families'),tr('Las estrellas según sus puntas y su red','Stars by their points and their grid'),'#buscar',tr('Cada familia de estrellas va en su red: las de 8 en la cuadrada, las de 6 y 12 en la hexagonal, y las de 10 se las arreglan como pueden. Toca un patrón para abrirlo.','Each family of stars goes on its own grid: 8-pointed ones on the square grid, 6 and 12 on the hexagonal one, and 10-pointed ones manage as best they can. Tap a pattern to open it.'));
   $('lista-familias').innerHTML=['f8','f6','f10','otras'].map(k=>{const L=INDICE.filter(x=>x.fam===k);if(!L.length)return '';const [n,r]=T.nombres[k];
     return `<section class="fam" aria-labelledby="fam-${k}"><details class="plegable"><summary><h2 id="fam-${k}">${n} <span class="mis-col">· ${r} · ${L.length}</span></h2></summary><details class="fam-porque"><summary>${tr('¿Por qué en esta red?','Why this grid?')}</summary><p>${T.porque[k]}</p></details><ul class="lista-c">${L.map(itemIdx).join('')}</ul></details></section>`;}).join('');}
 // ---- 3.98 · Buscador de todos los patrones, filtros por estado y «Quiero dibujar»
@@ -216,16 +220,16 @@ function pintarBus(){const M=estadosIdx(),P=numBus(normalLug(BUS.q.trim())).spli
   const v=$('bus-vacio');v.hidden=L.length>0||Par.length>0;
   if(!L.length)v.innerHTML=`${icono('lupa','ic vacio-ic')}<p>${BUS.f==='quiero'&&!P.length?tr('Todavía no has apartado ningún patrón. Toca el marcapáginas de un patrón para guardarlo aquí.','You have not set any pattern aside yet. Tap a pattern’s bookmark to keep it here.'):tr('No hay ningún patrón así. Prueba con otra palabra o con «Todos».','No pattern matches. Try another word or “All”.')}</p>${BUS.f!=='todos'||BUS.n||P.length?`<p><button type="button" class="btn-pill" id="bus-limpiar">${tr('Ver todos','Show all')}</button></p>`:''}`;}
 function buscar(){mostrar('buscar');cab(tr('Buscar un patrón','Find a pattern'),tr(`Los ${INDICE.length} patrones de las cuatro colecciones`,`All ${INDICE.length} patterns in the four collections`),'#inicio','');
-  $('bus-etq').textContent=tr('Nombre, lugar o ciudad','Name, place or city');$('bus-filtros').setAttribute('aria-label',tr('Mostrar','Show'));$('bus-niveles').setAttribute('aria-label',tr('Nivel','Level'));$('bus-q').value=BUS.q;pintarBus();}
+  $('bus-etq').textContent=tr('Nombre, lugar o ciudad','Name, place or city');$('bus-filtros').setAttribute('aria-label',tr('Mostrar','Show'));$('bus-niveles').setAttribute('aria-label',tr('Nivel','Level'));$('bus-q').value=BUS.q;$('bus-otras').hidden=!!BUS.q.trim();datosOtras();pintarBus();}
 function quieroMis(){const M=estadosIdx(),L=INDICE.filter(x=>QUIERO.tiene(x.h)),s=$('quiero-mis');s.hidden=!L.length;
   $('quiero-mis-t').textContent=tr('Quiero dibujar','Want to draw');$('lista-quiero').innerHTML=L.map(x=>itemBus(x,M)).join('');}
-$('bus-q').addEventListener('input',e=>{BUS.q=e.target.value;if(!BUS.q.trim())BUS.verF=false;pintarBus();});
+$('bus-q').addEventListener('input',e=>{BUS.q=e.target.value;if(!BUS.q.trim())BUS.verF=false;pintarBus();$('bus-otras').hidden=!!BUS.q.trim();});
 {const bf=$('bus-verf');if(bf)bf.addEventListener('click',()=>{BUS.verF=true;pintarBus();const f=$('bus-filtros').querySelector('button');if(f)f.focus();});}
 $('bus-niveles').addEventListener('click',e=>{const b=e.target.closest('[data-n]');if(!b)return;BUS.n=+b.dataset.n;pintarBus();const n=$('bus-niveles').querySelector(`[data-n="${BUS.n}"]`);if(n)n.focus();});
 // 5.4 · Al tocar «Buscar un patrón» en la portada, el cursor va ya al campo (en el iPhone, con el teclado abierto: tiene que ser en el mismo toque)
 $('bus-acc').addEventListener('click',e=>{if(e.metaKey||e.ctrlKey||e.shiftKey)return;e.preventDefault();if(location.hash!=='#buscar')history.pushState(null,'','#buscar');buscar();scrollTo(0,0);$('bus-q').focus();});
 $('bus-filtros').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(!b)return;BUS.f=b.dataset.f;pintarBus();const n=$('bus-filtros').querySelector(`[data-f="${BUS.f}"]`);if(n)n.focus();});
-$('v-buscar').addEventListener('click',e=>{if(e.target.closest('#bus-limpiar')){BUS.q='';BUS.f='todos';BUS.n=0;$('bus-q').value='';pintarBus();$('bus-q').focus();}});
+$('v-buscar').addEventListener('click',e=>{if(e.target.closest('#bus-limpiar')){BUS.q='';BUS.f='todos';BUS.n=0;$('bus-q').value='';$('bus-otras').hidden=false;pintarBus();$('bus-q').focus();}});
 // El marcapáginas vale igual en el buscador y en «Mis dibujos»: se vuelve a pintar la lista y el foco sigue en el mismo botón
 document.addEventListener('click',e=>{const b=e.target.closest('[data-quiero]');if(!b)return;const h=b.dataset.quiero;QUIERO.cambia(h);
   if(!$('v-buscar').hidden)pintarBus();if(!$('v-mis').hidden)quieroMis();
@@ -477,7 +481,7 @@ function actualizarLug() {
 
 function lugares() {
   mostrar('lugares');
-  cab(tr('Mapa de lugares', 'Map of places'), tr('De dónde sale cada patrón', 'Where each pattern comes from'), '#herramientas', '');
+  cab(tr('Mapa de lugares', 'Map of places'), tr('De dónde sale cada patrón', 'Where each pattern comes from'), '#buscar', '');
   estadoLug = leerLug();
   if (estadoLug.grupo.length && estadoLug.ciudad && !estadoLug.grupo.includes(estadoLug.ciudad)) estadoLug.ciudad = '';
   $('lug-zona').setAttribute('aria-label', tr('Zona del mapa', 'Map region'));
@@ -611,6 +615,23 @@ const SENC_MIS=(()=>{try{return (window.MOSAICOS_VISTA||localStorage.getItem('mo
 if(SENC_MIS)NOM_ET.papel=tr('Pasar al papel','Move to paper');
 function sencillaMis(o){if(!SENC_MIS)return o;const et=o.et.filter(k=>k!=='obra'),P=['proyecto','trazar','papel','colorear'];
   return Object.assign({},o,{et,n:4,sig:o.sig==='obra'||et.includes(o.sig)?P.find(k=>!et.includes(k)):o.sig});}
+// 8.2 · Borrar un dibujo desde «Mis dibujos» (antes solo con «Empezar de cero», dentro de cada uno): dos toques y «Deshacer»
+const CLAVE_COL={'alicatados.html':'alicatados-v1','estrellas.html':'estrellas-v1','rosetas.html':'rosetas-v1'};let misPrevio=null;
+function borrarMis(pag,id,nom){const K=[CLAVE_COL[pag],'mosaicos-colecciones-v1','mosaicos-papel-trazar',...(pag==='alicatados.html'?CERO.claves(id):[])],previo={};
+  for(const k of new Set(K)){try{previo[k]=localStorage.getItem(k);}catch(e){}}
+  CERO.quitar(CLAVE_COL[pag],v=>{if(v.p)delete v.p[id];if(v.ultimo&&v.ultimo.id===id)delete v.ultimo;});
+  CERO.quitar('mosaicos-colecciones-v1',v=>{if(v.dib&&Array.isArray(v.dib[pag]))v.dib[pag]=v.dib[pag].filter(x=>x.id!==id);if(v.ultimo&&v.ultimo.pag===pag&&String(v.ultimo.h||'').startsWith('#e/'+id+'/'))delete v.ultimo;});
+  CERO.quitar('mosaicos-papel-trazar',v=>{delete v[id];});
+  if(pag==='alicatados.html'){CERO.quitar('laceria-estado-v2',v=>{if(v.p)delete v.p[id];});CERO.quitar('laceria-practica-v1',v=>{delete v[id];delete v[id+'-B'];});CERO.quitar('mosaicos-hecho-v1',v=>{delete v[id];});
+    CERO.claves(id).filter(k=>/^laceria-(paso|estado-v1)/.test(k)).forEach(k=>{try{localStorage.removeItem(k);}catch(e){}});}
+  misPrevio={previo,nom};HECHO.d={};HECHO.leer();mis();avisoMis();}
+function avisoMis(){const a=$('mis-aviso');if(!a)return;a.hidden=!misPrevio;if(!misPrevio)return;
+  a.innerHTML=`<p>${tr(`Borrado: ${esc0(misPrevio.nom)}. Tus fotos y el diario siguen aquí.`,`Deleted: ${esc0(misPrevio.nom)}. Your photos and the diary are still here.`)}</p><button type="button" class="btn-pill" id="mis-des">${tr('Deshacer','Undo')}</button>`;
+  $('mis-des').onclick=()=>{for(const [k,v] of Object.entries(misPrevio.previo)){try{if(v==null)localStorage.removeItem(k);else localStorage.setItem(k,v);}catch(e){}}misPrevio=null;HECHO.d={};HECHO.leer();mis();avisoMis();};$('mis-des').focus();}
+$('v-mis').addEventListener('click',e=>{const b=e.target.closest('.mis-x');if(!b)return;
+  if(b.dataset.arm){borrarMis(b.dataset.pag,b.dataset.id,b.dataset.nom);return;}
+  b.dataset.arm='1';b.classList.add('peligro');b.textContent=tr('¿Borrar? Toca otra vez','Delete? Tap again');b.removeAttribute('aria-label');
+  setTimeout(()=>{if(!b.isConnected)return;delete b.dataset.arm;b.classList.remove('peligro');b.textContent='✕';b.setAttribute('aria-label',tr('Borrar','Delete')+': '+b.dataset.nom);},4000);});
 function progMis(o){o=sencillaMis(sinCricut(o));const n=o.n||5,h=o.et.length,hechas=o.et.map(k=>NOM_ET[k]||k).join(', ');
   return `<small class="mis-et mis-prog"><span class="mis-pts" aria-hidden="true">${'●'.repeat(Math.min(h,n))}${'○'.repeat(Math.max(0,n-h))}</span><span class="h">${h} ${tr('de','of')} ${n}</span>${h<n&&o.sig?`<span>${tr('Sigue','Next')}: ${NOM_ET[o.sig]||o.sig}</span>`:`<span class="h">✓ ${tr('Terminado','Finished')}</span>`}<span class="sr-only">. ${tr('Hechas','Done')}: ${hechas||tr('ninguna','none')}</span></small>`;}
 let MINIS_MIS={};
@@ -657,7 +678,7 @@ function mis(){try{MINIS_MIS=JSON.parse(localStorage.getItem('mosaicos-minis-v1'
   diarioMis();serieMis();
   let E={};try{E=JSON.parse(localStorage.getItem('laceria-estado-v2')||'{}').p||{};}catch(e){}
   $('lista-mis').innerHTML=L.length?'<ul class="lista-c">'+L.map(x=>{
-    if(x.otra){const o=x.otra,col=NOM_COL[o.pag],mi=MINIS_MIS[o.pag+'|'+o.id];return `<li><a href="${o.pag}#e/${encodeURIComponent(o.id)}/${o.sig||(o.col?'colorear':'trazar')}">${mi?`<span class="mis-ic mis-tuya">${mi}</span>`:`<img src="${ICO_COL[o.pag]}" alt="" width="48" height="48" class="mis-ic">`}<span>${esc0(o.nombre)} <span class="mis-col">· ${col}</span></span>${Array.isArray(o.et)?progMis(o):etMis(o.traz,o.col,o.pap)}${o.ver>1?`<small class="mis-et"><span class="h mis-mas">${tr(`${o.ver} versiones`,`${o.ver} versions`)}</span></small>`:''}</a></li>`;}
+    if(x.otra){const o=x.otra,col=NOM_COL[o.pag],mi=MINIS_MIS[o.pag+'|'+o.id];return `<li><a href="${o.pag}#e/${encodeURIComponent(o.id)}/${o.sig||(o.col?'colorear':'trazar')}">${mi?`<span class="mis-ic mis-tuya">${mi}</span>`:`<img src="${ICO_COL[o.pag]}" alt="" width="48" height="48" class="mis-ic">`}<span>${esc0(o.nombre)} <span class="mis-col">· ${col}</span></span>${Array.isArray(o.et)?progMis(o):etMis(o.traz,o.col,o.pap)}${o.ver>1?`<small class="mis-et"><span class="h mis-mas">${tr(`${o.ver} versiones`,`${o.ver} versions`)}</span></small>`:''}</a><button type="button" class="mis-x" data-pag="${esc0(o.pag)}" data-id="${esc0(o.id)}" data-nom="${esc0(o.nombre)}" aria-label="${tr('Borrar','Delete')}: ${esc0(o.nombre)}">✕</button></li>`;}
     const g=E[x.p.id],d=datos(x.p),w=x.p.vistas.mod[2],[a,b]=recorteMini(x.p,w),pal=Object.values(x.p.paletas)[0];
     const sv=renderLazo(d,{x0:a,y0:b,w,h:w,cols:g&&g.cols||pal.cols,over:{},ribbon:g&&g.ribbon||pal.ribbon,outline:g&&g.outline||pal.outline,rw:g&&g.rw||x.p.rw,ow:x.p.ow,interlace:false}).replace('width="100%"','aria-hidden="true" focusable="false"');
     return `<li><a href="#a/${x.p.id}/${x.col?'colorear':'trazado'}">${sv}<span>${x.p.nombre}</span>${etMis(!!(HECHO.d[x.p.id]||{}).t,x.col,x.pap)}</a></li>`;}).join('')+'</ul>'

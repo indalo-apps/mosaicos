@@ -348,14 +348,14 @@
       svg: (cols, lin, sel, aqui) => svgColor(pat, cols, lin, sel, 0, aqui),
       vb: () => vbP(H),
       imagen: () => ({ cuerpo: svgColor(pat, st.colores, st.lineas, -1, H), vb: vbP(H), nombre: `mosaico-${pat.id}.png` }),
-      nav, otroColor: !!COL.otroColor, vecinas: PVm, alPintar: () => pintarTandas(st, PVm || VECINAS.deLados(caras)), propias: pat.propias, tituloPropias: 'Colores del alicatado', tituloOriginal: 'Como el original', tituloVariantes: 'Variantes de este alicatado', reserva: cintaDoble(pat),
+      nav, otroColor: !!COL.otroColor, vecinas: PVm, alPintar: () => { pintarTandas(st, PVm || VECINAS.deLados(caras)); sencPintado(st); }, propias: pat.propias, tituloPropias: 'Colores del alicatado', tituloOriginal: 'Como el original', tituloVariantes: 'Variantes de este alicatado', reserva: cintaDoble(pat),
       mini: cols => `<svg viewBox="${vbP(H * 0.7)}" aria-hidden="true" focusable="false">${svgColor(pat, cols, st.lineas, -1, H * 0.7)}</svg>`
     });
     if (parte) { const pn = $('etapa').querySelector('.panel'); if (pn) { pn.insertAdjacentHTML('afterbegin', `<p class="aviso pt-parte" id="pt-parte">${tx(`Tu papel tiene unas ${parte.total} piezas: aquí se ve el centro (unas ${parte.aqui}), para que vaya rápido. Los colores valen para todas.`, `Your paper has about ${parte.total} tiles: the centre is shown here (about ${parte.aqui}) so it stays fast. The colours apply to all.`)} <button type="button" class="linkbtn" id="pt-entero">${tx('Ver el papel entero', 'Show the whole sheet')}</button></p>`); $('pt-entero').onclick = () => { pintarEntero.add(pat.id); verEstrella(pat, 'colorear'); }; } }
     materia(pat, () => { const g0 = coPintar; coPintar = null; try { return { cuerpo: svgColor(pat, st.colores, st.lineas, -1, H), vb: g0 ? vbCaja([corteObra(pat).caja[0] - 0.05, corteObra(pat).caja[1] + 0.05, corteObra(pat).caja[2] - 0.05, corteObra(pat).caja[3] + 0.05]) : vbP(H) }; } finally { coPintar = g0; } });   // 6.7: la imagen, del papel entero
     cintaEnlazar(pat, st, () => api.pintar());
     if (nRefl) { $('refl-osc').checked = !!st.reflOscuro; $('refl-osc').onchange = e => { st.reflOscuro = e.target.checked; guardar(); api.pintar(); }; }
-    consejosPintar(st, PVm || VECINAS.deLados(caras), pat); empezarConColor(st); botonGrises(); botonNumeros(); ayudaRedondos();
+    consejosPintar(st, PVm || VECINAS.deLados(caras), pat); empezarConColor(st); botonGrises(); botonNumeros(); ayudaRedondos(); if (SENC) sencPintar(st);
   }
   // 3.17 · «En grises» como botón junto al dibujo (además de la casilla), y se recuerda: el claro y el oscuro mandan al pintar
   function botonGrises() {

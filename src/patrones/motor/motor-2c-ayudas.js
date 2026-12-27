@@ -81,6 +81,33 @@
     }
     return L.length > 1 && L.length <= LL_MAX ? L : [];
   }
+  // 8.2 · Qué línea toca (antes, «Línea 3 de 7» y nada más): recta, circunferencia o arco, con su dirección o su radio y dónde queda
+  function descLineaLibro(raiz, g, k) {
+    try {
+      const sv = raiz.querySelector('svg'), hoja = sv.querySelector(':scope > rect'), e = g.e[0], inv = sv.getScreenCTM().inverse(), m = inv.multiply(e.getScreenCTM()), h = hoja.getBBox();
+      const P = (x, y) => { const q = new DOMPoint(x, y).matrixTransform(m); return GEO.P(q.x, q.y); }, C = GEO.P(h.x + h.width / 2, h.y + h.height / 2), esc = Math.hypot(m.a, m.b), v = a => +e.getAttribute(a);
+      const c1 = u => { const t = String(+(u * k).toFixed(1)); return tx(t.replace('.', ','), t) + ' cm'; }, enC = d => d < h.width * .012;
+      const partes = g.e.length > 1 ? tx(`; son ${g.e.length} tramos: no muevas la regla`, `; it has ${g.e.length} parts: keep the ruler still`) : '';
+      if (e.tagName === 'line') {
+        const a = P(v('x1'), v('y1')), b = P(v('x2'), v('y2')), an = Math.atan2(-(b.y - a.y), b.x - a.x) * 180 / Math.PI, t = Math.round(((an % 180) + 180) % 180) % 180, d = Math.abs(GEO.crs(GEO.sub(b, a), GEO.sub(C, a))) / (GEO.dist(a, b) || 1);
+        const dir = t === 0 ? tx('recta horizontal', 'horizontal line') : t === 90 ? tx('recta vertical', 'vertical line') : tx(`recta inclinada ${t < 90 ? t : 180 - t}° ${t < 90 ? 'que sube hacia la derecha' : 'que baja hacia la derecha'}`, `line at ${t < 90 ? t : 180 - t}° ${t < 90 ? 'going up to the right' : 'going down to the right'}`);
+        return dir + (enC(d) ? tx(', por el centro', ', through the centre') : k ? tx(`, a ${c1(d)} del centro`, `, ${c1(d)} from the centre`) : '') + partes;
+      }
+      if (e.tagName === 'circle' && v('r') * esc < h.width * .012) return tx('un punto marcado', 'a marked point');
+      if (e.tagName === 'circle') { const q = P(v('cx'), v('cy')), d = GEO.dist(q, C); return tx('circunferencia', 'circle') + (k ? tx(` de ${c1(v('r') * esc)} de radio`, ` with a ${c1(v('r') * esc)} radius`) : '') + (enC(d) ? tx(', desde el centro', ', from the centre') : ''); }
+      const A = e.tagName === 'path' && (e.getAttribute('d') || '').match(/A\s*([\d.]+)/);
+      if (A) {
+        // El centro del arco sale de tres de sus puntos: dónde se pincha el compás, visto desde el centro del dibujo
+        const n = e.getTotalLength(), [p, q, s] = [0, .5, 1].map(u => { const z = e.getPointAtLength(n * u); return P(z.x, z.y); });
+        const D = 2 * (p.x * (q.y - s.y) + q.x * (s.y - p.y) + s.x * (p.y - q.y)), n2 = z => z.x * z.x + z.y * z.y; let donde = '';
+        if (Math.abs(D) > 1e-9) { const o = GEO.P((n2(p) * (q.y - s.y) + n2(q) * (s.y - p.y) + n2(s) * (p.y - q.y)) / D, (n2(p) * (s.x - q.x) + n2(q) * (p.x - s.x) + n2(s) * (q.x - p.x)) / D), d = GEO.dist(o, C);
+          const x = Math.abs(o.x - C.x) < h.width * .012 ? '' : o.x > C.x ? tx('a la derecha', 'to the right') : tx('a la izquierda', 'to the left'), y = Math.abs(o.y - C.y) < h.width * .012 ? '' : o.y < C.y ? tx('arriba', 'above') : tx('abajo', 'below');
+          donde = !x && !y ? tx('; pincha en el centro', '; compass on the centre') : tx(`; pincha ${[y, x].filter(Boolean).join(' y ')}`, `; compass ${[y, x].filter(Boolean).join(' and ')}`) + (k ? tx(`, a ${c1(d)} del centro`, `, ${c1(d)} from the centre`) : ''); }
+        return tx('arco', 'arc') + (k ? tx(` de ${c1(+A[1] * esc)} de radio`, ` with a ${c1(+A[1] * esc)} radius`) : '') + donde;
+      }
+      return tx('el contorno marcado en azul', 'the outline marked in blue');
+    } catch (x) { return ''; }
+  }
   function verLineaLibro(raiz, L, j) {
     raiz.querySelectorAll('.draw').forEach(g => g.classList.remove('draw')); raiz.querySelectorAll('.fade').forEach(g => g.classList.remove('fade'));
     L.forEach((g, k) => g.e.forEach(e => { e.style.visibility = k > j ? 'hidden' : ''; if (k < j) { e.setAttribute('stroke', '#a7a196'); } else if (k === j) { e.setAttribute('stroke', '#1d4ed8'); const w = parseFloat(e.getAttribute('stroke-width') || getComputedStyle(e).strokeWidth); if (w) e.setAttribute('stroke-width', +(w * 1.7).toFixed(3)); } }));

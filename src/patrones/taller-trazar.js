@@ -17,7 +17,12 @@ const TALLER_TZ = (() => {
     // Estrellas y Rosetas: el título es «Paso 3» y la cuenta «3 de 7» → «Paso 3 de 7»
     capa.querySelector('.tt-tit').textContent = /^(Paso|Step) \d+$/.test(t.trim()) && /\d/.test(c) ? t.trim().split(' ')[0] + ' ' + c.trim() : (c ? c + ' · ' : '') + t;
     capa.querySelector('.tt-dib').setAttribute('aria-label', tr('Dibujo: ', 'Drawing: ') + t + '. ' + tr('Toca para pasar al paso siguiente.', 'Tap to go to the next step.'));
-    const a = o.ant(), sg = o.sig();
+    const a = o.ant(), sg = o.sig(), porLinea = /l[íi]nea \d+ de|line \d+ of/i.test(c);
+    // 8.2 · Lo que hay que hacer y la medida, también aquí; y, línea a línea, se dice «línea», no «paso»
+    { const ll = document.getElementById('ll-txt'), tt = porLinea && ll ? ll.textContent : ((o.texto && o.texto()) || {}).textContent || '', mp = document.getElementById('med-paso');
+      const med = mp && !mp.hidden && /\d/.test(c) ? [...mp.querySelectorAll('ul li')].slice(0, 3).map(li => li.textContent.replace(/\s+/g, ' ').trim()) : [];
+      capa.querySelector('.tt-inst').textContent = tt; const m = capa.querySelector('.tt-med'); m.textContent = med.join(' · '); m.hidden = !med.length;
+      capa.querySelector('.tt-ayuda').textContent = porLinea ? tr('Toca el dibujo para pasar a la línea siguiente', 'Tap the drawing for the next line') : tr('Toca el dibujo para pasar al paso siguiente', 'Tap the drawing for the next step'); }
     capa.querySelector('.tt-ant').disabled = !a || a.disabled;
     setTimeout(() => leer(false), 250);
     capa.querySelector('.tt-sig').textContent = '›'; capa.querySelector('.tt-sig').setAttribute('aria-label', (sg && sg.textContent.replace('›', '').trim()) || tr('Siguiente', 'Next'));
@@ -39,6 +44,7 @@ const TALLER_TZ = (() => {
     capa = document.createElement('div'); capa.className = 'taller-tz'; capa.setAttribute('role', 'dialog'); capa.setAttribute('aria-modal', 'true'); capa.setAttribute('aria-label', tr('Dibujo a pantalla completa', 'Full-screen drawing'));
     capa.innerHTML = `<div class="tt-cab"><p class="tt-tit" aria-live="polite"></p><button type="button" class="tt-x" aria-label="${tr('Cerrar la pantalla completa', 'Close full screen')}">✕</button></div>
       <button type="button" class="tt-ant tt-flecha" aria-label="${tr('Anterior', 'Previous')}">‹</button><div class="tt-dib" role="button" tabindex="0"></div><button type="button" class="tt-sig tt-flecha">›</button>
+      <div class="tt-txt"><p class="tt-inst"></p><p class="tt-med" hidden></p></div>
       <p class="tt-ayuda">${tr('Toca el dibujo para pasar al paso siguiente', 'Tap the drawing for the next step')}</p>
       ${'speechSynthesis' in window ? `<button type="button" class="tt-voz" aria-pressed="${vozOn()}">🔊 ${tr('Leer en voz alta', 'Read aloud')}</button>` : ''}`;
     document.body.appendChild(capa); document.documentElement.classList.add('con-taller');

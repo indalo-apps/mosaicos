@@ -1037,13 +1037,13 @@ DIBUJO.colorear = function (o) {
       <div class="cz">
         <div class="lienzo fijo" id="lz"><svg class="dib" id="dib" viewBox="${o.vb()}" role="application" tabindex="0" aria-label="${esc(o.aria)}" aria-describedby="col-estado"></svg>
           <div class="sobre"><button class="redondo" id="desh" aria-label="Deshacer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button></div>
-          <div class="bandeja" id="bandeja" hidden><p class="bandeja-t" id="bandeja-t"></p><div class="bandeja-c" role="group" aria-labelledby="bandeja-t" id="bandeja-c"></div><button type="button" class="bandeja-x" id="bandeja-x" aria-label="${EN_() ? 'Close the colours' : 'Cerrar los colores'}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div></div>
+          <div class="bandeja" id="bandeja" hidden><p class="bandeja-t" id="bandeja-t"></p><div class="bandeja-av" id="bandeja-av" hidden><p id="bandeja-avt"></p><button type="button" id="bandeja-arr">${EN_() ? 'Fix clashes' : 'Arreglar choques'}</button></div><div class="bandeja-c" role="group" aria-labelledby="bandeja-t" id="bandeja-c"></div><button type="button" class="bandeja-x" id="bandeja-x" aria-label="${EN_() ? 'Close the colours' : 'Cerrar los colores'}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div></div>
         <div class="panel">
           <section class="tarj"><h2 style="margin-top:0">Paletas</h2>
             <p class="muted" style="margin:0 0 6px">Toca una paleta para pintar ${T.todo}.</p>
             <p class="vec-nota" id="vec-nota" style="margin:0 0 6px" hidden></p>
             <div id="regla" hidden><p style="margin:0 0 4px" id="h-regla"></p><div class="ops" role="group" aria-labelledby="h-regla"><button data-r="familia">Cada familia, de un color</button><button data-r="vecinas">Que no se toquen</button></div></div>
-            <label class="fila" id="fila-solo" hidden><input type="checkbox" id="solo"> Solo las paletas que cumplen</label>
+            <label class="fila" id="fila-solo" hidden><input type="checkbox" id="solo"> Solo las que no juntan dos piezas del mismo color</label>
             <label class="fila" id="fila-mias" hidden><input type="checkbox" id="mias-solo"> Solo las paletas que salen con mis pinturas</label>
             <p class="muted" id="mias-nota" style="margin:0 0 6px" hidden>Ninguna paleta sale solo con las pinturas que has marcado: se enseñan todas, con las que faltan en cada una.</p>
             <div id="paletas"></div>
@@ -1117,10 +1117,13 @@ DIBUJO.colorear = function (o) {
   const dib = $('dib'), lz = $('lz'); DIBUJO.fijar(lz); DIBUJO.zoomable(lz);
   $('grises').onchange = e => dib.classList.toggle('grises', e.target.checked);   // kit 1.3: el dibujo en grises, para juzgar el claro y el oscuro
   $('igual').checked = igual(); $('igual').onchange = e => { st.igual = e.target.checked; guardar(); };
+  // kit 1.29 · En las paletas del dibujo los nombres son los de sus piezas («Zafate»): como nombre de un color confunden. Se da el del color
+  const COLS_NOM = PALETAS.filter(p => !delDibujo(p)).flatMap(p => p.c);
+  const nomCol = (n, h) => delDibujo(PALETAS[pal]) && PALETAS[pal].c.some(x => x[1] === h && x[0] === n) ? ACUARELA.nombreLibre(h, COLS_NOM) : n;
   const nombreDe = hex => {
     const a = ACUARELA.nombreAguada(carta(), hex); if (a) return a;
     const r = ACUARELA.pintura(carta(), hex); if (r) return (r[1] ? '' : '≈ ') + ACUARELA.nombre(r[0]);
-    return ACUARELA.nombreLibre(hex, [PALETAS[pal], ...PALETAS].flatMap(p => p.c));   // kit 1.9: exacto, ≈ el más parecido o su descripción, nunca solo «color»
+    return ACUARELA.nombreLibre(hex, (delDibujo(PALETAS[pal]) ? [] : PALETAS[pal].c).concat(COLS_NOM));   // kit 1.9: exacto, ≈ el más parecido o su descripción, nunca solo «color»
   };
   // Pinturas que usa el coloreado: [pintura, exacta, piezas]
   function lista() {
@@ -1136,7 +1139,7 @@ DIBUJO.colorear = function (o) {
     caja.setAttribute('aria-label', carta() && !PALETAS[pal].una ? 'Colores de la carta ' + CARTAS[carta()].nombre : 'Colores de la paleta ' + nomPal(pal));
     // kit 1.18: cada color con su número de claridad (1, muy clara; 9, muy oscura), que no depende de ver el color;
     // el nombre accesible sale del contenido («Ultramar, claridad 7»), sin aria-label (así coincide con lo que se ve)
-    caja.innerHTML = P.map(([n, h]) => { const x = sel >= 0 && choca(sel, h), v = ACUARELA.n9(h); return `<button data-c="${h}" aria-pressed="${h === col}"${x ? ' class="choca"' : ''}><i style="background:${h}"></i><span>${esc(n)}</span><b class="cl"><small class="sr-only">, claridad </small>${v}</b>${x ? '<small class="sr-only"> (choca con una pieza vecina)</small>' : ''}</button>`; }).join('');
+    caja.innerHTML = P.map(([n, h]) => { const x = sel >= 0 && choca(sel, h), v = ACUARELA.n9(h); return `<button data-c="${h}" aria-pressed="${h === col}"${x ? ' class="choca"' : ''}><i style="background:${h}"></i><span>${esc(nomCol(n, h))}</span><b class="cl"><small class="sr-only">, claridad </small>${v}</b>${x ? '<small class="sr-only"> (choca con una pieza vecina)</small>' : ''}</button>`; }).join('');
     caja.scrollTop = sc; bandeja(P);
     $('lineas').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.l === (st.lineas || 'tinta')));
     $('cartas').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.cv === carta()));
@@ -1177,6 +1180,7 @@ DIBUJO.colorear = function (o) {
       $('lista-pint').innerHTML = L.length ? L.map(e => `<li><i style="background:${e.c[3]}" aria-hidden="true"></i><span>${e.exacta ? '' : '≈ '}<b>${esc(ACUARELA.nombre(e.c))}</b> · ${e.n} ${e.n === 1 ? 'pieza' : 'piezas'}${mias().size ? (e.tengo ? ' · ✓ la tienes' : ' · ☐ te falta') : ''}${(t => t ? `<small class="pig">${esc(t)}</small>` : '')(ACUARELA.pigmentoTxt(e.c, EN_()))}</span></li>`).join('') : `<li class="muted">${T.pinta} y aquí saldrán las pinturas que usas.</li>`;
       $('compra').disabled = !L.length;
     }
+    avisoBandeja(); contorno();
     if (o.alPintar) o.alPintar();
   }
   const recordar = () => { deshacer.push(JSON.stringify(st.colores)); if (deshacer.length > 40) deshacer.shift(); };
@@ -1610,7 +1614,20 @@ DIBUJO.colorear = function (o) {
   function bandeja(P) {
     const b = $('bandeja'); if (!b) return; P = P || pincel();
     $('bandeja-t').textContent = pend >= 0 ? (EN_() ? 'Choose the colour for this piece' : 'Elige el color para esta pieza') : (EN_() ? `Brush: ${nombreDe(col)} · tap the pieces to paint them` : `Pincel: ${nombreDe(col)} · toca las piezas para pintarlas`);
-    $('bandeja-c').innerHTML = P.map(([n, h]) => `<button type="button" data-c="${h}" aria-pressed="${pend < 0 && h === col}"><i style="background:${h}"></i><span class="sr-only">${esc(n)}</span><b class="cl"><small class="sr-only">, claridad </small>${ACUARELA.n9(h)}</b></button>`).join('');
+    $('bandeja-c').innerHTML = P.map(([n, h]) => `<button type="button" data-c="${h}" aria-pressed="${pend < 0 && h === col}"><span class="bc-m"><i style="background:${h}"></i></span><span class="bc-n">${esc(nomCol(n, h))}</span><b class="cl"><small class="sr-only">, claridad </small>${ACUARELA.n9(h)}</b></button>`).join('');
+  }
+  // kit 1.29 · El aviso de «toca otra del mismo color» sale también en la bandeja: en las pantallas sencillas el de Retocar no se ve
+  function avisoBandeja() {
+    const a = $('bandeja-av'); if (!a) return; const t = $('vec-msg').textContent, choq = marca.size > 0, si = !verChoques && /^(Ojo|No se ha pintado)/.test(t);
+    a.hidden = !si; $('bandeja-arr').hidden = !choq; if (!si) return;
+    $('bandeja-avt').textContent = /^No/.test(t) ? t : choq ? (EN_() ? `Careful: a piece next to it is the same colour (${nombreDe(col)}).` : `Ojo: al lado hay otra pieza del mismo color (${nombreDe(col)}).`) : (EN_() ? 'Careful: a piece next to it is just as light or dark. They will look alike on paper.' : 'Ojo: al lado hay otra pieza igual de clara o de oscura. En el papel se confundirán.');
+  }
+  // kit 1.29 · La pieza tocada, con un contorno grueso por encima de todo (la cinta y las líneas tapaban el suyo)
+  function contorno() {
+    if (pend < 0) return; const C = [...dib.querySelectorAll(`.cara[data-i="${pend}"]`)], x = toque && toque.i === pend ? C[toque.n] || C[0] : C[0]; if (!x) return;
+    const g = document.createElementNS('http://www.w3.org/2000/svg', 'g'); g.setAttribute('class', 'cont-sel'); g.setAttribute('aria-hidden', 'true'); dib.appendChild(g);
+    try { const m = g.getCTM().inverse().multiply(x.getCTM()); g.setAttribute('transform', `matrix(${[m.a, m.b, m.c, m.d, m.e, m.f].join(' ')})`); } catch (e) { }
+    for (const c of ['cs-osc', 'cs-cla']) { const a = x.cloneNode(); a.removeAttribute('data-i'); a.removeAttribute('style'); a.setAttribute('class', c); a.setAttribute('fill', 'none'); g.appendChild(a); }
   }
   const cerrarBandeja = () => { const b = $('bandeja'); if (!b || b.hidden) return; b.hidden = true; pend = -1; toque = null; pintar(); };
   if ($('bandeja')) {
@@ -1619,7 +1636,7 @@ DIBUJO.colorear = function (o) {
       const k = pend; pend = -1; muestras(); if (k >= 0 && !yaPintada(k)) { sel = -1; aqui = null; pintarPieza(k); } else { sel = -1; aqui = null; bandeja(); pintar(); }   // si ya es de ese color, se queda (no se le quita)
       anunciar((EN_() ? 'Brush: ' : 'Pincel: ') + nombreDe(col));
     };
-    $('bandeja-x').onclick = cerrarBandeja;
+    $('bandeja-x').onclick = cerrarBandeja; $('bandeja-arr').onclick = () => { $('arreglar').click(); anunciar($('vec-msg').textContent); const x = $('bandeja-x'); if (x) x.focus({ preventScroll: true }); };
   }
   dib.addEventListener('click', e => {
     const p = e.target.closest('.cara'); if (!p || p.dataset.i == null) return;

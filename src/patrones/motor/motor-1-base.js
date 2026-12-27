@@ -14,6 +14,8 @@
   document.documentElement.classList.toggle('v8', SENC);
   const store = { get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } } };
   const EST = store.get(COL.clave, {}); EST.p = EST.p || {};
+  // 8.2 · Con las pantallas sencillas, Pintar queda hecho con «Terminado», no por haber tocado un color. Una vez: los dibujos ya pintados conservan su ✓
+  if (SENC && !EST.m82) { for (const s of Object.values(EST.p)) if (s && s.colores && Object.keys(s.colores).length && JSON.stringify(s.colores) !== s.colorAuto) (s.hechoEt = s.hechoEt || {}).colorear = 1; EST.m82 = 1; }
   // 7.1.1 · Dos ventanas de la misma colección no se pisan: antes de guardar se recoge lo que otra ventana haya guardado, dibujo a dibujo.
   // SABIDO: cómo estaba cada parte la última vez que esta ventana la leyó o la guardó; lo que aquí no ha cambiado se toma de lo guardado.
   const crudo = () => { try { return localStorage.getItem(COL.clave); } catch (e) { return null; } };
@@ -54,7 +56,7 @@
     const R = leerResumen(); R.dib = R.dib || {};
     // 6.7 · Cada dibujo lleva las etapas hechas (et) y cuántas tiene (n): «Mis dibujos» cuenta lo mismo que las etapas.
     // Antes solo miraba trazada, pintado y en papel, y el «Hecho» del pie de Trazar no lo apuntaba (salía «Todavía no has trazado…»).
-    R.dib[COL.pagina] = PATS.filter(p => EST.p[p.id]).map(p => { const s = EST.p[p.id], HE0 = etapasHechas(p), HE = Object.assign({}, HE0, { papel: HE0.papel || HE0.cricut }), L = listaEtapas(p).map(([k]) => k).filter(k => k !== 'cricut'), et = L.filter(k => HE[k]); return { id: p.id, nombre: p.nombre, col: HE.colorear, traz: HE.trazar, pap: HE.papel, et, n: L.length, sig: (L.slice(Math.max(...L.map((k, i) => HE[k] ? i : -1)) + 1).find(k => !HE[k])) || L.find(k => !HE[k]) || (SENC ? 'colorear' : 'obra'),   /* la que sigue a la última hecha */ ...(s.versiones && s.versiones.length ? { ver: s.versiones.length + 1 } : {}) }; }).filter(x => x.et.some(k => k !== 'proyecto') || (EST.p[x.id].hechoEt || {}).proyecto || x.ver);   // 6.3: y cuántas versiones tiene
+    R.dib[COL.pagina] = PATS.filter(p => EST.p[p.id]).map(p => { const s = EST.p[p.id], HE0 = etapasHechas(p), HE = Object.assign({}, HE0, { papel: HE0.papel || HE0.cricut }), L = listaEtapas(p).map(([k]) => k).filter(k => k !== 'cricut'), et = L.filter(k => HE[k]); return { id: p.id, nombre: p.nombre, col: HE.pintado, traz: HE.trazar, pap: HE.papel, et, n: L.length, sig: (L.slice(Math.max(...L.map((k, i) => HE[k] ? i : -1)) + 1).find(k => !HE[k])) || L.find(k => !HE[k]) || (SENC ? 'colorear' : 'obra'),   /* la que sigue a la última hecha */ ...(s.versiones && s.versiones.length ? { ver: s.versiones.length + 1 } : {}) }; }).filter(x => x.col || x.et.some(k => k !== 'proyecto') || (EST.p[x.id].hechoEt || {}).proyecto || x.ver);   // 6.3: y cuántas versiones tiene
     clearTimeout(resumir.t); resumir.t = setTimeout(guardarMini, 1500);
     if (ultimo) R.ultimo = Object.assign({ pag: COL.pagina, coleccion: COL.nombre, t: Date.now() }, ultimo);
     try { localStorage.setItem(RESUMEN, JSON.stringify(R)); } catch (e) { }
@@ -464,7 +466,7 @@
     barraCol(true);
     cabecera(null); document.title = COL.nombre + ' · Mosaicos'; pantalla = null; if (SENC) sencSale();
     const u = EST.ultimo && porId(EST.ultimo.id);
-    const ETAPA = { proyecto: 'Tu papel', trazar: 'Trazar', teselar: 'Repetir la pieza', papel: 'Calcar', colorear: 'Pintar', obra: 'Obra' };
+    const ETAPA = SENC ? { proyecto: 'Empezar', trazar: 'Trazar', teselar: 'Repetir la pieza', papel: 'Pasar al papel', cricut: 'Pasar al papel', colorear: 'Pintar', obra: 'Fotos y acabado' } : { proyecto: 'Tu papel', trazar: 'Trazar', teselar: 'Repetir la pieza', papel: 'Calcar', colorear: 'Pintar', obra: 'Obra' };
     // Con libros (Estrellas): selector de libro y, en el segundo, los dibujos por niveles
     const LB = COL.libros, libro = LB ? (LB[EST.libro] ? +EST.libro : +Object.keys(LB)[0]) : 0;
     const lista = LB ? PATS.filter(p => (p.libro || 1) === libro) : PATS, L = LB ? LB[libro] : COL;
@@ -473,8 +475,8 @@
     const dif = p => p.nivel ? `<span><span aria-hidden="true">${PUN[p.nivel]}</span> Nivel ${p.nivel} · ${DIF[p.nivel]}</span>` : `<span><span aria-hidden="true">${PUN[p.dificultad]}</span> ${DIF[p.dificultad]}</span>`;
     const forma = p => suelto(p) ? (p.libro === 2 ? 'Rosetón suelto' : `Círculo en ${p.div} partes`) : COL.piezaTxt(p);
     main.innerHTML = `
-      <section class="banda"><h1>${esc(COL.nombre)}</h1><p>${esc(L.corto || L.texto)}</p></section>
-      ${u ? `<a class="seguir" href="#e/${u.id}/${EST.ultimo.etapa}">${mini(u)}<span><small>Seguir donde lo dejaste</small><b>${esc(u.nombre)}</b> · ${ETAPA[EST.ultimo.etapa] || 'Trazar'}${EST.ultimo.etapa === 'trazar' && PP(u.id).paso ? `, paso ${PP(u.id).paso} de ${u.pasos.length + (u.cintaTrazado && PP(u.id).acabado === 'lazo' ? 2 : 0)}` : ''}</span></a>` : ''}
+      <section class="banda"><h1>${esc(COL.titulo || COL.nombre)}</h1><p>${esc(L.corto || L.texto)}</p></section>
+      ${u ? `<a class="seguir" href="#e/${u.id}/${EST.ultimo.etapa}">${mini(u)}<span><small>Lo último que abriste aquí</small><b>${esc(u.nombre)}</b> · ${ETAPA[EST.ultimo.etapa] || 'Trazar'}${EST.ultimo.etapa === 'trazar' && PP(u.id).paso ? `, paso ${PP(u.id).paso} de ${u.pasos.length + (u.cintaTrazado && PP(u.id).acabado === 'lazo' ? 2 : 0)}` : ''}</span></a>` : ''}
       ${LB ? `<div class="libros-sel mt" role="group" aria-label="Libro">${Object.keys(LB).map(Number).map(k => `<button data-libro="${k}" aria-pressed="${k === libro}"><span class="lb-n">${LB[k].boton}</span><span class="lb-c">${PATS.filter(p => (p.libro || 1) === k).length} patrones</span></button>`).join('')}</div>` : ''}
       <div class="ops vista-lista" role="group" aria-label="${tx('Ver la lista como', 'Show the list as')}"><button data-vl="lista" aria-pressed="${EST.vistaLista !== 'cuadricula'}">☰ ${tx('Lista', 'List')}</button><button data-vl="cuadricula" aria-pressed="${EST.vistaLista === 'cuadricula'}">▦ ${tx('Cuadrícula', 'Grid')}</button></div>${grupos.length === 1 ? `<div class="ops vista-lista" role="group" aria-label="${tx('Orden', 'Order')}"><button data-ord="libro" aria-pressed="${EST.ordenLista !== 'facil'}">${tx('Orden del libro', 'Book order')}</button><button data-ord="facil" aria-pressed="${EST.ordenLista === 'facil'}">${tx('De fácil a difícil', 'Easy to hard')}</button></div>` : ''}
       ${grupos.map(([tit, gr]) => `<h2${COL.deMosaicos && grupos.length === 1 ? ' class="sr-only"' : ''}>${tit}</h2>
@@ -551,7 +553,8 @@
   function etapasHechas(pat) {
     const s = EST.p[pat.id] || {}, he = s.hechoEt || {}; let t = !!s.trazada || !!he.trazar, pp = !!s.enPapel || !!he.papel;
     if (COL.deMosaicos) { try { const h = (JSON.parse(localStorage.getItem('mosaicos-hecho-v1') || '{}') || {})[pat.id] || {}; t = t || !!h.t; pp = pp || !!h.p; } catch (e) { } }
-    return { proyecto: !!(s.tam || s.radioMos || s.plan) || !!he.proyecto, trazar: t, teselar: t, cricut: !!he.cricut, papel: pp, colorear: (!!(s.colores && Object.keys(s.colores).length) && JSON.stringify(s.colores) !== s.colorAuto) || !!he.colorear, obra: !!he.obra };
+    const pintado = (!!(s.colores && Object.keys(s.colores).length) && JSON.stringify(s.colores) !== s.colorAuto) || !!he.colorear;
+    return { proyecto: !!(s.tam || s.radioMos || s.plan) || !!he.proyecto, trazar: t, teselar: t, cricut: !!he.cricut, papel: pp, colorear: SENC ? !!he.colorear : pintado, pintado, obra: !!he.obra };
   }
   // 7.0 · Trazar en dos partes: dibujar la pieza (los pasos) y repetirla (lo que antes era la etapa Teselar)
   function subTrazar(pat, etapa) {

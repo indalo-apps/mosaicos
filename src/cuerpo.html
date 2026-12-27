@@ -42,8 +42,6 @@
     <a class="acceso" href="#cricut"><span class="acc-ic" id="ic-cricut" aria-hidden="true"></span><span><b>Cricut</b><small id="n-cricut"></small></span></a>
     <a class="acceso" href="#utilidades"><span class="acc-ic" id="ic-utilidades" aria-hidden="true"></span><span><b>Utilidades</b><small id="n-utilidades"></small></span></a>
     <button type="button" class="acceso" id="acc-caja"><span class="acc-ic acc-ic-l" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="7" width="18" height="11" rx="2"/><circle cx="7.5" cy="12.5" r="1.6"/><circle cx="12" cy="12.5" r="1.6"/><circle cx="16.5" cy="12.5" r="1.6"/></svg></span><span><b>Mi caja de pinturas</b><small>La marca de acuarela y las pinturas que tienes</small></span></button>
-    <a class="acceso" href="#familias"><span class="acc-ic" id="ic-familias" aria-hidden="true"></span><span><b>Por familias</b><small id="n-familias"></small></span></a>
-    <a class="acceso" href="#lugares"><span class="acc-ic" id="ic-lugares" aria-hidden="true"></span><span><b>Mapa de lugares</b><small id="n-lugares"></small></span></a>
   </div>
 </section>
 <section id="v-aprender" class="vista" aria-labelledby="titulo" hidden>
@@ -99,6 +97,7 @@
 </section>
 <section id="v-mis" class="vista" aria-labelledby="titulo" hidden>
   <a class="seguir seguir-mis" id="seguir-mis" hidden></a>
+  <div class="mis-aviso" id="mis-aviso" role="status" hidden></div>
   <div id="lista-mis"></div>
   <section id="serie-mis" class="serie-mis" aria-labelledby="serie-mis-t" hidden><h2 id="serie-mis-t"></h2><p class="muted" id="serie-mis-d"></p><button type="button" class="btn-pill" id="serie-abrir"></button></section>
   <section id="quiero-mis" aria-labelledby="quiero-mis-t" hidden><h2 id="quiero-mis-t"></h2><ul class="lista-c lista-bus" id="lista-quiero"></ul></section>
@@ -109,6 +108,10 @@
   <p style="margin:6px 0 0"><button type="button" class="btn-pill" id="bus-verf" hidden>Filtros</button></p>
   <div class="ops bus-filtros" role="group" aria-label="Mostrar" id="bus-filtros"></div>
   <div class="ops bus-filtros bus-nivel" role="group" aria-label="Nivel" id="bus-niveles"></div>
+  <div class="accesos bus-otras" id="bus-otras">
+    <a class="acceso" href="#familias"><span class="acc-ic" id="ic-familias" aria-hidden="true"></span><span><b>Por familias</b><small id="n-familias"></small></span></a>
+    <a class="acceso" href="#lugares"><span class="acc-ic" id="ic-lugares" aria-hidden="true"></span><span><b>Mapa de lugares</b><small id="n-lugares"></small></span></a>
+  </div>
   <p class="muted" id="bus-n" role="status" aria-live="polite"></p>
   <ul class="lista-c lista-bus" id="lista-buscar"></ul>
   <div class="vacio" id="bus-vacio" hidden></div>

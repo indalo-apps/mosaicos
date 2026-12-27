@@ -343,7 +343,7 @@ html{scroll-padding-top:var(--fijo,0px)}
 
 /* Sin desbordes con letra grande: las columnas no crecen con lo que no cabe (minmax(0,1fr)) y los datos de cada tarjeta pueden partirse */
 @media (max-width:760px){.tz{grid-template-columns:minmax(0,1fr)}.tz>*{min-width:0}}
-#v-alicatados .pat{min-width:0}#v-alicatados .pat b{hyphens:auto;-webkit-hyphens:auto;overflow-wrap:break-word}
+#v-alicatados .pat{min-width:0}#v-alicatados .pat b{hyphens:manual;-webkit-hyphens:manual;overflow-wrap:break-word;text-wrap:balance}   /* 8.2: sin partir palabras («lla-ves») */
 .pat-datos>span{white-space:normal}
 
 /* Ordenador: la portada del alicatado algo más baja, para que «Empezar» quede a la vista en una pantalla de 800 px */
@@ -624,6 +624,8 @@ a.acceso::after{content:"";flex:none;width:9px;height:9px;margin-right:8px;borde
 .portada .azulejo{position:absolute;inset:0 0 0 auto;width:58%;height:100%;mask-image:linear-gradient(90deg,transparent,#000 34%);z-index:-1}
 .portada-txt{display:block;flex:none;padding:3% 0 3% 4%;font:600 6.5cqw/.98 Alegreya,Georgia,serif;letter-spacing:-.03em}
 .portada-t,.portada-s{display:block;color:var(--ink)}
+/* 8.2 · En el iPad apaisado la cabecera ocupaba media pantalla y cortaba las cuatro colecciones */
+@media (min-width:700px) and (max-height:900px){.portada{min-height:150px;margin:6px 0 12px}.portada-txt{font-size:min(6.5cqw,52px);padding:16px 0 16px 4%}}
 .portada-s{font-size:.72em;font-style:italic;letter-spacing:-.02em;margin-top:.08em}
 @media(min-width:950px){
  #v-inicio .monus{grid-template-columns:repeat(4,minmax(0,1fr))}

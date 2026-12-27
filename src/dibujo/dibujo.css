@@ -129,3 +129,18 @@ label.fila{min-height:44px}label.fila input[type=checkbox]{width:28px;height:28p
   .lienzo.fijo.encogido :is(.sobre,.zoom-ui){display:none}   /* encogido, solo el dibujo y «Agrandar»: los botones vuelven al agrandarlo */
 }
 @media (prefers-reduced-motion:reduce){.lienzo.fijo,.lienzo.fijo svg{transition:none}}
+/* kit 1.29 · Bandeja: cada color con su nombre debajo, el aviso de la pieza de al lado y el contorno de la pieza tocada */
+.bandeja-c{align-items:flex-start}
+.bandeja-c button{width:76px;height:auto;min-height:66px;padding:4px 2px;border-radius:12px;display:flex;flex-direction:column;align-items:center;gap:2px}
+.bandeja-c .bc-m{position:relative;width:36px;height:36px;flex:none}
+.bandeja-c .bc-m i{inset:0!important}
+.bandeja-c .bc-n{font-size:13px;line-height:1.1;text-align:center;overflow-wrap:anywhere}
+.bandeja-c button .cl{position:absolute!important;top:14px;left:50%;transform:translateX(-50%)}
+.bandeja-av{flex:1 1 100%;display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:6px 10px;border:1px solid var(--line);border-left:5px solid var(--ink);border-radius:8px;background:var(--card)}
+.bandeja-av[hidden],.bandeja-av button[hidden]{display:none}
+.bandeja-av p{margin:0;flex:1 1 200px;font-size:calc(15px * var(--esc,1));line-height:1.3}
+.bandeja-av button{min-height:44px}
+.cont-sel{pointer-events:none}
+.cont-sel>*{stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.cont-sel .cs-osc{stroke:#000;stroke-width:9px}
+.cont-sel .cs-cla{stroke:#fff;stroke-width:4px}

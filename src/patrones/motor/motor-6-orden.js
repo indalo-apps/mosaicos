@@ -115,7 +115,7 @@
     const plan = $('plan-tarj'); if (!plan) return;
     plan.insertAdjacentHTML('afterend', `<section class="tarj" id="acabado-emp"><h2 style="margin-top:0" id="acabado-h">${tx('¿Cómo la quieres terminar?', 'How do you want to finish it?')}</h2>
             <div class="ops" role="group" aria-labelledby="acabado-h" id="acabado-ops">${[['alicatado', tx('Alicatado', 'Tilework'), tx('piezas de colores', 'coloured pieces')], ['lazo', tx('Lazo', 'Interlace'), tx('cinta entrelazada', 'woven strap')]].map(([v, t, d]) => `<button type="button" data-acabado="${v}" aria-pressed="${v === ac}">${t}<span class="muted"> · ${d}</span></button>`).join('')}</div>
-            <p class="muted" style="margin:8px 0 0">${soloCricut ? tx('Con lazo, la Cricut dibuja los dos bordes de la cinta, entrelazados en los cruces.', 'With interlace, the Cricut draws both edges of the strap, woven at the crossings.') : tx('Con lazo, Trazar lleva dos pasos más: dar ancho a la cinta y entrelazarla.', 'With interlace, Draw has two more steps: giving the strap its width and weaving it.')}</p></section>`);
+            <p class="muted" style="margin:8px 0 0">${soloCricut ? tx('Con lazo, la plantilla para calcar y la Cricut llevan los dos bordes de la cinta, entrelazados en los cruces.', 'With interlace, the tracing template and the Cricut carry both edges of the strap, woven at the crossings.') : tx('Con lazo, Trazar lleva dos pasos más: dar ancho a la cinta y entrelazarla.', 'With interlace, Draw has two more steps: giving the strap its width and weaving it.')}</p></section>`);
     $('acabado-ops').onclick = e => {
       const b = e.target.closest('[data-acabado]'); if (!b) return;
       st.acabado = b.dataset.acabado;

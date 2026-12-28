@@ -516,10 +516,10 @@
     if (!$('cc-res')) return;
     $('cc-res').innerHTML = M.ok ? `<b>${DIBUJO.nombrePapel(M.P, M.w, M.h).replace(/^./, c => c.toUpperCase())}</b>, margen ${cm(M.m)} · ${COL.sinRadio ? tamTxt(pat, M.R) : (suelto(pat) ? 'circunferencia de ' : 'pieza de ') + cm(M.R) + ' de radio'}` : 'El margen es demasiado grande para este papel.';
   }
-  function cintaEnPapel(doc, { borde, cintas }, ancho, { cx, cy, R }, lazo = true) {
+  function cintaEnPapel(doc, { borde, cintas }, ancho, { cx, cy, R }, lazo = true, gris = lazo ? .1 : .55) {
     const puntos = ps => ps.map(p => GEO.P(cx + p.x * R, cy - p.y * R));
     const limite = puntos(borde.v), ejes = cintas.map(c => puntos(ejeDe(c, ancho)));
-    const mm = ancho * R * 10, gris = lazo ? .1 : .55;
+    const mm = ancho * R * 10;
     doc.conRecorte(limite, () => {
       ejes.forEach(e => doc.trazo(e, gris, mm));
       ejes.forEach(e => doc.trazo(e, 1, mm * INTERIOR_CINTA));
@@ -657,23 +657,41 @@
     }
     return geo;
   }
-  function lazoEnPapel(pat, M, s) {
-    if (PP(pat.id).acabado !== 'lazo' || !M.ok || suelto(pat)) return null;
+  // 8.2.1 · La cinta de un mosaico que se repite y no la lleva en el libro (Rosetas y losetas) puesta en la hoja o en la obra: la
+  // geometría, su ancho, dónde cae el origen (cm), y los polígonos que la recortan (cm) si no llena un rectángulo. O null
+  function cintaHoja(pat, M) {
+    const R = M.R, ancho = Math.max(.045, (PP(pat.id).anchoCinta ?? ANCHO_CINTA.inicial) / 100) * escalaCinta(pat);
+    if (M.obra) {
+      const G = M.obra, geo = cintaEnCaja(pat, 0, G.c0.x - G.hw / R, G.c0.x + G.hw / R, G.c0.y - G.hh / R, G.c0.y + G.hh / R);
+      return { geo, ancho, R, cx: G.cx - G.c0.x * R, cy: G.cy + G.c0.y * R, clips: G.forma ? [G.forma.map(p => GEO.P(p.x, p.y))] : null };
+    }
+    const CO = cortePapel(pat, true); if (!CO) return null;
+    // La zona de dibujo, centrada en el papel (con «n × n», solo esas piezas)
+    const [x0, x1, y0, y1] = cajaPts(CO.polys.flat()), cx = M.w / 2 - (x0 + x1) / 2 * R, cy = M.h / 2 + (y0 + y1) / 2 * R;
+    const area = CO.polys.reduce((t, P) => t + Math.abs(areaPol(P.map(q => [q.x, q.y]))), 0), llena = Math.abs(area - (x1 - x0) * (y1 - y0)) < 1e-6;
+    return { geo: cintaEnCaja(pat, CO.g, x0, x1, y0, y1), ancho, R, cx, cy, clips: llena ? null : CO.polys.map(P => P.map(q => GEO.P(cx + q.x * R, cy - q.y * R))) };
+  }
+  const conLazoPapel = pat => PP(pat.id).acabado === 'lazo' && !suelto(pat) && (cintaDoble(pat) || !!(pat.rep && pat.cintaTrazado));
+  function lazoEnPapel(pat, M, s, grueso = .9) {
+    if (!conLazoPapel(pat) || !M.ok) return null;
     const tinta = 'stroke="#1f1d1a" stroke-linecap="round" stroke-linejoin="round"';
     if (cintaDoble(pat)) {
       const L = lineasCinta(pat, M, true); if (!L.length) return null;
-      return `<path class="lazo-papel" d="${L.map(([a, b, c, d]) => `M${(a * s).toFixed(2)} ${(b * s).toFixed(2)}L${(c * s).toFixed(2)} ${(d * s).toFixed(2)}`).join('')}" fill="none" ${tinta} stroke-width=".9"/>`;
+      return `<path class="lazo-papel" d="${L.map(([a, b, c, d]) => `M${(a * s).toFixed(2)} ${(b * s).toFixed(2)}L${(c * s).toFixed(2)} ${(d * s).toFixed(2)}`).join('')}" fill="none" ${tinta} stroke-width="${grueso}"/>`;
     }
-    if (!pat.rep || !pat.cintaTrazado || M.obra) return null;
-    const CO = cortePapel(pat, true); if (!CO) return null;
-    const [x0, x1, y0, y1] = cajaPts(CO.polys.flat()), g = CO.g;
-    const geo = cintaEnCaja(pat, g, x0, x1, y0, y1);
-    const ancho = Math.max(.045, (PP(pat.id).anchoCinta ?? ANCHO_CINTA.inicial) / 100) * escalaCinta(pat);
-    // La zona de dibujo, centrada en el papel (con «n × n», solo esas piezas)
-    const mx = (x0 + x1) / 2, my = (y0 + y1) / 2, fN = v => (+v).toFixed(4);
-    let cuerpo = dibujarCinta(geo, ancho, true, true);
-    if (CO.contorno === false) { const id = 'lazo-papel-' + ++nCinta; cuerpo = `<defs><clipPath id="${id}">${CO.polys.map(P => `<polygon points="${P.map(q => fN(q.x) + ',' + fN(-q.y)).join(' ')}"/>`).join('')}</clipPath></defs><g clip-path="url(#${id})">${cuerpo}</g>`; }
-    return `<g class="dib lazo-papel" transform="translate(${fN(M.w / 2 * s)} ${fN(M.h / 2 * s)}) scale(${fN(M.R * s)}) translate(${fN(-mx)} ${fN(my)})" style="--d-cons:#a39d91;--d-tinta:#1f1d1a;--d-fondo:#fff;--d-act:#1f1d1a">${cuerpo}</g>`;
+    const C = cintaHoja(pat, M); if (!C) return null;
+    const fN = v => (+v).toFixed(4);
+    const cuerpo = `<g class="dib lazo-papel" transform="translate(${fN(C.cx * s)} ${fN(C.cy * s)}) scale(${fN(C.R * s)})" style="--d-cons:#a39d91;--d-tinta:#1f1d1a;--d-fondo:#fff;--d-act:#1f1d1a">${dibujarCinta(C.geo, C.ancho, true, true)}</g>`;
+    if (!C.clips) return cuerpo;
+    const id = 'lazo-papel-' + ++nCinta;
+    return `<defs><clipPath id="${id}">${C.clips.map(P => `<polygon points="${P.map(q => fN(q.x * s) + ',' + fN(q.y * s)).join(' ')}"/>`).join('')}</clipPath></defs><g clip-path="url(#${id})">${cuerpo}</g>`;
+  }
+  // 8.2.1 · El mismo lazo en un documento (el PDF y la mesa de luz): gl, el gris; wl, el grosor en mm de los alicatados de cinta doble
+  function lazoAlDoc(doc, pat, M, gl = 0, wl = 0.35) {
+    if (cintaDoble(pat)) { lineasCinta(pat, M, true).forEach(([a, b, c, d]) => doc.linea(a, b, c, d, gl, wl)); return; }
+    const C = cintaHoja(pat, M); if (!C) return;
+    const poner = () => cintaEnPapel(doc, C.geo, C.ancho, C, true, gl);
+    if (C.clips) C.clips.forEach(P => doc.conRecorte(P, poner)); else poner();
   }
   function papel(pat, modo) {
     if (suelto(pat)) return papelSuelto(pat, modo);
@@ -760,8 +778,9 @@
     $('pq').onclick = e => { const b = e.target.closest('button'); if (b) { que = st.plantilla = b.dataset.v; guardar(); pintar(); } };
     enlazarGiro('pt-giro', pat, () => pintar());
     // 6.6.2 · El borde de las piezas (a trazos) se puede quitar de la vista y de la plantilla; de partida sale, como antes
-    const conBordes = () => !st.sinBordes;
-    $('pt-bordes').checked = conBordes(); $('pt-bordes').onchange = e => { if (e.target.checked) delete st.sinBordes; else st.sinBordes = true; guardar(); pintar(); };
+    const conLazo = () => conLazoPapel(pat) && (que === 'mosaico' || que === 'contraluz');   // 8.2.1: con «Lazo», la plantilla lleva la cinta entrelazada, sin el borde de las piezas
+    const conBordes = () => !st.sinBordes && !conLazo();
+    $('pt-bordes').checked = !st.sinBordes; $('pt-bordes').onchange = e => { if (e.target.checked) delete st.sinBordes; else st.sinBordes = true; guardar(); pintar(); };
     $('pt-guias').checked = st.guias === true;   // 6.4: de partida, sin marcas (para el compás, no para calcar)
     $('pt-guias').onchange = e => { st.guias = e.target.checked; guardar(); pintar(); };
     function pintar() {
@@ -808,8 +827,13 @@
       $('pdf').disabled = !puede; DIBUJO.avisoA4(M, puede);
       // Vista del papel a escala
       const g = ok && !mos ? capasPapel(pat, que) : '';
-      const lazoV = modo === 'proyecto' && ok ? lazoEnPapel(pat, M, 300 / Math.max(M.w, M.h)) : null;   // 6.6.1: «Lazo», elegido en Empezar
-      if (lazoV) { $('vista').innerHTML = DIBUJO.vistaPapel(M, `Vista del papel ${Q.p === 'medida' ? 'a medida' : Q.p}, terminado como lazo: la cinta entrelazada, que pasa por encima y por debajo en cada cruce; ${tamTxt(pat, Rd, 'radio de cada pieza ')}`, () => lazoV); return; }
+      $('pt-bordes-f').hidden = conLazo();
+      const lazoV = ok && (modo === 'proyecto' || conLazo()) ? lazoEnPapel(pat, M, 300 / Math.max(M.w, M.h), que === 'contraluz' && modo !== 'proyecto' ? 1.7 : .9) : null;   // 6.6.1: «Lazo», elegido en Empezar. 8.2.1: también en «Pasar al papel»
+      if (lazoV) { $('vista').innerHTML = DIBUJO.vistaPapel(M, `Vista del papel ${Q.p === 'medida' ? 'a medida' : Q.p}, terminado como lazo: la cinta entrelazada, que pasa por encima y por debajo en cada cruce; ${tamTxt(pat, Rd, 'radio de cada pieza ')}`, s => {
+        let x = ''; const li = (a, b, c, d) => { x += `M${f(a * s)} ${f(b * s)}L${f(c * s)} ${f(d * s)}`; }, trz = at => { const r = x ? `<path d="${x}" fill="none" ${at}/>` : ''; x = ''; return r; };
+        let gu = ''; if (modo !== 'proyecto' && que === 'mosaico' && st.guias === true && !st.lamLinea) { let ci = ''; pintarGuias(mosaicoPapel(pat, M, Rd), li, (x, y, r) => { ci += `<circle cx="${f(x * s)}" cy="${f(y * s)}" r="${f(r * s)}"/>`; }); gu = `<g class="guias" fill="none" stroke="#a8742a" stroke-width="1" opacity=".85">${trz('')}${ci}</g>`; }
+        if (M.obra) obraMarco(pat, M.obra).lineas.forEach(l => li(...l));
+        return lazoV + gu + trz('stroke="#1f1d1a" stroke-width="1"'); }); return; }
       $('vista').innerHTML = DIBUJO.vistaPapel(M, `Vista del papel ${Q.p === 'medida' ? 'a medida' : Q.p}, ${mos ? `con ${nn ? `un mosaico de ${nn} × ${nn} (${Bq.piezas === 1 ? '1 pieza' : Bq.piezas + ' piezas'})` : M.obra ? 'tu obra' : 'el mosaico repetido'}${giroDe(pat) && !M.obra ? `, girado ${textoGiro(giroDe(pat))}` : ''}; ${tamTxt(pat, Rd, 'radio de cada pieza ')}` : COL.sinRadio ? `con la ${tamTxt(pat, M.R)}` : `con la circunferencia de radio ${cm(M.R)}`}`, s => {
         const cx = M.cx * s, cy = M.cy * s, R = M.R * s;
         if (ok && mos) {
@@ -841,7 +865,7 @@
       if (que === 'contraluz') {
         // 5.7 · Para contraluz: solo las líneas finales, negras y gruesas, el marco, y las cruces de registro en el margen
         const T = mosaicoPapel(pat, M, M.R);
-        T.tinta.forEach(([a, b]) => doc.linea(a.x, a.y, b.x, b.y, 0, grosorCalcar() + 0.1));
+        if (conLazo()) lazoAlDoc(doc, pat, M, 0, grosorCalcar() + 0.1); else T.tinta.forEach(([a, b]) => doc.linea(a.x, a.y, b.x, b.y, 0, grosorCalcar() + 0.1));
         (T.marco || []).forEach(([a, b, c, d]) => doc.linea(a, b, c, d, 0, 0.5));
         registro(doc, M);
         return;
@@ -852,8 +876,9 @@
         // 3.14 · Lámina para pintar: línea negra o gris suave (casi desaparece bajo la acuarela) y, si hay colores, la lista de pinturas
         // 6.4 · «Para calcar»: las líneas en negro, con el grosor elegido; las marcas (si se piden), en gris claro y finas, y las cruces de registro
         const gl = st.lamLinea === 'negra' ? 0 : st.lamLinea === 'suave' ? 0.7 : 0, wl = st.lamLinea === 'suave' ? 0.2 : st.lamLinea ? 0.35 : grosorCalcar();
+        if (conLazo()) lazoAlDoc(doc, pat, M, gl, wl);
         if (st.guias === true && !st.lamLinea) pintarGuias(T, (a, b, c, d) => doc.linea(a, b, c, d, 0.65, 0.15), (x, y, r) => doc.circulo(x, y, r, 0.65, 0.15));
-        T.tinta.forEach(([a, b]) => doc.linea(a.x, a.y, b.x, b.y, gl, wl));
+        if (!conLazo()) T.tinta.forEach(([a, b]) => doc.linea(a.x, a.y, b.x, b.y, gl, wl));
         if (st.lamLista) leyendaPDF(doc, M, leyenda(st.colores));
         if (!st.lamLinea) registro(doc, M);
         (T.marco || []).forEach(([a, b, c, d]) => doc.linea(a, b, c, d, gl, wl));
@@ -876,8 +901,8 @@
       else { (ps[0].cons || []).forEach(e => poner(e, 0.8, 0.15)); CARAS.segsDe(pat.borde).forEach(([a, b]) => doc.linea(X(a), Y(a), X(b), Y(b), 0.6, 0.15, [1.5, 1.5])); ps.forEach(p => (p.tinta || []).forEach(e => poner(e, 0.6, 0.35))); }
       doc.linea(M.cx - 0.3, M.cy, M.cx + 0.3, M.cy, 0, 0.3); doc.linea(M.cx, M.cy - 0.3, M.cx, M.cy + 0.3, 0, 0.3);
     }
-    const titulo = M => que === 'contraluz' ? `${pat.nombre} · ${tx('para contraluz', 'against the light')}, ${tamTxt(pat, M.R)} · ${COL.credito(pat)}` : que === 'numerada' ? `${pat.nombre} · numerada para pintar, ${tamTxt(pat, M.R)} · ${COL.credito(pat)}` : que === 'modulo' ? `${pat.nombre} · módulo para calcar, ${tamTxt(pat, M.R)} · ${COL.credito(pat)}` : que === 'mosaico' ? `${pat.nombre} · mosaico${M.t.modo === 'mos' ? ` de ${nDe(M.t)} × ${nDe(M.t)}` : ''}, ${tamTxt(pat, M.R)} · ${COL.credito(pat)}` : `${pat.nombre} · radio ${cm(M.R)} · ${COL.credito(pat)}`;
-    const nombre = M => `${que === 'contraluz' ? 'contraluz' : que === 'numerada' ? 'numerada' : que === 'modulo' ? 'modulo' : que === 'mosaico' ? 'mosaico' + (M.t.modo === 'mos' ? `-${nDe(M.t)}x${nDe(M.t)}` : '') : 'pieza'}-${pat.id}-${M.P.p}`;
+    const titulo = M => que === 'contraluz' ? `${pat.nombre} · ${tx('para contraluz', 'against the light')}, ${tamTxt(pat, M.R)} · ${COL.credito(pat)}` : que === 'numerada' ? `${pat.nombre} · numerada para pintar, ${tamTxt(pat, M.R)} · ${COL.credito(pat)}` : que === 'modulo' ? `${pat.nombre} · módulo para calcar, ${tamTxt(pat, M.R)} · ${COL.credito(pat)}` : que === 'mosaico' ? `${pat.nombre} · ${conLazo() ? tx('lazo', 'interlace') : 'mosaico'}${M.t.modo === 'mos' ? ` de ${nDe(M.t)} × ${nDe(M.t)}` : ''}, ${tamTxt(pat, M.R)} · ${COL.credito(pat)}` : `${pat.nombre} · radio ${cm(M.R)} · ${COL.credito(pat)}`;
+    const nombre = M => `${que === 'contraluz' ? 'contraluz' : que === 'numerada' ? 'numerada' : que === 'modulo' ? 'modulo' : que === 'mosaico' ? (conLazo() ? 'lazo' : 'mosaico') + (M.t.modo === 'mos' ? `-${nDe(M.t)}x${nDe(M.t)}` : '') : 'pieza'}-${pat.id}-${M.P.p}`;
     const hacer = async a4 => {
       const M = medidas(pat);
       if (que !== 'mosaico' && que !== 'numerada' && que !== 'contraluz' && !M.cabe) { $('pdf-msg').textContent = 'La pieza no cabe en este papel.'; return; }
@@ -888,7 +913,7 @@
     $('pdf').parentElement.insertAdjacentHTML('beforeend', `<button id="pdf-pr">✏️ ${tx('Hoja de práctica (A4)', 'Practice sheet (A4)')}</button>`);
     // 5.7 · La mesa de luz con «Solo las líneas finales» y paso a paso (en la hoja: cada paso en todas las piezas)
     const hojaQ = () => que === 'mosaico' || que === 'numerada' || que === 'contraluz';
-    const finalesM = (d, M) => { if (hojaQ()) { const T = mosaicoPapel(pat, M, M.R); T.tinta.forEach(([a, b]) => d.linea(a.x, a.y, b.x, b.y, 0, 0.45)); (T.marco || []).forEach(([a, b, c, e]) => d.linea(a, b, c, e, 0, 0.4)); } else pat.pasos.forEach(p => (p.tinta || []).forEach(e => DIBUJO.poner(d, e, q => M.cx + q.x * M.R, q => M.cy - q.y * M.R, M.R, 0, 0.45))); };
+    const finalesM = (d, M) => { if (hojaQ()) { const T = mosaicoPapel(pat, M, M.R); if (conLazo()) lazoAlDoc(d, pat, M, 0, 0.45); else T.tinta.forEach(([a, b]) => d.linea(a.x, a.y, b.x, b.y, 0, 0.45)); (T.marco || []).forEach(([a, b, c, e]) => d.linea(a, b, c, e, 0, 0.4)); } else pat.pasos.forEach(p => (p.tinta || []).forEach(e => DIBUJO.poner(d, e, q => M.cx + q.x * M.R, q => M.cy - q.y * M.R, M.R, 0, 0.45))); };
     const luz = () => { const M = medidas(pat); if (!hojaQ() && !M.cabe) { $('pdf-msg').textContent = tx('La pieza no cabe en este papel.', 'The piece does not fit on this paper.'); return tx('La pieza no cabe en este papel.', 'The piece does not fit on this paper.'); } if (!M.ok) return; const fin = d => finalesM(d, M); TERMINAR.mesaLuz({ id: idMesa(M), titulo: titulo(M), w: M.w, h: M.h, dibujar: d => dibujar(d, M), finales: que === 'modulo' ? null : fin, pasos: que === 'modulo' ? null : pasosMesa(pat, M, hojaQ(), fin) || pasosRed(M, fin), zonas: zonasMesa(M), alCerrar: () => H.refrescar && H.refrescar(), alTerminar: () => H.comprobar && H.comprobar() }); };
     // 6.4 · Zonas de n × n piezas alrededor de la pieza del centro (en el mosaico que llena la hoja, sin girar)
     const zonasMesa = M => { if (!hojaQ() || M.obra || M.t.modo === 'mos' || giroDe(pat)) return null; const r = red(pat), sx = r.sx * M.R, sy = r.sy * M.R, Z = [];
@@ -896,7 +921,9 @@
       return Z.length ? Z : null; };
     // Sin pasos con compás (los alicatados, que se trazan con los del libro en Trazar): primero la red de las piezas y luego las líneas finales
     // 6.4 · Y entre medias, las rectas de una dirección cada vez (con la regla, sin girarla), si el dibujo las tiene
-    const pasosRed = (M, fin) => { if (!hojaQ()) return null; const T = mosaicoPapel(pat, M, M.R), FD = familiasDir(T.tinta) || [];
+    // 8.2.1: con «Lazo» en un alicatado de cinta doble, esas rectas son los dos bordes de la cinta
+    const rectasHoja = (M, T) => conLazo() && cintaDoble(pat) ? lineasCinta(pat, M, true).map(([a, b, c, d]) => [GEO.P(a, b), GEO.P(c, d)]) : T.tinta;
+    const pasosRed = (M, fin) => { if (!hojaQ()) return null; const T = mosaicoPapel(pat, M, M.R), FD = familiasDir(rectasHoja(M, T)) || [];
       const titulos = [tx('Paso 1: la red de las piezas (sus bordes), a lápiz y muy suave', 'Step 1: the grid of pieces (their edges), in light pencil'), ...FD.map((f, i) => tx(`Paso ${i + 2}: ${nombreDir(f.ang)}${f.ang === null ? '' : ', con la regla sin girarla'}`, `Step ${i + 2}: ${nombreDir(f.ang)}${f.ang === null ? '' : ', with the ruler without turning it'}`)), tx('Las líneas finales', 'The final lines')];
       return { titulos, dibujar: (d, k, est) => {
         if (k === 0) { T.bordes.forEach(([a, b]) => d.linea(a.x, a.y, b.x, b.y, 0, 0.3)); return; }
@@ -909,7 +936,7 @@
     const bajar = async v => { ponerPrincipal(v); const M = medidas(pat); if (!M.ok) return tx('El margen es demasiado grande para este papel.', 'The margin is too large for this paper.'); return DIBUJO.entregar(DIBUJO.pdfPapel(M, doc => dibujar(st.espejo ? espejoDoc(doc, M.w) : doc, M), titulo(M)), `${nombre(M)}${st.espejo ? '-espejo' : ''}.pdf`); };
     // 6.4 · Elegir el método pone su plantilla; lo que lleva calcado la mesa de luz; la caja de lo dibujado (medidas de control)
     H.elegir = v => { if (v === 'calcar' && principal() === 'calcar') return; if (v === 'contraluz' && que === 'contraluz') return; ponerPrincipal(v); };
-    const idMesa = M => `${pat.id}-${que}-${M.P.p}`;
+    const idMesa = M => `${pat.id}-${que}${conLazo() ? '-lazo' : ''}-${M.P.p}`;
     H.progreso = () => { const M = medidas(pat); return M.ok ? TERMINAR.progreso(idMesa(M)) : null; };
     H.caja = () => { const M = medidas(pat); if (!M.ok) return null; const d = TERMINAR.docSVG(M.w, M.h); finalesM(d, M); return d.caja(); };
     $('pq-esp').checked = !!st.espejo; $('pq-esp').onchange = e => { st.espejo = e.target.checked; guardar(); };
@@ -948,7 +975,7 @@
     if (H.refrescar) H.refrescar(); if (H.control) H.control();
     // 3.14 · Compara tu dibujo (en Calcar): la foto del papel contra las líneas del mosaico de la plantilla
     if (modo !== 'proyecto' && typeof COMPARAR !== 'undefined') { const pn = $('etapa').querySelector('.panel') || $('etapa'); pn.insertAdjacentHTML('beforeend', COMPARAR.tarjeta());
-      COMPARAR.enlazar({ get w() { return medidas(pat).w; }, get h() { return medidas(pat).h; }, segs: () => { const M = medidas(pat); return mosaicoPapel(pat, M, M.R).tinta; } }); }
+      COMPARAR.enlazar({ get w() { return medidas(pat).w; }, get h() { return medidas(pat).h; }, segs: () => { const M = medidas(pat); return rectasHoja(M, mosaicoPapel(pat, M, M.R)); } }); }
   }
   // ---- 4.0 · Paquete para vender (Etsy): un ZIP con la lámina en A4 y Carta, la numerada (si hay colores), los SVG para Cricut y
   // corte láser, el marcapáginas, dos imágenes para el anuncio (2000 px) y un LEEME con instrucciones y licencia en castellano e inglés.
@@ -1286,7 +1313,7 @@
     return SVG_PIE(M, pat, mm, d, '', EST_ROT);
   }
   function svgRotuladorCinta(pat, M) {
-    const mm = v => (v * 10).toFixed(2), d = lineasCinta(pat, M).map(([a, b, c, e]) => `M${mm(a)},${mm(b)}L${mm(c)},${mm(e)}`);
+    const mm = v => (v * 10).toFixed(2), d = lineasCinta(pat, M, PP(pat.id).acabado === 'lazo').map(([a, b, c, e]) => `M${mm(a)},${mm(b)}L${mm(c)},${mm(e)}`);
     d.push(...marcoSVG(M, pat, mm));
     return SVG_PIE(M, pat, mm, d, '', EST_ROT);
   }

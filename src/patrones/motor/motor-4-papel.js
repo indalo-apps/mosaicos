@@ -516,10 +516,10 @@
     if (!$('cc-res')) return;
     $('cc-res').innerHTML = M.ok ? `<b>${DIBUJO.nombrePapel(M.P, M.w, M.h).replace(/^./, c => c.toUpperCase())}</b>, margen ${cm(M.m)} · ${COL.sinRadio ? tamTxt(pat, M.R) : (suelto(pat) ? 'circunferencia de ' : 'pieza de ') + cm(M.R) + ' de radio'}` : 'El margen es demasiado grande para este papel.';
   }
-  function cintaEnPapel(doc, { borde, cintas }, ancho, { cx, cy, R }, lazo = true, gris = lazo ? .1 : .55) {
+  function cintaEnPapel(doc, { borde, cintas }, ancho, { cx, cy, R }, lazo = true) {
     const puntos = ps => ps.map(p => GEO.P(cx + p.x * R, cy - p.y * R));
     const limite = puntos(borde.v), ejes = cintas.map(c => puntos(ejeDe(c, ancho)));
-    const mm = ancho * R * 10;
+    const mm = ancho * R * 10, gris = lazo ? .1 : .55;
     doc.conRecorte(limite, () => {
       ejes.forEach(e => doc.trazo(e, gris, mm));
       ejes.forEach(e => doc.trazo(e, 1, mm * INTERIOR_CINTA));
@@ -564,6 +564,7 @@
     $('pq-m').onclick = e => { const b = e.target.closest('[data-v]'); if (b) { que = st.plantilla = b.dataset.v; guardar(); pintar(); } };
     const anchoCinta = pat.cintaTrazado && !pat.rep && enlazarAnchoCinta(st, pintar);
     const ancho = () => anchoCinta.valueAsNumber / 100;
+    const lazoN = () => conLazoPapel(pat, true);   // 8.2.2: la numerada, con la cinta
     const geometriaCinta = () => cinta ||= pat.cintaTrazado(CARAS.calcular(pat).caras);
     $('hecho').checked = !!st.enPapel; $('hecho').onchange = e => { st.enPapel = e.target.checked; guardar(); };
     DIBUJO.enlazarPapel(EST, guardar, () => pintar());
@@ -586,10 +587,10 @@
       $('lista').innerHTML = ok ? filas.map(([a, b]) => `<li><span>${a}</span><b>${b}</b></li>`).join('') : '<li>El margen es demasiado grande para este papel.</li>';
       $('pdf').disabled = !ok; DIBUJO.avisoA4(M, ok);
       const esCinta = que === 'cinta';
-      const g = !ok ? '' : esCinta ? dibujarCinta(geometriaCinta(), ancho(), true, true) : (que === 'numerada' && juntaCm() && numerosPapel(pat, M).nums.length ? '' : capasPapel(pat, que === 'numerada' ? 'dibujo' : que));
+      const g = !ok ? '' : esCinta ? dibujarCinta(geometriaCinta(), ancho(), true, true) : (que === 'numerada' && (lazoN() || juntaCm()) && numerosPapel(pat, M).nums.length ? '' : capasPapel(pat, que === 'numerada' ? 'dibujo' : que));
       const vista = esCinta ? tx(`Plantilla de cinta entrelazada, ancho ${medidaCinta(ancho(), M.R)}`, `Interlaced band template, ${medidaCinta(ancho(), M.R)} wide`) : `Vista del papel ${Q.p === 'medida' ? 'a medida' : Q.p} y la circunferencia de partida de radio ${cm(M.R)}`;
       $('vista').innerHTML = DIBUJO.vistaPapel(M, vista, s => !ok ? '' :
-        (que === 'numerada' ? (N0 => rellenosVista(N0, s) + juntaVista(N0, s) + `<g font-family="sans-serif" text-anchor="middle" dominant-baseline="central" fill="#1f1d1a">${N0.nums.map(q => numVista(q, s)).join('')}</g>`)(numerosPapel(pat, M)) : '') +
+        (que === 'numerada' ? (N0 => rellenosVista(N0, s) + (lazoN() ? rectasVista(lineasLazo(pat, M), s) : juntaVista(N0, s)) + `<g font-family="sans-serif" text-anchor="middle" dominant-baseline="central" fill="#1f1d1a">${N0.nums.map(q => numVista(q, s)).join('')}</g>`)(numerosPapel(pat, M, lazoN())) : '') +
         (M.obra ? ((L4) => L4.length ? `<path d="${L4.map(([a, b, c, d]) => `M${(a * s).toFixed(2)} ${(b * s).toFixed(2)}L${(c * s).toFixed(2)} ${(d * s).toFixed(2)}`).join('')}" fill="none" stroke="#1f1d1a" stroke-width="1"/>` : '')(obraMarco(pat, M.obra).lineas) : '') +
         `<g transform="translate(${M.cx * s} ${M.cy * s}) scale(${M.R * s})" style="--d-cons:#a39d91;--d-tinta:#1f1d1a;--d-fondo:#fff" class="dib">${g}</g>` +
         (esCinta ? '' : `<path d="M${M.cx * s - 4} ${M.cy * s}h8M${M.cx * s} ${M.cy * s - 4}v8" stroke="#a8742a" stroke-width="1.2"/>` + DIBUJO.radioEnVista(M.cx * s, M.cy * s, M.R * s, `R ${cm(M.R)}`)));
@@ -598,7 +599,7 @@
       const ps = pat.pasos, X = p => M.cx + p.x * M.R, Y = p => M.cy - p.y * M.R, poner = (e, g, w) => DIBUJO.poner(doc, e, X, Y, M.R, g, w);
       if (que === 'inicio') (ps[0].cons || []).forEach(e => poner(e, 0.45, 0.25));
       else if (que === 'lapiz') ps.forEach(p => (p.cons || []).forEach(e => poner(e, 0.6, 0.2)));
-      else if (que === 'numerada') { const N = numerosPapel(pat, M); rellenosPDF(doc, N); if (!juntaPDF(doc, N)) ps.forEach(p => (p.tinta || []).forEach(e => poner(e, EST.numGris ? 0.1 : 0.55, 0.2))); N.nums.forEach(q => doc.texto(q.x - 0.0098 * q.pt * String(q.n).length, q.y + 0.0123 * q.pt, String(q.n), q.pt, numG(q))); leyendaPDF(doc, M, N.ley); return; }
+      else if (que === 'numerada') { const N = numerosPapel(pat, M, lazoN()); rellenosPDF(doc, N); if (lazoN()) lazoAlDoc(doc, pat, M, EST.numGris ? 0.1 : 0.55, 0.2); else if (!juntaPDF(doc, N)) ps.forEach(p => (p.tinta || []).forEach(e => poner(e, EST.numGris ? 0.1 : 0.55, 0.2))); N.nums.forEach(q => doc.texto(q.x - 0.0098 * q.pt * String(q.n).length, q.y + 0.0123 * q.pt, String(q.n), q.pt, numG(q))); leyendaPDF(doc, M, N.ley); return; }
       else if (que === 'cinta') cintaEnPapel(doc, geometriaCinta(), ancho(), M);
       else if (que === 'contraluz') { ps.forEach(p => (p.tinta || []).forEach(e => poner(e, 0, grosorCalcar() + 0.1))); registro(doc, M); }
       else if (que === 'dibujo') { (ps[0].cons || []).forEach(e => poner(e, 0.8, 0.15)); ps.forEach(p => (p.tinta || []).forEach(e => poner(e, 0, grosorCalcar()))); registro(doc, M); }   // 6.4: «Para calcar», en negro y con cruces de registro
@@ -671,14 +672,12 @@
     const area = CO.polys.reduce((t, P) => t + Math.abs(areaPol(P.map(q => [q.x, q.y]))), 0), llena = Math.abs(area - (x1 - x0) * (y1 - y0)) < 1e-6;
     return { geo: cintaEnCaja(pat, CO.g, x0, x1, y0, y1), ancho, R, cx, cy, clips: llena ? null : CO.polys.map(P => P.map(q => GEO.P(cx + q.x * R, cy - q.y * R))) };
   }
-  const conLazoPapel = pat => PP(pat.id).acabado === 'lazo' && !suelto(pat) && (cintaDoble(pat) || !!(pat.rep && pat.cintaTrazado));
-  function lazoEnPapel(pat, M, s, grueso = .9) {
+  // sueltas: también las estrellas sueltas (en su plantilla el lazo va aparte, como «Cinta entrelazada»; en la numerada y en la Cricut, no)
+  const conLazoPapel = (pat, sueltas) => PP(pat.id).acabado === 'lazo' && (suelto(pat) ? !!(sueltas && pat.cintaTrazado) : cintaDoble(pat) || !!(pat.rep && pat.cintaTrazado));
+  const rectasVista = (L, s, grueso = .9) => `<path class="lazo-papel" d="${L.map(([a, b, c, d]) => `M${(a * s).toFixed(2)} ${(b * s).toFixed(2)}L${(c * s).toFixed(2)} ${(d * s).toFixed(2)}`).join('')}" fill="none" stroke="#1f1d1a" stroke-linecap="round" stroke-linejoin="round" stroke-width="${grueso}"/>`;
+  function lazoEnPapel(pat, M, s, grueso = .9, rectas = false) {   // rectas: solo las líneas, sin tapar lo de debajo (la numerada)
     if (!conLazoPapel(pat) || !M.ok) return null;
-    const tinta = 'stroke="#1f1d1a" stroke-linecap="round" stroke-linejoin="round"';
-    if (cintaDoble(pat)) {
-      const L = lineasCinta(pat, M, true); if (!L.length) return null;
-      return `<path class="lazo-papel" d="${L.map(([a, b, c, d]) => `M${(a * s).toFixed(2)} ${(b * s).toFixed(2)}L${(c * s).toFixed(2)} ${(d * s).toFixed(2)}`).join('')}" fill="none" ${tinta} stroke-width="${grueso}"/>`;
-    }
+    if (rectas || cintaDoble(pat)) { const L = lineasLazo(pat, M); return L.length ? rectasVista(L, s, grueso) : null; }
     const C = cintaHoja(pat, M); if (!C) return null;
     const fN = v => (+v).toFixed(4);
     const cuerpo = `<g class="dib lazo-papel" transform="translate(${fN(C.cx * s)} ${fN(C.cy * s)}) scale(${fN(C.R * s)})" style="--d-cons:#a39d91;--d-tinta:#1f1d1a;--d-fondo:#fff;--d-act:#1f1d1a">${dibujarCinta(C.geo, C.ancho, true, true)}</g>`;
@@ -686,13 +685,69 @@
     const id = 'lazo-papel-' + ++nCinta;
     return `<defs><clipPath id="${id}">${C.clips.map(P => `<polygon points="${P.map(q => fN(q.x * s) + ',' + fN(q.y * s)).join(' ')}"/>`).join('')}</clipPath></defs><g clip-path="url(#${id})">${cuerpo}</g>`;
   }
-  // 8.2.1 · El mismo lazo en un documento (el PDF y la mesa de luz): gl, el gris; wl, el grosor en mm de los alicatados de cinta doble
-  function lazoAlDoc(doc, pat, M, gl = 0, wl = 0.35) {
-    if (cintaDoble(pat)) { lineasCinta(pat, M, true).forEach(([a, b, c, d]) => doc.linea(a, b, c, d, gl, wl)); return; }
-    const C = cintaHoja(pat, M); if (!C) return;
-    const poner = () => cintaEnPapel(doc, C.geo, C.ancho, C, true, gl);
-    if (C.clips) C.clips.forEach(P => doc.conRecorte(P, poner)); else poner();
+  // 8.2.2 · Los dos bordes de cada cinta como rectas sueltas (para el PDF, la mesa de luz y la Cricut, que no sabe tapar): cada borde
+  // va por el centro de la línea que se ve, en ángulo vivo, y en cada cruce se quita lo que queda debajo de la otra cinta.
+  // En las unidades del patrón: [[ax, ay, bx, by], …]
+  const bordesCache = new WeakMap();
+  function bordesCinta(geo, ancho) {
+    const ya = bordesCache.get(geo); if (ya && ya.ancho === ancho) return ya.L;
+    const h = ancho * (1 + INTERIOR_CINTA) / 4, L = [], P = GEO.P, sum = GEO.add, por = GEO.mul, resta = GEO.sub;
+    // El trozo de a-b (en 0…1) dentro de un polígono convexo, o null
+    const dentro = (a, b, K) => {
+      let ar = 0; K.forEach((p, i) => { ar += GEO.crs(p, K[(i + 1) % K.length]); }); if (Math.abs(ar) < 1e-14) return null;
+      const sg = Math.sign(ar), d = resta(b, a); let t0 = 0, t1 = 1;
+      for (let i = 0; i < K.length; i++) { const u = resta(K[(i + 1) % K.length], K[i]), l = GEO.len(u); if (l < 1e-12) continue; const n0 = sg * GEO.crs(u, resta(a, K[i])) / l, dn = sg * GEO.crs(u, d) / l;
+        if (Math.abs(dn) < 1e-12) { if (n0 < 1e-9) return null; continue; } const t = -n0 / dn; if (dn > 0) t0 = Math.max(t0, t); else t1 = Math.min(t1, t); if (t1 - t0 < 1e-9) return null; }
+      return [t0, t1];
+    };
+    const quitar = (I, q) => I.flatMap(([u, v]) => q[1] <= u || q[0] >= v ? [[u, v]] : [...(q[0] - u > 1e-9 ? [[u, q[0]]] : []), ...(v - q[1] > 1e-9 ? [[q[1], v]] : [])]);
+    const tiras = geo.cintas.map(c => {
+      const E = ejeDe(c, ancho).filter((p, i, v) => !i || GEO.dist(p, v[i - 1]) > 1e-9), n = E.length - 1, S = [];
+      for (let i = 0; i < n; i++) { const d = por(resta(E[i + 1], E[i]), 1 / GEO.dist(E[i], E[i + 1])); S.push({ a: E[i], b: E[i + 1], d, n: P(-d.y, d.x) }); }
+      const sig = i => i + 1 < n ? i + 1 : c.cerrada ? 0 : -1, ant = i => i > 0 ? i - 1 : c.cerrada ? n - 1 : -1;
+      // la esquina del borde (lado m = ±1) entre dos tramos seguidos, a h del eje de los dos
+      const esq = (p, u, v, m) => { const k = 1 + GEO.dot(u.n, v.n); return k < 1e-3 ? sum(p, por(u.n, m * h)) : sum(p, por(sum(u.n, v.n), m * h / k)); };
+      // lo que tapa cada tramo: su banda y la cuña de fuera del doblez del final (un poco más estrechas con mm < 1, para no quitarse a sí mismo)
+      const tapa = (i, mm) => { const s = S[i], w = h * mm, B = [[sum(s.a, por(s.n, w)), sum(s.b, por(s.n, w)), sum(s.b, por(s.n, -w)), sum(s.a, por(s.n, -w))]], k = sig(i);
+        if (k >= 0) { const v = S[k], g = GEO.crs(s.d, v.d); if (Math.abs(g) > 1e-6) { const m = g > 0 ? -1 : 1, e = esq(s.b, s, v, m); B.push([s.b, sum(s.b, por(s.n, m * w)), sum(s.b, por(resta(e, s.b), mm)), sum(s.b, por(v.n, m * w))]); } } return B; };
+      return { c, S, n, sig, ant, esq, tapa };
+    });
+    // En cada cruce, quién pasa por encima
+    const sobre = new Map(); geo.cintas.forEach((c, k) => c.cruces.forEach(q => { if (q.encima) sobre.set(q.p, k); }));
+    const cerca = (p, s) => { const t = Math.max(0, Math.min(1, GEO.dot(resta(p, s.a), s.d) / GEO.dist(s.a, s.b))); return GEO.dist(p, sum(s.a, por(resta(s.b, s.a), t))); };
+    for (const T of tiras) {
+      const bajo = T.c.cruces.filter(q => !q.encima && sobre.has(q.p)).map(q => { const O = tiras[sobre.get(q.p)], sn = Math.max(.1, q.seno || 1), lim = h * Math.sqrt(2 + 2 * Math.sqrt(Math.max(0, 1 - sn * sn))) / sn + h;
+        // si una cinta se cruza consigo misma, la de encima es solo el tramo que no va en la dirección de esta
+        return { p: q.p, lim, K: O.S.flatMap((s, i) => cerca(q.p, s) < lim && !(O === T && Math.abs(GEO.crs(s.d, q.d)) < 1e-4) ? O.tapa(i, 1) : []) }; });
+      T.S.forEach((s, i) => { const u = T.ant(i), v = T.sig(i);
+        const B = bajo.filter(q => cerca(q.p, s) < q.lim);
+        for (const m of [1, -1]) {
+          const a = u >= 0 ? T.esq(s.a, T.S[u], s, m) : sum(s.a, por(s.n, m * h)), b = v >= 0 ? T.esq(s.b, s, T.S[v], m) : sum(s.b, por(s.n, m * h)), l = GEO.dist(a, b); if (l < 1e-9) continue;
+          let I = [[0, 1]];
+          // lo que cae dentro de la propia cinta (dobleces seguidos más cortos que el ancho)
+          for (let k = 1, x = u, y = v; k <= 3; k++) { for (const z of [x, y]) if (z >= 0 && z !== i) for (const K of T.tapa(z, .999)) { const q = dentro(a, b, K); if (q) I = quitar(I, q); } x = x >= 0 ? T.ant(x) : -1; y = y >= 0 ? T.sig(y) : -1; }
+          for (const q of B) for (const K of q.K) { const w = dentro(a, b, K); if (w && GEO.dist(q.p, sum(a, por(resta(b, a), (w[0] + w[1]) / 2))) < q.lim) I = quitar(I, w); }
+          for (const [t0, t1] of I) { if ((t1 - t0) * l < h * .02) continue; const p = sum(a, por(resta(b, a), t0)), q = sum(a, por(resta(b, a), t1)); L.push([p.x, p.y, q.x, q.y]); }
+        } });
+    }
+    bordesCache.set(geo, { ancho, L }); return L;
   }
+  // La estrella suelta con su cinta: la geometría, el ancho elegido y dónde va en el papel
+  const cintaSuelta = (pat, M) => { const geo = geoCinta(pat); return { geo, ancho: (PP(pat.id).anchoCinta ?? ANCHO_CINTA.inicial) / 100, R: M.R, cx: M.cx, cy: M.cy, clips: [geo.borde.v.map(p => GEO.P(M.cx + p.x * M.R, M.cy - p.y * M.R))], suelta: true }; };
+  // Las rectas del lazo de la hoja, en cm: [[x1, y1, x2, y2], …], recortadas al dibujo y con su borde
+  function lineasLazo(pat, M) {
+    if (cintaDoble(pat)) return lineasCinta(pat, M, true);
+    const C = suelto(pat) ? cintaSuelta(pat, M) : cintaHoja(pat, M); if (!C) return [];
+    const X = x => C.cx + x * C.R, Y = y => C.cy - y * C.R, B = C.geo.borde.v.map(p => [X(p.x), Y(p.y)]), L = bordesCinta(C.geo, C.ancho).map(([a, b, c, d]) => [X(a), Y(b), X(c), Y(d)]);
+    const antihor = v => areaPol(v) < 0 ? v.slice().reverse() : v, out = [];
+    const forma = M.obra && M.corte.forma;
+    if (forma) L.forEach(([a, b, c, d]) => recortarEn(GEO.P(a, b), GEO.P(c, d), M.corte).forEach(([p, q]) => out.push([p.x, p.y, q.x, q.y])));
+    else { const Ks = (C.clips && !C.suelta ? C.clips.map(P => antihor(P.map(p => [p.x, p.y]))) : [antihor(B)]); L.forEach(([a, b, c, d]) => { out.push(...tramoEnPiezas([a, b], [c, d], Ks)); }); }
+    if (!M.obra && (!C.clips || C.suelta)) B.forEach((p, i) => { const q = B[(i + 1) % B.length]; out.push([p[0], p[1], q[0], q[1]]); });
+    return out;
+  }
+  // 8.2.1 · El mismo lazo en un documento (el PDF y la mesa de luz): gl, el gris; wl, el grosor en mm
+  const lazoAlDoc = (doc, pat, M, gl = 0, wl = 0.35) => lineasLazo(pat, M).forEach(([a, b, c, d]) => doc.linea(a, b, c, d, gl, wl));
   function papel(pat, modo) {
     if (suelto(pat)) return papelSuelto(pat, modo);
     const st = PP(pat.id), MDp = MODULOS.de(pat);
@@ -778,7 +833,7 @@
     $('pq').onclick = e => { const b = e.target.closest('button'); if (b) { que = st.plantilla = b.dataset.v; guardar(); pintar(); } };
     enlazarGiro('pt-giro', pat, () => pintar());
     // 6.6.2 · El borde de las piezas (a trazos) se puede quitar de la vista y de la plantilla; de partida sale, como antes
-    const conLazo = () => conLazoPapel(pat) && (que === 'mosaico' || que === 'contraluz');   // 8.2.1: con «Lazo», la plantilla lleva la cinta entrelazada, sin el borde de las piezas
+    const conLazo = () => conLazoPapel(pat) && (que === 'mosaico' || que === 'contraluz' || que === 'numerada');   // 8.2.1: con «Lazo», la plantilla lleva la cinta entrelazada, sin el borde de las piezas
     const conBordes = () => !st.sinBordes && !conLazo();
     $('pt-bordes').checked = !st.sinBordes; $('pt-bordes').onchange = e => { if (e.target.checked) delete st.sinBordes; else st.sinBordes = true; guardar(); pintar(); };
     $('pt-guias').checked = st.guias === true;   // 6.4: de partida, sin marcas (para el compás, no para calcar)
@@ -828,19 +883,20 @@
       // Vista del papel a escala
       const g = ok && !mos ? capasPapel(pat, que) : '';
       $('pt-bordes-f').hidden = conLazo();
-      const lazoV = ok && (modo === 'proyecto' || conLazo()) ? lazoEnPapel(pat, M, 300 / Math.max(M.w, M.h), que === 'contraluz' && modo !== 'proyecto' ? 1.7 : .9) : null;   // 6.6.1: «Lazo», elegido en Empezar. 8.2.1: también en «Pasar al papel»
+      const lazoV = ok && (modo === 'proyecto' || conLazo()) ? lazoEnPapel(pat, M, 300 / Math.max(M.w, M.h), que === 'contraluz' && modo !== 'proyecto' ? 1.7 : .9, modo !== 'proyecto' && que === 'numerada') : null;   // 6.6.1: «Lazo», elegido en Empezar. 8.2.1: también en «Pasar al papel»
       if (lazoV) { $('vista').innerHTML = DIBUJO.vistaPapel(M, `Vista del papel ${Q.p === 'medida' ? 'a medida' : Q.p}, terminado como lazo: la cinta entrelazada, que pasa por encima y por debajo en cada cruce; ${tamTxt(pat, Rd, 'radio de cada pieza ')}`, s => {
         let x = ''; const li = (a, b, c, d) => { x += `M${f(a * s)} ${f(b * s)}L${f(c * s)} ${f(d * s)}`; }, trz = at => { const r = x ? `<path d="${x}" fill="none" ${at}/>` : ''; x = ''; return r; };
         let gu = ''; if (modo !== 'proyecto' && que === 'mosaico' && st.guias === true && !st.lamLinea) { let ci = ''; pintarGuias(mosaicoPapel(pat, M, Rd), li, (x, y, r) => { ci += `<circle cx="${f(x * s)}" cy="${f(y * s)}" r="${f(r * s)}"/>`; }); gu = `<g class="guias" fill="none" stroke="#a8742a" stroke-width="1" opacity=".85">${trz('')}${ci}</g>`; }
         if (M.obra) obraMarco(pat, M.obra).lineas.forEach(l => li(...l));
-        return lazoV + gu + trz('stroke="#1f1d1a" stroke-width="1"'); }); return; }
+        const N0 = modo !== 'proyecto' && que === 'numerada' ? numerosPapel(pat, M, true, true) : null;   // 8.2.2: la numerada, con la cinta sin número
+        return (N0 ? rellenosVista(N0, s) : '') + lazoV + gu + (N0 ? `<g font-family="sans-serif" text-anchor="middle" dominant-baseline="central" fill="#1f1d1a">${N0.nums.map(q => numVista(q, s)).join('')}</g>` : '') + trz('stroke="#1f1d1a" stroke-width="1"'); }); return; }
       $('vista').innerHTML = DIBUJO.vistaPapel(M, `Vista del papel ${Q.p === 'medida' ? 'a medida' : Q.p}, ${mos ? `con ${nn ? `un mosaico de ${nn} × ${nn} (${Bq.piezas === 1 ? '1 pieza' : Bq.piezas + ' piezas'})` : M.obra ? 'tu obra' : 'el mosaico repetido'}${giroDe(pat) && !M.obra ? `, girado ${textoGiro(giroDe(pat))}` : ''}; ${tamTxt(pat, Rd, 'radio de cada pieza ')}` : COL.sinRadio ? `con la ${tamTxt(pat, M.R)}` : `con la circunferencia de radio ${cm(M.R)}`}`, s => {
         const cx = M.cx * s, cy = M.cy * s, R = M.R * s;
         if (ok && mos) {
           const T = mosaicoPapel(pat, M, Rd), mc = ((L4) => L4.length ? `<path d="${L4.map(([a, b, c, d]) => `M${f(a * s)} ${f(b * s)}L${f(c * s)} ${f(d * s)}`).join('')}" fill="none" stroke="#1f1d1a" stroke-width="1"/>` : '')(T.marco || []), lnP = (rs, at) => rs.length ? `<path d="${rs.map(r => `M${f(r[0].x * s)} ${f(r[0].y * s)}L${f(r[1].x * s)} ${f(r[1].y * s)}`).join('')}" fill="none" ${at}/>` : '', ln = (r, a) => `<line x1="${f(r[0].x * s)}" y1="${f(r[0].y * s)}" x2="${f(r[1].x * s)}" y2="${f(r[1].y * s)}" ${a}/>`;
           let gu = ''; if (st.guias === true) pintarGuias(T, (a, b, c, d) => { gu += `<line x1="${f(a * s)}" y1="${f(b * s)}" x2="${f(c * s)}" y2="${f(d * s)}"/>`; }, (x, y, r) => { gu += `<circle cx="${f(x * s)}" cy="${f(y * s)}" r="${f(r * s)}"/>`; });
           if (que === 'contraluz') return lnP(T.tinta, 'stroke="#000" stroke-width="1.7" stroke-linecap="round"') + mc;
-          if (que === 'numerada') { const N0 = numerosPapel(pat, M), J = juntaVista(N0, s); return rellenosVista(N0, s) + (J || lnP(T.tinta, 'stroke="#1f1d1a" stroke-width=".8" stroke-linecap="round"')) + `<g font-family="sans-serif" text-anchor="middle" dominant-baseline="central" fill="#1f1d1a">${N0.nums.map(q => numVista(q, s)).join('')}</g>` + mc; }
+          if (que === 'numerada') { const N0 = numerosPapel(pat, M, false, true), J = juntaVista(N0, s); return rellenosVista(N0, s) + (J || lnP(T.tinta, 'stroke="#1f1d1a" stroke-width=".8" stroke-linecap="round"')) + `<g font-family="sans-serif" text-anchor="middle" dominant-baseline="central" fill="#1f1d1a">${N0.nums.map(q => numVista(q, s)).join('')}</g>` + mc; }
           // 3.17: el borde de cada pieza, grueso y a trazos (se distingue por grosor, no por color); las cruces, finas y por debajo
           return (gu ? `<g class="guias" fill="none" stroke="#a8742a" stroke-width="1" opacity=".85">${gu}</g>` : '') + lnP(T.tinta, 'stroke="#1f1d1a" stroke-width=".8" stroke-linecap="round"') + (conBordes() ? T.bordes : []).map(r => ln(r, 'class="borde-pieza" stroke="#57514a" stroke-width="2.2" stroke-dasharray="6 3.5" stroke-linecap="butt"')).join('') + mc;
         }
@@ -854,9 +910,10 @@
     function dibujar(doc, M) {
       if (que === 'numerada') {
         // Solo las líneas finales, en gris claro, y el número del color en cada pieza; la leyenda en el margen de abajo
-        const T = mosaicoPapel(pat, M, M.R), N = numerosPapel(pat, M);
+        const T = mosaicoPapel(pat, M, M.R), N = numerosPapel(pat, M, conLazo(), true);
         rellenosPDF(doc, N);
-        if (!juntaPDF(doc, N)) T.tinta.forEach(([a, b]) => doc.linea(a.x, a.y, b.x, b.y, EST.numGris ? 0.1 : 0.55, 0.2));
+        if (conLazo()) lazoAlDoc(doc, pat, M, EST.numGris ? 0.1 : 0.55, 0.2);
+        else if (!juntaPDF(doc, N)) T.tinta.forEach(([a, b]) => doc.linea(a.x, a.y, b.x, b.y, EST.numGris ? 0.1 : 0.55, 0.2));
         N.nums.forEach(q => doc.texto(q.x - 0.0098 * q.pt * String(q.n).length, q.y + 0.0123 * q.pt, String(q.n), q.pt, numG(q)));
         (T.marco || []).forEach(([a, b, c, d]) => doc.linea(a, b, c, d, 0.35, 0.3));
         leyendaPDF(doc, M, N.ley);
@@ -922,7 +979,7 @@
     // Sin pasos con compás (los alicatados, que se trazan con los del libro en Trazar): primero la red de las piezas y luego las líneas finales
     // 6.4 · Y entre medias, las rectas de una dirección cada vez (con la regla, sin girarla), si el dibujo las tiene
     // 8.2.1: con «Lazo» en un alicatado de cinta doble, esas rectas son los dos bordes de la cinta
-    const rectasHoja = (M, T) => conLazo() && cintaDoble(pat) ? lineasCinta(pat, M, true).map(([a, b, c, d]) => [GEO.P(a, b), GEO.P(c, d)]) : T.tinta;
+    const rectasHoja = (M, T) => conLazo() ? lineasLazo(pat, M).map(([a, b, c, d]) => [GEO.P(a, b), GEO.P(c, d)]) : T.tinta;
     const pasosRed = (M, fin) => { if (!hojaQ()) return null; const T = mosaicoPapel(pat, M, M.R), FD = familiasDir(rectasHoja(M, T)) || [];
       const titulos = [tx('Paso 1: la red de las piezas (sus bordes), a lápiz y muy suave', 'Step 1: the grid of pieces (their edges), in light pencil'), ...FD.map((f, i) => tx(`Paso ${i + 2}: ${nombreDir(f.ang)}${f.ang === null ? '' : ', con la regla sin girarla'}`, `Step ${i + 2}: ${nombreDir(f.ang)}${f.ang === null ? '' : ', with the ruler without turning it'}`)), tx('Las líneas finales', 'The final lines')];
       return { titulos, dibujar: (d, k, est) => {
@@ -1304,7 +1361,7 @@
   // El SVG para rotulador: cada tramo una sola vez (los repetidos entre piezas vecinas se quitan), recortado al margen (o al corte de la obra), y el marco.
   // 3.10: en los alicatados de cinta, los dos bordes de la cinta (cada pieza encogida media cinta), como en Mosaicos
   function svgRotulador(pat, M, eje) {
-    if (cintaDoble(pat) && !eje) return svgRotuladorCinta(pat, M);
+    if (!eje && (cintaDoble(pat) || conLazoPapel(pat))) return svgRotuladorCinta(pat, M);
     const T = mosaicoPapel(pat, M, M.R), mm = v => (v * 10).toFixed(2), [x0, x1, y0, y1] = zonaCorte(M), vistos = new Set(), d = [];
     const C = zonaCorte(M), recorta = (a, b) => recortarEn(a, b, C);
     for (const [a0, b0] of T.tinta) for (const [a, b] of recorta(a0, b0)) { const ka = mm(a.x) + ',' + mm(a.y), kb = mm(b.x) + ',' + mm(b.y); if (ka === kb) continue;
@@ -1313,7 +1370,7 @@
     return SVG_PIE(M, pat, mm, d, '', EST_ROT);
   }
   function svgRotuladorCinta(pat, M) {
-    const mm = v => (v * 10).toFixed(2), d = lineasCinta(pat, M, PP(pat.id).acabado === 'lazo').map(([a, b, c, e]) => `M${mm(a)},${mm(b)}L${mm(c)},${mm(e)}`);
+    const mm = v => (v * 10).toFixed(2), d = (conLazoPapel(pat) ? lineasLazo(pat, M) : lineasCinta(pat, M)).map(([a, b, c, e]) => `M${mm(a)},${mm(b)}L${mm(c)},${mm(e)}`);
     d.push(...marcoSVG(M, pat, mm));
     return SVG_PIE(M, pat, mm, d, '', EST_ROT);
   }

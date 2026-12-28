@@ -124,11 +124,27 @@
     }
     return sal;
   }
-  function numerosPapel(pat, M) {
+  // 8.2.2 · Dónde cabe el número en una pieza: en c, si ahí no toca las líneas; si no, en el punto más alejado de los bordes. [x, y, tamaño],
+  // o null si ni el más pequeño (4 puntos) cabe sin pisar una línea
+  function sitioNumero(v, c, pt) {
+    const alto = p => p * 0.0353 * 0.42, lejos = p => { let d = Infinity; v.forEach((a, i) => { const b = v[(i + 1) % v.length], u = GEO.sub(b, a), l = GEO.dot(u, u) || 1, t = Math.max(0, Math.min(1, GEO.dot(GEO.sub(p, a), u) / l)); d = Math.min(d, GEO.dist(p, GEO.add(a, GEO.mul(u, t)))); }); return dentroPoli(p, v) ? d : -d; };
+    if (lejos(c) >= alto(pt)) return [c.x, c.y, pt];
+    let [x0, x1, y0, y1] = cajaPts(v), m = c, dm = lejos(c);
+    for (let k = 0; k < 3; k++) { const w = (x1 - x0) / 12, h = (y1 - y0) / 12; for (let i = 0; i <= 12; i++) for (let j = 0; j <= 12; j++) { const p = GEO.P(x0 + i * w, y0 + j * h), d = lejos(p); if (d > dm + 1e-9) { dm = d; m = p; } } [x0, x1, y0, y1] = [m.x - w, m.x + w, m.y - h, m.y + h]; }
+    const t = Math.min(pt, dm / alto(1)); return t < 4 ? null : [m.x, m.y, t];
+  }
+  // lazo (8.2.2): cada pieza es lo que deja ver la cinta; el número va dentro de ese hueco, y si la cinta la tapa entera, sin número
+  // corta (8.2.2, la numerada): las piezas del borde, cortadas por el dibujo; antes salían enteras por un lado y faltaban por el otro
+  function numerosPapel(pat, M, lazo, corta) {
     const st = PP(pat.id), { caras } = CARAS.calcular(pat), Ley = leyenda(st.colores), num = new Map(Ley.map(e => [e.h.toLowerCase(), e.n])), o = [];
     const tam = v => { const a = Math.abs(v.reduce((s, p, i) => { const q = v[(i + 1) % v.length]; return s + p.x * q.y - q.x * p.y; }, 0) / 2); return Math.max(5, Math.min(10, Math.sqrt(a) * M.R * 3)); };
-    const poner = (i, c, v, poli) => { const h = st.colores[i]; if (h) o.push({ x: c.x, y: c.y, n: num.get(h.toLowerCase()), pt: tam(v), h, poli }); };
-    if (suelto(pat)) { caras.forEach((c, i) => { const q = centroDe(c.v); poner(i, GEO.P(M.cx + q.x * M.R, M.cy - q.y * M.R), c.v, c.v.map(p => GEO.P(M.cx + p.x * M.R, M.cy - p.y * M.R))); }); return { nums: o, ley: Ley }; }
+    const media = lazo ? (cintaDoble(pat) ? pat.cinta.w + 2 * (pat.cinta.o || 0) : Math.max(suelto(pat) ? 0 : .045, (st.anchoCinta ?? ANCHO_CINTA.inicial) / 100) * escalaCinta(pat) * (1 + INTERIOR_CINTA) / 2) / 2 * M.R : 0;
+    const huecos = (i, c, v, poli) => { const h = st.colores[i]; if (!h) return; let P = poli.map(p => [p.x, p.y]); if (areaPol(P) < 0) P.reverse();
+      const Q = encogerPartes(P, media).map(q => q.map(([x, y]) => GEO.P(x, y))).filter(q => q.length > 2 && areaCm(q) > 1e-4).sort((a, b) => areaCm(b) - areaCm(a));
+      Q.forEach((q, k) => { const cc = dentroPoli(c, q) ? c : centroTrozo(q); o.push({ x: cc.x, y: cc.y, n: k ? '' : num.get(h.toLowerCase()), pt: Math.max(4, Math.min(tam(v), Math.sqrt(areaCm(q)) * 3)), h, poli: q }); }); };
+    const poner = lazo ? huecos : (i, c, v, poli) => { const h = st.colores[i]; if (h) o.push({ x: c.x, y: c.y, n: num.get(h.toLowerCase()), pt: tam(v), h, poli }); };
+    const situar = L => { L.forEach(q => { if (q.n === '' || !q.poli) return; const s = sitioNumero(q.poli, q, q.pt); if (s) [q.x, q.y, q.pt] = s; else q.n = ''; }); return L; };
+    if (suelto(pat)) { caras.forEach((c, i) => { const q = centroDe(c.v); poner(i, GEO.P(M.cx + q.x * M.R, M.cy - q.y * M.R), c.v, c.v.map(p => GEO.P(M.cx + p.x * M.R, M.cy - p.y * M.R))); }); return { nums: lazo ? situar(o) : o, ley: Ley }; }
     const g = giroDe(pat), Rm = M.R;
     let aCm, D, vale;
     if (M.obra) {
@@ -142,21 +158,33 @@
       const Bq = bloqueNxN(pat, nDe(M.t)), [a0, a1, b0, b1] = Bq.caja, mx = (a0 + a1) / 2, my = (b0 + b1) / 2, B = CARAS.bordes(pat);
       const { lista } = piezasMosaico(pat, nDe(M.t), filasRap(pat, nDe(M.t))), polis = lista.map(t => B[t.k].v.map(q => GEO.add(q, t.d)));
       aCm = q => { q = girar(q, g); return GEO.P(M.w / 2 + (q.x - mx) * Rm, M.h / 2 - (q.y - my) * Rm); };
-      D = CARAS.desplazamientos(pat, Math.hypot(a1 - a0, b1 - b0) + Math.hypot(mx, my) + 2); vale = (q) => polis.some(v => dentroPoli(q, v));
+      D = CARAS.desplazamientos(pat, Math.hypot(a1 - a0, b1 - b0) + Math.hypot(mx, my) + 2); vale = corta ? (q, c) => Math.abs(c.x - M.w / 2) < (a1 - a0) / 2 * Rm + 2 * Rm && Math.abs(c.y - M.h / 2) < (b1 - b0) / 2 * Rm + 2 * Rm : (q) => polis.some(v => dentroPoli(q, v));
     } else {
       aCm = q => { q = girar(q, g); return GEO.P(M.w / 2 + q.x * Rm, M.h / 2 - q.y * Rm); };
       D = CARAS.desplazamientos(pat, Math.hypot(M.w, M.h) / 2 / Rm + 2);
-      vale = (q, c) => c.x > M.m + 0.2 && c.x < M.w - M.m - 0.2 && c.y > M.m + 0.2 && c.y < M.h - M.m - 0.2;
+      vale = corta ? (q, c) => c.x > M.m - 2 * Rm && c.x < M.w - M.m + 2 * Rm && c.y > M.m - 2 * Rm && c.y < M.h - M.m + 2 * Rm : (q, c) => c.x > M.m + 0.2 && c.x < M.w - M.m - 0.2 && c.y > M.m + 0.2 && c.y < M.h - M.m - 0.2;
     }
     for (const d of D) caras.forEach((c, i) => { const q = GEO.add(centroDe(c.v), d), cc = aCm(q); if (vale(q, cc)) poner(i, cc, c.v, c.v.map(p => aCm(GEO.add(p, d)))); });
-    if (M.obra) return { nums: obraNumeros(o, M), ley: Ley };
+    if (M.obra) return { nums: corta ? situar(obraNumeros(o, M)) : obraNumeros(o, M), ley: Ley };
+    if (corta) {
+      const xy = v => v.map(p => [p.x, p.y]), Kb = M.t.modo === 'mos' ? bloqueCm(pat, nDe(M.t), q => { const p = aCm(q); return [p.x, p.y]; }) : null, pts = Kb && Kb.flat();
+      const C = Kb ? [Math.min(...pts.map(p => p[0])), Math.max(...pts.map(p => p[0])), Math.min(...pts.map(p => p[1])), Math.max(...pts.map(p => p[1]))] : [M.m, M.w - M.m, M.m, M.h - M.m];
+      const llena = !Kb || Math.abs(Kb.reduce((t, K) => t + Math.abs(areaPol(K)), 0) - (C[1] - C[0]) * (C[3] - C[2])) < 1e-4 || !Kb.every(esConvexo), sal = [];
+      for (const q of o) {
+        if (q.poli.every(p => p.x > C[0] && p.x < C[1] && p.y > C[2] && p.y < C[3]) && llena) { sal.push(q); continue; }
+        const T = llena ? [cortaPoli(q.poli, C)] : Kb.map(K => recortarConvexo(xy(q.poli), K).map(([x, y]) => GEO.P(x, y))), A = areaCm(q.poli);
+        // el número, una vez, en el trozo mayor; en un trozo que no llega a 0,35 cm², solo si es la pieza casi entera
+        T.filter(v => v.length > 2 && areaCm(v) > 1e-3).sort((a, b) => areaCm(b) - areaCm(a)).forEach((v, k) => { const a = areaCm(v), c = dentroPoli(q, v) ? q : centroTrozo(v), con = !k && (a >= MIN_TROZO || a > A * .95); sal.push({ ...q, poli: v, x: c.x, y: c.y, n: con ? q.n : '', pt: Math.max(4, Math.min(q.pt, Math.sqrt(a) * 3)) }); });
+      }
+      return { nums: situar(sal), ley: Ley };
+    }
     return { nums: o, ley: Ley };
   }
   // En Calcar: con «Numerada para pintar», qué es y la leyenda de colores (o aviso si aún no está pintado)
   function numeradaUI(pat, M, que) {
-    const nota = $('pnum'), ul = $('pnum-ley'); if (!nota) return; const si = que === 'numerada'; nota.hidden = !si; ul.hidden = !si; if ($('pnum-g')) $('pnum-g').hidden = !si; if ($('pnum-j')) { $('pnum-j').hidden = !si; $('pnum-junta').querySelectorAll('[data-j]').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.j === (+EST.junta || 0)))); } if (!si) return;
+    const nota = $('pnum'), ul = $('pnum-ley'); if (!nota) return; const si = que === 'numerada'; nota.hidden = !si; ul.hidden = !si; if ($('pnum-g')) $('pnum-g').hidden = !si; if ($('pnum-j')) { $('pnum-j').hidden = !si || conLazoPapel(pat, true); $('pnum-junta').querySelectorAll('[data-j]').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.j === (+EST.junta || 0)))); } if (!si) return;
     const L = leyenda(PP(pat.id).colores);
-    nota.textContent = L.length ? 'Las líneas finales en gris claro, para calcarlas, y en cada pieza el número de su color. La leyenda va en el margen de abajo del PDF; los números siguen el orden para pintar (de claro a oscuro).' + (CARTAS[EST.carta] ? '' : ' Si eliges una marca de acuarela en Pintar, salen los nombres de sus pinturas.') : 'Aún no has pintado el dibujo: elige los colores en «Pintar» y aquí saldrá cada pieza con el número de su color.';
+    nota.textContent = L.length ? 'Las líneas finales en gris claro, para calcarlas, y en cada pieza el número de su color. La leyenda va en el margen de abajo del PDF; los números siguen el orden para pintar (de claro a oscuro).' + (conLazoPapel(pat, true) ? ' La cinta va sin número.' : '') + (CARTAS[EST.carta] ? '' : ' Si eliges una marca de acuarela en Pintar, salen los nombres de sus pinturas.') : 'Aún no has pintado el dibujo: elige los colores en «Pintar» y aquí saldrá cada pieza con el número de su color.';
     ul.innerHTML = L.map(e => `<li><i style="background:${e.h}" aria-hidden="true"></i><span><b>${e.n}</b> · ${esc(e.nombre)}</span></li>`).join('');
   }
   // 3.14 · «En grises»: cada pieza de la plantilla numerada, rellena con la claridad (L*) de su color, para ver el claro y el oscuro en el papel

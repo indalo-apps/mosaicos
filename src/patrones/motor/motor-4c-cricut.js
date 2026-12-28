@@ -71,13 +71,12 @@
   }
   // Las líneas que dibuja la máquina, en cm del papel: [x1, y1, x2, y2] y circunferencias [cx, cy, r]
   function criLineas(pat, M, o) {
-    const lazo = PP(pat.id).acabado === 'lazo';   // 6.6: el lazo se elige en «Empezar» (¿Cómo la quieres terminar?)
+    if (conLazoPapel(pat, true)) return { L: lineasLazo(pat, M), C: [] };   // 6.5: con los cruces entrelazados. 8.2.2: también en Rosetas, las losetas y las estrellas sueltas
     if (suelto(pat)) {
       const d = docLineas();
       pat.pasos.forEach(p => (p.tinta || []).forEach(e => DIBUJO.poner(d, e, q => M.cx + q.x * M.R, q => M.cy - q.y * M.R, M.R, 0, 0.3)));
       return { L: d.L, C: d.C };
     }
-    if (lazo && cintaDoble(pat)) return { L: lineasCinta(pat, M, true), C: [] };   // 6.5: con los cruces entrelazados (como en la obra terminada)
     const T = mosaicoPapel(pat, M, M.R), L = T.tinta.map(([a, b]) => [a.x, a.y, b.x, b.y]);
     return { L, C: [] };
   }
@@ -267,14 +266,14 @@
       $('cri-herrs').querySelectorAll('[data-h]').forEach(x => { x.checked = !!(o.herr || {})[x.dataset.h]; });
       $('cri-mia-r').textContent = `${Q.n} · ${CRI_HERR.filter(h => (o.herr || {})[h[0]]).map(h => tx(...h[2]).split(' (')[0]).join(', ') || tx('sin herramientas marcadas', 'no tools ticked')}`;
       $('cri-hoja').checked = !!o.hoja; $('cri-osc').checked = !!o.oscuro;
-      { const M0 = medidas(pat), conLazo = !suelto(pat) && cintaDoble(pat); $('cri-papel').textContent = `${nombrePapel(M0)} · ${tamTxt(pat, M0.R, tx('radio de la pieza ', 'tile radius '))}`.replace(/^papel de /, ''); $('cri-lazo-f').hidden = !conLazo; if (conLazo) $('cri-lazo-t').textContent = st.acabado === 'lazo' ? tx('Lazo: los dos bordes de la cinta, entrelazados', 'Interlace: both edges of the strap, woven') : tx('Alicatado: el eje de la cinta', 'Tilework: the axis of the strap'); }
+      { const M0 = medidas(pat), conLazo = !!pat.cintaTrazado || (!suelto(pat) && cintaDoble(pat)); $('cri-papel').textContent = `${nombrePapel(M0)} · ${tamTxt(pat, M0.R, tx('radio de la pieza ', 'tile radius '))}`.replace(/^papel de /, ''); $('cri-lazo-f').hidden = !conLazo; if (conLazo) $('cri-lazo-t').textContent = st.acabado === 'lazo' ? tx('Lazo: los dos bordes de la cinta, entrelazados', 'Interlace: both edges of the strap, woven') : tx('Alicatado: el eje de la cinta', 'Tilework: the axis of the strap'); }
       { o.oscuro = papelDe(pat) === 'negro' ? 1 : 0;   // 7.0: el papel, de Empezar (la herramienta se cambia allí al elegir línea dorada o blanca)
         const f = $('cri-osc') && $('cri-osc').closest('label'); if (f) f.hidden = true; }
       K = criCalcular(pat, o);
       const avisos = [];
       if (!K.ok) { $('cri-vista').innerHTML = ''; criLienzo(); $('cri-medida').textContent = tx('El margen es demasiado grande para esta hoja.', 'The margin is too large for this sheet.'); $('cri-datos').innerHTML = ''; $('cri-svg').disabled = true; $('cri-aviso').hidden = true; return; }
       $('cri-svg').disabled = false;
-      window.MOSAICOS_CRI = { L: K.L, orden: K.orden };   // para las pruebas: las líneas antes y después de juntarlas
+      window.MOSAICOS_CRI = { L: K.L, orden: K.orden, w: K.Fm.w, h: K.Fm.h };   // para las pruebas: las líneas antes y después de juntarlas
       $('cri-vista').innerHTML = criVista(K, o); criLienzo();
       $('cri-medida').innerHTML = `${tx('En Design Space debe medir', 'In Design Space it must measure')} <b>${cmTxt(K.Fm.w, K.Fm.h)}</b>`;
       const pieza = suelto(pat) ? tx(`Radio de la estrella: ${n1(K.M.R)} cm`, `Star radius: ${n1(K.M.R)} cm`) : COL.sinRadio ? tx(`Lado de la pieza: ${n1(K.M.R * ladosPieza(pat)[0])} cm`, `Tile side: ${n1(K.M.R * ladosPieza(pat)[0])} cm`) : tx(`Radio de la pieza: ${n1(K.M.R)} cm`, `Tile radius: ${n1(K.M.R)} cm`);

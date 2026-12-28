@@ -251,7 +251,7 @@
     const st = PP(pat.id), R = G.R, X0 = G.c0.x - G.cx / R, Y0 = -G.c0.y - G.cy / R, k = v => (+v).toFixed(4);
     const hv = Math.max(G.hw, G.hh) / R + Math.hypot(G.c0.x, G.c0.y) + 0.8;
     const sinCinta = op.acabado && !suelto(pat) && cintaDoble(pat) && st.acabado !== 'lazo';
-    const cont = suelto(pat) ? svgSuelto(pat, st.colores || {}, st.lineas, -1) : svgColor(sinCinta ? Object.assign({}, pat, { cinta: null }) : pat, st.colores || {}, st.lineas, -1, hv, null, true) + (op.acabado ? lazoObra(pat, G) : '');
+    const cont = suelto(pat) ? svgSuelto(pat, st.colores || {}, st.lineas, -1) : svgColor(sinCinta ? Object.assign({}, pat, { cinta: null }) : pat, st.colores || {}, st.lineas, -1, hv, null, true) + lazoObra(pat, G);   // 8.2.3: también en Terminar y en la imagen que se guarda
     const F = obraMarco(pat, G), id = (img ? 'obra-ci' : 'obra-cv') + (op.suf || ''), P = obraPaspartu(G, F);
     const poli = q => `<path d="M${q.v.map(([x, y]) => k(x) + ' ' + k(y)).join('L')}Z" fill="${q.c}"${q.par ? ' fill-rule="evenodd"' : ''}/>`;
     const lin = ([a, b, c, d]) => `<line x1="${k(a)}" y1="${k(b)}" x2="${k(c)}" y2="${k(d)}"/>`;
@@ -276,13 +276,14 @@
   function lazoObra(pat, G) {
     if (PP(pat.id).acabado !== 'lazo' || !pat.rep || !pat.cintaTrazado || pat.cinta) return '';
     const R = G.R, geo = cintaEnCaja(pat, 0, G.c0.x - G.hw / R, G.c0.x + G.hw / R, G.c0.y - G.hh / R, G.c0.y + G.hh / R);
-    const { rib, out } = cintaColores(pat, PP(pat.id).colores || {}, lineaPintar(pat, PP(pat.id).lineas));
-    return `<g class="lazo-obra" style="--d-tinta:${out};--d-fondo:${rib};--d-act:${out}">${dibujarCinta(geo, Math.max(.045, (PP(pat.id).anchoCinta ?? ANCHO_CINTA.inicial) / 100) * escalaCinta(pat), true, true)}</g>`;
+    return `<g class="lazo-obra">${cintaPintada(pat, geo, Math.max(.045, (PP(pat.id).anchoCinta ?? ANCHO_CINTA.inicial) / 100) * escalaCinta(pat))}</g>`;
   }
   // La plantilla a tamaño real (cm de la hoja): las líneas del patrón cortadas por el rectángulo, y el marco
   function obraDibujar(pat, G, doc, gl = 0.35, wl = 0.3) {
     const R = G.R, C = Object.assign([G.cx - G.hw, G.cx + G.hw, G.cy - G.hh, G.cy + G.hh], { forma: G.forma });
-    if (suelto(pat)) { const X = p => G.cx + p.x * R, Y = p => G.cy - p.y * R; pat.pasos.forEach(p => (p.tinta || []).forEach(e => DIBUJO.poner(doc, e, X, Y, R, gl, wl))); }
+    // 8.2.3 · Con «Lazo», los dos bordes de la cinta
+    if (conLazoPapel(pat, true)) lazoAlDoc(doc, pat, { obra: G, R, w: G.W, h: G.H, m: G.aire, t: { modo: 'obra', v: R }, cx: G.cx - G.c0.x * R, cy: G.cy + G.c0.y * R, corte: C }, gl, wl);
+    else if (suelto(pat)) { const X = p => G.cx + p.x * R, Y = p => G.cy - p.y * R; pat.pasos.forEach(p => (p.tinta || []).forEach(e => DIBUJO.poner(doc, e, X, Y, R, gl, wl))); }
     else {
       const aCm = q => GEO.P(G.cx + (q.x - G.c0.x) * R, G.cy - (q.y - G.c0.y) * R), base = CARAS.motivo(pat);
       for (const d of CARAS.desplazamientos(pat, Math.hypot(G.hw, G.hh) / R + Math.hypot(G.c0.x, G.c0.y) + 2))

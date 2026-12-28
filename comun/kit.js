@@ -437,9 +437,9 @@ const DIBUJO = (function () {
     const css = getComputedStyle(document.documentElement), v = n => css.getPropertyValue(n).trim();
     const [bx, by, bw, bh] = vb.split(' ').map(Number), k = (o.px || 2000) / Math.max(bw, bh), W = Math.round(bw * k), H = Math.round(bh * k);
     const trazo = o.trazo || 0.012 * Math.max(bw, bh) / 2.34;
-    const s = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${bx} ${by} ${bw} ${bh}" width="${W}" height="${H}">${o.transparente && !o.jpg ? '' : `<rect x="${bx}" y="${by}" width="${bw}" height="${bh}" fill="${o.fondo || '#fffdf8'}"/>`}` +
+    const s = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${bx} ${by} ${bw} ${bh}" width="${W}" height="${H}"><style>.cinta-g .t0{stroke:var(--d-tinta);stroke-width:var(--cw);stroke-linecap:var(--cap,round);stroke-linejoin:var(--jun,round);stroke-miterlimit:12}</style>${o.transparente && !o.jpg ? '' : `<rect x="${bx}" y="${by}" width="${bw}" height="${bh}" fill="${o.fondo || '#fffdf8'}"/>`}` +
       cuerpo.replace(/var\(--d-tinta\)/g, v('--d-tinta')).replace(/class="t0"/g, `fill="none" stroke-width="${f(trazo)}" stroke-linejoin="round" stroke-linecap="round" stroke="currentColor" class="t0"`)
-        .replace(/<g style="--d-tinta:([^"]+)">/g, '<g style="color:$1">').replace(/vector-effect="non-scaling-stroke"/g, '').replace(/stroke-width="1.5"/g, `stroke-width="${f(trazo * 2 / 3)}"`) + '</svg>';
+        .replace(/<g style="--d-tinta:([^"]+)">/g, '<g style="color:$1">').replace(/stroke-width="([\d.]+)" vector-effect="non-scaling-stroke"/g, (_, n) => `stroke-width="${f(n * trazo * 4 / 9)}"`).replace(/vector-effect="non-scaling-stroke"/g, '').replace(/stroke-width="1.5"/g, `stroke-width="${f(trazo * 2 / 3)}"`) + '</svg>';
     return new Promise((ok, mal) => {
       const img = new Image(); img.onload = () => { const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d'); x.drawImage(img, 0, 0, W, H); if (o.jpg) c.toBlob(b => b ? ok(b) : mal(), 'image/jpeg', 0.92); else c.toBlob(b => b ? ok(b) : mal(), 'image/png'); };
       img.onerror = mal; img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(s);

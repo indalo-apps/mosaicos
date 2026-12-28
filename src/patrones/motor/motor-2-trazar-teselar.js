@@ -303,9 +303,9 @@
   // 6.6 · Un solo dibujo: con una pieza, Teselar, Pintar y Terminar enseñan lo mismo que la vista de «Empezar»: la zona de dibujo
   // del papel (dentro del margen), o solo las n × n piezas si se eligió «Que quepa justo un mosaico de n × n», con el mismo giro.
   // polys: los polígonos que se ven, ya girados (en las unidades del patrón, con la y hacia arriba); dentro(p): un punto del patrón sin girar.
-  function cortePapel(pat, aunConLazo) {
+  function cortePapel(pat, aunConLazo, Mh) {   // Mh (8.2.3): las medidas de otra hoja (las del paquete de Etsy)
     if (!aunConLazo && lazoSuelto(pat)) return null;   // 6.6.1: la vista de Empezar sí la pide con lazo   // la loseta con lazo de Estrellas se pinta con su vista de siempre
-    const M = medidasPieza(pat); if (!M.ok || !(M.R > 0)) return null;
+    const M = Mh || medidasPieza(pat); if (!M.ok || !(M.R > 0)) return null;
     const g = giroDe(pat), R = M.R;
     let polys, contorno = true, nombre;
     if (M.t.modo === 'mos') {
@@ -810,6 +810,11 @@
     if (lazoSuelto(pat) && !CO && !g && !red && h <= pat.vistaRep + 1e-9) {
       const { rib, out } = cintaColores(pat, cols, L), ancho = Math.max(.045, (PP(pat.id).anchoCinta ?? ANCHO_CINTA.inicial) / 100) * escalaCinta(pat);
       return fondo + o + `<g class="lazo-pintado" pointer-events="none" style="--d-tinta:${out};--d-fondo:${rib}">${dibujarCinta(geoCinta(pat), ancho, true, true)}</g>`;
+    }
+    // 8.2.3 · Con un marco, también: la cinta de la obra, cortada por ella
+    if (lazoSuelto(pat) && CO && CO.caja && !red) {
+      const { rib, out } = cintaColores(pat, cols, L), ancho = Math.max(.045, (PP(pat.id).anchoCinta ?? ANCHO_CINTA.inicial) / 100) * escalaCinta(pat);
+      return fondo + fin(gGiro(g, o) + `<g class="lazo-pintado" pointer-events="none" style="--d-tinta:${out};--d-fondo:${rib}">${dibujarCinta(cintaEnCaja(pat, CO.g || 0, ...CO.caja), ancho, true, true)}</g>`);
     }
     return fondo + fin(gGiro(g, o + `<g style="--d-tinta:${L[1]}">${mosaico(pat, h, { giro: !!g })}</g>`));
   }

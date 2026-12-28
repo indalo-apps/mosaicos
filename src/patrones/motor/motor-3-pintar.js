@@ -173,6 +173,7 @@
       for (const q of o) {
         if (q.poli.every(p => p.x > C[0] && p.x < C[1] && p.y > C[2] && p.y < C[3]) && llena) { sal.push(q); continue; }
         const T = llena ? [cortaPoli(q.poli, C)] : Kb.map(K => recortarConvexo(xy(q.poli), K).map(([x, y]) => GEO.P(x, y))), A = areaCm(q.poli);
+        if (!llena && T.reduce((t, v) => t + (v.length > 2 ? areaCm(v) : 0), 0) > A * .999) { sal.push(q); continue; }   // 8.2.3: entre dos piezas del mosaico, pero entera: no se parte
         // el número, una vez, en el trozo mayor; en un trozo que no llega a 0,35 cm², solo si es la pieza casi entera
         T.filter(v => v.length > 2 && areaCm(v) > 1e-3).sort((a, b) => areaCm(b) - areaCm(a)).forEach((v, k) => { const a = areaCm(v), c = dentroPoli(q, v) ? q : centroTrozo(v), con = !k && (a >= MIN_TROZO || a > A * .95); sal.push({ ...q, poli: v, x: c.x, y: c.y, n: con ? q.n : '', pt: Math.max(4, Math.min(q.pt, Math.sqrt(a) * 3)) }); });
       }
